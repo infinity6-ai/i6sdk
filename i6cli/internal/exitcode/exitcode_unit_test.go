@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/infinity6-ai/gox/commonz/errorz"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/stretchr/testify/require"
 )
@@ -21,8 +22,8 @@ func TestUnitExitcode(t *testing.T) {
 		t.Helper()
 		gotCode := exitcode.Code(s.err)
 		require.Equal(t, s.wantCode, gotCode)
-		if s.err != nil {
-			require.Equal(t, s.wantMsg, s.err.Error())
+		if s.err != nil && s.wantMsg != "" {
+			require.Contains(t, s.err.Error(), s.wantMsg)
 		}
 	}
 
@@ -75,5 +76,46 @@ func TestUnitExitcode(t *testing.T) {
 		baseErr := exitcode.New(exitcode.NotFound, "dataset not found")
 		wrappedErr := fmt.Errorf("context wrapper: %w", baseErr)
 		require.Equal(t, exitcode.NotFound, exitcode.Code(wrappedErr))
+	})
+
+	t.Run("StructuredError automatically maps HTTP codes to CLI exit codes", func(t *testing.T) {
+		check(t, testScenario{
+			name:     "HTTP 400 Bad Request maps to Usage exit code 2",
+			err:      errorz.Detail(400, "InvalidInput", "missing field", true, errors.New("field required")),
+			wantCode: exitcode.Usage,
+			wantMsg:  "field required",
+		})
+
+		check(t, testScenario{
+			name:     "HTTP 401 Unauthorized maps to Auth exit code 3",
+			err:      errorz.Detail(401, "Unauthorized", "", true, errors.New("session expired")),
+			wantCode: exitcode.Auth,
+			wantMsg:  "session expired",
+		})
+
+		check(t, testScenario{
+			name:     "HTTP 403 Forbidden maps to Forbidden exit code 4",
+			err:      errorz.Detail(403, "AccessDenied", "", true, errors.New("insufficient grants")),
+			wantCode: exitcode.Forbidden,
+			wantMsg:  "insufficient grants",
+		})
+
+		check(t, testScenario{
+			name:     "HTTP 404 NotFound maps to NotFound exit code 5",
+			err:      errorz.Detail(404, "NotFound", "", true, errors.New("dataset not found")),
+			wantCode: exitcode.NotFound,
+			wantMsg:  "dataset not found",
+		})
+
+		check(t, testScenario{
+			name:     "HTTP 500 InternalError maps to General exit code 1",
+			err:      errorz.Detail(500, "InternalError", "", false, errors.New("database error")),
+			wantCode: exitcode.General,
+			wantMsg:  "database error",
+		})
+
+		// Wrapped with fmt.Errorf %w
+		wrapped403 := fmt.Errorf("api failed: %w", errorz.Detail(403, "Denied", "", true, errors.New("forbidden")))
+		require.Equal(t, exitcode.Forbidden, exitcode.Code(wrapped403))
 	})
 }

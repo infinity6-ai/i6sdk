@@ -3,6 +3,9 @@ package exitcode
 import (
 	"errors"
 	"fmt"
+	"net/http"
+
+	"github.com/infinity6-ai/gox/commonz/errorz"
 )
 
 const (
@@ -53,9 +56,17 @@ func New(code int, message string) error {
 }
 
 // Wrap encapsulates an existing error with the specified exit code.
+// If code is General and err wraps a StructuredError, the exit code is automatically
+// mapped from the structured error's HTTP status code.
 func Wrap(code int, err error) error {
 	if err == nil {
 		return nil
+	}
+	if code == General {
+		var se errorz.StructuredError
+		if errors.As(err, &se) {
+			code = FromHttpStatus(se.Code())
+		}
 	}
 	return &ExitError{
 		Code: code,
@@ -63,9 +74,26 @@ func Wrap(code int, err error) error {
 	}
 }
 
+// FromHttpStatus maps an HTTP status code to a CLI exit code.
+func FromHttpStatus(status int) int {
+	switch status {
+	case http.StatusBadRequest:
+		return Usage
+	case http.StatusUnauthorized:
+		return Auth
+	case http.StatusForbidden:
+		return Forbidden
+	case http.StatusNotFound:
+		return NotFound
+	default:
+		return General
+	}
+}
+
 // Code extracts the exit code from an error.
 // If err is nil, Success (0) is returned.
 // If err is an *ExitError, its Code is returned.
+// If err wraps a StructuredError from errorz, its HTTP code is mapped.
 // Otherwise, General (1) is returned.
 func Code(err error) int {
 	if err == nil {
@@ -74,6 +102,10 @@ func Code(err error) int {
 	var exitErr *ExitError
 	if errors.As(err, &exitErr) {
 		return exitErr.Code
+	}
+	var se errorz.StructuredError
+	if errors.As(err, &se) {
+		return FromHttpStatus(se.Code())
 	}
 	return General
 }
