@@ -45,6 +45,7 @@ function cmd_help() {
   echo ""
   echo "Available Commands:"
   echo "  ingestion_large   Stream 10 large NDJSON files (~200MB) in parallel to lake inbox"
+  echo "  summary           View last batch lake validation summary"
   echo "  status            Display active authentication and profile status"
   echo "  check             Perform diagnostic health audit on profile tokens"
   echo "  inspect           Deep diagnostic inspection of stored tokens"
@@ -52,6 +53,15 @@ function cmd_help() {
   echo "  dataset_get       Get dataset solutions metadata"
   echo "  store_list        List connected stores for dataset"
   echo "  table_list        List lake tables and files"
+}
+
+function cmd_summary() {
+  local _table="relevance-fashion-catalog"
+  if [ -n "$1" ] && [[ "$1" != -* ]]; then
+    _table="$1"
+    shift
+  fi
+  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" ingest summary "$_table" --dataset "${I6_DATASET:-dectest}" "$@"
 }
 
 function cmd_status() {
