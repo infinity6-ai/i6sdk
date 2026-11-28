@@ -127,13 +127,14 @@ Server-side key management where a dataset can have multiple registered machine 
 - `i6 dataset keys delete <jti>`: Calls server API (`/api/userz/dataset-token-refresh/delete`) to revoke a machine robot key on the server.
 
 ### D. Data Ingestion (`i6 ingest`)
-- `i6 ingest upload <dataset> <table> <files...>`:
+- `i6 ingest upload <dataset> <table> <files...> [--partitions key=val] [--workers N] [--ingest-id-out <path|->]`:
   - Supports single/multiple files or shell globbing.
   - Automatically acquires upload URLs using `c.Ingest().GetUrl()`.
   - Concurrently uploads files via `c.Ingest().Upload()`.
-  - Renders live interactive terminal progress bars (multi-stream overall and per-file progress) with non-interactive TTY fallback to stderr.
+  - Renders live interactive terminal progress bars (multi-stream overall and per-file progress) with non-interactive TTY fallback to stderr (`--progress [bar|log|none]`).
+  - With `--ingest-id-out <path>`, writes the assigned Ingest ID directly to a file (or emits raw to stdout if `-`) for scripting and downstream pipelines.
 - `i6 ingest get-url <dataset> <table> [--partitions key=val] [--amount N]`: Generates raw signed PUT upload URLs.
-- `i6 ingest summary <dataset> <ingest-id>`: Checks batch lake validation status and summary.
+- `i6 ingest summary <dataset> <table> [--store-id <store-id>]`: Checks batch lake validation status and summary.
 
 ### E. Analytics & Dashboards (`i6 dash`)
 - `i6 dash query <query-name> [--dataset <dataset>] [--partitions key=val,...]`:
