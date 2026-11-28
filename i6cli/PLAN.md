@@ -431,9 +431,9 @@ In `.github/workflows/release.yml`:
   - [x] Implement `i6 ingest get-url` and `summary`.
   - [x] Implement `i6 pipe list`, `get`, `start <batch-ingest|main>`, and `scheduler <activate|deactivate> <batch-ingest|main>`.
 
-- [ ] **Phase 4: Analytics & ML Inference (`dash`, `infer`)**
+- [x] **Phase 4: Analytics & ML Inference (`dash`, `infer`)**
   - [x] Implement `i6 dash list` and `i6 dash query` with analytical SQLite bundle caching (`fszcache`) and formatted output (`table`, `tsv`, `json`).
-  - [ ] Implement `i6 infer run` (3-step candidate generation -> remote TF scoring -> hydration) and `metadata`.
+  - [x] Implement `i6 infer run` (3-step candidate generation -> remote TF scoring -> hydration) and `metadata`.
 
 - [ ] **Phase 5: Dynamic Reflection & Platform APIs (`funcs`, `apis`)**
   - [ ] Implement `i6 funcs [list|describe|run]` for dynamic zero-codegen SdkFunc execution (`client_query` -> `c.Dash()`, `client_infer` -> `c.Infer()`).

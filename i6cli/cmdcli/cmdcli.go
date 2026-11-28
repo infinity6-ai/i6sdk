@@ -11,6 +11,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdconfig"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmddash"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmddataset"
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdinfer"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdingest"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdpipe"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdtokens"
@@ -78,6 +79,9 @@ import (
 
 	// Analytics and SQLite dashboard querying command group
 	rootCmd.AddCommand(cmddash.New(ctx))
+
+	// Model inference and tensor metadata command group
+	rootCmd.AddCommand(cmdinfer.New(ctx))
 
 	return rootCmd
 	}
