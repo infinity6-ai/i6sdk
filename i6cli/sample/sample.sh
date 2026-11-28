@@ -15,11 +15,22 @@ function ensure_gen_files() {
 }
 
 function cmd_ingestion_large() {
+  local _store="${I6_CLI_STORE:-}"
+  if [ -n "$1" ] && [[ "$1" != -* ]]; then
+    _store="$1"
+    shift
+  fi
+  if [ -z "$_store" ]; then
+    echo "Error: store_id is required (no default value)." >&2
+    echo "Usage: ./sample.sh ingestion_large <store_id> [options...]" >&2
+    echo "   or: I6_CLI_STORE=<store_id> ./sample.sh ingestion_large [options...]" >&2
+    exit 2
+  fi
+
   ensure_gen_files 10
   local _profile="${I6_CLI_CONFIG_PROFILE:-sandbox}"
-  local _dataset="${I6_DATASET:-dectest}"
+  local _dataset="${I6_CLI_DATASET:-dectest}"
   local _table="prcbidding-margin-catalog"
-  local _store="1"
 
   echo "======================================================================"
   echo "Executing large multi-stream ingestion via i6 CLI"
@@ -44,15 +55,15 @@ function cmd_help() {
   echo "Usage: ./sample.sh <command> [options...]"
   echo ""
   echo "Available Commands:"
-  echo "  ingestion_large   Stream 10 large NDJSON files (~200MB) in parallel to lake inbox"
-  echo "  summary           View last batch lake validation summary"
-  echo "  status            Display active authentication and profile status"
-  echo "  check             Perform diagnostic health audit on profile tokens"
-  echo "  inspect           Deep diagnostic inspection of stored tokens"
-  echo "  dataset_list      List accessible datasets"
-  echo "  dataset_get       Get dataset solutions metadata"
-  echo "  store_list        List connected stores for dataset"
-  echo "  table_list        List lake tables and files"
+  echo "  ingestion_large <store_id>   Stream 10 large NDJSON files (~200MB) in parallel to lake inbox"
+  echo "  summary [table] [--store-id S] View last batch lake validation summary"
+  echo "  status                       Display active authentication and profile status"
+  echo "  check                        Perform diagnostic health audit on profile tokens"
+  echo "  inspect                      Deep diagnostic inspection of stored tokens"
+  echo "  dataset_list                 List accessible datasets"
+  echo "  dataset_get                  Get dataset solutions metadata"
+  echo "  store_list                   List connected stores for dataset"
+  echo "  table_list [path]            List lake tables and files"
 }
 
 function cmd_summary() {
@@ -61,7 +72,7 @@ function cmd_summary() {
     _table="$1"
     shift
   fi
-  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" ingest summary "$_table" --dataset "${I6_DATASET:-dectest}" "$@"
+  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" ingest summary "$_table" --dataset "${I6_CLI_DATASET:-dectest}" "$@"
 }
 
 function cmd_status() {
@@ -81,16 +92,16 @@ function cmd_dataset_list() {
 }
 
 function cmd_dataset_get() {
-  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" dataset get "${I6_DATASET:-dectest}" "$@"
+  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" dataset get "${I6_CLI_DATASET:-dectest}" "$@"
 }
 
 function cmd_store_list() {
-  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" dataset store list --dataset "${I6_DATASET:-dectest}" "$@"
+  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" dataset store list --dataset "${I6_CLI_DATASET:-dectest}" "$@"
 }
 
 function cmd_table_list() {
   local _path="${1:-i6tb://results.relevance-fashion-catalog/}"; shift || true
-  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" dataset table list "$_path" --dataset "${I6_DATASET:-dectest}" "$@"
+  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" dataset table list "$_path" --dataset "${I6_CLI_DATASET:-dectest}" "$@"
 }
 
 _cmd="${1:-help}"; shift || true
