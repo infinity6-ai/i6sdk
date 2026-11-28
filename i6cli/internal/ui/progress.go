@@ -1,9 +1,11 @@
 package ui
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"os"
+	"strings"
 	"sync"
 	"time"
 
@@ -12,39 +14,99 @@ import (
 	"golang.org/x/term"
 )
 
-// ProgressBar manages rendering of upload progress to a writer (typically os.Stderr).
+// ProgressMode defines the display mode for operations with progress updates.
+type ProgressMode string
+
+const (
+	ProgressModeBar  ProgressMode = "bar"
+	ProgressModeLog  ProgressMode = "log"
+	ProgressModeNone ProgressMode = "none"
+)
+
+// ResolveProgressMode resolves the progress mode from user flag, environment, or terminal detection.
+// Priority:
+// 1. flagVal (if non-empty)
+// 2. I6_CLI_PROGRESS env var
+// 3. Auto-detection: "bar" if w is TTY, else "log"
+func ResolveProgressMode(flagVal string, w io.Writer) ProgressMode {
+	v := strings.ToLower(strings.TrimSpace(flagVal))
+	if v == "" {
+		v = strings.ToLower(strings.TrimSpace(os.Getenv("I6_CLI_PROGRESS")))
+	}
+
+	switch v {
+	case string(ProgressModeBar):
+		return ProgressModeBar
+	case string(ProgressModeLog):
+		return ProgressModeLog
+	case string(ProgressModeNone):
+		return ProgressModeNone
+	}
+
+	if w == nil {
+		w = os.Stderr
+	}
+	if f, ok := w.(*os.File); ok && term.IsTerminal(int(f.Fd())) {
+		return ProgressModeBar
+	}
+	return ProgressModeLog
+}
+
+// ProgressBarOptions configures progress rendering.
+type ProgressBarOptions struct {
+	Writer      io.Writer
+	Mode        ProgressMode
+	Context     context.Context
+	OnLog       func(ctx context.Context, prog ingest.UploadProgress)
+	UpdateWidth int
+}
+
+// ProgressBar manages rendering of progress to terminal or logger.
 type ProgressBar struct {
 	mu          sync.Mutex
 	w           io.Writer
-	isTTY       bool
+	mode        ProgressMode
+	ctx         context.Context
+	onLog       func(ctx context.Context, prog ingest.UploadProgress)
 	lastUpdate  time.Time
 	lastPercent int
 	width       int
 	completed   bool
 }
 
-// NewProgressBar creates a new ProgressBar targeting writer w (if nil, defaults to os.Stderr).
-func NewProgressBar(w io.Writer) *ProgressBar {
-	if w == nil {
-		w = os.Stderr
+// NewProgressBar creates a new ProgressBar with configured options.
+func NewProgressBar(opts ProgressBarOptions) *ProgressBar {
+	if opts.Writer == nil {
+		opts.Writer = os.Stderr
 	}
-	isTTY := false
-	if f, ok := w.(*os.File); ok {
-		isTTY = term.IsTerminal(int(f.Fd()))
+	if opts.Mode == "" {
+		opts.Mode = ResolveProgressMode("", opts.Writer)
+	}
+	if opts.UpdateWidth <= 0 {
+		opts.UpdateWidth = 25
+	}
+	if opts.Context == nil {
+		opts.Context = context.Background()
 	}
 	return &ProgressBar{
-		w:     w,
-		isTTY: isTTY,
-		width: 25,
+		w:     opts.Writer,
+		mode:  opts.Mode,
+		ctx:   opts.Context,
+		onLog: opts.OnLog,
+		width: opts.UpdateWidth,
 	}
 }
 
-// Update renders the current progress state.
+// Update renders or logs the current progress state according to the resolved mode.
 func (p *ProgressBar) Update(prog ingest.UploadProgress) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 
-	if p.isTTY {
+	switch p.mode {
+	case ProgressModeNone:
+		return
+
+	case ProgressModeBar:
 		loadedStr := humanize.Bytes(uint64(prog.Loaded))
 		totalStr := humanize.Bytes(uint64(prog.Total))
 
@@ -68,15 +130,20 @@ func (p *ProgressBar) Update(prog ingest.UploadProgress) {
 
 		fmt.Fprintf(p.w, "\r[%s] %5.1f%% (%s / %s) [%d/%d streams]",
 			bar, prog.Percent, loadedStr, totalStr, prog.CompletedStreams, prog.TotalStreams)
-	} else {
+
+	case ProgressModeLog:
 		currentPct := int(prog.Percent)
 		if currentPct-p.lastPercent >= 25 || time.Since(p.lastUpdate) >= 5*time.Second || prog.Percent >= 100 {
 			p.lastPercent = currentPct
 			p.lastUpdate = time.Now()
-			loadedStr := humanize.Bytes(uint64(prog.Loaded))
-			totalStr := humanize.Bytes(uint64(prog.Total))
-			fmt.Fprintf(p.w, "Upload progress: %5.1f%% (%s / %s) [%d/%d streams]\n",
-				prog.Percent, loadedStr, totalStr, prog.CompletedStreams, prog.TotalStreams)
+			if p.onLog != nil {
+				p.onLog(p.ctx, prog)
+			} else {
+				loadedStr := humanize.Bytes(uint64(prog.Loaded))
+				totalStr := humanize.Bytes(uint64(prog.Total))
+				fmt.Fprintf(p.w, "Upload progress: %5.1f%% (%s / %s) [%d/%d streams]\n",
+					prog.Percent, loadedStr, totalStr, prog.CompletedStreams, prog.TotalStreams)
+			}
 		}
 	}
 }
@@ -89,7 +156,7 @@ func (p *ProgressBar) Finish() {
 		return
 	}
 	p.completed = true
-	if p.isTTY {
+	if p.mode == ProgressModeBar {
 		fmt.Fprintln(p.w)
 	}
 }

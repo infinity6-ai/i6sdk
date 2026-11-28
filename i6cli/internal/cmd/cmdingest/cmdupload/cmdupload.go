@@ -146,7 +146,23 @@ Renders an interactive terminal progress bar to stderr with non-interactive fall
 				return err
 			}
 
-			bar := ui.NewProgressBar(cmd.ErrOrStderr())
+			progressFlag, _ := cmd.Flags().GetString("progress")
+			progressMode := ui.ResolveProgressMode(progressFlag, cmd.ErrOrStderr())
+
+			bar := ui.NewProgressBar(ui.ProgressBarOptions{
+				Writer:  cmd.ErrOrStderr(),
+				Mode:    progressMode,
+				Context: c,
+				OnLog: func(ctx context.Context, prog ingest.UploadProgress) {
+					logger.Info(ctx, "ingest-progress", map[string]any{
+						"percent":           fmt.Sprintf("%.1f%%", prog.Percent),
+						"loaded_bytes":      prog.Loaded,
+						"total_bytes":       prog.Total,
+						"completed_streams": prog.CompletedStreams,
+						"total_streams":     prog.TotalStreams,
+					})
+				},
+			})
 			opts := ingest.UploadOptions{
 				Dataset:    targetDataset,
 				Table:      targetTable,
