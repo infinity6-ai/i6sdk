@@ -57,6 +57,9 @@ function cmd_help() {
   echo "Available Commands:"
   echo "  ingestion_large <store_id>   Stream 10 large NDJSON files (~200MB) in parallel to lake inbox"
   echo "  summary [table] [--store-id S] View last batch lake validation summary"
+  echo "  pipe_list                    List pipeline executions for dataset"
+  echo "  pipe_get <pipeline_id>       Inspect detailed state history of a pipeline"
+  echo "  pipe_start_batch [tbl] <id>  Trigger batch ingestion pipeline for table and ingest ID"
   echo "  status                       Display active authentication and profile status"
   echo "  check                        Perform diagnostic health audit on profile tokens"
   echo "  inspect                      Deep diagnostic inspection of stored tokens"
@@ -64,6 +67,31 @@ function cmd_help() {
   echo "  dataset_get                  Get dataset solutions metadata"
   echo "  store_list                   List connected stores for dataset"
   echo "  table_list [path]            List lake tables and files"
+}
+
+function cmd_pipe_list() {
+  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" pipe list --dataset "${I6_CLI_DATASET:-dectest}" "$@"
+}
+
+function cmd_pipe_get() {
+  local _id="${1?"pipeline_id is required"}"
+  shift
+  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" pipe get "$_id" --dataset "${I6_CLI_DATASET:-dectest}" "$@"
+}
+
+function cmd_pipe_start_batch() {
+  local _table="relevance-fashion-catalog"
+  if [ -n "$2" ]; then
+    _table="$1"
+    shift
+  fi
+  local _ingest_id="${1?"ingest_id is required"}"
+  shift || true
+  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" pipe start batch-ingest \
+    --table "$_table" \
+    --ingest-id "$_ingest_id" \
+    --dataset "${I6_CLI_DATASET:-dectest}" \
+    "$@"
 }
 
 function cmd_summary() {

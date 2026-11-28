@@ -136,12 +136,24 @@ Server-side key management where a dataset can have multiple registered machine 
 - `i6 ingest get-url <dataset> <table> [--partitions key=val] [--amount N]`: Generates raw signed PUT upload URLs.
 - `i6 ingest summary <dataset> <table> [--store-id <store-id>]`: Checks batch lake validation status and summary.
 
-### E. Analytics & Dashboards (`i6 dash`)
+### E. Pipeline Orchestration (`i6 pipe`)
+- `i6 pipe list [<dataset>] [--solution-domain <sol>] [--status <status>] [--name <name>] [--limit N]`:
+  - Lists pipeline executions for a dataset with latest status, timings, and concurrent IDs.
+- `i6 pipe get <pipeline-id> [--dataset <dataset>]`:
+  - Inspects full execution timeline and state transition history (CREATED, STEP, SUCCESS, ERROR) with detailed diagnostics.
+- `i6 pipe start batch-ingest [<dataset>] --table <table> --ingest-id <id> [--pipe-id-out <path|->]`:
+  - Triggers batch ingestion pipeline processing in the lake for a newly uploaded batch.
+- `i6 pipe start main [<dataset>] [--pipe-id-out <path|->]`:
+  - Triggers main ML and analytical pipeline execution.
+- `i6 pipe scheduler [activate|deactivate] [batch-ingest|main] [<dataset>]`:
+  - Manages recurring automated pipeline schedules.
+
+### F. Analytics & Dashboards (`i6 dash`)
 - `i6 dash query <query-name> [--dataset <dataset>] [--partitions key=val,...]`:
   - Downloads and caches analytical SQLite databases via `c.Dash()`.
   - Executes stored named queries and outputs formatted results (table, TSV, or JSON).
 
-### F. Inference & Scoring (`i6 infer`)
+### G. Inference & Scoring (`i6 infer`)
 - `i6 infer run <model-name> [--dataset <dataset>] [--input <json-or-file>]`:
   - Executes the full 3-step inference pipeline (candidate generation -> remote TF scoring -> hydration).
 - `i6 infer metadata <model-name>`: Fetches model schema and signature metadata.
@@ -417,7 +429,7 @@ In `.github/workflows/release.yml`:
     - [x] `delete <jti>` (revokes machine robot key on the server by JTI)
   - [x] Implement `i6 ingest upload` with multi-stream parallel worker execution and live terminal progress bars (TTY-aware fallback).
   - [x] Implement `i6 ingest get-url` and `summary`.
-  - [ ] Implement `i6 pipe list`, `get`, `start <batch-ingest|main>`, and `scheduler <activate|deactivate> <batch-ingest|main>`.
+  - [x] Implement `i6 pipe list`, `get`, `start <batch-ingest|main>`, and `scheduler <activate|deactivate> <batch-ingest|main>`.
 
 - [ ] **Phase 4: Analytics & ML Inference (`dash`, `infer`)**
   - [ ] Implement `i6 dash query` with analytical SQLite bundle caching (`fszcache`) and formatted output (`table`, `tsv`, `json`).

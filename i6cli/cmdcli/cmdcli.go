@@ -11,6 +11,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdconfig"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmddataset"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdingest"
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdpipe"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdtokens"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/versionz/version"
@@ -70,6 +71,9 @@ import (
 
 	// Lake batch data ingestion command group
 	rootCmd.AddCommand(cmdingest.New(ctx))
+
+	// Data processing pipelines and schedulers command group
+	rootCmd.AddCommand(cmdpipe.New(ctx))
 
 	return rootCmd
 	}
