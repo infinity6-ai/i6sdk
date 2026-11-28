@@ -20,13 +20,8 @@ type tlogger logz.Type
 
 var logger = logz.Create(tlogger(true))
 
-// Collector returns the log collector for capturing and asserting log entries in tests.
-func Collector() func() []*logz.Collector {
-	return nil
-}
-
 // Prepare constructs the root command tree with context and persistent flags configured.
-	func Prepare(ctx context.Context) *cobra.Command {
+func Prepare(ctx context.Context) *cobra.Command {
 	rootCmd := &cobra.Command{
 		Version: version.Version(),
 		Use:     "i6",
