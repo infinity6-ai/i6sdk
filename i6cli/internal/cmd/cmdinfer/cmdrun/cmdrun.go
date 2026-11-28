@@ -190,12 +190,6 @@ func formatInferResult(resultMap map[string]any) outfmt.Data {
 
 	for _, item := range rawResults {
 		if itemMap, ok := item.(map[string]any); ok {
-			skuId := fmt.Sprintf("%v", itemMap["sku_id"])
-			ratingStr := "-"
-			if r, ok := itemMap["rating"]; ok && r != nil {
-				ratingStr = fmt.Sprintf("%.4f", r)
-			}
-
 			var matching []string
 			if skusList, ok := itemMap["skus"].([]any); ok {
 				for _, sk := range skusList {
@@ -205,6 +199,19 @@ func formatInferResult(resultMap map[string]any) outfmt.Data {
 						}
 					}
 				}
+			}
+
+			skuId := ""
+			if id, ok := itemMap["sku_id"]; ok && id != nil {
+				skuId = fmt.Sprintf("%v", id)
+			}
+			if skuId == "" && len(matching) > 0 {
+				skuId = matching[0]
+			}
+
+			ratingStr := "-"
+			if r, ok := itemMap["rating"]; ok && r != nil {
+				ratingStr = fmt.Sprintf("%.4f", r)
 			}
 
 			matchingStr := strings.Join(matching, ", ")

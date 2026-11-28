@@ -224,7 +224,7 @@ func TestUnitClientConstruction(t *testing.T) {
 		userClient := c.ClientForPath("/api/userz/auth/me")
 		require.Equal(t, c.UserzClient(), userClient)
 
-		tfClient1 := c.ClientForPath("/api/metadata/relevance-fashion/v1")
+		tfClient1 := c.ClientForPath("/api/model/metadata/relevance-fashion/v1")
 		require.Equal(t, c.TfinferClient(), tfClient1)
 
 		tfClient2 := c.ClientForPath("/api/model/dataset/ds1/model/v1/predict")
@@ -444,7 +444,11 @@ func TestUnitClientConstruction(t *testing.T) {
 		tsDecsuite := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusOK)
-			_, _ = w.Write([]byte(`{}`))
+			if strings.Contains(r.URL.Path, "/signed-get/") {
+				_, _ = w.Write([]byte(fmt.Sprintf(`{"urls":[{"name":"sqlite.bin","url":%q}]}`, tsStorage.URL)))
+			} else {
+				_, _ = w.Write([]byte(`{}`))
+			}
 		}))
 		defer tsDecsuite.Close()
 

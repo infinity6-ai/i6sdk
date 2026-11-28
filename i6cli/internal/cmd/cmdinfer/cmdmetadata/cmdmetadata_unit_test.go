@@ -16,7 +16,7 @@ import (
 func TestUnitInferMetadata(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		if r.URL.Path == "/api/metadata/relevance-fashion-fbt/v1" {
+		if r.URL.Path == "/api/model/metadata/relevance-fashion-fbt/v1" {
 			_ = json.NewEncoder(w).Encode(map[string]any{
 				"inputs": []tfzapimodelmetadata.TensorDetail{
 					{

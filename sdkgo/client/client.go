@@ -256,7 +256,7 @@ func (c *I6Client) ClientForPath(path string) *httpzclient.Client {
 	if strings.HasPrefix(path, "/api/userz/") {
 		return c.userzClient
 	}
-	if strings.HasPrefix(path, "/api/metadata/") || strings.HasPrefix(path, "/api/model/") {
+	if strings.HasPrefix(path, "/api/model/metadata/") || strings.HasSuffix(path, "/predict") {
 		return c.tfinferClient
 	}
 	return c.decsuiteClient

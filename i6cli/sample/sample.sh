@@ -1,5 +1,7 @@
 #!/bin/bash -e
 
+[ "$I6DEV_DEBUG" != "true" ] || eval "$(i6dev meta debug i6sdk-build I6DEV_DEBUG)"
+
 SAMPLE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CLI_DIR="$(cd "$SAMPLE_DIR/.." && pwd)"
 REPO_ROOT="$(cd "$CLI_DIR/.." && pwd)"
@@ -84,14 +86,20 @@ function cmd_infer_metadata() {
 
 function cmd_infer_run() {
   local _model="relevance-fashion-fbt"
+  local _store="${I6_CLI_STORE:-}"
   if [ -n "$1" ] && [[ "$1" != -* ]]; then
     _model="$1"
     shift
   fi
-  local _store="1"
   if [ -n "$1" ] && [[ "$1" != -* ]]; then
     _store="$1"
     shift
+  fi
+  if [ -z "$_store" ]; then
+    echo "Error: store_id is required (no default value)." >&2
+    echo "Usage: ./sample.sh infer_run [model] <store_id> [options...]" >&2
+    echo "   or: I6_CLI_STORE=<store_id> ./sample.sh infer_run [model] [options...]" >&2
+    exit 2
   fi
   go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" infer run "$_model" \
     --store-id "$_store" \
