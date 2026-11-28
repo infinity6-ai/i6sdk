@@ -57,6 +57,8 @@ function cmd_help() {
   echo "Available Commands:"
   echo "  ingestion_large <store_id>   Stream 10 large NDJSON files (~200MB) in parallel to lake inbox"
   echo "  summary [table] [--store-id S] View last batch lake validation summary"
+  echo "  dash_list                    List supported analytical named queries"
+  echo "  dash_query [query] [store]   Run analytical query against cached SQLite dashboard"
   echo "  pipe_list                    List pipeline executions for dataset"
   echo "  pipe_get <pipeline_id>       Inspect detailed state history of a pipeline"
   echo "  pipe_start_batch [tbl] <id>  Trigger batch ingestion pipeline for table and ingest ID"
@@ -67,6 +69,27 @@ function cmd_help() {
   echo "  dataset_get                  Get dataset solutions metadata"
   echo "  store_list                   List connected stores for dataset"
   echo "  table_list [path]            List lake tables and files"
+}
+
+function cmd_dash_list() {
+  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" dash list "$@"
+}
+
+function cmd_dash_query() {
+  local _query="coverage"
+  if [ -n "$1" ] && [[ "$1" != -* ]]; then
+    _query="$1"
+    shift
+  fi
+  local _store="1"
+  if [ -n "$1" ] && [[ "$1" != -* ]]; then
+    _store="$1"
+    shift
+  fi
+  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" dash query "$_query" \
+    --store-id "$_store" \
+    --dataset "${I6_CLI_DATASET:-dectest}" \
+    "$@"
 }
 
 function cmd_pipe_list() {

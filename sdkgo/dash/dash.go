@@ -150,6 +150,8 @@ func (c *Client) QueryRaw(ctx context.Context, opts QueryOptions) ([]byte, error
 	var queryParams []any
 	if opts.Params != nil {
 		queryParams = append(queryParams, opts.Params)
+	} else {
+		queryParams = append(queryParams, map[string]any{})
 	}
 
 	return conn.NamedJsonQuery(ctx, opts.DashName, queryParams...)

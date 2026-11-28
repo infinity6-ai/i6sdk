@@ -9,6 +9,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdauth"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdconfig"
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmddash"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmddataset"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdingest"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdpipe"
@@ -74,6 +75,9 @@ import (
 
 	// Data processing pipelines and schedulers command group
 	rootCmd.AddCommand(cmdpipe.New(ctx))
+
+	// Analytics and SQLite dashboard querying command group
+	rootCmd.AddCommand(cmddash.New(ctx))
 
 	return rootCmd
 	}
