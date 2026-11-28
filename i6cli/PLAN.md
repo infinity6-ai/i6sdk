@@ -193,7 +193,7 @@ All CLI configuration, credentials, and local caches are organized per profile a
   2. Configuration property: `PropConfigProfile` (`I6_CLI_CONFIG_PROFILE`)
   3. Default profile: `"main"`
 - **Inline JSON Override**: `PropConfigJSON` (`I6_CLI_CONFIG_JSON`, optional inline JSON string for zero-disk CI/CD execution).
-- **Dataset Override**: `PropDataset` (`I6_DATASET`, optional default dataset override).
+- **Dataset Override**: `PropDataset` (`I6_CLI_DATASET`, optional default dataset override).
 
 ```
 $I6_CLI_CONFIG_DIR/ (defaults to $HOME/.config/i6/)
@@ -217,7 +217,7 @@ store, err := tokenstore.NewSqlite(targetUrl)
 When a command requires a target dataset, it resolves the dataset identifier using the following priority:
 1. Command flag: `--dataset <name>`
 2. Profile configuration: `default_dataset` in `config.json`
-3. Environment override: `I6_DATASET`
+3. Environment override: `I6_CLI_DATASET`
 4. If unresolved: fail fast with exit code `2` and an actionable error:
    `"error: dataset required. Provide --dataset <name> or configure default via 'i6 config init --dataset <name>'"`
 
