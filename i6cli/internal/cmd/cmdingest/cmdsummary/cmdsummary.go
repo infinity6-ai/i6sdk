@@ -155,7 +155,7 @@ func New(ctx context.Context) *cobra.Command {
 	}
 
 	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier")
-	cmd.Flags().StringVar(&storeIdFlag, "store-id", "1", "Target store ID filter (default: 1)")
+	cmd.Flags().StringVar(&storeIdFlag, "store-id", "", "Target store ID filter")
 
 	return cmd
 }

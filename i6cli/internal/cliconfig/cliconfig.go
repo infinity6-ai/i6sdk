@@ -42,7 +42,7 @@ var (
 	PropConfigJSON = configz.Create("I6_CLI_CONFIG_JSON", "")
 
 	// PropDataset overrides the target dataset identifier.
-	PropDataset = configz.Create("I6_DATASET", "")
+	PropDataset = configz.Create("I6_CLI_DATASET", "")
 )
 
 type contextKeyConfigDir struct{}
