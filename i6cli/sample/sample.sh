@@ -1,0 +1,92 @@
+#!/bin/bash -e
+
+SAMPLE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CLI_DIR="$(cd "$SAMPLE_DIR/.." && pwd)"
+REPO_ROOT="$(cd "$CLI_DIR/.." && pwd)"
+
+# Ensure large sample files exist in gen/ (10 files x ~20MB = ~200MB)
+function ensure_gen_files() {
+  local count="${1:-10}"
+  mkdir -p "$REPO_ROOT/gen"
+  if [ ! -f "$REPO_ROOT/gen/ingestion_large_10.json" ]; then
+    echo "Generating $count large NDJSON sample files in $REPO_ROOT/gen..."
+    python3 "$REPO_ROOT/sdkpy/examples/ingestion_large.py" --generate-only --gen-dir "$REPO_ROOT/gen"
+  fi
+}
+
+function cmd_ingestion_large() {
+  ensure_gen_files 10
+  local _profile="${I6_CLI_CONFIG_PROFILE:-sandbox}"
+  local _dataset="${I6_DATASET:-dectest}"
+  local _table="prcbidding-margin-catalog"
+  local _store="1"
+
+  echo "======================================================================"
+  echo "Executing large multi-stream ingestion via i6 CLI"
+  echo "  Profile   : $_profile"
+  echo "  Dataset   : $_dataset"
+  echo "  Table     : $_table"
+  echo "  Partition : store_id=$_store"
+  echo "  Files     : $REPO_ROOT/gen/ingestion_large_*.json (10 x ~20MB = ~200MB)"
+  echo "======================================================================"
+
+  go run "$CLI_DIR" \
+    --profile "$_profile" \
+    ingest upload \
+    "$_table" \
+    "$REPO_ROOT"/gen/ingestion_large_*.json \
+    --dataset "$_dataset" \
+    --partitions "store_id=$_store" \
+    "$@"
+}
+
+function cmd_help() {
+  echo "Usage: ./sample.sh <command> [options...]"
+  echo ""
+  echo "Available Commands:"
+  echo "  ingestion_large   Stream 10 large NDJSON files (~200MB) in parallel to lake inbox"
+  echo "  status            Display active authentication and profile status"
+  echo "  check             Perform diagnostic health audit on profile tokens"
+  echo "  inspect           Deep diagnostic inspection of stored tokens"
+  echo "  dataset_list      List accessible datasets"
+  echo "  dataset_get       Get dataset solutions metadata"
+  echo "  store_list        List connected stores for dataset"
+  echo "  table_list        List lake tables and files"
+}
+
+function cmd_status() {
+  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" auth status "$@"
+}
+
+function cmd_check() {
+  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" tokens check "$@"
+}
+
+function cmd_inspect() {
+  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" tokens inspect "$@"
+}
+
+function cmd_dataset_list() {
+  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" dataset list "$@"
+}
+
+function cmd_dataset_get() {
+  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" dataset get "${I6_DATASET:-dectest}" "$@"
+}
+
+function cmd_store_list() {
+  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" dataset store list --dataset "${I6_DATASET:-dectest}" "$@"
+}
+
+function cmd_table_list() {
+  local _path="${1:-i6tb://results.relevance-fashion-catalog/}"; shift || true
+  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" dataset table list "$_path" --dataset "${I6_DATASET:-dectest}" "$@"
+}
+
+_cmd="${1:-help}"; shift || true
+if [ -n "$_cmd" ] && declare -f "cmd_${_cmd}" > /dev/null; then
+  "cmd_${_cmd}" "$@"
+else
+  cmd_help
+  exit 1
+fi
