@@ -414,8 +414,8 @@ In `.github/workflows/release.yml`:
     - [x] `create [--solution <sol>] [--grants <g>] [--annotation <text>] [--save]` (registers machine key on server)
     - [x] `reqsign --dataset <dataset> --method <METHOD> --path <PATH>` (signs request using machine robot key)
     - [x] `delete <jti>` (revokes machine robot key on the server by JTI)
-  - [ ] Implement `i6 ingest upload` with multi-stream parallel worker execution and live terminal progress bars (TTY-aware fallback).
-  - [ ] Implement `i6 ingest get-url` and `summary`.
+  - [x] Implement `i6 ingest upload` with multi-stream parallel worker execution and live terminal progress bars (TTY-aware fallback).
+  - [x] Implement `i6 ingest get-url` and `summary`.
   - [ ] Implement `i6 pipe list`, `get`, `start <batch-ingest|main>`, and `scheduler <activate|deactivate> <batch-ingest|main>`.
 
 - [ ] **Phase 4: Analytics & ML Inference (`dash`, `infer`)**

@@ -10,18 +10,19 @@ import (
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdauth"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdconfig"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmddataset"
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdingest"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdtokens"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/versionz/version"
 	"github.com/spf13/cobra"
-)
+	)
 
-type tlogger logz.Type
+	type tlogger logz.Type
 
-var logger = logz.Create(tlogger(true))
+	var logger = logz.Create(tlogger(true))
 
-// Prepare constructs the root command tree with context and persistent flags configured.
-func Prepare(ctx context.Context) *cobra.Command {
+	// Prepare constructs the root command tree with context and persistent flags configured.
+	func Prepare(ctx context.Context) *cobra.Command {
 	rootCmd := &cobra.Command{
 		Version: version.Version(),
 		Use:     "i6",
@@ -64,6 +65,9 @@ func Prepare(ctx context.Context) *cobra.Command {
 
 	// Dataset and remote machine key registry command group
 	rootCmd.AddCommand(cmddataset.New(ctx))
+
+	// Lake batch data ingestion command group
+	rootCmd.AddCommand(cmdingest.New(ctx))
 
 	return rootCmd
 	}

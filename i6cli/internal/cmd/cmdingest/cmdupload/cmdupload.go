@@ -1,0 +1,208 @@
+package cmdupload
+
+import (
+	"context"
+	"fmt"
+	"path/filepath"
+	"strings"
+	"time"
+
+	"github.com/dustin/go-humanize"
+	"github.com/infinity6-ai/gox/commonz/logz"
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/ui"
+	"github.com/infinity6-ai/i6sdk/sdkgo/ingest"
+	"github.com/spf13/cobra"
+)
+
+type tlogger logz.Type
+
+var logger = logz.Create(tlogger(true))
+
+// New constructs the 'upload' command under 'ingest'.
+func New(ctx context.Context) *cobra.Command {
+	var (
+		datasetFlag    string
+		tableFlag      string
+		partitionsFlag string
+		workers        int
+		timeout        time.Duration
+	)
+
+	cmd := &cobra.Command{
+		Use:   "upload [<dataset>] <table> <files...>",
+		Short: "Upload files to lake table in parallel with progress bar",
+		Long: `Concurrently uploads local files or glob patterns to a lake table using presigned PUT URLs.
+Renders an interactive terminal progress bar to stderr with non-interactive fallback.`,
+		SilenceUsage:  true,
+		SilenceErrors: true,
+		Args:          cobra.MinimumNArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			c := cmd.Context()
+			if c == nil {
+				c = ctx
+			}
+
+			profileFlag, _ := cmd.Flags().GetString("profile")
+			profile := cliconfig.ResolveProfile(profileFlag, c)
+			cfg, _ := cliconfig.ResolveConfig(profile, c)
+
+			var targetDataset string
+			var targetTable string
+			var filePatterns []string
+
+			if tableFlag != "" {
+				targetTable = tableFlag
+				if datasetFlag != "" {
+					targetDataset = datasetFlag
+					filePatterns = args
+				} else {
+					ds, err := cliconfig.ResolveDataset("", cfg, c)
+					if err == nil && ds != "" {
+						targetDataset = ds
+						filePatterns = args
+					} else if len(args) > 1 {
+						targetDataset = args[0]
+						filePatterns = args[1:]
+					} else {
+						return exitcode.New(exitcode.Usage, "dataset and at least one file are required")
+					}
+				}
+			} else {
+				if datasetFlag != "" {
+					targetDataset = datasetFlag
+					if len(args) < 2 {
+						return exitcode.New(exitcode.Usage, "table and at least one file required: 'i6 ingest upload <table> <files...>'")
+					}
+					targetTable = args[0]
+					filePatterns = args[1:]
+				} else {
+					if len(args) >= 3 {
+						targetDataset = args[0]
+						targetTable = args[1]
+						filePatterns = args[2:]
+					} else if len(args) >= 2 {
+						ds, err := cliconfig.ResolveDataset("", cfg, c)
+						if err == nil && ds != "" {
+							targetDataset = ds
+							targetTable = args[0]
+							filePatterns = args[1:]
+						} else {
+							return exitcode.New(exitcode.Usage, "dataset, table, and at least one file required: 'i6 ingest upload <dataset> <table> <files...>'")
+						}
+					} else {
+						return exitcode.New(exitcode.Usage, "table and at least one file required: 'i6 ingest upload <table> <files...>'")
+					}
+				}
+			}
+
+			if targetDataset == "" {
+				ds, err := cliconfig.ResolveDataset("", cfg, c)
+				if err != nil {
+					return err
+				}
+				targetDataset = ds
+			}
+
+			if len(filePatterns) == 0 {
+				return exitcode.New(exitcode.Usage, "at least one file path or glob pattern is required")
+			}
+
+			var matchedFiles []string
+			for _, pattern := range filePatterns {
+				matches, err := filepath.Glob(pattern)
+				if err == nil && len(matches) > 0 {
+					matchedFiles = append(matchedFiles, matches...)
+				} else {
+					matchedFiles = append(matchedFiles, pattern)
+				}
+			}
+
+			var streams []ingest.StreamItem
+			var totalBytes int64
+			for _, path := range matchedFiles {
+				stream, err := ingest.FromFile(path)
+				if err != nil {
+					return exitcode.Wrap(exitcode.Usage, fmt.Errorf("failed to open file %q: %w", path, err))
+				}
+				streams = append(streams, stream)
+				totalBytes += stream.Size
+			}
+
+			partitionsMap := make(map[string]string)
+			if partitionsFlag != "" {
+				for _, part := range strings.Split(partitionsFlag, ",") {
+					kv := strings.SplitN(strings.TrimSpace(part), "=", 2)
+					if len(kv) == 2 {
+						partitionsMap[strings.TrimSpace(kv[0])] = strings.TrimSpace(kv[1])
+					}
+				}
+			}
+
+			cli, err := cliconfig.NewClient(profile, c)
+			if err != nil {
+				return err
+			}
+
+			bar := ui.NewProgressBar(cmd.ErrOrStderr())
+			opts := ingest.UploadOptions{
+				Dataset:    targetDataset,
+				Table:      targetTable,
+				Partitions: partitionsMap,
+				Streams:    streams,
+				Workers:    workers,
+				Timeout:    timeout,
+				OnProgress: bar.Update,
+			}
+
+			res, err := cli.Ingest().Upload(c, opts)
+			bar.Finish()
+			if err != nil {
+				return exitcode.Wrap(exitcode.General, fmt.Errorf("upload failed: %w", err))
+			}
+
+			formatFlag, _ := cmd.Flags().GetString("format")
+			format, err := outfmt.ParseFormat(formatFlag, outfmt.FormatTable)
+			if err != nil {
+				return err
+			}
+
+			data := outfmt.Data{
+				Headers: []string{"Property", "Value"},
+				Rows: [][]string{
+					{"Ingest ID", res.IngestId},
+					{"Dataset", targetDataset},
+					{"Table", targetTable},
+					{"Files Uploaded", fmt.Sprintf("%d", res.Count)},
+					{"Total Size", humanize.Bytes(uint64(totalBytes))},
+				},
+				QuietId: []string{res.IngestId},
+				Raw:     res.IngestId,
+				JSON: map[string]any{
+					"ingest_id":      res.IngestId,
+					"dataset":        targetDataset,
+					"table":          targetTable,
+					"files_uploaded": res.Count,
+					"total_bytes":    totalBytes,
+				},
+			}
+
+			logger.Debug(c, "ingest-upload-complete", map[string]any{
+				"ingest_id": res.IngestId,
+				"count":     res.Count,
+			})
+
+			return outfmt.Render(cmd.OutOrStdout(), format, data)
+		},
+	}
+
+	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier")
+	cmd.Flags().StringVar(&tableFlag, "table", "", "Target table name")
+	cmd.Flags().StringVar(&partitionsFlag, "partitions", "", "Partition key=value pairs (comma-separated)")
+	cmd.Flags().IntVar(&workers, "workers", 4, "Number of concurrent upload workers")
+	cmd.Flags().DurationVar(&timeout, "timeout", 10*time.Minute, "Upload timeout duration")
+
+	return cmd
+}
