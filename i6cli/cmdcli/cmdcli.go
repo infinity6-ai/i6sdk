@@ -72,10 +72,7 @@ func Prepare(ctx context.Context) *cobra.Command {
 func ExecuteWithCode(ctx context.Context, rootCmd *cobra.Command) int {
 	if err := rootCmd.ExecuteContext(ctx); err != nil {
 		code := exitcode.Code(err)
-		logger.Error(ctx, "cli-error", map[string]any{
-			"exit_code": code,
-			"error":     err.Error(),
-		})
+		logger.Error(ctx, "cli-error", map[string]any{"exit_code": code}, err)
 		return code
 	}
 	return exitcode.Success
