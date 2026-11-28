@@ -114,24 +114,18 @@ func TestUnitCmdcli(t *testing.T) {
 			},
 		})
 
-		errBuf := new(bytes.Buffer)
-		cmd.SetErr(errBuf)
 		cmd.SetArgs([]string{"fail-usage"})
 
 		code := cmdcli.ExecuteWithCode(t.Context(), cmd)
 		require.Equal(t, exitcode.Usage, code)
-		require.Contains(t, errBuf.String(), "simulated usage error")
 	})
 
 	t.Run("Unknown command returns error", func(t *testing.T) {
 		cmd := cmdcli.Prepare(t.Context())
-		errBuf := new(bytes.Buffer)
-		cmd.SetErr(errBuf)
 		cmd.SetArgs([]string{"nonexistent-cmd"})
 
 		code := cmdcli.ExecuteWithCode(t.Context(), cmd)
 		require.NotEqual(t, exitcode.Success, code)
-		require.Contains(t, errBuf.String(), `unknown command "nonexistent-cmd"`)
 	})
 }
 

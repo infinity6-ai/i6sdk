@@ -314,10 +314,6 @@ Store it securely or pass --save to automatically persist it to the active profi
 				JSON:    p,
 			}
 
-			if saveFlag {
-				fmt.Fprintf(cmd.ErrOrStderr(), "Successfully provisioned and saved machine robot key for dataset %q to profile %q\n", dsName, profile)
-			}
-
 			return outfmt.Render(cmd.OutOrStdout(), format, data)
 		},
 	}

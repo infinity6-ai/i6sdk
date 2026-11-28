@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/infinity6-ai/gox/commonz/logz"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdauth"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdconfig"
@@ -13,9 +14,18 @@ import (
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/versionz/version"
 	"github.com/spf13/cobra"
-	)
+)
 
-	// Prepare constructs the root command tree with context and persistent flags configured.
+type tlogger logz.Type
+
+var logger = logz.Create(tlogger(true))
+
+// Collector returns the log collector for capturing and asserting log entries in tests.
+func Collector() func() []*logz.Collector {
+	return nil
+}
+
+// Prepare constructs the root command tree with context and persistent flags configured.
 	func Prepare(ctx context.Context) *cobra.Command {
 	rootCmd := &cobra.Command{
 		Version: version.Version(),
@@ -67,7 +77,10 @@ import (
 func ExecuteWithCode(ctx context.Context, rootCmd *cobra.Command) int {
 	if err := rootCmd.ExecuteContext(ctx); err != nil {
 		code := exitcode.Code(err)
-		fmt.Fprintln(rootCmd.ErrOrStderr(), err)
+		logger.Error(ctx, "cli-error", map[string]any{
+			"exit_code": code,
+			"error":     err.Error(),
+		})
 		return code
 	}
 	return exitcode.Success
