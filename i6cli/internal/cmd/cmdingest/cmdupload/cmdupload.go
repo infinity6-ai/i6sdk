@@ -3,6 +3,7 @@ package cmdupload
 import (
 	"context"
 	"fmt"
+	"os"
 	"path/filepath"
 	"strings"
 	"time"
@@ -27,6 +28,7 @@ func New(ctx context.Context) *cobra.Command {
 		datasetFlag    string
 		tableFlag      string
 		partitionsFlag string
+		ingestIdOut    string
 		workers        int
 		timeout        time.Duration
 	)
@@ -154,13 +156,17 @@ Renders an interactive terminal progress bar to stderr with non-interactive fall
 				Mode:    progressMode,
 				Context: c,
 				OnLog: func(ctx context.Context, prog ingest.UploadProgress) {
-					logger.Info(ctx, "ingest-progress", map[string]any{
+					params := map[string]any{
 						"percent":           fmt.Sprintf("%.1f%%", prog.Percent),
 						"loaded_bytes":      prog.Loaded,
 						"total_bytes":       prog.Total,
 						"completed_streams": prog.CompletedStreams,
 						"total_streams":     prog.TotalStreams,
-					})
+					}
+					if prog.IngestId != "" {
+						params["ingest_id"] = prog.IngestId
+					}
+					logger.Info(ctx, "ingest-progress", params)
 				},
 			})
 			opts := ingest.UploadOptions{
@@ -177,6 +183,19 @@ Renders an interactive terminal progress bar to stderr with non-interactive fall
 			bar.Finish()
 			if err != nil {
 				return exitcode.Wrap(exitcode.General, fmt.Errorf("upload failed: %w", err))
+			}
+
+			if ingestIdOut != "" {
+				if ingestIdOut == "-" {
+					fmt.Fprintln(cmd.OutOrStdout(), res.IngestId)
+					return nil
+				}
+				if err := os.MkdirAll(filepath.Dir(ingestIdOut), 0755); err != nil {
+					return exitcode.Wrap(exitcode.General, fmt.Errorf("failed to create directory for --ingest-id-out: %w", err))
+				}
+				if err := os.WriteFile(ingestIdOut, []byte(res.IngestId+"\n"), 0644); err != nil {
+					return exitcode.Wrap(exitcode.General, fmt.Errorf("failed to write --ingest-id-out file %q: %w", ingestIdOut, err))
+				}
 			}
 
 			formatFlag, _ := cmd.Flags().GetString("format")
@@ -217,6 +236,7 @@ Renders an interactive terminal progress bar to stderr with non-interactive fall
 	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier")
 	cmd.Flags().StringVar(&tableFlag, "table", "", "Target table name")
 	cmd.Flags().StringVar(&partitionsFlag, "partitions", "", "Partition key=value pairs (comma-separated)")
+	cmd.Flags().StringVar(&ingestIdOut, "ingest-id-out", "", "File path to write the assigned Ingest ID (or '-' for raw stdout)")
 	cmd.Flags().IntVar(&workers, "workers", 4, "Number of concurrent upload workers")
 	cmd.Flags().DurationVar(&timeout, "timeout", 10*time.Minute, "Upload timeout duration")
 

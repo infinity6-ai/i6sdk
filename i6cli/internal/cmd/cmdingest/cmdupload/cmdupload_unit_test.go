@@ -76,4 +76,71 @@ func TestUnitCmdUpload(t *testing.T) {
 		require.Contains(t, out, "Files Uploaded")
 		require.Contains(t, out, "2")
 	})
+
+	t.Run("Writes Ingest ID to file when --ingest-id-out <path> is specified", func(t *testing.T) {
+		tmpDir := t.TempDir()
+		f1 := filepath.Join(tmpDir, "file1.json")
+		require.NoError(t, os.WriteFile(f1, []byte(`{"a": 1}`), 0644))
+
+		outIdFile := filepath.Join(tmpDir, "out", "ingest_id.txt")
+
+		ctx := cliconfig.WithConfigDir(t.Context(), tmpDir)
+		profile := "upload-id-file"
+		require.NoError(t, cliconfig.SaveConfig(profile, &cliconfig.Config{
+			UserzUrl:       srv.URL,
+			DecsuiteUrl:    srv.URL,
+			DefaultDataset: "ds-upload-test",
+		}, ctx))
+
+		cmd := cmdupload.New(ctx)
+		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("format", "", "Format")
+
+		outBuf := new(bytes.Buffer)
+		cmd.SetOut(outBuf)
+		cmd.SetArgs([]string{
+			"--table", "relevance-fashion-catalog",
+			"--ingest-id-out", outIdFile,
+			"-p", profile,
+			f1,
+		})
+
+		err := cmd.ExecuteContext(ctx)
+		require.NoError(t, err)
+
+		content, err := os.ReadFile(outIdFile)
+		require.NoError(t, err)
+		require.Equal(t, "ing_test_123\n", string(content))
+	})
+
+	t.Run("Emits raw Ingest ID to stdout when --ingest-id-out - is specified", func(t *testing.T) {
+		tmpDir := t.TempDir()
+		f1 := filepath.Join(tmpDir, "file1.json")
+		require.NoError(t, os.WriteFile(f1, []byte(`{"a": 1}`), 0644))
+
+		ctx := cliconfig.WithConfigDir(t.Context(), tmpDir)
+		profile := "upload-id-stdout"
+		require.NoError(t, cliconfig.SaveConfig(profile, &cliconfig.Config{
+			UserzUrl:       srv.URL,
+			DecsuiteUrl:    srv.URL,
+			DefaultDataset: "ds-upload-test",
+		}, ctx))
+
+		cmd := cmdupload.New(ctx)
+		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("format", "", "Format")
+
+		outBuf := new(bytes.Buffer)
+		cmd.SetOut(outBuf)
+		cmd.SetArgs([]string{
+			"--table", "relevance-fashion-catalog",
+			"--ingest-id-out", "-",
+			"-p", profile,
+			f1,
+		})
+
+		err := cmd.ExecuteContext(ctx)
+		require.NoError(t, err)
+		require.Equal(t, "ing_test_123\n", outBuf.String())
+	})
 }

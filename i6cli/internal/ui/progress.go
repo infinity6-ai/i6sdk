@@ -128,8 +128,13 @@ func (p *ProgressBar) Update(prog ingest.UploadProgress) {
 			}
 		}
 
-		fmt.Fprintf(p.w, "\r[%s] %5.1f%% (%s / %s) [%d/%d streams]",
-			bar, prog.Percent, loadedStr, totalStr, prog.CompletedStreams, prog.TotalStreams)
+		prefix := ""
+		if prog.IngestId != "" {
+			prefix = fmt.Sprintf("[%s] ", prog.IngestId)
+		}
+
+		fmt.Fprintf(p.w, "\r%s[%s] %5.1f%% (%s / %s) [%d/%d streams]",
+			prefix, bar, prog.Percent, loadedStr, totalStr, prog.CompletedStreams, prog.TotalStreams)
 
 	case ProgressModeLog:
 		currentPct := int(prog.Percent)
@@ -141,8 +146,12 @@ func (p *ProgressBar) Update(prog ingest.UploadProgress) {
 			} else {
 				loadedStr := humanize.Bytes(uint64(prog.Loaded))
 				totalStr := humanize.Bytes(uint64(prog.Total))
-				fmt.Fprintf(p.w, "Upload progress: %5.1f%% (%s / %s) [%d/%d streams]\n",
-					prog.Percent, loadedStr, totalStr, prog.CompletedStreams, prog.TotalStreams)
+				prefix := ""
+				if prog.IngestId != "" {
+					prefix = fmt.Sprintf("[%s] ", prog.IngestId)
+				}
+				fmt.Fprintf(p.w, "%sUpload progress: %5.1f%% (%s / %s) [%d/%d streams]\n",
+					prefix, prog.Percent, loadedStr, totalStr, prog.CompletedStreams, prog.TotalStreams)
 			}
 		}
 	}
