@@ -30,6 +30,7 @@ func New(ctx context.Context) *cobra.Command {
 		paramsFlag    string
 		userIdFlag    string
 		sessionIdFlag string
+		eventApiFlag  string
 		limitFlag     int
 		sqliteUrlFlag string
 	)
@@ -118,6 +119,15 @@ func New(ctx context.Context) *cobra.Command {
 				return err
 			}
 
+			eventApi := eventApiFlag
+			if eventApi == "" {
+				if modelName == "relevance-fashion-fbt" {
+					eventApi = "IngestzEventRelevanceFashionEvent"
+				} else {
+					eventApi = "none"
+				}
+			}
+
 			opts := infer.QueryOptions{
 				Dataset:   targetDataset,
 				ModelName: modelName,
@@ -128,6 +138,7 @@ func New(ctx context.Context) *cobra.Command {
 				Params:    queryParams,
 				UserId:    userId,
 				SessionId: sessionId,
+				EventApi:  eventApi,
 				Limit:     limitFlag,
 				SqliteUrl: sqliteUrlFlag,
 			}
@@ -163,6 +174,7 @@ func New(ctx context.Context) *cobra.Command {
 	cmd.Flags().StringVar(&paramsFlag, "params", "", "Custom inference parameters JSON or @filepath")
 	cmd.Flags().StringVar(&userIdFlag, "user-id", "", "User identifier for attribution tracking")
 	cmd.Flags().StringVar(&sessionIdFlag, "session-id", "", "Session identifier for attribution tracking")
+	cmd.Flags().StringVar(&eventApiFlag, "event-api", "", "Event API for telemetry tracking (e.g. IngestzEventRelevanceFashionEvent or none)")
 	cmd.Flags().IntVar(&limitFlag, "limit", 10, "Maximum number of recommendations to return")
 	cmd.Flags().StringVar(&sqliteUrlFlag, "sqlite-url", "", "Custom presigned SQLite download URL")
 
