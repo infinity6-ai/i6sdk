@@ -266,6 +266,29 @@ func (c *Client) Run(ctx context.Context, opts QueryOptions) (map[string]any, er
 		return nil, fmt.Errorf("infer: input query %q returned no inputs: %w", queryInput, err)
 	}
 
+	// Ensure tensor "data" fields that were encoded as JSON strings in SQLite are unmarshaled as arrays
+	var rawTensors map[string]any
+	if err := json.Unmarshal([]byte(*inputsStr), &rawTensors); err == nil {
+		modified := false
+		for _, v := range rawTensors {
+			if tMap, ok := v.(map[string]any); ok {
+				if dataStr, ok := tMap["data"].(string); ok && strings.HasPrefix(strings.TrimSpace(dataStr), "[") {
+					var arr []any
+					if err := json.Unmarshal([]byte(dataStr), &arr); err == nil {
+						tMap["data"] = arr
+						modified = true
+					}
+				}
+			}
+		}
+		if modified {
+			if fixedBytes, err := json.Marshal(rawTensors); err == nil {
+				fixedStr := string(fixedBytes)
+				inputsStr = &fixedStr
+			}
+		}
+	}
+
 	// 3. Run Step 2: Call server-side TensorFlow predict API
 	if c.apis == nil {
 		return nil, fmt.Errorf("infer: apis client not wired for tfzModelPredict")
@@ -426,9 +449,13 @@ func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 		return 400, fmt.Errorf("infer: failed to parse sdkfunc request envelope: %w", err)
 	}
 
-	params := envelope.Req.Input.Params
+	var params any = envelope.Req.Input.Params
 	if params == nil {
-		params = envelope.Req.Input.Skus
+		if envelope.Req.Input.Skus != nil {
+			params = map[string]any{"skus": envelope.Req.Input.Skus}
+		} else {
+			params = map[string]any{"skus": []any{}}
+		}
 	}
 
 	partitions := envelope.Req.Partitions
