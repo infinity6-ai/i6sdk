@@ -10,6 +10,7 @@ import (
 
 	"github.com/infinity6-ai/gox/commonz/logz"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/clipartitions"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
 	"github.com/infinity6-ai/i6sdk/sdkgo/dash"
@@ -51,13 +52,13 @@ func CanonicalQueryName(name string) string {
 // New constructs the 'query' command under 'i6 dash'.
 func New(ctx context.Context) *cobra.Command {
 	var (
-		datasetFlag    string
-		storeIdFlag    string
-		partitionsFlag string
-		paramsFlag     string
-		minMonthFlag   string
-		maxMonthFlag   string
-		sqliteUrlFlag  string
+		datasetFlag        string
+		partitionsFlags    []string
+		partitionsJsonFlag string
+		paramsFlag         string
+		minMonthFlag       string
+		maxMonthFlag       string
+		sqliteUrlFlag      string
 	)
 
 	cmd := &cobra.Command{
@@ -88,21 +89,12 @@ executes pre-aggregated analytical named queries (e.g. funnel, coverage, display
 				return err
 			}
 
-			partitionsMap := make(map[string]string)
-			if partitionsFlag != "" {
-				parts := strings.Split(partitionsFlag, ",")
-				for _, part := range parts {
-					kv := strings.SplitN(strings.TrimSpace(part), "=", 2)
-					if len(kv) == 2 {
-						partitionsMap[strings.TrimSpace(kv[0])] = strings.TrimSpace(kv[1])
-					}
-				}
-			}
-			if storeIdFlag != "" {
-				partitionsMap["store_id"] = storeIdFlag
+			partitionsMap, err := clipartitions.Resolve(partitionsFlags, partitionsJsonFlag)
+			if err != nil {
+				return exitcode.Wrap(exitcode.Usage, err)
 			}
 			if _, ok := partitionsMap["store_id"]; !ok {
-				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("store_id partition is required (provide --store-id <id> or --partitions store_id=<id>)"))
+				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("partition \"store_id\" is required (provide --partitions store_id=<val> or I6_CLI_PARTITIONS)"))
 			}
 
 			var queryParams any
@@ -180,8 +172,8 @@ executes pre-aggregated analytical named queries (e.g. funnel, coverage, display
 	}
 
 	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or I6_CLI_DATASET)")
-	cmd.Flags().StringVar(&storeIdFlag, "store-id", "", "Target store ID partition (required)")
-	cmd.Flags().StringVar(&partitionsFlag, "partitions", "", "Partition key=value pairs (comma-separated)")
+	cmd.Flags().StringArrayVar(&partitionsFlags, "partitions", nil, "Partition 'k=v&x=y' pairs (repeatable, or I6_CLI_PARTITIONS)")
+	cmd.Flags().StringVar(&partitionsJsonFlag, "partitions-json", "", "Partition key-values as JSON string or @filepath")
 	cmd.Flags().StringVar(&paramsFlag, "params", "", "Query parameters JSON string or @filepath")
 	cmd.Flags().StringVar(&minMonthFlag, "min-month", "", "First year-month of period (e.g. 2026-07)")
 	cmd.Flags().StringVar(&maxMonthFlag, "max-month", "", "Last year-month of period (e.g. 2026-11)")

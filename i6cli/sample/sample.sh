@@ -96,7 +96,7 @@ function cmd_funcs_describe() {
 
 function cmd_funcs_run() {
   local _func="product-relevance-fashion-fbt"
-  local _store="${I6_CLI_STORE:-}"
+  local _store="${I6_CLI_STORE:-1}"
   if [ -n "$1" ] && [[ "$1" != -* ]]; then
     _func="$1"
     shift
@@ -105,14 +105,8 @@ function cmd_funcs_run() {
     _store="$1"
     shift
   fi
-  if [ -z "$_store" ]; then
-    echo "Error: store_id is required (no default value)." >&2
-    echo "Usage: ./sample.sh funcs_run [func_id] <store_id> [options...]" >&2
-    echo "   or: I6_CLI_STORE=<store_id> ./sample.sh funcs_run [func_id] [options...]" >&2
-    exit 2
-  fi
   go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" funcs run "$_func" \
-    --store-id "$_store" \
+    --partitions "store_id=$_store" \
     --dataset "${I6_CLI_DATASET:-dectest}" \
     "$@"
 }
@@ -128,7 +122,7 @@ function cmd_infer_metadata() {
 
 function cmd_infer_run() {
   local _model="relevance-fashion-fbt"
-  local _store="${I6_CLI_STORE:-}"
+  local _store="${I6_CLI_STORE:-1}"
   if [ -n "$1" ] && [[ "$1" != -* ]]; then
     _model="$1"
     shift
@@ -137,14 +131,8 @@ function cmd_infer_run() {
     _store="$1"
     shift
   fi
-  if [ -z "$_store" ]; then
-    echo "Error: store_id is required (no default value)." >&2
-    echo "Usage: ./sample.sh infer_run [model] <store_id> [options...]" >&2
-    echo "   or: I6_CLI_STORE=<store_id> ./sample.sh infer_run [model] [options...]" >&2
-    exit 2
-  fi
   go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" infer run "$_model" \
-    --store-id "$_store" \
+    --partitions "store_id=$_store" \
     --dataset "${I6_CLI_DATASET:-dectest}" \
     "$@"
 }
@@ -177,13 +165,13 @@ function cmd_dash_query() {
     _query="$1"
     shift
   fi
-  local _store="1"
+  local _store="${I6_CLI_STORE:-1}"
   if [ -n "$1" ] && [[ "$1" != -* ]]; then
     _store="$1"
     shift
   fi
   go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" dash query "$_query" \
-    --store-id "$_store" \
+    --partitions "store_id=$_store" \
     --dataset "${I6_CLI_DATASET:-dectest}" \
     "$@"
 }

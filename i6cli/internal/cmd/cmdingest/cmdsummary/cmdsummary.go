@@ -8,6 +8,7 @@ import (
 	"github.com/infinity6-ai/gox/commonz/validation/checked"
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapiloadresultbatchsummary"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/clipartitions"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
@@ -23,8 +24,9 @@ var logger = logz.Create(tlogger(true))
 // New constructs the 'summary' command under 'ingest'.
 func New(ctx context.Context) *cobra.Command {
 	var (
-		datasetFlag string
-		storeIdFlag string
+		datasetFlag        string
+		partitionsFlags    []string
+		partitionsJsonFlag string
 	)
 
 	cmd := &cobra.Command{
@@ -60,10 +62,15 @@ func New(ctx context.Context) *cobra.Command {
 				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("invalid table %q: %w", targetTable, err))
 			}
 
+			partitionsMap, err := clipartitions.Resolve(partitionsFlags, partitionsJsonFlag)
+			if err != nil {
+				return exitcode.Wrap(exitcode.Usage, err)
+			}
+
 			var stId storeid.StoreId
-			if storeIdFlag != "" {
-				if err := checked.Set(&stId, storeIdFlag); err != nil {
-					return exitcode.Wrap(exitcode.Usage, fmt.Errorf("invalid store id %q: %w", storeIdFlag, err))
+			if s, ok := partitionsMap["store_id"]; ok && s != "" {
+				if err := checked.Set(&stId, s); err != nil {
+					return exitcode.Wrap(exitcode.Usage, fmt.Errorf("invalid store id %q: %w", s, err))
 				}
 			}
 
@@ -134,7 +141,8 @@ func New(ctx context.Context) *cobra.Command {
 	}
 
 	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier")
-	cmd.Flags().StringVar(&storeIdFlag, "store-id", "", "Target store ID filter")
+	cmd.Flags().StringArrayVar(&partitionsFlags, "partitions", nil, "Partition 'k=v&x=y' filter (repeatable, or I6_CLI_PARTITIONS)")
+	cmd.Flags().StringVar(&partitionsJsonFlag, "partitions-json", "", "Partition key-values as JSON string or @filepath")
 
 	return cmd
 }

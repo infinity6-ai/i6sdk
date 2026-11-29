@@ -5,12 +5,12 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"strings"
 	"time"
 
 	"github.com/dustin/go-humanize"
 	"github.com/infinity6-ai/gox/commonz/logz"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/clipartitions"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/ui"
@@ -25,12 +25,13 @@ var logger = logz.Create(tlogger(true))
 // New constructs the 'upload' command under 'ingest'.
 func New(ctx context.Context) *cobra.Command {
 	var (
-		datasetFlag    string
-		tableFlag      string
-		partitionsFlag string
-		ingestIdOut    string
-		workers        int
-		timeout        time.Duration
+		datasetFlag        string
+		tableFlag          string
+		partitionsFlags    []string
+		partitionsJsonFlag string
+		ingestIdOut        string
+		workers            int
+		timeout            time.Duration
 	)
 
 	cmd := &cobra.Command{
@@ -133,14 +134,9 @@ Renders an interactive terminal progress bar to stderr with non-interactive fall
 				totalBytes += stream.Size
 			}
 
-			partitionsMap := make(map[string]string)
-			if partitionsFlag != "" {
-				for _, part := range strings.Split(partitionsFlag, ",") {
-					kv := strings.SplitN(strings.TrimSpace(part), "=", 2)
-					if len(kv) == 2 {
-						partitionsMap[strings.TrimSpace(kv[0])] = strings.TrimSpace(kv[1])
-					}
-				}
+			partitionsMap, err := clipartitions.Resolve(partitionsFlags, partitionsJsonFlag)
+			if err != nil {
+				return exitcode.Wrap(exitcode.Usage, err)
 			}
 
 			cli, err := cliconfig.NewClient(profile, c)
@@ -235,7 +231,8 @@ Renders an interactive terminal progress bar to stderr with non-interactive fall
 
 	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier")
 	cmd.Flags().StringVar(&tableFlag, "table", "", "Target table name")
-	cmd.Flags().StringVar(&partitionsFlag, "partitions", "", "Partition key=value pairs (comma-separated)")
+	cmd.Flags().StringArrayVar(&partitionsFlags, "partitions", nil, "Partition 'k=v&x=y' pairs (repeatable, or I6_CLI_PARTITIONS)")
+	cmd.Flags().StringVar(&partitionsJsonFlag, "partitions-json", "", "Partition key-values as JSON string or @filepath")
 	cmd.Flags().StringVar(&ingestIdOut, "ingest-id-out", "", "File path to write the assigned Ingest ID (or '-' for raw stdout)")
 	cmd.Flags().IntVar(&workers, "workers", 4, "Number of concurrent upload workers")
 	cmd.Flags().DurationVar(&timeout, "timeout", 10*time.Minute, "Upload timeout duration")

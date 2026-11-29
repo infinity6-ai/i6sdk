@@ -10,6 +10,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/infinity6-ai/gox/commonz/logz"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/clipartitions"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
 	"github.com/infinity6-ai/i6sdk/sdkgo/infer"
@@ -23,16 +24,17 @@ var logger = logz.Create(tlogger(true))
 // New constructs the 'run' command under 'i6 infer'.
 func New(ctx context.Context) *cobra.Command {
 	var (
-		datasetFlag   string
-		storeIdFlag   string
-		versionFlag   string
-		skusFlag      string
-		paramsFlag    string
-		userIdFlag    string
-		sessionIdFlag string
-		eventApiFlag  string
-		limitFlag     int
-		sqliteUrlFlag string
+		datasetFlag        string
+		partitionsFlags    []string
+		partitionsJsonFlag string
+		versionFlag        string
+		skusFlag           string
+		paramsFlag         string
+		userIdFlag         string
+		sessionIdFlag      string
+		eventApiFlag       string
+		limitFlag          int
+		sqliteUrlFlag      string
 	)
 
 	cmd := &cobra.Command{
@@ -63,14 +65,22 @@ func New(ctx context.Context) *cobra.Command {
 				return err
 			}
 
-			if storeIdFlag == "" {
-				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("store_id is required (provide --store-id <id>)"))
+			partitionsMap, err := clipartitions.Resolve(partitionsFlags, partitionsJsonFlag)
+			if err != nil {
+				return exitcode.Wrap(exitcode.Usage, err)
+			}
+			if _, ok := partitionsMap["store_id"]; !ok {
+				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("partition \"store_id\" is required (provide --partitions store_id=<val> or I6_CLI_PARTITIONS)"))
 			}
 
 			modelVersion := versionFlag
 			if modelVersion == "" {
+				modelVersion = partitionsMap["version"]
+			}
+			if modelVersion == "" {
 				modelVersion = "v1"
 			}
+			partitionsMap["version"] = modelVersion
 
 			userId := userIdFlag
 			if userId == "" {
@@ -125,18 +135,15 @@ func New(ctx context.Context) *cobra.Command {
 			}
 
 			opts := infer.QueryOptions{
-				Dataset:   targetDataset,
-				ModelName: modelName,
-				Partitions: map[string]string{
-					"store_id": storeIdFlag,
-					"version":  modelVersion,
-				},
-				Params:    queryParams,
-				UserId:    userId,
-				SessionId: sessionId,
-				EventApi:  eventApi,
-				Limit:     limitFlag,
-				SqliteUrl: sqliteUrlFlag,
+				Dataset:    targetDataset,
+				ModelName:  modelName,
+				Partitions: partitionsMap,
+				Params:     queryParams,
+				UserId:     userId,
+				SessionId:  sessionId,
+				EventApi:   eventApi,
+				Limit:      limitFlag,
+				SqliteUrl:  sqliteUrlFlag,
 			}
 
 			resultMap, err := cli.Infer().Run(c, opts)
@@ -156,7 +163,7 @@ func New(ctx context.Context) *cobra.Command {
 				"dataset":    targetDataset,
 				"model_name": modelName,
 				"version":    modelVersion,
-				"store_id":   storeIdFlag,
+				"partitions": partitionsMap,
 			})
 
 			return outfmt.Render(cmd.OutOrStdout(), format, data)
@@ -164,7 +171,8 @@ func New(ctx context.Context) *cobra.Command {
 	}
 
 	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or I6_CLI_DATASET)")
-	cmd.Flags().StringVar(&storeIdFlag, "store-id", "", "Target store ID partition (required)")
+	cmd.Flags().StringArrayVar(&partitionsFlags, "partitions", nil, "Partition 'k=v&x=y' pairs (repeatable, or I6_CLI_PARTITIONS)")
+	cmd.Flags().StringVar(&partitionsJsonFlag, "partitions-json", "", "Partition key-values as JSON string or @filepath")
 	cmd.Flags().StringVar(&versionFlag, "version", "v1", "Model version (default: v1)")
 	cmd.Flags().StringVar(&skusFlag, "skus", "", "Comma-separated list of SKU IDs for candidate generation")
 	cmd.Flags().StringVar(&paramsFlag, "params", "", "Custom inference parameters JSON or @filepath")

@@ -250,11 +250,11 @@ func TestUnitInfer3StepPipeline(t *testing.T) {
 			Dataset:      opts.Dataset,
 			ModelName:    opts.ModelName,
 			ModelVersion: opts.Partitions["version"],
-			StoreId:      opts.Partitions["store_id"],
 			SessionId:    opts.SessionId,
 			UserId:       opts.UserId,
 			RecId:        res["rec_id"].(string),
 			EventApi:     opts.EventApi,
+			Partitions:   opts.Partitions,
 			Req: map[string]any{
 				"input": map[string]any{
 					"skus": []any{"sku-in-cart"}, // in cart!

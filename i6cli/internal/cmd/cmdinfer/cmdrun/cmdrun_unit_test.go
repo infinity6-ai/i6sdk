@@ -83,7 +83,7 @@ func TestUnitInferRun(t *testing.T) {
 		cmd.SetArgs([]string{
 			"relevance-fashion-fbt",
 			"-p", profile,
-			"--store-id", "1",
+			"--partitions", "store_id=1",
 			"--skus", "sku-in-cart",
 			"--sqlite-url", storageSrv.URL,
 		})
@@ -98,5 +98,28 @@ func TestUnitInferRun(t *testing.T) {
 		require.Contains(t, out, "0.9500")
 		require.Contains(t, out, "sku-rec-2")
 		require.Contains(t, out, "0.8500")
+	})
+
+	t.Run("Fails when store_id partition is missing", func(t *testing.T) {
+		tmpDir := t.TempDir()
+		ctx := cliconfig.WithConfigDir(t.Context(), tmpDir)
+		profile := "infer-err-profile"
+		require.NoError(t, cliconfig.SaveConfig(profile, &cliconfig.Config{
+			DefaultDataset: "dectest",
+		}, ctx))
+
+		cmd := cmdrun.New(ctx)
+		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+
+		outBuf := new(bytes.Buffer)
+		cmd.SetOut(outBuf)
+		cmd.SetArgs([]string{
+			"relevance-fashion-fbt",
+			"-p", profile,
+		})
+
+		err := cmd.ExecuteContext(ctx)
+		require.Error(t, err)
+		require.Contains(t, err.Error(), `partition "store_id" is required`)
 	})
 }

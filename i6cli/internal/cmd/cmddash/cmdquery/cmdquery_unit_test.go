@@ -71,7 +71,7 @@ func TestUnitDashQuery(t *testing.T) {
 		cmd.SetArgs([]string{
 			"funnel",
 			"-p", profile,
-			"--store-id", "1",
+			"--partitions", "store_id=1",
 			"--sqlite-url", storageSrv.URL,
 		})
 
@@ -111,7 +111,7 @@ func TestUnitDashQuery(t *testing.T) {
 		cmd.SetArgs([]string{
 			"custom-summary",
 			"-p", profile,
-			"--store-id", "1",
+			"--partitions", "store_id=1",
 			"--sqlite-url", storageSrv.URL,
 		})
 
@@ -146,6 +146,6 @@ func TestUnitDashQuery(t *testing.T) {
 
 		err := cmd.ExecuteContext(ctx)
 		require.Error(t, err)
-		require.Contains(t, err.Error(), "store_id partition is required")
+		require.Contains(t, err.Error(), `partition "store_id" is required`)
 	})
 }

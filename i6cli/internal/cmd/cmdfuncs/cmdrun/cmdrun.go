@@ -11,6 +11,7 @@ import (
 	"github.com/infinity6-ai/gox/commonz/logz"
 	"github.com/infinity6-ai/i6sdk/apicollectionz/apicollectionz"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/clipartitions"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
@@ -50,11 +51,11 @@ func resolveFuncId(query string) (sdkfuncz.Func, error) {
 // New constructs the 'run' command under 'i6 funcs'.
 func New(ctx context.Context) *cobra.Command {
 	var (
-		datasetFlag    string
-		storeIdFlag    string
-		partitionsFlag string
-		paramsFlag     string
-		sqliteUrlFlag  string
+		datasetFlag        string
+		partitionsFlags    []string
+		partitionsJsonFlag string
+		paramsFlag         string
+		sqliteUrlFlag      string
 	)
 
 	cmd := &cobra.Command{
@@ -122,18 +123,9 @@ func New(ctx context.Context) *cobra.Command {
 			}
 
 			// 2. Build partitions block
-			partitionsMap := make(map[string]string)
-			if partitionsFlag != "" {
-				parts := strings.Split(partitionsFlag, ",")
-				for _, part := range parts {
-					kv := strings.SplitN(strings.TrimSpace(part), "=", 2)
-					if len(kv) == 2 {
-						partitionsMap[strings.TrimSpace(kv[0])] = strings.TrimSpace(kv[1])
-					}
-				}
-			}
-			if storeIdFlag != "" {
-				partitionsMap["store_id"] = storeIdFlag
+			partitionsMap, err := clipartitions.Resolve(partitionsFlags, partitionsJsonFlag)
+			if err != nil {
+				return exitcode.Wrap(exitcode.Usage, err)
 			}
 
 			// 3. Assemble JSON envelope {"req": {"input": {...}, "partitions": {...}}}
@@ -215,8 +207,8 @@ func New(ctx context.Context) *cobra.Command {
 	}
 
 	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or I6_CLI_DATASET)")
-	cmd.Flags().StringVar(&storeIdFlag, "store-id", "", "Target store ID partition")
-	cmd.Flags().StringVar(&partitionsFlag, "partitions", "", "Partition key=value pairs (comma-separated)")
+	cmd.Flags().StringArrayVar(&partitionsFlags, "partitions", nil, "Partition 'k=v&x=y' pairs (repeatable, or I6_CLI_PARTITIONS)")
+	cmd.Flags().StringVar(&partitionsJsonFlag, "partitions-json", "", "Partition key-values as JSON string or @filepath")
 	cmd.Flags().StringVar(&paramsFlag, "params", "", "Function input parameters JSON string or @filepath")
 	cmd.Flags().StringVar(&sqliteUrlFlag, "sqlite-url", "", "Custom presigned SQLite download URL (for client_query)")
 

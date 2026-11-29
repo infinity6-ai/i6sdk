@@ -134,7 +134,7 @@ Server-side key management where a dataset can have multiple registered machine 
   - Renders live interactive terminal progress bars (multi-stream overall and per-file progress) with non-interactive TTY fallback to stderr (`--progress [bar|log|none]`).
   - With `--ingest-id-out <path>`, writes the assigned Ingest ID directly to a file (or emits raw to stdout if `-`) for scripting and downstream pipelines.
 - `i6 ingest get-url <table> [--dataset <dataset>] [--partitions key=val] [--amount N]`: Generates raw signed PUT upload URLs.
-- `i6 ingest summary <table> [--dataset <dataset>] [--store-id <store-id>]`: Checks batch lake validation status and summary.
+- `i6 ingest summary <table> [--dataset <dataset>] [--partitions key=val]`: Checks batch lake validation status and summary.
 
 ### E. Pipeline Orchestration (`i6 pipe`)
 - `i6 pipe list [--dataset <dataset>] [--solution-domain <sol>] [--status <status>] [--name <name>] [--limit N]`:
@@ -149,19 +149,19 @@ Server-side key management where a dataset can have multiple registered machine 
   - Manages recurring automated pipeline schedules.
 
 ### F. Analytics & Dashboards (`i6 dash`)
-- `i6 dash query <query-name> [--dataset <dataset>] [--store-id <store_id>] [--partitions key=val,...]`:
+- `i6 dash query <query-name> [--dataset <dataset>] [--partitions k=v&x=y] [--partitions-json <json>]`:
   - Downloads and caches analytical SQLite databases via `c.Dash()`.
   - Executes stored named queries and outputs formatted results (table, TSV, or JSON).
 
 ### G. Inference & Scoring (`i6 infer`)
-- `i6 infer run <model-name> [--dataset <dataset>] [--store-id <store_id>] [--skus <sku1,sku2...>] [--params <json-or-file>]`:
+- `i6 infer run <model-name> [--dataset <dataset>] [--partitions k=v&x=y] [--partitions-json <json>] [--skus <sku1,sku2...>] [--params <json-or-file>]`:
   - Executes candidate generation -> remote TF scoring -> hydration.
 - `i6 infer metadata <model-name> [--version <version>]`: Fetches model schema and signature metadata.
 
 ### H. Dynamic Function Reflection (`i6 funcs`)
 - `i6 funcs list [--type <typ>]`: Catalogs registered SDK functions.
 - `i6 funcs describe <func-id>`: Inspects schemas, data refs, and telemetry event API.
-- `i6 funcs run <func-id> [--dataset <dataset>] [--store-id <store_id>] [--params <json>]`: Executes function dynamically.
+- `i6 funcs run <func-id> [--dataset <dataset>] [--partitions k=v&x=y] [--partitions-json <json>] [--params <json>]`: Executes function dynamically.
 
 ### I. Platform RPC Reflection (`i6 apis`)
 Dynamic inspection and invocation of all 60+ registered platform RPC endpoints:

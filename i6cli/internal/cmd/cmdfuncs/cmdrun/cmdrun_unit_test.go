@@ -79,7 +79,7 @@ func TestUnitFuncsRun(t *testing.T) {
 		cmd.SetArgs([]string{
 			"product-relevance-fashion-dash-funnel",
 			"-p", profile,
-			"--store-id", "1",
+			"--partitions", "store_id=1",
 			"--format", "json",
 		})
 
@@ -159,7 +159,7 @@ func TestUnitFuncsRun(t *testing.T) {
 		cmd.SetArgs([]string{
 			"product-relevance-fashion-fbt",
 			"-p", profile,
-			"--store-id", "1",
+			"--partitions", "store_id=1",
 			"--params", `{"skus": []}`,
 			"--format", "json",
 		})

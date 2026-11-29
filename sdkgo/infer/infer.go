@@ -39,7 +39,6 @@ type SelectOptions struct {
 	Dataset       string
 	ModelName     string
 	ModelVersion  string
-	StoreId       string
 	SessionId     string
 	UserId        string
 	RecId         string
@@ -401,12 +400,9 @@ func (c *Client) SelectResults(ctx context.Context, opts SelectOptions) (map[str
 		return nil, fmt.Errorf("infer: select_results must return a value")
 	}
 
-	storeId := opts.StoreId
-	if storeId == "" && opts.Partitions != nil {
+	storeId := "1"
+	if opts.Partitions != nil && opts.Partitions["store_id"] != "" {
 		storeId = opts.Partitions["store_id"]
-	}
-	if storeId == "" {
-		storeId = "1"
 	}
 
 	modelVersion := opts.ModelVersion
@@ -500,11 +496,6 @@ func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 
 	recId, _ := results["rec_id"].(string)
 
-	storeId := "1"
-	if s, ok := partitions["store_id"]; ok && s != "" {
-		storeId = s
-	}
-
 	var reqGeneric any
 	if err := json.Unmarshal(rawFn, &reqGeneric); err != nil {
 		return 500, fmt.Errorf("infer: failed to parse request payload: %w", err)
@@ -520,7 +511,6 @@ func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 		Dataset:      envelope.Req.Input.Dataset,
 		ModelName:    modelName,
 		ModelVersion: partitions["version"],
-		StoreId:      storeId,
 		SessionId:    envelope.Req.Input.SessionId,
 		UserId:       envelope.Req.Input.UserId,
 		RecId:        recId,
