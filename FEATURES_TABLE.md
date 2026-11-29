@@ -55,7 +55,7 @@ Specific language implementations, method signatures, behaviors, and nuances are
 
 ### 1. Model Get API (`dsz_model_get`)
 * All three SDKs match the backend server schema:
-  - Request: `POST /api/model/dataset/{dataset}/signed-get/{model_name}` with JSON body `{"model_version": "...", "model_partitions": {...}}`.
+  - Request: `POST /api/ds/dataset/{dataset}/model-signed-get/{model_name}` with JSON body `{"model_version": "...", "model_partitions": {...}}`.
   - Response: Parses `resp.urls` to locate `name == "sqlite.bin"`.
 
 ### 2. Method Naming Discrepancies

@@ -56,7 +56,7 @@ type Api struct {
 func (d *Api) ApiRoute() apiz.ApiSpec {
 	return apiz.ApiSpec{
 		Method: "POST",
-		Path:   "/api/model/dataset/{dataset}/signed-get/{model_name}",
+		Path:   "/api/ds/dataset/{dataset}/model-signed-get/{model_name}",
 		Desc: func() *schemaz.Desc {
 			return &schemaz.Desc{
 				Labels: map[string]string{

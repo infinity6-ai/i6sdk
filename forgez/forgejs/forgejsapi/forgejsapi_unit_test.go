@@ -385,7 +385,7 @@ func TestUnitModelzApiSignedGetParseApi(t *testing.T) {
 	require.Equal(t, "dsz-model-get", parsed.Spec.Id)
 	require.Equal(t, "apiDszModelGet", parsed.Spec.CamelId)
 	require.Equal(t, "POST", parsed.Spec.Method)
-	require.Equal(t, "/api/model/dataset/{dataset}/signed-get/{model_name}", parsed.Spec.Path)
+	require.Equal(t, "/api/ds/dataset/{dataset}/model-signed-get/{model_name}", parsed.Spec.Path)
 
 	require.Equal(t, "apiDszModelGetParams", parsed.Req.Params.Head.Typ)
 	require.Equal(t, "params", parsed.Req.Params.Head.Name)

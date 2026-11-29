@@ -444,7 +444,7 @@ func TestUnitClientConstruction(t *testing.T) {
 		tsDecsuite := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusOK)
-			if strings.Contains(r.URL.Path, "/signed-get/") {
+			if strings.Contains(r.URL.Path, "/model-signed-get/") {
 				_, _ = w.Write([]byte(fmt.Sprintf(`{"urls":[{"name":"sqlite.bin","url":%q}]}`, tsStorage.URL)))
 			} else {
 				_, _ = w.Write([]byte(`{}`))
@@ -455,11 +455,7 @@ func TestUnitClientConstruction(t *testing.T) {
 		tsTfinfer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusOK)
-			if strings.Contains(r.URL.Path, "/signed-get/") {
-				_, _ = w.Write([]byte(fmt.Sprintf(`{"urls":[{"name":"sqlite.bin","url":%q}]}`, tsStorage.URL)))
-			} else {
-				_, _ = w.Write([]byte(`{"outputs":"{\"scores\":[0.99]}"}`))
-			}
+			_, _ = w.Write([]byte(`{"outputs":"{\"scores\":[0.99]}"}`))
 		}))
 		defer tsTfinfer.Close()
 

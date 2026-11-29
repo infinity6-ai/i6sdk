@@ -16,7 +16,7 @@ class TestInfer(unittest.TestCase):
             url: str, method: str, headers: Dict[str, str], body: Any, timeout: float
         ) -> Tuple[int, Dict[str, str], str]:
             calls.append({"url": url, "method": method, "headers": headers, "body": body})
-            if "/api/model/dataset/dectest/signed-get/relevance-fashion-fbt" in url:
+            if "/api/ds/dataset/dectest/model-signed-get/relevance-fashion-fbt" in url:
                 # Backend returns urls list
                 return 200, {"content-type": "application/json"}, json.dumps({
                     "urls": [
