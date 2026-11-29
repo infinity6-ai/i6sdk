@@ -59,6 +59,7 @@ func New(ctx context.Context) *cobra.Command {
 		minMonthFlag       string
 		maxMonthFlag       string
 		sqliteUrlFlag      string
+		tableFlag          string
 	)
 
 	cmd := &cobra.Command{
@@ -131,6 +132,7 @@ executes pre-aggregated analytical named queries (e.g. funnel, coverage, display
 			opts := dash.QueryOptions{
 				Dataset:    targetDataset,
 				DashName:   queryName,
+				Table:      tableFlag,
 				Partitions: partitionsMap,
 				Params:     queryParams,
 				SqliteUrl:  sqliteUrlFlag,
@@ -169,6 +171,7 @@ executes pre-aggregated analytical named queries (e.g. funnel, coverage, display
 	}
 
 	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or I6_CLI_DATASET)")
+	cmd.Flags().StringVar(&tableFlag, "table", "", "Target table in data lake (default: results.relevance-fashion-store-dash)")
 	cmd.Flags().StringArrayVar(&partitionsFlags, "partitions", nil, "Partition 'k=v&x=y' pairs (repeatable, or I6_CLI_PARTITIONS)")
 	cmd.Flags().StringVar(&partitionsJsonFlag, "partitions-json", "", "Partition key-values as JSON string or @filepath")
 	cmd.Flags().StringVar(&paramsFlag, "params", "", "Query parameters JSON string or @filepath")

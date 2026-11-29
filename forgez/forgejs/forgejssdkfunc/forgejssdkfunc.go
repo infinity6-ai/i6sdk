@@ -224,6 +224,9 @@ func Write(ctx context.Context, sdkFuncs []*moldsdkfunc.SdkFunc) string {
 			writeln(&decl, "  const ret = await dash.query({")
 			writeln(&decl, "    dataset: req.input.dataset,")
 			writeln(&decl, "    dashName: \"%s\",", fn.Spec.Id)
+			if fn.Spec.Table != "" {
+				writeln(&decl, "    table: \"%s\",", fn.Spec.Table)
+			}
 			if hasInputParams(fn) {
 				writeln(&decl, "    params: req.input,")
 			}

@@ -263,6 +263,9 @@ func Write(ctx context.Context, sdkFuncs []*moldsdkfunc.SdkFunc) string {
 			writeln(&decl, "    query_opts: Dict[str, Any] = {")
 			writeln(&decl, "        \"dataset\": req_input.get(\"dataset\"),")
 			writeln(&decl, "        \"dash_name\": %q,", fn.Spec.Id)
+			if fn.Spec.Table != "" {
+				writeln(&decl, "        \"table\": %q,", fn.Spec.Table)
+			}
 			writeln(&decl, "        \"partitions\": partitions,")
 			writeln(&decl, "        \"service_options\": opts,")
 			writeln(&decl, "    }")

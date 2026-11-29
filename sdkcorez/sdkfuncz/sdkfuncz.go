@@ -23,6 +23,7 @@ type Spec struct {
 	Desc     func() *schemaz.Desc
 	Typ      Typ
 	EventApi string
+	Table    string
 }
 
 type Func interface {

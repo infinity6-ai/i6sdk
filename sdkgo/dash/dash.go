@@ -21,9 +21,27 @@ import (
 type QueryOptions struct {
 	Dataset    string            `json:"dataset"`
 	DashName   string            `json:"dash_name"`
+	Table      string            `json:"table,omitempty"`
 	Partitions map[string]string `json:"partitions,omitempty"`
 	Params     any               `json:"params,omitempty"`
 	SqliteUrl  string            `json:"sqlite_url,omitempty"`
+}
+
+// PartitionPath builds a canonical hive partition path (e.g. k1=v1/k2=v2) from a partitions map.
+func PartitionPath(partitions map[string]string) string {
+	if len(partitions) == 0 {
+		return ""
+	}
+	keys := make([]string, 0, len(partitions))
+	for k := range partitions {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	parts := make([]string, len(keys))
+	for i, k := range keys {
+		parts[i] = fmt.Sprintf("%s=%s", k, partitions[k])
+	}
+	return strings.Join(parts, "/")
 }
 
 // PartitionsKey builds a deterministic cache partition key from a partitions map.
@@ -78,15 +96,18 @@ func (c *Client) ResolveSqliteUrl(ctx context.Context, opts QueryOptions) (strin
 		return "", fmt.Errorf("dash: dataset is required to resolve sqlite url")
 	}
 
-	storeId := ""
-	if opts.Partitions != nil {
-		storeId = opts.Partitions["store_id"]
-	}
-	if storeId == "" {
-		return "", fmt.Errorf("dash: partition \"store_id\" is required")
+	table := opts.Table
+	if table == "" {
+		table = "results.relevance-fashion-store-dash"
 	}
 
-	pathStr := fmt.Sprintf("i6tb://results.relevance-fashion-store-dash/store_id=%s/sqlite.bin", storeId)
+	partStr := PartitionPath(opts.Partitions)
+	var pathStr string
+	if partStr != "" {
+		pathStr = fmt.Sprintf("i6tb://%s/%s/sqlite.bin", table, partStr)
+	} else {
+		pathStr = fmt.Sprintf("i6tb://%s/sqlite.bin", table)
+	}
 
 	if c.apis == nil {
 		return "", fmt.Errorf("dash: cannot resolve signed url: apis client not wired")
@@ -203,6 +224,7 @@ func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 	opts := QueryOptions{
 		Dataset:    envelope.Req.Input.Dataset,
 		DashName:   spec.Id,
+		Table:      spec.Table,
 		Partitions: envelope.Req.Partitions,
 		Params:     envelope.Req.Input.Params,
 	}

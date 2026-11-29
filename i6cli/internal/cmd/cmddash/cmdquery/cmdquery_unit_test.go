@@ -125,10 +125,17 @@ func TestUnitDashQuery(t *testing.T) {
 		require.Contains(t, out, "USD")
 	})
 
-	t.Run("Requires store-id partition", func(t *testing.T) {
+	t.Run("Executes without partitions", func(t *testing.T) {
 		tmpDir := t.TempDir()
+		dbPath := createTestSqliteDb(t, tmpDir)
+
+		storageSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			http.ServeFile(w, r, dbPath)
+		}))
+		defer storageSrv.Close()
+
 		ctx := cliconfig.WithConfigDir(t.Context(), tmpDir)
-		profile := "dash-err-profile"
+		profile := "dash-nopart-profile"
 		require.NoError(t, cliconfig.SaveConfig(profile, &cliconfig.Config{
 			DefaultDataset: "ds-test",
 		}, ctx))
@@ -140,12 +147,15 @@ func TestUnitDashQuery(t *testing.T) {
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
 		cmd.SetArgs([]string{
-			"funnel",
+			"custom-summary",
 			"-p", profile,
+			"--sqlite-url", storageSrv.URL,
 		})
 
 		err := cmd.ExecuteContext(ctx)
-		require.Error(t, err)
-		require.Contains(t, err.Error(), `partition "store_id" is required`)
+		require.NoError(t, err)
+		
+		out := outBuf.String()
+		require.Contains(t, out, "TOTAL REVENUE")
 	})
 }

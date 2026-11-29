@@ -19,6 +19,7 @@ import { debugLogger } from "../internal/debug/debug.js";
  * Options of a dash query.
  * @typedef {Object} DashOptions
  * @property {string} dashName - Dash name (e.g. "product-relevance-fashion-dash-funnel"); names the cached sqlite and the named query.
+ * @property {string} [table] - Target database table (e.g. "results.relevance-fashion-store-dash").
  * @property {Object<string, string>} partitions - Partitions of the dash, name -> value (e.g. `{ store_id: "s1", version: "v1" }`).
  * @property {string} dataset - Dataset that holds the dash file.
  * @property {*} [params] - Query input, any JSON. Bound as `?1` of the named query. Omit it for a query that takes none.
@@ -31,6 +32,12 @@ const SQLITE_FILE = "sqlite.bin"
 
 /** Prints only when `window.I6_SDK_DEBUG` is true. */
 const debug = debugLogger("dash")
+
+function partitionPath(partitions) {
+  if (!partitions || typeof partitions !== "object") return "";
+  const keys = Object.keys(partitions).sort();
+  return keys.map((k) => `${k}=${partitions[k]}`).join("/");
+}
 
 /**
  * Dash client.
@@ -80,18 +87,23 @@ class Dash {
     if (opts.sqliteUrl) return opts.sqliteUrl
 
     const { dashName, partitions, dataset } = opts
+    const table = opts.table || "results.relevance-fashion-store-dash"
     const apis = await this._services.apis()
-    const storeId = partitions?.store_id ?? "1";
+
+    const partStr = partitionPath(partitions)
+    const path = partStr
+      ? `i6tb://${table}/${partStr}/sqlite.bin`
+      : `i6tb://${table}/sqlite.bin`
 
     const resp = await apis.dszSignedUrl({
       params: { dataset: dataset },
       payload: {
         paths: [
-          { method: "GET", path: `i6tb://results.relevance-fashion-store-dash/store_id=${storeId}/sqlite.bin` },
+          { method: "GET", path },
         ]
       }
     }, opts.serviceOptions)
-    
+
     if (!resp.ok) throw new Error(`dash: the api gave no "${SQLITE_FILE}" file: ${resp.error?.message ?? "empty answer"}`)
     const payload = resp.parse()
     const url = payload?.urls?.[0]?.url
@@ -108,6 +120,7 @@ function validate(opts) {
   for (const key of ["dashName", "dataset"]) {
     if (!opts || !opts[key]) throw new TypeError(`dash: opts.${key} is required`)
   }
+
   if (!isPartitions(opts.partitions)) {
     throw new TypeError("dash: opts.partitions must be an object of string values")
   }
