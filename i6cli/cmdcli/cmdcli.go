@@ -7,6 +7,7 @@ import (
 
 	"github.com/infinity6-ai/gox/commonz/logz"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdapis"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdauth"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdconfig"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmddash"
@@ -86,6 +87,9 @@ import (
 
 	// Dynamic SDK function reflection and execution
 	rootCmd.AddCommand(cmdfuncs.New(ctx))
+
+	// Dynamic platform RPC API reflection and execution
+	rootCmd.AddCommand(cmdapis.New(ctx))
 
 	return rootCmd
 	}

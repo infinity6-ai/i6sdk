@@ -62,6 +62,9 @@ function cmd_help() {
   echo "  funcs_list                   List all registered universal SDK functions"
   echo "  funcs_describe [func_id]     Describe a universal SDK function and schemas"
   echo "  funcs_run [func_id] <store>  Execute a universal SDK function dynamically"
+  echo "  apis_list                    List all registered platform RPC endpoints"
+  echo "  apis_describe <api_id>       Inspect schemas for a platform RPC endpoint"
+  echo "  apis_call <api_id> [options] Invoke any platform API with automatic token injection"
   echo "  dash_list                    List supported analytical named queries"
   echo "  dash_query [query] [store]   Run analytical query against cached SQLite dashboard"
   echo "  infer_metadata [model]       Fetch model tensor signatures and shapes"
@@ -142,6 +145,24 @@ function cmd_infer_run() {
   fi
   go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" infer run "$_model" \
     --store-id "$_store" \
+    --dataset "${I6_CLI_DATASET:-dectest}" \
+    "$@"
+}
+
+function cmd_apis_list() {
+  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" apis list "$@"
+}
+
+function cmd_apis_describe() {
+  local _api="${1?"api_id is required"}"
+  shift
+  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" apis describe "$_api" "$@"
+}
+
+function cmd_apis_call() {
+  local _api="${1?"api_id is required"}"
+  shift
+  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" apis call "$_api" \
     --dataset "${I6_CLI_DATASET:-dectest}" \
     "$@"
 }

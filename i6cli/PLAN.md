@@ -422,9 +422,9 @@ In `.github/workflows/release.yml`:
   - [x] Implement `i6 dash list` and `i6 dash query` with analytical SQLite bundle caching (`fszcache`) and formatted output (`table`, `tsv`, `json`).
   - [x] Implement `i6 infer run` (3-step candidate generation -> remote TF scoring -> hydration) and `metadata`.
 
-- [ ] **Phase 5: Dynamic Reflection & Platform APIs (`funcs`, `apis`)**
+- [x] **Phase 5: Dynamic Reflection & Platform APIs (`funcs`, `apis`)**
   - [x] Implement `i6 funcs [list|describe|run]` for dynamic zero-codegen SdkFunc execution (`client_query` -> `c.Dash()`, `client_infer` -> `c.Infer()`).
-  - [ ] Implement `i6 apis [list|describe|call]` for dynamic inspection and execution of all 60+ platform HTTP APIs via `schemaz.Desc` and `c.ClientForPath()`.
+  - [x] Implement `i6 apis [list|describe|call]` for dynamic inspection and execution of all 60+ platform HTTP APIs via `schemaz.Desc` and `c.ClientForPath()`.
 
 - [ ] **Phase 6: Release Packaging & Automation**
   - [ ] Add static binary cross-compilation matrix to `.github/workflows/release.yml`.
