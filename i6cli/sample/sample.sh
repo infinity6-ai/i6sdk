@@ -59,6 +59,9 @@ function cmd_help() {
   echo "Available Commands:"
   echo "  ingestion_large <store_id>   Stream 10 large NDJSON files (~200MB) in parallel to lake inbox"
   echo "  summary [table] [--store-id S] View last batch lake validation summary"
+  echo "  funcs_list                   List all registered universal SDK functions"
+  echo "  funcs_describe [func_id]     Describe a universal SDK function and schemas"
+  echo "  funcs_run [func_id] <store>  Execute a universal SDK function dynamically"
   echo "  dash_list                    List supported analytical named queries"
   echo "  dash_query [query] [store]   Run analytical query against cached SQLite dashboard"
   echo "  infer_metadata [model]       Fetch model tensor signatures and shapes"
@@ -73,6 +76,42 @@ function cmd_help() {
   echo "  dataset_get                  Get dataset solutions metadata"
   echo "  store_list                   List connected stores for dataset"
   echo "  table_list [path]            List lake tables and files"
+}
+
+function cmd_funcs_list() {
+  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" funcs list "$@"
+}
+
+function cmd_funcs_describe() {
+  local _func="${1:-product-relevance-fashion-fbt}"
+  if [ -n "$1" ] && [[ "$1" != -* ]]; then
+    _func="$1"
+    shift
+  fi
+  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" funcs describe "$_func" "$@"
+}
+
+function cmd_funcs_run() {
+  local _func="product-relevance-fashion-fbt"
+  local _store="${I6_CLI_STORE:-}"
+  if [ -n "$1" ] && [[ "$1" != -* ]]; then
+    _func="$1"
+    shift
+  fi
+  if [ -n "$1" ] && [[ "$1" != -* ]]; then
+    _store="$1"
+    shift
+  fi
+  if [ -z "$_store" ]; then
+    echo "Error: store_id is required (no default value)." >&2
+    echo "Usage: ./sample.sh funcs_run [func_id] <store_id> [options...]" >&2
+    echo "   or: I6_CLI_STORE=<store_id> ./sample.sh funcs_run [func_id] [options...]" >&2
+    exit 2
+  fi
+  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" funcs run "$_func" \
+    --store-id "$_store" \
+    --dataset "${I6_CLI_DATASET:-dectest}" \
+    "$@"
 }
 
 function cmd_infer_metadata() {
