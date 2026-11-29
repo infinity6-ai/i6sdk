@@ -436,7 +436,7 @@ In `.github/workflows/release.yml`:
   - [x] Implement `i6 infer run` (3-step candidate generation -> remote TF scoring -> hydration) and `metadata`.
 
 - [ ] **Phase 5: Dynamic Reflection & Platform APIs (`funcs`, `apis`)**
-  - [ ] Implement `i6 funcs [list|describe|run]` for dynamic zero-codegen SdkFunc execution (`client_query` -> `c.Dash()`, `client_infer` -> `c.Infer()`).
+  - [x] Implement `i6 funcs [list|describe|run]` for dynamic zero-codegen SdkFunc execution (`client_query` -> `c.Dash()`, `client_infer` -> `c.Infer()`).
   - [ ] Implement `i6 apis [list|describe|call]` for dynamic inspection and execution of all 60+ platform HTTP APIs via `schemaz.Desc` and `c.ClientForPath()`.
 
 - [ ] **Phase 6: Release Packaging & Automation**

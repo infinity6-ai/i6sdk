@@ -11,6 +11,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdconfig"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmddash"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmddataset"
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdfuncs"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdinfer"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdingest"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdpipe"
@@ -82,6 +83,9 @@ import (
 
 	// Model inference and tensor metadata command group
 	rootCmd.AddCommand(cmdinfer.New(ctx))
+
+	// Dynamic SDK function reflection and execution
+	rootCmd.AddCommand(cmdfuncs.New(ctx))
 
 	return rootCmd
 	}

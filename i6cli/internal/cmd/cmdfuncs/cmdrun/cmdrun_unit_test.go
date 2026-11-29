@@ -1,0 +1,174 @@
+package cmdrun_test
+
+import (
+	"bytes"
+	"database/sql"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdfuncs/cmdrun"
+	"github.com/stretchr/testify/require"
+	_ "modernc.org/sqlite"
+)
+
+func createTestSqliteDb(t *testing.T, dir string) string {
+	t.Helper()
+	dbPath := filepath.Join(dir, "bundle.bin")
+	db, err := sql.Open("sqlite", dbPath)
+	require.NoError(t, err)
+	defer db.Close()
+
+	_, err = db.Exec("CREATE TABLE namedqueries (name TEXT PRIMARY KEY, query TEXT NOT NULL)")
+	require.NoError(t, err)
+
+	_, err = db.Exec(`
+		INSERT INTO namedqueries (name, query) VALUES 
+		(
+			'product-relevance-fashion-dash-funnel', 
+			'SELECT json_object("results", json_object("rows", json_array())) AS ret'
+		)
+	`)
+	require.NoError(t, err)
+	return dbPath
+}
+
+func TestUnitFuncsRun(t *testing.T) {
+	t.Run("Executes client_query dynamically", func(t *testing.T) {
+		tmpDir := t.TempDir()
+		dbPath := createTestSqliteDb(t, tmpDir)
+
+		tsStorage := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.Method == http.MethodGet {
+				http.ServeFile(w, r, dbPath)
+				return
+			}
+			w.WriteHeader(http.StatusOK)
+		}))
+		defer tsStorage.Close()
+
+		tsDecsuite := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusOK)
+			if strings.Contains(r.URL.Path, "/signed-url") || strings.Contains(r.URL.Path, "/model-signed-get") {
+				_, _ = w.Write([]byte(fmt.Sprintf(`{"urls":[{"name":"sqlite.bin","url":%q}]}`, tsStorage.URL)))
+			} else {
+				_, _ = w.Write([]byte(`{}`))
+			}
+		}))
+		defer tsDecsuite.Close()
+
+		ctx := cliconfig.WithConfigDir(t.Context(), tmpDir)
+		profile := "funcs-run-profile"
+		require.NoError(t, cliconfig.SaveConfig(profile, &cliconfig.Config{
+			DecsuiteUrl:    tsDecsuite.URL,
+			DefaultDataset: "ds-test",
+		}, ctx))
+
+		cmd := cmdrun.New(ctx)
+		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("format", "", "Format")
+
+		outBuf := new(bytes.Buffer)
+		cmd.SetOut(outBuf)
+		cmd.SetArgs([]string{
+			"product-relevance-fashion-dash-funnel",
+			"-p", profile,
+			"--store-id", "1",
+			"--format", "json",
+		})
+
+		err := cmd.ExecuteContext(ctx)
+		require.NoError(t, err)
+
+		out := outBuf.String()
+		require.Contains(t, out, `"results": {`)
+		require.Contains(t, out, `"rows": []`)
+	})
+
+	t.Run("Executes client_infer dynamically", func(t *testing.T) {
+		tmpDir := t.TempDir()
+		
+		// For client_infer, we mock the tfinfer predict endpoint.
+		// Wait, client_infer also requires downloading the SQLite bundle for candidates and hydration!
+		dbPath := filepath.Join(tmpDir, "model.bin")
+		db, err := sql.Open("sqlite", dbPath)
+		require.NoError(t, err)
+		_, err = db.Exec("CREATE TABLE namedqueries (name TEXT PRIMARY KEY, query TEXT NOT NULL)")
+		require.NoError(t, err)
+		_, err = db.Exec(`
+			INSERT INTO namedqueries (name, query) VALUES 
+			('model-relevance-fashion-fbt-input', 'SELECT json_object("tensors", json_array()) AS ret'),
+			('model-relevance-fashion-fbt-output', 'SELECT json_object("results", json_array(json_object("sku_id", "dynamic-sku", "rating", 0.99))) AS ret')
+		`)
+		require.NoError(t, err)
+		db.Close()
+
+		tsStorage := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.Method == http.MethodGet {
+				http.ServeFile(w, r, dbPath)
+				return
+			}
+			w.WriteHeader(http.StatusOK)
+		}))
+		defer tsStorage.Close()
+
+		tsDecsuite := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusOK)
+			if strings.Contains(r.URL.Path, "/signed-url") || strings.Contains(r.URL.Path, "/model-signed-get") {
+				_, _ = w.Write([]byte(fmt.Sprintf(`{"urls":[{"name":"sqlite.bin","url":%q}]}`, tsStorage.URL)))
+			} else {
+				_, _ = w.Write([]byte(`{}`))
+			}
+		}))
+		defer tsDecsuite.Close()
+
+		tsTfinfer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			if strings.HasSuffix(r.URL.Path, "/predict") {
+				// We expect to read some JSON but for mock we just return fixed scores
+				_ = json.NewEncoder(w).Encode(map[string]any{
+					"outputs": `{"scores": [0.99]}`,
+				})
+				return
+			}
+			http.NotFound(w, r)
+		}))
+		defer tsTfinfer.Close()
+
+		ctx := cliconfig.WithConfigDir(t.Context(), tmpDir)
+		profile := "funcs-run-infer-profile"
+		require.NoError(t, cliconfig.SaveConfig(profile, &cliconfig.Config{
+			DecsuiteUrl:    tsDecsuite.URL,
+			TfinferUrl:     tsTfinfer.URL,
+			DefaultDataset: "ds-test",
+		}, ctx))
+
+		cmd := cmdrun.New(ctx)
+		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("format", "", "Format")
+
+		outBuf := new(bytes.Buffer)
+		cmd.SetOut(outBuf)
+		cmd.SetArgs([]string{
+			"product-relevance-fashion-fbt",
+			"-p", profile,
+			"--store-id", "1",
+			"--params", `{"skus": []}`,
+			"--format", "json",
+		})
+
+		err = cmd.ExecuteContext(ctx)
+		require.NoError(t, err)
+
+		out := outBuf.String()
+		require.Contains(t, out, `"sku_id": "dynamic-sku"`)
+		require.Contains(t, out, `"rating": 0.99`)
+	})
+}

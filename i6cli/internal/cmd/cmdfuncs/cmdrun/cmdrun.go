@@ -1,0 +1,228 @@
+package cmdrun
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"os"
+	"strings"
+
+	"github.com/google/uuid"
+	"github.com/infinity6-ai/gox/commonz/logz"
+	"github.com/infinity6-ai/i6sdk/apicollectionz/apicollectionz"
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
+	"github.com/spf13/cobra"
+)
+
+type tlogger logz.Type
+
+var logger = logz.Create(tlogger(true))
+
+func resolveFuncId(query string) (sdkfuncz.Func, error) {
+	funcs := apicollectionz.Funcs()
+	for _, fn := range funcs {
+		if fn.SdkFuncSpec().Id == query {
+			return fn, nil
+		}
+	}
+	var matches []sdkfuncz.Func
+	for _, fn := range funcs {
+		if strings.HasSuffix(fn.SdkFuncSpec().Id, query) {
+			matches = append(matches, fn)
+		}
+	}
+	if len(matches) == 1 {
+		return matches[0], nil
+	}
+	if len(matches) > 1 {
+		var ids []string
+		for _, m := range matches {
+			ids = append(ids, m.SdkFuncSpec().Id)
+		}
+		return nil, fmt.Errorf("ambiguous function alias %q, matches: %s", query, strings.Join(ids, ", "))
+	}
+	return nil, fmt.Errorf("function %q not found", query)
+}
+
+// New constructs the 'run' command under 'i6 funcs'.
+func New(ctx context.Context) *cobra.Command {
+	var (
+		datasetFlag    string
+		storeIdFlag    string
+		partitionsFlag string
+		paramsFlag     string
+		sqliteUrlFlag  string
+	)
+
+	cmd := &cobra.Command{
+		Use:   "run <func-id> [<dataset>]",
+		Short: "Execute a universal SDK function dynamically",
+		Long:  `Runs a registered client_query or client_infer function dynamically, dispatching execution to the correct local cached bundles.`,
+		SilenceUsage:  true,
+		SilenceErrors: true,
+		Args:          cobra.RangeArgs(1, 2),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			c := cmd.Context()
+			if c == nil {
+				c = ctx
+			}
+
+			funcId := args[0]
+			fnTemplate, err := resolveFuncId(funcId)
+			if err != nil {
+				return exitcode.Wrap(exitcode.NotFound, err)
+			}
+
+			profile, _ := cmd.Flags().GetString("profile")
+			cfg, err := cliconfig.ResolveConfig(profile, c)
+			if err != nil {
+				return err
+			}
+
+			targetDataset := datasetFlag
+			if len(args) > 1 && args[1] != "" {
+				targetDataset = args[1]
+			}
+			targetDataset, err = cliconfig.ResolveDataset(targetDataset, cfg, c)
+			if err != nil {
+				return err
+			}
+
+			// 1. Build input parameters block
+			inputMap := make(map[string]any)
+			if paramsFlag != "" {
+				raw := paramsFlag
+				if strings.HasPrefix(raw, "@") {
+					content, err := os.ReadFile(strings.TrimPrefix(raw, "@"))
+					if err != nil {
+						return exitcode.Wrap(exitcode.General, fmt.Errorf("failed to read params file: %w", err))
+					}
+					raw = string(content)
+				}
+				var parsed any
+				if err := json.Unmarshal([]byte(raw), &parsed); err != nil {
+					return exitcode.Wrap(exitcode.Usage, fmt.Errorf("invalid params JSON: %w", err))
+				}
+				if m, ok := parsed.(map[string]any); ok {
+					for k, v := range m {
+						inputMap[k] = v
+					}
+				} else {
+					inputMap["params"] = parsed
+				}
+			}
+			inputMap["dataset"] = targetDataset
+
+			if fnTemplate.SdkFuncSpec().Typ == sdkfuncz.TypClientInfer {
+				if _, ok := inputMap["user_id"]; !ok {
+					inputMap["user_id"] = "u-anon-" + uuid.New().String()[:8]
+				}
+				if _, ok := inputMap["session_id"]; !ok {
+					inputMap["session_id"] = "s-anon-" + uuid.New().String()[:8]
+				}
+			}
+
+			// 2. Build partitions block
+			partitionsMap := make(map[string]string)
+			if partitionsFlag != "" {
+				parts := strings.Split(partitionsFlag, ",")
+				for _, part := range parts {
+					kv := strings.SplitN(strings.TrimSpace(part), "=", 2)
+					if len(kv) == 2 {
+						partitionsMap[strings.TrimSpace(kv[0])] = strings.TrimSpace(kv[1])
+					}
+				}
+			}
+			if storeIdFlag != "" {
+				partitionsMap["store_id"] = storeIdFlag
+			}
+
+			// 3. Assemble JSON envelope {"req": {"input": {...}, "partitions": {...}}}
+			envelope := map[string]any{
+				"req": map[string]any{
+					"input":      inputMap,
+					"partitions": partitionsMap,
+				},
+			}
+			envelopeBytes, err := json.Marshal(envelope)
+			if err != nil {
+				return exitcode.Wrap(exitcode.General, fmt.Errorf("failed to marshal request envelope: %w", err))
+			}
+
+			// 4. Instantiate typed function and load envelope
+			fnType := fmt.Sprintf("%T", fnTemplate)
+			_ = fnType // just to see types if debugging needed
+			// Let's rely on JSON unmarshal against the empty template, but since it's an interface,
+			// we need to get a new instance of the concrete type!
+			// Actually, apicollectionz.SdkFunc returns a new instance every time in List().
+			// Wait, List() returns new instances! So fnTemplate is already a fresh pointer!
+			fn := fnTemplate
+			if err := json.Unmarshal(envelopeBytes, fn); err != nil {
+				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("failed to unmarshal request into function %q: %w", funcId, err))
+			}
+
+			cli, err := cliconfig.NewClient(profile, c)
+			if err != nil {
+				return err
+			}
+
+			if cli.Funcs() == nil || cli.Funcs().Invoker == nil {
+				return exitcode.Wrap(exitcode.General, fmt.Errorf("sdk func invoker is not configured in client"))
+			}
+
+			code, err := cli.Funcs().Invoker(c, fn)
+			if err != nil {
+				return exitcode.Wrap(exitcode.FromHttpStatus(code), fmt.Errorf("function execution failed: %w", err))
+			}
+
+			formatFlag, _ := cmd.Flags().GetString("format")
+			format, err := outfmt.ParseFormat(formatFlag, outfmt.FormatTable)
+			if err != nil {
+				return err
+			}
+
+			// Re-serialize the fully executed function to extract resp.output
+			resultBytes, err := json.Marshal(fn)
+			if err != nil {
+				return exitcode.Wrap(exitcode.General, fmt.Errorf("failed to serialize execution result: %w", err))
+			}
+
+			var fullMap map[string]any
+			_ = json.Unmarshal(resultBytes, &fullMap)
+
+			var output any
+			if resp, ok := fullMap["resp"].(map[string]any); ok {
+				if out, ok := resp["output"]; ok {
+					output = out
+				}
+			}
+
+			data := outfmt.Data{
+				Headers: []string{"Property", "Value"},
+				Rows: [][]string{
+					{"Status", "success"},
+					{"Result", "Execution completed (use --format json for full output)"},
+				},
+				JSON: output,
+			}
+
+			logger.Debug(c, "funcs-run-complete", map[string]any{
+				"dataset": targetDataset,
+				"func_id": fn.SdkFuncSpec().Id,
+			})
+
+			return outfmt.Render(cmd.OutOrStdout(), format, data)
+		},
+	}
+
+	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or I6_CLI_DATASET)")
+	cmd.Flags().StringVar(&storeIdFlag, "store-id", "", "Target store ID partition")
+	cmd.Flags().StringVar(&partitionsFlag, "partitions", "", "Partition key=value pairs (comma-separated)")
+	cmd.Flags().StringVar(&paramsFlag, "params", "", "Function input parameters JSON string or @filepath")
+	cmd.Flags().StringVar(&sqliteUrlFlag, "sqlite-url", "", "Custom presigned SQLite download URL (for client_query)")
+
+	return cmd
+}
