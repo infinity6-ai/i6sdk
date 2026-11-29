@@ -69,18 +69,10 @@ func New(ctx context.Context) *cobra.Command {
 			if err != nil {
 				return exitcode.Wrap(exitcode.Usage, err)
 			}
-			if _, ok := partitionsMap["store_id"]; !ok {
-				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("partition \"store_id\" is required (provide --partitions store_id=<val> or I6_CLI_PARTITIONS)"))
-			}
 
-			modelVersion := versionFlag
-			if modelVersion == "" {
-				modelVersion = partitionsMap["version"]
+			if versionFlag != "" {
+				partitionsMap["version"] = versionFlag
 			}
-			if modelVersion == "" {
-				modelVersion = "v1"
-			}
-			partitionsMap["version"] = modelVersion
 
 			userId := userIdFlag
 			if userId == "" {
@@ -162,7 +154,6 @@ func New(ctx context.Context) *cobra.Command {
 			logger.Debug(c, "infer-run-complete", map[string]any{
 				"dataset":    targetDataset,
 				"model_name": modelName,
-				"version":    modelVersion,
 				"partitions": partitionsMap,
 			})
 
@@ -173,7 +164,7 @@ func New(ctx context.Context) *cobra.Command {
 	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or I6_CLI_DATASET)")
 	cmd.Flags().StringArrayVar(&partitionsFlags, "partitions", nil, "Partition 'k=v&x=y' pairs (repeatable, or I6_CLI_PARTITIONS)")
 	cmd.Flags().StringVar(&partitionsJsonFlag, "partitions-json", "", "Partition key-values as JSON string or @filepath")
-	cmd.Flags().StringVar(&versionFlag, "version", "v1", "Model version (default: v1)")
+	cmd.Flags().StringVar(&versionFlag, "version", "", "Model version (or specify in --partitions version=<ver>)")
 	cmd.Flags().StringVar(&skusFlag, "skus", "", "Comma-separated list of SKU IDs for candidate generation")
 	cmd.Flags().StringVar(&paramsFlag, "params", "", "Custom inference parameters JSON or @filepath")
 	cmd.Flags().StringVar(&userIdFlag, "user-id", "", "User identifier for attribution tracking")

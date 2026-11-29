@@ -93,9 +93,6 @@ executes pre-aggregated analytical named queries (e.g. funnel, coverage, display
 			if err != nil {
 				return exitcode.Wrap(exitcode.Usage, err)
 			}
-			if _, ok := partitionsMap["store_id"]; !ok {
-				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("partition \"store_id\" is required (provide --partitions store_id=<val> or I6_CLI_PARTITIONS)"))
-			}
 
 			var queryParams any
 			if paramsFlag != "" {

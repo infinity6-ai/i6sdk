@@ -78,9 +78,12 @@ func (c *Client) ResolveSqliteUrl(ctx context.Context, opts QueryOptions) (strin
 		return "", fmt.Errorf("dash: dataset is required to resolve sqlite url")
 	}
 
-	storeId := "1"
-	if s, ok := opts.Partitions["store_id"]; ok && s != "" {
-		storeId = s
+	storeId := ""
+	if opts.Partitions != nil {
+		storeId = opts.Partitions["store_id"]
+	}
+	if storeId == "" {
+		return "", fmt.Errorf("dash: partition \"store_id\" is required")
 	}
 
 	pathStr := fmt.Sprintf("i6tb://results.relevance-fashion-store-dash/store_id=%s/sqlite.bin", storeId)

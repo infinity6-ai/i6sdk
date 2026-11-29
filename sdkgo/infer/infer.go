@@ -356,9 +356,9 @@ func (c *Client) Run(ctx context.Context, opts QueryOptions) (map[string]any, er
 	results["rec_id"] = recId
 
 	// 5. Send recraw telemetry event (non-fatal)
-	storeId := "1"
-	if s, ok := opts.Partitions["store_id"]; ok && s != "" {
-		storeId = s
+	storeId := ""
+	if opts.Partitions != nil {
+		storeId = opts.Partitions["store_id"]
 	}
 
 	c.sendRecEvent(
@@ -400,8 +400,8 @@ func (c *Client) SelectResults(ctx context.Context, opts SelectOptions) (map[str
 		return nil, fmt.Errorf("infer: select_results must return a value")
 	}
 
-	storeId := "1"
-	if opts.Partitions != nil && opts.Partitions["store_id"] != "" {
+	storeId := ""
+	if opts.Partitions != nil {
 		storeId = opts.Partitions["store_id"]
 	}
 

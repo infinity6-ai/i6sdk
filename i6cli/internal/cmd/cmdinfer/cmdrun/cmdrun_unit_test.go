@@ -46,15 +46,15 @@ func createTestModelSqliteDb(t *testing.T, dir string) string {
 }
 
 func TestUnitInferRun(t *testing.T) {
+	tmpDir := t.TempDir()
+	dbPath := createTestModelSqliteDb(t, tmpDir)
+
+	storageSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFile(w, r, dbPath)
+	}))
+	defer storageSrv.Close()
+
 	t.Run("Runs 3-step inference pipeline and outputs formatted recommendations", func(t *testing.T) {
-		tmpDir := t.TempDir()
-		dbPath := createTestModelSqliteDb(t, tmpDir)
-
-		storageSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			http.ServeFile(w, r, dbPath)
-		}))
-		defer storageSrv.Close()
-
 		predictSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Content-Type", "application/json")
 			if r.URL.Path == "/api/model/dataset/ds-test/relevance-fashion-fbt/v1/predict" {
@@ -83,7 +83,7 @@ func TestUnitInferRun(t *testing.T) {
 		cmd.SetArgs([]string{
 			"relevance-fashion-fbt",
 			"-p", profile,
-			"--partitions", "store_id=1",
+			"--partitions", "store_id=1&version=v1",
 			"--skus", "sku-in-cart",
 			"--sqlite-url", storageSrv.URL,
 		})
@@ -100,7 +100,7 @@ func TestUnitInferRun(t *testing.T) {
 		require.Contains(t, out, "0.8500")
 	})
 
-	t.Run("Fails when store_id partition is missing", func(t *testing.T) {
+	t.Run("Fails when version partition is missing", func(t *testing.T) {
 		tmpDir := t.TempDir()
 		ctx := cliconfig.WithConfigDir(t.Context(), tmpDir)
 		profile := "infer-err-profile"
@@ -116,10 +116,12 @@ func TestUnitInferRun(t *testing.T) {
 		cmd.SetArgs([]string{
 			"relevance-fashion-fbt",
 			"-p", profile,
+			"--partitions", "store_id=1",
+			"--sqlite-url", storageSrv.URL,
 		})
 
 		err := cmd.ExecuteContext(ctx)
 		require.Error(t, err)
-		require.Contains(t, err.Error(), `partition "store_id" is required`)
+		require.Contains(t, err.Error(), `partitions['version'] is required`)
 	})
 }

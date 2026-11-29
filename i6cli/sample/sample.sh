@@ -132,7 +132,7 @@ function cmd_infer_run() {
     shift
   fi
   go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" infer run "$_model" \
-    --partitions "store_id=$_store" \
+    --partitions "store_id=$_store&version=v1" \
     --dataset "${I6_CLI_DATASET:-dectest}" \
     "$@"
 }
