@@ -185,30 +185,37 @@ func Write(ctx context.Context, sdkFuncs []*moldsdkfunc.SdkFunc) string {
 
 		switch fn.Spec.Typ {
 		case sdkfuncz.TypClientInfer:
+			eventApi := "none"
+			if fn.Spec.EventApi != "" {
+				apiMethod := camelz.P(fn.Spec.EventApi).P()
+				eventApi = strings.ToLower(apiMethod[0:1]) + apiMethod[1:]
+			}
 			writeln(&decl, "  const infer = this._services.infer()")
+			if fn.Spec.Version != "" {
+				writeln(&decl, "  const partitions = {\"version\": \"%s\", ...req.partitions}", fn.Spec.Version)
+			} else {
+				writeln(&decl, "  const partitions = req.partitions")
+			}
 			writeln(&decl, "  const results = await infer.run({")
 			writeln(&decl, "    dataset: req.input.dataset,")
 			writeln(&decl, "    modelName: \"%s\",", modelName)
 			writeln(&decl, "    params: req.input,")
-			if fn.Spec.Version != "" {
-				writeln(&decl, "    partitions: {\"version\": \"%s\", ...req.partitions},", fn.Spec.Version)
-			} else {
-				writeln(&decl, "    partitions: req.partitions,")
-			}
+			writeln(&decl, "    partitions,")
 			writeln(&decl, "    sessionId: req.input.session_id,")
 			writeln(&decl, "    userId: req.input.user_id,")
+			writeln(&decl, "    eventApi: \"%s\",", eventApi)
 			writeln(&decl, "    serviceOptions: opts,")
 			writeln(&decl, "  })")
 			writeln(&decl, "  return infer.selectResults({")
 			writeln(&decl, "    dataset: req.input.dataset,")
 			writeln(&decl, "    modelName: \"%s\",", modelName)
-			writeln(&decl, "    modelVersion: \"%s\",", fn.Spec.Version)
-			writeln(&decl, "    storeId: req.partitions.store_id,")
+			writeln(&decl, "    partitions,")
 			writeln(&decl, "    req,")
 			writeln(&decl, "    results,")
 			writeln(&decl, "    recId: results.rec_id,")
 			writeln(&decl, "    sessionId: req.input.session_id,")
 			writeln(&decl, "    userId: req.input.user_id,")
+			writeln(&decl, "    eventApi: \"%s\",", eventApi)
 			writeln(&decl, "    selectResults,")
 			writeln(&decl, "    serviceOptions: opts,")
 			writeln(&decl, "  })")

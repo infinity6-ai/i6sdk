@@ -27,7 +27,8 @@ func expectedFashionFbtSdkFunc() *moldsdkfunc.SdkFunc {
 				Name:    "Get Bought Together",
 				Summary: "Infers the SKUs frequently bought together with the given SKUs for a store.",
 			},
-			Typ: sdkfuncz.TypClientInfer,
+			Typ:      sdkfuncz.TypClientInfer,
+			EventApi: "ingestz-event-relevance-fashion-event",
 		},
 		Typedefs: typeastz.NewTypedefs([]*typeastz.Typedef{
 			{

@@ -39,6 +39,7 @@ import { debugLogger } from "../internal/debug/debug.js";
  * @property {*} params - Model input, any JSON (e.g. `{ skus: [...] }`). Bound as `?1` of the input query.
  * @property {string} sessionId - Id of the user session; sent in the recommendation events.
  * @property {string} userId - Id of the user; sent in the recommendation events.
+ * @property {string} eventApi - API name to send events to (e.g. "ingestzEventRelevanceFashionEvent" or "none").
  * @property {number} [limit] - Max number of results asked from the output query (its `?2`). Default 20.
  * @property {string} [sqliteUrl] - Tests only: URL of the sqlite (must answer HEAD with an etag). Default: the model API.
  * @property {ServiceOptions} [serviceOptions] - Given to the API calls (the model API and the `recraw` event).
@@ -54,8 +55,10 @@ import { debugLogger } from "../internal/debug/debug.js";
  * @property {string} userId - Id of the user.
  * @property {string} dataset - Dataset of the model.
  * @property {string} modelName - Model name.
- * @property {string} modelVersion - Model version.
- * @property {string} [storeId] - Store partition.
+ * @property {string} eventApi - API name to send events to (e.g. "ingestzEventRelevanceFashionEvent" or "none").
+ * @property {Object<string, string>} [partitions] - Partitions of the model (e.g. `{ version: "v1", store_id: "s1" }`).
+ * @property {string} [modelVersion] - Model version (optional if in partitions).
+ * @property {string} [storeId] - Store partition (optional if in partitions).
  * @property {ServiceOptions} [serviceOptions] - Given to the `recshow` event call.
  * @property {(req: *, results: *) => Promise<*>} [selectResults] - Custom selection function.
  */
@@ -142,6 +145,10 @@ class Infer {
   async run(opts) {
     validate(opts)
 
+    if (opts.eventApi !== "none" && typeof this._services.apis()[opts.eventApi] !== "function") {
+      throw new TypeError(`infer: unknown eventApi "${opts.eventApi}"`)
+    }
+
     const startedAt = performance.now()
     const elapsed = () => `[${((performance.now() - startedAt) / 1000).toFixed(2)}s]`
     const { modelName, params, sessionId, userId } = opts
@@ -184,9 +191,7 @@ class Infer {
       // The rec_id ties this run to the recshow event that selectResults sends later
       const recId = crypto.randomUUID()
       const results = { ...result, rec_id: recId }
-      const serviceOptions = opts.serviceOptions
-      const eventOpts = { dataset: opts.dataset, modelName, modelVersion: opts.partitions.version, storeId: opts.partitions.store_id, serviceOptions }
-      this.#sendRecEvent(eventOpts, ids, recId, "recraw", results)
+      this.#sendRecEvent(opts, ids, recId, "recraw", results)
         .then(
           () => debug(elapsed(), "recraw event sent", { rec_id: recId, results: results.results?.length }),
           (err) => debug(elapsed(), "recraw event failed", err)
@@ -215,9 +220,9 @@ class Infer {
   }
 
   /**
-   * Asks `selectResults` which of the recommended skus are shown and sends their sku ids as the `recshow` event.
+   * Asks `selectResults` which of the results are shown and sends the selected payload as the `recshow` event.
    * @param {SelectResultsOptions} opts - Select options.
-   * @returns {Promise<*>} What `selectResults` returned, as is (the default sets the `rating` of each sku; see `defaultSelectResults`).
+   * @returns {Promise<*>} What `selectResults` returned, as is.
    */
   async selectResults(opts) {
     const selectResults = opts?.selectResults ?? defaultSelectResults
@@ -225,30 +230,27 @@ class Infer {
       throw new TypeError("infer: opts.selectResults must be a function")
     }
 
-    const { req, results, recId, sessionId, userId } = opts
+    const { req, results, recId, sessionId, userId, eventApi } = opts ?? {}
 
     if (!recId) throw new TypeError("infer: opts.recId is required")
     if (!sessionId || !userId) {
       throw new TypeError("infer: opts needs sessionId and userId")
     }
+    if (!eventApi) {
+      throw new TypeError("infer: opts.eventApi is required")
+    }
+    if (eventApi !== "none" && typeof this._services.apis()[eventApi] !== "function") {
+      throw new TypeError(`infer: unknown eventApi "${eventApi}"`)
+    }
     const ids = { sessionId, userId }
 
     const selected = await selectResults(req, results)
-    if (!Array.isArray(selected?.results)) {
-      throw new TypeError("infer: selectResults must return { results: [...] }")
+    if (selected === undefined || selected === null) {
+      throw new TypeError("infer: selectResults must return a value")
     }
 
-    // The event carries only the sku ids
-    const shown = {
-      skus: selected.results.map((item, i) => {
-        const skuId = item?.sku_id
-        if (!skuId) throw new TypeError(`infer: selectResults returned an item with no sku_id at results[${i}]`)
-        return { sku_id: skuId }
-      })
-    }
-
-    debug("selectResults picked", { rec_id: recId, sku_ids: shown.skus.map((s) => s.sku_id) })
-    this.#sendRecEvent(opts, ids, recId, "recshow", shown)
+    debug("selectResults picked", { rec_id: recId, selected })
+    this.#sendRecEvent(opts, ids, recId, "recshow", selected)
       .then(
         () => debug("recshow event sent", { rec_id: recId }),
         (err) => debug("recshow event failed", err)
@@ -260,7 +262,7 @@ class Infer {
   /**
    * Sends one recommendation event.
    * @private
-   * @param {{dataset: string, modelName: string, modelVersion: string, storeId: string, serviceOptions?: ServiceOptions}} opts - Event options.
+   * @param {SelectResultsOptions|InferOptions} opts - Event options.
    * @param {{sessionId: string, userId: string}} ids - Session and user of the sdk.
    * @param {string} recId - Id of the recommendation, the same in the recraw and recshow events.
    * @param {"recraw"|"recshow"} kind - Which event.
@@ -268,18 +270,28 @@ class Infer {
    * @returns {Promise<void>}
    */
   async #sendRecEvent(opts, ids, recId, kind, payload) {
-    await this._services.apis().ingestzEventRelevanceFashionEvent({
+    if (opts.eventApi === "none") return
+
+    const apiFn = this._services.apis()[opts.eventApi]
+    if (typeof apiFn !== "function") {
+      throw new TypeError(`infer: unknown eventApi "${opts.eventApi}"`)
+    }
+
+    const storeId = opts.partitions?.store_id ?? opts.storeId ?? "1"
+    const modelVersion = opts.partitions?.version ?? opts.modelVersion ?? ""
+
+    await apiFn({
       params: { dataset: opts.dataset },
       payload: {
         id: crypto.randomUUID(),
-        store_id: opts.storeId,
+        store_id: storeId,
         session_id: ids.sessionId,
         user_id: ids.userId,
         created_at: new Date().toISOString().split('.')[0] + 'Z',
         [kind]: {
           rec_id: recId,
           model_id: opts.modelName,
-          model_version: opts.modelVersion,
+          model_version: modelVersion,
           payload: JSON.stringify(payload),
         },
       },
@@ -347,7 +359,7 @@ function validateUpdate(opts) {
  * @param {InferOptions} opts - Options given to `Infer.run`.
  */
 function validate(opts) {
-  for (const key of ["modelName", "dataset", "sessionId", "userId"]) {
+  for (const key of ["modelName", "dataset", "sessionId", "userId", "eventApi"]) {
     if (!opts || !opts[key]) throw new TypeError(`infer: opts.${key} is required`)
   }
 
@@ -361,35 +373,37 @@ function validate(opts) {
 }
 
 /**
- * Default of `SelectResultsOptions.selectResults`: one sku per result, skipping the skus already in the cart, with no
- * duplicates.
+ * Default of `SelectResultsOptions.selectResults`:
+ * If recommendations with SKUs and cart SKUs are present, filters cart items; otherwise returns results as is.
  *
- * Goes through `results.results` in the order the model returned them and, for each result, takes the first of its skus
- * that is not in `req.input.skus` (the cart) and was not already picked, with the `rating` of that result. A result with
- * no such sku gives nothing. All picks are returned (no limit; slice them if you show fewer). No `enriched` is set: pass
- * your own `selectResults` to attach your catalog data or to choose differently.
- *
- * @param {*} req - What the caller asked for; its `input.skus` (the cart) is required.
- * @param {*} results - What `run` returned: `{ results: [{ skus: [{ sku_id }], rating }] }`.
- * @returns {Promise<{results: Array<{sku_id: string, rating: number}>}>}
+ * @param {*} req - What the caller asked for.
+ * @param {*} results - What `run` returned.
+ * @returns {Promise<*>}
  */
 async function defaultSelectResults(req, results) {
-  const taken = new Set(req.input.skus.map((sku) => sku.sku_id))
-  const shown = []
+  if (!results) return {}
+  if (Array.isArray(req?.input?.skus) && Array.isArray(results?.results)) {
+    const taken = new Set(req.input.skus.map((sku) => (typeof sku === "string" ? sku : sku?.sku_id)).filter(Boolean))
+    const shown = []
 
-  for (const result of results.results) {
-    for (const { sku_id } of result.skus) {
-      if (!taken.has(sku_id)) {
-        taken.add(sku_id)
-        shown.push({ sku_id, rating: result.rating })
-        break
+    for (const result of results.results) {
+      const skus = Array.isArray(result?.skus) ? result.skus : []
+      for (const item of skus) {
+        const skuId = typeof item === "string" ? item : item?.sku_id
+        if (skuId && !taken.has(skuId)) {
+          taken.add(skuId)
+          shown.push({ sku_id: skuId, rating: result.rating })
+          break
+        }
       }
+    }
+
+    if (shown.length > 0) {
+      return { results: shown }
     }
   }
 
-  return {
-    results: shown
-  }
+  return results
 }
 
 export { Infer };

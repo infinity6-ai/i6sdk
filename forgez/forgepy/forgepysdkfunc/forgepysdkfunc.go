@@ -7,6 +7,7 @@ import (
 	"unicode"
 
 	"github.com/infinity6-ai/gox/commonz/errorz"
+	"github.com/infinity6-ai/gox/commonz/stringz/camelz"
 	"github.com/infinity6-ai/gox/commonz/validation/checker"
 	"github.com/infinity6-ai/gox/schemaz/schemamold"
 	"github.com/infinity6-ai/gox/schemaz/typeastz"
@@ -219,6 +220,10 @@ func Write(ctx context.Context, sdkFuncs []*moldsdkfunc.SdkFunc) string {
 
 		switch fn.Spec.Typ {
 		case sdkfuncz.TypClientInfer:
+			eventApi := "none"
+			if fn.Spec.EventApi != "" {
+				eventApi = toSnakeCase(camelz.P(fn.Spec.EventApi).P())
+			}
 			writeln(&decl, "    infer = self._services.infer()")
 			writeln(&decl, "    req_input = req.get(\"input\") or {}")
 			writeln(&decl, "    partitions = dict(req.get(\"partitions\") or {})")
@@ -232,19 +237,19 @@ func Write(ctx context.Context, sdkFuncs []*moldsdkfunc.SdkFunc) string {
 			writeln(&decl, "        \"partitions\": partitions,")
 			writeln(&decl, "        \"session_id\": req_input.get(\"session_id\"),")
 			writeln(&decl, "        \"user_id\": req_input.get(\"user_id\"),")
+			writeln(&decl, "        \"event_api\": %q,", eventApi)
 			writeln(&decl, "        \"service_options\": opts,")
 			writeln(&decl, "    })")
-			writeln(&decl, "    req_partitions = req.get(\"partitions\") or {}")
 			writeln(&decl, "    return infer.select_results({")
 			writeln(&decl, "        \"dataset\": req_input.get(\"dataset\"),")
 			writeln(&decl, "        \"model_name\": %q,", modelName)
-			writeln(&decl, "        \"model_version\": %q,", fn.Spec.Version)
-			writeln(&decl, "        \"store_id\": req_partitions.get(\"store_id\"),")
+			writeln(&decl, "        \"partitions\": partitions,")
 			writeln(&decl, "        \"req\": req,")
 			writeln(&decl, "        \"results\": results,")
 			writeln(&decl, "        \"rec_id\": results.get(\"rec_id\") if isinstance(results, dict) else getattr(results, \"rec_id\", None),")
 			writeln(&decl, "        \"session_id\": req_input.get(\"session_id\"),")
 			writeln(&decl, "        \"user_id\": req_input.get(\"user_id\"),")
+			writeln(&decl, "        \"event_api\": %q,", eventApi)
 			writeln(&decl, "        \"select_results\": select_results,")
 			writeln(&decl, "        \"service_options\": opts,")
 			writeln(&decl, "    })")

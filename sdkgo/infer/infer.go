@@ -29,6 +29,7 @@ type QueryOptions struct {
 	Params     any               `json:"params,omitempty"`
 	SessionId  string            `json:"session_id,omitempty"`
 	UserId     string            `json:"user_id,omitempty"`
+	EventApi   string            `json:"event_api,omitempty"`
 	Limit      int               `json:"limit,omitempty"`
 	SqliteUrl  string            `json:"sqlite_url,omitempty"`
 }
@@ -42,6 +43,8 @@ type SelectOptions struct {
 	SessionId     string
 	UserId        string
 	RecId         string
+	EventApi      string
+	Partitions    map[string]string
 	Req           any
 	Results       any
 	SelectResults func(req any, results any) map[string]any
@@ -150,7 +153,10 @@ func DefaultSelectResults(req any, results any) map[string]any {
 		}
 	}
 
-	return map[string]any{"results": selected}
+	if len(selected) > 0 {
+		return map[string]any{"results": selected}
+	}
+	return resMap
 }
 
 // ResolveSqliteUrl resolves the presigned download URL for the model's sqlite.bin file.
@@ -237,6 +243,9 @@ func (c *Client) Run(ctx context.Context, opts QueryOptions) (map[string]any, er
 	}
 	if opts.SessionId == "" || opts.UserId == "" {
 		return nil, fmt.Errorf("infer: session_id and user_id are required")
+	}
+	if opts.EventApi == "" {
+		return nil, fmt.Errorf("infer: event_api is required")
 	}
 	if opts.Params == nil {
 		return nil, fmt.Errorf("infer: params is required")
@@ -364,6 +373,7 @@ func (c *Client) Run(ctx context.Context, opts QueryOptions) (map[string]any, er
 		recId,
 		"recraw",
 		results,
+		opts.EventApi,
 	)
 
 	return results, nil
@@ -377,6 +387,9 @@ func (c *Client) SelectResults(ctx context.Context, opts SelectOptions) (map[str
 	if opts.SessionId == "" || opts.UserId == "" {
 		return nil, fmt.Errorf("infer: session_id and user_id are required")
 	}
+	if opts.EventApi == "" {
+		return nil, fmt.Errorf("infer: event_api is required")
+	}
 
 	callback := opts.SelectResults
 	if callback == nil {
@@ -384,36 +397,35 @@ func (c *Client) SelectResults(ctx context.Context, opts SelectOptions) (map[str
 	}
 
 	selected := callback(opts.Req, opts.Results)
-	rawResults, _ := selected["results"].([]any)
-
-	// Collect shown SKUs for recshow event
-	var skusList []any
-	for _, item := range rawResults {
-		if itemMap, ok := item.(map[string]any); ok {
-			if skuId, ok := itemMap["sku_id"]; ok && skuId != nil {
-				skusList = append(skusList, map[string]any{"sku_id": fmt.Sprintf("%v", skuId)})
-			}
-		}
+	if selected == nil {
+		return nil, fmt.Errorf("infer: select_results must return a value")
 	}
 
-	shown := map[string]any{"skus": skusList}
-
 	storeId := opts.StoreId
+	if storeId == "" && opts.Partitions != nil {
+		storeId = opts.Partitions["store_id"]
+	}
 	if storeId == "" {
 		storeId = "1"
+	}
+
+	modelVersion := opts.ModelVersion
+	if modelVersion == "" && opts.Partitions != nil {
+		modelVersion = opts.Partitions["version"]
 	}
 
 	c.sendRecEvent(
 		ctx,
 		opts.Dataset,
 		opts.ModelName,
-		opts.ModelVersion,
+		modelVersion,
 		storeId,
 		opts.SessionId,
 		opts.UserId,
 		opts.RecId,
 		"recshow",
-		shown,
+		selected,
+		opts.EventApi,
 	)
 
 	return selected, nil
@@ -466,6 +478,11 @@ func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 		partitions["version"] = spec.Version
 	}
 
+	eventApi := spec.EventApi
+	if eventApi == "" {
+		eventApi = "IngestzEventRelevanceFashionEvent"
+	}
+
 	opts := QueryOptions{
 		Dataset:    envelope.Req.Input.Dataset,
 		ModelName:  modelName,
@@ -473,6 +490,7 @@ func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 		Params:     params,
 		SessionId:  envelope.Req.Input.SessionId,
 		UserId:     envelope.Req.Input.UserId,
+		EventApi:   eventApi,
 	}
 
 	results, err := c.Run(ctx, opts)
@@ -506,6 +524,8 @@ func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 		SessionId:    envelope.Req.Input.SessionId,
 		UserId:       envelope.Req.Input.UserId,
 		RecId:        recId,
+		EventApi:     eventApi,
+		Partitions:   partitions,
 		Req:          reqPayload,
 		Results:      results,
 	})
@@ -541,8 +561,9 @@ func (c *Client) sendRecEvent(
 	recId string,
 	kind string,
 	payload any,
+	eventApi string,
 ) {
-	if c.apis == nil {
+	if eventApi == "none" || c.apis == nil {
 		return
 	}
 
@@ -591,5 +612,10 @@ func (c *Client) sendRecEvent(
 		},
 	}
 
-	_, _ = c.apis.IngestzEventRelevanceFashionEvent(ctx, api)
+	if eventApi == "IngestzEventRelevanceFashionEvent" ||
+		eventApi == "ingestzEventRelevanceFashionEvent" ||
+		eventApi == "ingestz_event_relevance_fashion_event" ||
+		eventApi == "ingestz-event-relevance-fashion-event" {
+		_, _ = c.apis.IngestzEventRelevanceFashionEvent(ctx, api)
+	}
 }

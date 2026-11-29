@@ -70,25 +70,27 @@ func TestUnitWrite(t *testing.T) {
    */
   async productRelevanceFashionFbtV1(req, selectResults, opts) {
     const infer = this._services.infer()
+    const partitions = {"version": "v1", ...req.partitions}
     const results = await infer.run({
       dataset: req.input.dataset,
       modelName: "relevance-fashion-fbt",
       params: req.input,
-      partitions: {"version": "v1", ...req.partitions},
+      partitions,
       sessionId: req.input.session_id,
       userId: req.input.user_id,
+      eventApi: "ingestzEventRelevanceFashionEvent",
       serviceOptions: opts,
     })
     return infer.selectResults({
       dataset: req.input.dataset,
       modelName: "relevance-fashion-fbt",
-      modelVersion: "v1",
-      storeId: req.partitions.store_id,
+      partitions,
       req,
       results,
       recId: results.rec_id,
       sessionId: req.input.session_id,
       userId: req.input.user_id,
+      eventApi: "ingestzEventRelevanceFashionEvent",
       selectResults,
       serviceOptions: opts,
     })
@@ -165,25 +167,27 @@ export { SdkFuncs };
    */
   async productCustomTaskV1(req, selectResults, opts) {
     const infer = this._services.infer()
+    const partitions = {"version": "v1", ...req.partitions}
     const results = await infer.run({
       dataset: req.input.dataset,
       modelName: "custom-task",
       params: req.input,
-      partitions: {"version": "v1", ...req.partitions},
+      partitions,
       sessionId: req.input.session_id,
       userId: req.input.user_id,
+      eventApi: "none",
       serviceOptions: opts,
     })
     return infer.selectResults({
       dataset: req.input.dataset,
       modelName: "custom-task",
-      modelVersion: "v1",
-      storeId: req.partitions.store_id,
+      partitions,
       req,
       results,
       recId: results.rec_id,
       sessionId: req.input.session_id,
       userId: req.input.user_id,
+      eventApi: "none",
       selectResults,
       serviceOptions: opts,
     })

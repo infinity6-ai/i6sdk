@@ -37,6 +37,7 @@ class InferQueryOptions(TypedDict, total=False):
     params: Optional[Dict[str, Any]]
     session_id: str
     user_id: str
+    event_api: str
     limit: Optional[int]
     sqlite_url: Optional[str]
     service_options: Optional[Union[ServiceOptions, Dict[str, Any]]]
@@ -48,12 +49,15 @@ def partitions_key(partitions: Dict[str, str]) -> str:
     return "-".join(parts) or "default"
 
 
-def default_select_results(req: Any, results: Any) -> Dict[str, Any]:
-    """Default recommendation filter selecting the top SKUs not already in the cart."""
+def default_select_results(req: Any, results: Any) -> Any:
+    """Default recommendation filter selecting the top SKUs not already in the cart if applicable."""
     if not isinstance(results, dict):
-        return {"results": []}
+        return results or {}
 
-    raw_results = results.get("results") or []
+    raw_results = results.get("results")
+    if not isinstance(raw_results, list):
+        return results
+
     cart_skus = set()
     if isinstance(req, dict):
         input_skus = (req.get("input") or {}).get("skus") or []
@@ -68,6 +72,8 @@ def default_select_results(req: Any, results: Any) -> Dict[str, Any]:
     seen_skus = set()
 
     for item in raw_results:
+        if not isinstance(item, dict):
+            continue
         item_skus = item.get("skus") or []
         if not item_skus and item.get("sku_id"):
             item_skus = [{"sku_id": item["sku_id"]}]
@@ -85,7 +91,9 @@ def default_select_results(req: Any, results: Any) -> Dict[str, Any]:
                 selected.append(res_entry)
                 break
 
-    return {"results": selected}
+    if selected:
+        return {"results": selected}
+    return results
 
 
 class Infer:
@@ -112,9 +120,17 @@ class Infer:
         rec_id: str,
         kind: str,
         payload: Any,
+        event_api: str,
         service_options: Optional[Union[ServiceOptions, Dict[str, Any]]] = None,
     ) -> None:
         """Sends a recommendation telemetry event (recraw or recshow) to the data lake."""
+        if event_api == "none":
+            return
+
+        api_fn = getattr(self._services.apis(), event_api, None)
+        if not callable(api_fn):
+            raise I6ValidationError(f"infer: unknown event_api {event_api!r}")
+
         event_id = str(uuid.uuid4())
         created_at = (
             datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S") + "Z"
@@ -134,7 +150,7 @@ class Infer:
         }
 
         try:
-            self._services.apis().ingestz_event_relevance_fashion_event(
+            api_fn(
                 req={
                     "params": {"dataset": dataset},
                     "payload": event_payload,
@@ -213,6 +229,12 @@ class Infer:
         if not session_id or not user_id:
             raise I6ValidationError("infer: session_id and user_id are required")
 
+        event_api = opts.get("event_api")
+        if not event_api:
+            raise I6ValidationError("infer: event_api is required")
+        if event_api != "none" and not callable(getattr(self._services.apis(), event_api, None)):
+            raise I6ValidationError(f"infer: unknown event_api {event_api!r}")
+
         partitions = opts.get("partitions")
         if not isinstance(partitions, dict):
             raise I6ValidationError("infer: partitions must be a dictionary")
@@ -282,6 +304,7 @@ class Infer:
             rec_id=rec_id,
             kind="recraw",
             payload=results,
+            event_api=event_api,
             service_options=service_options,
         )
 
@@ -305,22 +328,18 @@ class Infer:
         if not session_id or not user_id:
             raise I6ValidationError("infer: session_id and user_id are required")
 
+        event_api = opts.get("event_api")
+        if not event_api:
+            raise I6ValidationError("infer: event_api is required")
+        if event_api != "none" and not callable(getattr(self._services.apis(), event_api, None)):
+            raise I6ValidationError(f"infer: unknown event_api {event_api!r}")
+
         req = opts.get("req")
         results = opts.get("results")
 
         selected = callback(req, results)
-        if not isinstance(selected, dict) or not isinstance(selected.get("results"), list):
-            raise TypeError("infer: select_results must return {'results': [...]}")
-
-        # The event carries only the sku ids
-        skus_list = []
-        for i, item in enumerate(selected["results"]):
-            sku_id = item.get("sku_id") if isinstance(item, dict) else None
-            if not sku_id:
-                raise TypeError(f"infer: select_results returned an item with no sku_id at results[{i}]")
-            skus_list.append({"sku_id": str(sku_id)})
-
-        shown = {"skus": skus_list}
+        if selected is None:
+            raise TypeError("infer: select_results must return a value")
 
         req_input = (req.get("input") or {}) if isinstance(req, dict) else {}
         dataset = opts.get("dataset") or req_input.get("dataset") or ""
@@ -339,7 +358,8 @@ class Infer:
             user_id=str(user_id),
             rec_id=str(rec_id),
             kind="recshow",
-            payload=shown,
+            payload=selected,
+            event_api=event_api,
             service_options=service_options,
         )
 

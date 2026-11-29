@@ -65,16 +65,20 @@ class TestInfer(unittest.TestCase):
             "partitions": {"store_id": "1", "version": "v1"},
             "session_id": "sess-1",
             "user_id": "u-1",
+            "event_api": "ingestz_event_relevance_fashion_event",
             "params": {},
         }
         with self.assertRaises(I6ValidationError):
             client.infer().run({})
 
-        for key in ["dataset", "model_name", "session_id", "user_id"]:
+        for key in ["dataset", "model_name", "session_id", "user_id", "event_api"]:
             invalid = dict(base)
             invalid[key] = ""
             with self.assertRaises(I6ValidationError):
                 client.infer().run(invalid)
+
+        with self.assertRaises(I6ValidationError):
+            client.infer().run({**base, "event_api": "non_existent_api"})
 
         with self.assertRaises(I6ValidationError):
             client.infer().run({**base, "partitions": "not-a-dict"})  # type: ignore
@@ -92,6 +96,7 @@ class TestInfer(unittest.TestCase):
             "dataset": "dectest",
             "model_name": "m1",
             "partitions": {"store_id": "1"},
+            "event_api": "ingestz_event_relevance_fashion_event",
             "req": {},
             "results": {"results": []},
             "rec_id": "rec-1",
@@ -101,6 +106,12 @@ class TestInfer(unittest.TestCase):
 
         with self.assertRaises(I6ValidationError):
             client.infer().select_results({})
+
+        with self.assertRaises(I6ValidationError):
+            client.infer().select_results({**valid, "event_api": ""})
+
+        with self.assertRaises(I6ValidationError):
+            client.infer().select_results({**valid, "event_api": "invalid_api"})
 
         with self.assertRaises(I6ValidationError):
             client.infer().select_results({**valid, "rec_id": ""})
@@ -115,10 +126,7 @@ class TestInfer(unittest.TestCase):
             client.infer().select_results({**valid, "select_results": "not-callable"})
 
         with self.assertRaises(TypeError):
-            client.infer().select_results({**valid, "select_results": lambda r, res: []})
-
-        with self.assertRaises(TypeError):
-            client.infer().select_results({**valid, "select_results": lambda r, res: {"results": [{}]}})
+            client.infer().select_results({**valid, "select_results": lambda r, res: None})
 
     def test_select_results_emits_recshow_event(self) -> None:
         events = []
@@ -149,6 +157,7 @@ class TestInfer(unittest.TestCase):
             "dataset": "dectest",
             "model_name": "relevance-fashion-fbt",
             "partitions": {"store_id": "1", "version": "v1"},
+            "event_api": "ingestz_event_relevance_fashion_event",
             "req": req,
             "results": results,
             "rec_id": "rec-123",
@@ -171,7 +180,57 @@ class TestInfer(unittest.TestCase):
         self.assertEqual(recshow["model_id"], "relevance-fashion-fbt")
         self.assertEqual(recshow["model_version"], "v1")
         shown_payload = json.loads(recshow["payload"])
-        self.assertEqual(shown_payload["skus"], [{"sku_id": "rec-1"}, {"sku_id": "rec-2"}])
+        self.assertEqual(shown_payload, selected)
+
+    def test_select_results_generic_and_opt_out(self) -> None:
+        events = []
+
+        def mock_fetcher(
+            url: str, method: str, headers: Dict[str, str], body: Any, timeout: float
+        ) -> Tuple[int, Dict[str, str], str]:
+            if "relevance-fashion-event" in url:
+                payload = json.loads(body.decode("utf-8") if isinstance(body, (bytes, bytearray)) else body)
+                events.append(payload)
+                return 200, {"content-type": "application/json"}, "{}"
+            return 404, {}, ""
+
+        client = I6Client(I6SdkConfig(
+            serv_urls={"decsuite": "https://api.i6.test"},
+            fetcher=mock_fetcher,
+        ))
+
+        # Generic payload without sku_id
+        generic_selected = {"items": [{"id": 42, "score": 0.99}]}
+        res = client.infer().select_results({
+            "dataset": "dectest",
+            "model_name": "m1",
+            "partitions": {"store_id": "1"},
+            "event_api": "ingestz_event_relevance_fashion_event",
+            "req": {},
+            "results": {},
+            "rec_id": "rec-1",
+            "session_id": "sess-1",
+            "user_id": "user-1",
+            "select_results": lambda req, res: generic_selected,
+        })
+        self.assertEqual(res, generic_selected)
+        self.assertEqual(len(events), 1)
+        self.assertEqual(json.loads(events[0]["recshow"]["payload"]), generic_selected)
+
+        # Opt-out telemetry with event_api: "none"
+        events.clear()
+        client.infer().select_results({
+            "dataset": "dectest",
+            "model_name": "m1",
+            "partitions": {"store_id": "1"},
+            "event_api": "none",
+            "req": {},
+            "results": {},
+            "rec_id": "rec-1",
+            "session_id": "sess-1",
+            "user_id": "user-1",
+        })
+        self.assertEqual(len(events), 0)
 
     def test_run_dispatches_recraw_event(self) -> None:
         import sqlite3
@@ -220,6 +279,7 @@ class TestInfer(unittest.TestCase):
                 "partitions": {"store_id": "1", "version": "v1"},
                 "session_id": "sess-test",
                 "user_id": "user-test",
+                "event_api": "ingestz_event_relevance_fashion_event",
                 "params": {"cart": []},
             })
 

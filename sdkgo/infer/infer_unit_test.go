@@ -223,6 +223,7 @@ func TestUnitInfer3StepPipeline(t *testing.T) {
 			ModelName: "relevance-fashion-fbt",
 			SessionId: "sess-123",
 			UserId:    "user-456",
+			EventApi:  "IngestzEventRelevanceFashionEvent",
 			Params: map[string]any{
 				"skus": []any{"sku-10"},
 			},
@@ -253,6 +254,7 @@ func TestUnitInfer3StepPipeline(t *testing.T) {
 			SessionId:    opts.SessionId,
 			UserId:       opts.UserId,
 			RecId:        res["rec_id"].(string),
+			EventApi:     opts.EventApi,
 			Req: map[string]any{
 				"input": map[string]any{
 					"skus": []any{"sku-in-cart"}, // in cart!
@@ -271,12 +273,74 @@ func TestUnitInfer3StepPipeline(t *testing.T) {
 		require.Equal(t, "sku-rec-2", shownList[1].(map[string]any)["sku_id"])
 	})
 
+	t.Run("Run without event_api returns error", func(t *testing.T) {
+		_, err := client.Run(ctx, infer.QueryOptions{
+			Dataset:   "fashion-ds",
+			ModelName: "relevance-fashion-fbt",
+			SessionId: "sess-123",
+			UserId:    "user-456",
+			Params: map[string]any{
+				"skus": []any{"sku-10"},
+			},
+			Partitions: map[string]string{
+				"store_id": "1",
+				"version":  "v1",
+			},
+		})
+		require.Error(t, err)
+		require.Contains(t, err.Error(), "infer: event_api is required")
+	})
+
+	t.Run("Run with event_api none skips telemetry", func(t *testing.T) {
+		recrawBefore := atomic.LoadInt32(&recrawCalls)
+		opts := infer.QueryOptions{
+			Dataset:   "fashion-ds",
+			ModelName: "relevance-fashion-fbt",
+			SessionId: "sess-123",
+			UserId:    "user-456",
+			EventApi:  "none",
+			Params: map[string]any{
+				"skus": []any{"sku-10"},
+			},
+			Partitions: map[string]string{
+				"store_id": "1",
+				"version":  "v1",
+			},
+		}
+
+		res, err := client.Run(ctx, opts)
+		require.NoError(t, err)
+		require.NotNil(t, res)
+		require.Equal(t, recrawBefore, atomic.LoadInt32(&recrawCalls))
+	})
+
+	t.Run("SelectResults with generic non-sku payload succeeds", func(t *testing.T) {
+		genericPayload := map[string]any{
+			"scores": []any{0.99, 0.88},
+		}
+		selected, err := client.SelectResults(ctx, infer.SelectOptions{
+			Dataset:      "fashion-ds",
+			ModelName:    "m1",
+			ModelVersion: "v1",
+			SessionId:    "s1",
+			UserId:       "u1",
+			RecId:        "r1",
+			EventApi:     "none",
+			SelectResults: func(req any, results any) map[string]any {
+				return genericPayload
+			},
+		})
+		require.NoError(t, err)
+		require.Equal(t, genericPayload, selected)
+	})
+
 	t.Run("Run without partitions version returns error", func(t *testing.T) {
 		_, err := client.Run(ctx, infer.QueryOptions{
 			Dataset:   "fashion-ds",
 			ModelName: "relevance-fashion-fbt",
 			SessionId: "sess-123",
 			UserId:    "user-456",
+			EventApi:  "IngestzEventRelevanceFashionEvent",
 			Params: map[string]any{
 				"skus": []any{"sku-10"},
 			},
