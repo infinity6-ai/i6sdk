@@ -232,6 +232,7 @@ export { SdkFuncs };
     const ret = await dash.query({
       dataset: req.input.dataset,
       dashName: "product-relevance-fashion-dash-funnel",
+      table: "results.relevance-fashion-store-dash",
       params: req.input,
       partitions: {"version": "v1", ...req.partitions},
       serviceOptions: opts,
@@ -278,6 +279,7 @@ export { SdkFuncs };
     const ret = await dash.query({
       dataset: req.input.dataset,
       dashName: "product-relevance-fashion-dash-list-showcase-categories",
+      table: "results.relevance-fashion-store-dash",
       partitions: {"version": "v1", ...req.partitions},
       serviceOptions: opts,
     })
