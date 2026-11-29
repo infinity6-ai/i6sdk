@@ -160,7 +160,7 @@ func TestUnitFuncsRun(t *testing.T) {
 			"product-relevance-fashion-fbt",
 			"-p", profile,
 			"--partitions", "store_id=1",
-			"--params", `{"skus": []}`,
+			"--input", `{"skus": []}`,
 			"--format", "json",
 		})
 

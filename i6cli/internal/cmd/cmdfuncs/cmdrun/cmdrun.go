@@ -54,6 +54,8 @@ func New(ctx context.Context) *cobra.Command {
 		datasetFlag        string
 		partitionsFlags    []string
 		partitionsJsonFlag string
+		inputFlag          string
+		inputJsonFlag      string
 		paramsFlag         string
 		sqliteUrlFlag      string
 	)
@@ -89,19 +91,27 @@ func New(ctx context.Context) *cobra.Command {
 			}
 
 			// 1. Build input parameters block
+			rawInput := inputFlag
+			if rawInput == "" {
+				rawInput = inputJsonFlag
+			}
+			if rawInput == "" {
+				rawInput = paramsFlag
+			}
+
 			inputMap := make(map[string]any)
-			if paramsFlag != "" {
-				raw := paramsFlag
+			if rawInput != "" {
+				raw := rawInput
 				if strings.HasPrefix(raw, "@") {
 					content, err := os.ReadFile(strings.TrimPrefix(raw, "@"))
 					if err != nil {
-						return exitcode.Wrap(exitcode.General, fmt.Errorf("failed to read params file: %w", err))
+						return exitcode.Wrap(exitcode.General, fmt.Errorf("failed to read input file: %w", err))
 					}
 					raw = string(content)
 				}
 				var parsed any
 				if err := json.Unmarshal([]byte(raw), &parsed); err != nil {
-					return exitcode.Wrap(exitcode.Usage, fmt.Errorf("invalid params JSON: %w", err))
+					return exitcode.Wrap(exitcode.Usage, fmt.Errorf("invalid input JSON: %w", err))
 				}
 				if m, ok := parsed.(map[string]any); ok {
 					for k, v := range m {
@@ -209,7 +219,10 @@ func New(ctx context.Context) *cobra.Command {
 	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or I6_CLI_DATASET)")
 	cmd.Flags().StringArrayVar(&partitionsFlags, "partitions", nil, "Partition 'k=v&x=y' pairs (repeatable, or I6_CLI_PARTITIONS)")
 	cmd.Flags().StringVar(&partitionsJsonFlag, "partitions-json", "", "Partition key-values as JSON string or @filepath")
-	cmd.Flags().StringVar(&paramsFlag, "params", "", "Function input parameters JSON string or @filepath")
+	cmd.Flags().StringVar(&inputFlag, "input", "", "Function input JSON string or @filepath")
+	cmd.Flags().StringVar(&inputJsonFlag, "input-json", "", "Function input JSON string or @filepath (alias for --input)")
+	cmd.Flags().StringVar(&paramsFlag, "params", "", "Legacy alias for --input")
+	_ = cmd.Flags().MarkHidden("params")
 	cmd.Flags().StringVar(&sqliteUrlFlag, "sqlite-url", "", "Custom presigned SQLite download URL (for client_query)")
 
 	return cmd

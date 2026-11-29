@@ -161,7 +161,7 @@ Server-side key management where a dataset can have multiple registered machine 
 ### H. Dynamic Function Reflection (`i6 funcs`)
 - `i6 funcs list [--type <typ>]`: Catalogs registered SDK functions.
 - `i6 funcs describe <func-id>`: Inspects schemas, data refs, and telemetry event API.
-- `i6 funcs run <func-id> [--dataset <dataset>] [--partitions k=v&x=y] [--partitions-json <json>] [--params <json>]`: Executes function dynamically.
+- `i6 funcs run <func-id> [--dataset <dataset>] [--partitions k=v&x=y] [--partitions-json <json>] [--input <json|@file>]`: Executes function dynamically, auto-injecting dataset into req.input.
 
 ### I. Platform RPC Reflection (`i6 apis`)
 Dynamic inspection and invocation of all 60+ registered platform RPC endpoints:
