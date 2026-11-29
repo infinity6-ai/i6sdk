@@ -56,8 +56,6 @@ func New(ctx context.Context) *cobra.Command {
 		partitionsJsonFlag string
 		inputFlag          string
 		inputJsonFlag      string
-		paramsFlag         string
-		sqliteUrlFlag      string
 	)
 
 	cmd := &cobra.Command{
@@ -94,9 +92,6 @@ func New(ctx context.Context) *cobra.Command {
 			rawInput := inputFlag
 			if rawInput == "" {
 				rawInput = inputJsonFlag
-			}
-			if rawInput == "" {
-				rawInput = paramsFlag
 			}
 
 			inputMap := make(map[string]any)
@@ -221,9 +216,6 @@ func New(ctx context.Context) *cobra.Command {
 	cmd.Flags().StringVar(&partitionsJsonFlag, "partitions-json", "", "Partition key-values as JSON string or @filepath")
 	cmd.Flags().StringVar(&inputFlag, "input", "", "Function input JSON string or @filepath")
 	cmd.Flags().StringVar(&inputJsonFlag, "input-json", "", "Function input JSON string or @filepath (alias for --input)")
-	cmd.Flags().StringVar(&paramsFlag, "params", "", "Legacy alias for --input")
-	_ = cmd.Flags().MarkHidden("params")
-	cmd.Flags().StringVar(&sqliteUrlFlag, "sqlite-url", "", "Custom presigned SQLite download URL (for client_query)")
 
 	return cmd
 }

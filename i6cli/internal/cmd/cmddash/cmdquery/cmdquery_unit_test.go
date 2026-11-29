@@ -3,9 +3,11 @@ package cmdquery_test
 import (
 	"bytes"
 	"database/sql"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
@@ -47,18 +49,30 @@ func createTestSqliteDb(t *testing.T, dir string) string {
 }
 
 func TestUnitDashQuery(t *testing.T) {
+	tmpDir := t.TempDir()
+	dbPath := createTestSqliteDb(t, tmpDir)
+
+	storageSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.Contains(r.URL.Path, "signed-url") {
+			w.Header().Set("Content-Type", "application/json")
+			_ = json.NewEncoder(w).Encode(map[string]any{
+				"urls": []any{
+					map[string]any{
+						"url": "http://" + r.Host + "/sqlite.bin",
+					},
+				},
+			})
+			return
+		}
+		http.ServeFile(w, r, dbPath)
+	}))
+	defer storageSrv.Close()
+
 	t.Run("Executes named query and renders tabular output", func(t *testing.T) {
-		tmpDir := t.TempDir()
-		dbPath := createTestSqliteDb(t, tmpDir)
-
-		storageSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			http.ServeFile(w, r, dbPath)
-		}))
-		defer storageSrv.Close()
-
 		ctx := cliconfig.WithConfigDir(t.Context(), tmpDir)
 		profile := "dash-test-profile"
 		require.NoError(t, cliconfig.SaveConfig(profile, &cliconfig.Config{
+			DecsuiteUrl:    storageSrv.URL,
 			DefaultDataset: "ds-test",
 		}, ctx))
 
@@ -72,7 +86,6 @@ func TestUnitDashQuery(t *testing.T) {
 			"funnel",
 			"-p", profile,
 			"--partitions", "store_id=1",
-			"--sqlite-url", storageSrv.URL,
 		})
 
 		err := cmd.ExecuteContext(ctx)
@@ -88,17 +101,10 @@ func TestUnitDashQuery(t *testing.T) {
 	})
 
 	t.Run("Executes named query with property-value format for non-row objects", func(t *testing.T) {
-		tmpDir := t.TempDir()
-		dbPath := createTestSqliteDb(t, tmpDir)
-
-		storageSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			http.ServeFile(w, r, dbPath)
-		}))
-		defer storageSrv.Close()
-
 		ctx := cliconfig.WithConfigDir(t.Context(), tmpDir)
 		profile := "dash-test-prop-profile"
 		require.NoError(t, cliconfig.SaveConfig(profile, &cliconfig.Config{
+			DecsuiteUrl:    storageSrv.URL,
 			DefaultDataset: "ds-test",
 		}, ctx))
 
@@ -112,7 +118,6 @@ func TestUnitDashQuery(t *testing.T) {
 			"custom-summary",
 			"-p", profile,
 			"--partitions", "store_id=1",
-			"--sqlite-url", storageSrv.URL,
 		})
 
 		err := cmd.ExecuteContext(ctx)
@@ -126,17 +131,10 @@ func TestUnitDashQuery(t *testing.T) {
 	})
 
 	t.Run("Executes without partitions", func(t *testing.T) {
-		tmpDir := t.TempDir()
-		dbPath := createTestSqliteDb(t, tmpDir)
-
-		storageSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			http.ServeFile(w, r, dbPath)
-		}))
-		defer storageSrv.Close()
-
 		ctx := cliconfig.WithConfigDir(t.Context(), tmpDir)
 		profile := "dash-nopart-profile"
 		require.NoError(t, cliconfig.SaveConfig(profile, &cliconfig.Config{
+			DecsuiteUrl:    storageSrv.URL,
 			DefaultDataset: "ds-test",
 		}, ctx))
 
@@ -149,12 +147,11 @@ func TestUnitDashQuery(t *testing.T) {
 		cmd.SetArgs([]string{
 			"custom-summary",
 			"-p", profile,
-			"--sqlite-url", storageSrv.URL,
 		})
 
 		err := cmd.ExecuteContext(ctx)
 		require.NoError(t, err)
-		
+
 		out := outBuf.String()
 		require.Contains(t, out, "TOTAL REVENUE")
 	})

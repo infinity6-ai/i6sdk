@@ -58,7 +58,6 @@ func New(ctx context.Context) *cobra.Command {
 		paramsFlag         string
 		minMonthFlag       string
 		maxMonthFlag       string
-		sqliteUrlFlag      string
 		tableFlag          string
 	)
 
@@ -135,7 +134,6 @@ executes pre-aggregated analytical named queries (e.g. funnel, coverage, display
 				Table:      tableFlag,
 				Partitions: partitionsMap,
 				Params:     queryParams,
-				SqliteUrl:  sqliteUrlFlag,
 			}
 
 			rawBytes, err := cli.Dash().QueryRaw(c, opts)
@@ -177,7 +175,6 @@ executes pre-aggregated analytical named queries (e.g. funnel, coverage, display
 	cmd.Flags().StringVar(&paramsFlag, "params", "", "Query parameters JSON string or @filepath")
 	cmd.Flags().StringVar(&minMonthFlag, "min-month", "", "First year-month of period (e.g. 2026-07)")
 	cmd.Flags().StringVar(&maxMonthFlag, "max-month", "", "Last year-month of period (e.g. 2026-11)")
-	cmd.Flags().StringVar(&sqliteUrlFlag, "sqlite-url", "", "Custom presigned SQLite download URL (bypasses resolve)")
 
 	return cmd
 }

@@ -34,7 +34,6 @@ func New(ctx context.Context) *cobra.Command {
 		sessionIdFlag      string
 		eventApiFlag       string
 		limitFlag          int
-		sqliteUrlFlag      string
 	)
 
 	cmd := &cobra.Command{
@@ -135,7 +134,6 @@ func New(ctx context.Context) *cobra.Command {
 				SessionId:  sessionId,
 				EventApi:   eventApi,
 				Limit:      limitFlag,
-				SqliteUrl:  sqliteUrlFlag,
 			}
 
 			resultMap, err := cli.Infer().Run(c, opts)
@@ -171,7 +169,6 @@ func New(ctx context.Context) *cobra.Command {
 	cmd.Flags().StringVar(&sessionIdFlag, "session-id", "", "Session identifier for attribution tracking")
 	cmd.Flags().StringVar(&eventApiFlag, "event-api", "", "Event API for telemetry tracking (e.g. IngestzEventRelevanceFashionEvent or none)")
 	cmd.Flags().IntVar(&limitFlag, "limit", 10, "Maximum number of recommendations to return")
-	cmd.Flags().StringVar(&sqliteUrlFlag, "sqlite-url", "", "Custom presigned SQLite download URL")
 
 	return cmd
 }

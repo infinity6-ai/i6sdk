@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
@@ -50,6 +51,18 @@ func TestUnitInferRun(t *testing.T) {
 	dbPath := createTestModelSqliteDb(t, tmpDir)
 
 	storageSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.Contains(r.URL.Path, "model-signed-get") {
+			w.Header().Set("Content-Type", "application/json")
+			_ = json.NewEncoder(w).Encode(map[string]any{
+				"urls": []any{
+					map[string]any{
+						"name": "sqlite.bin",
+						"url":  "http://" + r.Host + "/sqlite.bin",
+					},
+				},
+			})
+			return
+		}
 		http.ServeFile(w, r, dbPath)
 	}))
 	defer storageSrv.Close()
@@ -63,6 +76,17 @@ func TestUnitInferRun(t *testing.T) {
 				})
 				return
 			}
+			if r.URL.Path == "/api/ds/dataset/ds-test/model-signed-get/relevance-fashion-fbt" {
+				_ = json.NewEncoder(w).Encode(map[string]any{
+					"urls": []any{
+						map[string]any{
+							"name": "sqlite.bin",
+							"url":  storageSrv.URL,
+						},
+					},
+				})
+				return
+			}
 			http.NotFound(w, r)
 		}))
 		defer predictSrv.Close()
@@ -71,6 +95,7 @@ func TestUnitInferRun(t *testing.T) {
 		profile := "infer-run-profile"
 		require.NoError(t, cliconfig.SaveConfig(profile, &cliconfig.Config{
 			TfinferUrl:     predictSrv.URL,
+			DecsuiteUrl:    predictSrv.URL,
 			DefaultDataset: "ds-test",
 		}, ctx))
 
@@ -85,7 +110,6 @@ func TestUnitInferRun(t *testing.T) {
 			"-p", profile,
 			"--partitions", "store_id=1&version=v1",
 			"--skus", "sku-in-cart",
-			"--sqlite-url", storageSrv.URL,
 		})
 
 		err := cmd.ExecuteContext(ctx)
@@ -105,6 +129,7 @@ func TestUnitInferRun(t *testing.T) {
 		ctx := cliconfig.WithConfigDir(t.Context(), tmpDir)
 		profile := "infer-err-profile"
 		require.NoError(t, cliconfig.SaveConfig(profile, &cliconfig.Config{
+			DecsuiteUrl:    storageSrv.URL,
 			DefaultDataset: "dectest",
 		}, ctx))
 
@@ -117,7 +142,6 @@ func TestUnitInferRun(t *testing.T) {
 			"relevance-fashion-fbt",
 			"-p", profile,
 			"--partitions", "store_id=1",
-			"--sqlite-url", storageSrv.URL,
 		})
 
 		err := cmd.ExecuteContext(ctx)
