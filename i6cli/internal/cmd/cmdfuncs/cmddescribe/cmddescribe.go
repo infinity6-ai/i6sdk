@@ -89,11 +89,15 @@ func New(ctx context.Context) *cobra.Command {
 				{"Summary", summary},
 				{"Description", desc},
 			}
+			if spec.EventApi != "" {
+				rows = append(rows, []string{"Event API", spec.EventApi})
+			}
 
 			jsonOut := map[string]any{
 				"id":          spec.Id,
 				"type":        spec.Typ,
 				"version":     spec.Version,
+				"event_api":   spec.EventApi,
 				"summary":     summary,
 				"description": desc,
 			}

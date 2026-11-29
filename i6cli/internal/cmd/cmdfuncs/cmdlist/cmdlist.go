@@ -65,6 +65,7 @@ func New(ctx context.Context) *cobra.Command {
 					"id":          spec.Id,
 					"type":        spec.Typ,
 					"version":     spec.Version,
+					"event_api":   spec.EventApi,
 					"description": summary,
 				})
 			}
