@@ -45,39 +45,63 @@ func cloneApi(template apiz.Api) apiz.Api {
 	return newVal.Interface().(apiz.Api)
 }
 
-func parseKeyValuePairs(input string) map[string]any {
+// readJsonOrFile reads inline JSON string or @filepath content into a map.
+func readJsonOrFile(input string) (map[string]any, error) {
 	res := make(map[string]any)
-	if strings.TrimSpace(input) == "" {
-		return res
+	trimmed := strings.TrimSpace(input)
+	if trimmed == "" {
+		return res, nil
 	}
-
-	if strings.HasPrefix(strings.TrimSpace(input), "{") {
-		_ = json.Unmarshal([]byte(input), &res)
-		return res
+	if strings.HasPrefix(trimmed, "@") {
+		content, err := os.ReadFile(strings.TrimPrefix(trimmed, "@"))
+		if err != nil {
+			return nil, fmt.Errorf("failed to read file %q: %w", strings.TrimPrefix(trimmed, "@"), err)
+		}
+		trimmed = string(content)
 	}
+	if err := json.Unmarshal([]byte(trimmed), &res); err != nil {
+		return nil, fmt.Errorf("invalid JSON: %w", err)
+	}
+	return res, nil
+}
 
-	parts := strings.Split(input, ",")
-	for _, p := range parts {
-		kv := strings.SplitN(strings.TrimSpace(p), "=", 2)
-		if len(kv) == 2 {
-			res[strings.TrimSpace(kv[0])] = strings.TrimSpace(kv[1])
+// mergeAmpersandPairs parses a list of "k=v&x=y" strings and merges into target.
+func mergeAmpersandPairs(target map[string]any, items []string) {
+	for _, item := range items {
+		parts := strings.Split(item, "&")
+		for _, p := range parts {
+			p = strings.TrimSpace(p)
+			if p == "" {
+				continue
+			}
+			kv := strings.SplitN(p, "=", 2)
+			if len(kv) == 2 {
+				k := strings.TrimSpace(kv[0])
+				v := strings.TrimSpace(kv[1])
+				target[k] = v
+			}
 		}
 	}
-	return res
 }
 
 // New constructs the 'call' command under 'i6 apis'.
 func New(ctx context.Context) *cobra.Command {
 	var (
-		datasetFlag string
-		paramsFlag  string
-		queryFlag   string
-		bodyFlag    string
+		datasetFlag     string
+		paramsFlags     []string
+		paramsJsonFlag  string
+		queryFlags      []string
+		queryJsonFlag   string
+		headersFlags    []string
+		headersJsonFlag string
+		bodyFlag        string
+		bodyJsonFlag    string
 	)
 
 	cmd := &cobra.Command{
-		Use:   "call <api-id>",
-		Short: "Directly invoke a platform RPC endpoint",
+		Use:     "call <api-id>",
+		Aliases: []string{"run"},
+		Short:   "Directly invoke a platform RPC endpoint",
 		Long: `Dynamically dispatches any registered HTTP API endpoint through the SDK invoker,
 automatically resolving target service, path parameters, and authorization tokens.`,
 		SilenceUsage:  true,
@@ -105,15 +129,17 @@ automatically resolving target service, path parameters, and authorization token
 				return err
 			}
 
-			// 1. Populate Path Parameters
-			pathParams := parseKeyValuePairs(paramsFlag)
+			// 1. Build and merge Path Parameters
+			pathParams, err := readJsonOrFile(paramsJsonFlag)
+			if err != nil {
+				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("invalid --params-json: %w", err))
+			}
+			mergeAmpersandPairs(pathParams, paramsFlags)
+
 			if strings.Contains(spec.Path, "{dataset}") {
-				ds := datasetFlag
-				if ds == "" {
-					ds, err = cliconfig.ResolveDataset("", cfg, c)
-					if err != nil {
-						return err
-					}
+				ds, err := cliconfig.ResolveDataset(datasetFlag, cfg, c)
+				if err != nil {
+					return err
 				}
 				pathParams["dataset"] = ds
 			}
@@ -127,8 +153,13 @@ automatically resolving target service, path parameters, and authorization token
 				}
 			}
 
-			// 2. Populate Query Parameters
-			queryParams := parseKeyValuePairs(queryFlag)
+			// 2. Build and merge Query Parameters
+			queryParams, err := readJsonOrFile(queryJsonFlag)
+			if err != nil {
+				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("invalid --query-json: %w", err))
+			}
+			mergeAmpersandPairs(queryParams, queryFlags)
+
 			if len(queryParams) > 0 && refs.QueryParams != nil {
 				queryBytes, err := json.Marshal(queryParams)
 				if err != nil {
@@ -139,9 +170,29 @@ automatically resolving target service, path parameters, and authorization token
 				}
 			}
 
-			// 3. Populate Request Body
-			if bodyFlag != "" && refs.ReqBody != nil {
-				rawBody := bodyFlag
+			// 3. Build and merge Request Headers
+			headersParams, err := readJsonOrFile(headersJsonFlag)
+			if err != nil {
+				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("invalid --headers-json: %w", err))
+			}
+			mergeAmpersandPairs(headersParams, headersFlags)
+
+			if len(headersParams) > 0 && refs.ReqHeaders != nil {
+				headersBytes, err := json.Marshal(headersParams)
+				if err != nil {
+					return exitcode.Wrap(exitcode.Usage, fmt.Errorf("invalid headers: %w", err))
+				}
+				if _, err := jsonz.Parse(headersBytes, refs.ReqHeaders); err != nil {
+					return exitcode.Wrap(exitcode.Usage, fmt.Errorf("failed to populate headers: %w", err))
+				}
+			}
+
+			// 4. Populate Request Body
+			rawBody := bodyFlag
+			if rawBody == "" {
+				rawBody = bodyJsonFlag
+			}
+			if rawBody != "" && refs.ReqBody != nil {
 				if strings.HasPrefix(rawBody, "@") {
 					content, err := os.ReadFile(strings.TrimPrefix(rawBody, "@"))
 					if err != nil {
@@ -206,10 +257,15 @@ automatically resolving target service, path parameters, and authorization token
 		},
 	}
 
-	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (for APIs with {dataset} in path)")
-	cmd.Flags().StringVar(&paramsFlag, "params", "", "Path parameters as key=value,... or JSON")
-	cmd.Flags().StringVar(&queryFlag, "query", "", "Query parameters as key=value,... or JSON")
+	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or I6_CLI_DATASET)")
+	cmd.Flags().StringArrayVar(&paramsFlags, "params", nil, "Path parameters as 'k=v&x=y' (repeatable)")
+	cmd.Flags().StringVar(&paramsJsonFlag, "params-json", "", "Path parameters as JSON string or @filepath")
+	cmd.Flags().StringArrayVar(&queryFlags, "query", nil, "Query parameters as 'k=v&x=y' (repeatable)")
+	cmd.Flags().StringVar(&queryJsonFlag, "query-json", "", "Query parameters as JSON string or @filepath")
+	cmd.Flags().StringArrayVar(&headersFlags, "headers", nil, "Request headers as 'k=v&x=y' (repeatable)")
+	cmd.Flags().StringVar(&headersJsonFlag, "headers-json", "", "Request headers as JSON string or @filepath")
 	cmd.Flags().StringVar(&bodyFlag, "body", "", "Request payload JSON string or @filepath")
+	cmd.Flags().StringVar(&bodyJsonFlag, "body-json", "", "Request payload JSON string or @filepath (alias for --body)")
 
 	return cmd
 }
