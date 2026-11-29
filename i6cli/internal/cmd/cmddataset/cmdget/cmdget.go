@@ -20,16 +20,18 @@ var logger = logz.Create(tlogger(true))
 
 // New constructs the 'get' command under 'dataset'.
 func New(ctx context.Context) *cobra.Command {
+	var datasetFlag string
+
 	cmd := &cobra.Command{
-		Use:   "get [<dataset>]",
+		Use:   "get",
 		Short: "Display dataset metadata and solutions",
 		Long: `Queries the dataset service to display metadata, active solution domains,
 and configuration for the specified dataset.
 
-If <dataset> is omitted, uses the default dataset configured for the active profile.`,
+If --dataset is omitted, uses the default dataset configured for the active profile or I6_CLI_DATASET.`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
-		Args:          cobra.MaximumNArgs(1),
+		Args:          cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c := cmd.Context()
 			if c == nil {
@@ -40,11 +42,7 @@ If <dataset> is omitted, uses the default dataset configured for the active prof
 			profile := cliconfig.ResolveProfile(profileFlag, c)
 			cfg, _ := cliconfig.ResolveConfig(profile, c)
 
-			argDs := ""
-			if len(args) > 0 {
-				argDs = args[0]
-			}
-			dsName, err := cliconfig.ResolveDataset(argDs, cfg, c)
+			dsName, err := cliconfig.ResolveDataset(datasetFlag, cfg, c)
 			if err != nil {
 				return err
 			}
@@ -121,6 +119,8 @@ If <dataset> is omitted, uses the default dataset configured for the active prof
 			return outfmt.Render(cmd.OutOrStdout(), format, data)
 		},
 	}
+
+	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or I6_CLI_DATASET)")
 
 	return cmd
 }

@@ -65,11 +65,11 @@ func newActivateBatchIngestCmd(ctx context.Context) *cobra.Command {
 	var datasetFlag string
 
 	cmd := &cobra.Command{
-		Use:   "batch-ingest [<dataset>]",
+		Use:   "batch-ingest",
 		Short: "Activate recurring batch ingestion pipeline scheduler",
 		SilenceUsage:  true,
 		SilenceErrors: true,
-		Args:          cobra.MaximumNArgs(1),
+		Args:          cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c := cmd.Context()
 			if c == nil {
@@ -82,11 +82,7 @@ func newActivateBatchIngestCmd(ctx context.Context) *cobra.Command {
 				return err
 			}
 
-			targetDataset := datasetFlag
-			if len(args) > 0 && args[0] != "" {
-				targetDataset = args[0]
-			}
-			targetDataset, err = cliconfig.ResolveDataset(targetDataset, cfg, c)
+			targetDataset, err := cliconfig.ResolveDataset(datasetFlag, cfg, c)
 			if err != nil {
 				return err
 			}
@@ -151,11 +147,11 @@ func newActivateMainCmd(ctx context.Context) *cobra.Command {
 	var datasetFlag string
 
 	cmd := &cobra.Command{
-		Use:   "main [<dataset>]",
+		Use:   "main",
 		Short: "Activate recurring main pipeline scheduler",
 		SilenceUsage:  true,
 		SilenceErrors: true,
-		Args:          cobra.MaximumNArgs(1),
+		Args:          cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c := cmd.Context()
 			if c == nil {
@@ -168,11 +164,7 @@ func newActivateMainCmd(ctx context.Context) *cobra.Command {
 				return err
 			}
 
-			targetDataset := datasetFlag
-			if len(args) > 0 && args[0] != "" {
-				targetDataset = args[0]
-			}
-			targetDataset, err = cliconfig.ResolveDataset(targetDataset, cfg, c)
+			targetDataset, err := cliconfig.ResolveDataset(datasetFlag, cfg, c)
 			if err != nil {
 				return err
 			}
@@ -237,11 +229,11 @@ func newDeactivateBatchIngestCmd(ctx context.Context) *cobra.Command {
 	var datasetFlag string
 
 	cmd := &cobra.Command{
-		Use:   "batch-ingest [<dataset>]",
+		Use:   "batch-ingest",
 		Short: "Deactivate recurring batch ingestion pipeline scheduler",
 		SilenceUsage:  true,
 		SilenceErrors: true,
-		Args:          cobra.MaximumNArgs(1),
+		Args:          cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c := cmd.Context()
 			if c == nil {
@@ -254,11 +246,7 @@ func newDeactivateBatchIngestCmd(ctx context.Context) *cobra.Command {
 				return err
 			}
 
-			targetDataset := datasetFlag
-			if len(args) > 0 && args[0] != "" {
-				targetDataset = args[0]
-			}
-			targetDataset, err = cliconfig.ResolveDataset(targetDataset, cfg, c)
+			targetDataset, err := cliconfig.ResolveDataset(datasetFlag, cfg, c)
 			if err != nil {
 				return err
 			}
@@ -323,11 +311,11 @@ func newDeactivateMainCmd(ctx context.Context) *cobra.Command {
 	var datasetFlag string
 
 	cmd := &cobra.Command{
-		Use:   "main [<dataset>]",
+		Use:   "main",
 		Short: "Deactivate recurring main pipeline scheduler",
 		SilenceUsage:  true,
 		SilenceErrors: true,
-		Args:          cobra.MaximumNArgs(1),
+		Args:          cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c := cmd.Context()
 			if c == nil {
@@ -340,11 +328,7 @@ func newDeactivateMainCmd(ctx context.Context) *cobra.Command {
 				return err
 			}
 
-			targetDataset := datasetFlag
-			if len(args) > 0 && args[0] != "" {
-				targetDataset = args[0]
-			}
-			targetDataset, err = cliconfig.ResolveDataset(targetDataset, cfg, c)
+			targetDataset, err := cliconfig.ResolveDataset(datasetFlag, cfg, c)
 			if err != nil {
 				return err
 			}

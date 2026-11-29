@@ -36,7 +36,7 @@ func New(ctx context.Context) *cobra.Command {
 	)
 
 	cmd := &cobra.Command{
-		Use:   "run <model-name> [<dataset>]",
+		Use:   "run <model-name>",
 		Short: "Execute interactive ML inference and scoring",
 		Long: `Executes the end-to-end 3-step recommendation inference pipeline:
 1. Candidate generation via local cached SQLite query
@@ -44,7 +44,7 @@ func New(ctx context.Context) *cobra.Command {
 3. Recommendation hydration and ranking`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
-		Args:          cobra.RangeArgs(1, 2),
+		Args:          cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c := cmd.Context()
 			if c == nil {
@@ -58,11 +58,7 @@ func New(ctx context.Context) *cobra.Command {
 				return err
 			}
 
-			targetDataset := datasetFlag
-			if len(args) > 1 && args[1] != "" {
-				targetDataset = args[1]
-			}
-			targetDataset, err = cliconfig.ResolveDataset(targetDataset, cfg, c)
+			targetDataset, err := cliconfig.ResolveDataset(datasetFlag, cfg, c)
 			if err != nil {
 				return err
 			}

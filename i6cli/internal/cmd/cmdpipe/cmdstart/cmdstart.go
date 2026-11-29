@@ -45,12 +45,12 @@ func newStartBatchIngestCmd(ctx context.Context) *cobra.Command {
 	)
 
 	cmd := &cobra.Command{
-		Use:   "batch-ingest [<dataset>]",
+		Use:   "batch-ingest",
 		Short: "Start batch ingestion processing pipeline",
 		Long:  `Triggers execution of the batch ingestion pipeline for a given table and ingest ID.`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
-		Args:          cobra.MaximumNArgs(1),
+		Args:          cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c := cmd.Context()
 			if c == nil {
@@ -63,11 +63,7 @@ func newStartBatchIngestCmd(ctx context.Context) *cobra.Command {
 				return err
 			}
 
-			targetDataset := datasetFlag
-			if len(args) > 0 && args[0] != "" {
-				targetDataset = args[0]
-			}
-			targetDataset, err = cliconfig.ResolveDataset(targetDataset, cfg, c)
+			targetDataset, err := cliconfig.ResolveDataset(datasetFlag, cfg, c)
 			if err != nil {
 				return err
 			}
@@ -181,12 +177,12 @@ func newStartMainCmd(ctx context.Context) *cobra.Command {
 	)
 
 	cmd := &cobra.Command{
-		Use:   "main [<dataset>]",
+		Use:   "main",
 		Short: "Start main pipeline execution",
 		Long:  `Triggers execution of the main analytical and ML training pipeline.`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
-		Args:          cobra.MaximumNArgs(1),
+		Args:          cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c := cmd.Context()
 			if c == nil {
@@ -199,11 +195,7 @@ func newStartMainCmd(ctx context.Context) *cobra.Command {
 				return err
 			}
 
-			targetDataset := datasetFlag
-			if len(args) > 0 && args[0] != "" {
-				targetDataset = args[0]
-			}
-			targetDataset, err = cliconfig.ResolveDataset(targetDataset, cfg, c)
+			targetDataset, err := cliconfig.ResolveDataset(datasetFlag, cfg, c)
 			if err != nil {
 				return err
 			}

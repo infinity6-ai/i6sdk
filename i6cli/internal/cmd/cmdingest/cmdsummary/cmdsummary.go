@@ -28,12 +28,12 @@ func New(ctx context.Context) *cobra.Command {
 	)
 
 	cmd := &cobra.Command{
-		Use:   "summary [<dataset>] <table>",
+		Use:   "summary <table>",
 		Short: "View last successful batch ingestion validation summary",
 		Long:  `Queries the ingestion service to display validation stats, row count, and column summaries for the last ingested batch.`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
-		Args:          cobra.RangeArgs(1, 2),
+		Args:          cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c := cmd.Context()
 			if c == nil {
@@ -44,31 +44,10 @@ func New(ctx context.Context) *cobra.Command {
 			profile := cliconfig.ResolveProfile(profileFlag, c)
 			cfg, _ := cliconfig.ResolveConfig(profile, c)
 
-			var targetDataset string
-			var targetTable string
-
-			if len(args) == 2 {
-				targetDataset = args[0]
-				targetTable = args[1]
-			} else {
-				targetTable = args[0]
-				if datasetFlag != "" {
-					targetDataset = datasetFlag
-				} else {
-					ds, err := cliconfig.ResolveDataset("", cfg, c)
-					if err != nil {
-						return err
-					}
-					targetDataset = ds
-				}
-			}
-
-			if targetDataset == "" {
-				ds, err := cliconfig.ResolveDataset("", cfg, c)
-				if err != nil {
-					return err
-				}
-				targetDataset = ds
+			targetTable := args[0]
+			targetDataset, err := cliconfig.ResolveDataset(datasetFlag, cfg, c)
+			if err != nil {
+				return err
 			}
 
 			var ds lakedsz.Dataset

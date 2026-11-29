@@ -58,12 +58,12 @@ func New(ctx context.Context) *cobra.Command {
 	)
 
 	cmd := &cobra.Command{
-		Use:   "run <func-id> [<dataset>]",
+		Use:   "run <func-id>",
 		Short: "Execute a universal SDK function dynamically",
 		Long:  `Runs a registered client_query or client_infer function dynamically, dispatching execution to the correct local cached bundles.`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
-		Args:          cobra.RangeArgs(1, 2),
+		Args:          cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c := cmd.Context()
 			if c == nil {
@@ -82,11 +82,7 @@ func New(ctx context.Context) *cobra.Command {
 				return err
 			}
 
-			targetDataset := datasetFlag
-			if len(args) > 1 && args[1] != "" {
-				targetDataset = args[1]
-			}
-			targetDataset, err = cliconfig.ResolveDataset(targetDataset, cfg, c)
+			targetDataset, err := cliconfig.ResolveDataset(datasetFlag, cfg, c)
 			if err != nil {
 				return err
 			}

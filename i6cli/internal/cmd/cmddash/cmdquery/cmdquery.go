@@ -61,13 +61,13 @@ func New(ctx context.Context) *cobra.Command {
 	)
 
 	cmd := &cobra.Command{
-		Use:   "query <query-name> [<dataset>]",
+		Use:   "query <query-name>",
 		Short: "Execute an analytical named query against the cached SQLite database",
 		Long: `Downloads and caches the analytical SQLite database for the dataset/store and
 executes pre-aggregated analytical named queries (e.g. funnel, coverage, display-metrics-status).`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
-		Args:          cobra.RangeArgs(1, 2),
+		Args:          cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c := cmd.Context()
 			if c == nil {
@@ -83,11 +83,7 @@ executes pre-aggregated analytical named queries (e.g. funnel, coverage, display
 				return err
 			}
 
-			targetDataset := datasetFlag
-			if len(args) > 1 && args[1] != "" {
-				targetDataset = args[1]
-			}
-			targetDataset, err = cliconfig.ResolveDataset(targetDataset, cfg, c)
+			targetDataset, err := cliconfig.ResolveDataset(datasetFlag, cfg, c)
 			if err != nil {
 				return err
 			}

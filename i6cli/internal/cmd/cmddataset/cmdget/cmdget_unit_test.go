@@ -57,4 +57,28 @@ func TestUnitCmdDatasetGet(t *testing.T) {
 		require.Contains(t, out, "relevance")
 		require.Contains(t, out, "targeting")
 	})
+
+	t.Run("Gets dataset solutions with explicit --dataset flag", func(t *testing.T) {
+		ctx := cliconfig.WithConfigDir(t.Context(), t.TempDir())
+		profile := "get-dataset-flag"
+		require.NoError(t, cliconfig.SaveConfig(profile, &cliconfig.Config{
+			DecsuiteUrl: srv.URL,
+		}, ctx))
+
+		cmd := cmdget.New(ctx)
+		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("format", "", "Format")
+
+		outBuf := new(bytes.Buffer)
+		cmd.SetOut(outBuf)
+		cmd.SetArgs([]string{"-p", profile, "--dataset", "ds-get-test"})
+
+		err := cmd.ExecuteContext(ctx)
+		require.NoError(t, err)
+
+		out := outBuf.String()
+		require.Contains(t, out, "ds-get-test")
+		require.Contains(t, out, "relevance")
+		require.Contains(t, out, "targeting")
+	})
 }

@@ -32,12 +32,12 @@ func New(ctx context.Context) *cobra.Command {
 	)
 
 	cmd := &cobra.Command{
-		Use:   "list [<dataset>]",
+		Use:   "list",
 		Short: "List pipeline executions for a dataset",
 		Long:  `Lists pipeline runs, their current state, and execution history.`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
-		Args:          cobra.MaximumNArgs(1),
+		Args:          cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c := cmd.Context()
 			if c == nil {
@@ -50,11 +50,7 @@ func New(ctx context.Context) *cobra.Command {
 				return err
 			}
 
-			targetDataset := datasetFlag
-			if len(args) > 0 && args[0] != "" {
-				targetDataset = args[0]
-			}
-			targetDataset, err = cliconfig.ResolveDataset(targetDataset, cfg, c)
+			targetDataset, err := cliconfig.ResolveDataset(datasetFlag, cfg, c)
 			if err != nil {
 				return err
 			}

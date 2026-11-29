@@ -218,7 +218,7 @@ function cmd_dataset_list() {
 }
 
 function cmd_dataset_get() {
-  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" dataset get "${I6_CLI_DATASET:-dectest}" "$@"
+  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" dataset get --dataset "${I6_CLI_DATASET:-dectest}" "$@"
 }
 
 function cmd_store_list() {

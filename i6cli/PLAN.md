@@ -113,74 +113,61 @@ Pure in-memory cryptographic and token exchange operations that never read or wr
 
 #### Dataset Administration
 - `i6 dataset list`: Lists accessible datasets.
-- `i6 dataset get <dataset>`: Displays dataset metadata, solutions, and configuration.
-- `i6 dataset table list <dataset>`: Lists tables in dataset.
-- `i6 dataset table get <dataset> <table>`: Displays table schema and partition specifications.
-- `i6 dataset store list <dataset>`: Lists connected stores.
-- `i6 dataset store create <dataset> --name <name>`: Registers a new store.
+- `i6 dataset get [--dataset <dataset>]`: Displays dataset metadata, solutions, and configuration.
+- `i6 dataset table list [--dataset <dataset>] [<path>]`: Lists tables and partitions in dataset lake.
+- `i6 dataset table get <path> [--dataset <dataset>]`: Displays table schema and partition specifications.
+- `i6 dataset store list [--dataset <dataset>]`: Lists connected stores.
+- `i6 dataset store create <store_id> [--dataset <dataset>] [--name <name>]`: Registers a new store.
 
 #### Remote Server Machine Key Registry (`i6 dataset keys [--dataset <dataset>]`)
 Server-side key management where a dataset can have multiple registered machine robot keys with distinct JTIs:
 - `i6 dataset keys list`: Calls server API (`/api/userz/dataset-token-refresh/list`) to list all registered machine robot keys for the dataset (showing JTI, solution, grants, expiration; safely omits private keys).
 - `i6 dataset keys create [--solution <sol>] [--grants <g>] [--annotation <text>] [--save]`: Calls server API (`/api/userz/dataset-token-refresh/create`) to register a new machine robot Ed25519 key on the server. Dumps the one-time private key artifact; with `--save`, automatically stores it into active profile's `tokens.db`.
-- `i6 dataset keys reqsign --dataset <dataset> --method <METHOD> --path <PATH> [--body <str|->] [--key <privkey|->]`: Generates the 121-byte Ed25519 request signature envelope (`X-I6-Signature` header) using the stored robot key (or an arbitrary private key).
-- `i6 dataset keys delete <jti>`: Calls server API (`/api/userz/dataset-token-refresh/delete`) to revoke a machine robot key on the server.
+- `i6 dataset keys reqsign --method <METHOD> --path <PATH> [--dataset <dataset>] [--body <str|->] [--key <privkey|->]`: Generates the 121-byte Ed25519 request signature envelope (`X-I6-Signature` header) using the stored robot key (or an arbitrary private key).
+- `i6 dataset keys delete <jti> [--dataset <dataset>]`: Calls server API (`/api/userz/dataset-token-refresh/delete`) to revoke a machine robot key on the server.
 
 ### D. Data Ingestion (`i6 ingest`)
-- `i6 ingest upload <dataset> <table> <files...> [--partitions key=val] [--workers N] [--ingest-id-out <path|->]`:
+- `i6 ingest upload <table> <files...> [--dataset <dataset>] [--partitions key=val] [--workers N] [--ingest-id-out <path|->]`:
   - Supports single/multiple files or shell globbing.
   - Automatically acquires upload URLs using `c.Ingest().GetUrl()`.
   - Concurrently uploads files via `c.Ingest().Upload()`.
   - Renders live interactive terminal progress bars (multi-stream overall and per-file progress) with non-interactive TTY fallback to stderr (`--progress [bar|log|none]`).
   - With `--ingest-id-out <path>`, writes the assigned Ingest ID directly to a file (or emits raw to stdout if `-`) for scripting and downstream pipelines.
-- `i6 ingest get-url <dataset> <table> [--partitions key=val] [--amount N]`: Generates raw signed PUT upload URLs.
-- `i6 ingest summary <dataset> <table> [--store-id <store-id>]`: Checks batch lake validation status and summary.
+- `i6 ingest get-url <table> [--dataset <dataset>] [--partitions key=val] [--amount N]`: Generates raw signed PUT upload URLs.
+- `i6 ingest summary <table> [--dataset <dataset>] [--store-id <store-id>]`: Checks batch lake validation status and summary.
 
 ### E. Pipeline Orchestration (`i6 pipe`)
-- `i6 pipe list [<dataset>] [--solution-domain <sol>] [--status <status>] [--name <name>] [--limit N]`:
+- `i6 pipe list [--dataset <dataset>] [--solution-domain <sol>] [--status <status>] [--name <name>] [--limit N]`:
   - Lists pipeline executions for a dataset with latest status, timings, and concurrent IDs.
 - `i6 pipe get <pipeline-id> [--dataset <dataset>]`:
   - Inspects full execution timeline and state transition history (CREATED, STEP, SUCCESS, ERROR) with detailed diagnostics.
-- `i6 pipe start batch-ingest [<dataset>] --table <table> --ingest-id <id> [--pipe-id-out <path|->]`:
+- `i6 pipe start batch-ingest --table <table> --ingest-id <id> [--dataset <dataset>] [--pipe-id-out <path|->]`:
   - Triggers batch ingestion pipeline processing in the lake for a newly uploaded batch.
-- `i6 pipe start main [<dataset>] [--pipe-id-out <path|->]`:
+- `i6 pipe start main [--dataset <dataset>] [--pipe-id-out <path|->]`:
   - Triggers main ML and analytical pipeline execution.
-- `i6 pipe scheduler [activate|deactivate] [batch-ingest|main] [<dataset>]`:
+- `i6 pipe scheduler [activate|deactivate] [batch-ingest|main] [--dataset <dataset>]`:
   - Manages recurring automated pipeline schedules.
 
 ### F. Analytics & Dashboards (`i6 dash`)
-- `i6 dash query <query-name> [--dataset <dataset>] [--partitions key=val,...]`:
+- `i6 dash query <query-name> [--dataset <dataset>] [--store-id <store_id>] [--partitions key=val,...]`:
   - Downloads and caches analytical SQLite databases via `c.Dash()`.
   - Executes stored named queries and outputs formatted results (table, TSV, or JSON).
 
 ### G. Inference & Scoring (`i6 infer`)
-- `i6 infer run <model-name> [--dataset <dataset>] [--input <json-or-file>]`:
-  - Executes the full 3-step inference pipeline (candidate generation -> remote TF scoring -> hydration).
-- `i6 infer metadata <model-name>`: Fetches model schema and signature metadata.
+- `i6 infer run <model-name> [--dataset <dataset>] [--store-id <store_id>] [--skus <sku1,sku2...>] [--params <json-or-file>]`:
+  - Executes candidate generation -> remote TF scoring -> hydration.
+- `i6 infer metadata <model-name> [--version <version>]`: Fetches model schema and signature metadata.
 
-### G. Pipeline Orchestration (`i6 pipe`)
-Manages data pipelines and recurring scheduled workloads via `apipipez`:
-- `i6 pipe list [--dataset <dataset>]`: Lists all pipeline executions and their current statuses (`/api/pipez/list`).
-- `i6 pipe get <pipeline-id>`: Retrieves execution status, step timings, and failure diagnostics (`/api/pipez/get`).
-- `i6 pipe start <batch-ingest|main> [--dataset <dataset>]`: Triggers an immediate execution of a pipeline:
-  - `batch-ingest`: Starts batch ingestion processing (`/api/pipez/start/batch-ingest`).
-  - `main`: Starts main recommendation pipeline processing (`/api/pipez/start/main`).
-- `i6 pipe scheduler activate <batch-ingest|main> [--dataset <dataset>]`: Activates recurring scheduled execution for the target pipeline.
-- `i6 pipe scheduler deactivate <batch-ingest|main> [--dataset <dataset>]`: Deactivates recurring scheduled execution for the target pipeline.
+### H. Dynamic Function Reflection (`i6 funcs`)
+- `i6 funcs list [--type <typ>]`: Catalogs registered SDK functions.
+- `i6 funcs describe <func-id>`: Inspects schemas, data refs, and telemetry event API.
+- `i6 funcs run <func-id> [--dataset <dataset>] [--store-id <store_id>] [--params <json>]`: Executes function dynamically.
 
-### H. SdkFunc Workflows (`i6 funcs`)
-Zero-codegen dynamic execution for all registered Infinity6 workflow functions (analytical queries and inference pipelines):
-- `i6 funcs list`: Lists all available SdkFuncs (ID, execution type: `client_query` vs `client_infer`, and product domain).
-- `i6 funcs describe <func-name>`: Displays input and output schemas, partition requirements, and functional description.
-- `i6 funcs run <func-name> [--input <json|file|->] [--dataset <dataset>]`: Dynamically dispatches the workflow function:
-  - If `client_query` $\rightarrow$ routes to `c.Dash().QueryRaw()` and formats the analytical result.
-  - If `client_infer` $\rightarrow$ routes to `c.Infer().Run()` (3-step candidate generation, remote scoring, and hydration).
-
-### I. Platform APIs (`i6 apis`)
-Dynamic invocation of all 60+ registered Infinity6 HTTP APIs with automatic endpoint routing and bearer authentication:
+### I. Platform RPC Reflection (`i6 apis`)
+Dynamic inspection and invocation of all 60+ registered platform RPC endpoints:
 - `i6 apis list [--service userz|decsuite|tfinfer]`: Lists all registered APIs (API ID, HTTP Method, Path, and target service).
 - `i6 apis describe <api-id>`: Displays parameter, query, header, and payload schemas for the API.
-- `i6 apis call <api-id> [--params key=val,...] [--query key=val,...] [--payload <json|file|->]`: Dynamically executes the API call through `c.ClientForPath()`, automatically injecting authentication headers and formatting the response.
+- `i6 apis call <api-id> [--dataset <dataset>] [--params key=val,...] [--query key=val,...] [--payload <json|file|->]`: Dynamically executes the API call through `c.ClientForPath()`, automatically injecting authentication headers and formatting the response.
 
 ### J. Configuration (`i6 config`)
 - `i6 config list`: Lists all local configuration profiles discovered in `$I6_CLI_CONFIG_DIR`, showing default dataset, endpoint URLs, and token store status.
