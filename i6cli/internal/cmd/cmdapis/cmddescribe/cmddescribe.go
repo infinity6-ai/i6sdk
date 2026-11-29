@@ -6,7 +6,9 @@ import (
 	"strings"
 
 	"github.com/infinity6-ai/gox/commonz/logz"
+	"github.com/infinity6-ai/gox/routez/apispecz"
 	"github.com/infinity6-ai/gox/routez/apiz"
+	"github.com/infinity6-ai/gox/schemaz/schemamold"
 	"github.com/infinity6-ai/i6sdk/apicollectionz/apicollectionz"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
@@ -119,6 +121,42 @@ func New(ctx context.Context) *cobra.Command {
 			if refs.RespBody != nil {
 				jsonOut["schema_resp_body"] = refs.RespBody
 			}
+
+			c := cmd.Context()
+			if c == nil {
+				c = ctx
+			}
+
+			parser := apispecz.New(schemamold.New())
+			parsed := parser.ParseApi(c, api)
+
+			var jsdoc strings.Builder
+			jsdoc.WriteString("/**\n")
+			jsdoc.WriteString(fmt.Sprintf(" * [%s] %s\n", spec.Method, spec.Path))
+			if summary != "" {
+				jsdoc.WriteString(" *\n")
+				jsdoc.WriteString(fmt.Sprintf(" * %s\n", summary))
+			}
+			if markdown != "" && markdown != summary {
+				jsdoc.WriteString(" *\n")
+				for _, line := range strings.Split(markdown, "\n") {
+					jsdoc.WriteString(fmt.Sprintf(" * %s\n", line))
+				}
+			}
+			jsdoc.WriteString(" *\n")
+			apiCamelId := parsed.Spec.CamelId
+			hasReq := parsed.Req.Params.Head != nil || parsed.Req.Query.Head != nil || parsed.Req.Headers.Head != nil || parsed.Req.Payload.Head != nil
+			if hasReq {
+				jsdoc.WriteString(fmt.Sprintf(" * @param {%sReq} req\n", apiCamelId))
+			}
+			jsdoc.WriteString(fmt.Sprintf(" * @returns {Promise<%sResp>}\n", apiCamelId))
+			jsdoc.WriteString(" */\n\n")
+			jsdoc.WriteString(schemamold.FormatTypedefs(&parsed.Typedefs))
+			jsdocStr := strings.TrimSpace(jsdoc.String())
+
+			rows = append(rows, []string{"JSDoc", "\n" + jsdocStr})
+			jsonOut["jsdoc"] = jsdocStr
+			jsonOut["typedefs"] = parsed.Typedefs.All()
 
 			data := outfmt.Data{
 				Headers: []string{"Property", "Value"},
