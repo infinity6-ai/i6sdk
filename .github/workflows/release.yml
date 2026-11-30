@@ -5,7 +5,7 @@ on:
     tags:
       - 'v[0-9]*'
     branches:
-      - 'edge'
+      - 'next'
 
 permissions:
   contents: write
@@ -47,7 +47,7 @@ jobs:
 
       # Python package builds
       - name: Build Python Edge Distribution
-        if: github.ref_name == 'edge'
+        if: github.ref_name == 'next'
         run: |
           mkdir -p dist
           sed -i 's/version = .*/version = "0.0.0.dev0"/' sdkpy/pyproject.toml
@@ -67,7 +67,7 @@ jobs:
 
       # Web package builds
       - name: Build Web Edge Distribution
-        if: github.ref_name == 'edge'
+        if: github.ref_name == 'next'
         run: |
           mkdir -p dist
           sed -i 's/"version": .*/"version": "0.0.0-dev",/' sdkweb/package.json
@@ -121,10 +121,10 @@ jobs:
           path: sdkweb-dist
 
       # -----------------------------------------------------------------
-      # Case 1: Push to 'edge' branch -> Update in-place pre-release
+      # Case 1: Push to 'next' branch -> Update in-place pre-release
       # -----------------------------------------------------------------
       - name: Update 'edge' Pre-Release In-Place
-        if: github.ref_name == 'edge'
+        if: github.ref_name == 'next'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -132,7 +132,7 @@ jobs:
           gh release create edge release-assets/* \
             --target "${{ github.sha }}" \
             --title "Edge Development Build" \
-            --notes "Continuous multi-language build updated on every push to the edge branch. Commit: ${{ github.sha }}" \
+            --notes "Continuous multi-language build updated on every push to the next branch. Commit: ${{ github.sha }}" \
             --prerelease
 
       # -----------------------------------------------------------------
@@ -159,7 +159,7 @@ jobs:
           fi
 
       - name: Prepare Edge Web SDK for GitHub Pages
-        if: github.ref_name == 'edge'
+        if: github.ref_name == 'next'
         run: |
           mkdir -p gh-pages-staging/release/sdkweb/edge
           rm -rf gh-pages-staging/release/sdkweb/edge/*

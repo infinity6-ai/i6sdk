@@ -22,7 +22,7 @@ pip install "https://github.com/infinity6-ai/i6sdk/releases/download/v0.0.8/i6sd
 # Latest official release
 pip install --upgrade "https://github.com/infinity6-ai/i6sdk/releases/latest/download/i6sdkpy-latest-py3-none-any.whl"
 
-# Edge development build (continuous from 'edge' branch)
+# Edge development build (continuous from 'next' branch)
 pip install --upgrade "https://github.com/infinity6-ai/i6sdk/releases/download/edge/i6sdkpy-edge-py3-none-any.whl"
 ```
 
@@ -36,7 +36,7 @@ i6sdkpy @ https://github.com/infinity6-ai/i6sdk/releases/latest/download/i6sdkpy
 ```bash
 # Specific version tag or branch
 pip install "git+https://github.com/infinity6-ai/i6sdk.git@v0.0.8#subdirectory=sdkpy"
-pip install --upgrade "git+https://github.com/infinity6-ai/i6sdk.git@edge#subdirectory=sdkpy"
+pip install --upgrade "git+https://github.com/infinity6-ai/i6sdk.git@next#subdirectory=sdkpy"
 ```
 
 ### Local Development
