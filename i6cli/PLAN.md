@@ -449,7 +449,7 @@ In `.github/workflows/release.yml`:
     - `darwin/amd64` (Intel Mac)
     - `windows/amd64` (Windows `i6.exe`)
 
-- [ ] **Phase 7: Release Packaging, Distribution & Documentation**
+- [x] **Phase 7: Release Packaging, Distribution & Documentation**
   - [x] **Step 7.1: Self-Update Engine (`i6 update [check|do]`)**
     - Implement `i6 update check [--target-version latest|edge]` to inspect available updates without modifying binary.
     - Implement `i6 update do [--target-version latest|edge] [--force]` to perform atomic in-place binary swap with SHA256 integrity verification.
@@ -471,5 +471,5 @@ In `.github/workflows/release.yml`:
   - [x] **Step 7.4: Comprehensive Documentation (`i6cli/README.md`)**
     - Quickstart guide, authentication workflows, profile engine, and full command reference with practical copy-pasteable examples.
     - Automation patterns, format options (`json`, `tsv`, `quiet`), exit codes, and shell completion setup (`bash`, `zsh`, `fish`).
-  - [ ] **Step 7.5: Final Polish & 100% Mono-Repo Verification**
+  - [x] **Step 7.5: Final Polish & 100% Mono-Repo Verification**
     - End-to-end verification across all 14 components (`./build.sh test`).
