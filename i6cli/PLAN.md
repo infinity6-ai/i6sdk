@@ -461,7 +461,7 @@ In `.github/workflows/release.yml`:
     - Supports custom installation destination via `INSTALL_DIR` env var or arguments (`--dir <path>` or positional argument).
     - Fetch manifest from `https://sdk.lp.infinity6.ai/release/i6/latest/version.json` (or `edge`).
     - Download archive, verify SHA256 checksum, and install to `/usr/local/bin` (or `~/.local/bin` if non-root).
-  - [ ] **Step 7.3: Deploy to GitHub Pages with `latest` and `edge` Only (`.github/workflows/release.yml`)**
+  - [x] **Step 7.3: Deploy to GitHub Pages with `latest` and `edge` Only (`.github/workflows/release.yml`)**
     - Compile all 5 targets with `CGO_ENABLED=0`, `-trimpath`, and `-ldflags`.
     - Package `.tar.gz` and `.zip` archives with `SHA256SUMS` and `version.json`.
     - Stage exclusively to `gh-pages-staging/release/i6/latest/` (for tagged releases) or `gh-pages-staging/release/i6/edge/` (for edge branch).
