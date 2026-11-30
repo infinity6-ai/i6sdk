@@ -46,11 +46,8 @@ var (
 	// PropDataset overrides the target dataset identifier.
 	PropDataset = configz.Create("I6_CLI_DATASET", "")
 
-	// PropHttpCurl specifies a directory where runnable curl scripts reproducing HTTP requests are written.
-	PropHttpCurl = configz.Create("I6_CLI_HTTP_CURL", "")
-
-	// PropHttpTrace specifies a directory where curl wire trace logs are written.
-	PropHttpTrace = configz.Create("I6_CLI_HTTP_TRACE", "")
+	// PropHttpTraceDir specifies a directory where runnable curl scripts reproducing HTTP requests are written.
+	PropHttpTraceDir = configz.Create("I6_CLI_HTTP_TRACE_DIR", "")
 
 	// PropHttpExec overrides the executable binary for HTTP transactions (defaults to curl).
 	PropHttpExec = configz.Create("I6_CLI_HTTP_EXEC", "")
@@ -409,14 +406,10 @@ func NewClient(profile string, ctx ...context.Context) (*client.I6Client, error)
 		},
 	}
 
-	// Support external curl execution and request dumps via httpexecz
-	dumpDir := os.Getenv("I6_CLI_HTTP_CURL")
-	if prop, err := PropHttpCurl.Get(c); err == nil && prop != "" {
+	// Support external HTTP execution and request dumps via httpexecz
+	dumpDir := os.Getenv("I6_CLI_HTTP_TRACE_DIR")
+	if prop, err := PropHttpTraceDir.Get(c); err == nil && prop != "" {
 		dumpDir = prop
-	}
-	traceDir := os.Getenv("I6_CLI_HTTP_TRACE")
-	if prop, err := PropHttpTrace.Get(c); err == nil && prop != "" {
-		traceDir = prop
 	}
 	execCmd := os.Getenv("I6_CLI_HTTP_EXEC")
 	if prop, err := PropHttpExec.Get(c); err == nil && prop != "" {
@@ -424,14 +417,12 @@ func NewClient(profile string, ctx ...context.Context) (*client.I6Client, error)
 	}
 
 	dumpDir = strings.TrimSpace(dumpDir)
-	traceDir = strings.TrimSpace(traceDir)
 	execCmd = strings.TrimSpace(execCmd)
 
-	if dumpDir != "" || traceDir != "" || execCmd != "" {
+	if dumpDir != "" || execCmd != "" {
 		execOpts := httpexecz.Options{
 			Command:   execCmd,
 			OutScript: dumpDir,
-			Trace:     traceDir,
 		}
 		opts.Http.GetClient = func(ctx context.Context) *http.Client {
 			return httpexecz.NewClient(execOpts)

@@ -345,7 +345,8 @@ func TestUnitNewClientHttpexecz(t *testing.T) {
 	configDir := t.TempDir()
 
 	ctx := cliconfig.WithConfigDir(t.Context(), configDir)
-	t.Setenv("I6_CLI_HTTP_CURL", dumpDir)
+	t.Setenv("I6_CLI_HTTP_TRACE_DIR", dumpDir)
+	t.Setenv("I6_CLI_HTTP_EXEC", "curl")
 
 	profile := "curl-test-prof"
 	err := cliconfig.SaveConfig(profile, &cliconfig.Config{

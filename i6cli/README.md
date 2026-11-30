@@ -323,19 +323,22 @@ Scripts can reliably inspect exit codes for error handling:
 * `6` (`Conflict`): Resource collision or concurrent conflict.
 * `7` (`Timeout`): Network timeout or context deadline exceeded.
 
-### HTTP Inspection & Curl Dumping (`I6_CLI_HTTP_CURL`)
+### HTTP Inspection & Request Trace Dumping (`I6_CLI_HTTP_TRACE_DIR`, `I6_CLI_HTTP_EXEC`)
 
-Every HTTP API request dispatched by the CLI can be transparently executed through `curl` and dumped to runnable shell scripts for immediate debugging, replay, or sharing:
+Every HTTP API request dispatched by the CLI can be transparently executed through an external command-line tool (default: `curl`) and dumped to runnable shell scripts for immediate debugging, replay, or sharing:
 
-* **`I6_CLI_HTTP_CURL=<dir>`**: Generates executable shell scripts (`.sh`) reproducing the exact `curl` command with all headers, tokens, signatures, and body payloads (saved alongside as `.payload`):
-  ```bash
-  $ I6_CLI_HTTP_CURL=/tmp/dump i6 apis call dsz-dataset-solutions --dataset my-dataset
-  $ ls /tmp/dump/
-  dump-20261130-decsuite-api-dsz-dataset-solutions.sh
-  $ /tmp/dump/dump-*.sh   # Replay the exact HTTP transaction directly with curl
-  ```
-* **`I6_CLI_HTTP_TRACE=<dir>`**: Dumps full low-level hex/ASCII wire traces via `curl --trace`.
-* **`I6_CLI_HTTP_EXEC=<bin>`**: Overrides the external executable binary (e.g. `curl-impersonate` or a corporate network wrapper).
+```bash
+# Dump reproducible curl scripts into /tmp/dump:
+$ I6_CLI_HTTP_TRACE_DIR=/tmp/dump i6 apis call dsz-dataset-solutions --dataset my-dataset
+$ ls /tmp/dump/
+dump-20261130-decsuite-api-dsz-dataset-solutions.sh
+$ /tmp/dump/dump-*.sh   # Replay the exact HTTP transaction directly with curl
+
+# Override external HTTP binary (e.g. curl-impersonate, custom wrapper):
+$ I6_CLI_HTTP_EXEC=curl-impersonate I6_CLI_HTTP_TRACE_DIR=/tmp/dump i6 auth status
+```
+
+When body payloads are present, they are saved alongside as `.payload` files and passed via `--data-binary @...`.
 *(Note: Multi-megabyte binary file uploads to GCS presigned URLs bypass script dumping and stream directly via native Go).*
 
 ### Shell Completion

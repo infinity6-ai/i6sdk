@@ -41,6 +41,8 @@ import (
 	  I6_CLI_CONFIG_JSON       Inline JSON configuration for zero-disk execution (CI/CD runners)
 	  I6_CLI_PROGRESS          Progress display mode: bar|log|none (default: bar for TTY, log for non-TTY)
 	  I6_CLI_DATASET           Default dataset identifier when --dataset flag is omitted
+	  I6_CLI_HTTP_TRACE_DIR    Directory path to dump runnable curl scripts and request payloads
+	  I6_CLI_HTTP_EXEC         Executable binary for external HTTP execution (defaults to "curl")
 	  I6_LOGZ_NO_COLOR         Disable ANSI terminal colors in logs (true|false, auto-detected)
 	  I6_LOGZ_STRUCTURED       Output structured JSON logs to stderr (true|false)`,
 			SilenceUsage:  true,
