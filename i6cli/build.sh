@@ -28,7 +28,8 @@ function cmd_bundle() {
       local _stage_dir="$(mktemp -d)"
       CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build \
         -trimpath \
-        -ldflags="-s -w" \
+        -tags "netgo osusergo" \
+        -ldflags="-s -w -extldflags '-static'" \
         -o "$_stage_dir/$bin" \
         .
 
