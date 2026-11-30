@@ -455,9 +455,10 @@ In `.github/workflows/release.yml`:
     - Implement `i6 update do [--target-version latest|edge] [--force]` to perform atomic in-place binary swap with SHA256 integrity verification.
     - Auto-resolve channel: defaults to `edge` if running an edge build (`-edge` in version), else defaults to `latest`.
     - Cross-platform atomic replacement: standard Unix rename, Windows `.old` rename pattern, clear permission failure diagnostics.
-  - [ ] **Step 7.2: Universal Standalone Installer (`install.sh`)**
+  - [x] **Step 7.2: Universal Standalone Installer (`install.sh`)**
     - Single-command installation (`curl -fsSL https://sdk.lp.infinity6.ai/install.sh | sh`).
     - Auto-detect OS (`Linux`, `Darwin`) and CPU architecture (`amd64`, `arm64`).
+    - Supports custom installation destination via `INSTALL_DIR` env var or arguments (`--dir <path>` or positional argument).
     - Fetch manifest from `https://sdk.lp.infinity6.ai/release/i6/latest/version.json` (or `edge`).
     - Download archive, verify SHA256 checksum, and install to `/usr/local/bin` (or `~/.local/bin` if non-root).
   - [ ] **Step 7.3: Deploy to GitHub Pages with `latest` and `edge` Only (`.github/workflows/release.yml`)**

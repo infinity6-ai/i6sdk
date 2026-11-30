@@ -1,0 +1,238 @@
+#!/usr/bin/env sh
+#
+# Infinity6 CLI Installer
+#
+# Usage:
+#   curl -fsSL https://sdk.lp.infinity6.ai/install.sh | sh
+#   curl -fsSL https://sdk.lp.infinity6.ai/install.sh | INSTALL_DIR=~/.local/bin sh
+#   curl -fsSL https://sdk.lp.infinity6.ai/install.sh | sh -s -- /custom/bin
+#   curl -fsSL https://sdk.lp.infinity6.ai/install.sh | sh -s -- --dir /custom/bin --channel edge
+#
+set -eu
+
+BASE_URL="${I6_UPDATE_URL:-${I6_CLI_UPDATE_URL:-https://sdk.lp.infinity6.ai/release/i6}}"
+CHANNEL="${CHANNEL:-latest}"
+INSTALL_DIR="${INSTALL_DIR:-}"
+
+# Parse optional arguments
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --dir|-d)
+      INSTALL_DIR="$2"
+      shift 2
+      ;;
+    --channel|-c)
+      CHANNEL="$2"
+      shift 2
+      ;;
+    --help|-h)
+      echo "Infinity6 CLI Installer"
+      echo ""
+      echo "Options:"
+      echo "  --dir, -d <path>       Custom directory to install the binary to"
+      echo "  --channel, -c <name>   Release channel: latest (default) or edge"
+      echo "  --help, -h             Show this help message"
+      exit 0
+      ;;
+    -*)
+      echo "Unknown option: $1" >&2
+      exit 1
+      ;;
+    *)
+      if [ -z "$INSTALL_DIR" ]; then
+        INSTALL_DIR="$1"
+        shift
+      else
+        echo "Unexpected argument: $1" >&2
+        exit 1
+      fi
+      ;;
+  esac
+done
+
+# Detect Operating System
+OS="$(uname -s | tr '[:upper:]' '[:lower:]')"
+case "$OS" in
+  linux*)  OS="linux" ;;
+  darwin*) OS="darwin" ;;
+  *)
+    echo "Error: Unsupported operating system: $(uname -s)" >&2
+    echo "For Windows, download i6-windows-amd64.zip directly from ${BASE_URL}/${CHANNEL}/i6-windows-amd64.zip" >&2
+    exit 1
+    ;;
+esac
+
+# Detect Architecture
+ARCH="$(uname -m | tr '[:upper:]' '[:lower:]')"
+case "$ARCH" in
+  x86_64|amd64) ARCH="amd64" ;;
+  arm64|aarch64) ARCH="arm64" ;;
+  *)
+    echo "Error: Unsupported CPU architecture: $(uname -m)" >&2
+    exit 1
+    ;;
+esac
+
+TARGET_KEY="${OS}-${ARCH}"
+echo "==> Detected platform: ${TARGET_KEY} (channel: ${CHANNEL})"
+
+# Detect downloader
+if command -v curl >/dev/null 2>&1; then
+  fetch_cmd="curl -fsSL"
+elif command -v wget >/dev/null 2>&1; then
+  fetch_cmd="wget -qO-"
+else
+  echo "Error: curl or wget is required to run the installer." >&2
+  exit 1
+fi
+
+# Detect base64 decoder
+decode_base64() {
+  if command -v base64 >/dev/null 2>&1; then
+    base64 -d 2>/dev/null || base64 -D 2>/dev/null || python3 -m base64 -d 2>/dev/null
+  elif command -v python3 >/dev/null 2>&1; then
+    python3 -m base64 -d
+  else
+    echo "Error: base64 or python3 is required." >&2
+    exit 1
+  fi
+}
+
+# Detect sha256 checksum validator
+verify_sha256() {
+  expected_hash="$1"
+  target_file="$2"
+  if command -v sha256sum >/dev/null 2>&1; then
+    actual_hash="$(sha256sum "$target_file" | awk '{print $1}')"
+  elif command -v shasum >/dev/null 2>&1; then
+    actual_hash="$(shasum -a 256 "$target_file" | awk '{print $1}')"
+  else
+    actual_hash="$(python3 -c "import hashlib; print(hashlib.sha256(open('$target_file', 'rb').read()).hexdigest())")"
+  fi
+
+  if [ "$actual_hash" != "$expected_hash" ]; then
+    echo "Error: Checksum verification failed!" >&2
+    echo "  Expected: $expected_hash" >&2
+    echo "  Actual:   $actual_hash" >&2
+    exit 1
+  fi
+}
+
+# Fetch manifest
+MANIFEST_URL="${BASE_URL}/${CHANNEL}/version.json"
+echo "==> Fetching release manifest from ${MANIFEST_URL}..."
+TMP_DIR="$(mktemp -d)"
+trap 'rm -rf "$TMP_DIR"' EXIT
+
+MANIFEST_FILE="${TMP_DIR}/version.json"
+if ! $fetch_cmd "$MANIFEST_URL" > "$MANIFEST_FILE" 2>/dev/null; then
+  echo "Error: Failed to fetch manifest from ${MANIFEST_URL}" >&2
+  exit 1
+fi
+
+# Parse manifest for target platform using python3
+parse_manifest() {
+  key="$1"
+  python3 -c "
+import json, sys
+data = json.load(open('$MANIFEST_FILE'))
+target = data.get('targets', {}).get('$TARGET_KEY', {})
+val = target.get('$key', '') if '$key' in target else data.get('$key', '')
+print(val)
+" 2>/dev/null || true
+}
+
+VERSION="$(parse_manifest version)"
+ARCHIVE_NAME="$(parse_manifest archive)"
+B64_FILE="$(parse_manifest base64_file)"
+SHA256_EXPECTED="$(parse_manifest sha256)"
+
+if [ -z "$ARCHIVE_NAME" ] || [ -z "$SHA256_EXPECTED" ]; then
+  echo "Error: No release asset found for platform ${TARGET_KEY} in manifest." >&2
+  exit 1
+fi
+
+echo "==> Latest version: ${VERSION}"
+
+ARCHIVE_DEST="${TMP_DIR}/${ARCHIVE_NAME}"
+
+# Attempt downloading base64 file first (firewall evasion)
+DOWNLOAD_SUCCESS=0
+if [ -n "$B64_FILE" ]; then
+  B64_URL="${BASE_URL}/${CHANNEL}/${B64_FILE}"
+  echo "==> Downloading ${B64_FILE}..."
+  if $fetch_cmd "$B64_URL" 2>/dev/null | decode_base64 > "$ARCHIVE_DEST" 2>/dev/null; then
+    if [ -s "$ARCHIVE_DEST" ]; then
+      DOWNLOAD_SUCCESS=1
+    fi
+  fi
+fi
+
+# Fallback to direct archive if base64 failed
+if [ "$DOWNLOAD_SUCCESS" -ne 1 ]; then
+  ARCHIVE_URL="${BASE_URL}/${CHANNEL}/${ARCHIVE_NAME}"
+  echo "==> Downloading ${ARCHIVE_NAME}..."
+  if ! $fetch_cmd "$ARCHIVE_URL" > "$ARCHIVE_DEST" 2>/dev/null; then
+    echo "Error: Failed to download release archive from ${ARCHIVE_URL}" >&2
+    exit 1
+  fi
+fi
+
+# Verify SHA256 checksum
+echo "==> Verifying SHA256 checksum..."
+verify_sha256 "$SHA256_EXPECTED" "$ARCHIVE_DEST"
+echo "==> Checksum verified: OK"
+
+# Extract binary
+echo "==> Extracting binary..."
+EXTRACT_DIR="${TMP_DIR}/extracted"
+mkdir -p "$EXTRACT_DIR"
+tar -xzf "$ARCHIVE_DEST" -C "$EXTRACT_DIR"
+
+if [ ! -f "${EXTRACT_DIR}/i6" ]; then
+  echo "Error: Binary 'i6' not found in downloaded archive." >&2
+  exit 1
+fi
+chmod +x "${EXTRACT_DIR}/i6"
+
+# Determine installation directory
+if [ -z "$INSTALL_DIR" ]; then
+  if [ -w "/usr/local/bin" ] || [ "$(id -u)" -eq 0 ]; then
+    INSTALL_DIR="/usr/local/bin"
+  else
+    INSTALL_DIR="${HOME}/.local/bin"
+  fi
+fi
+
+# Expand tilde if present
+case "$INSTALL_DIR" in
+  \~*) INSTALL_DIR="${HOME}${INSTALL_DIR#\~}" ;;
+esac
+
+echo "==> Installing i6 binary to ${INSTALL_DIR}..."
+mkdir -p "$INSTALL_DIR"
+mv "${EXTRACT_DIR}/i6" "${INSTALL_DIR}/i6"
+chmod 755 "${INSTALL_DIR}/i6"
+
+echo ""
+echo "=================================================="
+echo "Infinity6 CLI installed successfully!"
+echo "=================================================="
+"${INSTALL_DIR}/i6" --version
+echo ""
+
+# Check if INSTALL_DIR is in PATH
+case ":$PATH:" in
+  *":$INSTALL_DIR:"*) ;;
+  *)
+    echo "Notice: ${INSTALL_DIR} is not in your \$PATH."
+    echo "To run i6 from anywhere, add this to your ~/.bashrc or ~/.zshrc:"
+    echo "  export PATH=\"${INSTALL_DIR}:\$PATH\""
+    echo ""
+    ;;
+esac
+
+echo "Quickstart:"
+echo "  i6 config init      # Configure environment profile (default: main)"
+echo "  i6 auth login       # Authenticate your terminal session"
+echo "  i6 --help           # Explore available commands"
