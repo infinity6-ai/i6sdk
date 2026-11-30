@@ -468,7 +468,7 @@ In `.github/workflows/release.yml`:
     - Deploy via `peaceiris/actions-gh-pages@v4` with `force_orphan: true` to purge old builds and permanently cap repository size.
     - Copy `install.sh` to `gh-pages-staging/install.sh`.
     - Do NOT attach binaries to GitHub Releases (preventing git repo binary bloat).
-  - [ ] **Step 7.4: Comprehensive Documentation (`i6cli/README.md`)**
+  - [x] **Step 7.4: Comprehensive Documentation (`i6cli/README.md`)**
     - Quickstart guide, authentication workflows, profile engine, and full command reference with practical copy-pasteable examples.
     - Automation patterns, format options (`json`, `tsv`, `quiet`), exit codes, and shell completion setup (`bash`, `zsh`, `fish`).
   - [ ] **Step 7.5: Final Polish & 100% Mono-Repo Verification**
