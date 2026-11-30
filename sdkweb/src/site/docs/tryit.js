@@ -2,20 +2,14 @@
 
 (function () {
   const MONACO_CDN_BASE = "https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs";
-  let monacoLoadingPromise = null;
 
   // Docs root (where types.json lives), from this script's own URL so it
   // is right on every page depth.
   const DOCS_ROOT_URL = new URL(".", (document.currentScript && document.currentScript.src) || window.location.href).href;
 
+  // Loads Monaco from the CDN and gives it the SDK types.
   function loadMonaco() {
-    if (monacoLoadingPromise) return monacoLoadingPromise;
-
-    monacoLoadingPromise = new Promise((resolve, reject) => {
-      if (window.monaco) {
-        return resolve(window.monaco);
-      }
-
+    return new Promise((resolve, reject) => {
       // Browsers refuse to start a Worker from a cross-origin (CDN) URL; Monaco
       // then runs its TypeScript worker on the main thread, where completions
       // like `sdk.` do not work. Start the worker from a same-origin blob that
@@ -33,69 +27,58 @@
       script.src = `${MONACO_CDN_BASE}/loader.js`;
       script.onload = () => {
         window.require.config({ paths: { vs: MONACO_CDN_BASE } });
-        window.require(["vs/editor/editor.main"], async () => {
-          try {
-            // types.json holds the SDK .d.ts files ({path: content}). Each is
-            // added as if installed in node_modules/i6sdk-web, so their
-            // relative imports and import("i6sdk-web") resolve.
-            const res = await fetch(new URL("types.json", DOCS_ROOT_URL));
-            if (res.ok) {
-              for (const [p, content] of Object.entries(await res.json())) {
-                monaco.languages.typescript.javascriptDefaults.addExtraLib(content, `file:///node_modules/i6sdk-web/${p}`);
-              }
-            } else {
-              console.warn("types.json not found, no autocomplete:", res.status);
-            }
-
-            // Globals in Try It scope (the runner passes sdk and inspect).
-            monaco.languages.typescript.javascriptDefaults.addExtraLib(
-              [
-                'declare const sdk: import("i6sdk-web").I6Sdk;',
-                'declare const I6Sdk: typeof import("i6sdk-web").I6Sdk;',
-                "declare function inspect<T>(x: T): Promise<Awaited<T>>;",
-              ].join("\n") + "\n",
-              "file:///globals.d.ts"
-            );
-
-            monaco.languages.typescript.javascriptDefaults.setDiagnosticsOptions({
-              noSemanticValidation: false,
-              noSyntaxValidation: false,
-              // The snippet runs as an async function body: top-level
-              // return/await are fine there.
-              diagnosticCodesToIgnore: [1108, 1375, 1378],
-            });
-
-            monaco.languages.typescript.javascriptDefaults.setCompilerOptions({
-              target: monaco.languages.typescript.ScriptTarget.ESNext,
-              allowNonTsExtensions: true,
-              checkJs: true,
-              moduleResolution: monaco.languages.typescript.ModuleResolutionKind.NodeJs,
-            });
-
-            resolve(window.monaco);
-          } catch (e) {
-            console.warn("Error configuring Monaco TypeScript libs:", e);
-            resolve(window.monaco);
-          }
+        window.require(["vs/editor/editor.main"], () => {
+          addSdkTypes()
+            .catch((e) => console.warn("Error configuring Monaco TypeScript libs:", e))
+            .then(() => resolve(window.monaco));
         });
       };
       script.onerror = reject;
       document.head.appendChild(script);
     });
+  }
 
-    return monacoLoadingPromise;
+  // The SDK .d.ts files (types.json, {path: content}) are added as if
+  // installed in node_modules/i6sdk-web, so their relative imports and
+  // import("i6sdk-web") resolve.
+  async function addSdkTypes() {
+    const js = monaco.languages.typescript.javascriptDefaults;
+    const res = await fetch(new URL("types.json", DOCS_ROOT_URL));
+    if (!res.ok) throw new Error(`types.json: ${res.status}`);
+    for (const [p, content] of Object.entries(await res.json())) {
+      js.addExtraLib(content, `file:///node_modules/i6sdk-web/${p}`);
+    }
+
+    // Globals in Try It scope (the runner passes sdk and inspect).
+    js.addExtraLib(
+      [
+        'declare const sdk: import("i6sdk-web").I6Sdk;',
+        'declare const I6Sdk: typeof import("i6sdk-web").I6Sdk;',
+        "declare function inspect<T>(x: T): Promise<Awaited<T>>;",
+      ].join("\n") + "\n",
+      "file:///globals.d.ts"
+    );
+
+    // The snippet runs as an async function body: top-level return/await
+    // are fine there.
+    js.setDiagnosticsOptions({ diagnosticCodesToIgnore: [1108, 1375, 1378] });
+    js.setCompilerOptions({
+      target: monaco.languages.typescript.ScriptTarget.ESNext,
+      allowNonTsExtensions: true,
+      checkJs: true,
+      moduleResolution: monaco.languages.typescript.ModuleResolutionKind.NodeJs,
+    });
   }
 
   async function initEditor() {
     const container = document.getElementById("editor-container");
     if (!container) return;
 
-    const defaultCode = container.dataset.defaultCode || container.textContent.trim();
-    const fallbackPre = container.querySelector(".fallback-code");
+    const defaultCode = container.dataset.defaultCode;
 
     try {
       const monaco = await loadMonaco();
-      if (fallbackPre) fallbackPre.style.display = "none";
+      container.querySelector(".fallback-code").style.display = "none";
 
       const isDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
       window.monacoEditor = monaco.editor.create(container, {
@@ -128,46 +111,28 @@
       console.warn("Failed to load Monaco editor, using static fallback:", err);
     }
 
-    // Bind Run button
-    const runBtn = document.getElementById("btn-run-code");
-    if (runBtn) {
-      runBtn.onclick = runCode;
-    }
-
-    // Bind Reset button
-    const resetBtn = document.getElementById("btn-reset-code");
-    if (resetBtn) {
-      resetBtn.onclick = () => {
-        if (window.monacoEditor) {
-          window.monacoEditor.setValue(defaultCode);
-        } else if (fallbackPre) {
-          fallbackPre.querySelector("code").textContent = defaultCode;
-        }
-        if (window.resetInspectLog) window.resetInspectLog();
-        const panel = document.getElementById("result-panel");
-        if (panel) panel.style.display = "none";
-      };
-    }
+    document.getElementById("btn-run-code").onclick = runCode;
+    document.getElementById("btn-reset-code").onclick = () => {
+      if (window.monacoEditor) window.monacoEditor.setValue(defaultCode);
+      window.docsInspect.reset();
+      document.getElementById("result-panel").style.display = "none";
+    };
   }
 
   function setStatus(text, ok) {
-    const statusEl = document.getElementById("result-status");
-    if (!statusEl) return;
-    statusEl.textContent = text;
-    statusEl.className = "result-status " + (ok === null ? "" : ok ? "status-200" : "status-err");
+    const el = document.getElementById("result-status");
+    el.textContent = text;
+    el.className = "result-status " + (ok === null ? "" : ok ? "status-200" : "status-err");
   }
 
   // Status of a run: the returned Resp wins; otherwise the last HTTP call the
   // run made; otherwise there is no HTTP status to show.
   function statusOf(result, calls) {
-    const di = window.docsInspect;
-    if (di && di.isResp(result)) return { code: result.status, ok: result.ok };
+    if (window.docsInspect.isResp(result)) return { code: result.status, ok: result.ok };
     const last = calls[calls.length - 1];
-    if (last) {
-      if (last.error) return { code: 0, ok: false };
-      return { code: last.status, ok: last.status >= 200 && last.status < 300 };
-    }
-    return null;
+    if (!last) return null;
+    if (last.error) return { code: 0, ok: false };
+    return { code: last.status, ok: last.status >= 200 && last.status < 300 };
   }
 
   function statusText(st, elapsed, fallback) {
@@ -176,67 +141,44 @@
     return `${st.code} ${st.ok ? "OK" : "Error"} (${elapsed}ms)`;
   }
 
+  // Runs the editor code as the body of an async function with sdk and
+  // inspect in scope.
   async function runCode() {
-    const container = document.getElementById("editor-container");
-    if (!container) return;
-
+    const di = window.docsInspect;
     const code = window.monacoEditor
       ? window.monacoEditor.getValue()
-      : container.dataset.defaultCode;
+      : document.getElementById("editor-container").dataset.defaultCode;
 
-    const panel = document.getElementById("result-panel");
-    const out = document.getElementById("result-output");
-    const di = window.docsInspect;
+    document.getElementById("result-panel").style.display = "block";
+    di.reset();
+    setStatus("Running...", null);
 
-    if (panel) panel.style.display = "block";
-    if (window.resetInspectLog) window.resetInspectLog();
-    if (out) out.textContent = "Running...";
-    setStatus("...", null);
-
-    if (!window.sdk && typeof I6Sdk !== "undefined") {
-      const cfg = window.getSavedSdkConfig ? window.getSavedSdkConfig() : {};
-      window.sdk = new I6Sdk(cfg);
-    }
-    if (!window.sdk) {
-      if (out) out.textContent = "SDK instance is not available. Please ensure i6sdk-web.min.js is loaded.";
-      setStatus("Error", false);
-      return;
-    }
-
-    const reqStart = di ? di.requestCount() : 0;
-    const startTime = performance.now();
+    const reqStart = di.requestCount();
+    const start = performance.now();
+    let result, error;
     try {
       const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
-      const runner = new AsyncFunction("sdk", "inspect", code);
-      const result = await runner(window.sdk, window.inspect);
-      const elapsed = Math.round(performance.now() - startTime);
-      const calls = di ? di.requestsSince(reqStart) : [];
-
-      // Nothing printed via inspect(): show the returned value.
-      if (di && di.entryCount() === 0) {
-        di.appendEntry(result === undefined ? "[Completed with no return value]" : di.formatValue(result));
-      } else if (!di && out) {
-        out.textContent = String(result);
-      }
-
-      const st = statusOf(result, calls);
-      setStatus(statusText(st, elapsed, "Done"), st ? st.ok : true);
+      result = await new AsyncFunction("sdk", "inspect", code)(window.sdk, window.inspect);
     } catch (err) {
       console.error("Run error:", err);
-      const elapsed = Math.round(performance.now() - startTime);
-      const calls = di ? di.requestsSince(reqStart) : [];
-      const msg = `Error: ${err.name || "Error"}: ${err.message}\n` + (err.stack || "");
-      if (di && di.entryCount() > 0) di.appendEntry(msg);
-      else if (out) out.textContent = msg;
-
-      const st = statusOf(null, calls) || (typeof err.status === "number" ? { code: err.status, ok: false } : null);
-      setStatus(statusText(st && { code: st.code, ok: false }, elapsed, "Error"), false);
+      error = err;
     }
+    const elapsed = Math.round(performance.now() - start);
+    const calls = di.requestsSince(reqStart);
+
+    if (error) {
+      di.append(di.formatValue(error));
+      const st = statusOf(null, calls) || (typeof error.status === "number" ? { code: error.status } : null);
+      setStatus(statusText(st && { code: st.code, ok: false }, elapsed, "Error"), false);
+      return;
+    }
+    // Nothing printed with inspect(): show the returned value.
+    if (di.entryCount() === 0) {
+      di.append(result === undefined ? "[Completed with no return value]" : di.formatValue(result));
+    }
+    const st = statusOf(result, calls);
+    setStatus(statusText(st, elapsed, "Done"), st ? st.ok : true);
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initEditor);
-  } else {
-    initEditor();
-  }
+  initEditor();
 })();

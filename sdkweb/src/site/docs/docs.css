@@ -134,13 +134,53 @@ body {
 
 .btn-link:hover { text-decoration: underline; }
 
-.code-preview {
-  margin: 0;
+#sdk-config-panel { position: relative; }
+
+.config-details { position: static; }
+
+.config-summary {
+  list-style: none;
+  cursor: pointer;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 11px;
-  max-height: 48px;
+  max-width: 340px;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.config-summary::-webkit-details-marker { display: none; }
+
+.config-summary::after {
+  content: "▾";
+  margin-left: 6px;
+  color: var(--muted);
+}
+
+.config-details[open] .config-summary::after { content: "▴"; }
+
+.config-summary:hover { color: var(--accent); }
+
+.code-preview {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 200;
+  margin: 0;
+  padding: 12px 14px;
+  min-width: 100%;
+  max-width: min(640px, 90vw);
+  max-height: 60vh;
+  overflow: auto;
+  background: var(--code-bg);
+  color: var(--code-text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.5;
   white-space: pre;
 }
 
@@ -552,17 +592,10 @@ pre code {
 }
 
 /* Modal Dialog */
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-}
+.modal-content::backdrop { background: rgba(0, 0, 0, 0.5); }
 
 .modal-content {
+  color: var(--text);
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -572,14 +605,9 @@ pre code {
   padding: 20px;
 }
 
-.modal-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-}
+.modal-title { font-size: 16px; font-weight: 700; margin: 0 0 12px; }
 
-.modal-title { font-size: 16px; font-weight: 700; margin: 0; }
+.config-error { color: var(--err); font-size: 12px; min-height: 1em; margin: 6px 0 0; }
 .modal-textarea {
   width: 100%;
   height: 220px;

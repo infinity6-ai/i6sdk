@@ -18,8 +18,8 @@
       {{range .Methods}}
       <div class="card">
         <div class="card-header">
-          {{if .HttpMethod}}<span class="badge badge-sm badge-{{.HttpMethodLower}}">{{.HttpMethod}}</span>{{end}}
-          <a href="{{$.BaseRelativePath}}{{.Url}}" class="card-title"><code>{{.CallPath}}</code></a>
+          {{if .Method}}<span class="badge badge-sm badge-{{lower .Method}}">{{.Method}}</span>{{end}}
+          <a href="{{$.BaseRelativePath}}{{.Url}}" class="card-title"><code>{{$.CallPath}}.{{.Title}}</code></a>
         </div>
         <p class="card-desc">{{.Summary}}</p>
       </div>

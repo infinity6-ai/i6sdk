@@ -81,26 +81,15 @@ func TestUnitDocsCheck(t *testing.T) {
 	check := func(t *testing.T, s testScenario) {
 		t.Helper()
 
-		var missingDocs []string
-		checkFieldDoc := func(id, field, summary string) {
-			if summary == "" {
-				missingDocs = append(missingDocs, id+": "+field+": missing doc")
-			}
-		}
-
+		var apis []*apispecz.Api
 		if s.api != nil {
-			if s.api.Spec.Desc == nil || s.api.Spec.Desc.Summary == "" {
-				missingDocs = append(missingDocs, s.api.Spec.Id+": missing doc")
-			}
-			cmdsdkweb.CheckApiTypedefFields(s.api, checkFieldDoc)
+			apis = append(apis, s.api)
 		}
-
+		var funcs []*moldsdkfunc.SdkFunc
 		if s.sdkFunc != nil {
-			if s.sdkFunc.Spec.Desc == nil || s.sdkFunc.Spec.Desc.Summary == "" {
-				missingDocs = append(missingDocs, s.sdkFunc.Spec.Id+": missing doc")
-			}
-			cmdsdkweb.CheckSdkFuncTypedefFields(s.sdkFunc, checkFieldDoc)
+			funcs = append(funcs, s.sdkFunc)
 		}
+		missingDocs := cmdsdkweb.MissingDocs(apis, funcs)
 
 		require.NotEmpty(t, missingDocs)
 		require.Contains(t, missingDocs[0], s.errContains)

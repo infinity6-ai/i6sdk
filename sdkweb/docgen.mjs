@@ -102,27 +102,23 @@ export function extractDocs(dtsFiles) {
     { id: "sdk", name: "I6Sdk", callPath: "sdk", decl: rootClass },
   ];
 
+  // Methods of I6Sdk with no params that return another class (sdk.infer(),
+  // ...) are modules, not methods of sdk.
+  const accessors = new Set();
   for (const member of rootClass.members) {
-    if (!ts.isMethodDeclaration(member)) continue;
+    if (!ts.isMethodDeclaration(member) || member.parameters.length > 0 || !member.type) continue;
     const methodName = member.name.getText();
-    if (methodName.startsWith("_") || methodName.startsWith("#")) continue;
-    if (methodName === "apis" || methodName === "funcs") continue;
-
-    // Check if it's an accessor for a service class: 0 params and returns a class in our file
-    if (member.parameters.length === 0 && member.type) {
-      const retType = cleanType(member.type.getText());
-      const targetClass = classes.get(retType);
-      if (targetClass && retType !== "I6Sdk") {
-        const accessorDoc = parseJSDoc(member);
-        modulesToProcess.push({
-          id: methodName.toLowerCase(),
-          name: retType,
-          callPath: `sdk.${methodName}()`,
-          decl: targetClass,
-          accessorDoc,
-        });
-      }
-    }
+    const retType = cleanType(member.type.getText());
+    if (methodName.startsWith("_") || !classes.has(retType) || retType === "I6Sdk") continue;
+    accessors.add(methodName);
+    if (methodName === "apis" || methodName === "funcs") continue; // from forge
+    modulesToProcess.push({
+      id: methodName.toLowerCase(),
+      name: retType,
+      callPath: `sdk.${methodName}()`,
+      decl: classes.get(retType),
+      accessorDoc: parseJSDoc(member),
+    });
   }
 
   const modules = [];
@@ -138,11 +134,7 @@ export function extractDocs(dtsFiles) {
       const methodName = member.name.getText();
       if (methodName.startsWith("_") || methodName.startsWith("#")) continue;
 
-      // Skip child module accessors on root I6Sdk so they are not listed as methods of sdk
-      if (mod.id === "sdk" && member.parameters.length === 0 && member.type) {
-        const retType = cleanType(member.type.getText());
-        if (classes.has(retType) && retType !== "I6Sdk") continue;
-      }
+      if (mod.id === "sdk" && accessors.has(methodName)) continue;
 
       const mDoc = parseJSDoc(member);
       const callPath = `${mod.callPath}.${methodName}`;

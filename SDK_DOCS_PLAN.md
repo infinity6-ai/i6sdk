@@ -24,6 +24,35 @@ sdkweb src ─► tsc ─► dist/types/**/*.d.ts             │
 
 ---
 
+## Status
+
+| Step | State |
+| --- | --- |
+| 1 — TypeScript 5 for `docgen.mjs` | Done |
+| 2 — `docgen.mjs` | Done |
+| 3 — `go run . docs` | Done |
+| 4 — Interactive parts | Done |
+| 5 — Build wiring | Done |
+| 5a — Simplify Steps 1–4 | Done |
+| 6 — Doc fixes | Later (kept for future work) |
+| 7 — Simplify the whole docs code | Done |
+
+**Also done along the way:**
+
+- The docs start with the SDK's own defaults (`DEFAULT_CONFIG`: sandbox servers, app `default`); only `userExchangeCallbackUrl` is set by the docs. Another environment is set with **Edit** in the config bar.
+- The config bar shows a one-line summary that opens a dropdown with the full `new I6Sdk({...})`. **Edit** shows that same full config as JSON; **Save** keeps only the keys that differ from the defaults.
+- `Infer` and `Dash` got real class JSDoc (it is the module summary on the index page).
+- The example generator builds a placeholder of the right type for every required field, so all 106 examples type check in the editor (checked by `TestWebDocs`).
+
+**How to try it locally:** `./build.sh docs --allow-missing`, then `python3 -m http.server -d sdkweb/target/docs 8000` and open `http://127.0.0.1:8000/index.html`. Use `--allow-missing` until Step 6 is done.
+
+**Known issues, outside the docs work (already on `main`):**
+
+- `go run . server start` panics with `already configured`: it calls `Start()` and then `Serve()`. Until it is fixed, the `/docs/*` route can't be used from that command; use the `http.server` line above.
+- On the dev server, `/src/site/index.html` returns 404: the `/src` route strips its prefix and looks for `./site/...`.
+
+---
+
 ## What changed from the first plan
 
 | Before | Now |
@@ -45,18 +74,18 @@ sdkweb src ─► tsc ─► dist/types/**/*.d.ts             │
 | 3 | One page per method, plus one page per section and an index | Every method gets its own URL, title and description, so it shows up in search results and can be shared: `cdn.infinity6.ai/docs/apis/dsz-create-customer-portal.html` |
 | 4 | One Go command, `go run . docs` in sdkweb, writes every page with `html/template` | Go, like the rest of forge. `html/template` escapes everything, so no doc text can break the page |
 | 5 | The API docs come from forge, in process: `docs` calls the same parse as `generate` | Same parse that writes `sdkapis.js`, so the docs can't drift from the code. No JSON file in between |
-| 6 | The handwritten modules (auth, tokens, ingest, infer, dash, `I6Sdk`) are read from the bundled `.d.ts` by `sdkweb/docgen.mjs`, which writes `sdk.json` for `docs` | They are not in forge. The `.d.ts` is also what Monaco uses, so the docs and the autocomplete always agree |
+| 6 | The handwritten modules (auth, tokens, ingest, infer, dash, `I6Sdk`) are read from the `tsc` output (`dist/types/`) by `sdkweb/docgen.mjs`, which writes `sdk.json` for `docs` | They are not in forge. The same `.d.ts` files are what Monaco uses, so the docs and the autocomplete always agree |
 | 7 | The docs read the per-file `tsc` output (`dist/types/`); the shipped `i6sdk-web.d.ts` bundle stays as it is | The bundle is the module files joined with `cat`; its relative imports don't resolve, so Monaco would show `any`. Loading each file under its own path lets Monaco resolve the imports, with no change to what customers download |
 | 8 | TypeScript 5 next to TypeScript 7, as a dev dependency. TypeScript 7 keeps building the code (`tsc`); TypeScript 5 is used only by `docgen.mjs` | TypeScript 7 has no stable JS compiler API (only `typescript/unstable/…`, which can break in any 7.x release) |
 | 9 | The code box is a **JS** box per method, prefilled with the call, not a separate JSON body editor | Monaco completes the methods *and* the request fields from the same `.d.ts` |
-| 10 | The example in the box is written into the static page at build time, from the request typedef, with an empty value per field | Google sees it, and it is readable without JavaScript. Monaco takes it over when **Try it** is opened |
+| 10 | The example in the box is written into the static page at build time, from the request typedef, with a placeholder of the right type per required field | Google sees it, and it is readable without JavaScript. It type checks, so the editor shows no false errors. Monaco takes it over when **Try it** is opened |
 | 11 | The SDK is set up in the page the way we tell customers to: `new I6Sdk({ servUrls, app, userExchangeCallbackUrl })`. A bar at the top of every page always shows that config and the sign-in state | Users see exactly what the calls use, and the example is the code they will write |
 | 12 | Sign in is the SDK's own flow (`sdk.auth().requireUser()`), from the top bar | Nothing new to build; the page gets real user and dataset tokens |
 | 13 | No confirm before calls that change data | The user signs in with their own account and presses **Run** on purpose |
 | 14 | Missing docs fail the build | Docs can't get worse over time |
 | 15 | Monaco is loaded from jsDelivr at a pinned version. Doc text is rendered at build time by a small Markdown renderer in `docs` (Step 3), not a library | No npm or bundler for the pages, like the rest of `src/site/`. The docs use only a few Markdown features, so about 80 lines cover them with no new dependency, and every word is in the static HTML |
 | 16 | Generated pages are not committed: `docs` writes to `target/docs/`, and they are copied to `i6pages` by hand | They are built from code we already commit, and `i6pages` keeps the published copy |
-| 17 | **Try it** has an `inspect(x)` function that prints everything about what it is given: a call shows the HTTP requests the SDK made and what came back, a method shows its docs | Swagger shows the raw request and response; `inspect` gives the same, and more, from the code box. It exists only in the docs page, so the SDK's customer API does not change |
+| 17 | **Try it** has an `inspect(x)` function that prints everything about what it is given: a call shows the HTTP requests the SDK made and what came back | Swagger shows the raw request and response; `inspect` gives the same, and more, from the code box. It exists only in the docs page, so the SDK's customer API does not change |
 
 ---
 
@@ -150,13 +179,11 @@ const resp = await inspect(sdk.apis().dszCreateCustomerPortal({
 | --- | --- |
 | A call (the promise of an SDK method) | Every HTTP request the SDK made for that call, in order: method, full URL, headers, body, then the status, headers, body and time of each response. This includes the requests the SDK makes by itself, such as getting a dataset token. Then the value the call returned, or the error it threw |
 | A `Resp` | Its status, headers and payload |
-| An SDK method (`inspect(sdk.apis().dszCreateCustomerPortal)`) | Its docs, as on its page: summary, HTTP method and path, token type, the request and response fields, and a link to its page. The docs come from `methods.json`, written by `docs` |
 | An error (`I6ApiError`, …) | Its class, message, status and details |
 | Anything else | The value in full, as JSON, with nested objects open |
 
 - **Tokens are hidden by default.** `Authorization` headers and token fields are printed as `Bearer eyJh…(hidden)`, so a screenshot or a copied result doesn't leak them. A **Show tokens** toggle on the result panel prints them in full; it is off on every page load.
 - **How it sees the requests:** the page wraps the browser's `window.fetch` with a recorder before it creates `sdk`. Wrapping `fetch`, and not using the SDK's `fetcher` config, is needed because `auth.js` and `tokens.js` call `fetch` directly (token exchange, refresh, `me`), so a `fetcher` would miss them. The SDK and the user's config are not touched. `inspect` of a call shows the requests made since the **Run** started or since the previous `inspect` returned, so in code that awaits one call after another, each call shows its own requests.
-- **How it knows which method it got:** it compares the function with the methods of the SDK objects the page has (`sdk`, `sdk.apis()`, `sdk.infer()`, …), not by its name. So `inspect(sdk.infer().run)` finds `Infer.run`, even though other classes may also have a `run`. A function that isn't an SDK method is printed like any other value.
 - **Types:** the page adds `declare function inspect<T>(x: T): T` to Monaco, so it autocompletes and the type of the wrapped call is kept.
 - **Explained in the docs:** every **Try it** box has a one-line hint under it: "Wrap a call in `inspect(...)` to see the requests it makes."
 
@@ -192,7 +219,7 @@ go run . docs --sdk target/sdk.json --out target/docs --base-url https://cdn.inf
 1. Parses the APIs and SdkFuncs the same way `generate` does, with the same few calls (`apicollectionz.Apis()`, `apispecz.New(...).ParseApis`, …). `generate` is left untouched.
 2. Reads `sdk.json`.
 3. Checks the docs: an API, SdkFunc or leaf field with an empty summary is reported (`api id: field: missing doc`). If any are found, it prints them all and exits 1. Today every API field has a summary, so this only guards the future; the fix goes in the `apicollectionz` spec.
-4. Writes the pages with `html/template` from templates in `sdkweb/cmdsdkweb/docstpl/` (embedded with `go:embed`): `index.html`, one page per section, one page per method, `sitemap.xml`, `methods.json`, `callback.html`, `404.html`. It also copies `src/site/docs/` (the JS and CSS) and `dist/bundle/i6sdk-web.min.js` next to them, and writes `types.json`: every `.d.ts` in `dist/types/` as `{path: content}`, for the editor.
+4. Writes the pages with `html/template` from templates in `sdkweb/cmdsdkweb/docstpl/` (embedded with `go:embed`): `index.html`, one page per section, one page per method, `sitemap.xml`, `callback.html`, `404.html`. It also copies `src/site/docs/` (the JS and CSS) and `dist/bundle/i6sdk-web.min.js` next to them, and writes `types.json`: every `.d.ts` in `dist/types/` as `{path: content}`, for the editor.
 5. Renders the doc text with a small Markdown renderer (`docsmd.go`, about 80 lines), at build time. It covers exactly what the docs use today:
 
     | Markdown | Uses today | HTML |
@@ -232,7 +259,7 @@ go run . docs --sdk target/sdk.json --out target/docs --base-url https://cdn.inf
 - `sdkweb/build.sh docs` (new): `bundle`, then `node docgen.mjs`, then `go run . docs`. Both doc checks run, so missing docs fail the build.
 - `sdkweb/build.sh release` is not changed: the docs are not part of the release.
 - **Publishing is by hand:** run `build.sh docs`, then copy `sdkweb/target/docs/` to `i6pages/docs/` and commit there.
-- Local preview: the dev server gets a `/docs/*` route that serves `target/docs/` (`http://127.0.0.1:8043/docs/index.html`).
+- Local preview: the dev server gets a `/docs/*` route that serves `target/docs/` (`http://127.0.0.1:8043/docs/index.html`). The route works, but `server start` panics today (see Status), so use `python3 -m http.server` for now.
 - A browser test in `sdkweb_web_test.go` (`TestWebDocs`): opens a few built pages, checks the static content is there and that Monaco types `sdk` as `I6Sdk`, then puts every page's example in the editor and checks it has no type errors. An API whose request has an `authorization` header gets the user's token in its example (`"Bearer " + (await sdk.auth().getValidAccessToken())`): the SDK adds that header only for APIs labeled with `token_types`. Needs `build.sh docs` first.
 - One line in `sdkweb/README.md` linking to the docs.
 
@@ -251,7 +278,49 @@ What changed in the generated pages: the bundle dropped JSDoc on classes and typ
 
 ## Step 6 — Doc fixes
 
-Once Step 2 and Step 3 exist, the build prints the exact list of missing docs. We fix all of them in JSDoc comments only: no names, signatures or behaviour.
+The build prints the exact list of missing docs. We fix all of them in doc comments only: no names, signatures or behaviour. Today `./build.sh docs` (without `--allow-missing`) reports 32:
+
+| Where | Missing | Fixed in |
+| --- | --- | --- |
+| `sdk.infer().callModel` | the method, param `inputs`, param `opts` (3) | JSDoc in `sdkweb/src/main/infer/infer.js` |
+| `dsz-list-payments` | 12 response fields | field summaries in the `apicollectionz` spec |
+| `dsz-list-plans` | 12 response fields | field summaries in the `apicollectionz` spec |
+| `dsz-signed-url` | 3 fields | field summaries in the `apicollectionz` spec |
+| `dsz-domain-get` | 2 fields | field summaries in the `apicollectionz` spec |
+
+Once the list is empty, `build.sh docs` runs without `--allow-missing`.
+
+---
+
+## Step 7 — Simplify the whole docs code
+
+Same pages, same behaviour, less code. Nothing outside the docs code changes.
+
+**`cmddocs.go`**
+
+1. One `writePage` for every page (index, sections, method pages, callback, 404) instead of a create/execute/close block in each render function.
+2. One `g.page(...)` that fills the shared page fields (title, description, section, nav) instead of repeating them in every page.
+3. The templates are parsed by one helper with `template.Must`, with a `lower` template function, so `HttpMethodLower` and `MethodLower` go away.
+4. Section pages list the nav items they already have, so `MethodSummary` and the loops that built it go away.
+5. The request and response groups of an API and a Function are written once and used by the tables, the doc check and the examples.
+6. One field walker for the tables and the doc check. List items (`Array<Record>`) are followed in both, so the tables now also show the fields the check asks docs for.
+7. `MissingDocs(apis, funcs)` returns the list; the unit test calls it instead of copying the check.
+8. `inspect(method)` is removed, so `methods.json` and `MethodCatalogItem` go away.
+9. Copy errors are returned instead of ignored.
+
+**`docsmd.go`**: the list regex is compiled once, the `<ul>` and `<ol>` branches are one, and the unused second placeholder pass is removed.
+
+**`docgen.mjs`**: the module accessors are found once and skipped by name, instead of being detected twice.
+
+**`src/site/docs/`**
+
+1. `search.js`: one loop: a nav item is shown when its text matches, a section when one of its items is shown.
+2. `inspect.js`: no method lookup, no `methods.json`; errors are printed by the same formatter as other values; `resetInspectLog` moves into `docsInspect`.
+3. `tryit.js`: `inspect.js` is always loaded, so the checks for it go away; `bar.js` always creates `sdk`, so `tryit.js` no longer does.
+4. `bar.js`: the config editor is a `<dialog>` in the layout instead of being built element by element in JS.
+5. `layout.html.tmpl`: the config preview starts empty (`bar.js` fills it), so the page data no longer needs `BaseUrl`.
+
+**What changed in the pages:** list items in responses now show their fields (for example `payload.plans.tier`); a method that two modules share (`logout`, `refresh`, …) is highlighted only in its own module in the nav; a failed **Sign in** shows its error in the Account box instead of a browser alert. The docs code went from about 2,630 lines to about 1,770.
 
 ---
 

@@ -3,7 +3,7 @@
   <div class="method-header">
     {{if .HttpMethod}}
     <div class="method-meta">
-      <span class="badge badge-lg badge-{{.HttpMethodLower}}">{{.HttpMethod}}</span>
+      <span class="badge badge-lg badge-{{lower .HttpMethod}}">{{.HttpMethod}}</span>
       <code class="endpoint-path">{{.HttpPath}}</code>
       {{if .TokenType}}<span class="tag-token">token: {{.TokenType}}</span>{{end}}
     </div>

@@ -7,7 +7,7 @@
   {{if .Description}}<meta name="description" content="{{.Description}}">{{end}}
   <link rel="stylesheet" href="{{.BaseRelativePath}}docs.css">
 </head>
-<body data-method="{{.MethodId}}" data-tryit="{{if .HasTryIt}}true{{else}}false{{end}}">
+<body>
   <header id="top-bar">
     <div class="header-brand">
       <a href="{{.BaseRelativePath}}index.html" class="logo">i6 SDK Reference</a>
@@ -22,10 +22,10 @@
           <button id="btn-edit-config" class="btn-link" type="button">Edit</button>
           <button id="btn-reset-config" class="btn-link" type="button" style="display:none;">Reset</button>
         </div>
-        <pre class="code-preview"><code id="sdk-config-preview">const sdk = new I6Sdk({
-  app: "default",
-  userExchangeCallbackUrl: "{{.BaseUrl}}/callback.html",
-})</code></pre>
+        <details id="sdk-config-details" class="config-details">
+          <summary id="sdk-config-summary" class="config-summary" title="Show full SDK config">new I6Sdk({ ... })</summary>
+          <pre class="code-preview"><code id="sdk-config-preview"></code></pre>
+        </details>
       </div>
       <div id="account-panel" class="panel">
         <div class="panel-header"><span>Account</span></div>
@@ -36,6 +36,18 @@
       </div>
     </div>
   </header>
+
+  <dialog id="config-dialog" class="modal-content">
+    <form method="dialog">
+      <h3 class="modal-title">Edit SDK Configuration</h3>
+      <textarea id="config-json" class="modal-textarea" spellcheck="false"></textarea>
+      <p id="config-error" class="config-error"></p>
+      <div class="modal-actions">
+        <button value="cancel" class="btn btn-secondary">Cancel</button>
+        <button id="btn-save-config" value="save" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
 
   <div id="container">
     <nav id="sidebar">
@@ -48,7 +60,7 @@
             {{if .SubItems}}
             <ul class="nav-sublist">
               {{range .SubItems}}
-              <li class="nav-subitem {{if eq $.CurrentMethodId .Id}}active{{end}}">
+              <li class="nav-subitem {{if eq $.MethodId .Id}}active{{end}}">
                 <a href="{{$.BaseRelativePath}}{{.Url}}">{{.Title}}</a>
               </li>
               {{end}}
@@ -62,8 +74,8 @@
         <div class="nav-title">API Reference</div>
         <ul class="nav-list">
           {{range .NavApis}}
-          <li class="nav-subitem {{if eq $.CurrentMethodId .Id}}active{{end}}">
-            <a href="{{$.BaseRelativePath}}{{.Url}}"><span class="badge badge-{{.MethodLower}}">{{.Method}}</span> {{.Title}}</a>
+          <li class="nav-subitem {{if eq $.MethodId .Id}}active{{end}}">
+            <a href="{{$.BaseRelativePath}}{{.Url}}"><span class="badge badge-{{lower .Method}}">{{.Method}}</span> {{.Title}}</a>
           </li>
           {{end}}
         </ul>
@@ -73,7 +85,7 @@
         <div class="nav-title">Functions</div>
         <ul class="nav-list">
           {{range .NavFunctions}}
-          <li class="nav-subitem {{if eq $.CurrentMethodId .Id}}active{{end}}">
+          <li class="nav-subitem {{if eq $.MethodId .Id}}active{{end}}">
             <a href="{{$.BaseRelativePath}}{{.Url}}">{{.Title}}</a>
           </li>
           {{end}}

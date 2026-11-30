@@ -12,135 +12,77 @@ var (
 	reInlineCode = regexp.MustCompile("`([^`]+)`")
 	reBold       = regexp.MustCompile(`\*\*([^*]+)\*\*`)
 	reJsDocLink  = regexp.MustCompile(`\{@link\s+([^}]+)\}`)
+	reBullet     = regexp.MustCompile(`^[-*]\s+`)
+	reNumber     = regexp.MustCompile(`^\d+\.\s+`)
 )
 
-// RenderMarkdown renders a subset of Markdown used in SDK JSDocs into safe HTML.
-// Input text is escaped first, so Markdown text cannot inject raw HTML.
+// RenderMarkdown renders the subset of Markdown used in SDK JSDocs into safe
+// HTML: paragraphs, lists, code blocks, inline code, bold and {@link X}.
+// Text is escaped first, so it cannot inject raw HTML.
 func RenderMarkdown(input string, linkResolver func(target string) string) string {
-	trimmed := strings.TrimSpace(input)
-	if trimmed == "" {
-		return ""
+	input = strings.TrimSpace(input)
+	var out []string
+	last := 0
+	for _, m := range reCodeBlock.FindAllStringSubmatchIndex(input, -1) {
+		out = append(out, renderBlocks(input[last:m[0]], linkResolver)...)
+		out = append(out, "<pre><code>"+html.EscapeString(strings.TrimRight(input[m[2]:m[3]], "\n"))+"</code></pre>")
+		last = m[1]
 	}
+	out = append(out, renderBlocks(input[last:], linkResolver)...)
+	return strings.Join(out, "\n")
+}
 
-	// 1. Extract and placeholder code blocks so their contents are not touched by inline formatting
-	type blockPlaceholder struct {
-		placeholder string
-		html        string
-	}
-	var placeholders []blockPlaceholder
-	blockIdx := 0
-
-	escapedInput := reCodeBlock.ReplaceAllStringFunc(trimmed, func(match string) string {
-		sub := reCodeBlock.FindStringSubmatch(match)
-		code := ""
-		if len(sub) > 1 {
-			code = sub[1]
-		}
-		ph := fmt.Sprintf("@@DOCSMD_BLOCK_%d@@", blockIdx)
-		blockIdx++
-		placeholders = append(placeholders, blockPlaceholder{
-			placeholder: ph,
-			html:        "<pre><code>" + html.EscapeString(strings.TrimRight(code, "\n")) + "</code></pre>",
-		})
-		return "\n\n" + ph + "\n\n"
-	})
-
-	// 2. Split into blocks by blank lines
-	rawBlocks := strings.Split(escapedInput, "\n\n")
-	var renderedBlocks []string
-
-	for _, rawBlock := range rawBlocks {
-		block := strings.TrimSpace(rawBlock)
+// renderBlocks renders text without code blocks: blocks are split by blank
+// lines, and a block whose lines all start with a list mark is a list.
+func renderBlocks(text string, linkResolver func(string) string) []string {
+	var out []string
+	for _, block := range strings.Split(text, "\n\n") {
+		block = strings.TrimSpace(block)
 		if block == "" {
 			continue
 		}
-
-		// Check if it's a code block placeholder
-		isPlaceholder := false
-		for _, ph := range placeholders {
-			if block == ph.placeholder {
-				renderedBlocks = append(renderedBlocks, ph.html)
-				isPlaceholder = true
-				break
-			}
-		}
-		if isPlaceholder {
+		lines := strings.Split(block, "\n")
+		tag, mark := listOf(lines)
+		if tag == "" {
+			out = append(out, "<p>"+renderInline(block, linkResolver)+"</p>")
 			continue
 		}
-
-		// Check if block is a list
-		lines := strings.Split(block, "\n")
-		isUnorderedList := true
-		isOrderedList := true
-
-		for _, l := range lines {
-			tl := strings.TrimSpace(l)
-			if !strings.HasPrefix(tl, "- ") && !strings.HasPrefix(tl, "* ") {
-				isUnorderedList = false
-			}
-			matchedOrdered, _ := regexp.MatchString(`^\d+\.\s+`, tl)
-			if !matchedOrdered {
-				isOrderedList = false
-			}
+		items := make([]string, len(lines))
+		for i, l := range lines {
+			items[i] = "<li>" + renderInline(mark.ReplaceAllString(strings.TrimSpace(l), ""), linkResolver) + "</li>"
 		}
+		out = append(out, "<"+tag+">\n"+strings.Join(items, "\n")+"\n</"+tag+">")
+	}
+	return out
+}
 
-		if isUnorderedList && len(lines) > 0 {
-			var listItems []string
-			for _, l := range lines {
-				tl := strings.TrimSpace(l)
-				itemText := strings.TrimPrefix(strings.TrimPrefix(tl, "- "), "* ")
-				listItems = append(listItems, "<li>"+renderInline(itemText, linkResolver)+"</li>")
-			}
-			renderedBlocks = append(renderedBlocks, "<ul>\n"+strings.Join(listItems, "\n")+"\n</ul>")
-		} else if isOrderedList && len(lines) > 0 {
-			var listItems []string
-			reNum := regexp.MustCompile(`^\d+\.\s+`)
-			for _, l := range lines {
-				tl := strings.TrimSpace(l)
-				itemText := reNum.ReplaceAllString(tl, "")
-				listItems = append(listItems, "<li>"+renderInline(itemText, linkResolver)+"</li>")
-			}
-			renderedBlocks = append(renderedBlocks, "<ol>\n"+strings.Join(listItems, "\n")+"\n</ol>")
-		} else {
-			// Regular paragraph
-			renderedBlocks = append(renderedBlocks, "<p>"+renderInline(block, linkResolver)+"</p>")
+// listOf is "ul" or "ol" and its item mark when every line is a list item.
+func listOf(lines []string) (string, *regexp.Regexp) {
+	for _, l := range []struct {
+		tag  string
+		mark *regexp.Regexp
+	}{{"ul", reBullet}, {"ol", reNumber}} {
+		all := true
+		for _, line := range lines {
+			all = all && l.mark.MatchString(strings.TrimSpace(line))
+		}
+		if all {
+			return l.tag, l.mark
 		}
 	}
-
-	result := strings.Join(renderedBlocks, "\n")
-
-	// Restore any placeholders if they were nested
-	for _, ph := range placeholders {
-		result = strings.ReplaceAll(result, ph.placeholder, ph.html)
-	}
-
-	return result
+	return "", nil
 }
 
 func renderInline(text string, linkResolver func(target string) string) string {
-	// Escape first
-	escaped := html.EscapeString(text)
-
-	// Replace code `...`
-	escaped = reInlineCode.ReplaceAllString(escaped, "<code>$1</code>")
-
-	// Replace bold **...**
-	escaped = reBold.ReplaceAllString(escaped, "<strong>$1</strong>")
-
-	// Replace JSDoc {@link Target}
-	escaped = reJsDocLink.ReplaceAllStringFunc(escaped, func(match string) string {
-		sub := reJsDocLink.FindStringSubmatch(match)
-		if len(sub) < 2 {
-			return match
-		}
-		rawTarget := strings.TrimSpace(sub[1])
-		target := html.UnescapeString(rawTarget)
+	s := html.EscapeString(text)
+	s = reInlineCode.ReplaceAllString(s, "<code>$1</code>")
+	s = reBold.ReplaceAllString(s, "<strong>$1</strong>")
+	return reJsDocLink.ReplaceAllStringFunc(s, func(match string) string {
+		target := html.UnescapeString(strings.TrimSpace(reJsDocLink.FindStringSubmatch(match)[1]))
 		href := target
 		if linkResolver != nil {
 			href = linkResolver(target)
 		}
 		return fmt.Sprintf(`<a href="%s">%s</a>`, html.EscapeString(href), html.EscapeString(target))
 	})
-
-	return escaped
 }
