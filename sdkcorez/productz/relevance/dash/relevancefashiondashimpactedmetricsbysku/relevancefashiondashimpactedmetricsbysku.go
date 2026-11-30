@@ -83,6 +83,7 @@ func (d *Func) SdkFuncRoute() sdkfuncz.Spec {
 	return sdkfuncz.Spec{
 		Version: "v1",
 		Typ:     sdkfuncz.TypClientQuery,
+		Table:   "results.relevance-fashion-store-dash",
 	}
 }
 

@@ -75,7 +75,7 @@ sdkweb src ─► tsc ─► dist/types/**/*.d.ts             │
 | 4 | One Go command, `go run . docs` in sdkweb, writes every page with `html/template` | Go, like the rest of forge. `html/template` escapes everything, so no doc text can break the page |
 | 5 | The API docs come from forge, in process: `docs` calls the same parse as `generate` | Same parse that writes `sdkapis.js`, so the docs can't drift from the code. No JSON file in between |
 | 6 | The handwritten modules (auth, tokens, ingest, infer, dash, `I6Sdk`) are read from the `tsc` output (`dist/types/`) by `sdkweb/docgen.mjs`, which writes `sdk.json` for `docs` | They are not in forge. The same `.d.ts` files are what Monaco uses, so the docs and the autocomplete always agree |
-| 7 | The docs read the per-file `tsc` output (`dist/types/`); the shipped `i6sdk-web.d.ts` bundle stays as it is | The bundle is the module files joined with `cat`; its relative imports don't resolve, so Monaco would show `any`. Loading each file under its own path lets Monaco resolve the imports, with no change to what customers download |
+| 7 | The docs read the per-file `tsc` output (`dist/types/`); the shipped `i6sdkweb.d.ts` bundle stays as it is | The bundle is the module files joined with `cat`; its relative imports don't resolve, so Monaco would show `any`. Loading each file under its own path lets Monaco resolve the imports, with no change to what customers download |
 | 8 | TypeScript 5 next to TypeScript 7, as a dev dependency. TypeScript 7 keeps building the code (`tsc`); TypeScript 5 is used only by `docgen.mjs` | TypeScript 7 has no stable JS compiler API (only `typescript/unstable/…`, which can break in any 7.x release) |
 | 9 | The code box is a **JS** box per method, prefilled with the call, not a separate JSON body editor | Monaco completes the methods *and* the request fields from the same `.d.ts` |
 | 10 | The example in the box is written into the static page at build time, from the request typedef, with a placeholder of the right type per required field | Google sees it, and it is readable without JavaScript. It type checks, so the editor shows no false errors. Monaco takes it over when **Try it** is opened |
@@ -192,7 +192,7 @@ const resp = await inspect(sdk.apis().dszCreateCustomerPortal({
 ## Step 1 — TypeScript 5 for `docgen.mjs`
 
 - `sdkweb/package.json`: add `"typescript5": "npm:typescript@5"` (decision 8). TypeScript 7 has no JS compiler API yet, and `docgen.mjs` needs one.
-- `sdkweb/build.sh bundle` stays as it is: the shipped `dist/bundle/i6sdk-web.d.ts` is not changed by the docs work. The docs read the per-file `tsc` output in `dist/types/` instead.
+- `sdkweb/build.sh bundle` stays as it is: the shipped `dist/bundle/i6sdkweb.d.ts` is not changed by the docs work. The docs read the per-file `tsc` output in `dist/types/` instead.
 
 ---
 
@@ -219,7 +219,7 @@ go run . docs --sdk target/sdk.json --out target/docs --base-url https://cdn.inf
 1. Parses the APIs and SdkFuncs the same way `generate` does, with the same few calls (`apicollectionz.Apis()`, `apispecz.New(...).ParseApis`, …). `generate` is left untouched.
 2. Reads `sdk.json`.
 3. Checks the docs: an API, SdkFunc or leaf field with an empty summary is reported (`api id: field: missing doc`). If any are found, it prints them all and exits 1. Today every API field has a summary, so this only guards the future; the fix goes in the `apicollectionz` spec.
-4. Writes the pages with `html/template` from templates in `sdkweb/cmdsdkweb/docstpl/` (embedded with `go:embed`): `index.html`, one page per section, one page per method, `sitemap.xml`, `callback.html`, `404.html`. It also copies `src/site/docs/` (the JS and CSS) and `dist/bundle/i6sdk-web.min.js` next to them, and writes `types.json`: every `.d.ts` in `dist/types/` as `{path: content}`, for the editor.
+4. Writes the pages with `html/template` from templates in `sdkweb/cmdsdkweb/docstpl/` (embedded with `go:embed`): `index.html`, one page per section, one page per method, `sitemap.xml`, `callback.html`, `404.html`. It also copies `src/site/docs/` (the JS and CSS) and `dist/bundle/i6sdkweb.min.js` next to them, and writes `types.json`: every `.d.ts` in `dist/types/` as `{path: content}`, for the editor.
 5. Renders the doc text with a small Markdown renderer (`docsmd.go`, about 80 lines), at build time. It covers exactly what the docs use today:
 
     | Markdown | Uses today | HTML |
@@ -250,7 +250,7 @@ go run . docs --sdk target/sdk.json --out target/docs --base-url https://cdn.inf
 | `inspect.js` | `inspect(x)` and the request recorder that wraps `window.fetch` |
 | `search.js` | Filters the nav links in the page |
 
-**Which SDK runs:** the `i6sdk-web.min.js` that `docs` copies next to the pages, so the pages always run the SDK they were built from, with no version to match and nothing to wait for on jsDelivr. Locally it is the same: rerun `build.sh docs` to see an SDK change.
+**Which SDK runs:** the `i6sdkweb.min.js` that `docs` copies next to the pages, so the pages always run the SDK they were built from, with no version to match and nothing to wait for on jsDelivr. Locally it is the same: rerun `build.sh docs` to see an SDK change.
 
 ---
 
@@ -320,7 +320,7 @@ Same pages, same behaviour, less code. Nothing outside the docs code changes.
 4. `bar.js`: the config editor is a `<dialog>` in the layout instead of being built element by element in JS.
 5. `layout.html.tmpl`: the config preview starts empty (`bar.js` fills it), so the page data no longer needs `BaseUrl`.
 
-**What changed in the pages:** list items in responses now show their fields (for example `payload.plans.tier`); a method that two modules share (`logout`, `refresh`, …) is highlighted only in its own module in the nav; a failed **Sign in** shows its error in the Account box instead of a browser alert. The docs code went from about 2,630 lines to about 1,770.
+**What changed in the pages:** list items in responses now show their fields (for example `payload.plans.tier`); a method that two modules share (`logout`, `refresh`, …) is highlighted only in its own module in the nav. The docs code went from about 2,630 lines to about 1,770.
 
 ---
 

@@ -6,8 +6,8 @@ import threading
 import unittest
 from typing import Any, Dict, List, Tuple
 
-from i6sdk import I6Client, I6SdkConfig
-from i6sdk.exceptions import I6ValidationError
+from i6sdkpy import I6Client, I6SdkConfig
+from i6sdkpy.exceptions import I6ValidationError
 
 
 class TestIngest(unittest.TestCase):
@@ -228,6 +228,7 @@ class TestIngest(unittest.TestCase):
         self.assertEqual(res["url"], "https://storage.test/p1")
         body_dict = json.loads(calls[0]["body"])
         self.assertEqual(body_dict.get("amount"), 3)
+        self.assertFalse(hasattr(client.ingest(), "getUrl"))
 
     def test_upload_multiple_streams_concurrent(self) -> None:
         calls = []

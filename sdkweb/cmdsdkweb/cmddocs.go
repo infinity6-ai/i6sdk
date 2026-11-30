@@ -604,7 +604,7 @@ func (g *siteGenerator) writeSitemap() error {
 // A missing source is skipped (the unit tests run without a build).
 func (g *siteGenerator) copyAssets() error {
 	files, _ := filepath.Glob(filepath.Join("src", "site", "docs", "*"))
-	files = append(files, filepath.Join("dist", "bundle", "i6sdk-web.min.js"))
+	files = append(files, filepath.Join("dist", "bundle", "i6sdkweb.min.js"))
 	for _, src := range files {
 		b, err := os.ReadFile(src)
 		if os.IsNotExist(err) {

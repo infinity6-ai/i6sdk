@@ -17,6 +17,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapidatasettokenaccesscreate"
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapidatasettokenrefresh"
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapiauthrefresh"
+	"github.com/infinity6-ai/i6sdk/apiuserz/userapitokencheck"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/solution"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/grants"
@@ -28,15 +29,23 @@ const (
 	// UserTokenKey is the storage key for user authentication tokens.
 	UserTokenKey = "i6_user_user_token"
 
-	// DatasetTokensKey is the storage key for cached dataset access tokens.
-	DatasetTokensKey = "i6_dataset_access_tokens"
+	// DatasetTokenPrefix is the key prefix for cached dataset access tokens.
+	DatasetTokenPrefix = "i6_ds:"
 
-	// DatasetRefreshTokensKey is the storage key for machine robot dataset refresh keys.
-	DatasetRefreshTokensKey = "i6_dataset_refresh_tokens"
+	// DatasetRefreshPrefix is the key prefix for machine robot dataset refresh keys.
+	DatasetRefreshPrefix = "i6_rf:"
 
 	// DefaultSkewSeconds is the default clock skew window applied before token expiration.
 	DefaultSkewSeconds = 30.0
 )
+
+func datasetTokenKey(dataset string) string {
+	return DatasetTokenPrefix + dataset
+}
+
+func datasetRefreshKey(dataset string) string {
+	return DatasetRefreshPrefix + dataset
+}
 
 // UserToken represents authenticated human user credentials.
 type UserToken struct {
@@ -123,7 +132,7 @@ func (m *Manager) GetUserToken(ctx context.Context) (*UserToken, error) {
 	return &token, nil
 }
 
-// SetUserToken stores the given user token.
+// SetUserToken stores the given user token and evicts any robot keys and derived dataset access tokens.
 func (m *Manager) SetUserToken(ctx context.Context, token *UserToken) error {
 	if token == nil {
 		return m.RemoveUserToken(ctx)
@@ -132,6 +141,15 @@ func (m *Manager) SetUserToken(ctx context.Context, token *UserToken) error {
 	if err != nil {
 		return fmt.Errorf("failed to marshal user token: %w", err)
 	}
+	// Mutual exclusivity: clear any machine robot refresh keys
+	if err := m.store.DeletePrefix(ctx, DatasetRefreshPrefix); err != nil {
+		return fmt.Errorf("failed to clear robot refresh tokens: %w", err)
+	}
+	// Clear any previous derived dataset tokens
+	if err := m.store.DeletePrefix(ctx, DatasetTokenPrefix); err != nil {
+		return fmt.Errorf("failed to clear derived dataset tokens: %w", err)
+	}
+
 	if err := m.store.Set(ctx, UserTokenKey, string(raw)); err != nil {
 		return fmt.Errorf("failed to store user token: %w", err)
 	}
@@ -151,10 +169,10 @@ func (m *Manager) ClearTokens(ctx context.Context) error {
 	if err := m.RemoveUserToken(ctx); err != nil {
 		return err
 	}
-	if err := m.store.Delete(ctx, DatasetTokensKey); err != nil {
+	if err := m.store.DeletePrefix(ctx, DatasetTokenPrefix); err != nil {
 		return fmt.Errorf("failed to delete dataset tokens: %w", err)
 	}
-	if err := m.store.Delete(ctx, DatasetRefreshTokensKey); err != nil {
+	if err := m.store.DeletePrefix(ctx, DatasetRefreshPrefix); err != nil {
 		return fmt.Errorf("failed to delete dataset refresh tokens: %w", err)
 	}
 	return nil
@@ -162,92 +180,103 @@ func (m *Manager) ClearTokens(ctx context.Context) error {
 
 // GetDatasetRefreshTokensMap returns the map of dataset IDs to machine robot refresh keys.
 func (m *Manager) GetDatasetRefreshTokensMap(ctx context.Context) (map[string]string, error) {
-	val, err := m.store.Get(ctx, DatasetRefreshTokensKey)
+	rawMap, err := m.store.ListPrefix(ctx, DatasetRefreshPrefix)
 	if err != nil {
-		return nil, fmt.Errorf("failed to get dataset refresh tokens: %w", err)
+		return nil, fmt.Errorf("failed to list dataset refresh tokens: %w", err)
 	}
-	if strings.TrimSpace(val) == "" {
-		return make(map[string]string), nil
-	}
-	var tokens map[string]string
-	if err := json.Unmarshal([]byte(val), &tokens); err != nil {
-		return make(map[string]string), nil
+	tokens := make(map[string]string, len(rawMap))
+	for k, v := range rawMap {
+		ds := strings.TrimPrefix(k, DatasetRefreshPrefix)
+		tokens[ds] = v
 	}
 	return tokens, nil
 }
 
 // GetDatasetRefreshToken returns the machine robot Ed25519 refresh key for the given dataset.
 func (m *Manager) GetDatasetRefreshToken(ctx context.Context, dataset string) (string, error) {
-	tokens, err := m.GetDatasetRefreshTokensMap(ctx)
-	if err != nil {
-		return "", err
+	if dataset == "" {
+		return "", fmt.Errorf("dataset identifier cannot be empty")
 	}
-	return tokens[dataset], nil
+	val, err := m.store.Get(ctx, datasetRefreshKey(dataset))
+	if err != nil {
+		return "", fmt.Errorf("failed to get dataset refresh token for %q: %w", dataset, err)
+	}
+	return val, nil
 }
 
-// SetDatasetRefreshToken stores a machine robot Ed25519 refresh key for the given dataset.
+// SetDatasetRefreshToken stores a machine robot Ed25519 refresh key for the given dataset,
+// enforcing mutual exclusivity by evicting any user session, previous robot keys, and derived tokens.
 func (m *Manager) SetDatasetRefreshToken(ctx context.Context, dataset string, key string) error {
 	if dataset == "" {
 		return fmt.Errorf("dataset identifier cannot be empty")
 	}
-	tokens, err := m.GetDatasetRefreshTokensMap(ctx)
-	if err != nil {
-		return err
+	if key == "" {
+		return m.RemoveDatasetRefreshToken(ctx, dataset)
 	}
-	tokens[dataset] = key
-	raw, err := json.Marshal(tokens)
-	if err != nil {
-		return fmt.Errorf("failed to marshal dataset refresh tokens map: %w", err)
+	// Mutual exclusivity: clear any user session
+	if err := m.store.Delete(ctx, UserTokenKey); err != nil {
+		return fmt.Errorf("failed to clear user session: %w", err)
 	}
-	if err := m.store.Set(ctx, DatasetRefreshTokensKey, string(raw)); err != nil {
-		return fmt.Errorf("failed to store dataset refresh tokens: %w", err)
+	// Exactly one robot key: clear any previous robot keys
+	if err := m.store.DeletePrefix(ctx, DatasetRefreshPrefix); err != nil {
+		return fmt.Errorf("failed to clear robot refresh tokens: %w", err)
+	}
+	// Clear any previous derived dataset tokens
+	if err := m.store.DeletePrefix(ctx, DatasetTokenPrefix); err != nil {
+		return fmt.Errorf("failed to clear derived dataset tokens: %w", err)
+	}
+
+	if err := m.store.Set(ctx, datasetRefreshKey(dataset), key); err != nil {
+		return fmt.Errorf("failed to store dataset refresh token for %q: %w", dataset, err)
 	}
 	return nil
 }
 
 // RemoveDatasetRefreshToken deletes the stored refresh key for the given dataset.
 func (m *Manager) RemoveDatasetRefreshToken(ctx context.Context, dataset string) error {
-	tokens, err := m.GetDatasetRefreshTokensMap(ctx)
-	if err != nil {
-		return err
+	if dataset == "" {
+		return fmt.Errorf("dataset identifier cannot be empty")
 	}
-	if _, exists := tokens[dataset]; !exists {
-		return nil
-	}
-	delete(tokens, dataset)
-	raw, err := json.Marshal(tokens)
-	if err != nil {
-		return fmt.Errorf("failed to marshal dataset refresh tokens map: %w", err)
-	}
-	if err := m.store.Set(ctx, DatasetRefreshTokensKey, string(raw)); err != nil {
-		return fmt.Errorf("failed to update dataset refresh tokens: %w", err)
+	if err := m.store.Delete(ctx, datasetRefreshKey(dataset)); err != nil {
+		return fmt.Errorf("failed to delete dataset refresh token for %q: %w", dataset, err)
 	}
 	return nil
 }
 
 // GetDatasetTokensMap returns all cached dataset access tokens.
 func (m *Manager) GetDatasetTokensMap(ctx context.Context) (map[string]*DatasetToken, error) {
-	val, err := m.store.Get(ctx, DatasetTokensKey)
+	rawMap, err := m.store.ListPrefix(ctx, DatasetTokenPrefix)
 	if err != nil {
-		return nil, fmt.Errorf("failed to get dataset access tokens: %w", err)
+		return nil, fmt.Errorf("failed to list dataset access tokens: %w", err)
 	}
-	if strings.TrimSpace(val) == "" {
-		return make(map[string]*DatasetToken), nil
-	}
-	var tokens map[string]*DatasetToken
-	if err := json.Unmarshal([]byte(val), &tokens); err != nil {
-		return make(map[string]*DatasetToken), nil
+	tokens := make(map[string]*DatasetToken, len(rawMap))
+	for k, v := range rawMap {
+		ds := strings.TrimPrefix(k, DatasetTokenPrefix)
+		var dt DatasetToken
+		if err := json.Unmarshal([]byte(v), &dt); err == nil {
+			tokens[ds] = &dt
+		}
 	}
 	return tokens, nil
 }
 
 // GetDatasetToken returns the cached dataset access token for the target dataset.
 func (m *Manager) GetDatasetToken(ctx context.Context, dataset string) (*DatasetToken, error) {
-	tokens, err := m.GetDatasetTokensMap(ctx)
-	if err != nil {
-		return nil, err
+	if dataset == "" {
+		return nil, fmt.Errorf("dataset identifier cannot be empty")
 	}
-	return tokens[dataset], nil
+	val, err := m.store.Get(ctx, datasetTokenKey(dataset))
+	if err != nil {
+		return nil, fmt.Errorf("failed to get dataset access token for %q: %w", dataset, err)
+	}
+	if strings.TrimSpace(val) == "" {
+		return nil, nil
+	}
+	var dt DatasetToken
+	if err := json.Unmarshal([]byte(val), &dt); err != nil {
+		return nil, fmt.Errorf("failed to unmarshal dataset token for %q: %w", dataset, err)
+	}
+	return &dt, nil
 }
 
 // SetDatasetToken stores a cached dataset access token.
@@ -255,37 +284,26 @@ func (m *Manager) SetDatasetToken(ctx context.Context, dataset string, token *Da
 	if dataset == "" {
 		return fmt.Errorf("dataset identifier cannot be empty")
 	}
-	tokens, err := m.GetDatasetTokensMap(ctx)
-	if err != nil {
-		return err
+	if token == nil {
+		return m.RemoveDatasetToken(ctx, dataset)
 	}
-	tokens[dataset] = token
-	raw, err := json.Marshal(tokens)
+	raw, err := json.Marshal(token)
 	if err != nil {
-		return fmt.Errorf("failed to marshal dataset tokens map: %w", err)
+		return fmt.Errorf("failed to marshal dataset token for %q: %w", dataset, err)
 	}
-	if err := m.store.Set(ctx, DatasetTokensKey, string(raw)); err != nil {
-		return fmt.Errorf("failed to store dataset tokens: %w", err)
+	if err := m.store.Set(ctx, datasetTokenKey(dataset), string(raw)); err != nil {
+		return fmt.Errorf("failed to store dataset token for %q: %w", dataset, err)
 	}
 	return nil
 }
 
 // RemoveDatasetToken removes the cached access token for the target dataset.
 func (m *Manager) RemoveDatasetToken(ctx context.Context, dataset string) error {
-	tokens, err := m.GetDatasetTokensMap(ctx)
-	if err != nil {
-		return err
+	if dataset == "" {
+		return fmt.Errorf("dataset identifier cannot be empty")
 	}
-	if _, exists := tokens[dataset]; !exists {
-		return nil
-	}
-	delete(tokens, dataset)
-	raw, err := json.Marshal(tokens)
-	if err != nil {
-		return fmt.Errorf("failed to marshal dataset tokens map: %w", err)
-	}
-	if err := m.store.Set(ctx, DatasetTokensKey, string(raw)); err != nil {
-		return fmt.Errorf("failed to update dataset tokens: %w", err)
+	if err := m.store.Delete(ctx, datasetTokenKey(dataset)); err != nil {
+		return fmt.Errorf("failed to delete dataset token for %q: %w", dataset, err)
 	}
 	return nil
 }
@@ -393,7 +411,9 @@ func (m *Manager) GetValidAccessToken(ctx context.Context, skewSeconds ...float6
 	status, err := m.apis.UserAuthRefresh(ctx, refreshApi)
 	if err != nil || status < 200 || status >= 300 || refreshApi.Resp == nil || refreshApi.Resp.Payload == nil {
 		if status == 401 || status == 403 {
-			_ = m.RemoveUserToken(ctx)
+			if removeErr := m.RemoveUserToken(ctx); removeErr != nil {
+				return "", fmt.Errorf("token rejected with status %d and failed to remove invalid user token: %w", status, removeErr)
+			}
 		}
 		if m.initialToken != "" {
 			return m.initialToken, nil
@@ -561,16 +581,20 @@ func (m *Manager) GetValidDatasetAccessToken(ctx context.Context, dataset string
 		return dt.AccessToken, nil
 	}
 
-	// Strategy A: Machine robot Ed25519 refresh token
+	// Mode A: Machine robot Ed25519 refresh token
 	rfToken, err := m.GetDatasetRefreshToken(ctx, dataset)
 	if err == nil && strings.TrimSpace(rfToken) != "" {
 		refreshed, err := m.RefreshDatasetAccessToken(ctx, dataset)
-		if err == nil && refreshed != nil && refreshed.AccessToken != "" {
+		if err != nil {
+			return "", fmt.Errorf("failed to refresh dataset token using robot key for %q: %w", dataset, err)
+		}
+		if refreshed != nil && refreshed.AccessToken != "" {
 			return refreshed.AccessToken, nil
 		}
+		return "", fmt.Errorf("empty access token returned after refreshing dataset %q", dataset)
 	}
 
-	// Strategy B: Derive via user access token
+	// Mode B: Derive via user access token
 	userToken, err := m.GetValidAccessToken(ctx, skewSeconds...)
 	if err != nil {
 		return "", fmt.Errorf("failed to obtain user token for dataset derivation: %w", err)
@@ -626,6 +650,249 @@ func (m *Manager) GetValidDatasetAccessToken(ctx context.Context, dataset string
 	}
 
 	return dt.AccessToken, nil
+}
+
+// IngestTokenType represents the identified type of an ingested token.
+type IngestTokenType string
+
+const (
+	TokenTypeUserAccess     IngestTokenType = "user_access"
+	TokenTypeUserRefresh    IngestTokenType = "user_refresh"
+	TokenTypeDatasetRefresh IngestTokenType = "dataset_refresh"
+	TokenTypeDatasetBearer  IngestTokenType = "dataset_bearer"
+)
+
+// IngestResult represents the outcome of an IngestToken operation.
+type IngestResult struct {
+	Type      IngestTokenType `json:"type"`
+	Dataset   string          `json:"dataset,omitempty"`
+	UserId    string          `json:"user_id,omitempty"`
+	ExpiresAt int64           `json:"expires_at,omitempty"`
+}
+
+// IngestOptions configures token ingestion.
+type IngestOptions struct {
+	Dataset string
+	Offline bool
+}
+
+// IngestToken inspects a token string, automatically determines its type,
+// stores it in the token store following mutual exclusivity rules, and returns metadata.
+// When opts.Offline is true, it performs offline parsing without attempting server network calls.
+func (m *Manager) IngestToken(ctx context.Context, tokenStr string, options ...IngestOptions) (*IngestResult, error) {
+	tokenStr = strings.TrimSpace(tokenStr)
+	if tokenStr == "" {
+		return nil, fmt.Errorf("token string cannot be empty")
+	}
+
+	var opts IngestOptions
+	if len(options) > 0 {
+		opts = options[0]
+	}
+	targetDs := strings.TrimSpace(opts.Dataset)
+
+	// 1. Check if token is an Ed25519 dataset refresh key (JSON, base64url, hex, raw)
+	if _, err := parseEd25519PrivateKey(tokenStr); err == nil {
+		if targetDs == "" && strings.HasPrefix(tokenStr, "{") {
+			var d map[string]any
+			if err := json.Unmarshal([]byte(tokenStr), &d); err == nil {
+				if ds, ok := d["dataset"].(string); ok && ds != "" {
+					targetDs = ds
+				}
+			}
+		}
+		if targetDs == "" {
+			return nil, fmt.Errorf("dataset identifier is required for dataset refresh token")
+		}
+		if err := m.SetDatasetRefreshToken(ctx, targetDs, tokenStr); err != nil {
+			return nil, fmt.Errorf("failed to store dataset refresh token: %w", err)
+		}
+		return &IngestResult{
+			Type:    TokenTypeDatasetRefresh,
+			Dataset: targetDs,
+		}, nil
+	}
+
+	// 2. Check if token can be validated via server APIs unless offline mode is requested
+	if !opts.Offline && m.apis != nil {
+		checkApi := &userapitokencheck.Api{
+			Req: &userapitokencheck.Req{
+				Payload: &userapitokencheck.ReqPayload{
+					Token: tokenStr,
+				},
+			},
+		}
+		status, err := m.apis.UserTokenCheck(ctx, checkApi)
+		if err == nil && status == 200 && checkApi.Resp != nil && checkApi.Resp.Payload != nil {
+			diag := checkApi.Resp.Payload.Diagnostics
+			expAt := diag.ExpiresAt
+			if 0 < expAt && expAt < 10_000_000_000 {
+				expAt *= 1000
+			}
+
+			if diag.UserId != "" {
+				ut := &UserToken{
+					UserAccessToken: tokenStr,
+					UserId:          diag.UserId,
+					ExpiresAt:       expAt,
+				}
+				if err := m.SetUserToken(ctx, ut); err != nil {
+					return nil, fmt.Errorf("failed to store user access token: %w", err)
+				}
+				return &IngestResult{
+					Type:      TokenTypeUserAccess,
+					UserId:    diag.UserId,
+					ExpiresAt: expAt,
+				}, nil
+			}
+
+			ds := diag.Dataset
+			if ds == "" {
+				ds = targetDs
+			}
+			if ds != "" {
+				dt := &DatasetToken{
+					Dataset:     ds,
+					AccessToken: tokenStr,
+					ExpiresAt:   expAt,
+					Grants:      grants.Grant(diag.Grants),
+				}
+				if err := m.SetDatasetToken(ctx, ds, dt); err != nil {
+					return nil, fmt.Errorf("failed to store dataset bearer token: %w", err)
+				}
+				return &IngestResult{
+					Type:      TokenTypeDatasetBearer,
+					Dataset:   ds,
+					ExpiresAt: expAt,
+				}, nil
+			}
+		}
+
+		// 3. Check if token is an opaque user refresh token
+		refreshApi := &userapiauthrefresh.Api{
+			Req: &userapiauthrefresh.Req{
+				Payload: &userapiauthrefresh.ReqPayload{
+					RefreshToken: tokenStr,
+				},
+			},
+		}
+		rStatus, rErr := m.apis.UserAuthRefresh(ctx, refreshApi)
+		if rErr == nil && rStatus == 200 && refreshApi.Resp != nil && refreshApi.Resp.Payload != nil {
+			p := refreshApi.Resp.Payload
+			expAt := p.ExpiresAt
+			if 0 < expAt && expAt < 10_000_000_000 {
+				expAt *= 1000
+			}
+			var rfExp *int64
+			if p.RefreshTokenExpiresAt > 0 {
+				val := p.RefreshTokenExpiresAt
+				if val < 10_000_000_000 {
+					val *= 1000
+				}
+				rfExp = &val
+			}
+			ut := &UserToken{
+				UserAccessToken:       p.UserAccessToken,
+				UserRefreshToken:      p.UserRefreshToken,
+				UserId:                p.UserId,
+				ExpiresAt:             expAt,
+				RefreshTokenExpiresAt: rfExp,
+			}
+			if err := m.SetUserToken(ctx, ut); err != nil {
+				return nil, fmt.Errorf("failed to store refreshed user token: %w", err)
+			}
+			return &IngestResult{
+				Type:      TokenTypeUserRefresh,
+				ExpiresAt: expAt,
+			}, nil
+		}
+	}
+
+	// 4. Offline JWT inspection heuristic (when APIs are unavailable or mock offline)
+	parts := strings.Split(tokenStr, ".")
+	if len(parts) == 3 {
+		payloadB64 := parts[1]
+		if rem := len(payloadB64)%4; rem != 0 {
+			payloadB64 += strings.Repeat("=", 4-rem)
+		}
+		rawBytes, err := base64.URLEncoding.DecodeString(payloadB64)
+		if err == nil {
+			var claims map[string]any
+			if err := json.Unmarshal(rawBytes, &claims); err == nil {
+				expAt := int64(0)
+				if expVal, ok := claims["exp"].(float64); ok {
+					expAt = int64(expVal)
+					if expAt < 10_000_000_000 {
+						expAt *= 1000
+					}
+				}
+
+				if dsVal, ok := claims["dataset"].(string); ok && dsVal != "" {
+					dt := &DatasetToken{
+						Dataset:     dsVal,
+						AccessToken: tokenStr,
+						ExpiresAt:   expAt,
+					}
+					if err := m.SetDatasetToken(ctx, dsVal, dt); err != nil {
+						return nil, fmt.Errorf("failed to store dataset bearer token: %w", err)
+					}
+					return &IngestResult{
+						Type:      TokenTypeDatasetBearer,
+						Dataset:   dsVal,
+						ExpiresAt: expAt,
+					}, nil
+				}
+
+				uid := ""
+				if sub, ok := claims["sub"].(string); ok {
+					uid = sub
+				} else if u, ok := claims["user_id"].(string); ok {
+					uid = u
+				}
+				if uid != "" {
+					ut := &UserToken{
+						UserAccessToken: tokenStr,
+						UserId:          uid,
+						ExpiresAt:       expAt,
+					}
+					if err := m.SetUserToken(ctx, ut); err != nil {
+						return nil, fmt.Errorf("failed to store user access token: %w", err)
+					}
+					return &IngestResult{
+						Type:      TokenTypeUserAccess,
+						UserId:    uid,
+						ExpiresAt: expAt,
+					}, nil
+				}
+			}
+		}
+	}
+
+	// 5. Default fallback based on target dataset parameter
+	if targetDs != "" {
+		dt := &DatasetToken{
+			Dataset:     targetDs,
+			AccessToken: tokenStr,
+		}
+		if err := m.SetDatasetToken(ctx, targetDs, dt); err != nil {
+			return nil, fmt.Errorf("failed to store dataset bearer token: %w", err)
+		}
+		return &IngestResult{
+			Type:    TokenTypeDatasetBearer,
+			Dataset: targetDs,
+		}, nil
+	}
+
+	// Fallback as user access token
+	ut := &UserToken{
+		UserAccessToken: tokenStr,
+	}
+	if err := m.SetUserToken(ctx, ut); err != nil {
+		return nil, fmt.Errorf("failed to store user access token: %w", err)
+	}
+	return &IngestResult{
+		Type: TokenTypeUserAccess,
+	}, nil
 }
 
 // parseEd25519PrivateKey parses an Ed25519 private key from various input representations:

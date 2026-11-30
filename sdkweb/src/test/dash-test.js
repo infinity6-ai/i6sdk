@@ -1,6 +1,6 @@
 ((QUnit) => {
 
-    QUnit.module("i6sdk-web dash", function (hooks) {
+    QUnit.module("i6sdkweb dash", function (hooks) {
 
         const sqlJsWasmUrl = 'https://cdn.jsdelivr.net/npm/sql.js@1.14.2/dist/'
         const dashName = 'product-relevance-fashion-dash-funnel'
@@ -145,12 +145,26 @@
             assert.strictEqual(result.marker, 'first')
             assert.deepEqual(requests, [{
                 params: { dataset: 'dectest' },
-                payload: { paths: [{ method: 'GET', path: 'i6tb://results.relevance-fashion-store-dash/store_id=s1/sqlite.bin' }] },
+                payload: { paths: [{ method: 'GET', path: 'i6tb://results.relevance-fashion-store-dash/store_id=s1/version=v1/sqlite.bin' }] },
             }])
 
             const serviceOptions = { bearerToken: 'tok-1' }
             await new Dash(services).query({ ...base, serviceOptions })
             assert.deepEqual(optsSeen, [undefined, serviceOptions], 'serviceOptions given to the api call')
+
+            requests.length = 0
+            await new Dash(services).query({ ...base, table: "results.finance-risk-dash", partitions: { region: "us", year: "2026", store_id: "s1" } })
+            assert.deepEqual(requests, [{
+                params: { dataset: 'dectest' },
+                payload: { paths: [{ method: 'GET', path: 'i6tb://results.finance-risk-dash/region=us/store_id=s1/year=2026/sqlite.bin' }] },
+            }], 'dynamic partition path and custom table')
+            
+            requests.length = 0
+            await new Dash(services).query({ ...base, table: "results.global", partitions: {} })
+            assert.deepEqual(requests, [{
+                params: { dataset: 'dectest' },
+                payload: { paths: [{ method: 'GET', path: 'i6tb://results.global/sqlite.bin' }] },
+            }], 'no partitions')
 
             const noSqlite = { apis: () => ({ dszSignedUrl: async () => ({ ok: true, status: 200, parse: () => ({ urls: [] }) }) }) }
             await assertRejects(assert, new Dash(noSqlite).query(base), /no "sqlite.bin" file/)

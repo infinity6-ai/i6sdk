@@ -37,6 +37,8 @@ type SdkFuncSpec struct {
 	Desc     *schemaz.Desc `json:"desc,omitempty"`
 	Typ      sdkfuncz.Typ  `json:"typ,omitempty"`
 	FuncName string        `json:"func_name,omitempty"`
+	EventApi string        `json:"event_api,omitempty"`
+	Table    string        `json:"table,omitempty"`
 }
 
 type SdkFuncs struct {
@@ -70,10 +72,12 @@ func (p *Parser) ParseSdkFunc(ctx context.Context, fn sdkfuncz.Func) *SdkFunc {
 	parseSpec := func() SdkFuncSpec {
 		s := fn.SdkFuncSpec()
 		ret := SdkFuncSpec{
-			Id:      s.Id,
-			CamelId: funcId,
-			Version: s.Version,
-			Typ:     s.Typ,
+			Id:       s.Id,
+			CamelId:  funcId,
+			Version:  s.Version,
+			Typ:      s.Typ,
+			EventApi: s.EventApi,
+			Table:    s.Table,
 		}
 		if s.Desc != nil {
 			ret.Desc = s.Desc()

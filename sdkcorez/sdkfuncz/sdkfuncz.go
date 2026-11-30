@@ -18,10 +18,12 @@ type DataRefs struct {
 }
 
 type Spec struct {
-	Id      string
-	Version string
-	Desc    func() *schemaz.Desc
-	Typ     Typ
+	Id       string
+	Version  string
+	Desc     func() *schemaz.Desc
+	Typ      Typ
+	EventApi string
+	Table    string
 }
 
 type Func interface {

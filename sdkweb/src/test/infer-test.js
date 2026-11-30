@@ -1,12 +1,12 @@
 ((QUnit) => {
 
-    QUnit.module("i6sdk-web infer", function (hooks) {
+    QUnit.module("i6sdkweb infer", function (hooks) {
 
         // Test assets (gitignored): the test with the real model is skipped when they are not served
         const assets = {
             sqliteUrl: new URL('../main/infer/gen/sqlite.bin', location.href).href,
         }
-        const base = { modelName: 'relevance-fashion-fbt', partitions: { store_id: 's1', version: 'v1' }, dataset: 'dectest', sessionId: 'sess-1', userId: 'user-1' }
+        const base = { modelName: 'relevance-fashion-fbt', partitions: { store_id: 's1', version: 'v1' }, dataset: 'dectest', sessionId: 'sess-1', userId: 'user-1', eventApi: 'ingestzEventRelevanceFashionEvent' }
         const cart = { skus: [{ sku_id: '150' }, { sku_id: '77' }] }
 
         /** @type {import('../main/infer/infer.js').Infer} */
@@ -38,7 +38,7 @@
         QUnit.test("run validates its opts", async function (assert) {
             const ok = { ...base, params: cart, ...assets }
             await assertRejects(assert, infer.run(), /opts.modelName/)
-            for (const key of ['modelName', 'dataset', 'sessionId', 'userId']) {
+            for (const key of ['modelName', 'dataset', 'sessionId', 'userId', 'eventApi']) {
                 await assertRejects(assert, infer.run({ ...ok, [key]: '' }), new RegExp(`opts.${key}`))
             }
             for (const partitions of [undefined, 'x', ['a'], { store_id: 1 }]) {
@@ -76,7 +76,7 @@
 
             await assertRejects(assert, new Infer(services).run({ ...base, params: cart, serviceOptions }), /no "sqlite.bin" file/)
             const opts = {
-                dataset: 'dectest', modelName: 'relevance-fashion-fbt', modelVersion: 'v1', storeId: 's1', req: { input: cart },
+                dataset: 'dectest', modelName: 'relevance-fashion-fbt', partitions: { version: 'v1', store_id: 's1' }, eventApi: 'ingestzEventRelevanceFashionEvent', req: { input: cart },
                 results: { results: [{ skus: [{ sku_id: '1' }], rating: 0.5 }] }, recId: 'rec-1', sessionId: 'sess-1', userId: 'user-1', serviceOptions,
             }
             await new Infer(services).selectResults(opts)
@@ -104,7 +104,7 @@
             await assertRejects(assert, new Infer(noSqlite).run({ ...base, params: cart }), /no "sqlite.bin" file/)
         })
 
-        QUnit.test("selectResults returns the selection as is and sends its sku ids as recshow", async function (assert) {
+        QUnit.test("selectResults returns the selection as is and sends payload as recshow", async function (assert) {
             const requests = []
             const services = { config: () => ({}), apis: () => ({ ingestzEventRelevanceFashionEvent: async (req) => {
                 requests.push(req)
@@ -116,8 +116,8 @@
             const selected = { results: [{ sku_id: '1', enriched: { name: 'shirt' } }] }
             const calls = []
             const opts = {
-                dataset: 'dectest', modelName: 'relevance-fashion-fbt', modelVersion: 'v1', storeId: 's1', req, results, recId: 'rec-1',
-                sessionId: 'sess-1', userId: 'user-1',
+                dataset: 'dectest', modelName: 'relevance-fashion-fbt', partitions: { version: 'v1', store_id: 's1' }, eventApi: 'ingestzEventRelevanceFashionEvent',
+                req, results, recId: 'rec-1', sessionId: 'sess-1', userId: 'user-1',
                 selectResults: async (...args) => { calls.push(args); return selected },
             }
 
@@ -136,7 +136,7 @@
                 return [kind, { ...event[kind], payload: JSON.parse(event[kind].payload) }]
             })
             const rec = (payload) => ({ rec_id: 'rec-1', model_id: 'relevance-fashion-fbt', model_version: 'v1', payload })
-            assert.deepEqual(sent, [['recshow', rec({ skus: [{ sku_id: '1' }] })]], 'recshow only, with only the sku ids')
+            assert.deepEqual(sent, [['recshow', rec(selected)]], 'recshow with selection payload')
 
             // Default: per result, the first sku not in the cart nor already picked, with the rating of that result
             const defaults = {
@@ -150,10 +150,25 @@
             assert.deepEqual(await new Infer(services).selectResults(defaults),
                 { results: [{ sku_id: '2', rating: 0.9 }, { sku_id: '3', rating: 0.7 }] }, 'default skips the cart and duplicates')
 
+            // Generic selection: works with arbitrary data without sku_id
+            const genericSelected = { items: [{ id: 42, score: 0.99 }] }
+            const genericRes = await new Infer(services).selectResults({
+                ...opts,
+                selectResults: async () => genericSelected,
+            })
+            assert.deepEqual(genericRes, genericSelected, 'arbitrary payload accepted')
+
+            // Opt-out telemetry with eventApi: "none"
+            const noEvents = []
+            const noEventServices = { config: () => ({}), apis: () => ({ ingestzEventRelevanceFashionEvent: async (req) => { noEvents.push(req); return { ok: true, status: 200 } } }) }
+            await new Infer(noEventServices).selectResults({ ...opts, eventApi: 'none' })
+            assert.strictEqual(noEvents.length, 0, 'no events sent when eventApi is none')
+
             const returning = (ret) => ({ ...opts, selectResults: async () => ret })
             await assertRejects(assert, new Infer(services).selectResults({ ...opts, selectResults: 'x' }), /opts.selectResults/)
-            await assertRejects(assert, new Infer(services).selectResults(returning([])), /must return/)
-            await assertRejects(assert, new Infer(services).selectResults(returning({ results: [{ sku_id: '2' }, {}] })), /no sku_id at results\[1\]$/)
+            await assertRejects(assert, new Infer(services).selectResults(returning(undefined)), /must return a value/)
+            await assertRejects(assert, new Infer(services).selectResults({ ...opts, eventApi: undefined }), /opts.eventApi/)
+            await assertRejects(assert, new Infer(services).selectResults({ ...opts, eventApi: 'unknownApi' }), /unknown eventApi/)
             await assertRejects(assert, new Infer(services).selectResults({ ...opts, recId: undefined }), /opts.recId/)
             await assertRejects(assert, new Infer(services).selectResults({ ...opts, sessionId: undefined }), /sessionId and userId/)
             await assertRejects(assert, new Infer(services).selectResults({ ...opts, userId: undefined }), /sessionId and userId/)

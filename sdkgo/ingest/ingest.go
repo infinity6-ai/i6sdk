@@ -22,6 +22,7 @@ import (
 
 // UploadProgress represents the progress status of an in-flight upload.
 type UploadProgress struct {
+	IngestId         string  `json:"ingest_id"`
 	Loaded           int64   `json:"loaded"`
 	Total            int64   `json:"total"`
 	Percent          float64 `json:"percent"`
@@ -278,6 +279,7 @@ func (c *Client) Upload(ctx context.Context, opts UploadOptions) (*UploadResult,
 		}
 
 		opts.OnProgress(UploadProgress{
+			IngestId:         urlInfo.IngestId,
 			Loaded:           totalLoaded,
 			Total:            totalReport,
 			Percent:          pct,

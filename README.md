@@ -160,7 +160,7 @@ Running `./build.sh codegen` executes the complete generation pipeline across al
 2. **Catalog & Stubs Generation (`mold apisgen`)**: Emits `apis.donotedit.go` and `sdkfuncs.donotedit.go` in `apicollectionz`, shadowing compile-time stubs with runtime delegating methods.
 3. **Multi-Language SDK Bundles (`forgez`)**:
    - **Web JS/TS SDK**: Generates `sdkweb/src/main/sdkapis/sdkapis.js` (via `forgejs`).
-   - **Python SDK**: Generates `sdkpy/src/i6sdk/sdkapis/` (via `forgepy`).
+   - **Python SDK**: Generates `sdkpy/src/i6sdkpy/sdkapis/` (via `forgepy`).
    - **Static Assets**: Generates `sdkweb/internal/stzfiles/stzfiles.blob.go`.
 
 You can also trigger generation directly within specific components:
@@ -186,7 +186,7 @@ cd sdkpy && go generate ./...
 High-performance, concurrency-safe Go client SDK built natively for Go applications and backend microservices:
 
 - **Path-Based Service Routing**: Automatically routes requests across Infinity6 backend services (`decsuite`, `tfinfer`, `userz`) based on endpoint path prefixes.
-- **Pluggable Token Storage**: Pure in-memory caching (`tokenstore.NewMemory()`) and persistent URL-addressed filesystem storage (`tokenstore.NewFsz()`).
+- **Pluggable Token Storage**: Pure in-memory caching (`tokenstore.NewMemory()`) and persistent WAL-mode SQLite database storage (`tokenstore.NewSqlite()`).
 - **Zero CGO**: Pure Go implementation with zero external C dependencies.
 
 ### Test
@@ -243,52 +243,33 @@ func main() {
 
 Lightweight, high-performance Python client SDK for Python $\ge 3.10$ with minimal runtime dependencies (`cryptography`).
 
-### Test
-```bash
-./comp.sh sdkpy test
-```
-
 ### Quickstart
 ```python
 import i6sdk
 
 client = i6sdk.create_client(
-    serv_urls={"decsuite": "https://decsuite.sandbox.rs.infinity6.ai"},
+    serv_urls={"decsuite": "https://decsuite.app.rs.infinity6.ai"},
 )
 resp = client.apis().dsz_list_datasets()
 if resp.ok:
     print("Datasets:", resp.parse())
 ```
 
+See [sdkpy/README.md](sdkpy/README.md) for full installation methods (pre-built wheels, Git, requirements.txt), testing, and architecture.
+
 ---
 
 ## Web SDK (`sdkweb`)
 
-Browser-optimized JavaScript/TypeScript SDK served directly via [jsDelivr CDN](https://www.jsdelivr.com/) with zero install or build step.
+Browser-optimized JavaScript/TypeScript SDK served directly via CDN with zero install or build step.
 
 ### Quickstart
 ```html
-<script src="https://cdn.jsdelivr.net/gh/infinity6-ai/i6sdk@sdkweb-dist-v0.0.8/sdkweb/dist/bundle/i6sdk-web.min.js"></script>
+<script src="https://sdk.lp.infinity6.ai/release/sdkweb/latest/bundle/i6sdkweb.min.js"></script>
 <script>
   const sdk = new I6Sdk();
   // sdk.apis(), sdk.funcs(), sdk.auth(), sdk.tokens(), sdk.ingest(), sdk.infer(), sdk.dash()
 </script>
 ```
 
-### Install & Development
-```bash
-cd sdkweb
-npm ci
-```
-
-### Run Dev Server
-```bash
-cd sdkweb
-./build.sh run_server
-```
-
-### Run Web Browser Tests
-```bash
-cd sdkweb
-go test -count=1 -run '^TestWeb.*$' ./...
-```
+See [sdkweb/README.md](sdkweb/README.md) for channels (`latest`, `edge`, `vX.Y.Z`), ES module usage, and distribution layout.

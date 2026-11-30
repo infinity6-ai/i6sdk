@@ -29,6 +29,7 @@ type QueryOptions struct {
 	Params     any               `json:"params,omitempty"`
 	SessionId  string            `json:"session_id,omitempty"`
 	UserId     string            `json:"user_id,omitempty"`
+	EventApi   string            `json:"event_api,omitempty"`
 	Limit      int               `json:"limit,omitempty"`
 	SqliteUrl  string            `json:"sqlite_url,omitempty"`
 }
@@ -38,10 +39,11 @@ type SelectOptions struct {
 	Dataset       string
 	ModelName     string
 	ModelVersion  string
-	StoreId       string
 	SessionId     string
 	UserId        string
 	RecId         string
+	EventApi      string
+	Partitions    map[string]string
 	Req           any
 	Results       any
 	SelectResults func(req any, results any) map[string]any
@@ -150,7 +152,10 @@ func DefaultSelectResults(req any, results any) map[string]any {
 		}
 	}
 
-	return map[string]any{"results": selected}
+	if len(selected) > 0 {
+		return map[string]any{"results": selected}
+	}
+	return resMap
 }
 
 // ResolveSqliteUrl resolves the presigned download URL for the model's sqlite.bin file.
@@ -238,6 +243,9 @@ func (c *Client) Run(ctx context.Context, opts QueryOptions) (map[string]any, er
 	if opts.SessionId == "" || opts.UserId == "" {
 		return nil, fmt.Errorf("infer: session_id and user_id are required")
 	}
+	if opts.EventApi == "" {
+		return nil, fmt.Errorf("infer: event_api is required")
+	}
 	if opts.Params == nil {
 		return nil, fmt.Errorf("infer: params is required")
 	}
@@ -264,6 +272,29 @@ func (c *Client) Run(ctx context.Context, opts QueryOptions) (map[string]any, er
 	inputsStr, err := conn.NamedStringQuery(ctx, queryInput, opts.Params)
 	if err != nil || inputsStr == nil || *inputsStr == "" {
 		return nil, fmt.Errorf("infer: input query %q returned no inputs: %w", queryInput, err)
+	}
+
+	// Ensure tensor "data" fields that were encoded as JSON strings in SQLite are unmarshaled as arrays
+	var rawTensors map[string]any
+	if err := json.Unmarshal([]byte(*inputsStr), &rawTensors); err == nil {
+		modified := false
+		for _, v := range rawTensors {
+			if tMap, ok := v.(map[string]any); ok {
+				if dataStr, ok := tMap["data"].(string); ok && strings.HasPrefix(strings.TrimSpace(dataStr), "[") {
+					var arr []any
+					if err := json.Unmarshal([]byte(dataStr), &arr); err == nil {
+						tMap["data"] = arr
+						modified = true
+					}
+				}
+			}
+		}
+		if modified {
+			if fixedBytes, err := json.Marshal(rawTensors); err == nil {
+				fixedStr := string(fixedBytes)
+				inputsStr = &fixedStr
+			}
+		}
 	}
 
 	// 3. Run Step 2: Call server-side TensorFlow predict API
@@ -313,7 +344,9 @@ func (c *Client) Run(ctx context.Context, opts QueryOptions) (map[string]any, er
 
 	var results map[string]any
 	if len(rawResult) > 0 {
-		_ = json.Unmarshal(rawResult, &results)
+		if err := json.Unmarshal(rawResult, &results); err != nil {
+			return nil, fmt.Errorf("infer: failed to unmarshal output query results: %w", err)
+		}
 	}
 	if results == nil {
 		results = make(map[string]any)
@@ -323,11 +356,9 @@ func (c *Client) Run(ctx context.Context, opts QueryOptions) (map[string]any, er
 	results["rec_id"] = recId
 
 	// 5. Send recraw telemetry event (non-fatal)
-	storeId := "1"
-	if s, ok := opts.Partitions["store_id"]; ok && s != "" {
-		storeId = s
-	} else if s, ok := opts.Partitions["storeId"]; ok && s != "" {
-		storeId = s
+	storeId := ""
+	if opts.Partitions != nil {
+		storeId = opts.Partitions["store_id"]
 	}
 
 	c.sendRecEvent(
@@ -341,6 +372,7 @@ func (c *Client) Run(ctx context.Context, opts QueryOptions) (map[string]any, er
 		recId,
 		"recraw",
 		results,
+		opts.EventApi,
 	)
 
 	return results, nil
@@ -354,6 +386,9 @@ func (c *Client) SelectResults(ctx context.Context, opts SelectOptions) (map[str
 	if opts.SessionId == "" || opts.UserId == "" {
 		return nil, fmt.Errorf("infer: session_id and user_id are required")
 	}
+	if opts.EventApi == "" {
+		return nil, fmt.Errorf("infer: event_api is required")
+	}
 
 	callback := opts.SelectResults
 	if callback == nil {
@@ -361,36 +396,32 @@ func (c *Client) SelectResults(ctx context.Context, opts SelectOptions) (map[str
 	}
 
 	selected := callback(opts.Req, opts.Results)
-	rawResults, _ := selected["results"].([]any)
-
-	// Collect shown SKUs for recshow event
-	var skusList []any
-	for _, item := range rawResults {
-		if itemMap, ok := item.(map[string]any); ok {
-			if skuId, ok := itemMap["sku_id"]; ok && skuId != nil {
-				skusList = append(skusList, map[string]any{"sku_id": fmt.Sprintf("%v", skuId)})
-			}
-		}
+	if selected == nil {
+		return nil, fmt.Errorf("infer: select_results must return a value")
 	}
 
-	shown := map[string]any{"skus": skusList}
+	storeId := ""
+	if opts.Partitions != nil {
+		storeId = opts.Partitions["store_id"]
+	}
 
-	storeId := opts.StoreId
-	if storeId == "" {
-		storeId = "1"
+	modelVersion := opts.ModelVersion
+	if modelVersion == "" && opts.Partitions != nil {
+		modelVersion = opts.Partitions["version"]
 	}
 
 	c.sendRecEvent(
 		ctx,
 		opts.Dataset,
 		opts.ModelName,
-		opts.ModelVersion,
+		modelVersion,
 		storeId,
 		opts.SessionId,
 		opts.UserId,
 		opts.RecId,
 		"recshow",
-		shown,
+		selected,
+		opts.EventApi,
 	)
 
 	return selected, nil
@@ -426,9 +457,13 @@ func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 		return 400, fmt.Errorf("infer: failed to parse sdkfunc request envelope: %w", err)
 	}
 
-	params := envelope.Req.Input.Params
+	var params any = envelope.Req.Input.Params
 	if params == nil {
-		params = envelope.Req.Input.Skus
+		if envelope.Req.Input.Skus != nil {
+			params = map[string]any{"skus": envelope.Req.Input.Skus}
+		} else {
+			params = map[string]any{"skus": []any{}}
+		}
 	}
 
 	partitions := envelope.Req.Partitions
@@ -439,6 +474,11 @@ func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 		partitions["version"] = spec.Version
 	}
 
+	eventApi := spec.EventApi
+	if eventApi == "" {
+		eventApi = "IngestzEventRelevanceFashionEvent"
+	}
+
 	opts := QueryOptions{
 		Dataset:    envelope.Req.Input.Dataset,
 		ModelName:  modelName,
@@ -446,6 +486,7 @@ func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 		Params:     params,
 		SessionId:  envelope.Req.Input.SessionId,
 		UserId:     envelope.Req.Input.UserId,
+		EventApi:   eventApi,
 	}
 
 	results, err := c.Run(ctx, opts)
@@ -455,13 +496,10 @@ func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 
 	recId, _ := results["rec_id"].(string)
 
-	storeId := "1"
-	if s, ok := partitions["store_id"]; ok && s != "" {
-		storeId = s
-	}
-
 	var reqGeneric any
-	_ = json.Unmarshal(rawFn, &reqGeneric)
+	if err := json.Unmarshal(rawFn, &reqGeneric); err != nil {
+		return 500, fmt.Errorf("infer: failed to parse request payload: %w", err)
+	}
 	var reqPayload any = reqGeneric
 	if m, ok := reqGeneric.(map[string]any); ok {
 		if r, ok := m["req"]; ok {
@@ -473,10 +511,11 @@ func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 		Dataset:      envelope.Req.Input.Dataset,
 		ModelName:    modelName,
 		ModelVersion: partitions["version"],
-		StoreId:      storeId,
 		SessionId:    envelope.Req.Input.SessionId,
 		UserId:       envelope.Req.Input.UserId,
 		RecId:        recId,
+		EventApi:     eventApi,
+		Partitions:   partitions,
 		Req:          reqPayload,
 		Results:      results,
 	})
@@ -512,8 +551,9 @@ func (c *Client) sendRecEvent(
 	recId string,
 	kind string,
 	payload any,
+	eventApi string,
 ) {
-	if c.apis == nil {
+	if eventApi == "none" || c.apis == nil {
 		return
 	}
 
@@ -562,5 +602,10 @@ func (c *Client) sendRecEvent(
 		},
 	}
 
-	_, _ = c.apis.IngestzEventRelevanceFashionEvent(ctx, api)
+	if eventApi == "IngestzEventRelevanceFashionEvent" ||
+		eventApi == "ingestzEventRelevanceFashionEvent" ||
+		eventApi == "ingestz_event_relevance_fashion_event" ||
+		eventApi == "ingestz-event-relevance-fashion-event" {
+		_, _ = c.apis.IngestzEventRelevanceFashionEvent(ctx, api)
+	}
 }

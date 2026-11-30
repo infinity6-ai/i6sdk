@@ -104,7 +104,7 @@ async function updateAccountUI(sdk) {
     try {
       await sdk.auth().requireUser();
     } catch (err) {
-      label.textContent = "Sign in failed: " + (err.message || err);
+      alert("Sign in failed: " + (err.message || err));
     }
   };
 }

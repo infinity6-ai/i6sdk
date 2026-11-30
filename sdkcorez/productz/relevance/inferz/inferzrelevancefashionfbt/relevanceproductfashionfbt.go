@@ -60,8 +60,9 @@ type Func struct {
 
 func (d *Func) SdkFuncRoute() sdkfuncz.Spec {
 	return sdkfuncz.Spec{
-		Version: "v1",
-		Typ:     sdkfuncz.TypClientInfer,
+		Version:  "v1",
+		Typ:      sdkfuncz.TypClientInfer,
+		EventApi: "ingestz-event-relevance-fashion-event",
 	}
 }
 

@@ -53,7 +53,7 @@ type Api struct {
 func (d *Api) ApiRoute() apiz.ApiSpec {
 	return apiz.ApiSpec{
 		Method: "GET",
-		Path:   "/api/metadata/{model_name}/{version}",
+		Path:   "/api/model/metadata/{model_name}/{version}",
 	}
 }
 
