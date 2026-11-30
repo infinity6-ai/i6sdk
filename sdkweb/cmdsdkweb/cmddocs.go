@@ -96,8 +96,7 @@ type FieldDoc struct {
 type BasePageData struct {
 	Title            string
 	Description      string
-	MethodId         string // highlights the method in the nav
-	HasTryIt         bool
+	MethodId         string // method pages only: highlights it in the nav, loads Try it
 	BaseRelativePath string
 	CurrentSection   string
 	NavModules       []NavItem
@@ -520,7 +519,7 @@ func (g *siteGenerator) writeMethods(tmpl *template.Template) error {
 			ResponseFields: fieldDocs(api.Typedefs, resp, "resp-"),
 			ExampleCode:    apiExampleCode(callPath, api),
 		}
-		d.MethodId, d.HasTryIt = api.Spec.Id, true
+		d.MethodId = api.Spec.Id
 		if err := g.writePage("apis/"+api.Spec.Id+".html", tmpl, d); err != nil {
 			return err
 		}
@@ -540,7 +539,7 @@ func (g *siteGenerator) writeMethods(tmpl *template.Template) error {
 			ResponseFields: fieldDocs(fn.Typedefs, resp, "resp-"),
 			ExampleCode:    exampleCall(callPath, exampleGroups(req, forgeExampleTypes(fn.Typedefs))),
 		}
-		d.MethodId, d.HasTryIt = fn.Spec.Id, true
+		d.MethodId = fn.Spec.Id
 		if err := g.writePage("functions/"+fn.Spec.Id+".html", tmpl, d); err != nil {
 			return err
 		}
@@ -560,8 +559,7 @@ func (g *siteGenerator) writeMethods(tmpl *template.Template) error {
 			if m.ReturnType != "" && m.ReturnType != "void" {
 				d.ResponseFields = []FieldDoc{{Name: "return", Type: m.ReturnType, SummaryHtml: markdown(m.ReturnDoc), Anchor: "return-val"}}
 			}
-			// Try it only where running a call is safe and stays on the page.
-			d.MethodId, d.HasTryIt = moduleMethodId(mod, m), mod.Id == "infer" || mod.Id == "dash"
+			d.MethodId = moduleMethodId(mod, m)
 			if err := g.writePage(moduleMethodSlug(mod, m), tmpl, d); err != nil {
 				return err
 			}

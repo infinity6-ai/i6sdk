@@ -68,15 +68,18 @@ function applyConfig() {
 
 async function updateAccountUI(sdk) {
   const label = document.getElementById("account-label");
+  const userId = document.getElementById("account-user-id");
   const authBtn = document.getElementById("btn-auth");
 
-  let signedIn = false;
+  let token = null;
   try {
-    signedIn = !!sdk.auth().getUserToken()?.user_access_token;
+    token = sdk.auth().getUserToken();
   } catch (err) {
     console.warn("Auth check failed:", err);
   }
-  if (signedIn) {
+  userId.textContent = token?.user_id || "";
+  userId.hidden = !token?.user_access_token || !token.user_id;
+  if (token?.user_access_token) {
     label.textContent = "Signed in";
     authBtn.textContent = "Sign out";
     authBtn.onclick = async () => {

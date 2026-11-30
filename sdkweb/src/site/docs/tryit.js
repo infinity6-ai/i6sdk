@@ -49,13 +49,9 @@
       js.addExtraLib(content, `file:///node_modules/i6sdk-web/${p}`);
     }
 
-    // Globals in Try It scope (the runner passes sdk and inspect).
+    // Globals in Try It scope (the runner passes sdk).
     js.addExtraLib(
-      [
-        'declare const sdk: import("i6sdk-web").I6Sdk;',
-        'declare const I6Sdk: typeof import("i6sdk-web").I6Sdk;',
-        "declare function inspect<T>(x: T): Promise<Awaited<T>>;",
-      ].join("\n") + "\n",
+      'declare const sdk: import("i6sdk-web").I6Sdk;\ndeclare const I6Sdk: typeof import("i6sdk-web").I6Sdk;\n',
       "file:///globals.d.ts"
     );
 
@@ -114,7 +110,6 @@
     document.getElementById("btn-run-code").onclick = runCode;
     document.getElementById("btn-reset-code").onclick = () => {
       if (window.monacoEditor) window.monacoEditor.setValue(defaultCode);
-      window.docsInspect.reset();
       document.getElementById("result-panel").style.display = "none";
     };
   }
@@ -125,59 +120,58 @@
     el.className = "result-status " + (ok === null ? "" : ok ? "status-200" : "status-err");
   }
 
-  // Status of a run: the returned Resp wins; otherwise the last HTTP call the
-  // run made; otherwise there is no HTTP status to show.
-  function statusOf(result, calls) {
-    if (window.docsInspect.isResp(result)) return { code: result.status, ok: result.ok };
-    const last = calls[calls.length - 1];
-    if (!last) return null;
-    if (last.error) return { code: 0, ok: false };
-    return { code: last.status, ok: last.status >= 200 && last.status < 300 };
+  // Resp (the SDK response) keeps its body in private fields, so
+  // JSON.stringify would only show {status, headers, ok}. Duck-typed on purpose.
+  function isResp(v) {
+    return !!v && typeof v === "object" && typeof v.status === "number" && typeof v.ok === "boolean" && "text" in v;
   }
 
-  function statusText(st, elapsed, fallback) {
-    if (!st) return `${fallback} (${elapsed}ms)`;
-    if (st.code === 0) return `Network error (${elapsed}ms)`;
-    return `${st.code} ${st.ok ? "OK" : "Error"} (${elapsed}ms)`;
+  function formatValue(v) {
+    if (v instanceof Error) return `Error: ${v.name}: ${v.message}` + (v.stack ? `\n${v.stack}` : "");
+    if (isResp(v)) {
+      let body = v.text || "";
+      try {
+        body = JSON.stringify(JSON.parse(body), null, 2);
+      } catch {}
+      return `Resp ${v.status} (ok: ${v.ok})` + (body ? `\n${body}` : "");
+    }
+    if (v === undefined) return "[Completed with no return value]";
+    if (v && typeof v === "object") {
+      try {
+        return JSON.stringify(v, null, 2);
+      } catch {}
+    }
+    return String(v);
   }
 
-  // Runs the editor code as the body of an async function with sdk and
-  // inspect in scope.
+  // Runs the editor code as the body of an async function with sdk in scope,
+  // and shows what it returns. The requests it makes are in the browser's
+  // Network tab.
   async function runCode() {
-    const di = window.docsInspect;
     const code = window.monacoEditor
       ? window.monacoEditor.getValue()
       : document.getElementById("editor-container").dataset.defaultCode;
+    const out = document.getElementById("result-output");
 
     document.getElementById("result-panel").style.display = "block";
-    di.reset();
+    out.textContent = "";
     setStatus("Running...", null);
 
-    const reqStart = di.requestCount();
     const start = performance.now();
     let result, error;
     try {
       const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
-      result = await new AsyncFunction("sdk", "inspect", code)(window.sdk, window.inspect);
+      result = await new AsyncFunction("sdk", code)(window.sdk);
     } catch (err) {
       console.error("Run error:", err);
       error = err;
     }
     const elapsed = Math.round(performance.now() - start);
-    const calls = di.requestsSince(reqStart);
 
-    if (error) {
-      di.append(di.formatValue(error));
-      const st = statusOf(null, calls) || (typeof error.status === "number" ? { code: error.status } : null);
-      setStatus(statusText(st && { code: st.code, ok: false }, elapsed, "Error"), false);
-      return;
-    }
-    // Nothing printed with inspect(): show the returned value.
-    if (di.entryCount() === 0) {
-      di.append(result === undefined ? "[Completed with no return value]" : di.formatValue(result));
-    }
-    const st = statusOf(result, calls);
-    setStatus(statusText(st, elapsed, "Done"), st ? st.ok : true);
+    out.textContent = formatValue(error || result);
+    if (error) setStatus(`Error (${elapsed}ms)`, false);
+    else if (isResp(result)) setStatus(`${result.status} ${result.ok ? "OK" : "Error"} (${elapsed}ms)`, result.ok);
+    else setStatus(`Done (${elapsed}ms)`, true);
   }
 
   initEditor();

@@ -69,14 +69,12 @@
   {{end}}
 
   <section class="section-example">
-    <h2>{{if .HasTryIt}}Try It{{else}}Example{{end}}</h2>
+    <h2>Try It</h2>
     <div class="code-box-wrapper">
       <div id="editor-container" class="editor-box" data-default-code="{{.ExampleCode}}">
         <pre class="fallback-code"><code>{{.ExampleCode}}</code></pre>
       </div>
-      {{if .HasTryIt}}
       <div class="code-box-actions">
-        <span class="inspect-hint">Wrap a call in <code>inspect(...)</code> to see the requests it makes.</span>
         <div class="action-buttons">
           <button id="btn-reset-code" class="btn btn-secondary" type="button">Reset</button>
           <button id="btn-run-code" class="btn btn-primary" type="button">Run</button>
@@ -86,11 +84,9 @@
         <div class="result-header">
           <span class="result-title">Result</span>
           <span id="result-status" class="result-status"></span>
-          <label class="toggle-tokens-label"><input type="checkbox" id="chk-show-tokens"> Show tokens</label>
         </div>
         <pre id="result-output" class="result-content"></pre>
       </div>
-      {{end}}
     </div>
   </section>
 </article>

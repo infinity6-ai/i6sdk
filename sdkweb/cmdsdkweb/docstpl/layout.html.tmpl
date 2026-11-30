@@ -31,6 +31,7 @@
         <div class="panel-header"><span>Account</span></div>
         <div id="account-status" class="account-body">
           <span id="account-label">Not signed in</span>
+          <code id="account-user-id" class="account-user-id" hidden></code>
           <button id="btn-auth" class="btn-sm" type="button">Sign in</button>
         </div>
       </div>
@@ -99,11 +100,10 @@
     </main>
   </div>
 
-  <script src="{{.BaseRelativePath}}inspect.js"></script>
   <script src="{{.BaseRelativePath}}i6sdkweb.min.js"></script>
   <script src="{{.BaseRelativePath}}bar.js"></script>
   <script src="{{.BaseRelativePath}}search.js"></script>
-  {{if .HasTryIt}}
+  {{if .MethodId}}
   <script src="{{.BaseRelativePath}}tryit.js"></script>
   {{end}}
 </body>

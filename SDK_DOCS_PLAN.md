@@ -85,25 +85,13 @@ sdkweb src ─► tsc ─► dist/types/**/*.d.ts             │
 | 14 | Missing docs fail the build | Docs can't get worse over time |
 | 15 | Monaco is loaded from jsDelivr at a pinned version. Doc text is rendered at build time by a small Markdown renderer in `docs` (Step 3), not a library | No npm or bundler for the pages, like the rest of `src/site/`. The docs use only a few Markdown features, so about 80 lines cover them with no new dependency, and every word is in the static HTML |
 | 16 | Generated pages are not committed: `docs` writes to `target/docs/`, and they are copied to `i6pages` by hand | They are built from code we already commit, and `i6pages` keeps the published copy |
-| 17 | **Try it** has an `inspect(x)` function that prints everything about what it is given: a call shows the HTTP requests the SDK made and what came back | Swagger shows the raw request and response; `inspect` gives the same, and more, from the code box. It exists only in the docs page, so the SDK's customer API does not change |
+| 17 | **Run** only runs the code: the page does not wrap `fetch` or record requests. The requests are seen in the browser's Network tab | The docs page runs the SDK exactly as a customer page does, with nothing in between |
 
 ---
 
-## Which methods get a page, and which can run
+## Which methods get a page
 
-The question was whether the handwritten modules belong in the page. They do: login, upload, inference and dashboards are the main things customers do with the SDK. They don't all get **Try it**, though.
-
-| Module | Page | Try it | Why |
-| --- | --- | --- | --- |
-| API reference (`sdk.apis()`, about 63 methods) | yes | yes | Plain JSON in, JSON out. The core of the Swagger part |
-| Functions (`sdk.funcs()`) | yes | yes | Same as the APIs |
-| `I6Sdk`, config | yes | no | Shown in the top bar instead (decision 11) |
-| Auth (`sdk.auth()`) | yes | no | The top bar already does sign in and sign out. Running `requireUser` from a box would redirect away from the page |
-| Tokens (`sdk.tokens()`) | yes | no | The SDK manages tokens by itself; customers only read about them |
-| Inference (`sdk.infer().run`, …) | yes | yes | JSON options, JSON result |
-| Dashboards (`sdk.dash().query`) | yes | yes | JSON options, JSON result |
-| Ingestion (`sdk.ingest().upload`) | yes | no | An upload writes real data into a dataset |
-| Errors, `Resp`, `bitmapz`, `Grants` | yes | no | Types and helpers, nothing to call on the server |
+Every method gets a page and a **Try it** box: the APIs, the Functions, and every method of the handwritten modules (`I6Sdk`, auth, tokens, ingest, infer, dash). Nothing is filtered: the user signs in with their own account and presses **Run** on purpose (decision 13).
 
 ---
 
@@ -153,39 +141,11 @@ The question was whether the handwritten modules belong in the page. They do: lo
 **Interactive parts (JavaScript on top):**
 
 - **SDK config bar**, on every page. It shows the `new I6Sdk({...})` call the page uses, with the SDK's defaults (read from `sdk.config()`) and the docs' own `userExchangeCallbackUrl`. **Edit** opens it in Monaco, so the user can point to another environment the same way a customer would. The edited config is kept in `localStorage`, so it stays while moving between pages, and **Reset** goes back to the defaults.
-- **Account**, on every page: **Sign in** (the SDK's PKCE flow, coming back to the same page through `callback.html`), the signed-in user, and **Sign out**. **Run** without signing in shows "Sign in to run".
+- **Account**, on every page: **Sign in** (the SDK's PKCE flow, coming back to the same page through `callback.html`), the signed-in user (email, and the user id from the stored user token), and **Sign out**. **Run** without signing in shows "Sign in to run".
 - **Try it:** Monaco takes over the static example when the user opens it, so pages stay light. **Run** runs the box as the body of an `async` function with `sdk` in scope. What it returns is shown as JSON; a `Resp` shows its status and payload. `console.log` in the box goes to the result panel too (reusing `src/site/console.js`). **Reset** puts the example back.
-- **`inspect(x)`**, in every **Try it** box (see "The `inspect` function" below).
 - **Search:** filters the nav links already in the page. No extra file.
 
 **Also written by `docs`:** `sitemap.xml` (every page, for Google), `callback.html` (the PKCE return page), and `404.html`.
-
----
-
-## The `inspect` function
-
-`inspect` is a function every **Try it** box has, next to `sdk`. It prints everything about what it is given into the result panel, and returns it unchanged, so it can wrap any call:
-
-```js
-const resp = await inspect(sdk.apis().dszCreateCustomerPortal({
-  params: { dataset: "acme" },
-  payload: { locale: "en-US", return_url: "https://acme.com" },
-}))
-```
-
-**What it prints, by what it is given:**
-
-| Given | It prints |
-| --- | --- |
-| A call (the promise of an SDK method) | Every HTTP request the SDK made for that call, in order: method, full URL, headers, body, then the status, headers, body and time of each response. This includes the requests the SDK makes by itself, such as getting a dataset token. Then the value the call returned, or the error it threw |
-| A `Resp` | Its status, headers and payload |
-| An error (`I6ApiError`, …) | Its class, message, status and details |
-| Anything else | The value in full, as JSON, with nested objects open |
-
-- **Tokens are hidden by default.** `Authorization` headers and token fields are printed as `Bearer eyJh…(hidden)`, so a screenshot or a copied result doesn't leak them. A **Show tokens** toggle on the result panel prints them in full; it is off on every page load.
-- **How it sees the requests:** the page wraps the browser's `window.fetch` with a recorder before it creates `sdk`. Wrapping `fetch`, and not using the SDK's `fetcher` config, is needed because `auth.js` and `tokens.js` call `fetch` directly (token exchange, refresh, `me`), so a `fetcher` would miss them. The SDK and the user's config are not touched. `inspect` of a call shows the requests made since the **Run** started or since the previous `inspect` returned, so in code that awaits one call after another, each call shows its own requests.
-- **Types:** the page adds `declare function inspect<T>(x: T): T` to Monaco, so it autocompletes and the type of the wrapped call is kept.
-- **Explained in the docs:** every **Try it** box has a one-line hint under it: "Wrap a call in `inspect(...)` to see the requests it makes."
 
 ---
 
@@ -247,7 +207,6 @@ go run . docs --sdk target/sdk.json --out target/docs --base-url https://cdn.inf
 | `docs.css` | Styles (same look as `console.html`) |
 | `bar.js` | SDK config bar and account box: creates `sdk` from the saved or default config, **Edit**, **Reset**, **Sign in**, **Sign out** |
 | `tryit.js` | Loads Monaco and `types.json` on the first **Try it** (each file under `file:///node_modules/i6sdk-web/`), adds `declare const sdk: I6Sdk`, runs the code, shows the result |
-| `inspect.js` | `inspect(x)` and the request recorder that wraps `window.fetch` |
 | `search.js` | Filters the nav links in the page |
 
 **Which SDK runs:** the `i6sdkweb.min.js` that `docs` copies next to the pages, so the pages always run the SDK they were built from, with no version to match and nothing to wait for on jsDelivr. Locally it is the same: rerun `build.sh docs` to see an SDK change.
@@ -319,6 +278,8 @@ Same pages, same behaviour, less code. Nothing outside the docs code changes.
 3. `tryit.js`: `inspect.js` is always loaded, so the checks for it go away; `bar.js` always creates `sdk`, so `tryit.js` no longer does.
 4. `bar.js`: the config editor is a `<dialog>` in the layout instead of being built element by element in JS.
 5. `layout.html.tmpl`: the config preview starts empty (`bar.js` fills it), so the page data no longer needs `BaseUrl`.
+6. `inspect.js` is removed (decision 17): no `fetch` wrapper, no `inspect(x)`, no **Show tokens** toggle. **Run** shows what the code returns (a `Resp` as its status and payload), and the requests are in the Network tab.
+7. Every method page has **Try it**; the per-module filter and the `HasTryIt` flag are gone.
 
 **What changed in the pages:** list items in responses now show their fields (for example `payload.plans.tier`); a method that two modules share (`logout`, `refresh`, …) is highlighted only in its own module in the nav. The docs code went from about 2,630 lines to about 1,770.
 
