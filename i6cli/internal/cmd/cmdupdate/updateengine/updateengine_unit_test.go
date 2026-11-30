@@ -1,0 +1,146 @@
+package updateengine_test
+
+import (
+	"archive/tar"
+	"archive/zip"
+	"bytes"
+	"compress/gzip"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdupdate/updateengine"
+	"github.com/stretchr/testify/require"
+)
+
+func createTestTarGz(t *testing.T, filename string, content []byte) []byte {
+	var buf bytes.Buffer
+	gzw := gzip.NewWriter(&buf)
+	tw := tar.NewWriter(gzw)
+
+	hdr := &tar.Header{
+		Name: filename,
+		Mode: 0755,
+		Size: int64(len(content)),
+	}
+	require.NoError(t, tw.WriteHeader(hdr))
+	_, err := tw.Write(content)
+	require.NoError(t, err)
+	require.NoError(t, tw.Close())
+	require.NoError(t, gzw.Close())
+
+	return buf.Bytes()
+}
+
+func createTestZip(t *testing.T, filename string, content []byte) []byte {
+	var buf bytes.Buffer
+	zw := zip.NewWriter(&buf)
+
+	w, err := zw.Create(filename)
+	require.NoError(t, err)
+	_, err = w.Write(content)
+	require.NoError(t, err)
+	require.NoError(t, zw.Close())
+
+	return buf.Bytes()
+}
+
+func computeSha256(data []byte) string {
+	h := sha256.New()
+	h.Write(data)
+	return hex.EncodeToString(h.Sum(nil))
+}
+
+func TestUnitUpdateEngine(t *testing.T) {
+	t.Run("ResolveChannel correctly maps targets", func(t *testing.T) {
+		require.Equal(t, updateengine.ChannelEdge, updateengine.ResolveChannel("edge"))
+		require.Equal(t, updateengine.ChannelLatest, updateengine.ResolveChannel("latest"))
+	})
+
+	t.Run("ExtractBinary extracts from tar.gz", func(t *testing.T) {
+		expectedContent := []byte("#!/bin/sh\necho ok")
+		archive := createTestTarGz(t, "i6", expectedContent)
+
+		extracted, err := updateengine.ExtractBinary(archive, "i6-linux-amd64.tar.gz")
+		require.NoError(t, err)
+		require.Equal(t, expectedContent, extracted)
+	})
+
+	t.Run("ExtractBinary extracts from zip", func(t *testing.T) {
+		expectedContent := []byte("binary-exe-bytes")
+		archive := createTestZip(t, "i6.exe", expectedContent)
+
+		extracted, err := updateengine.ExtractBinary(archive, "i6-windows-amd64.zip")
+		require.NoError(t, err)
+		require.Equal(t, expectedContent, extracted)
+	})
+
+	t.Run("FetchManifest and DownloadAndVerify work end-to-end", func(t *testing.T) {
+		dummyContent := []byte("i6-binary-v0.0.999")
+		tarBytes := createTestTarGz(t, "i6", dummyContent)
+		tarHash := computeSha256(tarBytes)
+
+		targetKey := updateengine.TargetKey()
+
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.URL.Path == "/latest/version.json" {
+				w.Header().Set("Content-Type", "application/json")
+				_ = json.NewEncoder(w).Encode(updateengine.Manifest{
+					Version: "v0.0.999",
+					Commit:  "abcdef1",
+					Date:    "2026-11-30T12:00:00Z",
+					Targets: map[string]updateengine.TargetAsset{
+						targetKey: {
+							Archive: "i6-target.tar.gz",
+							Sha256:  tarHash,
+						},
+					},
+				})
+				return
+			}
+			if r.URL.Path == "/latest/i6-target.tar.gz" {
+				w.Header().Set("Content-Type", "application/gzip")
+				_, _ = w.Write(tarBytes)
+				return
+			}
+			http.NotFound(w, r)
+		}))
+		defer srv.Close()
+
+		t.Setenv("I6_CLI_UPDATE_URL", srv.URL)
+
+		ctx := t.Context()
+		manifest, err := updateengine.FetchManifest(ctx, updateengine.ChannelLatest)
+		require.NoError(t, err)
+		require.Equal(t, "v0.0.999", manifest.Version)
+		require.Contains(t, manifest.Targets, targetKey)
+
+		downloaded, err := updateengine.DownloadAndVerify(ctx, updateengine.ChannelLatest, manifest.Targets[targetKey])
+		require.NoError(t, err)
+		require.Equal(t, tarBytes, downloaded)
+
+		binary, err := updateengine.ExtractBinary(downloaded, "i6-target.tar.gz")
+		require.NoError(t, err)
+		require.Equal(t, dummyContent, binary)
+	})
+
+	t.Run("DownloadAndVerify rejects checksum mismatch", func(t *testing.T) {
+		corruptedContent := []byte("corrupted")
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			_, _ = w.Write(corruptedContent)
+		}))
+		defer srv.Close()
+
+		t.Setenv("I6_CLI_UPDATE_URL", srv.URL)
+
+		_, err := updateengine.DownloadAndVerify(t.Context(), updateengine.ChannelLatest, updateengine.TargetAsset{
+			Archive: "i6.tar.gz",
+			Sha256:  "0000000000000000000000000000000000000000000000000000000000000000",
+		})
+		require.Error(t, err)
+		require.Contains(t, err.Error(), "checksum mismatch")
+	})
+}
