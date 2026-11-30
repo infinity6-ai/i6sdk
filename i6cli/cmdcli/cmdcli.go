@@ -17,6 +17,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdingest"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdpipe"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdtokens"
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdupdate"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/versionz/version"
 	"github.com/spf13/cobra"
@@ -90,6 +91,9 @@ import (
 
 	// Dynamic platform RPC API reflection and execution
 	rootCmd.AddCommand(cmdapis.New(ctx))
+
+	// Self-update command group
+	rootCmd.AddCommand(cmdupdate.New(ctx))
 
 	return rootCmd
 	}
