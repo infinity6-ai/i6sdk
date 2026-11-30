@@ -427,14 +427,14 @@ In `.github/workflows/release.yml`:
   - [x] Implement `i6 apis [list|describe|call]` for dynamic inspection and execution of all 60+ platform HTTP APIs via `schemaz.Desc` and `c.ClientForPath()`.
 
 - [ ] **Phase 6: Multi-Platform Compatibility & Cross-Compilation**
-  - [ ] **Step 6.1: Cross-Platform File System Primitives (`gox/commonz/filez`)**
+  - [x] **Step 6.1: Cross-Platform File System Primitives (`gox/commonz/filez`)**
     - Split `GetCreatedAt` using OS-specific build tags:
       - `filez_created_linux.go` (`//go:build linux`): uses `unix.Statx` with `STATX_BTIME`.
       - `filez_created_darwin.go` (`//go:build darwin`): uses `syscall.Stat_t.Birthtimespec`.
       - `filez_created_windows.go` (`//go:build windows`): uses Windows file attributes / `CreationTime`.
       - `filez_created_other.go` (`//go:build !linux && !darwin && !windows`): graceful fallback returning `nil`.
     - Fix `filez_io.go` to use portable `os.NewFile(uintptr(fd), "dest")` instead of raw unix `syscall.Write(fd, ...)`.
-  - [ ] **Step 6.2: Cross-Platform Process Management (`gox/commonz/execz`)**
+  - [x] **Step 6.2: Cross-Platform Process Management (`gox/commonz/execz`)**
     - Extract Unix process group creation (`Setpgid`) and `syscall.Kill` into `execz_unix.go` (`//go:build !windows`).
     - Add `execz_windows.go` (`//go:build windows`) with Windows process management and tree termination.
   - [ ] **Step 6.3: Audit & Verify `i6cli` Across Target Operating Systems**
