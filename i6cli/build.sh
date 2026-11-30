@@ -1,4 +1,4 @@
-#!/bin/bash -xe
+#!/bin/bash -e
 
 function cmd_bundle() {
     [ ! -d dist ] || rm -rf dist
