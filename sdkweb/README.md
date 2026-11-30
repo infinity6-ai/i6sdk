@@ -17,7 +17,7 @@ https://sdk.lp.infinity6.ai/release/sdkweb/<channel>/<path>
 |---|---|---|
 | `vX.Y.Z` (e.g. `v0.0.8`) | Immutable, pinned version release | Production |
 | `latest` | Automatically updated with each tagged release | Demos & latest stable features |
-| `edge` | Continuously updated from the `edge` branch | Development & preview builds |
+| `edge` | Continuously updated from the `next` branch | Development & preview builds |
 
 ---
 
