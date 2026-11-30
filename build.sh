@@ -140,14 +140,6 @@ function cmd_drop_version() {
         _pages_changed=1
       fi
 
-      # Check if latest i6 matches dropped version
-      if [ -f "$_pages_tmp/release/i6/latest/version.json" ]; then
-        if grep -q "\"version\": \"$_version\"" "$_pages_tmp/release/i6/latest/version.json" 2>/dev/null; then
-          rm -rf "$_pages_tmp/release/i6/latest"/*
-          _pages_changed=1
-        fi
-      fi
-
       if [ "$_pages_changed" -eq 1 ]; then
         echo "==> Rebuilding directory index on gh-pages..."
         if [ -f .github/scripts/generate_indexes.py ]; then
