@@ -107,15 +107,15 @@ function cmd_release() {
   if cmd_release_exists "$_version"; then
     echo "tag already exists: $_tag" 1>&2
   else
-    GOPRIVATE=github.com/infinity6-ai/* cmd_i6sdk_set_version "$_version"
-    # local _go_base_path="$(_go_base_path)"
-    # local _go_dep_mod=""
-    # GOWORK=off go list -mod=readonly -m "$_go_base_path/..." | \
-    #   grep "^$_go_base_path/.*\ v" | \
-    #   cut -d' ' -f1 | while read _go_dep_mod; do
-    #   go mod edit -require="${_go_dep_mod}@${_version}"
-    # done
-    # go mod tidy
+    local _repo_dir="$(git rev-parse --show-toplevel)"
+    export GOPROXY=direct
+    export GOPRIVATE="github.com/infinity6-ai/*"
+    export GONOSUMDB="github.com/infinity6-ai/*"
+    export GIT_CONFIG_COUNT=1
+    export GIT_CONFIG_KEY_0="url.${_repo_dir}/.git.insteadOf"
+    export GIT_CONFIG_VALUE_0="https://github.com/infinity6-ai/i6sdk"
+
+    cmd_i6sdk_set_version "$_version"
     [ "x$(go run . version)" == "x$_version" ]
     if [ -n "$(git status -s)" ]; then
       git add .
@@ -123,7 +123,11 @@ function cmd_release() {
       git push origin HEAD 2>/dev/null || git push || true
     fi
     git tag "$_tag"
-    git push origin "$_tag"
+    git push origin "$_tag" 2>/dev/null || git push origin "$_tag" || true
+
+    # Immediately install into local Go module cache so downstream components resolve it instantly without waiting for GitHub/gom sums!
+    local _base_path="$(_go_base_path)"
+    go mod download "${_base_path}/${_comp}@${_version}" || true
   fi
 }
 

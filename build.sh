@@ -139,6 +139,15 @@ function cmd_release() {
     echo "release already exists: $_version" 1>&2
     false
   fi
+
+  local _repo_dir="$(git rev-parse --show-toplevel)"
+  export GOPROXY=direct
+  export GOPRIVATE="github.com/infinity6-ai/*"
+  export GONOSUMDB="github.com/infinity6-ai/*"
+  export GIT_CONFIG_COUNT=1
+  export GIT_CONFIG_KEY_0="url.${_repo_dir}/.git.insteadOf"
+  export GIT_CONFIG_VALUE_0="https://github.com/infinity6-ai/i6sdk"
+
   GOWORK= cmd_codegen
   GOWORK=off cmd_comps_run release_prepare
   GOWORK=off cmd_comps_run release "$_version"
@@ -147,6 +156,14 @@ function cmd_release() {
 }
 
 function cmd_release_resume() {
+  local _repo_dir="$(git rev-parse --show-toplevel)"
+  export GOPROXY=direct
+  export GOPRIVATE="github.com/infinity6-ai/*"
+  export GONOSUMDB="github.com/infinity6-ai/*"
+  export GIT_CONFIG_COUNT=1
+  export GIT_CONFIG_KEY_0="url.${_repo_dir}/.git.insteadOf"
+  export GIT_CONFIG_VALUE_0="https://github.com/infinity6-ai/i6sdk"
+
   GOWORK= cmd_codegen
   if find . -name '*.go' | xargs grep go.code.infinity6.ai; then false i6sdk cannot use private deps; fi
   if find . -name 'go.mod' | xargs grep go.code.infinity6.ai; then false i6sdk cannot use private deps; fi
