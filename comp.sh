@@ -64,7 +64,9 @@ function cmd_test_manual() {
 
 
 function cmd_release_prepare() {
-  [ ! -f ./build.sh ] || ./build.sh release_prepare
+  if [ -f ./build.sh ] && grep -q "cmd_release_prepare" ./build.sh; then
+    ./build.sh release_prepare
+  fi
 }
 
 function cmd_test() {

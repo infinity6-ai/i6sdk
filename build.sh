@@ -126,6 +126,10 @@ function cmd_release_exists() {
     [ -n "$(git ls-remote --tags origin "refs/tags/$_version" 2>/dev/null)" ]
 }
 
+function cmd_release_prepare() {
+  cmd_comps_run release_prepare "$@"
+}
+
 function cmd_release() {
   if find . -name '*.go' | xargs grep go.code.infinity6.ai; then false i6sdk cannot use private deps; fi
   if find . -name 'go.mod' | xargs grep go.code.infinity6.ai; then false i6sdk cannot use private deps; fi
