@@ -1,4 +1,4 @@
-//go:generate go run ../../mold schemagen .
+//go:generate go run github.com/infinity6-ai/i6sdk/mold@latest schemagen .
 package dszapiplanlist
 
 import (
@@ -7,6 +7,7 @@ import (
 	"github.com/infinity6-ai/gox/routez/apiz"
 	"github.com/infinity6-ai/gox/schemaz/schemaz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/solution"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/speclabels/speclabeltokentype"
 )
 
 type Plan struct {
@@ -55,7 +56,11 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 		Method: "GET",
 		Path:   "/api/ds/solution/{solution}/plans",
 		Desc: func() *schemaz.Desc {
-			return &schemaz.Desc{}
+			return &schemaz.Desc{
+				Labels: map[string]string{
+					speclabeltokentype.Key: speclabeltokentype.User,
+				},
+			}
 		},
 	}
 }
