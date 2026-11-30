@@ -71,14 +71,14 @@ func TestUnitFuncsRun(t *testing.T) {
 		}, ctx))
 
 		cmd := cmdrun.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
 		cmd.SetArgs([]string{
 			"product-relevance-fashion-dash-funnel",
-			"-p", profile,
+			"--profile", profile,
 			"--partitions", "store_id=1",
 			"--format", "json",
 		})
@@ -151,14 +151,14 @@ func TestUnitFuncsRun(t *testing.T) {
 		}, ctx))
 
 		cmd := cmdrun.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
 		cmd.SetArgs([]string{
 			"product-relevance-fashion-fbt",
-			"-p", profile,
+			"--profile", profile,
 			"--partitions", "store_id=1",
 			"--input", `{"skus": []}`,
 			"--format", "json",

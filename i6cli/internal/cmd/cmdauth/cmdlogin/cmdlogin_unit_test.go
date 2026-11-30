@@ -28,8 +28,8 @@ func TestUnitCmdLogin(t *testing.T) {
 		require.NoError(t, err)
 
 		cmd := cmdlogin.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
-		cmd.SetArgs([]string{"-p", profile})
+		cmd.PersistentFlags().String("profile", profile, "Profile")
+		cmd.SetArgs([]string{"--profile", profile})
 
 		execErr := cmd.ExecuteContext(ctx)
 		require.Error(t, execErr)
@@ -74,10 +74,10 @@ func TestUnitCmdLogin(t *testing.T) {
 		require.NoError(t, cliconfig.SaveConfig(profile, cfg, ctx))
 
 		cmd := cmdlogin.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"-p", profile})
+		cmd.SetArgs([]string{"--profile", profile})
 
 		err := cmd.ExecuteContext(ctx)
 		require.NoError(t, err)
@@ -125,8 +125,8 @@ func TestUnitCmdLogin(t *testing.T) {
 		require.NoError(t, cliconfig.SaveConfig(profile, &cliconfig.Config{UserzUrl: srv.URL}, ctx))
 
 		cmd := cmdlogin.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
-		cmd.SetArgs([]string{"-p", profile})
+		cmd.PersistentFlags().String("profile", profile, "Profile")
+		cmd.SetArgs([]string{"--profile", profile})
 
 		err := cmd.ExecuteContext(ctx)
 		require.Error(t, err)

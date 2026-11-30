@@ -53,12 +53,12 @@ func TestUnitCmdDatasetList(t *testing.T) {
 		require.NoError(t, err)
 
 		cmd := cmdlist.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"-p", profile})
+		cmd.SetArgs([]string{"--profile", profile})
 
 		err = cmd.ExecuteContext(ctx)
 		require.NoError(t, err)
@@ -77,12 +77,12 @@ func TestUnitCmdDatasetList(t *testing.T) {
 		}, ctx))
 
 		cmd := cmdlist.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"-p", profile})
+		cmd.SetArgs([]string{"--profile", profile})
 
 		err := cmd.ExecuteContext(ctx)
 		require.NoError(t, err)

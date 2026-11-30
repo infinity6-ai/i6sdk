@@ -61,12 +61,12 @@ func TestUnitCmdTable(t *testing.T) {
 		}, ctx))
 
 		cmd := cmdtable.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"list", "-p", profile})
+		cmd.SetArgs([]string{"list", "--profile", profile})
 
 		err := cmd.ExecuteContext(ctx)
 		require.NoError(t, err)
@@ -88,12 +88,12 @@ func TestUnitCmdTable(t *testing.T) {
 		}, ctx))
 
 		cmd := cmdtable.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"get", "i6tb://results.relevance-fashion-catalog/part.json", "-p", profile})
+		cmd.SetArgs([]string{"get", "i6tb://results.relevance-fashion-catalog/part.json", "--profile", profile})
 
 		err := cmd.ExecuteContext(ctx)
 		require.NoError(t, err)

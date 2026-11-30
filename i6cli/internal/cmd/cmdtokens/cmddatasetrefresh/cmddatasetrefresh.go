@@ -30,9 +30,8 @@ var logger = logz.Create(tlogger(true))
 // New constructs the 'dataset-refresh' command under 'tokens'.
 func New(ctx context.Context) *cobra.Command {
 	cmd := &cobra.Command{
-		Use:     "dataset-refresh",
-		Aliases: []string{"robot"},
-		Short:   "Manage the machine service account Ed25519 refresh key root credential",
+		Use:   "dataset-refresh",
+		Short: "Manage the machine service account Ed25519 refresh key root credential",
 		Long: `Controls the machine robot Ed25519 refresh key stored in the active profile's tokens.db.
 
 Root Credential Invariant: Mutually exclusive with user sessions. A profile holds either

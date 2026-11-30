@@ -38,12 +38,12 @@ func TestUnitPipeScheduler(t *testing.T) {
 		}, ctx))
 
 		cmd := cmdscheduler.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"activate", "batch-ingest", "-p", profile})
+		cmd.SetArgs([]string{"activate", "batch-ingest", "--profile", profile})
 
 		err := cmd.ExecuteContext(ctx)
 		require.NoError(t, err)
@@ -64,12 +64,12 @@ func TestUnitPipeScheduler(t *testing.T) {
 		}, ctx))
 
 		cmd := cmdscheduler.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"deactivate", "main", "-p", profile})
+		cmd.SetArgs([]string{"deactivate", "main", "--profile", profile})
 
 		err := cmd.ExecuteContext(ctx)
 		require.NoError(t, err)

@@ -53,12 +53,12 @@ func TestUnitCmdRaw(t *testing.T) {
 		require.NoError(t, cliconfig.SaveConfig(profile, &cliconfig.Config{UserzUrl: srv.URL}, ctx))
 
 		cmd := cmdraw.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "table", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"-p", profile, "check", "arbitrary.raw.token.string"})
+		cmd.SetArgs([]string{"--profile", profile, "check", "arbitrary.raw.token.string"})
 
 		err := cmd.ExecuteContext(ctx)
 		require.NoError(t, err)

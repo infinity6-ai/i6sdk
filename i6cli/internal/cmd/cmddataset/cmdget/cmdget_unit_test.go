@@ -42,12 +42,12 @@ func TestUnitCmdDatasetGet(t *testing.T) {
 		}, ctx))
 
 		cmd := cmdget.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"-p", profile})
+		cmd.SetArgs([]string{"--profile", profile})
 
 		err := cmd.ExecuteContext(ctx)
 		require.NoError(t, err)
@@ -66,12 +66,12 @@ func TestUnitCmdDatasetGet(t *testing.T) {
 		}, ctx))
 
 		cmd := cmdget.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"-p", profile, "--dataset", "ds-get-test"})
+		cmd.SetArgs([]string{"--profile", profile, "--dataset", "ds-get-test"})
 
 		err := cmd.ExecuteContext(ctx)
 		require.NoError(t, err)

@@ -14,7 +14,7 @@ func TestUnitCmdShow(t *testing.T) {
 		ctx := cliconfig.WithConfigDir(t.Context(), t.TempDir())
 
 		cmd := cmdshow.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", "main", "Profile")
+		cmd.PersistentFlags().String("profile", "main", "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
 		outBuf := new(bytes.Buffer)
@@ -41,12 +41,12 @@ func TestUnitCmdShow(t *testing.T) {
 		require.NoError(t, cliconfig.SaveConfig(profile, cfg, ctx))
 
 		cmd := cmdshow.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "json", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"-p", profile, "--format", "json"})
+		cmd.SetArgs([]string{"--profile", profile, "--format", "json"})
 
 		err := cmd.ExecuteContext(ctx)
 		require.NoError(t, err)
@@ -62,12 +62,12 @@ func TestUnitCmdShow(t *testing.T) {
 		ctx := cliconfig.WithConfigDir(t.Context(), t.TempDir())
 
 		cmd := cmdshow.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", "qa-profile", "Profile")
+		cmd.PersistentFlags().String("profile", "qa-profile", "Profile")
 		cmd.PersistentFlags().String("format", "quiet", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"-p", "qa-profile", "--format", "quiet"})
+		cmd.SetArgs([]string{"--profile", "qa-profile", "--format", "quiet"})
 
 		err := cmd.ExecuteContext(ctx)
 		require.NoError(t, err)

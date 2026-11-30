@@ -100,14 +100,14 @@ func TestUnitInferRun(t *testing.T) {
 		}, ctx))
 
 		cmd := cmdrun.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
 		cmd.SetArgs([]string{
 			"relevance-fashion-fbt",
-			"-p", profile,
+			"--profile", profile,
 			"--partitions", "store_id=1&version=v1",
 			"--skus", "sku-in-cart",
 		})
@@ -134,13 +134,13 @@ func TestUnitInferRun(t *testing.T) {
 		}, ctx))
 
 		cmd := cmdrun.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
 		cmd.SetArgs([]string{
 			"relevance-fashion-fbt",
-			"-p", profile,
+			"--profile", profile,
 			"--partitions", "store_id=1",
 		})
 

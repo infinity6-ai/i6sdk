@@ -46,14 +46,14 @@ func TestUnitPipeStart(t *testing.T) {
 		}, ctx))
 
 		cmd := cmdstart.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
 		cmd.SetArgs([]string{
 			"batch-ingest",
-			"-p", profile,
+			"--profile", profile,
 			"--table", "relevance-fashion-catalog",
 			"--ingest-id", "20261128T120000Z",
 			"--pipe-id-out", outFile,
@@ -82,14 +82,14 @@ func TestUnitPipeStart(t *testing.T) {
 		}, ctx))
 
 		cmd := cmdstart.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
 		cmd.SetArgs([]string{
 			"main",
-			"-p", profile,
+			"--profile", profile,
 			"--pipe-id-out", "-",
 		})
 
