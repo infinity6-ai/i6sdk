@@ -105,15 +105,93 @@ function cmd_fmt() {
   cmd_comps_run fmt "$@"
 }
 
-function cmd_force_delete_version() {
-  local _version="${1?'_version'}"
-  [ ! -z "$_version" ]
+function cmd_drop_version() {
+  local _version="${1?'_version is required (e.g. v0.0.28)'}"
+  [ -n "$_version" ]
+  case "$_version" in
+    v*) ;;
+    *) _version="v${_version}" ;;
+  esac
+
+  echo "==> Dropping version: $_version"
+
+  # 1. Delete GitHub Release if it exists
+  echo "==> Deleting GitHub Release (if present)..."
+  if command -v gh >/dev/null 2>&1; then
+    gh release delete "$_version" --yes --cleanup-tag=false 2>/dev/null || true
+  fi
+
+  # 2. Remove version assets from gh-pages branch
+  echo "==> Checking gh-pages branch..."
+  local _repo_url="$(git remote get-url origin 2>/dev/null || echo "")"
+  if [ -n "$_repo_url" ]; then
+    local _pages_tmp="$(mktemp -d)"
+    if GIT_SSH_COMMAND="ssh" git clone --quiet --depth 1 -b gh-pages "$_repo_url" "$_pages_tmp" 2>/dev/null; then
+      local _pages_changed=0
+
+      # Remove sdkweb tagged version folder
+      if [ -d "$_pages_tmp/release/sdkweb/$_version" ]; then
+        rm -rf "$_pages_tmp/release/sdkweb/$_version"
+        _pages_changed=1
+      fi
+      local _ver_nov="${_version#v}"
+      if [ -d "$_pages_tmp/release/sdkweb/$_ver_nov" ]; then
+        rm -rf "$_pages_tmp/release/sdkweb/$_ver_nov"
+        _pages_changed=1
+      fi
+
+      # Check if latest i6 matches dropped version
+      if [ -f "$_pages_tmp/release/i6/latest/version.json" ]; then
+        if grep -q "\"version\": \"$_version\"" "$_pages_tmp/release/i6/latest/version.json" 2>/dev/null; then
+          rm -rf "$_pages_tmp/release/i6/latest"/*
+          _pages_changed=1
+        fi
+      fi
+
+      if [ "$_pages_changed" -eq 1 ]; then
+        echo "==> Rebuilding directory index on gh-pages..."
+        if [ -f .github/scripts/generate_indexes.py ]; then
+          python3 .github/scripts/generate_indexes.py "$_pages_tmp" 2>/dev/null || true
+        fi
+        (
+          cd "$_pages_tmp"
+          git add -A
+          git commit -m "drop release: $_version" --quiet 2>/dev/null || true
+          GIT_SSH_COMMAND="ssh" git push origin gh-pages --quiet 2>/dev/null || true
+        )
+        echo "==> Removed $_version from gh-pages."
+      fi
+    fi
+    rm -rf "$_pages_tmp"
+  fi
+
+  # 3. Delete component git tags locally and remotely
+  echo "==> Deleting component git tags..."
   cmd_comps_list | while read _k; do
-    git tag -d "$_k/$_version" || true
-    git push --delete origin "$_k/$_version" || true
+    git tag -d "$_k/$_version" 2>/dev/null || true
+    GIT_SSH_COMMAND="ssh" git push --delete origin "$_k/$_version" 2>/dev/null || true
   done
-  git tag -d "$_version" || true
-  git push --delete origin "$_version" || true
+
+  # 4. Delete root git tag locally and remotely
+  echo "==> Deleting root tag $_version..."
+  git tag -d "$_version" 2>/dev/null || true
+  GIT_SSH_COMMAND="ssh" git push --delete origin "$_version" 2>/dev/null || true
+
+  # 5. Clean local Go module cache for this version
+  echo "==> Cleaning local Go module cache for $_version..."
+  local _gopath="${GOPATH:-$HOME/go}"
+  local _base_dl="$_gopath/pkg/mod/cache/download/github.com/infinity6-ai/i6sdk"
+  if [ -d "$_base_dl" ]; then
+    chmod -R u+w "$_base_dl"/*/"@v/$_version"* 2>/dev/null || true
+    rm -f "$_base_dl"/*/"@v/$_version"* 2>/dev/null || true
+  fi
+  local _base_mod="$_gopath/pkg/mod/github.com/infinity6-ai/i6sdk"
+  if [ -d "$_base_mod" ]; then
+    chmod -R u+w "$_base_mod"/*@"$_version" 2>/dev/null || true
+    rm -rf "$_base_mod"/*@"$_version" 2>/dev/null || true
+  fi
+
+  echo "==> Version $_version successfully dropped!"
 }
 
 function cmd_release_exists() {
