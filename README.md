@@ -248,7 +248,7 @@ Lightweight, high-performance Python client SDK for Python $\ge 3.10$ with minim
 import i6sdk
 
 client = i6sdk.create_client(
-    serv_urls={"decsuite": "https://decsuite.sandbox.rs.infinity6.ai"},
+    serv_urls={"decsuite": "https://decsuite.app.rs.infinity6.ai"},
 )
 resp = client.apis().dsz_list_datasets()
 if resp.ok:

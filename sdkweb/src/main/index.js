@@ -35,9 +35,9 @@ import { bitmapz } from "./internal/bitmapz/bitmapz.js";
 const DEFAULT_CONFIG = {
   app: "default",
   servUrls: {
-    "decsuite": "https://decsuite.sandbox.rs.infinity6.ai",
-    "tfinfer": "https://tfinfer.sandbox.lb.infinity6.ai",
-    "userz": "https://userz.sandbox.rs.infinity6.ai"
+    "decsuite": "https://decsuite.app.rs.infinity6.ai",
+    "tfinfer": "https://tfinfer.app.lb.infinity6.ai",
+    "userz": "https://userz.app.rs.infinity6.ai"
   },
   // servUrls: {
   //   "decsuite": "http://localhost:9021",
