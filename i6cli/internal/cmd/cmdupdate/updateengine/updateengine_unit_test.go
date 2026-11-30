@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"compress/gzip"
 	"crypto/sha256"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"net/http"
@@ -125,6 +126,47 @@ func TestUnitUpdateEngine(t *testing.T) {
 		binary, err := updateengine.ExtractBinary(downloaded, "i6-target.tar.gz")
 		require.NoError(t, err)
 		require.Equal(t, dummyContent, binary)
+	})
+
+	t.Run("DownloadAndVerify prioritizes and decodes .base64.txt archive", func(t *testing.T) {
+		dummyContent := []byte("i6-binary-base64-test")
+		tarBytes := createTestTarGz(t, "i6", dummyContent)
+		tarHash := computeSha256(tarBytes)
+		b64Content := hex.EncodeToString(tarBytes) // wait, base64!
+		_ = b64Content
+
+		var b64Buf bytes.Buffer
+		encoder := base64.NewEncoder(base64.StdEncoding, &b64Buf)
+		_, _ = encoder.Write(tarBytes)
+		_ = encoder.Close()
+
+		targetKey := updateengine.TargetKey()
+
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.URL.Path == "/latest/i6-target.tar.gz.base64.txt" {
+				w.Header().Set("Content-Type", "text/plain")
+				_, _ = w.Write(b64Buf.Bytes())
+				return
+			}
+			http.NotFound(w, r)
+		}))
+		defer srv.Close()
+
+		t.Setenv("I6_CLI_UPDATE_URL", srv.URL)
+
+		ctx := t.Context()
+		downloaded, err := updateengine.DownloadAndVerify(ctx, updateengine.ChannelLatest, updateengine.TargetAsset{
+			Archive:    "i6-target.tar.gz",
+			Base64File: "i6-target.tar.gz.base64.txt",
+			Sha256:     tarHash,
+		})
+		require.NoError(t, err)
+		require.Equal(t, tarBytes, downloaded)
+
+		binary, err := updateengine.ExtractBinary(downloaded, "i6-target.tar.gz")
+		require.NoError(t, err)
+		require.Equal(t, dummyContent, binary)
+		_ = targetKey
 	})
 
 	t.Run("DownloadAndVerify rejects checksum mismatch", func(t *testing.T) {

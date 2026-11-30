@@ -7,6 +7,7 @@ import (
 	"compress/gzip"
 	"context"
 	"crypto/sha256"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
@@ -42,8 +43,9 @@ type Manifest struct {
 
 // TargetAsset describes an archive file and its cryptographic digest.
 type TargetAsset struct {
-	Archive string `json:"archive"`
-	Sha256  string `json:"sha256"`
+	Archive    string `json:"archive"`
+	Base64File string `json:"base64_file,omitempty"`
+	Sha256     string `json:"sha256"`
 }
 
 // TargetKey returns the platform key identifier for the current runtime (e.g. linux-amd64, darwin-arm64).
@@ -109,10 +111,47 @@ func FetchManifest(ctx context.Context, channel string) (*Manifest, error) {
 }
 
 // DownloadAndVerify downloads the target archive and verifies its SHA256 checksum.
+// It prioritizes downloading .base64.txt (firewall bypass) and falls back to raw binary archive.
 func DownloadAndVerify(ctx context.Context, channel string, asset TargetAsset) ([]byte, error) {
 	baseURL := ResolveBaseURL()
-	archiveURL := fmt.Sprintf("%s/%s/%s", baseURL, channel, asset.Archive)
+	base64Filename := asset.Base64File
+	if base64Filename == "" {
+		base64Filename = asset.Archive + ".base64.txt"
+	}
 
+	// 1. Try downloading .base64.txt first (bypasses enterprise firewalls that block binary downloads)
+	base64URL := fmt.Sprintf("%s/%s/%s", baseURL, channel, base64Filename)
+	reqB64, err := http.NewRequestWithContext(ctx, http.MethodGet, base64URL, nil)
+	if err == nil {
+		client := &http.Client{Timeout: 5 * time.Minute}
+		respB64, err := client.Do(reqB64)
+		if err == nil {
+			defer respB64.Body.Close()
+			if respB64.StatusCode == http.StatusOK {
+				rawPayload, err := io.ReadAll(respB64.Body)
+				if err == nil {
+					clean := strings.Map(func(r rune) rune {
+						if r == '\n' || r == '\r' || r == ' ' || r == '\t' {
+							return -1
+						}
+						return r
+					}, string(rawPayload))
+					decodedBytes, err := base64.StdEncoding.DecodeString(clean)
+					if err == nil {
+						hasher := sha256.New()
+						hasher.Write(decodedBytes)
+						actualHash := hex.EncodeToString(hasher.Sum(nil))
+						if strings.EqualFold(actualHash, asset.Sha256) {
+							return decodedBytes, nil
+						}
+					}
+				}
+			}
+		}
+	}
+
+	// 2. Fallback to direct archive download
+	archiveURL := fmt.Sprintf("%s/%s/%s", baseURL, channel, asset.Archive)
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, archiveURL, nil)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create download request: %w", err)

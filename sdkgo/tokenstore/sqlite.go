@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"time"
 
@@ -25,7 +26,11 @@ func DefaultSqliteUrl() (*urlz.Url, error) {
 		homeDir = os.TempDir()
 	}
 	p := filepath.Join(homeDir, ".config", "i6", "tokens.db")
-	u, err := urlz.Parse("file://" + filepath.Clean(p))
+	cleanPath := filepath.ToSlash(p)
+	if !strings.HasPrefix(cleanPath, "/") {
+		cleanPath = "/" + cleanPath
+	}
+	u, err := urlz.Parse("file://" + cleanPath)
 	if err != nil {
 		return nil, fmt.Errorf("failed to parse default tokens sqlite url: %w", err)
 	}
@@ -52,6 +57,10 @@ func NewSqlite(targetUrl *urlz.Url) (Store, error) {
 		dsn = "file::memory:?mode=memory&cache=shared"
 	} else if targetUrl.Path != nil {
 		filePath = targetUrl.Path.String()
+		if runtime.GOOS == "windows" && strings.HasPrefix(filePath, "/") && len(filePath) > 2 && filePath[2] == ':' {
+			filePath = filePath[1:]
+		}
+		filePath = filepath.FromSlash(filePath)
 		dir := filepath.Dir(filePath)
 		if err := os.MkdirAll(dir, 0700); err != nil {
 			return nil, fmt.Errorf("failed to create sqlite tokens directory %q: %w", dir, err)
