@@ -157,30 +157,36 @@ function cmd_drop_version() {
     rm -rf "$_pages_tmp"
   fi
 
-  # 3. Delete component git tags locally and remotely
-  echo "==> Deleting component git tags..."
+  # 3. Delete component and root git tags locally
+  echo "==> Deleting local git tags..."
   cmd_comps_list | while read _k; do
     git tag -d "$_k/$_version" 2>/dev/null || true
-    GIT_SSH_COMMAND="ssh" git push --delete origin "$_k/$_version" 2>/dev/null || true
   done
-
-  # 4. Delete root git tag locally and remotely
-  echo "==> Deleting root tag $_version..."
   git tag -d "$_version" 2>/dev/null || true
-  GIT_SSH_COMMAND="ssh" git push --delete origin "$_version" 2>/dev/null || true
+
+  # 4. Delete existing remote tags on origin
+  echo "==> Deleting remote tags on origin..."
+  local _existing_remote="$(GIT_SSH_COMMAND="ssh" git ls-remote --tags origin "*$_version" 2>/dev/null | awk '{print $2}' | sed 's|refs/tags/||' | grep -v '\^{}' || true)"
+  if [ -n "$_existing_remote" ]; then
+    echo "$_existing_remote" | while read _rtag; do
+      [ -n "$_rtag" ] || continue
+      echo "    Deleting remote tag: $_rtag"
+      GIT_SSH_COMMAND="ssh" git push origin --delete "$_rtag" 2>/dev/null || true
+    done
+  else
+    echo "    No remote tags matching $_version found on origin."
+  fi
 
   # 5. Clean local Go module cache for this version
   echo "==> Cleaning local Go module cache for $_version..."
   local _gopath="${GOPATH:-$HOME/go}"
   local _base_dl="$_gopath/pkg/mod/cache/download/github.com/infinity6-ai/i6sdk"
   if [ -d "$_base_dl" ]; then
-    chmod -R u+w "$_base_dl"/*/"@v/$_version"* 2>/dev/null || true
-    rm -f "$_base_dl"/*/"@v/$_version"* 2>/dev/null || true
+    find "$_base_dl" -type f -name "*${_version}*" -exec chmod u+w {} + -exec rm -f {} + 2>/dev/null || true
   fi
   local _base_mod="$_gopath/pkg/mod/github.com/infinity6-ai/i6sdk"
   if [ -d "$_base_mod" ]; then
-    chmod -R u+w "$_base_mod"/*@"$_version" 2>/dev/null || true
-    rm -rf "$_base_mod"/*@"$_version" 2>/dev/null || true
+    find "$_base_mod" -maxdepth 1 -type d -name "*@${_version}*" -exec chmod -R u+w {} + -exec rm -rf {} + 2>/dev/null || true
   fi
 
   echo "==> Version $_version successfully dropped!"
