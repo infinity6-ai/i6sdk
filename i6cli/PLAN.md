@@ -426,7 +426,7 @@ In `.github/workflows/release.yml`:
   - [x] Implement `i6 funcs [list|describe|run]` for dynamic zero-codegen SdkFunc execution (`client_query` -> `c.Dash()`, `client_infer` -> `c.Infer()`).
   - [x] Implement `i6 apis [list|describe|call]` for dynamic inspection and execution of all 60+ platform HTTP APIs via `schemaz.Desc` and `c.ClientForPath()`.
 
-- [ ] **Phase 6: Multi-Platform Compatibility & Cross-Compilation**
+- [x] **Phase 6: Multi-Platform Compatibility & Cross-Compilation**
   - [x] **Step 6.1: Cross-Platform File System Primitives (`gox/commonz/filez`)**
     - Split `GetCreatedAt` using OS-specific build tags:
       - `filez_created_linux.go` (`//go:build linux`): uses `unix.Statx` with `STATX_BTIME`.
@@ -437,12 +437,12 @@ In `.github/workflows/release.yml`:
   - [x] **Step 6.2: Cross-Platform Process Management (`gox/commonz/execz`)**
     - Extract Unix process group creation (`Setpgid`) and `syscall.Kill` into `execz_unix.go` (`//go:build !windows`).
     - Add `execz_windows.go` (`//go:build windows`) with Windows process management and tree termination.
-  - [ ] **Step 6.3: Audit & Verify `i6cli` Across Target Operating Systems**
+  - [x] **Step 6.3: Audit & Verify `i6cli` Across Target Operating Systems**
     - Audit path handling to ensure strict `filepath.Join` and platform separator compliance (`\` on Windows).
     - Audit token database permissions (`0600`) and SQLite database lock compatibility across Windows and macOS.
     - Audit interactive TTY and progress bar rendering (`golang.org/x/term`) on Windows cmd/PowerShell.
     - Verify pure-Go CGO-free `modernc.org/sqlite` engine compiles cleanly across all targets.
-  - [ ] **Step 6.4: Validate Full Local Cross-Compilation Matrix**
+  - [x] **Step 6.4: Validate Full Local Cross-Compilation Matrix**
     - `linux/amd64` (Standard Linux)
     - `linux/arm64` (ARM Linux / Graviton)
     - `darwin/arm64` (Apple Silicon M-series Mac)

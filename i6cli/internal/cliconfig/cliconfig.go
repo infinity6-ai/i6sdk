@@ -230,7 +230,11 @@ func ResolveTokensSqliteUrl(profile string, ctx ...context.Context) (*urlz.Url, 
 		return nil, err
 	}
 	dbPath := filepath.Join(pDir, "tokens.db")
-	u, err := urlz.Parse("file://" + filepath.ToSlash(dbPath))
+	cleanPath := filepath.ToSlash(dbPath)
+	if !strings.HasPrefix(cleanPath, "/") {
+		cleanPath = "/" + cleanPath
+	}
+	u, err := urlz.Parse("file://" + cleanPath)
 	if err != nil {
 		return nil, fmt.Errorf("failed to parse profile tokens sqlite url: %w", err)
 	}
