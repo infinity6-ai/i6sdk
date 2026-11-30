@@ -18,9 +18,8 @@ var logger = logz.Create(tlogger(true))
 // New constructs the 'status' command under 'auth'.
 func New(ctx context.Context) *cobra.Command {
 	cmd := &cobra.Command{
-		Use:     "status",
-		Aliases: []string{"me"},
-		Short:   "Display active authentication identity, tenant, and token expiry",
+		Use:   "status",
+		Short: "Display active authentication identity, tenant, and token expiry",
 		Long: `Displays the active authentication state for the selected profile.
 
 Shows identity type (User Session vs. Robot Service Account vs. Unauthenticated),

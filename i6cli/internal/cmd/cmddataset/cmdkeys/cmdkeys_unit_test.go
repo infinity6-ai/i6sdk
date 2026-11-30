@@ -56,12 +56,12 @@ func TestUnitCmdKeys(t *testing.T) {
 		}, ctx))
 
 		cmd := cmdkeys.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"list", "-p", profile})
+		cmd.SetArgs([]string{"list", "--profile", profile})
 
 		err := cmd.ExecuteContext(ctx)
 		require.NoError(t, err)
@@ -100,12 +100,12 @@ func TestUnitCmdKeys(t *testing.T) {
 		}, ctx))
 
 		cmd := cmdkeys.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"create", "-p", profile, "--annotation", "Production Worker"})
+		cmd.SetArgs([]string{"create", "--profile", profile, "--annotation", "Production Worker"})
 
 		err := cmd.ExecuteContext(ctx)
 		require.NoError(t, err)
@@ -132,10 +132,10 @@ func TestUnitCmdKeys(t *testing.T) {
 		require.NoError(t, err)
 
 		cmd := cmdkeys.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
-		cmd.SetArgs([]string{"create", "-p", profile, "--save"})
+		cmd.SetArgs([]string{"create", "--profile", profile, "--save"})
 
 		err = cmd.ExecuteContext(ctx)
 		require.Error(t, err)
@@ -162,12 +162,12 @@ func TestUnitCmdKeys(t *testing.T) {
 		}, ctx))
 
 		cmd := cmdkeys.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"delete", "jti_to_delete", "-p", profile})
+		cmd.SetArgs([]string{"delete", "jti_to_delete", "--profile", profile})
 
 		err := cmd.ExecuteContext(ctx)
 		require.NoError(t, err)
@@ -188,7 +188,7 @@ func TestUnitCmdKeys(t *testing.T) {
 		privB64 := base64.RawURLEncoding.EncodeToString(priv)
 
 		cmd := cmdkeys.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "raw", "Format")
 
 		outBuf := new(bytes.Buffer)
@@ -199,7 +199,7 @@ func TestUnitCmdKeys(t *testing.T) {
 			"--path", "/api/datasetmanager/dataset/ds-keys-test/store/list",
 			"--key", privB64,
 			"--token", "test-bound-access-token",
-			"-p", profile,
+			"--profile", profile,
 		})
 
 		err = cmd.ExecuteContext(ctx)

@@ -33,12 +33,12 @@ func TestUnitCmdUser(t *testing.T) {
 		require.NoError(t, err)
 
 		cmd := cmduser.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "table", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"-p", profile, "get"})
+		cmd.SetArgs([]string{"--profile", profile, "get"})
 
 		err = cmd.ExecuteContext(ctx)
 		require.NoError(t, err)
@@ -64,11 +64,11 @@ func TestUnitCmdUser(t *testing.T) {
 		require.NoError(t, err)
 
 		cmd := cmduser.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"-p", profile, "expose"})
+		cmd.SetArgs([]string{"--profile", profile, "expose"})
 
 		err = cmd.ExecuteContext(ctx)
 		require.NoError(t, err)
@@ -90,11 +90,11 @@ func TestUnitCmdUser(t *testing.T) {
 		require.NoError(t, err)
 
 		cmd := cmduser.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"-p", profile, "export"})
+		cmd.SetArgs([]string{"--profile", profile, "export"})
 
 		err = cmd.ExecuteContext(ctx)
 		require.NoError(t, err)
@@ -115,11 +115,11 @@ func TestUnitCmdUser(t *testing.T) {
 		require.NoError(t, err)
 
 		cmd := cmduser.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"-p", profile, "delete"})
+		cmd.SetArgs([]string{"--profile", profile, "delete"})
 
 		err = cmd.ExecuteContext(ctx)
 		require.NoError(t, err)
@@ -134,8 +134,8 @@ func TestUnitCmdUser(t *testing.T) {
 		ctx := cliconfig.WithConfigDir(t.Context(), t.TempDir())
 
 		cmd := cmduser.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", "empty-prof", "Profile")
-		cmd.SetArgs([]string{"-p", "empty-prof", "get"})
+		cmd.PersistentFlags().String("profile", "empty-prof", "Profile")
+		cmd.SetArgs([]string{"--profile", "empty-prof", "get"})
 
 		err := cmd.ExecuteContext(ctx)
 		require.Error(t, err)

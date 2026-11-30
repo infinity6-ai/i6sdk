@@ -56,14 +56,14 @@ func TestUnitCmdUpload(t *testing.T) {
 		}, ctx))
 
 		cmd := cmdupload.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
 		cmd.SetArgs([]string{
 			"--table", "relevance-fashion-catalog",
-			"-p", profile,
+			"--profile", profile,
 			f1, f2,
 		})
 
@@ -93,7 +93,7 @@ func TestUnitCmdUpload(t *testing.T) {
 		}, ctx))
 
 		cmd := cmdupload.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
 		outBuf := new(bytes.Buffer)
@@ -101,7 +101,7 @@ func TestUnitCmdUpload(t *testing.T) {
 		cmd.SetArgs([]string{
 			"--table", "relevance-fashion-catalog",
 			"--ingest-id-out", outIdFile,
-			"-p", profile,
+			"--profile", profile,
 			f1,
 		})
 
@@ -127,7 +127,7 @@ func TestUnitCmdUpload(t *testing.T) {
 		}, ctx))
 
 		cmd := cmdupload.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
 		outBuf := new(bytes.Buffer)
@@ -135,7 +135,7 @@ func TestUnitCmdUpload(t *testing.T) {
 		cmd.SetArgs([]string{
 			"--table", "relevance-fashion-catalog",
 			"--ingest-id-out", "-",
-			"-p", profile,
+			"--profile", profile,
 			f1,
 		})
 

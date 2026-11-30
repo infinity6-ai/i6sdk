@@ -41,14 +41,14 @@ func TestUnitCmdGetUrl(t *testing.T) {
 		}, ctx))
 
 		cmd := cmdgeturl.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
 		cmd.SetArgs([]string{
 			"relevance-fashion-catalog",
-			"-p", profile,
+			"--profile", profile,
 			"--amount", "2",
 		})
 

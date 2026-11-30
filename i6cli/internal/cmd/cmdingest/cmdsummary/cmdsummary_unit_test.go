@@ -51,14 +51,14 @@ func TestUnitCmdSummary(t *testing.T) {
 		}, ctx))
 
 		cmd := cmdsummary.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
 		cmd.SetArgs([]string{
 			"relevance-fashion-catalog",
-			"-p", profile,
+			"--profile", profile,
 		})
 
 		err := cmd.ExecuteContext(ctx)

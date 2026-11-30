@@ -36,9 +36,8 @@ var logger = logz.Create(tlogger(true))
 // New constructs the 'keys' command under 'dataset'.
 func New(ctx context.Context) *cobra.Command {
 	cmd := &cobra.Command{
-		Use:     "keys",
-		Aliases: []string{"robot-keys", "refresh-keys"},
-		Short:   "Manage remote server machine robot keys for a dataset",
+		Use:   "keys",
+		Short: "Manage remote server machine robot keys for a dataset",
 		Long: `Manage remote server-side machine robot Ed25519 refresh keys for a dataset.
 
 These keys are provisioned and stored in the server registry and are used by CI/CD

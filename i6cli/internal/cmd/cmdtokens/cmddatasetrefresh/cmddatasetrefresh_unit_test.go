@@ -30,11 +30,11 @@ func TestUnitCmdDatasetRefresh(t *testing.T) {
 		profile := "robot-prof"
 
 		cmd := cmddatasetrefresh.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"-p", profile, "set", "--dataset", "fashion-ds", privKeyB64})
+		cmd.SetArgs([]string{"--profile", profile, "set", "--dataset", "fashion-ds", privKeyB64})
 
 		err := cmd.ExecuteContext(ctx)
 		require.NoError(t, err)
@@ -61,8 +61,8 @@ func TestUnitCmdDatasetRefresh(t *testing.T) {
 		require.NoError(t, err)
 
 		cmd := cmddatasetrefresh.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
-		cmd.SetArgs([]string{"-p", profile, "set", "--dataset", "any-ds", privKeyB64})
+		cmd.PersistentFlags().String("profile", profile, "Profile")
+		cmd.SetArgs([]string{"--profile", profile, "set", "--dataset", "any-ds", privKeyB64})
 
 		err = cmd.ExecuteContext(ctx)
 		require.Error(t, err)
@@ -81,12 +81,12 @@ func TestUnitCmdDatasetRefresh(t *testing.T) {
 		require.NoError(t, err)
 
 		cmd := cmddatasetrefresh.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "table", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"-p", profile, "get", "--dataset", "safe-ds"})
+		cmd.SetArgs([]string{"--profile", profile, "get", "--dataset", "safe-ds"})
 
 		err = cmd.ExecuteContext(ctx)
 		require.NoError(t, err)
@@ -108,11 +108,11 @@ func TestUnitCmdDatasetRefresh(t *testing.T) {
 		require.NoError(t, err)
 
 		cmd := cmddatasetrefresh.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"-p", profile, "export", "--dataset", "export-ds"})
+		cmd.SetArgs([]string{"--profile", profile, "export", "--dataset", "export-ds"})
 
 		err = cmd.ExecuteContext(ctx)
 		require.NoError(t, err)
@@ -130,11 +130,11 @@ func TestUnitCmdDatasetRefresh(t *testing.T) {
 		require.NoError(t, err)
 
 		cmd := cmddatasetrefresh.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"-p", profile, "delete", "--dataset", "del-ds"})
+		cmd.SetArgs([]string{"--profile", profile, "delete", "--dataset", "del-ds"})
 
 		err = cmd.ExecuteContext(ctx)
 		require.NoError(t, err)

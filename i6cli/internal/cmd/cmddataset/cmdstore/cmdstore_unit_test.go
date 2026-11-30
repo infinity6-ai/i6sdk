@@ -49,12 +49,12 @@ func TestUnitCmdStore(t *testing.T) {
 		}, ctx))
 
 		cmd := cmdstore.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"list", "-p", profile})
+		cmd.SetArgs([]string{"list", "--profile", profile})
 
 		err := cmd.ExecuteContext(ctx)
 		require.NoError(t, err)
@@ -74,12 +74,12 @@ func TestUnitCmdStore(t *testing.T) {
 		}, ctx))
 
 		cmd := cmdstore.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"create", "--id", "store-new", "-p", profile})
+		cmd.SetArgs([]string{"create", "--id", "store-new", "--profile", profile})
 
 		err := cmd.ExecuteContext(ctx)
 		require.NoError(t, err)

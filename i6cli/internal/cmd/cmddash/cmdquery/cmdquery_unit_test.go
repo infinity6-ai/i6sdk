@@ -77,14 +77,14 @@ func TestUnitDashQuery(t *testing.T) {
 		}, ctx))
 
 		cmd := cmdquery.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
 		cmd.SetArgs([]string{
 			"funnel",
-			"-p", profile,
+			"--profile", profile,
 			"--partitions", "store_id=1",
 		})
 
@@ -109,14 +109,14 @@ func TestUnitDashQuery(t *testing.T) {
 		}, ctx))
 
 		cmd := cmdquery.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
 		cmd.SetArgs([]string{
 			"custom-summary",
-			"-p", profile,
+			"--profile", profile,
 			"--partitions", "store_id=1",
 		})
 
@@ -139,14 +139,14 @@ func TestUnitDashQuery(t *testing.T) {
 		}, ctx))
 
 		cmd := cmdquery.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
 		cmd.SetArgs([]string{
 			"custom-summary",
-			"-p", profile,
+			"--profile", profile,
 		})
 
 		err := cmd.ExecuteContext(ctx)

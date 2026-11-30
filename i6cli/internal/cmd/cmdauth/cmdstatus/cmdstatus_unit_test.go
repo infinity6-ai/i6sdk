@@ -16,7 +16,7 @@ func TestUnitCmdStatus(t *testing.T) {
 		ctx := cliconfig.WithConfigDir(t.Context(), t.TempDir())
 
 		cmd := cmdstatus.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", "main", "Profile")
+		cmd.PersistentFlags().String("profile", "main", "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
 		outBuf := new(bytes.Buffer)
@@ -49,12 +49,12 @@ func TestUnitCmdStatus(t *testing.T) {
 		require.NoError(t, err)
 
 		cmd := cmdstatus.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "json", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"-p", profile, "--format", "json"})
+		cmd.SetArgs([]string{"--profile", profile, "--format", "json"})
 
 		err = cmd.ExecuteContext(ctx)
 		require.NoError(t, err)
@@ -76,12 +76,12 @@ func TestUnitCmdStatus(t *testing.T) {
 		require.NoError(t, err)
 
 		cmd := cmdstatus.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "quiet", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"-p", profile, "--format", "quiet"})
+		cmd.SetArgs([]string{"--profile", profile, "--format", "quiet"})
 
 		err = cmd.ExecuteContext(ctx)
 		require.NoError(t, err)

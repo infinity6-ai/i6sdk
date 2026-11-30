@@ -19,10 +19,10 @@ func TestUnitCmdLogout(t *testing.T) {
 		ctx := cliconfig.WithConfigDir(t.Context(), t.TempDir())
 
 		cmd := cmdlogout.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", "main", "Profile")
+		cmd.PersistentFlags().String("profile", "main", "Profile")
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"-p", "main"})
+		cmd.SetArgs([]string{"--profile", "main"})
 
 		err := cmd.ExecuteContext(ctx)
 		require.NoError(t, err)
@@ -59,10 +59,10 @@ func TestUnitCmdLogout(t *testing.T) {
 		require.NoError(t, err)
 
 		cmd := cmdlogout.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"-p", profile})
+		cmd.SetArgs([]string{"--profile", profile})
 
 		err = cmd.ExecuteContext(ctx)
 		require.NoError(t, err)
@@ -85,10 +85,10 @@ func TestUnitCmdLogout(t *testing.T) {
 		require.NoError(t, err)
 
 		cmd := cmdlogout.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"-p", profile})
+		cmd.SetArgs([]string{"--profile", profile})
 
 		err = cmd.ExecuteContext(ctx)
 		require.NoError(t, err)

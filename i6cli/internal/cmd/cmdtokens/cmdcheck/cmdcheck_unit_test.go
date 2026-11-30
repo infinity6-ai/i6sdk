@@ -20,12 +20,12 @@ func TestUnitCmdCheck(t *testing.T) {
 		ctx := cliconfig.WithConfigDir(t.Context(), t.TempDir())
 
 		cmd := cmdcheck.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", "main", "Profile")
+		cmd.PersistentFlags().String("profile", "main", "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"-p", "main"})
+		cmd.SetArgs([]string{"--profile", "main"})
 
 		err := cmd.ExecuteContext(ctx)
 		require.NoError(t, err)
@@ -70,12 +70,12 @@ func TestUnitCmdCheck(t *testing.T) {
 		require.NoError(t, err)
 
 		cmd := cmdcheck.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "json", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"-p", profile, "--format", "json"})
+		cmd.SetArgs([]string{"--profile", profile, "--format", "json"})
 
 		err = cmd.ExecuteContext(ctx)
 		require.NoError(t, err)
@@ -97,12 +97,12 @@ func TestUnitCmdCheck(t *testing.T) {
 		require.NoError(t, err)
 
 		cmd := cmdcheck.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "table", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"-p", profile})
+		cmd.SetArgs([]string{"--profile", profile})
 
 		err = cmd.ExecuteContext(ctx)
 		require.NoError(t, err)

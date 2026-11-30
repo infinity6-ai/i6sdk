@@ -95,13 +95,11 @@ func New(ctx context.Context) *cobra.Command {
 		headersFlags    []string
 		headersJsonFlag string
 		bodyFlag        string
-		bodyJsonFlag    string
 	)
 
 	cmd := &cobra.Command{
-		Use:     "call <api-id>",
-		Aliases: []string{"run"},
-		Short:   "Directly invoke a platform RPC endpoint",
+		Use:   "call <api-id>",
+		Short: "Directly invoke a platform RPC endpoint",
 		Long: `Dynamically dispatches any registered HTTP API endpoint through the SDK invoker,
 automatically resolving target service, path parameters, and authorization tokens.`,
 		SilenceUsage:  true,
@@ -189,9 +187,6 @@ automatically resolving target service, path parameters, and authorization token
 
 			// 4. Populate Request Body
 			rawBody := bodyFlag
-			if rawBody == "" {
-				rawBody = bodyJsonFlag
-			}
 			if rawBody != "" && refs.ReqBody != nil {
 				if strings.HasPrefix(rawBody, "@") {
 					content, err := os.ReadFile(strings.TrimPrefix(rawBody, "@"))
@@ -265,7 +260,6 @@ automatically resolving target service, path parameters, and authorization token
 	cmd.Flags().StringArrayVar(&headersFlags, "headers", nil, "Request headers as 'k=v&x=y' (repeatable)")
 	cmd.Flags().StringVar(&headersJsonFlag, "headers-json", "", "Request headers as JSON string or @filepath")
 	cmd.Flags().StringVar(&bodyFlag, "body", "", "Request payload JSON string or @filepath")
-	cmd.Flags().StringVar(&bodyJsonFlag, "body-json", "", "Request payload JSON string or @filepath (alias for --body)")
 
 	return cmd
 }

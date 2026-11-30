@@ -55,7 +55,6 @@ func New(ctx context.Context) *cobra.Command {
 		partitionsFlags    []string
 		partitionsJsonFlag string
 		inputFlag          string
-		inputJsonFlag      string
 	)
 
 	cmd := &cobra.Command{
@@ -90,9 +89,6 @@ func New(ctx context.Context) *cobra.Command {
 
 			// 1. Build input parameters block
 			rawInput := inputFlag
-			if rawInput == "" {
-				rawInput = inputJsonFlag
-			}
 
 			inputMap := make(map[string]any)
 			if rawInput != "" {
@@ -215,7 +211,6 @@ func New(ctx context.Context) *cobra.Command {
 	cmd.Flags().StringArrayVar(&partitionsFlags, "partitions", nil, "Partition 'k=v&x=y' pairs (repeatable, or I6_CLI_PARTITIONS)")
 	cmd.Flags().StringVar(&partitionsJsonFlag, "partitions-json", "", "Partition key-values as JSON string or @filepath")
 	cmd.Flags().StringVar(&inputFlag, "input", "", "Function input JSON string or @filepath")
-	cmd.Flags().StringVar(&inputJsonFlag, "input-json", "", "Function input JSON string or @filepath (alias for --input)")
 
 	return cmd
 }

@@ -32,14 +32,14 @@ func TestUnitApisCall(t *testing.T) {
 		}, ctx))
 
 		cmd := cmdcall.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
 		cmd.SetArgs([]string{
 			"user-auth-me",
-			"-p", profile,
+			"--profile", profile,
 		})
 
 		err := cmd.ExecuteContext(ctx)
@@ -52,7 +52,7 @@ func TestUnitApisCall(t *testing.T) {
 		require.Contains(t, out, "t***r@example.com")
 	})
 
-	t.Run("Works with run alias and merges repeated query flags with ampersands", func(t *testing.T) {
+	t.Run("Merges repeated query flags with ampersands", func(t *testing.T) {
 		tmpDir := t.TempDir()
 		ctx := cliconfig.WithConfigDir(t.Context(), tmpDir)
 		profile := "call-alias-profile"
@@ -61,14 +61,14 @@ func TestUnitApisCall(t *testing.T) {
 		}, ctx))
 
 		cmd := cmdcall.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
 		cmd.SetArgs([]string{
 			"user-auth-me",
-			"-p", profile,
+			"--profile", profile,
 			"--headers", "X-A=1&X-B=2",
 			"--headers", "X-C=3",
 			"--query-json", `{"page": "1"}`,

@@ -324,8 +324,10 @@ Scripts can reliably inspect exit codes for error handling:
 * `7` (`Timeout`): Network timeout or context deadline exceeded.
 
 ### Shell Completion
-Generate native autocomplete scripts for your shell:
 
+The `i6` CLI includes native autocompletion for `bash`, `zsh`, `fish`, and `powershell` out of the box.
+
+#### Quick Test (Current Shell Session)
 ```bash
 # Bash:
 $ source <(i6 completion bash)
@@ -335,4 +337,45 @@ $ source <(i6 completion zsh)
 
 # Fish:
 $ i6 completion fish | source
+
+# PowerShell:
+PS> i6 completion powershell | Out-String | Invoke-Expression
 ```
+
+#### Persistent Setup (Loaded on Every Terminal Startup)
+
+* **Bash**:
+  ```bash
+  # Linux:
+  $ i6 completion bash | sudo tee /etc/bash_completion.d/i6 > /dev/null
+
+  # macOS (with Homebrew bash-completion):
+  $ i6 completion bash > $(brew --prefix)/etc/bash_completion.d/i6
+
+  # Or user-level ~/.bashrc:
+  $ echo 'source <(i6 completion bash)' >> ~/.bashrc
+  ```
+
+* **Zsh**:
+  ```bash
+  # If ~/.zfunc is in your $fpath:
+  $ mkdir -p ~/.zfunc
+  $ i6 completion zsh > ~/.zfunc/_i6
+  $ echo 'fpath=(~/.zfunc $fpath)' >> ~/.zshrc
+  $ echo 'autoload -U compinit && compinit' >> ~/.zshrc
+
+  # Or simple evaluation in ~/.zshrc:
+  $ echo 'source <(i6 completion zsh)' >> ~/.zshrc
+  ```
+
+* **Fish**:
+  ```bash
+  $ mkdir -p ~/.config/fish/completions
+  $ i6 completion fish > ~/.config/fish/completions/i6.fish
+  ```
+
+* **PowerShell**:
+  ```powershell
+  # Add to PowerShell Profile:
+  Add-Content $PROFILE "i6 completion powershell | Out-String | Invoke-Expression"
+  ```
