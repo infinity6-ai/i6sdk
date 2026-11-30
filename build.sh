@@ -206,6 +206,42 @@ function cmd_release_prepare() {
   cmd_comps_run release_prepare "$@"
 }
 
+function cmd_edge_merge() {
+  local _current_branch="$(git rev-parse --abbrev-ref HEAD)"
+  if [ "$_current_branch" != "main" ]; then
+    echo "Error: edge_merge must be run from the 'main' branch (current: $_current_branch)" 1>&2
+    return 1
+  fi
+
+  if find . -name '*.go' | xargs grep go.code.infinity6.ai 2>/dev/null; then
+    echo "Error: i6sdk cannot use private deps (go.code.infinity6.ai found in *.go)" 1>&2
+    return 1
+  fi
+  if find . -name 'go.mod' | xargs grep go.code.infinity6.ai 2>/dev/null; then
+    echo "Error: i6sdk cannot use private deps (go.code.infinity6.ai found in go.mod)" 1>&2
+    return 1
+  fi
+
+  [ -z "$(git status -s "$@")" ]
+  if git rev-parse --verify '@{u}' >/dev/null 2>&1; then
+    [ "x0" == "x$(git rev-list --count '@{u}..HEAD')" ]
+  fi
+
+  local _commit="$(git rev-parse --short HEAD)"
+  echo "==> Fast-forwarding 'next' branch to match main ($_commit)..."
+
+  # Update local 'next' branch if it exists
+  if git show-ref --verify --quiet refs/heads/next; then
+    git branch -f next main
+  fi
+
+  # Push main directly to origin:next (fast-forward only, NO --force)
+  GIT_SSH_COMMAND="ssh" git push origin main:next
+
+  echo "==> 'next' branch successfully updated to $_commit on origin!"
+  echo "==> GitHub Actions release pipeline triggered for 'edge' channel."
+}
+
 function cmd_release() {
   if find . -name '*.go' | xargs grep go.code.infinity6.ai; then false i6sdk cannot use private deps; fi
   if find . -name 'go.mod' | xargs grep go.code.infinity6.ai; then false i6sdk cannot use private deps; fi
