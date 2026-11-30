@@ -229,8 +229,9 @@ func New(ctx context.Context, opts config.Options) (*I6Client, error) {
 	ingestOpts := opts.Http
 	c.ingestClient = httpzclient.New(ctx, ingestOpts)
 	c.ingest = ingest.New(ctx, ingest.Options{
-		Apis:   c.apis,
-		Client: c.ingestClient,
+		Apis: c.apis,
+		// Direct streaming client for GCS signed URLs (bypasses curl script dump / proxy overhead)
+		Client: httpzclient.New(ctx, httpzclient.Options{}),
 	})
 
 	// 9. Initialize SdkFuncs with Dash & Infer delegators

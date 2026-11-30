@@ -4,12 +4,14 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net/http"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 
 	"github.com/infinity6-ai/gox/commonz/configz"
+	"github.com/infinity6-ai/gox/commonz/httpexecz"
 	"github.com/infinity6-ai/gox/commonz/urlz"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/sdkgo/client"
@@ -43,6 +45,15 @@ var (
 
 	// PropDataset overrides the target dataset identifier.
 	PropDataset = configz.Create("I6_CLI_DATASET", "")
+
+	// PropHttpCurl specifies a directory where runnable curl scripts reproducing HTTP requests are written.
+	PropHttpCurl = configz.Create("I6_CLI_HTTP_CURL", "")
+
+	// PropHttpTrace specifies a directory where curl wire trace logs are written.
+	PropHttpTrace = configz.Create("I6_CLI_HTTP_TRACE", "")
+
+	// PropHttpExec overrides the executable binary for HTTP transactions (defaults to curl).
+	PropHttpExec = configz.Create("I6_CLI_HTTP_EXEC", "")
 )
 
 type contextKeyConfigDir struct{}
@@ -396,6 +407,35 @@ func NewClient(profile string, ctx ...context.Context) (*client.I6Client, error)
 		Cache: config.CacheOptions{
 			Dir: cacheDir,
 		},
+	}
+
+	// Support external curl execution and request dumps via httpexecz
+	dumpDir := os.Getenv("I6_CLI_HTTP_CURL")
+	if prop, err := PropHttpCurl.Get(c); err == nil && prop != "" {
+		dumpDir = prop
+	}
+	traceDir := os.Getenv("I6_CLI_HTTP_TRACE")
+	if prop, err := PropHttpTrace.Get(c); err == nil && prop != "" {
+		traceDir = prop
+	}
+	execCmd := os.Getenv("I6_CLI_HTTP_EXEC")
+	if prop, err := PropHttpExec.Get(c); err == nil && prop != "" {
+		execCmd = prop
+	}
+
+	dumpDir = strings.TrimSpace(dumpDir)
+	traceDir = strings.TrimSpace(traceDir)
+	execCmd = strings.TrimSpace(execCmd)
+
+	if dumpDir != "" || traceDir != "" || execCmd != "" {
+		execOpts := httpexecz.Options{
+			Command:   execCmd,
+			OutScript: dumpDir,
+			Trace:     traceDir,
+		}
+		opts.Http.GetClient = func(ctx context.Context) *http.Client {
+			return httpexecz.NewClient(execOpts)
+		}
 	}
 
 	cli, err := client.New(c, opts)

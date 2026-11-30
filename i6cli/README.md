@@ -323,6 +323,21 @@ Scripts can reliably inspect exit codes for error handling:
 * `6` (`Conflict`): Resource collision or concurrent conflict.
 * `7` (`Timeout`): Network timeout or context deadline exceeded.
 
+### HTTP Inspection & Curl Dumping (`I6_CLI_HTTP_CURL`)
+
+Every HTTP API request dispatched by the CLI can be transparently executed through `curl` and dumped to runnable shell scripts for immediate debugging, replay, or sharing:
+
+* **`I6_CLI_HTTP_CURL=<dir>`**: Generates executable shell scripts (`.sh`) reproducing the exact `curl` command with all headers, tokens, signatures, and body payloads (saved alongside as `.payload`):
+  ```bash
+  $ I6_CLI_HTTP_CURL=/tmp/dump i6 apis call dsz-dataset-solutions --dataset my-dataset
+  $ ls /tmp/dump/
+  dump-20261130-decsuite-api-dsz-dataset-solutions.sh
+  $ /tmp/dump/dump-*.sh   # Replay the exact HTTP transaction directly with curl
+  ```
+* **`I6_CLI_HTTP_TRACE=<dir>`**: Dumps full low-level hex/ASCII wire traces via `curl --trace`.
+* **`I6_CLI_HTTP_EXEC=<bin>`**: Overrides the external executable binary (e.g. `curl-impersonate` or a corporate network wrapper).
+*(Note: Multi-megabyte binary file uploads to GCS presigned URLs bypass script dumping and stream directly via native Go).*
+
 ### Shell Completion
 
 The `i6` CLI includes native autocompletion for `bash`, `zsh`, `fish`, and `powershell` out of the box.
