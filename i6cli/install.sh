@@ -29,6 +29,10 @@ while [ $# -gt 0 ]; do
       NO_MODIFY_PATH=1
       shift
       ;;
+    --no-completion)
+      NO_COMPLETION=1
+      shift
+      ;;
     --help|-h)
       echo "Infinity6 CLI Installer"
       echo ""
@@ -36,6 +40,7 @@ while [ $# -gt 0 ]; do
       echo "  --dir, -d <path>       Custom directory to install the binary to"
       echo "  --channel, -c <name>   Release channel: latest (default) or edge"
       echo "  --no-modify-path       Do not automatically add install dir to shell profile"
+      echo "  --no-completion        Do not automatically enable shell autocompletion"
       echo "  --help, -h             Show this help message"
       exit 0
       ;;
@@ -228,79 +233,114 @@ echo "=================================================="
 "${INSTALL_DIR}/i6" --version
 echo ""
 
-# Check if INSTALL_DIR is in PATH
-case ":$PATH:" in
-  *":$INSTALL_DIR:"*) ;;
+# Configure Shell Environment (PATH & Autocompletion)
+_user_shell="$(basename "${SHELL:-bash}")"
+_rc_files=()
+case "$_user_shell" in
+  zsh)
+    _rc_files=("${HOME}/.zshrc" "${HOME}/.zprofile")
+    ;;
+  bash)
+    _rc_files=("${HOME}/.bashrc" "${HOME}/.bash_profile" "${HOME}/.profile")
+    ;;
+  fish)
+    _rc_files=("${HOME}/.config/fish/config.fish")
+    ;;
   *)
-    if [ "${NO_MODIFY_PATH:-0}" -eq 1 ]; then
-      echo "Notice: ${INSTALL_DIR} is not in your \$PATH."
-      echo "To run i6 from anywhere, add this to your ~/.bashrc or ~/.zshrc:"
-      echo "  export PATH=\"${INSTALL_DIR}:\$PATH\""
-      echo ""
-    else
-      _user_shell="$(basename "${SHELL:-bash}")"
-      _rc_files=()
-      case "$_user_shell" in
-        zsh)
-          _rc_files=("${HOME}/.zshrc" "${HOME}/.zprofile")
-          ;;
-        bash)
-          _rc_files=("${HOME}/.bashrc" "${HOME}/.bash_profile" "${HOME}/.profile")
-          ;;
-        fish)
-          _rc_files=("${HOME}/.config/fish/config.fish")
-          ;;
-        *)
-          _rc_files=("${HOME}/.zshrc" "${HOME}/.bashrc" "${HOME}/.profile")
-          ;;
-      esac
-
-      _target_file=""
-      for f in "${_rc_files[@]}"; do
-        if [ -f "$f" ]; then
-          _target_file="$f"
-          break
-        fi
-      done
-
-      if [ -z "$_target_file" ]; then
-        case "$_user_shell" in
-          zsh)  _target_file="${HOME}/.zshrc" ;;
-          fish)
-            mkdir -p "${HOME}/.config/fish"
-            _target_file="${HOME}/.config/fish/config.fish"
-            ;;
-          *)    _target_file="${HOME}/.bashrc" ;;
-        esac
-      fi
-
-      _path_line="export PATH=\"${INSTALL_DIR}:\$PATH\""
-      case "$INSTALL_DIR" in
-        "${HOME}"/*)
-          _rel_path='${HOME}'"${INSTALL_DIR#$HOME}"
-          _path_line="export PATH=\"${_rel_path}:\$PATH\""
-          ;;
-      esac
-
-      if [ "$_user_shell" = "fish" ]; then
-        _path_line="fish_add_path \"${INSTALL_DIR}\""
-      fi
-
-      if [ -f "$_target_file" ] && grep -F "$INSTALL_DIR" "$_target_file" >/dev/null 2>&1; then
-        echo "Notice: ${INSTALL_DIR} is already in your PATH configuration (${_target_file})."
-      else
-        echo "" >> "$_target_file"
-        echo "# Infinity6 CLI" >> "$_target_file"
-        echo "$_path_line" >> "$_target_file"
-        echo "==> Added ${INSTALL_DIR} to PATH in ${_target_file}"
-        echo "    To activate in your current terminal session, run:"
-        echo "      export PATH=\"${INSTALL_DIR}:\$PATH\""
-        echo "      # or: source ${_target_file}"
-        echo ""
-      fi
-    fi
+    _rc_files=("${HOME}/.zshrc" "${HOME}/.bashrc" "${HOME}/.profile")
     ;;
 esac
+
+_target_file=""
+for f in "${_rc_files[@]}"; do
+  if [ -f "$f" ]; then
+    _target_file="$f"
+    break
+  fi
+done
+
+if [ -z "$_target_file" ]; then
+  case "$_user_shell" in
+    zsh)  _target_file="${HOME}/.zshrc" ;;
+    fish)
+      mkdir -p "${HOME}/.config/fish"
+      _target_file="${HOME}/.config/fish/config.fish"
+      ;;
+    *)    _target_file="${HOME}/.bashrc" ;;
+  esac
+fi
+
+# Determine if PATH needs to be added
+_needs_path=0
+if [ "${NO_MODIFY_PATH:-0}" -ne 1 ]; then
+  case ":$PATH:" in
+    *":$INSTALL_DIR:"*) ;;
+    *)
+      if [ -f "$_target_file" ] && grep -F "$INSTALL_DIR" "$_target_file" >/dev/null 2>&1; then
+        _needs_path=0
+      else
+        _needs_path=1
+      fi
+      ;;
+  esac
+fi
+
+# Determine if Autocompletion needs to be added
+_needs_comp=0
+if [ "${NO_COMPLETION:-0}" -ne 1 ]; then
+  if [ -f "$_target_file" ] && grep -F "i6 completion" "$_target_file" >/dev/null 2>&1; then
+    _needs_comp=0
+  else
+    _needs_comp=1
+  fi
+fi
+
+# Apply updates to the shell profile
+if [ "$_needs_path" -eq 1 ] || [ "$_needs_comp" -eq 1 ]; then
+  echo "" >> "$_target_file"
+  echo "# Infinity6 CLI" >> "$_target_file"
+
+  if [ "$_needs_path" -eq 1 ]; then
+    _path_line="export PATH=\"${INSTALL_DIR}:\$PATH\""
+    case "$INSTALL_DIR" in
+      "${HOME}"/*)
+        _rel_path='${HOME}'"${INSTALL_DIR#$HOME}"
+        _path_line="export PATH=\"${_rel_path}:\$PATH\""
+        ;;
+    esac
+    if [ "$_user_shell" = "fish" ]; then
+      _path_line="fish_add_path \"${INSTALL_DIR}\""
+    fi
+    echo "$_path_line" >> "$_target_file"
+  fi
+
+  if [ "$_needs_comp" -eq 1 ]; then
+    case "$_user_shell" in
+      zsh)
+        echo 'if command -v i6 >/dev/null 2>&1; then' >> "$_target_file"
+        echo '  eval "$(i6 completion zsh)"' >> "$_target_file"
+        echo 'fi' >> "$_target_file"
+        ;;
+      bash)
+        echo 'if command -v i6 >/dev/null 2>&1; then' >> "$_target_file"
+        echo '  eval "$(i6 completion bash)"' >> "$_target_file"
+        echo 'fi' >> "$_target_file"
+        ;;
+      fish)
+        echo 'if type -q i6' >> "$_target_file"
+        echo '  i6 completion fish | source' >> "$_target_file"
+        echo 'end' >> "$_target_file"
+        ;;
+    esac
+  fi
+
+  echo "==> Updated shell profile (${_target_file}):"
+  [ "$_needs_path" -eq 1 ] && echo "    - Added ${INSTALL_DIR} to PATH"
+  [ "$_needs_comp" -eq 1 ] && echo "    - Enabled autocompletion for ${_user_shell}"
+  echo "    To activate in your current terminal session, run:"
+  echo "      source ${_target_file}"
+  echo ""
+fi
 
 echo "Quickstart:"
 echo "  i6 config init      # Configure environment profile (default: main)"
