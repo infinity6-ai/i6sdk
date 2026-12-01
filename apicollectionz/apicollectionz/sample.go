@@ -67,11 +67,21 @@ func sampleFromField(ptr any) any {
 	if ptr == nil {
 		return ""
 	}
+	if s, ok := ptr.(interface{ Schema() *schemaz.Schema }); ok {
+		return Sample(s.Schema())
+	}
 	t := reflect.TypeOf(ptr)
 	if t.Kind() != reflect.Ptr {
 		return ""
 	}
-	switch t.Elem().Kind() {
+	elem := t.Elem()
+	if elem.Kind() == reflect.Struct {
+		inst := reflect.New(elem).Interface()
+		if s, ok := inst.(interface{ Schema() *schemaz.Schema }); ok {
+			return Sample(s.Schema())
+		}
+	}
+	switch elem.Kind() {
 	case reflect.Bool:
 		return false
 	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64,
