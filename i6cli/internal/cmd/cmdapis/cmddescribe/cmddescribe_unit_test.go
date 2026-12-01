@@ -25,6 +25,24 @@ func TestUnitApisDescribe(t *testing.T) {
 		require.Contains(t, out, "GET")
 		require.Contains(t, out, "/api/userz/auth/me")
 		require.Contains(t, out, "userz")
+		require.Contains(t, out, "Sample Request")
+	})
+
+	t.Run("Describes API endpoint with JSON format including sample", func(t *testing.T) {
+		cmd := cmddescribe.New(t.Context())
+		cmd.PersistentFlags().String("format", "", "Format")
+
+		outBuf := new(bytes.Buffer)
+		cmd.SetOut(outBuf)
+		cmd.SetArgs([]string{"dsz-create-customer-portal", "--format", "json"})
+
+		err := cmd.ExecuteContext(t.Context())
+		require.NoError(t, err)
+
+		out := outBuf.String()
+		require.Contains(t, out, `"id": "dsz-create-customer-portal"`)
+		require.Contains(t, out, `"sample"`)
+		require.Contains(t, out, `"return_url": ""`)
 	})
 
 	t.Run("Fails with not found for non-existent API", func(t *testing.T) {
