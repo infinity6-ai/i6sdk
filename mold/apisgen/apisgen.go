@@ -119,6 +119,14 @@ func GenerateDir(dir string) (string, error) {
 		buf.WriteString("}\n\n")
 	}
 
+	buf.WriteString("type ApiSamples struct{}\n\n")
+	for _, e := range entries {
+		buf.WriteString(fmt.Sprintf("func (s ApiSamples) %s() map[string]any {\n", e.methodName))
+		buf.WriteString(fmt.Sprintf("\tres, _ := Sample(&%s{}).(map[string]any)\n", e.apiType))
+		buf.WriteString("\treturn res\n")
+		buf.WriteString("}\n\n")
+	}
+
 	formatted, err := format.Source(buf.Bytes())
 	if err != nil {
 		return "", fmt.Errorf("failed to format generated apis: %w\nCode:\n%s", err, buf.String())
@@ -238,6 +246,14 @@ func generateSdkFuncs(dir string) (string, error) {
 	for _, e := range entries {
 		buf.WriteString(fmt.Sprintf("func (a *SdkFuncs) %s(ctx context.Context, fn *%s) (int, error) {\n", e.methodName, e.apiType))
 		buf.WriteString("\treturn a.Invoker(ctx, fn)\n")
+		buf.WriteString("}\n\n")
+	}
+
+	buf.WriteString("type FuncSamples struct{}\n\n")
+	for _, e := range entries {
+		buf.WriteString(fmt.Sprintf("func (s FuncSamples) %s() map[string]any {\n", e.methodName))
+		buf.WriteString(fmt.Sprintf("\tres, _ := Sample(&%s{}).(map[string]any)\n", e.apiType))
+		buf.WriteString("\treturn res\n")
 		buf.WriteString("}\n\n")
 	}
 

@@ -273,6 +273,11 @@ func (c *I6Client) Funcs() *apicollectionz.SdkFuncs {
 	return c.funcs
 }
 
+// Sample returns a documentation sample value for an API, Func, or Schema.
+func (c *I6Client) Sample(target any) any {
+	return apicollectionz.Sample(target)
+}
+
 // DecsuiteUrl returns the configured DecSuite base URL.
 func (c *I6Client) DecsuiteUrl() *urlz.Url {
 	return c.decsuiteUrl

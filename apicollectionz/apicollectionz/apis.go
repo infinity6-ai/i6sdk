@@ -123,6 +123,7 @@ type SdkApis struct {
 	userapitokencheck.UserTokenCheckId
 
 	Invoker InvokerFunc
+	Samples ApiSamples
 }
 
 func (a *SdkApis) RoutezSampleFraction(ctx context.Context, api *routezsamplefraction.FractionApi) (int, error) {

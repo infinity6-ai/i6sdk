@@ -275,3 +275,275 @@ func (a *SdkApis) UserDatasetTokenRefreshList(ctx context.Context, api *userapid
 func (a *SdkApis) UserTokenCheck(ctx context.Context, api *userapitokencheck.Api) (int, error) {
 	return a.Invoker(ctx, api)
 }
+
+type ApiSamples struct{}
+
+func (s ApiSamples) DszCreateCustomerPortal() map[string]any {
+	res, _ := Sample(&dszapicustomerportalcreate.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) DszCreateStore() map[string]any {
+	res, _ := Sample(&dszapistorecreate.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) DszDatasetSolutions() map[string]any {
+	res, _ := Sample(&dszapidatasetsolutions.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) DszDomainGet() map[string]any {
+	res, _ := Sample(&dszapidomainsolutionget.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) DszGetSubscription() map[string]any {
+	res, _ := Sample(&dszapisubscriptionget.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) DszListDatasets() map[string]any {
+	res, _ := Sample(&dszapidatasetlist.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) DszListPayments() map[string]any {
+	res, _ := Sample(&dszapipaymentlist.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) DszListPlans() map[string]any {
+	res, _ := Sample(&dszapiplanlist.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) DszListStores() map[string]any {
+	res, _ := Sample(&dszapistorelist.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) DszModelGet() map[string]any {
+	res, _ := Sample(&dszapimodelget.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) DszResultLastBatchSummary() map[string]any {
+	res, _ := Sample(&dszapiloadresultbatchsummary.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) DszResultRelevanceFashionCatalog() map[string]any {
+	res, _ := Sample(&dszapiloadresultcatalog.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) DszSignedUrl() map[string]any {
+	res, _ := Sample(&dszapisignedurl.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) DszStoreDisplayCreate() map[string]any {
+	res, _ := Sample(&dszapistoredisplaycreate.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) DszStoreDisplayList() map[string]any {
+	res, _ := Sample(&dszapistoredisplaylist.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) DszStripeCheckout() map[string]any {
+	res, _ := Sample(&dszapistripecheckout.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) DszTableGet() map[string]any {
+	res, _ := Sample(&dszapitableget.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) DszTableList() map[string]any {
+	res, _ := Sample(&dszapitablelist.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) DszUpdatePaymentAutoRenew() map[string]any {
+	res, _ := Sample(&dszapipaymentautorenewupdate.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) DszUpdateSubscriptionPlan() map[string]any {
+	res, _ := Sample(&dszapisubscriptionplanupdate.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) IngestzEventRelevanceFashionCatalog() map[string]any {
+	res, _ := Sample(&ingestzapieventcatalog.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) IngestzEventRelevanceFashionEvent() map[string]any {
+	res, _ := Sample(&ingestzapieventevent.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) IngestzGetUrl() map[string]any {
+	res, _ := Sample(&ingestzapigeturl.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) IngestzLastBatchSummary() map[string]any {
+	res, _ := Sample(&ingestzapibatchsummary.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) IngestzStreamRelevanceFashionCatalog() map[string]any {
+	res, _ := Sample(&ingestzapistreamcatalog.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) IngestzStreamRelevanceFashionEvent() map[string]any {
+	res, _ := Sample(&ingestzapistreamevent.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) PipezGet() map[string]any {
+	res, _ := Sample(&pipezget.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) PipezList() map[string]any {
+	res, _ := Sample(&pipezlist.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) PipezSchedulerActivateRelevanceFashionRelevanceFashionBatchIngest() map[string]any {
+	res, _ := Sample(&scheduleractivatebatchingest.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) PipezSchedulerActivateRelevanceFashionRelevanceFashionMain() map[string]any {
+	res, _ := Sample(&scheduleractivatemain.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) PipezSchedulerDeactivateRelevanceFashionRelevanceFashionBatchIngest() map[string]any {
+	res, _ := Sample(&schedulerdeactivatebatchingest.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) PipezSchedulerDeactivateRelevanceFashionRelevanceFashionMain() map[string]any {
+	res, _ := Sample(&schedulerdeactivatemain.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) PipezStartRelevanceFashionRelevanceFashionBatchIngest() map[string]any {
+	res, _ := Sample(&pipezstartbatchingest.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) PipezStartRelevanceFashionRelevanceFashionMain() map[string]any {
+	res, _ := Sample(&pipezstartmain.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) TfzModelMetadata() map[string]any {
+	res, _ := Sample(&tfzapimodelmetadata.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) TfzModelPredict() map[string]any {
+	res, _ := Sample(&tfzapimodelpredict.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) UserAuthDeviceCode() map[string]any {
+	res, _ := Sample(&userapiauthdevicecode.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) UserAuthDeviceToken() map[string]any {
+	res, _ := Sample(&userapiauthdevicetoken.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) UserAuthExchange() map[string]any {
+	res, _ := Sample(&userapiauthexchange.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) UserAuthGoogle() map[string]any {
+	res, _ := Sample(&userapiauthgoogle.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) UserAuthLogout() map[string]any {
+	res, _ := Sample(&userapiauthlogout.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) UserAuthMe() map[string]any {
+	res, _ := Sample(&userapiauthme.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) UserAuthPasswordReset() map[string]any {
+	res, _ := Sample(&userapiauthpasswordreset.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) UserAuthPasswordSignin() map[string]any {
+	res, _ := Sample(&userapiauthpasswordsignin.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) UserAuthPasswordSignup() map[string]any {
+	res, _ := Sample(&userapiauthpasswordsignup.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) UserAuthRefresh() map[string]any {
+	res, _ := Sample(&userapiauthrefresh.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) UserConfSettings() map[string]any {
+	res, _ := Sample(&userapiconfsettings.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) UserDatasetTokenAccessAttenuate() map[string]any {
+	res, _ := Sample(&userapidatasettokenaccessattenuate.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) UserDatasetTokenAccessCreate() map[string]any {
+	res, _ := Sample(&userapidatasettokenaccesscreate.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) UserDatasetTokenRefresh() map[string]any {
+	res, _ := Sample(&userapidatasettokenrefresh.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) UserDatasetTokenRefreshCreate() map[string]any {
+	res, _ := Sample(&userapidatasettokenrefreshcreate.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) UserDatasetTokenRefreshDelete() map[string]any {
+	res, _ := Sample(&userapidatasettokenrefreshdelete.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) UserDatasetTokenRefreshList() map[string]any {
+	res, _ := Sample(&userapidatasettokenrefreshlist.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) UserTokenCheck() map[string]any {
+	res, _ := Sample(&userapitokencheck.Api{}).(map[string]any)
+	return res
+}
