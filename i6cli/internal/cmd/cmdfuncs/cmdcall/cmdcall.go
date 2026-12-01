@@ -1,4 +1,4 @@
-package cmdrun
+package cmdcall
 
 import (
 	"context"
@@ -75,7 +75,7 @@ func readJsonOrFile(input string) (map[string]any, error) {
 	return res, nil
 }
 
-// New constructs the 'run' command under 'i6 funcs'.
+// New constructs the 'call' command under 'i6 funcs'.
 func New(ctx context.Context) *cobra.Command {
 	var (
 		datasetFlag        string
@@ -86,7 +86,7 @@ func New(ctx context.Context) *cobra.Command {
 	)
 
 	cmd := &cobra.Command{
-		Use:   "run <func-id>",
+		Use:   "call <func-id>",
 		Short: "Execute a universal SDK function dynamically",
 		Long:  `Runs a registered client_query or client_infer function dynamically, dispatching execution to the correct local cached bundles.`,
 		SilenceUsage:  true,

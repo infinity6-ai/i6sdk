@@ -1,4 +1,4 @@
-package cmdrun_test
+package cmdcall_test
 
 import (
 	"bytes"
@@ -12,7 +12,7 @@ import (
 	"testing"
 
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
-	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdfuncs/cmdrun"
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdfuncs/cmdcall"
 	"github.com/stretchr/testify/require"
 	_ "modernc.org/sqlite"
 )
@@ -40,7 +40,7 @@ func createTestSqliteDb(t *testing.T, dir string) string {
 	return dbPath
 }
 
-func TestUnitFuncsRun(t *testing.T) {
+func TestUnitFuncsCall(t *testing.T) {
 	t.Run("Executes client_query dynamically", func(t *testing.T) {
 		tmpDir := t.TempDir()
 		dbPath := createTestSqliteDb(t, tmpDir)
@@ -72,7 +72,7 @@ func TestUnitFuncsRun(t *testing.T) {
 			DefaultDataset: "ds-test",
 		}, ctx))
 
-		cmd := cmdrun.New(ctx)
+		cmd := cmdcall.New(ctx)
 		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
@@ -152,7 +152,7 @@ func TestUnitFuncsRun(t *testing.T) {
 			DefaultDataset: "ds-test",
 		}, ctx))
 
-		cmd := cmdrun.New(ctx)
+		cmd := cmdcall.New(ctx)
 		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
@@ -218,7 +218,7 @@ func TestUnitFuncsRun(t *testing.T) {
 			DefaultDataset: "ds-test",
 		}, ctx))
 
-		cmd := cmdrun.New(ctx)
+		cmd := cmdcall.New(ctx)
 		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
@@ -239,7 +239,7 @@ func TestUnitFuncsRun(t *testing.T) {
 	})
 
 	t.Run("Fails when --req-json is used with other request flags", func(t *testing.T) {
-		cmd := cmdrun.New(t.Context())
+		cmd := cmdcall.New(t.Context())
 		cmd.PersistentFlags().String("profile", "", "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 

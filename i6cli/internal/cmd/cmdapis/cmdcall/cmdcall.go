@@ -106,9 +106,8 @@ func New(ctx context.Context) *cobra.Command {
 	)
 
 	cmd := &cobra.Command{
-		Use:     "call <api-id>",
-		Aliases: []string{"run"},
-		Short:   "Directly invoke a platform RPC endpoint",
+		Use:   "call <api-id>",
+		Short: "Directly invoke a platform RPC endpoint",
 		Long: `Dynamically dispatches any registered HTTP API endpoint through the SDK invoker,
 automatically resolving target service, path parameters, and authorization tokens.`,
 		SilenceUsage:  true,
