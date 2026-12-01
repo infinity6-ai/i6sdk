@@ -13,7 +13,7 @@ import (
 )
 
 type CatalogSimpleReq struct {
-	StoreId storeid.StoreId
+	StoreId storeid.StoreId `json:"store_id"`
 }
 
 type CatalogSimpleData struct {
@@ -23,8 +23,8 @@ type CatalogSimpleData struct {
 }
 
 type CatalogSimple struct {
-	Req  CatalogSimpleReq
-	Resp []*CatalogSimpleData
+	Req  CatalogSimpleReq     `json:"req"`
+	Resp []*CatalogSimpleData `json:"resp"`
 }
 
 func (c *CatalogSimple) Download(ctx context.Context, u *urlz.Url) bool {
