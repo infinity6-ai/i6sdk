@@ -6,11 +6,11 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkgo/tokenstore"
 )
 
-// DefaultUrlOptions contains the default production service endpoints ([service].app.infinity6.ai).
+// DefaultUrlOptions contains the default production service endpoints.
 var DefaultUrlOptions = UrlOptions{
-	Decsuite: "https://decsuite.app.infinity6.ai",
-	Tfinfer:  "https://tfinfer.app.infinity6.ai",
-	Userz:    "https://userz.app.infinity6.ai",
+	Decsuite: "https://decsuite.app.rs.infinity6.ai",
+	Tfinfer:  "https://tfinfer.app.lb.infinity6.ai",
+	Userz:    "https://userz.app.rs.infinity6.ai",
 }
 
 // SandboxUrlOptions contains the sandbox service endpoints.
@@ -47,9 +47,9 @@ type Options struct {
 
 // UrlOptions configures individual service endpoints.
 type UrlOptions struct {
-	Decsuite string // Defaults to https://decsuite.app.infinity6.ai
-	Tfinfer  string // Defaults to https://tfinfer.app.infinity6.ai
-	Userz    string // Defaults to https://userz.app.infinity6.ai
+	Decsuite string // Defaults to https://decsuite.app.rs.infinity6.ai
+	Tfinfer  string // Defaults to https://tfinfer.app.lb.infinity6.ai
+	Userz    string // Defaults to https://userz.app.rs.infinity6.ai
 }
 
 // CacheOptions configures analytical bundle caching.
