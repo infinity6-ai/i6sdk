@@ -221,11 +221,19 @@ func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 		return 400, fmt.Errorf("dash: failed to parse sdkfunc request envelope: %w", err)
 	}
 
+	partitions := envelope.Req.Partitions
+	if partitions == nil {
+		partitions = make(map[string]string)
+	}
+	if partitions["version"] == "" && spec.Version != "" {
+		partitions["version"] = spec.Version
+	}
+
 	opts := QueryOptions{
 		Dataset:    envelope.Req.Input.Dataset,
 		DashName:   spec.Id,
 		Table:      spec.Table,
-		Partitions: envelope.Req.Partitions,
+		Partitions: partitions,
 		Params:     envelope.Req.Input.Params,
 	}
 

@@ -193,6 +193,9 @@ func TestUnitDashExecuteSdkFunc(t *testing.T) {
 	apis := &apicollectionz.SdkApis{
 		Invoker: func(_ context.Context, api apiz.Api) (int, error) {
 			if sApi, ok := api.(*dszapisignedurl.Api); ok {
+				require.NotEmpty(t, sApi.Req.Payload.Paths)
+				require.Contains(t, sApi.Req.Payload.Paths[0].Path.String(), "version=v1")
+				require.Contains(t, sApi.Req.Payload.Paths[0].Path.String(), "store_id=1")
 				sApi.Resp = &dszapisignedurl.Resp{
 					Payload: &dszapisignedurl.RespPayload{
 						Urls: []*dszapisignedurl.Url{
