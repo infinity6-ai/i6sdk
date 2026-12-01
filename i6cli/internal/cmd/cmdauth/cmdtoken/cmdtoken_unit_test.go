@@ -95,4 +95,17 @@ func TestUnitCmdToken(t *testing.T) {
 		require.Equal(t, exitcode.Usage, exitcode.Code(err))
 		require.Contains(t, err.Error(), "token string cannot be empty")
 	})
+
+	t.Run("Fails when no arguments are provided", func(t *testing.T) {
+		ctx := cliconfig.WithConfigDir(t.Context(), t.TempDir())
+
+		cmd := cmdtoken.New(ctx)
+		cmd.PersistentFlags().String("profile", "main", "Profile")
+		cmd.SetArgs([]string{})
+
+		err := cmd.ExecuteContext(ctx)
+		require.Error(t, err)
+		require.Contains(t, err.Error(), "accepts 1 arg(s), received 0")
+	})
 }
+

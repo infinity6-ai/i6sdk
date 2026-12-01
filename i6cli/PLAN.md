@@ -43,7 +43,7 @@ Commands follow modern CLI standards (`i6 <domain> <action> [flags]`):
 
 ### A. Authentication & Session (`i6 auth`)
 - `i6 auth login`: Interactive browser login screen (OAuth 2.0 Device Code flow). Displays authorization code and URL, polls `/api/userz/auth/device/token`, and saves full user session in `tokens.db`.
-- `i6 auth token [<token-string> | -] [--offline]`: Universal token ingestion command. Automatically detects the token type via local formatting and `/api/userz/token/check` (with `--offline`, skips network calls and ingests locally):
+- `i6 auth token <token-string | -> [--offline]`: Universal token ingestion command. Automatically detects the token type via local formatting and `/api/userz/token/check` (with `--offline`, skips network calls and ingests locally):
   - **Ed25519 Dataset Robot Key**: Ingests as machine robot root credential (`i6_rf:<dataset>`).
   - **User Refresh Token**: Refreshes via `/api/userz/auth/refresh` to establish a full user session (`i6_user_user_token`).
   - **Standalone User Access Token**: Saved as a non-refreshable user session in `i6_user_user_token`.
@@ -386,7 +386,7 @@ In `.github/workflows/release.yml`:
 - [x] **Phase 2: Authentication & Local Profile Tokens (`auth`, `tokens`, `config`)**
   - [x] Implement `i6 config init [--box prod|staging|sandbox] [--dataset <dataset>] [-f/--force]`, `i6 config list`, `i6 config show`, and `i6 config set <k> <v>`.
   - [x] Implement `i6 auth login` (Device code flow with polling; enforces mutual exclusivity).
-  - [x] Implement `i6 auth token [<token-string> | -] [--offline]` (universal token ingestion with auto-detection).
+  - [x] Implement `i6 auth token <token-string | -> [--offline]` (universal token ingestion with auto-detection).
   - [x] Implement `i6 auth inspect [<token-string> | -] [--refreshed]` (deep diagnostics of arbitrary user JWT or active session).
   - [x] Implement `i6 auth logout` and `i6 auth status`.
   - [x] Implement `i6 tokens check [--refreshed]` (audits all credentials stored in active profile's tokens.db via /api/userz/token/check).

@@ -127,7 +127,7 @@ $ i6 auth login
 $ i6 auth status
 
 # Print raw Bearer token for piping into curl:
-$ curl -H "Authorization: Bearer $(i6 auth token)" https://decsuite.app.infinity6.ai/api/userz/auth/me
+$ curl -H "Authorization: Bearer $(i6 tokens user expose)" https://decsuite.app.infinity6.ai/api/userz/auth/me
 
 # Log out and purge stored user tokens:
 $ i6 auth logout
