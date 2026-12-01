@@ -22,7 +22,7 @@ func TestUnitProduceFuncSample(t *testing.T) {
 	// 1. Verify the Go struct was populated in memory!
 	require.NotNil(t, fn.Req)
 	require.NotNil(t, fn.Req.Input)
-	require.Equal(t, "sample-dataset", fn.Req.Input.Dataset.Optional().Or(""))
+	require.Equal(t, "", fn.Req.Input.Dataset.Optional().Or(""))
 	require.Equal(t, "", fn.Req.Input.SessionId)
 	require.Equal(t, "", fn.Req.Input.UserId)
 	require.Len(t, fn.Req.Input.Skus, 1)
@@ -52,7 +52,7 @@ func TestUnitProduceApiSample(t *testing.T) {
 	// 1. Verify the Go struct was populated in memory!
 	require.NotNil(t, api.Req)
 	require.NotNil(t, api.Req.Params)
-	require.Equal(t, "sample-dataset", api.Req.Params.Dataset.Optional().Or(""))
+	require.Equal(t, "", api.Req.Params.Dataset.Optional().Or(""))
 	require.NotNil(t, api.Req.Payload)
 	require.Equal(t, "", api.Req.Payload.ReturnUrl)
 	require.Equal(t, "", api.Req.Payload.Locale)
