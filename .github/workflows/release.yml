@@ -45,6 +45,19 @@ jobs:
           ./build.sh work_init
           ./build.sh update 2>/dev/null || ./build.sh codegen
 
+      - name: Verify Edge Version Incremented
+        if: github.ref_name == 'next'
+        run: |
+          CURRENT_VERSION="$(./comp.sh versionz run version)"
+          REMOTE_VERSION="$(curl -fsSL https://sdk.lp.infinity6.ai/release/i6/edge/version.json 2>/dev/null | jq -r .version || true)"
+          echo "Current Version: $CURRENT_VERSION"
+          echo "Remote Edge Version: $REMOTE_VERSION"
+          if [ -n "$REMOTE_VERSION" ] && [ "$REMOTE_VERSION" != "null" ] && [ "$REMOTE_VERSION" = "$CURRENT_VERSION" ]; then
+            echo "Error: Version $CURRENT_VERSION has already been released to the edge channel!" >&2
+            echo "Run './build.sh version-inc' before merging to edge." >&2
+            exit 1
+          fi
+
       # Python package builds
       - name: Build Python Edge Distribution
         if: github.ref_name == 'next'

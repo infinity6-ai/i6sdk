@@ -206,10 +206,10 @@ function cmd_release_prepare() {
   cmd_comps_run release_prepare "$@"
 }
 
-function cmd_edge_merge() {
+function cmd_edge-release() {
   local _current_branch="$(git rev-parse --abbrev-ref HEAD)"
   if [ "$_current_branch" != "main" ]; then
-    echo "Error: edge_merge must be run from the 'main' branch (current: $_current_branch)" 1>&2
+    echo "Error: edge-release must be run from the 'main' branch (current: $_current_branch)" 1>&2
     return 1
   fi
 
@@ -227,8 +227,16 @@ function cmd_edge_merge() {
     [ "x0" == "x$(git rev-list --count '@{u}..HEAD')" ]
   fi
 
+  local _current_version="$(./comp.sh versionz run version)"
+  local _remote_version="$(curl -fsSL https://sdk.lp.infinity6.ai/release/i6/edge/version.json 2>/dev/null | grep '"version"' | sed -E 's/.*"version": *"([^"]+)".*/\1/' || true)"
+  if [ -n "$_remote_version" ] && [ "$_remote_version" = "$_current_version" ]; then
+    echo "Error: Version $_current_version has already been released to the edge channel!" 1>&2
+    echo "Please run './build.sh version-inc', commit and push to main first." 1>&2
+    return 1
+  fi
+
   local _commit="$(git rev-parse --short HEAD)"
-  echo "==> Fast-forwarding 'next' branch to match main ($_commit)..."
+  echo "==> Fast-forwarding 'next' branch to match main ($_commit, version $_current_version)..."
 
   # Update local 'next' branch if it exists
   if git show-ref --verify --quiet refs/heads/next; then
@@ -239,7 +247,11 @@ function cmd_edge_merge() {
   GIT_SSH_COMMAND="ssh" git push origin main:next
 
   echo "==> 'next' branch successfully updated to $_commit on origin!"
-  echo "==> GitHub Actions release pipeline triggered for 'edge' channel."
+  echo "==> GitHub Actions release pipeline triggered for 'edge' channel (version $_current_version)."
+}
+
+function cmd_edge_release() {
+  cmd_edge-release "$@"
 }
 
 function cmd_release() {
