@@ -52,7 +52,7 @@ import (
 		// Persistent root flags
 		defaultProfile := cliconfig.ResolveProfile("", ctx)
 		rootCmd.PersistentFlags().StringP("profile", "p", defaultProfile, "Configuration profile name (or I6_CLI_CONFIG_PROFILE)")
-		rootCmd.PersistentFlags().String("format", "", "Output format (table|tsv|json|quiet|raw)")
+		rootCmd.PersistentFlags().String("format", "", "Output format (table|tsv|json|jsonc|quiet|raw)")
 		rootCmd.PersistentFlags().String("progress", "", "Progress display mode (bar|log|none, default: auto-detected)")
 
 	// Version command
