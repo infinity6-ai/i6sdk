@@ -32,7 +32,9 @@ func createTestSqliteDb(t *testing.T, dir string) string {
 		(
 			'product-relevance-fashion-dash-funnel', 
 			'SELECT json_object("results", json_object("rows", json_array())) AS ret'
-		)
+		),
+		('model-relevance-fashion-fbt-input', 'SELECT json_object("tensors", json_array()) AS ret'),
+		('model-relevance-fashion-fbt-output', 'SELECT json_object("results", json_array(json_object("sku_id", "dynamic-sku", "rating", 0.99))) AS ret')
 	`)
 	require.NoError(t, err)
 	return dbPath
@@ -171,4 +173,87 @@ func TestUnitFuncsRun(t *testing.T) {
 		require.Contains(t, out, `"sku_id": "dynamic-sku"`)
 		require.Contains(t, out, `"rating": 0.99`)
 	})
+
+	t.Run("Executes client_infer with --req-json composite object", func(t *testing.T) {
+		tmpDir := t.TempDir()
+		dbPath := createTestSqliteDb(t, tmpDir)
+
+		tsStorage := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.Method == http.MethodGet {
+				http.ServeFile(w, r, dbPath)
+				return
+			}
+			w.WriteHeader(http.StatusOK)
+		}))
+		defer tsStorage.Close()
+
+		tsDecsuite := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusOK)
+			if strings.Contains(r.URL.Path, "/signed-url") || strings.Contains(r.URL.Path, "/model-signed-get") {
+				_, _ = w.Write([]byte(fmt.Sprintf(`{"urls":[{"name":"sqlite.bin","url":%q}]}`, tsStorage.URL)))
+			} else {
+				_, _ = w.Write([]byte(`{}`))
+			}
+		}))
+		defer tsDecsuite.Close()
+
+		tsTfinfer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			if strings.HasSuffix(r.URL.Path, "/predict") {
+				_ = json.NewEncoder(w).Encode(map[string]any{
+					"outputs": `{"scores": [0.99]}`,
+				})
+				return
+			}
+			http.NotFound(w, r)
+		}))
+		defer tsTfinfer.Close()
+
+		ctx := cliconfig.WithConfigDir(t.Context(), tmpDir)
+		profile := "funcs-reqjson-profile"
+		require.NoError(t, cliconfig.SaveConfig(profile, &cliconfig.Config{
+			DecsuiteUrl:    tsDecsuite.URL,
+			TfinferUrl:     tsTfinfer.URL,
+			DefaultDataset: "ds-test",
+		}, ctx))
+
+		cmd := cmdrun.New(ctx)
+		cmd.PersistentFlags().String("profile", profile, "Profile")
+		cmd.PersistentFlags().String("format", "", "Format")
+
+		outBuf := new(bytes.Buffer)
+		cmd.SetOut(outBuf)
+		cmd.SetArgs([]string{
+			"product-relevance-fashion-fbt",
+			"--profile", profile,
+			"--req-json", `{"input": {"dataset": "ds-test", "skus": []}, "partitions": {"store_id": "1"}}`,
+			"--format", "json",
+		})
+
+		err := cmd.ExecuteContext(ctx)
+		require.NoError(t, err)
+
+		out := outBuf.String()
+		require.Contains(t, out, `"sku_id": "dynamic-sku"`)
+	})
+
+	t.Run("Fails when --req-json is used with other request flags", func(t *testing.T) {
+		cmd := cmdrun.New(t.Context())
+		cmd.PersistentFlags().String("profile", "", "Profile")
+		cmd.PersistentFlags().String("format", "", "Format")
+
+		outBuf := new(bytes.Buffer)
+		cmd.SetOut(outBuf)
+		cmd.SetArgs([]string{
+			"product-relevance-fashion-fbt",
+			"--req-json", `{"input": {}}`,
+			"--input", `{"skus": []}`,
+		})
+
+		err := cmd.ExecuteContext(t.Context())
+		require.Error(t, err)
+		require.Contains(t, err.Error(), "mutually exclusive")
+	})
 }
+

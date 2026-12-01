@@ -111,6 +111,15 @@ func TestUnitRenderFormats(t *testing.T) {
 		require.Contains(t, output, `"fashion"`)
 	})
 
+	t.Run("JSONC format renders compact single-line json", func(t *testing.T) {
+		buf := new(bytes.Buffer)
+		err := outfmt.Render(buf, outfmt.FormatJSONC, sampleData)
+		require.NoError(t, err)
+		output := strings.TrimSpace(buf.String())
+		require.False(t, strings.Contains(output, "\n"))
+		require.Contains(t, output, `{"items":["fashion","finance"],"total":2}`)
+	})
+
 	t.Run("JSON fallback when JSON object is nil", func(t *testing.T) {
 		buf := new(bytes.Buffer)
 		err := outfmt.Render(buf, outfmt.FormatJSON, outfmt.Data{

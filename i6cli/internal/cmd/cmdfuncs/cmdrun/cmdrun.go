@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"strings"
 
@@ -48,6 +49,32 @@ func resolveFuncId(query string) (sdkfuncz.Func, error) {
 	return nil, fmt.Errorf("function %q not found", query)
 }
 
+// readJsonOrFile reads inline JSON string, @filepath content, or @- stdin into a map.
+func readJsonOrFile(input string) (map[string]any, error) {
+	res := make(map[string]any)
+	trimmed := strings.TrimSpace(input)
+	if trimmed == "" {
+		return res, nil
+	}
+	if trimmed == "@-" {
+		content, err := io.ReadAll(os.Stdin)
+		if err != nil {
+			return nil, fmt.Errorf("failed to read from stdin: %w", err)
+		}
+		trimmed = string(content)
+	} else if strings.HasPrefix(trimmed, "@") {
+		content, err := os.ReadFile(strings.TrimPrefix(trimmed, "@"))
+		if err != nil {
+			return nil, fmt.Errorf("failed to read file %q: %w", strings.TrimPrefix(trimmed, "@"), err)
+		}
+		trimmed = string(content)
+	}
+	if err := json.Unmarshal([]byte(trimmed), &res); err != nil {
+		return nil, fmt.Errorf("invalid JSON: %w", err)
+	}
+	return res, nil
+}
+
 // New constructs the 'run' command under 'i6 funcs'.
 func New(ctx context.Context) *cobra.Command {
 	var (
@@ -55,6 +82,7 @@ func New(ctx context.Context) *cobra.Command {
 		partitionsFlags    []string
 		partitionsJsonFlag string
 		inputFlag          string
+		reqJsonFlag        string
 	)
 
 	cmd := &cobra.Command{
@@ -65,6 +93,12 @@ func New(ctx context.Context) *cobra.Command {
 		SilenceErrors: true,
 		Args:          cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
+			if reqJsonFlag != "" {
+				if inputFlag != "" || len(partitionsFlags) > 0 || partitionsJsonFlag != "" {
+					return exitcode.Wrap(exitcode.Usage, fmt.Errorf("--req-json is mutually exclusive with --input, --partitions, and --partitions-json"))
+				}
+			}
+
 			c := cmd.Context()
 			if c == nil {
 				c = ctx
@@ -83,36 +117,79 @@ func New(ctx context.Context) *cobra.Command {
 			}
 
 			targetDataset, err := cliconfig.ResolveDataset(datasetFlag, cfg, c)
-			if err != nil {
+			if err != nil && reqJsonFlag == "" {
 				return err
 			}
 
-			// 1. Build input parameters block
-			rawInput := inputFlag
+			var inputMap map[string]any
+			var partitionsMap map[string]any
 
-			inputMap := make(map[string]any)
-			if rawInput != "" {
-				raw := rawInput
-				if strings.HasPrefix(raw, "@") {
-					content, err := os.ReadFile(strings.TrimPrefix(raw, "@"))
-					if err != nil {
-						return exitcode.Wrap(exitcode.General, fmt.Errorf("failed to read input file: %w", err))
-					}
-					raw = string(content)
+			if reqJsonFlag != "" {
+				if inputFlag != "" || len(partitionsFlags) > 0 || partitionsJsonFlag != "" {
+					return exitcode.Wrap(exitcode.Usage, fmt.Errorf("--req-json is mutually exclusive with --input, --partitions, and --partitions-json"))
 				}
-				var parsed any
-				if err := json.Unmarshal([]byte(raw), &parsed); err != nil {
-					return exitcode.Wrap(exitcode.Usage, fmt.Errorf("invalid input JSON: %w", err))
+				reqMap, err := readJsonOrFile(reqJsonFlag)
+				if err != nil {
+					return exitcode.Wrap(exitcode.Usage, fmt.Errorf("invalid --req-json: %w", err))
 				}
-				if m, ok := parsed.(map[string]any); ok {
-					for k, v := range m {
-						inputMap[k] = v
-					}
+				if inp, ok := reqMap["input"].(map[string]any); ok {
+					inputMap = inp
 				} else {
-					inputMap["params"] = parsed
+					inputMap = make(map[string]any)
+				}
+				if part, ok := reqMap["partitions"].(map[string]any); ok {
+					partitionsMap = part
+				} else {
+					partitionsMap = make(map[string]any)
+				}
+				if _, hasInp := reqMap["input"]; !hasInp {
+					if _, hasPart := reqMap["partitions"]; !hasPart {
+						if len(reqMap) > 0 {
+							inputMap = reqMap
+						}
+					}
+				}
+			} else {
+				// 1. Build input parameters block
+				rawInput := inputFlag
+
+				inputMap = make(map[string]any)
+				if rawInput != "" {
+					raw := rawInput
+					if strings.HasPrefix(raw, "@") {
+						content, err := os.ReadFile(strings.TrimPrefix(raw, "@"))
+						if err != nil {
+							return exitcode.Wrap(exitcode.General, fmt.Errorf("failed to read input file: %w", err))
+						}
+						raw = string(content)
+					}
+					var parsed any
+					if err := json.Unmarshal([]byte(raw), &parsed); err != nil {
+						return exitcode.Wrap(exitcode.Usage, fmt.Errorf("invalid input JSON: %w", err))
+					}
+					if m, ok := parsed.(map[string]any); ok {
+						for k, v := range m {
+							inputMap[k] = v
+						}
+					} else {
+						inputMap["params"] = parsed
+					}
+				}
+
+				// 2. Build partitions block
+				resolvedPartitions, err := clipartitions.Resolve(partitionsFlags, partitionsJsonFlag)
+				if err != nil {
+					return exitcode.Wrap(exitcode.Usage, err)
+				}
+				partitionsMap = make(map[string]any, len(resolvedPartitions))
+				for k, v := range resolvedPartitions {
+					partitionsMap[k] = v
 				}
 			}
-			inputMap["dataset"] = targetDataset
+
+			if inputMap["dataset"] == nil || inputMap["dataset"] == "" {
+				inputMap["dataset"] = targetDataset
+			}
 
 			if fnTemplate.SdkFuncSpec().Typ == sdkfuncz.TypClientInfer {
 				if _, ok := inputMap["user_id"]; !ok {
@@ -121,12 +198,6 @@ func New(ctx context.Context) *cobra.Command {
 				if _, ok := inputMap["session_id"]; !ok {
 					inputMap["session_id"] = "s-anon-" + uuid.New().String()[:8]
 				}
-			}
-
-			// 2. Build partitions block
-			partitionsMap, err := clipartitions.Resolve(partitionsFlags, partitionsJsonFlag)
-			if err != nil {
-				return exitcode.Wrap(exitcode.Usage, err)
 			}
 
 			// 3. Assemble JSON envelope {"req": {"input": {...}, "partitions": {...}}}
@@ -211,6 +282,7 @@ func New(ctx context.Context) *cobra.Command {
 	cmd.Flags().StringArrayVar(&partitionsFlags, "partitions", nil, "Partition 'k=v&x=y' pairs (repeatable, or I6_CLI_PARTITIONS)")
 	cmd.Flags().StringVar(&partitionsJsonFlag, "partitions-json", "", "Partition key-values as JSON string or @filepath")
 	cmd.Flags().StringVar(&inputFlag, "input", "", "Function input JSON string or @filepath")
+	cmd.Flags().StringVar(&reqJsonFlag, "req-json", "", "Complete composite request JSON string, @filepath, or @- for stdin")
 
 	return cmd
 }

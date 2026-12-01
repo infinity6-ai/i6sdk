@@ -27,12 +27,12 @@ func TestUnitApisSample(t *testing.T) {
 		require.Contains(t, out, `"locale": ""`)
 	})
 
-	t.Run("Outputs compact JSON sample with -c flag", func(t *testing.T) {
+	t.Run("Outputs compact JSON sample with -f jsonc", func(t *testing.T) {
 		cmd := cmdsample.New(t.Context())
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"dsz-create-customer-portal", "-c"})
+		cmd.SetArgs([]string{"dsz-create-customer-portal", "-f", "jsonc"})
 
 		err := cmd.ExecuteContext(t.Context())
 		require.NoError(t, err)

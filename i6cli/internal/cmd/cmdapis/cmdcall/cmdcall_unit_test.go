@@ -81,4 +81,55 @@ func TestUnitApisCall(t *testing.T) {
 		out := outBuf.String()
 		require.Contains(t, out, "u-call-test-123")
 	})
+
+	t.Run("Invokes API with --req-json composite object", func(t *testing.T) {
+		tmpDir := t.TempDir()
+		ctx := cliconfig.WithConfigDir(t.Context(), tmpDir)
+		profile := "call-reqjson-profile"
+		require.NoError(t, cliconfig.SaveConfig(profile, &cliconfig.Config{
+			UserzUrl: srv.URL,
+		}, ctx))
+
+		cmd := cmdcall.New(ctx)
+		cmd.PersistentFlags().String("profile", profile, "Profile")
+		cmd.PersistentFlags().String("format", "", "Format")
+
+		outBuf := new(bytes.Buffer)
+		cmd.SetOut(outBuf)
+		cmd.SetArgs([]string{
+			"user-auth-me",
+			"--profile", profile,
+			"--req-json", `{"headers": {"authorization": "test"}}`,
+		})
+
+		err := cmd.ExecuteContext(ctx)
+		require.NoError(t, err)
+
+		out := outBuf.String()
+		require.Contains(t, out, "u-call-test-123")
+	})
+
+	t.Run("Fails when --req-json is used with other request flags", func(t *testing.T) {
+		tmpDir := t.TempDir()
+		ctx := cliconfig.WithConfigDir(t.Context(), tmpDir)
+		profile := "call-conflict-profile"
+
+		cmd := cmdcall.New(ctx)
+		cmd.PersistentFlags().String("profile", profile, "Profile")
+		cmd.PersistentFlags().String("format", "", "Format")
+
+		outBuf := new(bytes.Buffer)
+		cmd.SetOut(outBuf)
+		cmd.SetArgs([]string{
+			"user-auth-me",
+			"--profile", profile,
+			"--req-json", `{"headers": {}}`,
+			"--body", `{"locale":"en"}`,
+		})
+
+		err := cmd.ExecuteContext(ctx)
+		require.Error(t, err)
+		require.Contains(t, err.Error(), "mutually exclusive")
+	})
 }
+

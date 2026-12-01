@@ -27,12 +27,12 @@ func TestUnitFuncsSample(t *testing.T) {
 		require.Contains(t, out, `"store_id": ""`)
 	})
 
-	t.Run("Outputs compact JSON sample with -c flag", func(t *testing.T) {
+	t.Run("Outputs compact JSON sample with -f jsonc", func(t *testing.T) {
 		cmd := cmdsample.New(t.Context())
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"product-relevance-fashion-fbt", "-c"})
+		cmd.SetArgs([]string{"product-relevance-fashion-fbt", "-f", "jsonc"})
 
 		err := cmd.ExecuteContext(t.Context())
 		require.NoError(t, err)

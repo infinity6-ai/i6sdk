@@ -2,12 +2,12 @@ package cmdsample
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"strings"
 
 	"github.com/infinity6-ai/i6sdk/apicollectionz/apicollectionz"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
 	"github.com/spf13/cobra"
 )
@@ -28,8 +28,6 @@ func findFunc(id string) (sdkfuncz.Func, error) {
 
 // New constructs the 'sample' command under 'i6 funcs'.
 func New(ctx context.Context) *cobra.Command {
-	var compact bool
-
 	cmd := &cobra.Command{
 		Use:   "sample <func-id>",
 		Short: "Output a raw JSON sample request for an SDK function",
@@ -49,22 +47,19 @@ func New(ctx context.Context) *cobra.Command {
 				sample = map[string]any{}
 			}
 
-			var b []byte
-			if compact {
-				b, err = json.Marshal(sample)
-			} else {
-				b, err = json.MarshalIndent(sample, "", "  ")
-			}
+			formatFlag, _ := cmd.Flags().GetString("format")
+			format, err := outfmt.ParseFormat(formatFlag, outfmt.FormatJSON)
 			if err != nil {
 				return err
 			}
 
-			cmd.Println(string(b))
-			return nil
+			return outfmt.Render(cmd.OutOrStdout(), format, outfmt.Data{
+				JSON: sample,
+			})
 		},
 	}
 
-	cmd.Flags().BoolVarP(&compact, "compact", "c", false, "Output compact JSON without indentation")
+	cmd.Flags().StringP("format", "f", "json", "Output format (json, jsonc)")
 
 	return cmd
 }
