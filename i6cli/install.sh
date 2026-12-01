@@ -25,12 +25,17 @@ while [ $# -gt 0 ]; do
       CHANNEL="$2"
       shift 2
       ;;
+    --no-modify-path)
+      NO_MODIFY_PATH=1
+      shift
+      ;;
     --help|-h)
       echo "Infinity6 CLI Installer"
       echo ""
       echo "Options:"
       echo "  --dir, -d <path>       Custom directory to install the binary to"
       echo "  --channel, -c <name>   Release channel: latest (default) or edge"
+      echo "  --no-modify-path       Do not automatically add install dir to shell profile"
       echo "  --help, -h             Show this help message"
       exit 0
       ;;
@@ -199,6 +204,8 @@ chmod +x "${EXTRACT_DIR}/i6"
 if [ -z "$INSTALL_DIR" ]; then
   if [ -w "/usr/local/bin" ] || [ "$(id -u)" -eq 0 ]; then
     INSTALL_DIR="/usr/local/bin"
+  elif [ -d "/opt/homebrew/bin" ] && [ -w "/opt/homebrew/bin" ]; then
+    INSTALL_DIR="/opt/homebrew/bin"
   else
     INSTALL_DIR="${HOME}/.local/bin"
   fi
@@ -225,10 +232,73 @@ echo ""
 case ":$PATH:" in
   *":$INSTALL_DIR:"*) ;;
   *)
-    echo "Notice: ${INSTALL_DIR} is not in your \$PATH."
-    echo "To run i6 from anywhere, add this to your ~/.bashrc or ~/.zshrc:"
-    echo "  export PATH=\"${INSTALL_DIR}:\$PATH\""
-    echo ""
+    if [ "${NO_MODIFY_PATH:-0}" -eq 1 ]; then
+      echo "Notice: ${INSTALL_DIR} is not in your \$PATH."
+      echo "To run i6 from anywhere, add this to your ~/.bashrc or ~/.zshrc:"
+      echo "  export PATH=\"${INSTALL_DIR}:\$PATH\""
+      echo ""
+    else
+      _user_shell="$(basename "${SHELL:-bash}")"
+      _rc_files=()
+      case "$_user_shell" in
+        zsh)
+          _rc_files=("${HOME}/.zshrc" "${HOME}/.zprofile")
+          ;;
+        bash)
+          _rc_files=("${HOME}/.bashrc" "${HOME}/.bash_profile" "${HOME}/.profile")
+          ;;
+        fish)
+          _rc_files=("${HOME}/.config/fish/config.fish")
+          ;;
+        *)
+          _rc_files=("${HOME}/.zshrc" "${HOME}/.bashrc" "${HOME}/.profile")
+          ;;
+      esac
+
+      _target_file=""
+      for f in "${_rc_files[@]}"; do
+        if [ -f "$f" ]; then
+          _target_file="$f"
+          break
+        fi
+      done
+
+      if [ -z "$_target_file" ]; then
+        case "$_user_shell" in
+          zsh)  _target_file="${HOME}/.zshrc" ;;
+          fish)
+            mkdir -p "${HOME}/.config/fish"
+            _target_file="${HOME}/.config/fish/config.fish"
+            ;;
+          *)    _target_file="${HOME}/.bashrc" ;;
+        esac
+      fi
+
+      _path_line="export PATH=\"${INSTALL_DIR}:\$PATH\""
+      case "$INSTALL_DIR" in
+        "${HOME}"/*)
+          _rel_path='${HOME}'"${INSTALL_DIR#$HOME}"
+          _path_line="export PATH=\"${_rel_path}:\$PATH\""
+          ;;
+      esac
+
+      if [ "$_user_shell" = "fish" ]; then
+        _path_line="fish_add_path \"${INSTALL_DIR}\""
+      fi
+
+      if [ -f "$_target_file" ] && grep -F "$INSTALL_DIR" "$_target_file" >/dev/null 2>&1; then
+        echo "Notice: ${INSTALL_DIR} is already in your PATH configuration (${_target_file})."
+      else
+        echo "" >> "$_target_file"
+        echo "# Infinity6 CLI" >> "$_target_file"
+        echo "$_path_line" >> "$_target_file"
+        echo "==> Added ${INSTALL_DIR} to PATH in ${_target_file}"
+        echo "    To activate in your current terminal session, run:"
+        echo "      export PATH=\"${INSTALL_DIR}:\$PATH\""
+        echo "      # or: source ${_target_file}"
+        echo ""
+      fi
+    fi
     ;;
 esac
 
