@@ -89,7 +89,7 @@ func TestUnitDocsCheck(t *testing.T) {
 		if s.sdkFunc != nil {
 			funcs = append(funcs, s.sdkFunc)
 		}
-		missingDocs := cmdsdkweb.MissingDocs(apis, funcs)
+		missingDocs := cmdsdkweb.MissingDocs(apis, funcs, cmdsdkweb.SdkJson{})
 
 		require.NotEmpty(t, missingDocs)
 		require.Contains(t, missingDocs[0], s.errContains)
@@ -147,4 +147,22 @@ func TestUnitDocsCheck(t *testing.T) {
 			errContains: "test-api-field: params.missing_field: missing doc",
 		})
 	})
+
+	t.Run("Rule 4: Missing handwritten method, param and property docs are reported", func(t *testing.T) {
+		sdk := cmdsdkweb.SdkJson{
+			Modules: []cmdsdkweb.SdkModule{{
+				Id:      "infer",
+				Methods: []cmdsdkweb.SdkMethod{{CallPath: "sdk.infer().run", Params: []cmdsdkweb.SdkField{{Name: "opts"}}}},
+			}},
+			Typedefs: map[string]cmdsdkweb.SdkTypedef{
+				"RunOptions": {Name: "RunOptions", Properties: []cmdsdkweb.SdkField{{Name: "modelName"}}},
+			},
+		}
+		require.Equal(t, []string{
+			"RunOptions.modelName: missing doc",
+			"sdk.infer().run param opts: missing doc",
+			"sdk.infer().run: missing doc",
+		}, cmdsdkweb.MissingDocs(nil, nil, sdk))
+	})
+
 }

@@ -35,9 +35,13 @@ function cmd_release() {
 # Pass --allow-missing to build even with missing docs.
 function cmd_docs() {
     cmd_bundle
-    node docgen.mjs "$@"
+    node docgen.mjs
+    # Built next to the old site and swapped in only on success, so a
+    # failed doc check keeps the previous site.
+    rm -rf target/docs.new
+    go run . docs --out target/docs.new "$@"
     rm -rf target/docs
-    go run . docs "$@"
+    mv target/docs.new target/docs
 }
 
 function cmd_test_visual() {

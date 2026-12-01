@@ -6,15 +6,12 @@ function parseArgs() {
   const args = {
     dts: "dist/types",
     out: "target/sdk.json",
-    allowMissing: false,
   };
   for (let i = 2; i < process.argv.length; i++) {
     if (process.argv[i] === "--dts" && process.argv[i + 1]) {
       args.dts = process.argv[++i];
     } else if (process.argv[i] === "--out" && process.argv[i + 1]) {
       args.out = process.argv[++i];
-    } else if (process.argv[i] === "--allow-missing") {
-      args.allowMissing = true;
     }
   }
   return args;
@@ -83,14 +80,6 @@ export function extractDocs(dtsFiles) {
     }
   }
 
-  const missingDocs = [];
-
-  function checkDoc(name, doc) {
-    if (!doc || !doc.trim()) {
-      missingDocs.push(`${name}: missing doc`);
-    }
-  }
-
   const rootClass = classes.get("I6Sdk");
   if (!rootClass) {
     throw new Error("I6Sdk class not found in declarations");
@@ -138,7 +127,6 @@ export function extractDocs(dtsFiles) {
 
       const mDoc = parseJSDoc(member);
       const callPath = `${mod.callPath}.${methodName}`;
-      checkDoc(callPath, mDoc.summary);
 
       const params = [];
       for (const param of member.parameters) {
@@ -157,8 +145,6 @@ export function extractDocs(dtsFiles) {
         }
 
         const paramDoc = pTag?.comment || "";
-        checkDoc(`${callPath} param ${paramName}`, paramDoc);
-
         params.push({
           name: paramName,
           type: paramType,
@@ -264,22 +250,11 @@ export function extractDocs(dtsFiles) {
     }
   }
   for (const name of Object.keys(typedefs)) {
-    if (!reachable.has(name)) {
-      delete typedefs[name];
-      continue;
-    }
-    for (const prop of typedefs[name].properties) {
-      checkDoc(`${name}.${prop.name}`, prop.doc);
-    }
+    if (!reachable.has(name)) delete typedefs[name];
   }
 
-  return {
-    data: {
-      modules,
-      typedefs,
-    },
-    missingDocs,
-  };
+  // Missing docs are reported by `go run . docs`, with the API ones.
+  return { modules, typedefs };
 }
 
 // A single .d.ts file, or every .d.ts under a directory.
@@ -301,17 +276,7 @@ function main() {
     process.exit(1);
   }
 
-  const { data, missingDocs } = extractDocs(readDtsFiles(args.dts));
-
-  if (missingDocs.length > 0) {
-    for (const item of missingDocs) {
-      console.error(item);
-    }
-    if (!args.allowMissing) {
-      process.exit(1);
-    }
-  }
-
+  const data = extractDocs(readDtsFiles(args.dts));
   fs.mkdirSync(path.dirname(args.out), { recursive: true });
   fs.writeFileSync(args.out, JSON.stringify(data, null, 2) + "\n", "utf8");
 }

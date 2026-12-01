@@ -47,26 +47,20 @@ type SdkMethod struct {
 	CallPath    string     `json:"callPath"`
 	Summary     string     `json:"summary"`
 	Description string     `json:"description"`
-	Params      []SdkParam `json:"params"`
+	Params      []SdkField `json:"params"`
 	ReturnType  string     `json:"returnType"`
 	ReturnDoc   string     `json:"returnDoc"`
 }
 
-type SdkParam struct {
-	Name     string `json:"name"`
-	Type     string `json:"type"`
-	Optional bool   `json:"optional"`
-	Doc      string `json:"doc"`
-}
-
 type SdkTypedef struct {
-	Name        string            `json:"name"`
-	Summary     string            `json:"summary"`
-	Description string            `json:"description"`
-	Properties  []SdkTypeProperty `json:"properties"`
+	Name        string     `json:"name"`
+	Summary     string     `json:"summary"`
+	Description string     `json:"description"`
+	Properties  []SdkField `json:"properties"`
 }
 
-type SdkTypeProperty struct {
+// SdkField is a method param or a typedef property.
+type SdkField struct {
 	Name     string `json:"name"`
 	Type     string `json:"type"`
 	Optional bool   `json:"optional"`
@@ -167,7 +161,7 @@ func RunDocs(ctx context.Context, opts DocsOptions) error {
 		}
 	}
 
-	if missing := MissingDocs(apis, funcs); len(missing) > 0 {
+	if missing := MissingDocs(apis, funcs, sdkData); len(missing) > 0 {
 		for _, m := range missing {
 			fmt.Fprintln(os.Stderr, m)
 		}
@@ -179,17 +173,21 @@ func RunDocs(ctx context.Context, opts DocsOptions) error {
 	return newSiteGenerator(opts, apis, funcs, sdkData).Generate()
 }
 
-// MissingDocs lists every API, SdkFunc and leaf field with an empty summary.
-func MissingDocs(apis []*apispecz.Api, funcs []*moldsdkfunc.SdkFunc) []string {
+// MissingDocs lists every API, SdkFunc and leaf field with an empty summary,
+// and every handwritten method, param and typedef property with no doc.
+func MissingDocs(apis []*apispecz.Api, funcs []*moldsdkfunc.SdkFunc, sdk SdkJson) []string {
 	var missing []string
-	check := func(id string, desc string, tdfs typeastz.Typedefs, req, resp []fieldGroup) {
-		if strings.TrimSpace(desc) == "" {
-			missing = append(missing, id+": missing doc")
+	need := func(doc string, what string) {
+		if strings.TrimSpace(doc) == "" {
+			missing = append(missing, what+": missing doc")
 		}
+	}
+	check := func(id string, desc string, tdfs typeastz.Typedefs, req, resp []fieldGroup) {
+		need(desc, id)
 		for side, groups := range map[string][]fieldGroup{"": req, "response ": resp} {
 			for _, f := range walkFields(tdfs, groups) {
-				if f.leaf && strings.TrimSpace(f.Summary) == "" {
-					missing = append(missing, fmt.Sprintf("%s: %s%s: missing doc", id, side, f.name))
+				if f.leaf {
+					need(f.Summary, id+": "+side+f.name)
 				}
 			}
 		}
@@ -201,6 +199,19 @@ func MissingDocs(apis []*apispecz.Api, funcs []*moldsdkfunc.SdkFunc) []string {
 	for _, fn := range funcs {
 		req, resp := funcGroups(fn)
 		check(fn.Spec.Id, schemamold.DescSummary(fn.Spec.Desc), fn.Typedefs, req, resp)
+	}
+	for _, mod := range sdk.Modules {
+		for _, m := range mod.Methods {
+			need(m.Summary, m.CallPath)
+			for _, p := range m.Params {
+				need(p.Doc, m.CallPath+" param "+p.Name)
+			}
+		}
+	}
+	for _, td := range sdk.Typedefs {
+		for _, p := range td.Properties {
+			need(p.Doc, td.Name+"."+p.Name)
+		}
 	}
 	sort.Strings(missing)
 	return missing
@@ -367,7 +378,7 @@ func newSiteGenerator(opts DocsOptions, apis []*apispecz.Api, funcs []*moldsdkfu
 func moduleMethodId(mod SdkModule, m SdkMethod) string { return mod.Id + "-" + m.Name }
 
 func moduleMethodSlug(mod SdkModule, m SdkMethod) string {
-	return mod.Id + "-" + kebabCase(m.Name) + ".html"
+	return mod.Id + "-" + camelz.P(m.Name).QL() + ".html"
 }
 
 // page fills the fields every page has.
@@ -386,7 +397,7 @@ func (g *siteGenerator) page(title, description, section, baseRelativePath strin
 // linkTo is the page of a {@link Target} or {@link Class#method}.
 func linkTo(target string) string {
 	if class, method, ok := strings.Cut(target, "#"); ok {
-		return strings.ToLower(class) + "-" + kebabCase(method) + ".html"
+		return strings.ToLower(class) + "-" + camelz.P(method).QL() + ".html"
 	}
 	return strings.ToLower(target) + ".html"
 }
@@ -831,18 +842,4 @@ func apiTokenType(api *apispecz.Api) string {
 		return ""
 	}
 	return api.Spec.Desc.Labels["token_types"]
-}
-
-func kebabCase(s string) string {
-	var b strings.Builder
-	for i, r := range s {
-		if r >= 'A' && r <= 'Z' {
-			if i > 0 {
-				b.WriteRune('-')
-			}
-			r += 'a' - 'A'
-		}
-		b.WriteRune(r)
-	}
-	return b.String()
 }

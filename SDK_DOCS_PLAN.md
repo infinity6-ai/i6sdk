@@ -142,7 +142,7 @@ Every method gets a page and a **Try it** box: the APIs, the Functions, and ever
 
 - **SDK config bar**, on every page. It shows the `new I6Sdk({...})` call the page uses, with the SDK's defaults (read from `sdk.config()`) and the docs' own `userExchangeCallbackUrl`. **Edit** opens it in Monaco, so the user can point to another environment the same way a customer would. The edited config is kept in `localStorage`, so it stays while moving between pages, and **Reset** goes back to the defaults.
 - **Account**, on every page: **Sign in** (the SDK's PKCE flow, coming back to the same page through `callback.html`), the signed-in user (email, and the user id from the stored user token), and **Sign out**. **Run** without signing in shows "Sign in to run".
-- **Try it:** Monaco takes over the static example when the user opens it, so pages stay light. **Run** runs the box as the body of an `async` function with `sdk` in scope. What it returns is shown as JSON; a `Resp` shows its status and payload. `console.log` in the box goes to the result panel too (reusing `src/site/console.js`). **Reset** puts the example back.
+- **Try it:** Monaco takes over the static example when the user opens it, so pages stay light. **Run** runs the box as the body of an `async` function with `sdk` in scope. What it returns is shown as JSON; a `Resp` shows its status and payload. **Reset** puts the example back.
 - **Search:** filters the nav links already in the page. No extra file.
 
 **Also written by `docs`:** `sitemap.xml` (every page, for Google), `callback.html` (the PKCE return page), and `404.html`.
@@ -163,7 +163,7 @@ A Node script, about 150 lines. It reads every `.d.ts` in `dist/types/` (or one 
 - **Dependency:** TypeScript 5, through the `typescript5` alias from Step 1 (`import ts from "typescript5"`). See decision 8.
 - **What it skips:** `Apis` and `SdkFuncs`, because `docs` gets those from forge, and any member starting with `_` or `#private`.
 - **Call paths:** `I6Sdk` is `sdk`. A class reached through a method with no params gets its parent's call path plus `.method()`, for example `sdk.infer()` for `Infer`.
-- **Missing docs:** a method, param, typedef or field with no doc is printed as `name: missing doc`, and the script exits 1.
+- **Missing docs:** the script does not check them; `docs` does (Step 3), from `sdk.json`.
 - **Test:** a small fixture `.d.ts` and the expected JSON, run by `go test` from `cmdsdkweb` (it runs the script with `node`).
 
 ---
@@ -173,12 +173,12 @@ A Node script, about 150 lines. It reads every `.d.ts` in `dist/types/` (or one 
 A new command in `sdkweb/cmdsdkweb`, next to `generate`:
 
 ```bash
-go run . docs --sdk target/sdk.json --out target/docs --base-url https://cdn.infinity6.ai/docs
+go run . docs   # reads target/sdk.json, writes target/docs; --allow-missing builds even with missing docs
 ```
 
 1. Parses the APIs and SdkFuncs the same way `generate` does, with the same few calls (`apicollectionz.Apis()`, `apispecz.New(...).ParseApis`, …). `generate` is left untouched.
 2. Reads `sdk.json`.
-3. Checks the docs: an API, SdkFunc or leaf field with an empty summary is reported (`api id: field: missing doc`). If any are found, it prints them all and exits 1. Today every API field has a summary, so this only guards the future; the fix goes in the `apicollectionz` spec.
+3. Checks the docs, in one place for the whole SDK: an API, SdkFunc or leaf field with an empty summary (`api id: field: missing doc`), and a handwritten method, param or typedef property with no doc (`sdk.infer().run param opts: missing doc`). If any are found, it prints them all, sorted, and exits 1.
 4. Writes the pages with `html/template` from templates in `sdkweb/cmdsdkweb/docstpl/` (embedded with `go:embed`): `index.html`, one page per section, one page per method, `sitemap.xml`, `callback.html`, `404.html`. It also copies `src/site/docs/` (the JS and CSS) and `dist/bundle/i6sdkweb.min.js` next to them, and writes `types.json`: every `.d.ts` in `dist/types/` as `{path: content}`, for the editor.
 5. Renders the doc text with a small Markdown renderer (`docsmd.go`, about 80 lines), at build time. It covers exactly what the docs use today:
 
@@ -215,7 +215,7 @@ go run . docs --sdk target/sdk.json --out target/docs --base-url https://cdn.inf
 
 ## Step 5 — Build wiring
 
-- `sdkweb/build.sh docs` (new): `bundle`, then `node docgen.mjs`, then `go run . docs`. Both doc checks run, so missing docs fail the build.
+- `sdkweb/build.sh docs` (new): `bundle`, then `node docgen.mjs`, then `go run . docs`. The doc check in `docs` covers everything, so missing docs fail the build. The site is built into `target/docs.new` and replaces `target/docs` only when that succeeds, so a failed build keeps the previous site.
 - `sdkweb/build.sh release` is not changed: the docs are not part of the release.
 - **Publishing is by hand:** run `build.sh docs`, then copy `sdkweb/target/docs/` to `i6pages/docs/` and commit there.
 - Local preview: the dev server gets a `/docs/*` route that serves `target/docs/` (`http://127.0.0.1:8043/docs/index.html`). The route works, but `server start` panics today (see Status), so use `python3 -m http.server` for now.
@@ -280,6 +280,8 @@ Same pages, same behaviour, less code. Nothing outside the docs code changes.
 5. `layout.html.tmpl`: the config preview starts empty (`bar.js` fills it), so the page data no longer needs `BaseUrl`.
 6. `inspect.js` is removed (decision 17): no `fetch` wrapper, no `inspect(x)`, no **Show tokens** toggle. **Run** shows what the code returns (a `Resp` as its status and payload), and the requests are in the Network tab.
 7. Every method page has **Try it**; the per-module filter and the `HasTryIt` flag are gone.
+
+**One doc check:** `docgen.mjs` only extracts; `MissingDocs(apis, funcs, sdk)` in `cmddocs.go` checks the handwritten modules too (from `sdk.json`), so there is one list and one `--allow-missing`. The "missing doc" fixture of the docgen test moves to the Go test. `SdkParam` and `SdkTypeProperty` were the same struct and are one `SdkField`; `kebabCase` is `camelz.P(s).QL()`.
 
 **What changed in the pages:** list items in responses now show their fields (for example `payload.plans.tier`); a method that two modules share (`logout`, `refresh`, …) is highlighted only in its own module in the nav. The docs code went from about 2,630 lines to about 1,770.
 
