@@ -227,7 +227,7 @@ function cmd_edge-release() {
     [ "x0" == "x$(git rev-list --count '@{u}..HEAD')" ]
   fi
 
-  local _current_version="$(./comp.sh versionz run version)"
+  local _current_version="$(go run ./versionz version)"
   local _remote_version="$(curl -fsSL https://sdk.lp.infinity6.ai/release/i6/edge/version.json 2>/dev/null | grep '"version"' | sed -E 's/.*"version": *"([^"]+)".*/\1/' || true)"
   if [ -n "$_remote_version" ] && [ "$_remote_version" = "$_current_version" ]; then
     echo "Error: Version $_current_version has already been released to the edge channel!" 1>&2
