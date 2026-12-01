@@ -9,12 +9,13 @@
 
   <section class="quickstart-section">
     <h2>Quickstart</h2>
-    <p>Install or include the SDK in your web application:</p>
-    <pre><code>npm install @infinity6/i6sdk-web</code></pre>
+    <p>Load the SDK from the CDN with a script tag (it sets <code>window.I6Sdk</code>):</p>
+    <pre><code>&lt;script src="https://sdk.lp.infinity6.ai/release/sdkweb/latest/bundle/i6sdkweb.min.js"&gt;&lt;/script&gt;</code></pre>
+    <p>Or import it as an ES module:</p>
+    <pre><code>import { I6Sdk } from "https://sdk.lp.infinity6.ai/release/sdkweb/latest/module-min/index.js";</code></pre>
+    <p><code>latest</code> follows every release. In production, put a pinned version (<code>vX.Y.Z</code>) in place of <code>latest</code>.</p>
     <p>Initialize the client:</p>
-    <pre><code>import { I6Sdk } from "@infinity6/i6sdk-web";
-
-// Service URLs default to the i6 sandbox; pass servUrls to point elsewhere.
+    <pre><code>// Service URLs default to the i6 sandbox; pass servUrls to point elsewhere.
 const sdk = new I6Sdk({
   userExchangeCallbackUrl: "https://your.app/auth/callback",
 });</code></pre>

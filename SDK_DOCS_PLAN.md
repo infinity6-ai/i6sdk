@@ -141,6 +141,7 @@ Every method gets a page and a **Try it** box: the APIs, the Functions, and ever
 **Interactive parts (JavaScript on top):**
 
 - **SDK config bar**, on every page. It shows the `new I6Sdk({...})` call the page uses, with the SDK's defaults (read from `sdk.config()`) and the docs' own `userExchangeCallbackUrl`. **Edit** opens it in Monaco, so the user can point to another environment the same way a customer would. The edited config is kept in `localStorage`, so it stays while moving between pages, and **Reset** goes back to the defaults.
+- **See the requests**, on every page: a small panel in the header (**F12 → Network & Console**) whose **How** button opens a dialog, like the config editor, that tells developers to use the browser's developer tools: the Network tab shows every request a **Run** makes, the Console shows errors, `console.log` output and the `sdk` object. A request answered from the SDK's cache (dataset tokens, downloaded models) does not show in Network.
 - **Account**, on every page: **Sign in** (the SDK's PKCE flow, coming back to the same page through `callback.html`), the signed-in user (email, and the user id from the stored user token), and **Sign out**. **Run** without signing in shows "Sign in to run".
 - **Try it:** Monaco takes over the static example when the user opens it, so pages stay light. **Run** runs the box as the body of an `async` function with `sdk` in scope. What it returns is shown as JSON; a `Resp` shows its status and payload. **Reset** puts the example back.
 - **Search:** filters the nav links already in the page. No extra file.
@@ -219,7 +220,7 @@ go run . docs   # reads target/sdk.json, writes target/docs; --allow-missing bui
 - `sdkweb/build.sh release` is not changed: the docs are not part of the release.
 - **Publishing is by hand:** run `build.sh docs`, then copy `sdkweb/target/docs/` to `i6pages/docs/` and commit there.
 - Local preview: the dev server gets a `/docs/*` route that serves `target/docs/` (`http://127.0.0.1:8043/docs/index.html`). The route works, but `server start` panics today (see Status), so use `python3 -m http.server` for now.
-- A browser test in `sdkweb_web_test.go` (`TestWebDocs`): opens a few built pages, checks the static content is there and that Monaco types `sdk` as `I6Sdk`, then puts every page's example in the editor and checks it has no type errors. An API whose request has an `authorization` header gets the user's token in its example (`"Bearer " + (await sdk.auth().getValidAccessToken())`): the SDK adds that header only for APIs labeled with `token_types`. Needs `build.sh docs` first.
+- A browser test in `sdkweb_web_test.go` (`TestWebDocs`): opens a few built pages, checks the static content is there and that Monaco types `sdk` as `I6Sdk`, then puts every page's example in the editor and checks it has no type errors. An API whose request has an `authorization` header gets the user's token in its example (`"Bearer " + (await sdk.auth().getValidAccessToken())`): the SDK adds that header only for APIs labeled with `token_types`. Needs `build.sh docs` first. It also presses **Run** on a few snippets (a value, an object, a thrown error, no return) and checks the result and that the page does not wrap `fetch`, and checks that the Account box shows the user id from a saved user token.
 - One line in `sdkweb/README.md` linking to the docs.
 
 ---
@@ -280,6 +281,7 @@ Same pages, same behaviour, less code. Nothing outside the docs code changes.
 5. `layout.html.tmpl`: the config preview starts empty (`bar.js` fills it), so the page data no longer needs `BaseUrl`.
 6. `inspect.js` is removed (decision 17): no `fetch` wrapper, no `inspect(x)`, no **Show tokens** toggle. **Run** shows what the code returns (a `Resp` as its status and payload), and the requests are in the Network tab.
 7. Every method page has **Try it**; the per-module filter and the `HasTryIt` flag are gone.
+8. The home page quickstart loads the SDK from the CDN (`sdk.lp.infinity6.ai/release/sdkweb/latest/…`, the same links as the README) instead of an npm package that does not exist.
 
 **One doc check:** `docgen.mjs` only extracts; `MissingDocs(apis, funcs, sdk)` in `cmddocs.go` checks the handwritten modules too (from `sdk.json`), so there is one list and one `--allow-missing`. The "missing doc" fixture of the docgen test moves to the Go test. `SdkParam` and `SdkTypeProperty` were the same struct and are one `SdkField`; `kebabCase` is `camelz.P(s).QL()`.
 

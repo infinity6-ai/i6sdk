@@ -16,6 +16,13 @@
       </div>
     </div>
     <div class="header-panels">
+      <div id="help-panel" class="panel">
+        <div class="panel-header">
+          <span>See the requests</span>
+          <button id="btn-help" class="btn-link" type="button">How</button>
+        </div>
+        <span class="help-hint">F12 → Network &amp; Console</span>
+      </div>
       <div id="sdk-config-panel" class="panel">
         <div class="panel-header">
           <span>SDK config</span>
@@ -46,6 +53,24 @@
       <div class="modal-actions">
         <button value="cancel" class="btn btn-secondary">Cancel</button>
         <button id="btn-save-config" value="save" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="help-dialog" class="modal-content">
+    <form method="dialog">
+      <h3 class="modal-title">See the requests</h3>
+      <div class="help-body">
+        <p>The page runs the SDK exactly as your app would. Use the browser's developer tools to see what it does:</p>
+        <ol>
+          <li>Open the developer tools: <kbd>F12</kbd>, or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>I</kbd> (<kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>I</kbd> on Mac).</li>
+          <li><b>Network</b> tab, filtered by <b>Fetch/XHR</b>: every request a <b>Run</b> makes, with its headers, body and response.</li>
+          <li><b>Console</b> tab: errors, and anything you <code>console.log</code> in the code box. <code>sdk</code> is there too, to call by hand.</li>
+        </ol>
+        <p>No request in Network? The SDK answered from its cache: dataset tokens and downloaded models are kept in the browser.</p>
+      </div>
+      <div class="modal-actions">
+        <button value="close" class="btn btn-primary">Got it</button>
       </div>
     </form>
   </dialog>

@@ -135,6 +135,8 @@ function initBar() {
     }
     applyConfig();
   };
+  const help = document.getElementById("help-dialog");
+  document.getElementById("btn-help").onclick = () => help.showModal();
   document.getElementById("btn-reset-config").onclick = () => {
     localStorage.removeItem(STORAGE_KEY);
     applyConfig();

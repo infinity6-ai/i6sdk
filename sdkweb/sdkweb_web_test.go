@@ -127,6 +127,68 @@ const readDocsPageJs = `async (url, examples) => {
 	return ret;
 }`
 
+// docsRun is what Run shows for one piece of code.
+type docsRun struct {
+	Status string `json:"status"`
+	Output string `json:"output"`
+}
+
+// Puts each code in the editor, presses Run and reads the status and the
+// result. nativeFetch is false if the page wrapped window.fetch.
+const runDocsCodeJs = `async (url, codes) => {
+	const f = document.createElement("iframe");
+	f.src = url;
+	document.body.appendChild(f);
+	await new Promise((r) => (f.onload = r));
+	const w = f.contentWindow, d = w.document;
+	const start = Date.now();
+	while (!w.monacoEditor) {
+		if (Date.now() - start > 60000) throw new Error("Monaco editor did not load");
+		await new Promise((r) => setTimeout(r, 200));
+	}
+	const status = d.getElementById("result-status");
+	const runs = [];
+	for (const code of codes) {
+		w.monacoEditor.setValue(code);
+		status.textContent = "";
+		d.getElementById("btn-run-code").click();
+		while (!status.textContent || status.textContent.startsWith("Running")) await new Promise((r) => setTimeout(r, 50));
+		runs.push({ status: status.textContent.replace(/ \(\d+ms\)$/, ""), output: d.getElementById("result-output").textContent });
+	}
+	const ret = { nativeFetch: w.fetch.toString().includes("[native code]"), runs };
+	f.remove();
+	return ret;
+}`
+
+// docsAccount is what the Account box in the header shows.
+type docsAccount struct {
+	Label        string `json:"label"`
+	UserId       string `json:"userId"`
+	UserIdHidden bool   `json:"userIdHidden"`
+	Button       string `json:"button"`
+}
+
+// Opens the page with the given user token saved (or none), the way the SDK
+// saves it after sign in, and reads the Account box.
+const readDocsAccountJs = `async (url, token) => {
+	localStorage.removeItem("i6_user_user_token");
+	if (token) localStorage.setItem("i6_user_user_token", JSON.stringify(token));
+	const f = document.createElement("iframe");
+	f.src = url;
+	document.body.appendChild(f);
+	await new Promise((r) => (f.onload = r));
+	const d = f.contentWindow.document, id = d.getElementById("account-user-id");
+	const ret = {
+		label: d.getElementById("account-label").textContent,
+		userId: id.textContent,
+		userIdHidden: id.hidden,
+		button: d.getElementById("btn-auth").textContent,
+	};
+	f.remove();
+	localStorage.removeItem("i6_user_user_token");
+	return ret;
+}`
+
 var exampleCodeRe = regexp.MustCompile(`data-default-code="([^"]*)"`)
 
 // readExamples returns the Try it code of every built page, by page path.
@@ -217,5 +279,47 @@ func TestWebDocs(t *testing.T) {
 		require.NoError(t, err)
 
 		require.Empty(t, page.ExampleDiags)
+	})
+
+	t.Run("Run executes the code and shows what it returns", func(t *testing.T) {
+		type result struct {
+			NativeFetch bool      `json:"nativeFetch"`
+			Runs        []docsRun `json:"runs"`
+		}
+		res, err := brwclient.Call[result](ctx, client, runDocsCodeJs, "/target/docs/infer-run.html", []string{
+			"return 40 + 2",
+			"return { a: 1 }",
+			"throw new Error('boom')",
+			"const x = 1",
+		})
+		require.NoError(t, err)
+
+		require.True(t, res.NativeFetch, "the docs page must not wrap fetch")
+		require.Equal(t, []docsRun{
+			{Status: "Done", Output: "42"},
+			{Status: "Done", Output: "{\n  \"a\": 1\n}"},
+			{Status: "Error", Output: res.Runs[2].Output},
+			{Status: "Done", Output: "[Completed with no return value]"},
+		}, res.Runs)
+		require.True(t, strings.HasPrefix(res.Runs[2].Output, "Error: Error: boom"), res.Runs[2].Output)
+	})
+
+	t.Run("Account shows the user id when signed in", func(t *testing.T) {
+		signedOut, err := brwclient.Call[docsAccount](ctx, client, readDocsAccountJs, "/target/docs/index.html", nil)
+		require.NoError(t, err)
+		require.Equal(t, docsAccount{Label: "Not signed in", UserIdHidden: true, Button: "Sign in"}, signedOut)
+
+		token := map[string]any{
+			"user_access_token":        "test-access",
+			"user_refresh_token":       "test-refresh",
+			"user_id":                  "11111111-2222-3333-4444-555555555555",
+			"expires_at":               time.Now().Add(time.Hour).UnixMilli(),
+			"refresh_token_expires_at": time.Now().Add(24 * time.Hour).UnixMilli(),
+		}
+		signedIn, err := brwclient.Call[docsAccount](ctx, client, readDocsAccountJs, "/target/docs/index.html", token)
+		require.NoError(t, err)
+		require.Equal(t, "11111111-2222-3333-4444-555555555555", signedIn.UserId)
+		require.False(t, signedIn.UserIdHidden)
+		require.Equal(t, "Sign out", signedIn.Button)
 	})
 }

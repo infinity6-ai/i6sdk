@@ -52,6 +52,7 @@ func TestUnitDocsPages(t *testing.T) {
 				`id="field-payload-return_url"`,
 				`id="resp-payload-url"`,
 				`data-default-code="const result = await sdk.apis().dszCreateCustomerPortal({`,
+				`<span>See the requests</span>`,
 			},
 		})
 	})

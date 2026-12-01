@@ -136,6 +136,27 @@ body {
 
 #sdk-config-panel { position: relative; }
 
+.help-hint {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.help-body { font-size: 14px; line-height: 1.55; }
+
+.help-body ol { padding-left: 20px; }
+
+.help-body li { margin-bottom: 6px; }
+
+.help-body kbd {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  padding: 1px 5px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+}
+
 .config-details { position: static; }
 
 .config-summary {
