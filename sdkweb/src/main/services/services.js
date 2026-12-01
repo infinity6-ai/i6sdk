@@ -32,6 +32,20 @@ class Services {
          * @type {I6SdkConfig}
          */
         this._config = config;
+
+        const origApis = this.apis.bind(this);
+        const apisFn = () => origApis();
+        Object.defineProperty(apisFn, 'samples', {
+            get: () => origApis().samples,
+        });
+        this.apis = apisFn;
+
+        const origFuncs = this.funcs.bind(this);
+        const funcsFn = () => origFuncs();
+        Object.defineProperty(funcsFn, 'samples', {
+            get: () => origFuncs().samples,
+        });
+        this.funcs = funcsFn;
     }
 
     /**

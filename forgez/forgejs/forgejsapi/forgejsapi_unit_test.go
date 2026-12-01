@@ -199,7 +199,17 @@ func TestUnitWrite(t *testing.T) {
 
 	t.Run("with multiple path params and extra request fields", func(t *testing.T) {
 		apis := forgejsapi.NewSdk().ParseApis(ctx, []apiz.Api{routezsamplefraction.NewService().Api()})
-		want := `class Apis {
+		want := `class ApiSamples {
+  /**
+   * Sample request for sampleFraction
+   * @returns {apiSampleFractionReq}
+   */
+  sampleFraction() {
+    return {"headers":{"x_i6_trace_id":""},"params":{"denominator":0,"numerator":0},"payload":{"messages":[{"message":""}],"reason":""},"query":{"precision":0,"smsg":{"message":""}}};
+  }
+}
+
+class Apis {
 
   /**
    * Constructs an Ingest client instance.
@@ -211,6 +221,7 @@ func TestUnitWrite(t *testing.T) {
      * @type {Services}
      */
     this._services = services;
+    this.samples = new ApiSamples();
   }
 
   /**
@@ -234,7 +245,7 @@ func TestUnitWrite(t *testing.T) {
   }
 }
 
-export { Apis };
+export { Apis, ApiSamples };
 `
 		check(t, testScenario{
 			in:   apis,
@@ -278,7 +289,17 @@ export { Apis };
 		require.Equal(t, "models.CustomReq", props[0].GoTyp)
 
 		apis := &apispecz.Apis{Apis: []*apispecz.Api{api}}
-		want := `class Apis {
+		want := `class ApiSamples {
+  /**
+   * Sample request for customAction
+   * @returns {apiCustomActionReq}
+   */
+  customAction() {
+    return {"payload":""};
+  }
+}
+
+class Apis {
 
   /**
    * Constructs an Ingest client instance.
@@ -290,6 +311,7 @@ export { Apis };
      * @type {Services}
      */
     this._services = services;
+    this.samples = new ApiSamples();
   }
 
   /**
@@ -311,7 +333,7 @@ export { Apis };
   }
 }
 
-export { Apis };
+export { Apis, ApiSamples };
 `
 		check(t, testScenario{
 			in:   apis,

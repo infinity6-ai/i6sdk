@@ -81,6 +81,18 @@ class I6Sdk {
       ...DEFAULT_CONFIG,
       ...config,
     })
+
+    const apisFn = () => this._service.apis()
+    Object.defineProperty(apisFn, 'samples', {
+      get: () => this._service.apis().samples,
+    })
+    this.apis = apisFn
+
+    const funcsFn = () => this._service.funcs()
+    Object.defineProperty(funcsFn, 'samples', {
+      get: () => this._service.funcs().samples,
+    })
+    this.funcs = funcsFn
   }
 
   /**

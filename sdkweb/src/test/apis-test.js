@@ -114,6 +114,35 @@
             assert.strictEqual(getHeader("Authorization"), "Bearer mock-ds-token-abc")
         })
 
+        QUnit.test("apis and funcs samples provide empty request templates", async function (assert) {
+            const sdk = new I6Sdk()
+
+            // 1. Property access: sdk.apis.samples.<endpoint>()
+            const portalSample = sdk.apis.samples.dszCreateCustomerPortal()
+            assert.deepEqual(portalSample, {
+                params: { dataset: "" },
+                payload: { locale: "", return_url: "" }
+            })
+
+            // 2. Method access: sdk.apis().samples.<endpoint>()
+            assert.deepEqual(sdk.apis().samples.dszCreateCustomerPortal(), portalSample)
+
+            // 3. Funcs property access: sdk.funcs.samples.<func>()
+            const fbtSample = sdk.funcs.samples.productRelevanceFashionFbtV1()
+            assert.deepEqual(fbtSample, {
+                input: {
+                    dataset: "",
+                    session_id: "",
+                    skus: [{ sku_id: "" }],
+                    user_id: ""
+                },
+                partitions: { store_id: "" }
+            })
+
+            // 4. Funcs method access: sdk.funcs().samples.<func>()
+            assert.deepEqual(sdk.funcs().samples.productRelevanceFashionFbtV1(), fbtSample)
+        })
+
     })
 
 })(QUnit)
