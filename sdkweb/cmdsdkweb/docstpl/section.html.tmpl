@@ -19,8 +19,9 @@
       <div class="card">
         <div class="card-header">
           {{if .Method}}<span class="badge badge-sm badge-{{lower .Method}}">{{.Method}}</span>{{end}}
-          <a href="{{$.BaseRelativePath}}{{.Url}}" class="card-title"><code>{{$.CallPath}}.{{.Title}}</code></a>
+          <a href="{{$.BaseRelativePath}}{{.Url}}" class="card-title">{{.Title}}</a>
         </div>
+        <code class="card-call">{{$.CallPath}}.{{.Title}}</code>
         <p class="card-desc">{{.Summary}}</p>
       </div>
       {{end}}

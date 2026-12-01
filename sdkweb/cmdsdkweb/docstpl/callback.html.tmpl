@@ -3,10 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <title>i6 Auth Callback</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="favicon.png">
   <link rel="stylesheet" href="docs.css">
 </head>
 <body class="callback-body">
   <div class="callback-card">
+    <picture>
+      <source srcset="i6-logo-white.png" media="(prefers-color-scheme: dark)">
+      <img src="i6-logo.png" alt="infinity6" class="logo-img">
+    </picture>
+    <div class="spinner" aria-hidden="true"></div>
     <h2>Completing sign in...</h2>
     <p id="callback-msg">Please wait while authentication completes.</p>
   </div>

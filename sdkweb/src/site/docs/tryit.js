@@ -76,11 +76,23 @@
       const monaco = await loadMonaco();
       container.querySelector(".fallback-code").style.display = "none";
 
-      const isDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      // Navy, like the code blocks (--code-bg in docs.css).
+      const bg = window.matchMedia("(prefers-color-scheme: dark)").matches ? "#040c18" : "#071a31";
+      monaco.editor.defineTheme("i6", {
+        base: "vs-dark",
+        inherit: true,
+        rules: [],
+        colors: {
+          "editor.background": bg,
+          "editor.lineHighlightBackground": "#ffffff0a",
+          "editorLineNumber.foreground": "#4d6380",
+          "editorLineNumber.activeForeground": "#9fb4cc",
+        },
+      });
       window.monacoEditor = monaco.editor.create(container, {
         value: defaultCode,
         language: "javascript",
-        theme: isDark ? "vs-dark" : "vs",
+        theme: "i6",
         automaticLayout: true,
         minimap: { enabled: false },
         scrollBeyondLastLine: false,

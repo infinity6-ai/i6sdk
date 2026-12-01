@@ -336,13 +336,13 @@ func newSiteGenerator(opts DocsOptions, apis []*apispecz.Api, funcs []*moldsdkfu
 	g := &siteGenerator{opts: opts, apis: apis, sdkFuncs: funcs, sdkData: sdk}
 
 	for _, mod := range sdk.Modules {
-		item := NavItem{Id: mod.Id, Title: mod.Name, Url: mod.Id + ".html", Summary: mod.Summary}
+		item := NavItem{Id: mod.Id, Title: mod.Name, Url: mod.Id + ".html", Summary: plainText(mod.Summary)}
 		for _, m := range mod.Methods {
 			item.SubItems = append(item.SubItems, NavItem{
 				Id:      moduleMethodId(mod, m),
 				Title:   m.Name,
 				Url:     moduleMethodSlug(mod, m),
-				Summary: m.Summary,
+				Summary: plainText(m.Summary),
 			})
 		}
 		g.navModules = append(g.navModules, item)
@@ -360,7 +360,7 @@ func newSiteGenerator(opts DocsOptions, apis []*apispecz.Api, funcs []*moldsdkfu
 			Title:   apiFuncName(api.Spec.CamelId),
 			Url:     "apis/" + api.Spec.Id + ".html",
 			Method:  api.Spec.Method,
-			Summary: schemamold.DescSummary(api.Spec.Desc),
+			Summary: plainText(schemamold.DescSummary(api.Spec.Desc)),
 		})
 	}
 
@@ -369,7 +369,7 @@ func newSiteGenerator(opts DocsOptions, apis []*apispecz.Api, funcs []*moldsdkfu
 			Id:      fn.Spec.Id,
 			Title:   sdkFuncName(fn.Spec.CamelId, fn.Spec.Version),
 			Url:     "functions/" + fn.Spec.Id + ".html",
-			Summary: schemamold.DescSummary(fn.Spec.Desc),
+			Summary: plainText(schemamold.DescSummary(fn.Spec.Desc)),
 		})
 	}
 	return g
@@ -392,6 +392,13 @@ func (g *siteGenerator) page(title, description, section, baseRelativePath strin
 		NavApis:          g.navApis,
 		NavFunctions:     g.navFunctions,
 	}
+}
+
+// plainText is doc Markdown for places that show plain text (nav, cards):
+// `code` and {@link X} become their text.
+func plainText(s string) string {
+	s = reJsDocLink.ReplaceAllString(s, "$1")
+	return strings.ReplaceAll(s, "`", "")
 }
 
 // linkTo is the page of a {@link Target} or {@link Class#method}.
@@ -609,11 +616,12 @@ func (g *siteGenerator) writeSitemap() error {
 	return g.write("sitemap.xml", tmpl, "sitemap.xml.tmpl", map[string]any{"Urls": urls})
 }
 
-// copyAssets copies the page JS/CSS and the SDK bundle next to the pages.
-// A missing source is skipped (the unit tests run without a build).
+// copyAssets copies the page JS/CSS/images, the favicon and the SDK bundle
+// next to the pages. A missing source is skipped (the unit tests run without
+// a build).
 func (g *siteGenerator) copyAssets() error {
 	files, _ := filepath.Glob(filepath.Join("src", "site", "docs", "*"))
-	files = append(files, filepath.Join("dist", "bundle", "i6sdkweb.min.js"))
+	files = append(files, filepath.Join("src", "site", "favicon.png"), filepath.Join("dist", "bundle", "i6sdkweb.min.js"))
 	for _, src := range files {
 		b, err := os.ReadFile(src)
 		if os.IsNotExist(err) {

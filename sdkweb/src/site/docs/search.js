@@ -25,4 +25,13 @@
       input.blur();
     }
   });
+
+  // "/" focuses the search, unless the user is typing somewhere (the editor).
+  document.addEventListener("keydown", (e) => {
+    const typing = e.target.closest("input, textarea, [contenteditable], .monaco-editor");
+    if (e.key === "/" && !typing) {
+      e.preventDefault();
+      input.focus();
+    }
+  });
 })();

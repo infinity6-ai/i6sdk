@@ -287,6 +287,8 @@ Same pages, same behaviour, less code. Nothing outside the docs code changes.
 
 **What changed in the pages:** list items in responses now show their fields (for example `payload.plans.tier`); a method that two modules share (`logout`, `refresh`, …) is highlighted only in its own module in the nav. The docs code went from about 2,630 lines to about 1,770.
 
+**Look and brand (for clients):** the infinity6 logo in the header (`src/site/docs/i6-logo.png`, and `i6-logo-white.png` in dark mode, both from `i6go-datasetmanager/static/assets/images`), the brand mark (`src/site/favicon.png`) as favicon, and a palette taken from the logo: navy text, brand blue for links and buttons, and the blue-to-orange gradient as a thin stripe on the header, dialogs and feature cards. The home page has a hero and numbered quickstart steps; the code boxes and the editor are navy; method names in the nav and cards stay on one line (full name in the tooltip); the field tables have fixed column widths so long type names wrap; the 404 and sign-in pages have their own branded card; `/` focuses the search; a footer closes every page. Light and dark mode, and a phone layout where the nav moves above the content.
+
 ---
 
 ## Risks

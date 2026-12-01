@@ -5,14 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{{.Title}} — i6 SDK</title>
   {{if .Description}}<meta name="description" content="{{.Description}}">{{end}}
+  <link rel="icon" type="image/png" href="{{.BaseRelativePath}}favicon.png">
   <link rel="stylesheet" href="{{.BaseRelativePath}}docs.css">
 </head>
 <body>
   <header id="top-bar">
     <div class="header-brand">
-      <a href="{{.BaseRelativePath}}index.html" class="logo">i6 SDK Reference</a>
+      <a href="{{.BaseRelativePath}}index.html" class="logo" aria-label="infinity6 Web SDK reference">
+        <picture>
+          <source srcset="{{.BaseRelativePath}}i6-logo-white.png" media="(prefers-color-scheme: dark)">
+          <img src="{{.BaseRelativePath}}i6-logo.png" alt="infinity6" class="logo-img">
+        </picture>
+        <span class="logo-product">Web SDK</span>
+      </a>
       <div class="search-box">
-        <input type="search" id="search-input" placeholder="Search methods & types..." autocomplete="off">
+        <input type="search" id="search-input" placeholder="Search methods & types" autocomplete="off">
+        <kbd class="search-key">/</kbd>
       </div>
     </div>
     <div class="header-panels">
@@ -87,7 +95,7 @@
             <ul class="nav-sublist">
               {{range .SubItems}}
               <li class="nav-subitem {{if eq $.MethodId .Id}}active{{end}}">
-                <a href="{{$.BaseRelativePath}}{{.Url}}">{{.Title}}</a>
+                <a href="{{$.BaseRelativePath}}{{.Url}}" title="{{.Title}}"><span class="nav-label">{{.Title}}</span></a>
               </li>
               {{end}}
             </ul>
@@ -101,7 +109,7 @@
         <ul class="nav-list">
           {{range .NavApis}}
           <li class="nav-subitem {{if eq $.MethodId .Id}}active{{end}}">
-            <a href="{{$.BaseRelativePath}}{{.Url}}"><span class="badge badge-{{lower .Method}}">{{.Method}}</span> {{.Title}}</a>
+            <a href="{{$.BaseRelativePath}}{{.Url}}" title="{{.Title}}"><span class="badge badge-{{lower .Method}}">{{.Method}}</span><span class="nav-label">{{.Title}}</span></a>
           </li>
           {{end}}
         </ul>
@@ -112,7 +120,7 @@
         <ul class="nav-list">
           {{range .NavFunctions}}
           <li class="nav-subitem {{if eq $.MethodId .Id}}active{{end}}">
-            <a href="{{$.BaseRelativePath}}{{.Url}}">{{.Title}}</a>
+            <a href="{{$.BaseRelativePath}}{{.Url}}" title="{{.Title}}"><span class="nav-label">{{.Title}}</span></a>
           </li>
           {{end}}
         </ul>
@@ -122,6 +130,10 @@
 
     <main id="content">
       {{template "content" .}}
+      <footer class="site-footer">
+        <span>© infinity6</span>
+        <span>i6 Web SDK reference</span>
+      </footer>
     </main>
   </div>
 
