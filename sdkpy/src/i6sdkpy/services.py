@@ -108,12 +108,14 @@ class I6Client:
             self._dash = Dash(self, fs=self.fs(), downloader=self.downloader())
         return self._dash
 
+    @property
     def apis(self) -> Apis:
         """Returns the generated low-level APIs client."""
         if self._apis is None:
             self._apis = Apis(self)
         return self._apis
 
+    @property
     def funcs(self) -> SdkFuncs:
         """Returns the generated high-level SDK workflow functions client."""
         if self._funcs is None:

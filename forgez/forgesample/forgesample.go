@@ -2,6 +2,9 @@ package forgesample
 
 import (
 	"context"
+	"fmt"
+	"maps"
+	"slices"
 	"strings"
 
 	"github.com/infinity6-ai/gox/routez/apispecz"
@@ -155,3 +158,43 @@ func IndexTypedefs(tdfs *typeastz.Typedefs) map[string]*typeastz.Typedef {
 	}
 	return m
 }
+
+// ToPythonLiteral formats an in-memory sample value into a valid Python literal string.
+func ToPythonLiteral(v any) string {
+	if v == nil {
+		return "None"
+	}
+	switch val := v.(type) {
+	case string:
+		return fmt.Sprintf("%q", val)
+	case int, int8, int16, int32, int64, uint, uint8, uint16, uint32, uint64:
+		return fmt.Sprintf("%d", val)
+	case float32, float64:
+		return fmt.Sprintf("%v", val)
+	case bool:
+		if val {
+			return "True"
+		}
+		return "False"
+	case []any:
+		var items []string
+		for _, item := range val {
+			items = append(items, ToPythonLiteral(item))
+		}
+		return "[" + strings.Join(items, ", ") + "]"
+	case map[string]any:
+		if len(val) == 0 {
+			return "{}"
+		}
+		keys := slices.Collect(maps.Keys(val))
+		slices.Sort(keys)
+		var pairs []string
+		for _, k := range keys {
+			pairs = append(pairs, fmt.Sprintf("%q: %s", k, ToPythonLiteral(val[k])))
+		}
+		return "{" + strings.Join(pairs, ", ") + "}"
+	default:
+		return `""`
+	}
+}
+

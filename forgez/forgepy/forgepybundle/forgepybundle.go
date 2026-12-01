@@ -95,7 +95,7 @@ func WriteFiles(ctx context.Context, opts Options) map[string]string {
 	apisCode.WriteString("from ..invoker import Resp, ServiceOptions\n")
 	apisCode.WriteString("from .types import *\n\n\n")
 	apisCode.WriteString(forgepyapi.Write(ctx, py.Apis))
-	apisCode.WriteString("\n\n__all__ = [\"Apis\"]\n")
+	apisCode.WriteString("\n\n__all__ = [\"Apis\", \"ApiSamples\"]\n")
 	files["apis.py"] = apisCode.String()
 
 	// 3. sdkfuncs.py
@@ -106,18 +106,20 @@ func WriteFiles(ctx context.Context, opts Options) map[string]string {
 	sdkfuncsCode.WriteString("from ..invoker import Resp, ServiceOptions\n")
 	sdkfuncsCode.WriteString("from .types import *\n\n\n")
 	sdkfuncsCode.WriteString(forgepysdkfunc.Write(ctx, py.SdkFuncs))
-	sdkfuncsCode.WriteString("\n\n__all__ = [\"SdkFuncs\"]\n")
+	sdkfuncsCode.WriteString("\n\n__all__ = [\"SdkFuncs\", \"FuncSamples\"]\n")
 	files["sdkfuncs.py"] = sdkfuncsCode.String()
 
 	// 4. __init__.py
 	var initCode strings.Builder
 	initCode.WriteString("\"\"\"Generated i6 SDK APIs, schemas, and workflows.\"\"\"\n\n")
-	initCode.WriteString("from .apis import Apis\n")
-	initCode.WriteString("from .sdkfuncs import SdkFuncs\n")
+	initCode.WriteString("from .apis import Apis, ApiSamples\n")
+	initCode.WriteString("from .sdkfuncs import SdkFuncs, FuncSamples\n")
 	initCode.WriteString("from .types import *\n\n")
 	initCode.WriteString("__all__ = [\n")
 	initCode.WriteString("    \"Apis\",\n")
+	initCode.WriteString("    \"ApiSamples\",\n")
 	initCode.WriteString("    \"SdkFuncs\",\n")
+	initCode.WriteString("    \"FuncSamples\",\n")
 	initCode.WriteString("]\n")
 	files["__init__.py"] = initCode.String()
 

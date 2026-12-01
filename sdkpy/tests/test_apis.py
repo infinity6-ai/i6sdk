@@ -147,6 +147,34 @@ class TestApis(unittest.TestCase):
         self.assertFalse(hasattr(client, "sdk_funcs"))
         self.assertFalse(hasattr(client, "sdkFuncs"))
 
+    def test_apis_and_funcs_samples(self) -> None:
+        client = I6Client(I6SdkConfig())
+
+        # 1. Test client.apis.samples.<endpoint>()
+        portal_sample = client.apis.samples.dsz_create_customer_portal()
+        self.assertEqual(portal_sample, {"params": {"dataset": ""}, "payload": {"locale": "", "return_url": ""}})
+
+        # 2. Test client.apis().samples.<endpoint>() callable compatibility
+        self.assertEqual(client.apis().samples.dsz_create_customer_portal(), portal_sample)
+
+        # 3. Test client.funcs.samples.<workflow>()
+        fbt_sample = client.funcs.samples.product_relevance_fashion_fbt_v1()
+        self.assertEqual(
+            fbt_sample,
+            {
+                "input": {
+                    "dataset": "",
+                    "session_id": "",
+                    "skus": [{"sku_id": ""}],
+                    "user_id": "",
+                },
+                "partitions": {"store_id": ""},
+            },
+        )
+
+        # 4. Test client.funcs().samples.<workflow>() callable compatibility
+        self.assertEqual(client.funcs().samples.product_relevance_fashion_fbt_v1(), fbt_sample)
+
 
 if __name__ == "__main__":
     unittest.main()
