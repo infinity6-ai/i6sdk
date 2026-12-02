@@ -15,9 +15,21 @@ type tlogger logz.Type
 
 var logger = logz.Create(tlogger(true))
 
+func resolveFuncGroup(id string) string {
+	clean := strings.TrimPrefix(id, "product-")
+	parts := strings.Split(clean, "-")
+	if len(parts) > 0 && parts[0] != "" {
+		return parts[0]
+	}
+	return "relevance"
+}
+
 // New constructs the 'list' command under 'i6 funcs'.
 func New(ctx context.Context) *cobra.Command {
-	var typeFilter string
+	var (
+		typeFilter  string
+		groupFilter string
+	)
 
 	cmd := &cobra.Command{
 		Use:   "list",
@@ -33,7 +45,7 @@ func New(ctx context.Context) *cobra.Command {
 			}
 
 			funcs := apicollectionz.Funcs()
-			headers := []string{"Function ID", "Type", "Version", "Description"}
+			headers := []string{"Group", "Function ID", "Type", "Version", "Description"}
 			var rows [][]string
 			var quietIds []string
 			var jsonList []map[string]any
@@ -43,6 +55,11 @@ func New(ctx context.Context) *cobra.Command {
 					continue
 				}
 				spec := fn.SdkFuncSpec()
+				group := resolveFuncGroup(spec.Id)
+
+				if groupFilter != "" && !strings.EqualFold(group, groupFilter) {
+					continue
+				}
 				if typeFilter != "" && !strings.EqualFold(string(spec.Typ), typeFilter) {
 					continue
 				}
@@ -55,6 +72,7 @@ func New(ctx context.Context) *cobra.Command {
 				}
 
 				rows = append(rows, []string{
+					group,
 					spec.Id,
 					string(spec.Typ),
 					spec.Version,
@@ -62,6 +80,7 @@ func New(ctx context.Context) *cobra.Command {
 				})
 				quietIds = append(quietIds, spec.Id)
 				jsonList = append(jsonList, map[string]any{
+					"group":       group,
 					"id":          spec.Id,
 					"type":        spec.Typ,
 					"version":     spec.Version,
@@ -71,7 +90,7 @@ func New(ctx context.Context) *cobra.Command {
 			}
 
 			sort.Slice(rows, func(i, j int) bool {
-				return rows[i][0] < rows[j][0]
+				return rows[i][1] < rows[j][1]
 			})
 
 			data := outfmt.Data{
@@ -85,6 +104,7 @@ func New(ctx context.Context) *cobra.Command {
 		},
 	}
 
+	cmd.Flags().StringVar(&groupFilter, "group", "", "Filter by product group (relevance)")
 	cmd.Flags().StringVar(&typeFilter, "type", "", "Filter by function type (client_query|client_infer)")
 
 	return cmd

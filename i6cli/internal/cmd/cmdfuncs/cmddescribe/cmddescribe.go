@@ -20,8 +20,33 @@ type tlogger logz.Type
 
 var logger = logz.Create(tlogger(true))
 
+func resolveFuncGroup(id string) string {
+	clean := strings.TrimPrefix(id, "product-")
+	parts := strings.Split(clean, "-")
+	if len(parts) > 0 && parts[0] != "" {
+		return parts[0]
+	}
+	return "relevance"
+}
+
 func resolveFuncId(query string) (sdkfuncz.Func, error) {
 	funcs := apicollectionz.Funcs()
+
+	if strings.Contains(query, "/") {
+		parts := strings.SplitN(query, "/", 2)
+		grp, action := strings.ToLower(parts[0]), strings.ToLower(parts[1])
+		for _, fn := range funcs {
+			id := fn.SdkFuncSpec().Id
+			if resolveFuncGroup(id) == grp {
+				cleanAction := strings.TrimPrefix(strings.TrimPrefix(id, "product-"), grp+"-")
+				if strings.EqualFold(id, action) ||
+					strings.EqualFold(cleanAction, action) ||
+					strings.HasSuffix(strings.ToLower(id), action) {
+					return fn, nil
+				}
+			}
+		}
+	}
 
 	// 1. Exact match
 	for _, fn := range funcs {

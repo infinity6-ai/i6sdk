@@ -45,6 +45,23 @@ func TestUnitApisDescribe(t *testing.T) {
 		require.Contains(t, out, `"return_url": ""`)
 	})
 
+	t.Run("Describes API endpoint with scoped group/action syntax", func(t *testing.T) {
+		cmd := cmddescribe.New(t.Context())
+		cmd.PersistentFlags().String("format", "", "Format")
+
+		outBuf := new(bytes.Buffer)
+		cmd.SetOut(outBuf)
+		cmd.SetArgs([]string{"user/auth-me"})
+
+		err := cmd.ExecuteContext(t.Context())
+		require.NoError(t, err)
+
+		out := outBuf.String()
+		require.Contains(t, out, "user-auth-me")
+		require.Contains(t, out, "GET")
+		require.Contains(t, out, "/api/userz/auth/me")
+	})
+
 	t.Run("Fails with not found for non-existent API", func(t *testing.T) {
 		cmd := cmddescribe.New(t.Context())
 		cmd.PersistentFlags().String("format", "", "Format")

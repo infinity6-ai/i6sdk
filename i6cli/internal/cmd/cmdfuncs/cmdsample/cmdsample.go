@@ -12,7 +12,34 @@ import (
 	"github.com/spf13/cobra"
 )
 
+func resolveFuncGroup(id string) string {
+	clean := strings.TrimPrefix(id, "product-")
+	parts := strings.Split(clean, "-")
+	if len(parts) > 0 && parts[0] != "" {
+		return parts[0]
+	}
+	return "relevance"
+}
+
 func findFunc(id string) (sdkfuncz.Func, error) {
+	if strings.Contains(id, "/") {
+		parts := strings.SplitN(id, "/", 2)
+		grp, action := strings.ToLower(parts[0]), strings.ToLower(parts[1])
+		for _, fn := range apicollectionz.Funcs() {
+			if fn == nil {
+				continue
+			}
+			spec := fn.SdkFuncSpec()
+			if resolveFuncGroup(spec.Id) == grp {
+				cleanAction := strings.TrimPrefix(strings.TrimPrefix(spec.Id, "product-"), grp+"-")
+				if strings.EqualFold(spec.Id, action) ||
+					strings.EqualFold(cleanAction, action) ||
+					strings.HasSuffix(strings.ToLower(spec.Id), action) {
+					return fn, nil
+				}
+			}
+		}
+	}
 	for _, fn := range apicollectionz.Funcs() {
 		if strings.EqualFold(fn.SdkFuncSpec().Id, id) {
 			return fn, nil
