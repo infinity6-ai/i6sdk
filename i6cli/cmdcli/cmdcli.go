@@ -70,6 +70,9 @@ import (
 	// Authentication and session command group
 	rootCmd.AddCommand(cmdauth.New(ctx))
 
+	// Top-level 'whoami' convenience command alias pointing to 'auth me'
+	rootCmd.AddCommand(cmdauth.NewWhoami(ctx))
+
 	// Profile token audit and management command group
 	rootCmd.AddCommand(cmdtokens.New(ctx))
 

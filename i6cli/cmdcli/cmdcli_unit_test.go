@@ -72,6 +72,18 @@ func TestUnitCmdcli(t *testing.T) {
 		require.Equal(t, "main\n", buf.String())
 	})
 
+	t.Run("Whoami help executes through root command", func(t *testing.T) {
+		cmd := cmdcli.Prepare(t.Context())
+		buf := new(bytes.Buffer)
+		cmd.SetOut(buf)
+		cmd.SetArgs([]string{"whoami", "--help"})
+
+		code := cmdcli.ExecuteWithCode(t.Context(), cmd)
+		require.Equal(t, exitcode.Success, code)
+		require.Contains(t, buf.String(), "whoami")
+		require.Contains(t, buf.String(), "auth me")
+	})
+
 	t.Run("Auth status executes through root command", func(t *testing.T) {
 		t.Setenv("HOME", t.TempDir())
 		cmd := cmdcli.Prepare(t.Context())

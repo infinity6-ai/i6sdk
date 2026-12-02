@@ -22,6 +22,7 @@ func TestUnitCmdAuth(t *testing.T) {
 		}
 
 		require.True(t, subcommands["login"])
+		require.True(t, subcommands["me"])
 		require.True(t, subcommands["token"])
 		require.True(t, subcommands["status"])
 		require.True(t, subcommands["inspect"])
@@ -39,6 +40,7 @@ func TestUnitCmdAuth(t *testing.T) {
 
 		out := outBuf.String()
 		require.Contains(t, out, "login")
+		require.Contains(t, out, "me")
 		require.Contains(t, out, "token")
 		require.Contains(t, out, "status")
 		require.Contains(t, out, "inspect")
