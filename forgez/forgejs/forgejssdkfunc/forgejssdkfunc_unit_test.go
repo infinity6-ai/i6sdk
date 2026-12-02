@@ -72,22 +72,22 @@ func TestUnitWrite(t *testing.T) {
 	t.Run("with gotyp in input and output", func(t *testing.T) {
 		fn := &moldsdkfunc.SdkFunc{
 			Spec: moldsdkfunc.SdkFuncSpec{
-				Id:      "product-custom-task",
-				CamelId: "sdkFuncProductCustomTask",
+				Id:      "product-relevance-fashion-fbt",
+				CamelId: "sdkFuncProductRelevanceFashionFbt",
 				Version: "v1",
 				Typ:     sdkfuncz.TypClientInfer,
 			},
 			Req: moldsdkfunc.Req{
 				Input: typeastz.Typedef{
-					Head: &typeastz.Tuple{Typ: "sdkFuncProductCustomTaskInput", GoTyp: "models.CustomInput", Name: "input"},
+					Head: &typeastz.Tuple{Typ: "sdkFuncProductRelevanceFashionFbtInput", GoTyp: "models.CustomInput", Name: "input"},
 				},
 				Partitions: typeastz.Typedef{
-					Head: &typeastz.Tuple{Typ: "sdkFuncProductCustomTaskPartitions", GoTyp: "models.CustomPartitions", Name: "partitions"},
+					Head: &typeastz.Tuple{Typ: "sdkFuncProductRelevanceFashionFbtPartitions", GoTyp: "models.CustomPartitions", Name: "partitions"},
 				},
 			},
 			Resp: moldsdkfunc.Resp{
 				Output: typeastz.Typedef{
-					Head: &typeastz.Tuple{Typ: "sdkFuncProductCustomTaskOutput", GoTyp: "models.CustomOutput", Name: "output"},
+					Head: &typeastz.Tuple{Typ: "sdkFuncProductRelevanceFashionFbtOutput", GoTyp: "models.CustomOutput", Name: "output"},
 				},
 			},
 		}
@@ -97,7 +97,7 @@ func TestUnitWrite(t *testing.T) {
 		require.Len(t, allTds, 4) // req, resp, enriched, selected
 		var reqTd *typeastz.Typedef
 		for _, td := range allTds {
-			if td.Head.Name == "sdkFuncProductCustomTaskReq" {
+			if td.Head.Name == "sdkFuncProductRelevanceFashionFbtReq" {
 				reqTd = td
 				break
 			}
@@ -112,13 +112,27 @@ func TestUnitWrite(t *testing.T) {
 		check(t, testScenario{
 			in: []*moldsdkfunc.SdkFunc{fn},
 			mustContain: []string{
-				"class CustomFuncSamples {",
-				"taskV1() {",
-				"class CustomFuncs {",
-				"async taskV1(req, selectResults, opts) {",
+				"class RelevanceFuncSamples {",
+				"fashionFbtV1() {",
+				"class RelevanceFuncs {",
+				"async fashionFbtV1(req, selectResults, opts) {",
 				"class SdkFuncs {",
-				"async productCustomTaskV1(req, selectResults, opts) {",
+				"async productRelevanceFashionFbtV1(req, selectResults, opts) {",
 			},
+		})
+	})
+
+	t.Run("panics when func is not registered in apicollectionz", func(t *testing.T) {
+		fn := &moldsdkfunc.SdkFunc{
+			Spec: moldsdkfunc.SdkFuncSpec{
+				Id:      "unregistered-func",
+				CamelId: "sdkFuncUnregistered",
+				Version: "v1",
+				Typ:     sdkfuncz.TypClientInfer,
+			},
+		}
+		require.Panics(t, func() {
+			forgejssdkfunc.Write(ctx, []*moldsdkfunc.SdkFunc{fn})
 		})
 	})
 

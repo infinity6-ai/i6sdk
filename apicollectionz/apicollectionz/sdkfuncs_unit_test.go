@@ -68,4 +68,10 @@ func TestUnitFuncGroup(t *testing.T) {
 	require.Equal(t, "relevance", apicollectionz.FuncGroup("product-relevance-fashion-fbt"))
 	require.Equal(t, "relevance", apicollectionz.FuncGroup("product-relevance-fashion-dash-funnel"))
 	require.Equal(t, "", apicollectionz.FuncGroup("non-existent-func"))
+
+	for _, fn := range apicollectionz.Funcs() {
+		spec := fn.SdkFuncSpec()
+		grp := apicollectionz.FuncGroup(spec.Id)
+		require.NotEmpty(t, grp, "func %s must have a registered group", spec.Id)
+	}
 }

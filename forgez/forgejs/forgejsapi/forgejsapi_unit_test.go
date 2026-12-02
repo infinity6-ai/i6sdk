@@ -225,18 +225,19 @@ func TestUnitWrite(t *testing.T) {
 	t.Run("with gotyp in request and response payload", func(t *testing.T) {
 		api := &apispecz.Api{
 			Spec: apispecz.ApiSpec{
-				CamelId: "apiCustomAction",
+				Id:      "dsz-create-customer-portal",
+				CamelId: "apiDszCreateCustomerPortal",
 				Method:  "POST",
 				Path:    "/api/custom/action",
 			},
 			Req: apispecz.Req{
 				Payload: typeastz.Typedef{
-					Head: &typeastz.Tuple{Typ: "apiCustomActionReqPayload", GoTyp: "models.CustomReq", Name: "payload"},
+					Head: &typeastz.Tuple{Typ: "apiDszCreateCustomerPortalReqPayload", GoTyp: "models.CustomReq", Name: "payload"},
 				},
 			},
 			Resp: apispecz.Resp{
 				Payload: typeastz.Typedef{
-					Head: &typeastz.Tuple{Typ: "apiCustomActionRespPayload", GoTyp: "models.CustomResp", Name: "payload"},
+					Head: &typeastz.Tuple{Typ: "apiDszCreateCustomerPortalRespPayload", GoTyp: "models.CustomResp", Name: "payload"},
 				},
 			},
 		}
@@ -246,7 +247,7 @@ func TestUnitWrite(t *testing.T) {
 		require.Len(t, allTds, 2)
 		var reqTd *typeastz.Typedef
 		for _, td := range allTds {
-			if td.Head.Name == "apiCustomActionReq" {
+			if td.Head.Name == "apiDszCreateCustomerPortalReq" {
 				reqTd = td
 				break
 			}
@@ -262,9 +263,9 @@ func TestUnitWrite(t *testing.T) {
 			in: apis,
 			mustContain: []string{
 				"class DatasetApiSamples {",
-				"customAction() {",
+				"createCustomerPortal() {",
 				"class DatasetApis {",
-				"async customAction(req, opts) {",
+				"async createCustomerPortal(req, opts) {",
 				"class Apis {",
 			},
 		})
@@ -273,7 +274,8 @@ func TestUnitWrite(t *testing.T) {
 	t.Run("servname label uses the service url", func(t *testing.T) {
 		api := &apispecz.Api{
 			Spec: apispecz.ApiSpec{
-				CamelId: "apiCustomAction",
+				Id:      "tfz-model-predict",
+				CamelId: "apiTfzModelPredict",
 				Method:  "POST",
 				Path:    "/api/custom/{id}",
 				Desc:    &schemaz.Desc{Name: "Custom", Summary: "Custom action", Labels: map[string]string{"servname": "tfinfer"}},
@@ -282,6 +284,20 @@ func TestUnitWrite(t *testing.T) {
 		got := forgejsapi.Write(ctx, []*apispecz.Api{api})
 		require.Contains(t, got, "url: `${this._services.config().servUrls?.[\"tfinfer\"] || \"\"}/api/custom/{id}`,")
 		require.NotContains(t, got, "path:")
+	})
+
+	t.Run("panics when api is not registered in apicollectionz", func(t *testing.T) {
+		api := &apispecz.Api{
+			Spec: apispecz.ApiSpec{
+				Id:      "unregistered-api",
+				CamelId: "apiUnregistered",
+				Method:  "POST",
+				Path:    "/api/unregistered",
+			},
+		}
+		require.Panics(t, func() {
+			forgejsapi.Write(ctx, []*apispecz.Api{api})
+		})
 	})
 }
 

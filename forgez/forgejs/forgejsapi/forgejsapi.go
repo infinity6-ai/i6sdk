@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/infinity6-ai/gox/commonz/errorz"
+	"github.com/infinity6-ai/gox/commonz/validation/checker"
 	"github.com/infinity6-ai/gox/routez/apispecz"
 	"github.com/infinity6-ai/gox/schemaz/schemamold"
 	"github.com/infinity6-ai/i6sdk/apicollectionz/apicollectionz"
@@ -100,9 +101,7 @@ func WriteV2(ctx context.Context, apis []*apispecz.Api) string {
 
 	for _, api := range apis {
 		grpId := apicollectionz.ApiGroup(api.Spec.Id)
-		if grpId == "" {
-			grpId = "dataset"
-		}
+		checker.True(grpId != "", "api %q has no registered group in apicollectionz; please add it to an API group in apicollectionz/apis.go", api.Spec.Id)
 		gi, ok := groupsMap[grpId]
 		if !ok {
 			gi = &groupInfo{id: grpId, className: strings.Title(grpId) + "Apis", samplesName: strings.Title(grpId) + "ApiSamples"}

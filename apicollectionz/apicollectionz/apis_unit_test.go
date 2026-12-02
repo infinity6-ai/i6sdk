@@ -140,4 +140,10 @@ func TestUnitApiGroup(t *testing.T) {
 	require.Equal(t, "pipe", apicollectionz.ApiGroup("pipez-list"))
 	require.Equal(t, "tf", apicollectionz.ApiGroup("tfz-model-predict"))
 	require.Equal(t, "", apicollectionz.ApiGroup("non-existent-api"))
+
+	for _, api := range apicollectionz.Apis() {
+		spec := api.ApiSpec()
+		grp := apicollectionz.ApiGroup(spec.Id)
+		require.NotEmpty(t, grp, "api %s must have a registered group", spec.Id)
+	}
 }

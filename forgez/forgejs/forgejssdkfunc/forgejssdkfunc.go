@@ -100,19 +100,6 @@ func funcName(funcId string, version string) string {
 	return res
 }
 
-func funcGroupOf(fn *moldsdkfunc.SdkFunc) string {
-	grp := apicollectionz.FuncGroup(fn.Spec.Id)
-	if grp != "" {
-		return grp
-	}
-	clean := strings.TrimPrefix(fn.Spec.Id, "product-")
-	parts := strings.Split(clean, "-")
-	if len(parts) > 0 && parts[0] != "" {
-		return parts[0]
-	}
-	return "unknown"
-}
-
 func cleanFuncMethodNameJs(group, fullCamel string) string {
 	prefix := "product" + strings.Title(group)
 	if strings.HasPrefix(fullCamel, prefix) && len(fullCamel) > len(prefix) {
@@ -136,7 +123,8 @@ func Write(ctx context.Context, sdkFuncs []*moldsdkfunc.SdkFunc) string {
 
 	groupsMap := make(map[string]*funcGroupInfo)
 	for _, fn := range sdkFuncs {
-		grpId := funcGroupOf(fn)
+		grpId := apicollectionz.FuncGroup(fn.Spec.Id)
+		checker.True(grpId != "", "sdkfunc %q has no registered group in apicollectionz; please add it to an SdkFunc group in apicollectionz/sdkfuncs.go", fn.Spec.Id)
 		gi, ok := groupsMap[grpId]
 		if !ok {
 			gi = &funcGroupInfo{
