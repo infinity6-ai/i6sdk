@@ -12,6 +12,7 @@ import (
 	"github.com/infinity6-ai/gox/commonz/validation/checker"
 	"github.com/infinity6-ai/gox/schemaz/schemamold"
 	"github.com/infinity6-ai/gox/schemaz/typeastz"
+	"github.com/infinity6-ai/i6sdk/apicollectionz/apicollectionz"
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsschema"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesample"
 	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
@@ -99,13 +100,17 @@ func funcName(funcId string, version string) string {
 	return res
 }
 
-func groupOfFunc(fn *moldsdkfunc.SdkFunc) string {
-	id := strings.TrimPrefix(fn.Spec.Id, "product-")
-	parts := strings.Split(id, "-")
+func funcGroupOf(fn *moldsdkfunc.SdkFunc) string {
+	grp := apicollectionz.FuncGroup(fn.Spec.Id)
+	if grp != "" {
+		return grp
+	}
+	clean := strings.TrimPrefix(fn.Spec.Id, "product-")
+	parts := strings.Split(clean, "-")
 	if len(parts) > 0 && parts[0] != "" {
 		return parts[0]
 	}
-	return "relevance"
+	return "unknown"
 }
 
 func cleanFuncMethodNameJs(group, fullCamel string) string {
@@ -131,7 +136,7 @@ func Write(ctx context.Context, sdkFuncs []*moldsdkfunc.SdkFunc) string {
 
 	groupsMap := make(map[string]*funcGroupInfo)
 	for _, fn := range sdkFuncs {
-		grpId := groupOfFunc(fn)
+		grpId := funcGroupOf(fn)
 		gi, ok := groupsMap[grpId]
 		if !ok {
 			gi = &funcGroupInfo{

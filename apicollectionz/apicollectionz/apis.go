@@ -173,17 +173,52 @@ func (a *SdkApis) RoutezSampleFraction(ctx context.Context, api *routezsamplefra
 
 var defaultApis = &SdkApis{}
 var cachedMap map[string]apiz.Api
+var cachedGroupMap map[string]string
 var once sync.Once
 
-func (a *SdkApis) Map() map[string]apiz.Api {
+func (a *SdkApis) initMaps() {
 	once.Do(func() {
 		list := a.List()
 		cachedMap = make(map[string]apiz.Api, len(list))
+		cachedGroupMap = make(map[string]string, len(list))
+
 		for _, item := range list {
 			cachedMap[item.ApiSpec().Id] = item
 		}
+
+		indexGroup := func(groupName string, items []apiz.Api) {
+			for _, item := range items {
+				cachedGroupMap[item.ApiSpec().Id] = groupName
+			}
+		}
+
+		if a.Dataset() != nil {
+			indexGroup("dataset", a.Dataset().Apis())
+		}
+		if a.Ingest() != nil {
+			indexGroup("ingest", a.Ingest().Apis())
+		}
+		if a.Pipe() != nil {
+			indexGroup("pipe", a.Pipe().Apis())
+		}
+		if a.Tf() != nil {
+			indexGroup("tf", a.Tf().Apis())
+		}
+		if a.User() != nil {
+			indexGroup("user", a.User().Apis())
+		}
+		cachedGroupMap["sample-fraction"] = "dataset"
 	})
+}
+
+func (a *SdkApis) Map() map[string]apiz.Api {
+	a.initMaps()
 	return cachedMap
+}
+
+func (a *SdkApis) GroupMap() map[string]string {
+	a.initMaps()
+	return cachedGroupMap
 }
 
 func ApisList() []apiz.Api {
@@ -200,4 +235,8 @@ func Api(id string) apiz.Api {
 		panic("api not found: " + id)
 	}
 	return ret
+}
+
+func ApiGroup(id string) string {
+	return defaultApis.GroupMap()[id]
 }

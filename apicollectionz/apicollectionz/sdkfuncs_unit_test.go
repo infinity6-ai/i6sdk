@@ -63,3 +63,9 @@ func TestUnitSdkFuncsGroupAccessors(t *testing.T) {
 	require.NotEmpty(t, relFuncs)
 	require.Equal(t, len(relFuncs), len(funcs.List()))
 }
+
+func TestUnitFuncGroup(t *testing.T) {
+	require.Equal(t, "relevance", apicollectionz.FuncGroup("product-relevance-fashion-fbt"))
+	require.Equal(t, "relevance", apicollectionz.FuncGroup("product-relevance-fashion-dash-funnel"))
+	require.Equal(t, "", apicollectionz.FuncGroup("non-existent-func"))
+}

@@ -132,3 +132,12 @@ func TestUnitSdkApisGroupAccessors(t *testing.T) {
 	totalCount := len(apis.User().Apis()) + len(apis.Dataset().Apis()) + len(apis.Ingest().Apis()) + len(apis.Pipe().Apis()) + len(apis.Tf().Apis()) + 1 // includes routezsamplefraction
 	require.Equal(t, totalCount, len(allList))
 }
+
+func TestUnitApiGroup(t *testing.T) {
+	require.Equal(t, "user", apicollectionz.ApiGroup("user-auth-me"))
+	require.Equal(t, "dataset", apicollectionz.ApiGroup("dsz-list-datasets"))
+	require.Equal(t, "ingest", apicollectionz.ApiGroup("ingestz-get-url"))
+	require.Equal(t, "pipe", apicollectionz.ApiGroup("pipez-list"))
+	require.Equal(t, "tf", apicollectionz.ApiGroup("tfz-model-predict"))
+	require.Equal(t, "", apicollectionz.ApiGroup("non-existent-api"))
+}

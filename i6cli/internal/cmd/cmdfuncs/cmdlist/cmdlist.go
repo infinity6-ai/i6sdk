@@ -15,15 +15,6 @@ type tlogger logz.Type
 
 var logger = logz.Create(tlogger(true))
 
-func resolveFuncGroup(id string) string {
-	clean := strings.TrimPrefix(id, "product-")
-	parts := strings.Split(clean, "-")
-	if len(parts) > 0 && parts[0] != "" {
-		return parts[0]
-	}
-	return "relevance"
-}
-
 // New constructs the 'list' command under 'i6 funcs'.
 func New(ctx context.Context) *cobra.Command {
 	var (
@@ -55,7 +46,10 @@ func New(ctx context.Context) *cobra.Command {
 					continue
 				}
 				spec := fn.SdkFuncSpec()
-				group := resolveFuncGroup(spec.Id)
+				group := apicollectionz.FuncGroup(spec.Id)
+				if group == "" {
+					group = "unknown"
+				}
 
 				if groupFilter != "" && !strings.EqualFold(group, groupFilter) {
 					continue

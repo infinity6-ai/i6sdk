@@ -16,22 +16,6 @@ type tlogger logz.Type
 
 var logger = logz.Create(tlogger(true))
 
-func resolveGroup(id, path string) string {
-	if strings.HasPrefix(id, "user-") || strings.HasPrefix(path, "/api/userz/") {
-		return "user"
-	}
-	if strings.HasPrefix(id, "ingestz-") || strings.HasPrefix(path, "/api/ingest/") {
-		return "ingest"
-	}
-	if strings.HasPrefix(id, "pipez-") || strings.HasPrefix(path, "/api/pipe/") {
-		return "pipe"
-	}
-	if strings.HasPrefix(id, "tfz-") || strings.HasPrefix(path, "/api/model/") {
-		return "tf"
-	}
-	return "dataset"
-}
-
 func resolveService(path string) string {
 	if strings.HasPrefix(path, "/api/userz/") {
 		return "userz"
@@ -81,7 +65,10 @@ func New(ctx context.Context) *cobra.Command {
 
 			for _, a := range apis {
 				spec := a.ApiSpec()
-				group := resolveGroup(spec.Id, spec.Path)
+				group := apicollectionz.ApiGroup(spec.Id)
+				if group == "" {
+					group = "unknown"
+				}
 				service := resolveService(spec.Path)
 				tokenType := "none"
 				summary := ""

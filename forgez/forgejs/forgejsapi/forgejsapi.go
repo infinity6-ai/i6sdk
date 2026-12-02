@@ -11,6 +11,7 @@ import (
 	"github.com/infinity6-ai/gox/commonz/errorz"
 	"github.com/infinity6-ai/gox/routez/apispecz"
 	"github.com/infinity6-ai/gox/schemaz/schemamold"
+	"github.com/infinity6-ai/i6sdk/apicollectionz/apicollectionz"
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsschema"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesample"
 )
@@ -48,39 +49,6 @@ func servNameOf(api *apispecz.Api) string {
 func funcName(apiId string) string {
 	name := strings.TrimPrefix(apiId, "api")
 	return strings.ToLower(name[0:1]) + name[1:]
-}
-
-func groupOfApi(api *apispecz.Api) string {
-	id := api.Spec.Id
-	if strings.HasPrefix(id, "user-") {
-		return "user"
-	}
-	if strings.HasPrefix(id, "dsz-") {
-		return "dataset"
-	}
-	if strings.HasPrefix(id, "ingestz-") {
-		return "ingest"
-	}
-	if strings.HasPrefix(id, "pipez-") {
-		return "pipe"
-	}
-	if strings.HasPrefix(id, "tfz-") {
-		return "tf"
-	}
-	p := api.Spec.Path
-	if strings.HasPrefix(p, "/api/userz/") {
-		return "user"
-	}
-	if strings.HasPrefix(p, "/api/model/") {
-		return "tf"
-	}
-	if strings.HasPrefix(p, "/api/ingest/") {
-		return "ingest"
-	}
-	if strings.HasPrefix(p, "/api/pipe/") {
-		return "pipe"
-	}
-	return "dataset"
 }
 
 func cleanFuncNameJs(group, fullCamel string) string {
@@ -131,7 +99,10 @@ func WriteV2(ctx context.Context, apis []*apispecz.Api) string {
 	}
 
 	for _, api := range apis {
-		grpId := groupOfApi(api)
+		grpId := apicollectionz.ApiGroup(api.Spec.Id)
+		if grpId == "" {
+			grpId = "dataset"
+		}
 		gi, ok := groupsMap[grpId]
 		if !ok {
 			gi = &groupInfo{id: grpId, className: strings.Title(grpId) + "Apis", samplesName: strings.Title(grpId) + "ApiSamples"}

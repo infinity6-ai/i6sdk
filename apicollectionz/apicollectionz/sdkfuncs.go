@@ -42,21 +42,24 @@ type SdkFuncs struct {
 }
 
 var sdkFuncs map[string]sdkfuncz.Func
+var sdkFuncGroups map[string]string
 
 func init() {
 	sdkFuncs = make(map[string]sdkfuncz.Func)
+	sdkFuncGroups = make(map[string]string)
 
-	add := func(i sdkfuncz.Func) {
+	add := func(grp string, i sdkfuncz.Func) {
 		id := i.SdkFuncSpec().Id
 		old, ok := sdkFuncs[id]
 		if ok {
 			panic(fmt.Sprintf("sdkfunc id collision %s: old %T, new %T", id, old, i))
 		}
 		sdkFuncs[id] = i
+		sdkFuncGroups[id] = grp
 	}
 
-	for _, fn := range (&SdkFuncs{}).List() {
-		add(fn)
+	for _, fn := range (&SdkFuncs{}).Relevance().Funcs() {
+		add("relevance", fn)
 	}
 }
 
@@ -68,4 +71,8 @@ func SdkFunc(id string) sdkfuncz.Func {
 	ret, ok := sdkFuncs[id]
 	checker.True(ok, "sdkfunc not found: %s", id)
 	return ret
+}
+
+func FuncGroup(id string) string {
+	return sdkFuncGroups[id]
 }
