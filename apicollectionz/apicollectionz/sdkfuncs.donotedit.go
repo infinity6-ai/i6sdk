@@ -19,64 +19,32 @@ func (a *RelevanceFuncs) FashionDashAttachedRevenueV1(ctx context.Context, fn *r
 	return a.Invoker(ctx, fn)
 }
 
-func (a *RelevanceFuncs) ProductRelevanceFashionDashAttachedRevenueV1(ctx context.Context, fn *relevancefashiondashattachedrevenue.Func) (int, error) {
-	return a.FashionDashAttachedRevenueV1(ctx, fn)
-}
-
 func (a *RelevanceFuncs) FashionDashCoverageV1(ctx context.Context, fn *relevancefashiondashcoverage.Func) (int, error) {
 	return a.Invoker(ctx, fn)
-}
-
-func (a *RelevanceFuncs) ProductRelevanceFashionDashCoverageV1(ctx context.Context, fn *relevancefashiondashcoverage.Func) (int, error) {
-	return a.FashionDashCoverageV1(ctx, fn)
 }
 
 func (a *RelevanceFuncs) FashionDashDisplayMetricsStatusV1(ctx context.Context, fn *relevancefashiondashdisplaymetricsstatus.Func) (int, error) {
 	return a.Invoker(ctx, fn)
 }
 
-func (a *RelevanceFuncs) ProductRelevanceFashionDashDisplayMetricsStatusV1(ctx context.Context, fn *relevancefashiondashdisplaymetricsstatus.Func) (int, error) {
-	return a.FashionDashDisplayMetricsStatusV1(ctx, fn)
-}
-
 func (a *RelevanceFuncs) FashionDashFunnelV1(ctx context.Context, fn *relevancefashiondashfunnel.Func) (int, error) {
 	return a.Invoker(ctx, fn)
-}
-
-func (a *RelevanceFuncs) ProductRelevanceFashionDashFunnelV1(ctx context.Context, fn *relevancefashiondashfunnel.Func) (int, error) {
-	return a.FashionDashFunnelV1(ctx, fn)
 }
 
 func (a *RelevanceFuncs) FashionDashImpactedMetricsByShowcaseCategoryV1(ctx context.Context, fn *relevancefashiondashimpactedmetricsbyshowcasecategory.Func) (int, error) {
 	return a.Invoker(ctx, fn)
 }
 
-func (a *RelevanceFuncs) ProductRelevanceFashionDashImpactedMetricsByShowcaseCategoryV1(ctx context.Context, fn *relevancefashiondashimpactedmetricsbyshowcasecategory.Func) (int, error) {
-	return a.FashionDashImpactedMetricsByShowcaseCategoryV1(ctx, fn)
-}
-
 func (a *RelevanceFuncs) FashionDashImpactedMetricsBySkuV1(ctx context.Context, fn *relevancefashiondashimpactedmetricsbysku.Func) (int, error) {
 	return a.Invoker(ctx, fn)
-}
-
-func (a *RelevanceFuncs) ProductRelevanceFashionDashImpactedMetricsBySkuV1(ctx context.Context, fn *relevancefashiondashimpactedmetricsbysku.Func) (int, error) {
-	return a.FashionDashImpactedMetricsBySkuV1(ctx, fn)
 }
 
 func (a *RelevanceFuncs) FashionDashListShowcaseCategoriesV1(ctx context.Context, fn *relevancefashiondashlistshowcasecategories.Func) (int, error) {
 	return a.Invoker(ctx, fn)
 }
 
-func (a *RelevanceFuncs) ProductRelevanceFashionDashListShowcaseCategoriesV1(ctx context.Context, fn *relevancefashiondashlistshowcasecategories.Func) (int, error) {
-	return a.FashionDashListShowcaseCategoriesV1(ctx, fn)
-}
-
 func (a *RelevanceFuncs) FashionFbtV1(ctx context.Context, fn *inferzrelevancefashionfbt.Func) (int, error) {
 	return a.Invoker(ctx, fn)
-}
-
-func (a *RelevanceFuncs) ProductRelevanceFashionFbtV1(ctx context.Context, fn *inferzrelevancefashionfbt.Func) (int, error) {
-	return a.FashionFbtV1(ctx, fn)
 }
 
 type RelevanceFuncSamples struct{}
@@ -86,17 +54,9 @@ func (s RelevanceFuncSamples) FashionDashAttachedRevenueV1() map[string]any {
 	return res
 }
 
-func (s RelevanceFuncSamples) ProductRelevanceFashionDashAttachedRevenueV1() map[string]any {
-	return s.FashionDashAttachedRevenueV1()
-}
-
 func (s RelevanceFuncSamples) FashionDashCoverageV1() map[string]any {
 	res, _ := Sample(&relevancefashiondashcoverage.Func{}).(map[string]any)
 	return res
-}
-
-func (s RelevanceFuncSamples) ProductRelevanceFashionDashCoverageV1() map[string]any {
-	return s.FashionDashCoverageV1()
 }
 
 func (s RelevanceFuncSamples) FashionDashDisplayMetricsStatusV1() map[string]any {
@@ -104,17 +64,9 @@ func (s RelevanceFuncSamples) FashionDashDisplayMetricsStatusV1() map[string]any
 	return res
 }
 
-func (s RelevanceFuncSamples) ProductRelevanceFashionDashDisplayMetricsStatusV1() map[string]any {
-	return s.FashionDashDisplayMetricsStatusV1()
-}
-
 func (s RelevanceFuncSamples) FashionDashFunnelV1() map[string]any {
 	res, _ := Sample(&relevancefashiondashfunnel.Func{}).(map[string]any)
 	return res
-}
-
-func (s RelevanceFuncSamples) ProductRelevanceFashionDashFunnelV1() map[string]any {
-	return s.FashionDashFunnelV1()
 }
 
 func (s RelevanceFuncSamples) FashionDashImpactedMetricsByShowcaseCategoryV1() map[string]any {
@@ -122,17 +74,9 @@ func (s RelevanceFuncSamples) FashionDashImpactedMetricsByShowcaseCategoryV1() m
 	return res
 }
 
-func (s RelevanceFuncSamples) ProductRelevanceFashionDashImpactedMetricsByShowcaseCategoryV1() map[string]any {
-	return s.FashionDashImpactedMetricsByShowcaseCategoryV1()
-}
-
 func (s RelevanceFuncSamples) FashionDashImpactedMetricsBySkuV1() map[string]any {
 	res, _ := Sample(&relevancefashiondashimpactedmetricsbysku.Func{}).(map[string]any)
 	return res
-}
-
-func (s RelevanceFuncSamples) ProductRelevanceFashionDashImpactedMetricsBySkuV1() map[string]any {
-	return s.FashionDashImpactedMetricsBySkuV1()
 }
 
 func (s RelevanceFuncSamples) FashionDashListShowcaseCategoriesV1() map[string]any {
@@ -140,17 +84,9 @@ func (s RelevanceFuncSamples) FashionDashListShowcaseCategoriesV1() map[string]a
 	return res
 }
 
-func (s RelevanceFuncSamples) ProductRelevanceFashionDashListShowcaseCategoriesV1() map[string]any {
-	return s.FashionDashListShowcaseCategoriesV1()
-}
-
 func (s RelevanceFuncSamples) FashionFbtV1() map[string]any {
 	res, _ := Sample(&inferzrelevancefashionfbt.Func{}).(map[string]any)
 	return res
-}
-
-func (s RelevanceFuncSamples) ProductRelevanceFashionFbtV1() map[string]any {
-	return s.FashionFbtV1()
 }
 
 func (a *RelevanceFuncs) Funcs() []sdkfuncz.Func {

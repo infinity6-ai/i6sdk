@@ -45,6 +45,8 @@ func TestUnitApisgenGrouping(t *testing.T) {
 		for _, want := range s.wantInApis {
 			require.Contains(t, apisStr, want)
 		}
+		require.NotContains(t, apisStr, "func (a *UserApis) UserAuthMe")
+		require.NotContains(t, apisStr, "func (a *DatasetApis) DszListDatasets")
 
 		if s.funcsContent != "" {
 			funcsGenerated, err := os.ReadFile(filepath.Join(tmpDir, "sdkfuncs.donotedit.go"))
@@ -54,6 +56,7 @@ func TestUnitApisgenGrouping(t *testing.T) {
 			for _, want := range s.wantInFuncs {
 				require.Contains(t, funcsStr, want)
 			}
+			require.NotContains(t, funcsStr, "func (a *RelevanceFuncs) ProductRelevanceFashionFbtV1")
 		}
 	}
 
@@ -109,9 +112,7 @@ type SdkFuncs struct {
 `,
 			wantInApis: []string{
 				"func (a *UserApis) AuthMe(ctx context.Context, api *userapiauthme.Api) (int, error)",
-				"func (a *UserApis) UserAuthMe(ctx context.Context, api *userapiauthme.Api) (int, error)",
 				"func (a *DatasetApis) ListDatasets(ctx context.Context, api *dszapidatasetlist.Api) (int, error)",
-				"func (a *DatasetApis) DszListDatasets(ctx context.Context, api *dszapidatasetlist.Api) (int, error)",
 				"func (a *SdkApis) User() *UserApis",
 				"func (a *SdkApis) Dataset() *DatasetApis",
 				"func NewApis(invoker InvokerFunc) *SdkApis",
@@ -123,7 +124,6 @@ type SdkFuncs struct {
 			},
 			wantInFuncs: []string{
 				"func (a *RelevanceFuncs) FashionFbtV1(ctx context.Context, fn *inferzrelevancefashionfbt.Func) (int, error)",
-				"func (a *RelevanceFuncs) ProductRelevanceFashionFbtV1(ctx context.Context, fn *inferzrelevancefashionfbt.Func) (int, error)",
 				"func (s *SdkFuncs) Relevance() *RelevanceFuncs",
 				"func NewFuncs(invoker SdkFuncInvokerFunc) *SdkFuncs",
 				"func (a *SdkFuncs) ProductRelevanceFashionFbtV1(ctx context.Context, fn *inferzrelevancefashionfbt.Func) (int, error)",

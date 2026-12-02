@@ -217,12 +217,6 @@ func GenerateDir(dir string) (string, error) {
 			buf.WriteString(fmt.Sprintf("func (a *%s) %s(ctx context.Context, api *%s) (int, error) {\n", g.structName, e.cleanName, e.apiType))
 			buf.WriteString("\treturn a.Invoker(ctx, api)\n")
 			buf.WriteString("}\n\n")
-
-			if e.cleanName != e.methodName {
-				buf.WriteString(fmt.Sprintf("func (a *%s) %s(ctx context.Context, api *%s) (int, error) {\n", g.structName, e.methodName, e.apiType))
-				buf.WriteString(fmt.Sprintf("\treturn a.%s(ctx, api)\n", e.cleanName))
-				buf.WriteString("}\n\n")
-			}
 		}
 
 		// Samples struct for group
@@ -232,12 +226,6 @@ func GenerateDir(dir string) (string, error) {
 			buf.WriteString(fmt.Sprintf("\tres, _ := Sample(&%s{}).(map[string]any)\n", e.apiType))
 			buf.WriteString("\treturn res\n")
 			buf.WriteString("}\n\n")
-
-			if e.cleanName != e.methodName {
-				buf.WriteString(fmt.Sprintf("func (s %s) %s() map[string]any {\n", g.samplesName, e.methodName))
-				buf.WriteString(fmt.Sprintf("\treturn s.%s()\n", e.cleanName))
-				buf.WriteString("}\n\n")
-			}
 		}
 
 		// Apis() method for group
@@ -476,12 +464,6 @@ func generateSdkFuncs(dir string) (string, error) {
 			buf.WriteString(fmt.Sprintf("func (a *%s) %s(ctx context.Context, fn *%s) (int, error) {\n", g.structName, e.cleanName, e.apiType))
 			buf.WriteString("\treturn a.Invoker(ctx, fn)\n")
 			buf.WriteString("}\n\n")
-
-			if e.cleanName != e.methodName {
-				buf.WriteString(fmt.Sprintf("func (a *%s) %s(ctx context.Context, fn *%s) (int, error) {\n", g.structName, e.methodName, e.apiType))
-				buf.WriteString(fmt.Sprintf("\treturn a.%s(ctx, fn)\n", e.cleanName))
-				buf.WriteString("}\n\n")
-			}
 		}
 
 		// Samples struct for group
@@ -491,12 +473,6 @@ func generateSdkFuncs(dir string) (string, error) {
 			buf.WriteString(fmt.Sprintf("\tres, _ := Sample(&%s{}).(map[string]any)\n", e.apiType))
 			buf.WriteString("\treturn res\n")
 			buf.WriteString("}\n\n")
-
-			if e.cleanName != e.methodName {
-				buf.WriteString(fmt.Sprintf("func (s %s) %s() map[string]any {\n", g.samplesName, e.methodName))
-				buf.WriteString(fmt.Sprintf("\treturn s.%s()\n", e.cleanName))
-				buf.WriteString("}\n\n")
-			}
 		}
 
 		// Funcs() method for group
