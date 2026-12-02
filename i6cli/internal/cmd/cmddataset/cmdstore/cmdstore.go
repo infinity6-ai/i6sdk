@@ -199,7 +199,7 @@ func newCreateCmd(ctx context.Context) *cobra.Command {
 				solDomains = append(solDomains, sd)
 			}
 			if len(solDomains) == 0 {
-				solDomains = append(solDomains, solutiondomain.MustParseString("relevance_fashion"))
+				solDomains = append(solDomains, solutiondomain.RelevanceFashion)
 			}
 
 			cli, err := cliconfig.NewClient(profile, c)

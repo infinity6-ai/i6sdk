@@ -24,7 +24,7 @@ func TestUnitPipeList(t *testing.T) {
 						Id:             "pipe-101",
 						Name:           "relevance-fashion-batch-ingest",
 						ConcurrentId:   "concurrent-1",
-						SolutionDomain: solutiondomain.MustParseString("relevance_fashion"),
+						SolutionDomain: solutiondomain.RelevanceFashion,
 						Dataset:        "ds-test",
 						States: []*pipez.PipeState{
 							{
@@ -37,7 +37,7 @@ func TestUnitPipeList(t *testing.T) {
 						Id:             "pipe-102",
 						Name:           "relevance-fashion-main",
 						ConcurrentId:   "concurrent-2",
-						SolutionDomain: solutiondomain.MustParseString("relevance_fashion"),
+						SolutionDomain: solutiondomain.RelevanceFashion,
 						Dataset:        "ds-test",
 						States: []*pipez.PipeState{
 							{

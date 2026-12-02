@@ -16,7 +16,7 @@ type BatchIngest struct {
 }
 
 func (b *BatchIngest) SolutionDomain() solutiondomain.SolutionDomain {
-	return solutiondomain.MustParseString("relevance_fashion")
+	return solutiondomain.RelevanceFashion
 }
 
 func (b *BatchIngest) Pipename() string {
