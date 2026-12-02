@@ -63,8 +63,8 @@ func TestUnitSampleFromApiComplex(t *testing.T) {
 	require.Contains(t, jsonStr, `"dataset":""`)
 	require.Contains(t, jsonStr, `"client_pub_key":""`)
 	require.Contains(t, jsonStr, `"solution":""`)
-	require.Contains(t, jsonStr, `"grants":""`)
 	// numbers: 0
+	require.Contains(t, jsonStr, `"grants":0`)
 	require.Contains(t, jsonStr, `"exp_seconds":0`)
 	// maps: 1 key
 	require.Contains(t, jsonStr, `"labels":{"key":""}`)
