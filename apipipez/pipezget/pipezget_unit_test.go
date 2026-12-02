@@ -24,7 +24,7 @@ func TestUnitPipezGetApi(t *testing.T) {
 				Pipeline: &pipez.Pipeline{
 					Id:             "pipe-123",
 					ConcurrentId:   "concurrent-123",
-					SolutionDomain: solutiondomain.MustParseString("relevance_fashion"),
+					SolutionDomain: solutiondomain.RelevanceFashion,
 					Name:           "mypipe",
 					Dataset:        "myds",
 					States: []*pipez.PipeState{

@@ -23,7 +23,7 @@ func TestUnitPipeGet(t *testing.T) {
 					Id:             "pipe-101",
 					Name:           "relevance-fashion-batch-ingest",
 					ConcurrentId:   "concurrent-1",
-					SolutionDomain: solutiondomain.MustParseString("relevance_fashion"),
+					SolutionDomain: solutiondomain.RelevanceFashion,
 					Dataset:        "ds-test",
 					States: []*pipez.PipeState{
 						{

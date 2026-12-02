@@ -12,8 +12,8 @@ type Main struct {
 	Dataset string `json:"dataset"`
 }
 
-func (m *Main) SolutionDomain() solutiondomain.SolutionDomain {
-	return solutiondomain.MustParseString("relevance_fashion")
+func (b *Main) SolutionDomain() solutiondomain.SolutionDomain {
+	return solutiondomain.RelevanceFashion
 }
 
 func (m *Main) Pipename() string {
