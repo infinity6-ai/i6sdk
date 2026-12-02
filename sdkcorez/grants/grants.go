@@ -136,16 +136,18 @@ func JoinGrants(grants ...Grant) Grant {
 func (Grant) JSTypedef() (*typeastz.Typedef, *typeastz.Typedefs) {
 	ref := &typeastz.Typedef{
 		Head: &typeastz.Tuple{
-			Typ:   "Grant",
-			GoTyp: "grants.Grant",
+			Typ:     "Grant",
+			JsonTyp: typeastz.JsonTypNumber,
+			GoTyp:   "grants.Grant",
 		},
 	}
 
 	def := &typeastz.Typedef{
 		Head: &typeastz.Tuple{
-			Name:  "Grant",
-			Typ:   "1 | 2 | 4 | 8 | number",
-			GoTyp: "grants.Grant",
+			Name:    "Grant",
+			Typ:     "1 | 2 | 4 | 8 | number",
+			JsonTyp: typeastz.JsonTypNumber,
+			GoTyp:   "grants.Grant",
 			Summary: "Compact permission bitmask: 1=System, 2=Admin, 4=Write, 8=Read, 15=All. " +
 				"Combine using bitwise OR (|) or bitmapz.join(...).",
 		},

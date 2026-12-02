@@ -6,6 +6,7 @@ import (
 	"maps"
 	"slices"
 	"strings"
+	"unicode"
 
 	"github.com/infinity6-ai/gox/routez/apispecz"
 	"github.com/infinity6-ai/gox/routez/apiz"
@@ -45,10 +46,10 @@ func SampleFromFunc(ctx context.Context, fn sdkfuncz.Func) map[string]any {
 
 	out := make(map[string]any)
 	if parsed.Req.Input.Head != nil {
-		out["input"] = SampleFromType(parsed.Req.Input.Head.Typ, tdfs, visited)
+		out["input"] = SampleFromTuple(*parsed.Req.Input.Head, tdfs, visited)
 	}
 	if parsed.Req.Partitions.Head != nil {
-		out["partitions"] = SampleFromType(parsed.Req.Partitions.Head.Typ, tdfs, visited)
+		out["partitions"] = SampleFromTuple(*parsed.Req.Partitions.Head, tdfs, visited)
 	}
 	return out
 }
@@ -64,16 +65,16 @@ func SampleFromApi(ctx context.Context, api apiz.Api) map[string]any {
 
 	out := make(map[string]any)
 	if parsed.Req.Params.Head != nil {
-		out["params"] = SampleFromType(parsed.Req.Params.Head.Typ, tdfs, visited)
+		out["params"] = SampleFromTuple(*parsed.Req.Params.Head, tdfs, visited)
 	}
 	if parsed.Req.Query.Head != nil {
-		out["query"] = SampleFromType(parsed.Req.Query.Head.Typ, tdfs, visited)
+		out["query"] = SampleFromTuple(*parsed.Req.Query.Head, tdfs, visited)
 	}
 	if parsed.Req.Headers.Head != nil {
-		out["headers"] = SampleFromType(parsed.Req.Headers.Head.Typ, tdfs, visited)
+		out["headers"] = SampleFromTuple(*parsed.Req.Headers.Head, tdfs, visited)
 	}
 	if parsed.Req.Payload.Head != nil {
-		out["payload"] = SampleFromType(parsed.Req.Payload.Head.Typ, tdfs, visited)
+		out["payload"] = SampleFromTuple(*parsed.Req.Payload.Head, tdfs, visited)
 	}
 	return out
 }
@@ -86,20 +87,59 @@ func SampleFromTypedef(td *typeastz.Typedef, tdfs map[string]*typeastz.Typedef, 
 	if td.Properties != nil {
 		m := make(map[string]any)
 		for _, prop := range td.Properties.All() {
-			m[prop.Name] = SampleFromType(prop.Typ, tdfs, visited)
+			m[prop.Name] = SampleFromTuple(prop, tdfs, visited)
 		}
 		return m
 	}
 	if td.Head != nil {
+		switch td.Head.JsonTyp {
+		case typeastz.JsonTypNumber:
+			return 0
+		case typeastz.JsonTypString:
+			return ""
+		case typeastz.JsonTypBoolean:
+			return false
+		case typeastz.JsonTypUnknown:
+			return ""
+		}
 		return SampleFromType(td.Head.Typ, tdfs, visited)
 	}
 	return ""
 }
 
+// SampleFromTuple produces a sample value from a typeastz.Tuple, using JsonTyp when available.
+func SampleFromTuple(tuple typeastz.Tuple, tdfs map[string]*typeastz.Typedef, visited map[string]bool) any {
+	// If the tuple points to a named typedef in tdfs, resolve it first
+	if tdfs != nil && tuple.Typ != "" {
+		if innerTd, ok := tdfs[tuple.Typ]; ok {
+			if visited[tuple.Typ] {
+				return map[string]any{}
+			}
+			visited[tuple.Typ] = true
+			defer delete(visited, tuple.Typ)
+			return SampleFromTypedef(innerTd, tdfs, visited)
+		}
+	}
+
+	// Use JsonTyp if available
+	switch tuple.JsonTyp {
+	case typeastz.JsonTypNumber:
+		return 0
+	case typeastz.JsonTypString:
+		return ""
+	case typeastz.JsonTypBoolean:
+		return false
+	case typeastz.JsonTypUnknown:
+		return ""
+	}
+
+	return SampleFromType(tuple.Typ, tdfs, visited)
+}
+
 // SampleFromType produces a sample value for a type name string (e.g. "string", "number", "Array<T>", "Record<K,V>", "MyType").
 func SampleFromType(typ string, tdfs map[string]*typeastz.Typedef, visited map[string]bool) any {
 	switch typ {
-	case typeastz.TypString, typeastz.TypAny, typeastz.TypTime:
+	case typeastz.TypString, typeastz.TypAny, typeastz.TypTime, typeastz.JsonTypUnknown:
 		return ""
 	case typeastz.TypNumber:
 		return 0
@@ -142,7 +182,35 @@ func SampleFromType(typ string, tdfs map[string]*typeastz.Typedef, visited map[s
 		}
 	}
 
+	// Check if typ is a numeric union (e.g. "1 | 2 | 4 | 8 | number")
+	if strings.Contains(typ, "|") {
+		parts := strings.Split(typ, "|")
+		allNumbers := true
+		for _, part := range parts {
+			trimmed := strings.TrimSpace(part)
+			if trimmed != "number" && !isNumeric(trimmed) {
+				allNumbers = false
+				break
+			}
+		}
+		if allNumbers {
+			return 0
+		}
+	}
+
 	return ""
+}
+
+func isNumeric(s string) bool {
+	if s == "" {
+		return false
+	}
+	for _, r := range s {
+		if !unicode.IsDigit(r) && r != '-' && r != '+' && r != '.' {
+			return false
+		}
+	}
+	return true
 }
 
 // IndexTypedefs creates a name-to-Typedef lookup map.
