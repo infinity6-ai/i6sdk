@@ -4,6 +4,7 @@ package apicollectionz
 
 import (
 	"context"
+	"github.com/infinity6-ai/gox/routez/apiz"
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapicustomerportalcreate"
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapidatasetlist"
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapidatasetsolutions"
@@ -60,220 +61,1304 @@ import (
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapitokencheck"
 )
 
-func (a *SdkApis) DszCreateCustomerPortal(ctx context.Context, api *dszapicustomerportalcreate.Api) (int, error) {
+func (a *DatasetApis) CreateCustomerPortal(ctx context.Context, api *dszapicustomerportalcreate.Api) (int, error) {
 	return a.Invoker(ctx, api)
+}
+
+func (a *DatasetApis) DszCreateCustomerPortal(ctx context.Context, api *dszapicustomerportalcreate.Api) (int, error) {
+	return a.CreateCustomerPortal(ctx, api)
+}
+
+func (a *DatasetApis) CreateStore(ctx context.Context, api *dszapistorecreate.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *DatasetApis) DszCreateStore(ctx context.Context, api *dszapistorecreate.Api) (int, error) {
+	return a.CreateStore(ctx, api)
+}
+
+func (a *DatasetApis) DatasetSolutions(ctx context.Context, api *dszapidatasetsolutions.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *DatasetApis) DszDatasetSolutions(ctx context.Context, api *dszapidatasetsolutions.Api) (int, error) {
+	return a.DatasetSolutions(ctx, api)
+}
+
+func (a *DatasetApis) DomainGet(ctx context.Context, api *dszapidomainsolutionget.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *DatasetApis) DszDomainGet(ctx context.Context, api *dszapidomainsolutionget.Api) (int, error) {
+	return a.DomainGet(ctx, api)
+}
+
+func (a *DatasetApis) GetSubscription(ctx context.Context, api *dszapisubscriptionget.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *DatasetApis) DszGetSubscription(ctx context.Context, api *dszapisubscriptionget.Api) (int, error) {
+	return a.GetSubscription(ctx, api)
+}
+
+func (a *DatasetApis) ListDatasets(ctx context.Context, api *dszapidatasetlist.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *DatasetApis) DszListDatasets(ctx context.Context, api *dszapidatasetlist.Api) (int, error) {
+	return a.ListDatasets(ctx, api)
+}
+
+func (a *DatasetApis) ListPayments(ctx context.Context, api *dszapipaymentlist.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *DatasetApis) DszListPayments(ctx context.Context, api *dszapipaymentlist.Api) (int, error) {
+	return a.ListPayments(ctx, api)
+}
+
+func (a *DatasetApis) ListPlans(ctx context.Context, api *dszapiplanlist.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *DatasetApis) DszListPlans(ctx context.Context, api *dszapiplanlist.Api) (int, error) {
+	return a.ListPlans(ctx, api)
+}
+
+func (a *DatasetApis) ListStores(ctx context.Context, api *dszapistorelist.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *DatasetApis) DszListStores(ctx context.Context, api *dszapistorelist.Api) (int, error) {
+	return a.ListStores(ctx, api)
+}
+
+func (a *DatasetApis) ModelGet(ctx context.Context, api *dszapimodelget.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *DatasetApis) DszModelGet(ctx context.Context, api *dszapimodelget.Api) (int, error) {
+	return a.ModelGet(ctx, api)
+}
+
+func (a *DatasetApis) ResultLastBatchSummary(ctx context.Context, api *dszapiloadresultbatchsummary.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *DatasetApis) DszResultLastBatchSummary(ctx context.Context, api *dszapiloadresultbatchsummary.Api) (int, error) {
+	return a.ResultLastBatchSummary(ctx, api)
+}
+
+func (a *DatasetApis) ResultRelevanceFashionCatalog(ctx context.Context, api *dszapiloadresultcatalog.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *DatasetApis) DszResultRelevanceFashionCatalog(ctx context.Context, api *dszapiloadresultcatalog.Api) (int, error) {
+	return a.ResultRelevanceFashionCatalog(ctx, api)
+}
+
+func (a *DatasetApis) SignedUrl(ctx context.Context, api *dszapisignedurl.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *DatasetApis) DszSignedUrl(ctx context.Context, api *dszapisignedurl.Api) (int, error) {
+	return a.SignedUrl(ctx, api)
+}
+
+func (a *DatasetApis) StoreDisplayCreate(ctx context.Context, api *dszapistoredisplaycreate.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *DatasetApis) DszStoreDisplayCreate(ctx context.Context, api *dszapistoredisplaycreate.Api) (int, error) {
+	return a.StoreDisplayCreate(ctx, api)
+}
+
+func (a *DatasetApis) StoreDisplayList(ctx context.Context, api *dszapistoredisplaylist.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *DatasetApis) DszStoreDisplayList(ctx context.Context, api *dszapistoredisplaylist.Api) (int, error) {
+	return a.StoreDisplayList(ctx, api)
+}
+
+func (a *DatasetApis) StripeCheckout(ctx context.Context, api *dszapistripecheckout.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *DatasetApis) DszStripeCheckout(ctx context.Context, api *dszapistripecheckout.Api) (int, error) {
+	return a.StripeCheckout(ctx, api)
+}
+
+func (a *DatasetApis) TableGet(ctx context.Context, api *dszapitableget.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *DatasetApis) DszTableGet(ctx context.Context, api *dszapitableget.Api) (int, error) {
+	return a.TableGet(ctx, api)
+}
+
+func (a *DatasetApis) TableList(ctx context.Context, api *dszapitablelist.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *DatasetApis) DszTableList(ctx context.Context, api *dszapitablelist.Api) (int, error) {
+	return a.TableList(ctx, api)
+}
+
+func (a *DatasetApis) UpdatePaymentAutoRenew(ctx context.Context, api *dszapipaymentautorenewupdate.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *DatasetApis) DszUpdatePaymentAutoRenew(ctx context.Context, api *dszapipaymentautorenewupdate.Api) (int, error) {
+	return a.UpdatePaymentAutoRenew(ctx, api)
+}
+
+func (a *DatasetApis) UpdateSubscriptionPlan(ctx context.Context, api *dszapisubscriptionplanupdate.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *DatasetApis) DszUpdateSubscriptionPlan(ctx context.Context, api *dszapisubscriptionplanupdate.Api) (int, error) {
+	return a.UpdateSubscriptionPlan(ctx, api)
+}
+
+type DatasetSamples struct{}
+
+func (s DatasetSamples) CreateCustomerPortal() map[string]any {
+	res, _ := Sample(&dszapicustomerportalcreate.Api{}).(map[string]any)
+	return res
+}
+
+func (s DatasetSamples) DszCreateCustomerPortal() map[string]any {
+	return s.CreateCustomerPortal()
+}
+
+func (s DatasetSamples) CreateStore() map[string]any {
+	res, _ := Sample(&dszapistorecreate.Api{}).(map[string]any)
+	return res
+}
+
+func (s DatasetSamples) DszCreateStore() map[string]any {
+	return s.CreateStore()
+}
+
+func (s DatasetSamples) DatasetSolutions() map[string]any {
+	res, _ := Sample(&dszapidatasetsolutions.Api{}).(map[string]any)
+	return res
+}
+
+func (s DatasetSamples) DszDatasetSolutions() map[string]any {
+	return s.DatasetSolutions()
+}
+
+func (s DatasetSamples) DomainGet() map[string]any {
+	res, _ := Sample(&dszapidomainsolutionget.Api{}).(map[string]any)
+	return res
+}
+
+func (s DatasetSamples) DszDomainGet() map[string]any {
+	return s.DomainGet()
+}
+
+func (s DatasetSamples) GetSubscription() map[string]any {
+	res, _ := Sample(&dszapisubscriptionget.Api{}).(map[string]any)
+	return res
+}
+
+func (s DatasetSamples) DszGetSubscription() map[string]any {
+	return s.GetSubscription()
+}
+
+func (s DatasetSamples) ListDatasets() map[string]any {
+	res, _ := Sample(&dszapidatasetlist.Api{}).(map[string]any)
+	return res
+}
+
+func (s DatasetSamples) DszListDatasets() map[string]any {
+	return s.ListDatasets()
+}
+
+func (s DatasetSamples) ListPayments() map[string]any {
+	res, _ := Sample(&dszapipaymentlist.Api{}).(map[string]any)
+	return res
+}
+
+func (s DatasetSamples) DszListPayments() map[string]any {
+	return s.ListPayments()
+}
+
+func (s DatasetSamples) ListPlans() map[string]any {
+	res, _ := Sample(&dszapiplanlist.Api{}).(map[string]any)
+	return res
+}
+
+func (s DatasetSamples) DszListPlans() map[string]any {
+	return s.ListPlans()
+}
+
+func (s DatasetSamples) ListStores() map[string]any {
+	res, _ := Sample(&dszapistorelist.Api{}).(map[string]any)
+	return res
+}
+
+func (s DatasetSamples) DszListStores() map[string]any {
+	return s.ListStores()
+}
+
+func (s DatasetSamples) ModelGet() map[string]any {
+	res, _ := Sample(&dszapimodelget.Api{}).(map[string]any)
+	return res
+}
+
+func (s DatasetSamples) DszModelGet() map[string]any {
+	return s.ModelGet()
+}
+
+func (s DatasetSamples) ResultLastBatchSummary() map[string]any {
+	res, _ := Sample(&dszapiloadresultbatchsummary.Api{}).(map[string]any)
+	return res
+}
+
+func (s DatasetSamples) DszResultLastBatchSummary() map[string]any {
+	return s.ResultLastBatchSummary()
+}
+
+func (s DatasetSamples) ResultRelevanceFashionCatalog() map[string]any {
+	res, _ := Sample(&dszapiloadresultcatalog.Api{}).(map[string]any)
+	return res
+}
+
+func (s DatasetSamples) DszResultRelevanceFashionCatalog() map[string]any {
+	return s.ResultRelevanceFashionCatalog()
+}
+
+func (s DatasetSamples) SignedUrl() map[string]any {
+	res, _ := Sample(&dszapisignedurl.Api{}).(map[string]any)
+	return res
+}
+
+func (s DatasetSamples) DszSignedUrl() map[string]any {
+	return s.SignedUrl()
+}
+
+func (s DatasetSamples) StoreDisplayCreate() map[string]any {
+	res, _ := Sample(&dszapistoredisplaycreate.Api{}).(map[string]any)
+	return res
+}
+
+func (s DatasetSamples) DszStoreDisplayCreate() map[string]any {
+	return s.StoreDisplayCreate()
+}
+
+func (s DatasetSamples) StoreDisplayList() map[string]any {
+	res, _ := Sample(&dszapistoredisplaylist.Api{}).(map[string]any)
+	return res
+}
+
+func (s DatasetSamples) DszStoreDisplayList() map[string]any {
+	return s.StoreDisplayList()
+}
+
+func (s DatasetSamples) StripeCheckout() map[string]any {
+	res, _ := Sample(&dszapistripecheckout.Api{}).(map[string]any)
+	return res
+}
+
+func (s DatasetSamples) DszStripeCheckout() map[string]any {
+	return s.StripeCheckout()
+}
+
+func (s DatasetSamples) TableGet() map[string]any {
+	res, _ := Sample(&dszapitableget.Api{}).(map[string]any)
+	return res
+}
+
+func (s DatasetSamples) DszTableGet() map[string]any {
+	return s.TableGet()
+}
+
+func (s DatasetSamples) TableList() map[string]any {
+	res, _ := Sample(&dszapitablelist.Api{}).(map[string]any)
+	return res
+}
+
+func (s DatasetSamples) DszTableList() map[string]any {
+	return s.TableList()
+}
+
+func (s DatasetSamples) UpdatePaymentAutoRenew() map[string]any {
+	res, _ := Sample(&dszapipaymentautorenewupdate.Api{}).(map[string]any)
+	return res
+}
+
+func (s DatasetSamples) DszUpdatePaymentAutoRenew() map[string]any {
+	return s.UpdatePaymentAutoRenew()
+}
+
+func (s DatasetSamples) UpdateSubscriptionPlan() map[string]any {
+	res, _ := Sample(&dszapisubscriptionplanupdate.Api{}).(map[string]any)
+	return res
+}
+
+func (s DatasetSamples) DszUpdateSubscriptionPlan() map[string]any {
+	return s.UpdateSubscriptionPlan()
+}
+
+func (a *DatasetApis) Apis() []apiz.Api {
+	return []apiz.Api{
+		&dszapicustomerportalcreate.Api{},
+		&dszapistorecreate.Api{},
+		&dszapidatasetsolutions.Api{},
+		&dszapidomainsolutionget.Api{},
+		&dszapisubscriptionget.Api{},
+		&dszapidatasetlist.Api{},
+		&dszapipaymentlist.Api{},
+		&dszapiplanlist.Api{},
+		&dszapistorelist.Api{},
+		&dszapimodelget.Api{},
+		&dszapiloadresultbatchsummary.Api{},
+		&dszapiloadresultcatalog.Api{},
+		&dszapisignedurl.Api{},
+		&dszapistoredisplaycreate.Api{},
+		&dszapistoredisplaylist.Api{},
+		&dszapistripecheckout.Api{},
+		&dszapitableget.Api{},
+		&dszapitablelist.Api{},
+		&dszapipaymentautorenewupdate.Api{},
+		&dszapisubscriptionplanupdate.Api{},
+	}
+}
+
+func (a *IngestApis) EventRelevanceFashionCatalog(ctx context.Context, api *ingestzapieventcatalog.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *IngestApis) IngestzEventRelevanceFashionCatalog(ctx context.Context, api *ingestzapieventcatalog.Api) (int, error) {
+	return a.EventRelevanceFashionCatalog(ctx, api)
+}
+
+func (a *IngestApis) EventRelevanceFashionEvent(ctx context.Context, api *ingestzapieventevent.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *IngestApis) IngestzEventRelevanceFashionEvent(ctx context.Context, api *ingestzapieventevent.Api) (int, error) {
+	return a.EventRelevanceFashionEvent(ctx, api)
+}
+
+func (a *IngestApis) GetUrl(ctx context.Context, api *ingestzapigeturl.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *IngestApis) IngestzGetUrl(ctx context.Context, api *ingestzapigeturl.Api) (int, error) {
+	return a.GetUrl(ctx, api)
+}
+
+func (a *IngestApis) LastBatchSummary(ctx context.Context, api *ingestzapibatchsummary.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *IngestApis) IngestzLastBatchSummary(ctx context.Context, api *ingestzapibatchsummary.Api) (int, error) {
+	return a.LastBatchSummary(ctx, api)
+}
+
+func (a *IngestApis) StreamRelevanceFashionCatalog(ctx context.Context, api *ingestzapistreamcatalog.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *IngestApis) IngestzStreamRelevanceFashionCatalog(ctx context.Context, api *ingestzapistreamcatalog.Api) (int, error) {
+	return a.StreamRelevanceFashionCatalog(ctx, api)
+}
+
+func (a *IngestApis) StreamRelevanceFashionEvent(ctx context.Context, api *ingestzapistreamevent.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *IngestApis) IngestzStreamRelevanceFashionEvent(ctx context.Context, api *ingestzapistreamevent.Api) (int, error) {
+	return a.StreamRelevanceFashionEvent(ctx, api)
+}
+
+type IngestSamples struct{}
+
+func (s IngestSamples) EventRelevanceFashionCatalog() map[string]any {
+	res, _ := Sample(&ingestzapieventcatalog.Api{}).(map[string]any)
+	return res
+}
+
+func (s IngestSamples) IngestzEventRelevanceFashionCatalog() map[string]any {
+	return s.EventRelevanceFashionCatalog()
+}
+
+func (s IngestSamples) EventRelevanceFashionEvent() map[string]any {
+	res, _ := Sample(&ingestzapieventevent.Api{}).(map[string]any)
+	return res
+}
+
+func (s IngestSamples) IngestzEventRelevanceFashionEvent() map[string]any {
+	return s.EventRelevanceFashionEvent()
+}
+
+func (s IngestSamples) GetUrl() map[string]any {
+	res, _ := Sample(&ingestzapigeturl.Api{}).(map[string]any)
+	return res
+}
+
+func (s IngestSamples) IngestzGetUrl() map[string]any {
+	return s.GetUrl()
+}
+
+func (s IngestSamples) LastBatchSummary() map[string]any {
+	res, _ := Sample(&ingestzapibatchsummary.Api{}).(map[string]any)
+	return res
+}
+
+func (s IngestSamples) IngestzLastBatchSummary() map[string]any {
+	return s.LastBatchSummary()
+}
+
+func (s IngestSamples) StreamRelevanceFashionCatalog() map[string]any {
+	res, _ := Sample(&ingestzapistreamcatalog.Api{}).(map[string]any)
+	return res
+}
+
+func (s IngestSamples) IngestzStreamRelevanceFashionCatalog() map[string]any {
+	return s.StreamRelevanceFashionCatalog()
+}
+
+func (s IngestSamples) StreamRelevanceFashionEvent() map[string]any {
+	res, _ := Sample(&ingestzapistreamevent.Api{}).(map[string]any)
+	return res
+}
+
+func (s IngestSamples) IngestzStreamRelevanceFashionEvent() map[string]any {
+	return s.StreamRelevanceFashionEvent()
+}
+
+func (a *IngestApis) Apis() []apiz.Api {
+	return []apiz.Api{
+		&ingestzapieventcatalog.Api{},
+		&ingestzapieventevent.Api{},
+		&ingestzapigeturl.Api{},
+		&ingestzapibatchsummary.Api{},
+		&ingestzapistreamcatalog.Api{},
+		&ingestzapistreamevent.Api{},
+	}
+}
+
+func (a *PipeApis) Get(ctx context.Context, api *pipezget.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *PipeApis) PipezGet(ctx context.Context, api *pipezget.Api) (int, error) {
+	return a.Get(ctx, api)
+}
+
+func (a *PipeApis) List(ctx context.Context, api *pipezlist.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *PipeApis) PipezList(ctx context.Context, api *pipezlist.Api) (int, error) {
+	return a.List(ctx, api)
+}
+
+func (a *PipeApis) SchedulerActivateRelevanceFashionRelevanceFashionBatchIngest(ctx context.Context, api *scheduleractivatebatchingest.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *PipeApis) PipezSchedulerActivateRelevanceFashionRelevanceFashionBatchIngest(ctx context.Context, api *scheduleractivatebatchingest.Api) (int, error) {
+	return a.SchedulerActivateRelevanceFashionRelevanceFashionBatchIngest(ctx, api)
+}
+
+func (a *PipeApis) SchedulerActivateRelevanceFashionRelevanceFashionMain(ctx context.Context, api *scheduleractivatemain.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *PipeApis) PipezSchedulerActivateRelevanceFashionRelevanceFashionMain(ctx context.Context, api *scheduleractivatemain.Api) (int, error) {
+	return a.SchedulerActivateRelevanceFashionRelevanceFashionMain(ctx, api)
+}
+
+func (a *PipeApis) SchedulerDeactivateRelevanceFashionRelevanceFashionBatchIngest(ctx context.Context, api *schedulerdeactivatebatchingest.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *PipeApis) PipezSchedulerDeactivateRelevanceFashionRelevanceFashionBatchIngest(ctx context.Context, api *schedulerdeactivatebatchingest.Api) (int, error) {
+	return a.SchedulerDeactivateRelevanceFashionRelevanceFashionBatchIngest(ctx, api)
+}
+
+func (a *PipeApis) SchedulerDeactivateRelevanceFashionRelevanceFashionMain(ctx context.Context, api *schedulerdeactivatemain.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *PipeApis) PipezSchedulerDeactivateRelevanceFashionRelevanceFashionMain(ctx context.Context, api *schedulerdeactivatemain.Api) (int, error) {
+	return a.SchedulerDeactivateRelevanceFashionRelevanceFashionMain(ctx, api)
+}
+
+func (a *PipeApis) StartRelevanceFashionRelevanceFashionBatchIngest(ctx context.Context, api *pipezstartbatchingest.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *PipeApis) PipezStartRelevanceFashionRelevanceFashionBatchIngest(ctx context.Context, api *pipezstartbatchingest.Api) (int, error) {
+	return a.StartRelevanceFashionRelevanceFashionBatchIngest(ctx, api)
+}
+
+func (a *PipeApis) StartRelevanceFashionRelevanceFashionMain(ctx context.Context, api *pipezstartmain.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *PipeApis) PipezStartRelevanceFashionRelevanceFashionMain(ctx context.Context, api *pipezstartmain.Api) (int, error) {
+	return a.StartRelevanceFashionRelevanceFashionMain(ctx, api)
+}
+
+type PipeSamples struct{}
+
+func (s PipeSamples) Get() map[string]any {
+	res, _ := Sample(&pipezget.Api{}).(map[string]any)
+	return res
+}
+
+func (s PipeSamples) PipezGet() map[string]any {
+	return s.Get()
+}
+
+func (s PipeSamples) List() map[string]any {
+	res, _ := Sample(&pipezlist.Api{}).(map[string]any)
+	return res
+}
+
+func (s PipeSamples) PipezList() map[string]any {
+	return s.List()
+}
+
+func (s PipeSamples) SchedulerActivateRelevanceFashionRelevanceFashionBatchIngest() map[string]any {
+	res, _ := Sample(&scheduleractivatebatchingest.Api{}).(map[string]any)
+	return res
+}
+
+func (s PipeSamples) PipezSchedulerActivateRelevanceFashionRelevanceFashionBatchIngest() map[string]any {
+	return s.SchedulerActivateRelevanceFashionRelevanceFashionBatchIngest()
+}
+
+func (s PipeSamples) SchedulerActivateRelevanceFashionRelevanceFashionMain() map[string]any {
+	res, _ := Sample(&scheduleractivatemain.Api{}).(map[string]any)
+	return res
+}
+
+func (s PipeSamples) PipezSchedulerActivateRelevanceFashionRelevanceFashionMain() map[string]any {
+	return s.SchedulerActivateRelevanceFashionRelevanceFashionMain()
+}
+
+func (s PipeSamples) SchedulerDeactivateRelevanceFashionRelevanceFashionBatchIngest() map[string]any {
+	res, _ := Sample(&schedulerdeactivatebatchingest.Api{}).(map[string]any)
+	return res
+}
+
+func (s PipeSamples) PipezSchedulerDeactivateRelevanceFashionRelevanceFashionBatchIngest() map[string]any {
+	return s.SchedulerDeactivateRelevanceFashionRelevanceFashionBatchIngest()
+}
+
+func (s PipeSamples) SchedulerDeactivateRelevanceFashionRelevanceFashionMain() map[string]any {
+	res, _ := Sample(&schedulerdeactivatemain.Api{}).(map[string]any)
+	return res
+}
+
+func (s PipeSamples) PipezSchedulerDeactivateRelevanceFashionRelevanceFashionMain() map[string]any {
+	return s.SchedulerDeactivateRelevanceFashionRelevanceFashionMain()
+}
+
+func (s PipeSamples) StartRelevanceFashionRelevanceFashionBatchIngest() map[string]any {
+	res, _ := Sample(&pipezstartbatchingest.Api{}).(map[string]any)
+	return res
+}
+
+func (s PipeSamples) PipezStartRelevanceFashionRelevanceFashionBatchIngest() map[string]any {
+	return s.StartRelevanceFashionRelevanceFashionBatchIngest()
+}
+
+func (s PipeSamples) StartRelevanceFashionRelevanceFashionMain() map[string]any {
+	res, _ := Sample(&pipezstartmain.Api{}).(map[string]any)
+	return res
+}
+
+func (s PipeSamples) PipezStartRelevanceFashionRelevanceFashionMain() map[string]any {
+	return s.StartRelevanceFashionRelevanceFashionMain()
+}
+
+func (a *PipeApis) Apis() []apiz.Api {
+	return []apiz.Api{
+		&pipezget.Api{},
+		&pipezlist.Api{},
+		&scheduleractivatebatchingest.Api{},
+		&scheduleractivatemain.Api{},
+		&schedulerdeactivatebatchingest.Api{},
+		&schedulerdeactivatemain.Api{},
+		&pipezstartbatchingest.Api{},
+		&pipezstartmain.Api{},
+	}
+}
+
+func (a *TfApis) ModelMetadata(ctx context.Context, api *tfzapimodelmetadata.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *TfApis) TfzModelMetadata(ctx context.Context, api *tfzapimodelmetadata.Api) (int, error) {
+	return a.ModelMetadata(ctx, api)
+}
+
+func (a *TfApis) ModelPredict(ctx context.Context, api *tfzapimodelpredict.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *TfApis) TfzModelPredict(ctx context.Context, api *tfzapimodelpredict.Api) (int, error) {
+	return a.ModelPredict(ctx, api)
+}
+
+type TfSamples struct{}
+
+func (s TfSamples) ModelMetadata() map[string]any {
+	res, _ := Sample(&tfzapimodelmetadata.Api{}).(map[string]any)
+	return res
+}
+
+func (s TfSamples) TfzModelMetadata() map[string]any {
+	return s.ModelMetadata()
+}
+
+func (s TfSamples) ModelPredict() map[string]any {
+	res, _ := Sample(&tfzapimodelpredict.Api{}).(map[string]any)
+	return res
+}
+
+func (s TfSamples) TfzModelPredict() map[string]any {
+	return s.ModelPredict()
+}
+
+func (a *TfApis) Apis() []apiz.Api {
+	return []apiz.Api{
+		&tfzapimodelmetadata.Api{},
+		&tfzapimodelpredict.Api{},
+	}
+}
+
+func (a *UserApis) AuthDeviceCode(ctx context.Context, api *userapiauthdevicecode.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *UserApis) UserAuthDeviceCode(ctx context.Context, api *userapiauthdevicecode.Api) (int, error) {
+	return a.AuthDeviceCode(ctx, api)
+}
+
+func (a *UserApis) AuthDeviceToken(ctx context.Context, api *userapiauthdevicetoken.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *UserApis) UserAuthDeviceToken(ctx context.Context, api *userapiauthdevicetoken.Api) (int, error) {
+	return a.AuthDeviceToken(ctx, api)
+}
+
+func (a *UserApis) AuthExchange(ctx context.Context, api *userapiauthexchange.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *UserApis) UserAuthExchange(ctx context.Context, api *userapiauthexchange.Api) (int, error) {
+	return a.AuthExchange(ctx, api)
+}
+
+func (a *UserApis) AuthGoogle(ctx context.Context, api *userapiauthgoogle.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *UserApis) UserAuthGoogle(ctx context.Context, api *userapiauthgoogle.Api) (int, error) {
+	return a.AuthGoogle(ctx, api)
+}
+
+func (a *UserApis) AuthLogout(ctx context.Context, api *userapiauthlogout.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *UserApis) UserAuthLogout(ctx context.Context, api *userapiauthlogout.Api) (int, error) {
+	return a.AuthLogout(ctx, api)
+}
+
+func (a *UserApis) AuthMe(ctx context.Context, api *userapiauthme.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *UserApis) UserAuthMe(ctx context.Context, api *userapiauthme.Api) (int, error) {
+	return a.AuthMe(ctx, api)
+}
+
+func (a *UserApis) AuthPasswordReset(ctx context.Context, api *userapiauthpasswordreset.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *UserApis) UserAuthPasswordReset(ctx context.Context, api *userapiauthpasswordreset.Api) (int, error) {
+	return a.AuthPasswordReset(ctx, api)
+}
+
+func (a *UserApis) AuthPasswordSignin(ctx context.Context, api *userapiauthpasswordsignin.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *UserApis) UserAuthPasswordSignin(ctx context.Context, api *userapiauthpasswordsignin.Api) (int, error) {
+	return a.AuthPasswordSignin(ctx, api)
+}
+
+func (a *UserApis) AuthPasswordSignup(ctx context.Context, api *userapiauthpasswordsignup.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *UserApis) UserAuthPasswordSignup(ctx context.Context, api *userapiauthpasswordsignup.Api) (int, error) {
+	return a.AuthPasswordSignup(ctx, api)
+}
+
+func (a *UserApis) AuthRefresh(ctx context.Context, api *userapiauthrefresh.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *UserApis) UserAuthRefresh(ctx context.Context, api *userapiauthrefresh.Api) (int, error) {
+	return a.AuthRefresh(ctx, api)
+}
+
+func (a *UserApis) ConfSettings(ctx context.Context, api *userapiconfsettings.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *UserApis) UserConfSettings(ctx context.Context, api *userapiconfsettings.Api) (int, error) {
+	return a.ConfSettings(ctx, api)
+}
+
+func (a *UserApis) DatasetTokenAccessAttenuate(ctx context.Context, api *userapidatasettokenaccessattenuate.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *UserApis) UserDatasetTokenAccessAttenuate(ctx context.Context, api *userapidatasettokenaccessattenuate.Api) (int, error) {
+	return a.DatasetTokenAccessAttenuate(ctx, api)
+}
+
+func (a *UserApis) DatasetTokenAccessCreate(ctx context.Context, api *userapidatasettokenaccesscreate.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *UserApis) UserDatasetTokenAccessCreate(ctx context.Context, api *userapidatasettokenaccesscreate.Api) (int, error) {
+	return a.DatasetTokenAccessCreate(ctx, api)
+}
+
+func (a *UserApis) DatasetTokenRefresh(ctx context.Context, api *userapidatasettokenrefresh.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *UserApis) UserDatasetTokenRefresh(ctx context.Context, api *userapidatasettokenrefresh.Api) (int, error) {
+	return a.DatasetTokenRefresh(ctx, api)
+}
+
+func (a *UserApis) DatasetTokenRefreshCreate(ctx context.Context, api *userapidatasettokenrefreshcreate.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *UserApis) UserDatasetTokenRefreshCreate(ctx context.Context, api *userapidatasettokenrefreshcreate.Api) (int, error) {
+	return a.DatasetTokenRefreshCreate(ctx, api)
+}
+
+func (a *UserApis) DatasetTokenRefreshDelete(ctx context.Context, api *userapidatasettokenrefreshdelete.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *UserApis) UserDatasetTokenRefreshDelete(ctx context.Context, api *userapidatasettokenrefreshdelete.Api) (int, error) {
+	return a.DatasetTokenRefreshDelete(ctx, api)
+}
+
+func (a *UserApis) DatasetTokenRefreshList(ctx context.Context, api *userapidatasettokenrefreshlist.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *UserApis) UserDatasetTokenRefreshList(ctx context.Context, api *userapidatasettokenrefreshlist.Api) (int, error) {
+	return a.DatasetTokenRefreshList(ctx, api)
+}
+
+func (a *UserApis) TokenCheck(ctx context.Context, api *userapitokencheck.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *UserApis) UserTokenCheck(ctx context.Context, api *userapitokencheck.Api) (int, error) {
+	return a.TokenCheck(ctx, api)
+}
+
+type UserSamples struct{}
+
+func (s UserSamples) AuthDeviceCode() map[string]any {
+	res, _ := Sample(&userapiauthdevicecode.Api{}).(map[string]any)
+	return res
+}
+
+func (s UserSamples) UserAuthDeviceCode() map[string]any {
+	return s.AuthDeviceCode()
+}
+
+func (s UserSamples) AuthDeviceToken() map[string]any {
+	res, _ := Sample(&userapiauthdevicetoken.Api{}).(map[string]any)
+	return res
+}
+
+func (s UserSamples) UserAuthDeviceToken() map[string]any {
+	return s.AuthDeviceToken()
+}
+
+func (s UserSamples) AuthExchange() map[string]any {
+	res, _ := Sample(&userapiauthexchange.Api{}).(map[string]any)
+	return res
+}
+
+func (s UserSamples) UserAuthExchange() map[string]any {
+	return s.AuthExchange()
+}
+
+func (s UserSamples) AuthGoogle() map[string]any {
+	res, _ := Sample(&userapiauthgoogle.Api{}).(map[string]any)
+	return res
+}
+
+func (s UserSamples) UserAuthGoogle() map[string]any {
+	return s.AuthGoogle()
+}
+
+func (s UserSamples) AuthLogout() map[string]any {
+	res, _ := Sample(&userapiauthlogout.Api{}).(map[string]any)
+	return res
+}
+
+func (s UserSamples) UserAuthLogout() map[string]any {
+	return s.AuthLogout()
+}
+
+func (s UserSamples) AuthMe() map[string]any {
+	res, _ := Sample(&userapiauthme.Api{}).(map[string]any)
+	return res
+}
+
+func (s UserSamples) UserAuthMe() map[string]any {
+	return s.AuthMe()
+}
+
+func (s UserSamples) AuthPasswordReset() map[string]any {
+	res, _ := Sample(&userapiauthpasswordreset.Api{}).(map[string]any)
+	return res
+}
+
+func (s UserSamples) UserAuthPasswordReset() map[string]any {
+	return s.AuthPasswordReset()
+}
+
+func (s UserSamples) AuthPasswordSignin() map[string]any {
+	res, _ := Sample(&userapiauthpasswordsignin.Api{}).(map[string]any)
+	return res
+}
+
+func (s UserSamples) UserAuthPasswordSignin() map[string]any {
+	return s.AuthPasswordSignin()
+}
+
+func (s UserSamples) AuthPasswordSignup() map[string]any {
+	res, _ := Sample(&userapiauthpasswordsignup.Api{}).(map[string]any)
+	return res
+}
+
+func (s UserSamples) UserAuthPasswordSignup() map[string]any {
+	return s.AuthPasswordSignup()
+}
+
+func (s UserSamples) AuthRefresh() map[string]any {
+	res, _ := Sample(&userapiauthrefresh.Api{}).(map[string]any)
+	return res
+}
+
+func (s UserSamples) UserAuthRefresh() map[string]any {
+	return s.AuthRefresh()
+}
+
+func (s UserSamples) ConfSettings() map[string]any {
+	res, _ := Sample(&userapiconfsettings.Api{}).(map[string]any)
+	return res
+}
+
+func (s UserSamples) UserConfSettings() map[string]any {
+	return s.ConfSettings()
+}
+
+func (s UserSamples) DatasetTokenAccessAttenuate() map[string]any {
+	res, _ := Sample(&userapidatasettokenaccessattenuate.Api{}).(map[string]any)
+	return res
+}
+
+func (s UserSamples) UserDatasetTokenAccessAttenuate() map[string]any {
+	return s.DatasetTokenAccessAttenuate()
+}
+
+func (s UserSamples) DatasetTokenAccessCreate() map[string]any {
+	res, _ := Sample(&userapidatasettokenaccesscreate.Api{}).(map[string]any)
+	return res
+}
+
+func (s UserSamples) UserDatasetTokenAccessCreate() map[string]any {
+	return s.DatasetTokenAccessCreate()
+}
+
+func (s UserSamples) DatasetTokenRefresh() map[string]any {
+	res, _ := Sample(&userapidatasettokenrefresh.Api{}).(map[string]any)
+	return res
+}
+
+func (s UserSamples) UserDatasetTokenRefresh() map[string]any {
+	return s.DatasetTokenRefresh()
+}
+
+func (s UserSamples) DatasetTokenRefreshCreate() map[string]any {
+	res, _ := Sample(&userapidatasettokenrefreshcreate.Api{}).(map[string]any)
+	return res
+}
+
+func (s UserSamples) UserDatasetTokenRefreshCreate() map[string]any {
+	return s.DatasetTokenRefreshCreate()
+}
+
+func (s UserSamples) DatasetTokenRefreshDelete() map[string]any {
+	res, _ := Sample(&userapidatasettokenrefreshdelete.Api{}).(map[string]any)
+	return res
+}
+
+func (s UserSamples) UserDatasetTokenRefreshDelete() map[string]any {
+	return s.DatasetTokenRefreshDelete()
+}
+
+func (s UserSamples) DatasetTokenRefreshList() map[string]any {
+	res, _ := Sample(&userapidatasettokenrefreshlist.Api{}).(map[string]any)
+	return res
+}
+
+func (s UserSamples) UserDatasetTokenRefreshList() map[string]any {
+	return s.DatasetTokenRefreshList()
+}
+
+func (s UserSamples) TokenCheck() map[string]any {
+	res, _ := Sample(&userapitokencheck.Api{}).(map[string]any)
+	return res
+}
+
+func (s UserSamples) UserTokenCheck() map[string]any {
+	return s.TokenCheck()
+}
+
+func (a *UserApis) Apis() []apiz.Api {
+	return []apiz.Api{
+		&userapiauthdevicecode.Api{},
+		&userapiauthdevicetoken.Api{},
+		&userapiauthexchange.Api{},
+		&userapiauthgoogle.Api{},
+		&userapiauthlogout.Api{},
+		&userapiauthme.Api{},
+		&userapiauthpasswordreset.Api{},
+		&userapiauthpasswordsignin.Api{},
+		&userapiauthpasswordsignup.Api{},
+		&userapiauthrefresh.Api{},
+		&userapiconfsettings.Api{},
+		&userapidatasettokenaccessattenuate.Api{},
+		&userapidatasettokenaccesscreate.Api{},
+		&userapidatasettokenrefresh.Api{},
+		&userapidatasettokenrefreshcreate.Api{},
+		&userapidatasettokenrefreshdelete.Api{},
+		&userapidatasettokenrefreshlist.Api{},
+		&userapitokencheck.Api{},
+	}
+}
+
+func NewApis(invoker InvokerFunc) *SdkApis {
+	return &SdkApis{
+		dataset: &DatasetApis{Invoker: invoker, Samples: DatasetSamples{}},
+		ingest:  &IngestApis{Invoker: invoker, Samples: IngestSamples{}},
+		pipe:    &PipeApis{Invoker: invoker, Samples: PipeSamples{}},
+		tf:      &TfApis{Invoker: invoker, Samples: TfSamples{}},
+		user:    &UserApis{Invoker: invoker, Samples: UserSamples{}},
+		Invoker: invoker,
+		Samples: ApiSamples{},
+	}
+}
+
+func (a *SdkApis) Dataset() *DatasetApis {
+	if a.dataset == nil {
+		a.dataset = &DatasetApis{Invoker: a.Invoker, Samples: DatasetSamples{}}
+	} else if a.dataset.Invoker == nil && a.Invoker != nil {
+		a.dataset.Invoker = a.Invoker
+	}
+	return a.dataset
+}
+
+func (a *SdkApis) Ingest() *IngestApis {
+	if a.ingest == nil {
+		a.ingest = &IngestApis{Invoker: a.Invoker, Samples: IngestSamples{}}
+	} else if a.ingest.Invoker == nil && a.Invoker != nil {
+		a.ingest.Invoker = a.Invoker
+	}
+	return a.ingest
+}
+
+func (a *SdkApis) Pipe() *PipeApis {
+	if a.pipe == nil {
+		a.pipe = &PipeApis{Invoker: a.Invoker, Samples: PipeSamples{}}
+	} else if a.pipe.Invoker == nil && a.Invoker != nil {
+		a.pipe.Invoker = a.Invoker
+	}
+	return a.pipe
+}
+
+func (a *SdkApis) Tf() *TfApis {
+	if a.tf == nil {
+		a.tf = &TfApis{Invoker: a.Invoker, Samples: TfSamples{}}
+	} else if a.tf.Invoker == nil && a.Invoker != nil {
+		a.tf.Invoker = a.Invoker
+	}
+	return a.tf
+}
+
+func (a *SdkApis) User() *UserApis {
+	if a.user == nil {
+		a.user = &UserApis{Invoker: a.Invoker, Samples: UserSamples{}}
+	} else if a.user.Invoker == nil && a.Invoker != nil {
+		a.user.Invoker = a.Invoker
+	}
+	return a.user
+}
+
+func (a *SdkApis) List() []apiz.Api {
+	var list []apiz.Api
+	if a.Dataset() != nil {
+		list = append(list, a.Dataset().Apis()...)
+	}
+	if a.Ingest() != nil {
+		list = append(list, a.Ingest().Apis()...)
+	}
+	if a.Pipe() != nil {
+		list = append(list, a.Pipe().Apis()...)
+	}
+	if a.Tf() != nil {
+		list = append(list, a.Tf().Apis()...)
+	}
+	if a.User() != nil {
+		list = append(list, a.User().Apis()...)
+	}
+	return list
+}
+
+func (a *SdkApis) DszCreateCustomerPortal(ctx context.Context, api *dszapicustomerportalcreate.Api) (int, error) {
+	return a.Dataset().CreateCustomerPortal(ctx, api)
 }
 
 func (a *SdkApis) DszCreateStore(ctx context.Context, api *dszapistorecreate.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.Dataset().CreateStore(ctx, api)
 }
 
 func (a *SdkApis) DszDatasetSolutions(ctx context.Context, api *dszapidatasetsolutions.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.Dataset().DatasetSolutions(ctx, api)
 }
 
 func (a *SdkApis) DszDomainGet(ctx context.Context, api *dszapidomainsolutionget.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.Dataset().DomainGet(ctx, api)
 }
 
 func (a *SdkApis) DszGetSubscription(ctx context.Context, api *dszapisubscriptionget.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.Dataset().GetSubscription(ctx, api)
 }
 
 func (a *SdkApis) DszListDatasets(ctx context.Context, api *dszapidatasetlist.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.Dataset().ListDatasets(ctx, api)
 }
 
 func (a *SdkApis) DszListPayments(ctx context.Context, api *dszapipaymentlist.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.Dataset().ListPayments(ctx, api)
 }
 
 func (a *SdkApis) DszListPlans(ctx context.Context, api *dszapiplanlist.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.Dataset().ListPlans(ctx, api)
 }
 
 func (a *SdkApis) DszListStores(ctx context.Context, api *dszapistorelist.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.Dataset().ListStores(ctx, api)
 }
 
 func (a *SdkApis) DszModelGet(ctx context.Context, api *dszapimodelget.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.Dataset().ModelGet(ctx, api)
 }
 
 func (a *SdkApis) DszResultLastBatchSummary(ctx context.Context, api *dszapiloadresultbatchsummary.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.Dataset().ResultLastBatchSummary(ctx, api)
 }
 
 func (a *SdkApis) DszResultRelevanceFashionCatalog(ctx context.Context, api *dszapiloadresultcatalog.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.Dataset().ResultRelevanceFashionCatalog(ctx, api)
 }
 
 func (a *SdkApis) DszSignedUrl(ctx context.Context, api *dszapisignedurl.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.Dataset().SignedUrl(ctx, api)
 }
 
 func (a *SdkApis) DszStoreDisplayCreate(ctx context.Context, api *dszapistoredisplaycreate.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.Dataset().StoreDisplayCreate(ctx, api)
 }
 
 func (a *SdkApis) DszStoreDisplayList(ctx context.Context, api *dszapistoredisplaylist.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.Dataset().StoreDisplayList(ctx, api)
 }
 
 func (a *SdkApis) DszStripeCheckout(ctx context.Context, api *dszapistripecheckout.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.Dataset().StripeCheckout(ctx, api)
 }
 
 func (a *SdkApis) DszTableGet(ctx context.Context, api *dszapitableget.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.Dataset().TableGet(ctx, api)
 }
 
 func (a *SdkApis) DszTableList(ctx context.Context, api *dszapitablelist.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.Dataset().TableList(ctx, api)
 }
 
 func (a *SdkApis) DszUpdatePaymentAutoRenew(ctx context.Context, api *dszapipaymentautorenewupdate.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.Dataset().UpdatePaymentAutoRenew(ctx, api)
 }
 
 func (a *SdkApis) DszUpdateSubscriptionPlan(ctx context.Context, api *dszapisubscriptionplanupdate.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.Dataset().UpdateSubscriptionPlan(ctx, api)
 }
 
 func (a *SdkApis) IngestzEventRelevanceFashionCatalog(ctx context.Context, api *ingestzapieventcatalog.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.Ingest().EventRelevanceFashionCatalog(ctx, api)
 }
 
 func (a *SdkApis) IngestzEventRelevanceFashionEvent(ctx context.Context, api *ingestzapieventevent.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.Ingest().EventRelevanceFashionEvent(ctx, api)
 }
 
 func (a *SdkApis) IngestzGetUrl(ctx context.Context, api *ingestzapigeturl.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.Ingest().GetUrl(ctx, api)
 }
 
 func (a *SdkApis) IngestzLastBatchSummary(ctx context.Context, api *ingestzapibatchsummary.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.Ingest().LastBatchSummary(ctx, api)
 }
 
 func (a *SdkApis) IngestzStreamRelevanceFashionCatalog(ctx context.Context, api *ingestzapistreamcatalog.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.Ingest().StreamRelevanceFashionCatalog(ctx, api)
 }
 
 func (a *SdkApis) IngestzStreamRelevanceFashionEvent(ctx context.Context, api *ingestzapistreamevent.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.Ingest().StreamRelevanceFashionEvent(ctx, api)
 }
 
 func (a *SdkApis) PipezGet(ctx context.Context, api *pipezget.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.Pipe().Get(ctx, api)
 }
 
 func (a *SdkApis) PipezList(ctx context.Context, api *pipezlist.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.Pipe().List(ctx, api)
 }
 
 func (a *SdkApis) PipezSchedulerActivateRelevanceFashionRelevanceFashionBatchIngest(ctx context.Context, api *scheduleractivatebatchingest.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.Pipe().SchedulerActivateRelevanceFashionRelevanceFashionBatchIngest(ctx, api)
 }
 
 func (a *SdkApis) PipezSchedulerActivateRelevanceFashionRelevanceFashionMain(ctx context.Context, api *scheduleractivatemain.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.Pipe().SchedulerActivateRelevanceFashionRelevanceFashionMain(ctx, api)
 }
 
 func (a *SdkApis) PipezSchedulerDeactivateRelevanceFashionRelevanceFashionBatchIngest(ctx context.Context, api *schedulerdeactivatebatchingest.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.Pipe().SchedulerDeactivateRelevanceFashionRelevanceFashionBatchIngest(ctx, api)
 }
 
 func (a *SdkApis) PipezSchedulerDeactivateRelevanceFashionRelevanceFashionMain(ctx context.Context, api *schedulerdeactivatemain.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.Pipe().SchedulerDeactivateRelevanceFashionRelevanceFashionMain(ctx, api)
 }
 
 func (a *SdkApis) PipezStartRelevanceFashionRelevanceFashionBatchIngest(ctx context.Context, api *pipezstartbatchingest.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.Pipe().StartRelevanceFashionRelevanceFashionBatchIngest(ctx, api)
 }
 
 func (a *SdkApis) PipezStartRelevanceFashionRelevanceFashionMain(ctx context.Context, api *pipezstartmain.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.Pipe().StartRelevanceFashionRelevanceFashionMain(ctx, api)
 }
 
 func (a *SdkApis) TfzModelMetadata(ctx context.Context, api *tfzapimodelmetadata.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.Tf().ModelMetadata(ctx, api)
 }
 
 func (a *SdkApis) TfzModelPredict(ctx context.Context, api *tfzapimodelpredict.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.Tf().ModelPredict(ctx, api)
 }
 
 func (a *SdkApis) UserAuthDeviceCode(ctx context.Context, api *userapiauthdevicecode.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.User().AuthDeviceCode(ctx, api)
 }
 
 func (a *SdkApis) UserAuthDeviceToken(ctx context.Context, api *userapiauthdevicetoken.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.User().AuthDeviceToken(ctx, api)
 }
 
 func (a *SdkApis) UserAuthExchange(ctx context.Context, api *userapiauthexchange.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.User().AuthExchange(ctx, api)
 }
 
 func (a *SdkApis) UserAuthGoogle(ctx context.Context, api *userapiauthgoogle.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.User().AuthGoogle(ctx, api)
 }
 
 func (a *SdkApis) UserAuthLogout(ctx context.Context, api *userapiauthlogout.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.User().AuthLogout(ctx, api)
 }
 
 func (a *SdkApis) UserAuthMe(ctx context.Context, api *userapiauthme.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.User().AuthMe(ctx, api)
 }
 
 func (a *SdkApis) UserAuthPasswordReset(ctx context.Context, api *userapiauthpasswordreset.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.User().AuthPasswordReset(ctx, api)
 }
 
 func (a *SdkApis) UserAuthPasswordSignin(ctx context.Context, api *userapiauthpasswordsignin.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.User().AuthPasswordSignin(ctx, api)
 }
 
 func (a *SdkApis) UserAuthPasswordSignup(ctx context.Context, api *userapiauthpasswordsignup.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.User().AuthPasswordSignup(ctx, api)
 }
 
 func (a *SdkApis) UserAuthRefresh(ctx context.Context, api *userapiauthrefresh.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.User().AuthRefresh(ctx, api)
 }
 
 func (a *SdkApis) UserConfSettings(ctx context.Context, api *userapiconfsettings.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.User().ConfSettings(ctx, api)
 }
 
 func (a *SdkApis) UserDatasetTokenAccessAttenuate(ctx context.Context, api *userapidatasettokenaccessattenuate.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.User().DatasetTokenAccessAttenuate(ctx, api)
 }
 
 func (a *SdkApis) UserDatasetTokenAccessCreate(ctx context.Context, api *userapidatasettokenaccesscreate.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.User().DatasetTokenAccessCreate(ctx, api)
 }
 
 func (a *SdkApis) UserDatasetTokenRefresh(ctx context.Context, api *userapidatasettokenrefresh.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.User().DatasetTokenRefresh(ctx, api)
 }
 
 func (a *SdkApis) UserDatasetTokenRefreshCreate(ctx context.Context, api *userapidatasettokenrefreshcreate.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.User().DatasetTokenRefreshCreate(ctx, api)
 }
 
 func (a *SdkApis) UserDatasetTokenRefreshDelete(ctx context.Context, api *userapidatasettokenrefreshdelete.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.User().DatasetTokenRefreshDelete(ctx, api)
 }
 
 func (a *SdkApis) UserDatasetTokenRefreshList(ctx context.Context, api *userapidatasettokenrefreshlist.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.User().DatasetTokenRefreshList(ctx, api)
 }
 
 func (a *SdkApis) UserTokenCheck(ctx context.Context, api *userapitokencheck.Api) (int, error) {
-	return a.Invoker(ctx, api)
+	return a.User().TokenCheck(ctx, api)
 }
 
 type ApiSamples struct{}

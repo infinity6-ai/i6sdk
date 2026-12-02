@@ -11,12 +11,64 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"unicode"
 )
 
 type apiEntry struct {
 	pkgAlias   string
 	methodName string
+	cleanName  string
 	apiType    string
+}
+
+type groupDef struct {
+	structName   string
+	accessorName string
+	fieldName    string
+	samplesName  string
+	prefixes     []string
+	entries      []apiEntry
+}
+
+func getGroupPrefixes(structName string) []string {
+	switch structName {
+	case "UserApis":
+		return []string{"User"}
+	case "DatasetApis":
+		return []string{"Dsz", "Datasetz", "Dataset"}
+	case "IngestApis":
+		return []string{"Ingestz", "Ingest"}
+	case "PipeApis":
+		return []string{"Pipez", "Pipe"}
+	case "TfApis":
+		return []string{"Tfz", "Tf"}
+	case "RelevanceFuncs":
+		return []string{"ProductRelevance", "Relevance"}
+	default:
+		base := strings.TrimSuffix(strings.TrimSuffix(structName, "Apis"), "Funcs")
+		return []string{"Product" + base, base + "z", base}
+	}
+}
+
+func cleanMethodName(prefixes []string, fullMethodName string) string {
+	for _, p := range prefixes {
+		if strings.HasPrefix(fullMethodName, p) && len(fullMethodName) > len(p) {
+			rest := fullMethodName[len(p):]
+			if unicode.IsUpper(rune(rest[0])) {
+				return rest
+			}
+		}
+	}
+	return fullMethodName
+}
+
+func lowerFirst(s string) string {
+	if s == "" {
+		return ""
+	}
+	r := []rune(s)
+	r[0] = unicode.ToLower(r[0])
+	return string(r)
 }
 
 func GenerateDir(dir string) (string, error) {
@@ -43,7 +95,9 @@ func GenerateDir(dir string) (string, error) {
 		importMap[alias] = p
 	}
 
-	var entries []apiEntry
+	var groups []*groupDef
+	var allEntries []apiEntry
+
 	for _, decl := range node.Decls {
 		gd, ok := decl.(*ast.GenDecl)
 		if !ok || gd.Tok != token.TYPE {
@@ -51,13 +105,22 @@ func GenerateDir(dir string) (string, error) {
 		}
 		for _, spec := range gd.Specs {
 			ts, ok := spec.(*ast.TypeSpec)
-			if !ok || ts.Name.Name != "SdkApis" {
+			if !ok {
 				continue
 			}
 			st, ok := ts.Type.(*ast.StructType)
 			if !ok || st.Fields == nil {
 				continue
 			}
+
+			// We are looking for group structs like UserApis, DatasetApis, etc.,
+			// or legacy SdkApis with embedded stubs.
+			structName := ts.Name.Name
+			if !strings.HasSuffix(structName, "Apis") {
+				continue
+			}
+
+			var entries []apiEntry
 			for _, f := range st.Fields.List {
 				// We expect embedded fields like `pkg.MethodNameId`
 				if len(f.Names) == 0 {
@@ -78,16 +141,51 @@ func GenerateDir(dir string) (string, error) {
 					}
 				}
 			}
+
+			if len(entries) == 0 {
+				continue
+			}
+
+			prefixes := getGroupPrefixes(structName)
+			for i := range entries {
+				entries[i].cleanName = cleanMethodName(prefixes, entries[i].methodName)
+			}
+
+			sort.Slice(entries, func(i, j int) bool {
+				return entries[i].cleanName < entries[j].cleanName
+			})
+
+			if structName == "SdkApis" {
+				// Legacy flat SdkApis
+				allEntries = append(allEntries, entries...)
+			} else {
+				accessor := strings.TrimSuffix(structName, "Apis")
+				group := &groupDef{
+					structName:   structName,
+					accessorName: accessor,
+					fieldName:    lowerFirst(accessor),
+					samplesName:  accessor + "Samples",
+					prefixes:     prefixes,
+					entries:      entries,
+				}
+				groups = append(groups, group)
+				allEntries = append(allEntries, entries...)
+			}
 		}
 	}
 
-	sort.Slice(entries, func(i, j int) bool {
-		return entries[i].methodName < entries[j].methodName
+	sort.Slice(groups, func(i, j int) bool {
+		return groups[i].structName < groups[j].structName
+	})
+
+	sort.Slice(allEntries, func(i, j int) bool {
+		return allEntries[i].methodName < allEntries[j].methodName
 	})
 
 	neededImports := make(map[string]string)
 	neededImports["context"] = "context"
-	for _, e := range entries {
+	neededImports["apiz"] = "github.com/infinity6-ai/gox/routez/apiz"
+	for _, e := range allEntries {
 		if path, ok := importMap[e.pkgAlias]; ok {
 			neededImports[e.pkgAlias] = path
 		}
@@ -113,14 +211,100 @@ func GenerateDir(dir string) (string, error) {
 	}
 	buf.WriteString(")\n\n")
 
-	for _, e := range entries {
-		buf.WriteString(fmt.Sprintf("func (a *SdkApis) %s(ctx context.Context, api *%s) (int, error) {\n", e.methodName, e.apiType))
-		buf.WriteString("\treturn a.Invoker(ctx, api)\n")
+	// 1. Generate methods on each group struct
+	for _, g := range groups {
+		for _, e := range g.entries {
+			buf.WriteString(fmt.Sprintf("func (a *%s) %s(ctx context.Context, api *%s) (int, error) {\n", g.structName, e.cleanName, e.apiType))
+			buf.WriteString("\treturn a.Invoker(ctx, api)\n")
+			buf.WriteString("}\n\n")
+
+			if e.cleanName != e.methodName {
+				buf.WriteString(fmt.Sprintf("func (a *%s) %s(ctx context.Context, api *%s) (int, error) {\n", g.structName, e.methodName, e.apiType))
+				buf.WriteString(fmt.Sprintf("\treturn a.%s(ctx, api)\n", e.cleanName))
+				buf.WriteString("}\n\n")
+			}
+		}
+
+		// Samples struct for group
+		buf.WriteString(fmt.Sprintf("type %s struct{}\n\n", g.samplesName))
+		for _, e := range g.entries {
+			buf.WriteString(fmt.Sprintf("func (s %s) %s() map[string]any {\n", g.samplesName, e.cleanName))
+			buf.WriteString(fmt.Sprintf("\tres, _ := Sample(&%s{}).(map[string]any)\n", e.apiType))
+			buf.WriteString("\treturn res\n")
+			buf.WriteString("}\n\n")
+
+			if e.cleanName != e.methodName {
+				buf.WriteString(fmt.Sprintf("func (s %s) %s() map[string]any {\n", g.samplesName, e.methodName))
+				buf.WriteString(fmt.Sprintf("\treturn s.%s()\n", e.cleanName))
+				buf.WriteString("}\n\n")
+			}
+		}
+
+		// Apis() method for group
+		buf.WriteString(fmt.Sprintf("func (a *%s) Apis() []apiz.Api {\n", g.structName))
+		buf.WriteString("\treturn []apiz.Api{\n")
+		for _, e := range g.entries {
+			buf.WriteString(fmt.Sprintf("\t\t&%s{},\n", e.apiType))
+		}
+		buf.WriteString("\t}\n")
 		buf.WriteString("}\n\n")
 	}
 
+	// 2. Generate SdkApis constructor and group accessors if groups exist
+	if len(groups) > 0 {
+		buf.WriteString("func NewApis(invoker InvokerFunc) *SdkApis {\n")
+		buf.WriteString("\treturn &SdkApis{\n")
+		for _, g := range groups {
+			buf.WriteString(fmt.Sprintf("\t\t%s: &%s{Invoker: invoker, Samples: %s{}},\n", g.fieldName, g.structName, g.samplesName))
+		}
+		buf.WriteString("\t\tInvoker: invoker,\n")
+		buf.WriteString("\t\tSamples: ApiSamples{},\n")
+		buf.WriteString("\t}\n")
+		buf.WriteString("}\n\n")
+
+		for _, g := range groups {
+			buf.WriteString(fmt.Sprintf("func (a *SdkApis) %s() *%s {\n", g.accessorName, g.structName))
+			buf.WriteString(fmt.Sprintf("\tif a.%s == nil {\n", g.fieldName))
+			buf.WriteString(fmt.Sprintf("\t\ta.%s = &%s{Invoker: a.Invoker, Samples: %s{}}\n", g.fieldName, g.structName, g.samplesName))
+			buf.WriteString(fmt.Sprintf("\t} else if a.%s.Invoker == nil && a.Invoker != nil {\n", g.fieldName))
+			buf.WriteString(fmt.Sprintf("\t\ta.%s.Invoker = a.Invoker\n", g.fieldName))
+			buf.WriteString("\t}\n")
+			buf.WriteString(fmt.Sprintf("\treturn a.%s\n", g.fieldName))
+			buf.WriteString("}\n\n")
+		}
+
+		// SdkApis.List() aggregating groups
+		buf.WriteString("func (a *SdkApis) List() []apiz.Api {\n")
+		buf.WriteString("\tvar list []apiz.Api\n")
+		for _, g := range groups {
+			buf.WriteString(fmt.Sprintf("\tif a.%s() != nil {\n", g.accessorName))
+			buf.WriteString(fmt.Sprintf("\t\tlist = append(list, a.%s().Apis()...)\n", g.accessorName))
+			buf.WriteString("\t}\n")
+		}
+		buf.WriteString("\treturn list\n")
+		buf.WriteString("}\n\n")
+	}
+
+	// 3. Backward-compatible flat methods on SdkApis
+	for _, g := range groups {
+		for _, e := range g.entries {
+			buf.WriteString(fmt.Sprintf("func (a *SdkApis) %s(ctx context.Context, api *%s) (int, error) {\n", e.methodName, e.apiType))
+			buf.WriteString(fmt.Sprintf("\treturn a.%s().%s(ctx, api)\n", g.accessorName, e.cleanName))
+			buf.WriteString("}\n\n")
+		}
+	}
+	// Also for legacy flat entries if SdkApis had stubs directly
+	if len(groups) == 0 {
+		for _, e := range allEntries {
+			buf.WriteString(fmt.Sprintf("func (a *SdkApis) %s(ctx context.Context, api *%s) (int, error) {\n", e.methodName, e.apiType))
+			buf.WriteString("\treturn a.Invoker(ctx, api)\n")
+			buf.WriteString("}\n\n")
+		}
+	}
+
+	// 4. ApiSamples struct
 	buf.WriteString("type ApiSamples struct{}\n\n")
-	for _, e := range entries {
+	for _, e := range allEntries {
 		buf.WriteString(fmt.Sprintf("func (s ApiSamples) %s() map[string]any {\n", e.methodName))
 		buf.WriteString(fmt.Sprintf("\tres, _ := Sample(&%s{}).(map[string]any)\n", e.apiType))
 		buf.WriteString("\treturn res\n")
@@ -170,7 +354,9 @@ func generateSdkFuncs(dir string) (string, error) {
 		importMap[alias] = p
 	}
 
-	var entries []apiEntry
+	var groups []*groupDef
+	var allEntries []apiEntry
+
 	for _, decl := range node.Decls {
 		gd, ok := decl.(*ast.GenDecl)
 		if !ok || gd.Tok != token.TYPE {
@@ -178,13 +364,20 @@ func generateSdkFuncs(dir string) (string, error) {
 		}
 		for _, spec := range gd.Specs {
 			ts, ok := spec.(*ast.TypeSpec)
-			if !ok || ts.Name.Name != "SdkFuncs" {
+			if !ok {
 				continue
 			}
 			st, ok := ts.Type.(*ast.StructType)
 			if !ok || st.Fields == nil {
 				continue
 			}
+
+			structName := ts.Name.Name
+			if !strings.HasSuffix(structName, "Funcs") {
+				continue
+			}
+
+			var entries []apiEntry
 			for _, f := range st.Fields.List {
 				if len(f.Names) == 0 {
 					if se, ok := f.Type.(*ast.SelectorExpr); ok {
@@ -204,20 +397,54 @@ func generateSdkFuncs(dir string) (string, error) {
 					}
 				}
 			}
+
+			if len(entries) == 0 {
+				continue
+			}
+
+			prefixes := getGroupPrefixes(structName)
+			for i := range entries {
+				entries[i].cleanName = cleanMethodName(prefixes, entries[i].methodName)
+			}
+
+			sort.Slice(entries, func(i, j int) bool {
+				return entries[i].cleanName < entries[j].cleanName
+			})
+
+			if structName == "SdkFuncs" {
+				allEntries = append(allEntries, entries...)
+			} else {
+				accessor := strings.TrimSuffix(structName, "Funcs")
+				group := &groupDef{
+					structName:   structName,
+					accessorName: accessor,
+					fieldName:    lowerFirst(accessor),
+					samplesName:  accessor + "FuncSamples",
+					prefixes:     prefixes,
+					entries:      entries,
+				}
+				groups = append(groups, group)
+				allEntries = append(allEntries, entries...)
+			}
 		}
 	}
 
-	if len(entries) == 0 {
+	if len(allEntries) == 0 && len(groups) == 0 {
 		return "", nil
 	}
 
-	sort.Slice(entries, func(i, j int) bool {
-		return entries[i].methodName < entries[j].methodName
+	sort.Slice(groups, func(i, j int) bool {
+		return groups[i].structName < groups[j].structName
+	})
+
+	sort.Slice(allEntries, func(i, j int) bool {
+		return allEntries[i].methodName < allEntries[j].methodName
 	})
 
 	neededImports := make(map[string]string)
 	neededImports["context"] = "context"
-	for _, e := range entries {
+	neededImports["sdkfuncz"] = "github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
+	for _, e := range allEntries {
 		if path, ok := importMap[e.pkgAlias]; ok {
 			neededImports[e.pkgAlias] = path
 		}
@@ -243,14 +470,99 @@ func generateSdkFuncs(dir string) (string, error) {
 	}
 	buf.WriteString(")\n\n")
 
-	for _, e := range entries {
-		buf.WriteString(fmt.Sprintf("func (a *SdkFuncs) %s(ctx context.Context, fn *%s) (int, error) {\n", e.methodName, e.apiType))
-		buf.WriteString("\treturn a.Invoker(ctx, fn)\n")
+	// 1. Generate methods on each group struct
+	for _, g := range groups {
+		for _, e := range g.entries {
+			buf.WriteString(fmt.Sprintf("func (a *%s) %s(ctx context.Context, fn *%s) (int, error) {\n", g.structName, e.cleanName, e.apiType))
+			buf.WriteString("\treturn a.Invoker(ctx, fn)\n")
+			buf.WriteString("}\n\n")
+
+			if e.cleanName != e.methodName {
+				buf.WriteString(fmt.Sprintf("func (a *%s) %s(ctx context.Context, fn *%s) (int, error) {\n", g.structName, e.methodName, e.apiType))
+				buf.WriteString(fmt.Sprintf("\treturn a.%s(ctx, fn)\n", e.cleanName))
+				buf.WriteString("}\n\n")
+			}
+		}
+
+		// Samples struct for group
+		buf.WriteString(fmt.Sprintf("type %s struct{}\n\n", g.samplesName))
+		for _, e := range g.entries {
+			buf.WriteString(fmt.Sprintf("func (s %s) %s() map[string]any {\n", g.samplesName, e.cleanName))
+			buf.WriteString(fmt.Sprintf("\tres, _ := Sample(&%s{}).(map[string]any)\n", e.apiType))
+			buf.WriteString("\treturn res\n")
+			buf.WriteString("}\n\n")
+
+			if e.cleanName != e.methodName {
+				buf.WriteString(fmt.Sprintf("func (s %s) %s() map[string]any {\n", g.samplesName, e.methodName))
+				buf.WriteString(fmt.Sprintf("\treturn s.%s()\n", e.cleanName))
+				buf.WriteString("}\n\n")
+			}
+		}
+
+		// Funcs() method for group
+		buf.WriteString(fmt.Sprintf("func (a *%s) Funcs() []sdkfuncz.Func {\n", g.structName))
+		buf.WriteString("\treturn []sdkfuncz.Func{\n")
+		for _, e := range g.entries {
+			buf.WriteString(fmt.Sprintf("\t\t&%s{},\n", e.apiType))
+		}
+		buf.WriteString("\t}\n")
 		buf.WriteString("}\n\n")
 	}
 
+	// 2. Generate SdkFuncs constructor and group accessors if groups exist
+	if len(groups) > 0 {
+		buf.WriteString("func NewFuncs(invoker SdkFuncInvokerFunc) *SdkFuncs {\n")
+		buf.WriteString("\treturn &SdkFuncs{\n")
+		for _, g := range groups {
+			buf.WriteString(fmt.Sprintf("\t\t%s: &%s{Invoker: invoker, Samples: %s{}},\n", g.fieldName, g.structName, g.samplesName))
+		}
+		buf.WriteString("\t\tInvoker: invoker,\n")
+		buf.WriteString("\t\tSamples: FuncSamples{},\n")
+		buf.WriteString("\t}\n")
+		buf.WriteString("}\n\n")
+
+		for _, g := range groups {
+			buf.WriteString(fmt.Sprintf("func (s *SdkFuncs) %s() *%s {\n", g.accessorName, g.structName))
+			buf.WriteString(fmt.Sprintf("\tif s.%s == nil {\n", g.fieldName))
+			buf.WriteString(fmt.Sprintf("\t\ts.%s = &%s{Invoker: s.Invoker, Samples: %s{}}\n", g.fieldName, g.structName, g.samplesName))
+			buf.WriteString(fmt.Sprintf("\t} else if s.%s.Invoker == nil && s.Invoker != nil {\n", g.fieldName))
+			buf.WriteString(fmt.Sprintf("\t\ts.%s.Invoker = s.Invoker\n", g.fieldName))
+			buf.WriteString("\t}\n")
+			buf.WriteString(fmt.Sprintf("\treturn s.%s\n", g.fieldName))
+			buf.WriteString("}\n\n")
+		}
+
+		// SdkFuncs.List() aggregating groups
+		buf.WriteString("func (s *SdkFuncs) List() []sdkfuncz.Func {\n")
+		buf.WriteString("\tvar list []sdkfuncz.Func\n")
+		for _, g := range groups {
+			buf.WriteString(fmt.Sprintf("\tif s.%s() != nil {\n", g.accessorName))
+			buf.WriteString(fmt.Sprintf("\t\tlist = append(list, s.%s().Funcs()...)\n", g.accessorName))
+			buf.WriteString("\t}\n")
+		}
+		buf.WriteString("\treturn list\n")
+		buf.WriteString("}\n\n")
+	}
+
+	// 3. Backward-compatible flat methods on SdkFuncs
+	for _, g := range groups {
+		for _, e := range g.entries {
+			buf.WriteString(fmt.Sprintf("func (a *SdkFuncs) %s(ctx context.Context, fn *%s) (int, error) {\n", e.methodName, e.apiType))
+			buf.WriteString(fmt.Sprintf("\treturn a.%s().%s(ctx, fn)\n", g.accessorName, e.cleanName))
+			buf.WriteString("}\n\n")
+		}
+	}
+	if len(groups) == 0 {
+		for _, e := range allEntries {
+			buf.WriteString(fmt.Sprintf("func (a *SdkFuncs) %s(ctx context.Context, fn *%s) (int, error) {\n", e.methodName, e.apiType))
+			buf.WriteString("\treturn a.Invoker(ctx, fn)\n")
+			buf.WriteString("}\n\n")
+		}
+	}
+
+	// 4. FuncSamples struct
 	buf.WriteString("type FuncSamples struct{}\n\n")
-	for _, e := range entries {
+	for _, e := range allEntries {
 		buf.WriteString(fmt.Sprintf("func (s FuncSamples) %s() map[string]any {\n", e.methodName))
 		buf.WriteString(fmt.Sprintf("\tres, _ := Sample(&%s{}).(map[string]any)\n", e.apiType))
 		buf.WriteString("\treturn res\n")

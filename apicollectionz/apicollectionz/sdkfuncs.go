@@ -3,7 +3,6 @@ package apicollectionz
 import (
 	"context"
 	"fmt"
-	"reflect"
 
 	"github.com/infinity6-ai/gox/commonz/validation/checker"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/dash/relevancefashiondashattachedrevenue"
@@ -19,7 +18,8 @@ import (
 
 type SdkFuncInvokerFunc func(ctx context.Context, fn sdkfuncz.Func) (int, error)
 
-type SdkFuncs struct {
+// RelevanceFuncs groups all recommendation and dashboard analytics for fashion & retail.
+type RelevanceFuncs struct {
 	inferzrelevancefashionfbt.ProductRelevanceFashionFbtV1Id
 	relevancefashiondashattachedrevenue.ProductRelevanceFashionDashAttachedRevenueV1Id
 	relevancefashiondashcoverage.ProductRelevanceFashionDashCoverageV1Id
@@ -30,30 +30,15 @@ type SdkFuncs struct {
 	relevancefashiondashlistshowcasecategories.ProductRelevanceFashionDashListShowcaseCategoriesV1Id
 
 	Invoker SdkFuncInvokerFunc
-	Samples FuncSamples
+	Samples RelevanceFuncSamples
 }
 
-func (a *SdkFuncs) List() []sdkfuncz.Func {
-	var list []sdkfuncz.Func
-	typ := reflect.TypeOf(a)
-	for i := 0; i < typ.NumMethod(); i++ {
-		m := typ.Method(i)
-		if m.Name == "List" {
-			continue
-		}
-		if m.Type.NumIn() != 3 {
-			continue
-		}
-		fnType := m.Type.In(2)
-		if fnType.Kind() == reflect.Ptr {
-			fnType = fnType.Elem()
-		}
-		fnVal, ok := reflect.New(fnType).Interface().(sdkfuncz.Func)
-		if ok {
-			list = append(list, fnVal)
-		}
-	}
-	return list
+// SdkFuncs container holding all product workflow function groups.
+type SdkFuncs struct {
+	relevance *RelevanceFuncs
+
+	Invoker SdkFuncInvokerFunc
+	Samples FuncSamples
 }
 
 var sdkFuncs map[string]sdkfuncz.Func

@@ -3,7 +3,6 @@ package apicollectionz
 
 import (
 	"context"
-	"reflect"
 	"sync"
 
 	"github.com/infinity6-ai/gox/routez/apiz"
@@ -67,7 +66,8 @@ import (
 
 type InvokerFunc func(ctx context.Context, api apiz.Api) (int, error)
 
-type SdkApis struct {
+// DatasetApis groups all dataset catalog, store, pricing, and table endpoints from apidatasetz.
+type DatasetApis struct {
 	dszapicustomerportalcreate.DszCreateCustomerPortalId
 	dszapidatasetlist.DszListDatasetsId
 	dszapidatasetsolutions.DszDatasetSolutionsId
@@ -88,12 +88,26 @@ type SdkApis struct {
 	dszapisubscriptionplanupdate.DszUpdateSubscriptionPlanId
 	dszapitableget.DszTableGetId
 	dszapitablelist.DszTableListId
+
+	Invoker InvokerFunc
+	Samples DatasetSamples
+}
+
+// IngestApis groups all ingestion, event telemetry, and streaming endpoints from apiingestz.
+type IngestApis struct {
 	ingestzapibatchsummary.IngestzLastBatchSummaryId
 	ingestzapieventcatalog.IngestzEventRelevanceFashionCatalogId
 	ingestzapieventevent.IngestzEventRelevanceFashionEventId
 	ingestzapigeturl.IngestzGetUrlId
 	ingestzapistreamcatalog.IngestzStreamRelevanceFashionCatalogId
 	ingestzapistreamevent.IngestzStreamRelevanceFashionEventId
+
+	Invoker InvokerFunc
+	Samples IngestSamples
+}
+
+// PipeApis groups all pipeline execution and scheduler endpoints from apipipez.
+type PipeApis struct {
 	pipezget.PipezGetId
 	pipezlist.PipezListId
 	pipezstartbatchingest.PipezStartRelevanceFashionRelevanceFashionBatchIngestId
@@ -102,8 +116,22 @@ type SdkApis struct {
 	scheduleractivatemain.PipezSchedulerActivateRelevanceFashionRelevanceFashionMainId
 	schedulerdeactivatebatchingest.PipezSchedulerDeactivateRelevanceFashionRelevanceFashionBatchIngestId
 	schedulerdeactivatemain.PipezSchedulerDeactivateRelevanceFashionRelevanceFashionMainId
+
+	Invoker InvokerFunc
+	Samples PipeSamples
+}
+
+// TfApis groups all model metadata and prediction endpoints from apitfz.
+type TfApis struct {
 	tfzapimodelmetadata.TfzModelMetadataId
 	tfzapimodelpredict.TfzModelPredictId
+
+	Invoker InvokerFunc
+	Samples TfSamples
+}
+
+// UserApis groups all authentication, user identity, and token endpoints from apiuserz.
+type UserApis struct {
 	userapiauthdevicecode.UserAuthDeviceCodeId
 	userapiauthdevicetoken.UserAuthDeviceTokenId
 	userapiauthexchange.UserAuthExchangeId
@@ -124,42 +152,23 @@ type SdkApis struct {
 	userapitokencheck.UserTokenCheckId
 
 	Invoker InvokerFunc
+	Samples UserSamples
+}
+
+// SdkApis holds references to each domain group's API client and provides top-level accessors.
+type SdkApis struct {
+	user    *UserApis
+	dataset *DatasetApis
+	ingest  *IngestApis
+	pipe    *PipeApis
+	tf      *TfApis
+
+	Invoker InvokerFunc
 	Samples ApiSamples
 }
 
 func (a *SdkApis) RoutezSampleFraction(ctx context.Context, api *routezsamplefraction.FractionApi) (int, error) {
 	return a.Invoker(ctx, api)
-}
-
-// func (a *SdkApis) TfzModelMetadata(ctx context.Context, api *tfzapimodelmetadata.Api) (int, error) {
-// 	return a.Invoker(ctx, api)
-// }
-
-// func (a *SdkApis) TfzModelPredict(ctx context.Context, api *tfzapimodelpredict.Api) (int, error) {
-// 	return a.Invoker(ctx, api)
-// }
-
-func (a *SdkApis) List() []apiz.Api {
-	var list []apiz.Api
-	typ := reflect.TypeOf(a)
-	for i := 0; i < typ.NumMethod(); i++ {
-		m := typ.Method(i)
-		if m.Name == "List" || m.Name == "Map" {
-			continue
-		}
-		if m.Type.NumIn() != 3 {
-			continue
-		}
-		apiType := m.Type.In(2)
-		if apiType.Kind() == reflect.Ptr {
-			apiType = apiType.Elem()
-		}
-		apiVal, ok := reflect.New(apiType).Interface().(apiz.Api)
-		if ok {
-			list = append(list, apiVal)
-		}
-	}
-	return list
 }
 
 var defaultApis = &SdkApis{}

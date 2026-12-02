@@ -42,3 +42,24 @@ func TestUnitSdkFuncsMethodShadowing(t *testing.T) {
 	require.Equal(t, 200, code)
 	require.True(t, called)
 }
+
+func TestUnitSdkFuncsGroupAccessors(t *testing.T) {
+	calledId := ""
+	funcs := apicollectionz.NewFuncs(func(ctx context.Context, fn sdkfuncz.Func) (int, error) {
+		calledId = fn.SdkFuncSpec().Id
+		return 201, nil
+	})
+
+	require.NotNil(t, funcs.Relevance())
+
+	// Test Relevance group cleaned method
+	code, err := funcs.Relevance().FashionFbtV1(context.Background(), &inferzrelevancefashionfbt.Func{})
+	require.NoError(t, err)
+	require.Equal(t, 201, code)
+	require.Equal(t, "product-relevance-fashion-fbt", calledId)
+
+	// Test Relevance Funcs listing
+	relFuncs := funcs.Relevance().Funcs()
+	require.NotEmpty(t, relFuncs)
+	require.Equal(t, len(relFuncs), len(funcs.List()))
+}
