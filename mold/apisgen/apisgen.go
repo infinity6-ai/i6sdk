@@ -228,6 +228,11 @@ func GenerateDir(dir string) (string, error) {
 			buf.WriteString("}\n\n")
 		}
 
+		// Samples() method for group
+		buf.WriteString(fmt.Sprintf("func (a *%s) Samples() %s {\n", g.structName, g.samplesName))
+		buf.WriteString("\treturn a.samples\n")
+		buf.WriteString("}\n\n")
+
 		// Apis() method for group
 		buf.WriteString(fmt.Sprintf("func (a *%s) Apis() []apiz.Api {\n", g.structName))
 		buf.WriteString("\treturn []apiz.Api{\n")
@@ -243,23 +248,28 @@ func GenerateDir(dir string) (string, error) {
 		buf.WriteString("func NewApis(invoker InvokerFunc) *SdkApis {\n")
 		buf.WriteString("\treturn &SdkApis{\n")
 		for _, g := range groups {
-			buf.WriteString(fmt.Sprintf("\t\t%s: &%s{Invoker: invoker, Samples: %s{}},\n", g.fieldName, g.structName, g.samplesName))
+			buf.WriteString(fmt.Sprintf("\t\t%s: &%s{Invoker: invoker, samples: %s{}},\n", g.fieldName, g.structName, g.samplesName))
 		}
 		buf.WriteString("\t\tInvoker: invoker,\n")
-		buf.WriteString("\t\tSamples: ApiSamples{},\n")
+		buf.WriteString("\t\tsamples: ApiSamples{},\n")
 		buf.WriteString("\t}\n")
 		buf.WriteString("}\n\n")
 
 		for _, g := range groups {
 			buf.WriteString(fmt.Sprintf("func (a *SdkApis) %s() *%s {\n", g.accessorName, g.structName))
 			buf.WriteString(fmt.Sprintf("\tif a.%s == nil {\n", g.fieldName))
-			buf.WriteString(fmt.Sprintf("\t\ta.%s = &%s{Invoker: a.Invoker, Samples: %s{}}\n", g.fieldName, g.structName, g.samplesName))
+			buf.WriteString(fmt.Sprintf("\t\ta.%s = &%s{Invoker: a.Invoker, samples: %s{}}\n", g.fieldName, g.structName, g.samplesName))
 			buf.WriteString(fmt.Sprintf("\t} else if a.%s.Invoker == nil && a.Invoker != nil {\n", g.fieldName))
 			buf.WriteString(fmt.Sprintf("\t\ta.%s.Invoker = a.Invoker\n", g.fieldName))
 			buf.WriteString("\t}\n")
 			buf.WriteString(fmt.Sprintf("\treturn a.%s\n", g.fieldName))
 			buf.WriteString("}\n\n")
 		}
+
+		// SdkApis.Samples() method
+		buf.WriteString("func (a *SdkApis) Samples() ApiSamples {\n")
+		buf.WriteString("\treturn a.samples\n")
+		buf.WriteString("}\n\n")
 
 		// SdkApis.List() aggregating groups
 		buf.WriteString("func (a *SdkApis) List() []apiz.Api {\n")
@@ -475,6 +485,11 @@ func generateSdkFuncs(dir string) (string, error) {
 			buf.WriteString("}\n\n")
 		}
 
+		// Samples() method for group
+		buf.WriteString(fmt.Sprintf("func (a *%s) Samples() %s {\n", g.structName, g.samplesName))
+		buf.WriteString("\treturn a.samples\n")
+		buf.WriteString("}\n\n")
+
 		// Funcs() method for group
 		buf.WriteString(fmt.Sprintf("func (a *%s) Funcs() []sdkfuncz.Func {\n", g.structName))
 		buf.WriteString("\treturn []sdkfuncz.Func{\n")
@@ -490,23 +505,28 @@ func generateSdkFuncs(dir string) (string, error) {
 		buf.WriteString("func NewFuncs(invoker SdkFuncInvokerFunc) *SdkFuncs {\n")
 		buf.WriteString("\treturn &SdkFuncs{\n")
 		for _, g := range groups {
-			buf.WriteString(fmt.Sprintf("\t\t%s: &%s{Invoker: invoker, Samples: %s{}},\n", g.fieldName, g.structName, g.samplesName))
+			buf.WriteString(fmt.Sprintf("\t\t%s: &%s{Invoker: invoker, samples: %s{}},\n", g.fieldName, g.structName, g.samplesName))
 		}
 		buf.WriteString("\t\tInvoker: invoker,\n")
-		buf.WriteString("\t\tSamples: FuncSamples{},\n")
+		buf.WriteString("\t\tsamples: FuncSamples{},\n")
 		buf.WriteString("\t}\n")
 		buf.WriteString("}\n\n")
 
 		for _, g := range groups {
 			buf.WriteString(fmt.Sprintf("func (s *SdkFuncs) %s() *%s {\n", g.accessorName, g.structName))
 			buf.WriteString(fmt.Sprintf("\tif s.%s == nil {\n", g.fieldName))
-			buf.WriteString(fmt.Sprintf("\t\ts.%s = &%s{Invoker: s.Invoker, Samples: %s{}}\n", g.fieldName, g.structName, g.samplesName))
+			buf.WriteString(fmt.Sprintf("\t\ts.%s = &%s{Invoker: s.Invoker, samples: %s{}}\n", g.fieldName, g.structName, g.samplesName))
 			buf.WriteString(fmt.Sprintf("\t} else if s.%s.Invoker == nil && s.Invoker != nil {\n", g.fieldName))
 			buf.WriteString(fmt.Sprintf("\t\ts.%s.Invoker = s.Invoker\n", g.fieldName))
 			buf.WriteString("\t}\n")
 			buf.WriteString(fmt.Sprintf("\treturn s.%s\n", g.fieldName))
 			buf.WriteString("}\n\n")
 		}
+
+		// SdkFuncs.Samples() method
+		buf.WriteString("func (s *SdkFuncs) Samples() FuncSamples {\n")
+		buf.WriteString("\treturn s.samples\n")
+		buf.WriteString("}\n\n")
 
 		// SdkFuncs.List() aggregating groups
 		buf.WriteString("func (s *SdkFuncs) List() []sdkfuncz.Func {\n")

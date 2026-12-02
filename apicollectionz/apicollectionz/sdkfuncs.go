@@ -30,7 +30,7 @@ type RelevanceFuncs struct {
 	relevancefashiondashlistshowcasecategories.ProductRelevanceFashionDashListShowcaseCategoriesV1Id
 
 	Invoker SdkFuncInvokerFunc
-	Samples RelevanceFuncSamples
+	samples RelevanceFuncSamples
 }
 
 // SdkFuncs container holding all product workflow function groups.
@@ -38,7 +38,7 @@ type SdkFuncs struct {
 	relevance *RelevanceFuncs
 
 	Invoker SdkFuncInvokerFunc
-	Samples FuncSamples
+	samples FuncSamples
 }
 
 var sdkFuncs map[string]sdkfuncz.Func

@@ -243,6 +243,10 @@ func (s DatasetSamples) UpdateSubscriptionPlan() map[string]any {
 	return res
 }
 
+func (a *DatasetApis) Samples() DatasetSamples {
+	return a.samples
+}
+
 func (a *DatasetApis) Apis() []apiz.Api {
 	return []apiz.Api{
 		&dszapicustomerportalcreate.Api{},
@@ -322,6 +326,10 @@ func (s IngestSamples) StreamRelevanceFashionCatalog() map[string]any {
 func (s IngestSamples) StreamRelevanceFashionEvent() map[string]any {
 	res, _ := Sample(&ingestzapistreamevent.Api{}).(map[string]any)
 	return res
+}
+
+func (a *IngestApis) Samples() IngestSamples {
+	return a.samples
 }
 
 func (a *IngestApis) Apis() []apiz.Api {
@@ -409,6 +417,10 @@ func (s PipeSamples) StartRelevanceFashionRelevanceFashionMain() map[string]any 
 	return res
 }
 
+func (a *PipeApis) Samples() PipeSamples {
+	return a.samples
+}
+
 func (a *PipeApis) Apis() []apiz.Api {
 	return []apiz.Api{
 		&pipezget.Api{},
@@ -440,6 +452,10 @@ func (s TfSamples) ModelMetadata() map[string]any {
 func (s TfSamples) ModelPredict() map[string]any {
 	res, _ := Sample(&tfzapimodelpredict.Api{}).(map[string]any)
 	return res
+}
+
+func (a *TfApis) Samples() TfSamples {
+	return a.samples
 }
 
 func (a *TfApis) Apis() []apiz.Api {
@@ -613,6 +629,10 @@ func (s UserSamples) TokenCheck() map[string]any {
 	return res
 }
 
+func (a *UserApis) Samples() UserSamples {
+	return a.samples
+}
+
 func (a *UserApis) Apis() []apiz.Api {
 	return []apiz.Api{
 		&userapiauthdevicecode.Api{},
@@ -638,19 +658,19 @@ func (a *UserApis) Apis() []apiz.Api {
 
 func NewApis(invoker InvokerFunc) *SdkApis {
 	return &SdkApis{
-		dataset: &DatasetApis{Invoker: invoker, Samples: DatasetSamples{}},
-		ingest:  &IngestApis{Invoker: invoker, Samples: IngestSamples{}},
-		pipe:    &PipeApis{Invoker: invoker, Samples: PipeSamples{}},
-		tf:      &TfApis{Invoker: invoker, Samples: TfSamples{}},
-		user:    &UserApis{Invoker: invoker, Samples: UserSamples{}},
+		dataset: &DatasetApis{Invoker: invoker, samples: DatasetSamples{}},
+		ingest:  &IngestApis{Invoker: invoker, samples: IngestSamples{}},
+		pipe:    &PipeApis{Invoker: invoker, samples: PipeSamples{}},
+		tf:      &TfApis{Invoker: invoker, samples: TfSamples{}},
+		user:    &UserApis{Invoker: invoker, samples: UserSamples{}},
 		Invoker: invoker,
-		Samples: ApiSamples{},
+		samples: ApiSamples{},
 	}
 }
 
 func (a *SdkApis) Dataset() *DatasetApis {
 	if a.dataset == nil {
-		a.dataset = &DatasetApis{Invoker: a.Invoker, Samples: DatasetSamples{}}
+		a.dataset = &DatasetApis{Invoker: a.Invoker, samples: DatasetSamples{}}
 	} else if a.dataset.Invoker == nil && a.Invoker != nil {
 		a.dataset.Invoker = a.Invoker
 	}
@@ -659,7 +679,7 @@ func (a *SdkApis) Dataset() *DatasetApis {
 
 func (a *SdkApis) Ingest() *IngestApis {
 	if a.ingest == nil {
-		a.ingest = &IngestApis{Invoker: a.Invoker, Samples: IngestSamples{}}
+		a.ingest = &IngestApis{Invoker: a.Invoker, samples: IngestSamples{}}
 	} else if a.ingest.Invoker == nil && a.Invoker != nil {
 		a.ingest.Invoker = a.Invoker
 	}
@@ -668,7 +688,7 @@ func (a *SdkApis) Ingest() *IngestApis {
 
 func (a *SdkApis) Pipe() *PipeApis {
 	if a.pipe == nil {
-		a.pipe = &PipeApis{Invoker: a.Invoker, Samples: PipeSamples{}}
+		a.pipe = &PipeApis{Invoker: a.Invoker, samples: PipeSamples{}}
 	} else if a.pipe.Invoker == nil && a.Invoker != nil {
 		a.pipe.Invoker = a.Invoker
 	}
@@ -677,7 +697,7 @@ func (a *SdkApis) Pipe() *PipeApis {
 
 func (a *SdkApis) Tf() *TfApis {
 	if a.tf == nil {
-		a.tf = &TfApis{Invoker: a.Invoker, Samples: TfSamples{}}
+		a.tf = &TfApis{Invoker: a.Invoker, samples: TfSamples{}}
 	} else if a.tf.Invoker == nil && a.Invoker != nil {
 		a.tf.Invoker = a.Invoker
 	}
@@ -686,11 +706,15 @@ func (a *SdkApis) Tf() *TfApis {
 
 func (a *SdkApis) User() *UserApis {
 	if a.user == nil {
-		a.user = &UserApis{Invoker: a.Invoker, Samples: UserSamples{}}
+		a.user = &UserApis{Invoker: a.Invoker, samples: UserSamples{}}
 	} else if a.user.Invoker == nil && a.Invoker != nil {
 		a.user.Invoker = a.Invoker
 	}
 	return a.user
+}
+
+func (a *SdkApis) Samples() ApiSamples {
+	return a.samples
 }
 
 func (a *SdkApis) List() []apiz.Api {

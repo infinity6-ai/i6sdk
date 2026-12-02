@@ -120,6 +120,8 @@ type SdkFuncs struct {
 				"func (a *SdkApis) DszListDatasets(ctx context.Context, api *dszapidatasetlist.Api) (int, error)",
 				"func (a *UserApis) Apis() []apiz.Api",
 				"func (a *DatasetApis) Apis() []apiz.Api",
+				"func (a *UserApis) Samples() UserSamples",
+				"func (a *SdkApis) Samples() ApiSamples",
 				"func (a *SdkApis) List() []apiz.Api",
 			},
 			wantInFuncs: []string{
@@ -128,6 +130,8 @@ type SdkFuncs struct {
 				"func NewFuncs(invoker SdkFuncInvokerFunc) *SdkFuncs",
 				"func (a *SdkFuncs) ProductRelevanceFashionFbtV1(ctx context.Context, fn *inferzrelevancefashionfbt.Func) (int, error)",
 				"func (a *RelevanceFuncs) Funcs() []sdkfuncz.Func",
+				"func (a *RelevanceFuncs) Samples() RelevanceFuncSamples",
+				"func (s *SdkFuncs) Samples() FuncSamples",
 				"func (s *SdkFuncs) List() []sdkfuncz.Func",
 			},
 		})

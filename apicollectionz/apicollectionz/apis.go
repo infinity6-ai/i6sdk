@@ -90,7 +90,7 @@ type DatasetApis struct {
 	dszapitablelist.DszTableListId
 
 	Invoker InvokerFunc
-	Samples DatasetSamples
+	samples DatasetSamples
 }
 
 // IngestApis groups all ingestion, event telemetry, and streaming endpoints from apiingestz.
@@ -103,7 +103,7 @@ type IngestApis struct {
 	ingestzapistreamevent.IngestzStreamRelevanceFashionEventId
 
 	Invoker InvokerFunc
-	Samples IngestSamples
+	samples IngestSamples
 }
 
 // PipeApis groups all pipeline execution and scheduler endpoints from apipipez.
@@ -118,7 +118,7 @@ type PipeApis struct {
 	schedulerdeactivatemain.PipezSchedulerDeactivateRelevanceFashionRelevanceFashionMainId
 
 	Invoker InvokerFunc
-	Samples PipeSamples
+	samples PipeSamples
 }
 
 // TfApis groups all model metadata and prediction endpoints from apitfz.
@@ -127,7 +127,7 @@ type TfApis struct {
 	tfzapimodelpredict.TfzModelPredictId
 
 	Invoker InvokerFunc
-	Samples TfSamples
+	samples TfSamples
 }
 
 // UserApis groups all authentication, user identity, and token endpoints from apiuserz.
@@ -152,7 +152,7 @@ type UserApis struct {
 	userapitokencheck.UserTokenCheckId
 
 	Invoker InvokerFunc
-	Samples UserSamples
+	samples UserSamples
 }
 
 // SdkApis holds references to each domain group's API client and provides top-level accessors.
@@ -164,7 +164,7 @@ type SdkApis struct {
 	tf      *TfApis
 
 	Invoker InvokerFunc
-	Samples ApiSamples
+	samples ApiSamples
 }
 
 func (a *SdkApis) RoutezSampleFraction(ctx context.Context, api *routezsamplefraction.FractionApi) (int, error) {

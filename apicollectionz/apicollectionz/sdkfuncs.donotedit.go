@@ -89,6 +89,10 @@ func (s RelevanceFuncSamples) FashionFbtV1() map[string]any {
 	return res
 }
 
+func (a *RelevanceFuncs) Samples() RelevanceFuncSamples {
+	return a.samples
+}
+
 func (a *RelevanceFuncs) Funcs() []sdkfuncz.Func {
 	return []sdkfuncz.Func{
 		&relevancefashiondashattachedrevenue.Func{},
@@ -104,19 +108,23 @@ func (a *RelevanceFuncs) Funcs() []sdkfuncz.Func {
 
 func NewFuncs(invoker SdkFuncInvokerFunc) *SdkFuncs {
 	return &SdkFuncs{
-		relevance: &RelevanceFuncs{Invoker: invoker, Samples: RelevanceFuncSamples{}},
+		relevance: &RelevanceFuncs{Invoker: invoker, samples: RelevanceFuncSamples{}},
 		Invoker:   invoker,
-		Samples:   FuncSamples{},
+		samples:   FuncSamples{},
 	}
 }
 
 func (s *SdkFuncs) Relevance() *RelevanceFuncs {
 	if s.relevance == nil {
-		s.relevance = &RelevanceFuncs{Invoker: s.Invoker, Samples: RelevanceFuncSamples{}}
+		s.relevance = &RelevanceFuncs{Invoker: s.Invoker, samples: RelevanceFuncSamples{}}
 	} else if s.relevance.Invoker == nil && s.Invoker != nil {
 		s.relevance.Invoker = s.Invoker
 	}
 	return s.relevance
+}
+
+func (s *SdkFuncs) Samples() FuncSamples {
+	return s.samples
 }
 
 func (s *SdkFuncs) List() []sdkfuncz.Func {

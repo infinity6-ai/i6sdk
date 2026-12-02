@@ -540,8 +540,8 @@ func TestUnitClientSamples(t *testing.T) {
 	c, err := client.New(t.Context(), config.Options{})
 	require.NoError(t, err)
 
-	// 1. Api Samples via client.Apis().Dataset().Samples.<endpoint>()
-	portalSample := c.Apis().Dataset().Samples.CreateCustomerPortal()
+	// 1. Api Samples via client.Apis().Dataset().Samples().<endpoint>()
+	portalSample := c.Apis().Dataset().Samples().CreateCustomerPortal()
 	require.NotNil(t, portalSample)
 	require.Contains(t, portalSample, "params")
 	require.Contains(t, portalSample, "payload")
@@ -550,11 +550,11 @@ func TestUnitClientSamples(t *testing.T) {
 	require.Equal(t, "", params["dataset"])
 
 	// Flat backward-compatible sample
-	flatPortalSample := c.Apis().Samples.DszCreateCustomerPortal()
+	flatPortalSample := c.Apis().Samples().DszCreateCustomerPortal()
 	require.Equal(t, portalSample, flatPortalSample)
 
-	// 2. Func Samples via client.Funcs().Relevance().Samples.<func>()
-	fbtSample := c.Funcs().Relevance().Samples.FashionFbtV1()
+	// 2. Func Samples via client.Funcs().Relevance().Samples().<func>()
+	fbtSample := c.Funcs().Relevance().Samples().FashionFbtV1()
 	require.NotNil(t, fbtSample)
 	require.Contains(t, fbtSample, "input")
 	require.Contains(t, fbtSample, "partitions")
@@ -564,7 +564,7 @@ func TestUnitClientSamples(t *testing.T) {
 	require.Equal(t, []any{map[string]any{"sku_id": ""}}, input["skus"])
 
 	// Flat backward-compatible func sample
-	flatFbtSample := c.Funcs().Samples.ProductRelevanceFashionFbtV1()
+	flatFbtSample := c.Funcs().Samples().ProductRelevanceFashionFbtV1()
 	require.Equal(t, fbtSample, flatFbtSample)
 
 	// 3. Generic Sample via client.Sample(target)
