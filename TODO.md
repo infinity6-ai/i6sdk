@@ -82,19 +82,19 @@ Checklist of cleanup tasks to eliminate legacy aliases, redundant overloads, dua
 ## Category 6: Support `JsonTyp` in Typedefs/Mold & Fix `grants` in `Sample()`
 
 ### Phase 1: `gox` (`../gox`) - Schema AST & Mold `JsonTyp` Support
-- [ ] **Define `JsonTyp` constants and extend `Tuple` struct**
-  - `../gox/schemaz/typeastz/typeastz_typs.go`: Define canonical constants `JsonTypString = "string"`, `JsonTypNumber = "number"`, `JsonTypBoolean = "boolean"`, `JsonTypArray = "array"`, `JsonTypObject = "object"`.
+- [x] **Define `JsonTyp` constants and extend `Tuple` struct**
+  - `../gox/schemaz/typeastz/typeastz_typs.go`: Define canonical constants `JsonTypString = "string"`, `JsonTypNumber = "number"`, `JsonTypBoolean = "boolean"`, `JsonTypArray = "array"`, `JsonTypObject = "object"`, `JsonTypUnknown = "unknown"`.
   - `../gox/schemaz/typeastz/typeastz_typedefs.go`: Add `JsonTyp string json:"json_typ,omitempty"` to `Tuple`.
   - `../gox/schemaz/typeastz/typeastz_typs.go`: Update `BasicTypes()` (`typTime` with `JsonTypString`, `typFileStat` with `JsonTypObject` and property `JsonTyp`s).
-- [ ] **Populate `JsonTyp` across `schemamold` parsing stages**
+- [x] **Populate `JsonTyp` across `schemamold` parsing stages**
   - `../gox/schemaz/schemamold/schemamold_any.go`: Assign `JsonTyp` in `ParseAny` for numbers (`JsonTypNumber`), strings (`JsonTypString`), booleans (`JsonTypBoolean`), slices/arrays (`JsonTypArray`), and maps/structs (`JsonTypObject`).
   - `../gox/schemaz/schemamold/schemamold_custom.go`: In `Resolve()`, if custom type does not specify `JsonTyp`, automatically infer it from underlying Go `reflect.Kind()` (e.g. `uint8` -> `JsonTypNumber`).
   - `../gox/schemaz/schemamold/schemamold_object.go`: Propagate `JsonTyp` from child schemas (`s.Head.JsonTyp`) into property `Tuple`s.
   - `../gox/schemaz/schemamold/schemamold_array.go`: Set `JsonTyp: typeastz.JsonTypArray` on array typedefs.
   - `../gox/schemaz/schemamold/schemamold_known.go`: Propagate `JsonTyp` for registered known types.
-- [ ] **Propagate `JsonTyp` in Route & API Spec parsing**
+- [x] **Propagate `JsonTyp` in Route & API Spec parsing**
   - `../gox/routez/apispecz/apispecz.go`: Ensure `JsonTyp` is preserved when copying tuples into `reqTypedef` and `respTypedef` (`params`, `query`, `headers`, `payload`).
-- [ ] **Unit testing in `gox`**
+- [x] **Unit testing in `gox`**
   - `../gox/schemaz/typeastz/typeastz_typedefs_unit_test.go`: Verify `JsonTyp` serialization and handling.
   - `../gox/schemaz/schemamold/schemamold_unit_test.go`: Test `JsonTyp` assignment for primitive, custom, and nested types.
   - `../gox/routez/apispecz/apispecz_unit_test.go`: Assert `JsonTyp` presence on API request/response tuples.
