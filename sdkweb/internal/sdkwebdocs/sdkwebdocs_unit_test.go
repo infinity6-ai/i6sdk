@@ -193,6 +193,7 @@ func TestUnitDocsPages(t *testing.T) {
 				`<details class="nav-group" open>`,
 				`class="nav-sublink active" href="sdk-config.html"`,
 				`<section class="section-example" id="try-it">`,
+				`<script src="highlight.js"></script>`,
 				`<a class="support-btn" href="mailto:suporte@infinity6.ai">Send email</a>`,
 				`<a class="support-btn" href="https://wa.me/5519971272931" target="_blank" rel="noopener">Open WhatsApp</a>`,
 			},
