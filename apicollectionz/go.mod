@@ -3,9 +3,9 @@ module github.com/infinity6-ai/i6sdk/apicollectionz
 go 1.26.1
 
 require (
-	github.com/infinity6-ai/gox/commonz v0.0.86
-	github.com/infinity6-ai/gox/routez v0.0.86
-	github.com/infinity6-ai/gox/schemaz v0.0.86
+	github.com/infinity6-ai/gox/commonz v0.0.87
+	github.com/infinity6-ai/gox/routez v0.0.87
+	github.com/infinity6-ai/gox/schemaz v0.0.87
 	github.com/infinity6-ai/i6sdk/apidatasetz v0.0.30
 	github.com/infinity6-ai/i6sdk/apiingestz v0.0.30
 	github.com/infinity6-ai/i6sdk/apipipez v0.0.30
@@ -42,7 +42,7 @@ require (
 	github.com/googleapis/enterprise-certificate-proxy v0.3.25 // indirect
 	github.com/googleapis/gax-go/v2 v2.27.0 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
-	github.com/infinity6-ai/gox/fsz v0.0.86 // indirect
+	github.com/infinity6-ai/gox/fsz v0.0.87 // indirect
 	github.com/planetscale/vtprotobuf v0.6.1-0.20240319094008-0393e58bdf10 // indirect
 	github.com/spf13/pflag v1.1.0 // indirect
 	github.com/spiffe/go-spiffe/v2 v2.8.1 // indirect
