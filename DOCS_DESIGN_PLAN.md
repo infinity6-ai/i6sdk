@@ -75,7 +75,16 @@ On screens under 1280px the right rail is hidden, so the box is also shown at th
 - **Search results:** the header search lists methods, APIs, functions, modules, types and fields from `search.json` (written by the docs build), with arrow keys and Enter. The sidebar is still filtered as you type.
 - **Response example:** method pages show a sample of the response (`response.json`) after the response table: the payload for APIs, the output for functions, the returned object for module methods. It comes from the same sample generator as Try it.
 - **Previous / Next** links at the end of every method page, in sidebar order.
-- **Hosting:** the docs are built for the root of `stack.infinity6.ai` (`--base-url` default, used by the sitemap).
+- **Hosting:** the docs are built for the root of `stack.infinity6.ai` (`--base-url` default, used by the sitemap). Where they are published is decided outside this PR.
+
+## Before the PR
+
+- **Missing docs:** the 32 missing summaries are written after this PR; until then the docs build with `--allow-missing`.
+- **Page titles:** the home page title is `i6 Web SDK Reference`; every other page ends with `— i6 Web SDK`, the name in the header.
+- **Types page:** no empty Methods section; type and field docs are rendered as Markdown, like on the other pages.
+- **Optional fields:** a field is marked optional only when its type says so (`?`); the wording of its doc is never used.
+- **404 page:** links its CSS, logo and home from the docs root (the path of `--base-url`), so it is styled at any missing path.
+- **Sitemap:** a `--base-url` ending with `/` gives no `//` in the URLs.
 
 ## Notes
 

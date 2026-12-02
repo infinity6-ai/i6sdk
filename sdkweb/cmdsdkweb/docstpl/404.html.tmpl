@@ -2,18 +2,18 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Page Not Found — i6 SDK</title>
+  <title>Page Not Found — i6 Web SDK</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" type="image/png" href="favicon.png">
-  <link rel="stylesheet" href="docs.css">
+  <link rel="icon" type="image/png" href="{{.Root}}favicon.png">
+  <link rel="stylesheet" href="{{.Root}}docs.css">
 </head>
 <body class="error-body">
   <div class="error-card">
-    <img src="i6creation-stack-logo.png" alt="i6Creation Stack" class="logo-img">
+    <img src="{{.Root}}i6creation-stack-logo.png" alt="i6Creation Stack" class="logo-img">
     <h1>404</h1>
     <h2>Page Not Found</h2>
     <p>The requested SDK documentation page could not be found.</p>
-    <a href="index.html" class="btn btn-primary">Back to SDK Reference</a>
+    <a href="{{.Root}}index.html" class="btn btn-primary">Back to SDK Reference</a>
   </div>
 </body>
 </html>

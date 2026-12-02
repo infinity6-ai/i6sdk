@@ -46,7 +46,7 @@ func TestUnitDocsPages(t *testing.T) {
 		check(t, testScenario{
 			generated: filepath.Join("apis", "dsz-create-customer-portal.html"),
 			contains: []string{
-				"<title>Create Customer Portal (sdk.apis().dszCreateCustomerPortal) — i6 SDK</title>",
+				"<title>Create Customer Portal (sdk.apis().dszCreateCustomerPortal) — i6 Web SDK</title>",
 				`id="field-params-dataset"`,
 				`id="field-payload-locale"`,
 				`id="field-payload-return_url"`,
@@ -57,11 +57,43 @@ func TestUnitDocsPages(t *testing.T) {
 		})
 	})
 
+	t.Run("Home page title has no suffix, other pages end with i6 Web SDK", func(t *testing.T) {
+		check(t, testScenario{generated: "index.html", contains: []string{"<title>i6 Web SDK Reference</title>"}})
+		check(t, testScenario{generated: "types.html", contains: []string{"<title>Types &amp; Helpers Reference — i6 Web SDK</title>"}})
+		check(t, testScenario{generated: "404.html", contains: []string{"<title>Page Not Found — i6 Web SDK</title>"}})
+	})
+
+	t.Run("Types page has no Methods section and renders doc Markdown", func(t *testing.T) {
+		b, err := os.ReadFile(filepath.Join(outDir, "types.html"))
+		require.NoError(t, err)
+		require.NotContains(t, string(b), `id="methods"`)
+		require.NotContains(t, string(b), "Options of `selectResults`")
+		require.Contains(t, string(b), "Options of <code>selectResults</code>.")
+	})
+
+	t.Run("A field is optional only when its type ends with ?", func(t *testing.T) {
+		// payload.app is a string (required) whose doc says "Optional".
+		check(t, testScenario{
+			generated: filepath.Join("apis", "user-auth-google.html"),
+			contains:  []string{`<td class="field-name"><code>payload.app</code></td>`},
+		})
+	})
+
+	t.Run("404 page links its assets from the docs root", func(t *testing.T) {
+		check(t, testScenario{
+			generated: "404.html",
+			contains: []string{
+				`<link rel="stylesheet" href="/docs.css">`,
+				`<a href="/index.html" class="btn btn-primary">`,
+			},
+		})
+	})
+
 	t.Run("Handwritten method page has title, fields and example", func(t *testing.T) {
 		check(t, testScenario{
 			generated: "infer-run.html",
 			contains: []string{
-				"<title>run (sdk.infer().run) — i6 SDK</title>",
+				"<title>run (sdk.infer().run) — i6 Web SDK</title>",
 				`id="field-opts-modelName"`,
 				`id="field-opts-partitions"`,
 				`data-default-code="const result = await sdk.infer().run({`,
@@ -81,7 +113,7 @@ func TestUnitDocsPages(t *testing.T) {
 	t.Run("ingest.upload page shows its example without Try it", func(t *testing.T) {
 		b, err := os.ReadFile(filepath.Join(outDir, "ingest-upload.html"))
 		require.NoError(t, err)
-		require.Contains(t, string(b), "<title>upload (sdk.ingest().upload) — i6 SDK</title>")
+		require.Contains(t, string(b), "<title>upload (sdk.ingest().upload) — i6 Web SDK</title>")
 		require.Contains(t, string(b), "<h2>Example</h2>")
 		require.Contains(t, string(b), "<pre><code>const result = await sdk.ingest().upload({")
 		require.NotContains(t, string(b), "Try It")

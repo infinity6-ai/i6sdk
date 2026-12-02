@@ -8,6 +8,7 @@ import (
 	"html"
 	"html/template"
 	"io"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -15,6 +16,7 @@ import (
 	"strings"
 	texttemplate "text/template"
 
+	"github.com/infinity6-ai/gox/commonz/errorz"
 	"github.com/infinity6-ai/gox/commonz/filez"
 	"github.com/infinity6-ai/gox/commonz/stringz/camelz"
 	"github.com/infinity6-ai/gox/routez/apispecz"
@@ -135,19 +137,31 @@ type DocsOptions struct {
 }
 
 func prepareDocsCmd() *cobra.Command {
-	var opts DocsOptions
+	var sdk, out, baseUrl string
+	var allowMissing bool
 	cmd := &cobra.Command{
 		Use:   "docs",
 		Short: "generate static HTML docs site for sdkweb",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			return RunDocs(cmd.Context(), opts)
+			ctx := cmd.Context()
+			sdk := errorz.Check2(cmd.Flags().GetString("sdk"))
+			out := errorz.Check2(cmd.Flags().GetString("out"))
+			baseUrl := errorz.Check2(cmd.Flags().GetString("base-url"))
+			allowMissing := errorz.Check2(cmd.Flags().GetBool("allow-missing"))
+
+			return RunDocs(ctx, DocsOptions{
+				SdkJsonPath:  sdk,
+				OutDir:       out,
+				BaseUrl:      baseUrl,
+				AllowMissing: allowMissing,
+			})
 		},
 	}
-	cmd.Flags().StringVar(&opts.SdkJsonPath, "sdk", "target/sdk.json", "path to sdk.json containing handwritten modules")
-	cmd.Flags().StringVar(&opts.OutDir, "out", "target/docs", "output directory for static HTML pages")
-	cmd.Flags().StringVar(&opts.BaseUrl, "base-url", "https://stack.infinity6.ai", "canonical base URL for documentation links")
-	cmd.Flags().BoolVar(&opts.AllowMissing, "allow-missing", false, "continue generating even if missing docs are found")
+	cmd.Flags().StringVar(&sdk, "sdk", "target/sdk.json", "path to sdk.json containing handwritten modules")
+	cmd.Flags().StringVar(&out, "out", "target/docs", "output directory for static HTML pages")
+	cmd.Flags().StringVar(&baseUrl, "base-url", "https://stack.infinity6.ai", "canonical base URL for documentation links")
+	cmd.Flags().BoolVar(&allowMissing, "allow-missing", false, "continue generating even if missing docs are found")
 	return cmd
 }
 
@@ -317,7 +331,7 @@ func fieldDocs(tdfs typeastz.Typedefs, groups []fieldGroup, anchorPrefix string)
 		docs = append(docs, FieldDoc{
 			Name:        f.name,
 			Type:        strings.TrimSuffix(f.Typ, "?"),
-			Optional:    strings.HasSuffix(f.Typ, "?") || strings.Contains(strings.ToLower(f.Summary), "optional"),
+			Optional:    strings.HasSuffix(f.Typ, "?"),
 			SummaryHtml: markdown(f.Summary),
 			Anchor:      anchorPrefix + strings.ReplaceAll(f.name, ".", "-"),
 		})
@@ -427,7 +441,7 @@ func markdown(s string) template.HTML {
 
 func (g *siteGenerator) layoutTemplate(content string) *template.Template {
 	return template.Must(template.New("").
-		Funcs(template.FuncMap{"lower": strings.ToLower, "typeLink": g.typeLink, "icon": icon, "navIcon": navIcon}).
+		Funcs(template.FuncMap{"lower": strings.ToLower, "typeLink": g.typeLink, "icon": icon, "navIcon": navIcon, "markdown": markdown}).
 		ParseFS(docsTemplatesFS, "docstpl/layout.html.tmpl", "docstpl/"+content))
 }
 
@@ -498,7 +512,7 @@ func (g *siteGenerator) Generate() error {
 	}
 	for _, name := range []string{"callback.html", "404.html"} {
 		tmpl := template.Must(template.ParseFS(docsTemplatesFS, "docstpl/"+name+".tmpl"))
-		if err := g.write(name, tmpl, name+".tmpl", nil); err != nil {
+		if err := g.write(name, tmpl, name+".tmpl", map[string]any{"Root": g.rootPath()}); err != nil {
 			return err
 		}
 	}
@@ -670,11 +684,22 @@ func (g *siteGenerator) paramDocs(m SdkMethod) []FieldDoc {
 	return docs
 }
 
+// rootPath is the path of the docs root on the host, from the base URL
+// ("/" for https://stack.infinity6.ai). The 404 page is served at any
+// missing path, so it links its assets from there.
+func (g *siteGenerator) rootPath() string {
+	u, err := url.Parse(g.opts.BaseUrl)
+	if err != nil {
+		return "/"
+	}
+	return strings.TrimRight(u.Path, "/") + "/"
+}
+
 func (g *siteGenerator) writeSitemap() error {
 	var urls []string
 	sort.Strings(g.sitemapUrls)
 	for _, u := range g.sitemapUrls {
-		urls = append(urls, g.opts.BaseUrl+"/"+u)
+		urls = append(urls, strings.TrimRight(g.opts.BaseUrl, "/")+"/"+u)
 	}
 	tmpl := texttemplate.Must(texttemplate.ParseFS(docsTemplatesFS, "docstpl/sitemap.xml.tmpl"))
 	return g.write("sitemap.xml", tmpl, "sitemap.xml.tmpl", map[string]any{"Urls": urls})
