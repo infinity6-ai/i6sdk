@@ -94,7 +94,7 @@
           <div class="nav-sublist">
             <a class="nav-sublink {{if and (eq $.CurrentSection .Id) (not $.MethodId)}}active{{end}}" href="{{$.BaseRelativePath}}{{.Url}}">Overview</a>
             {{range .SubItems}}
-            <a class="nav-sublink {{if eq $.MethodId .Id}}active{{end}}" href="{{$.BaseRelativePath}}{{.Url}}" title="{{.Title}}"><span class="nav-label">{{.Title}}</span></a>
+            <a class="nav-sublink {{if eq $.MethodId .Id}}active{{end}}" href="{{$.BaseRelativePath}}{{.Url}}" title="{{.Title}}"><span class="nav-label">{{wordBreaks .Title}}</span></a>
             {{end}}
           </div>
         </details>
@@ -110,7 +110,7 @@
           <div class="nav-sublist">
             <a class="nav-sublink {{if and (eq $.CurrentSection "apis") (not $.MethodId)}}active{{end}}" href="{{$.BaseRelativePath}}apis.html">Overview</a>
             {{range .NavApis}}
-            <a class="nav-sublink {{if eq $.MethodId .Id}}active{{end}}" href="{{$.BaseRelativePath}}{{.Url}}" title="{{.Title}}"><span class="badge badge-{{lower .Method}}">{{.Method}}</span><span class="nav-label">{{.Title}}</span></a>
+            <a class="nav-sublink {{if eq $.MethodId .Id}}active{{end}}" href="{{$.BaseRelativePath}}{{.Url}}" title="{{.Title}}"><span class="badge badge-{{lower .Method}}">{{.Method}}</span><span class="nav-label">{{wordBreaks .Title}}</span></a>
             {{end}}
           </div>
         </details>
@@ -123,7 +123,7 @@
           <div class="nav-sublist">
             <a class="nav-sublink {{if and (eq $.CurrentSection "functions") (not $.MethodId)}}active{{end}}" href="{{$.BaseRelativePath}}functions.html">Overview</a>
             {{range .NavFunctions}}
-            <a class="nav-sublink {{if eq $.MethodId .Id}}active{{end}}" href="{{$.BaseRelativePath}}{{.Url}}" title="{{.Title}}"><span class="nav-label">{{.Title}}</span></a>
+            <a class="nav-sublink {{if eq $.MethodId .Id}}active{{end}}" href="{{$.BaseRelativePath}}{{.Url}}" title="{{.Title}}"><span class="nav-label">{{wordBreaks .Title}}</span></a>
             {{end}}
           </div>
         </details>

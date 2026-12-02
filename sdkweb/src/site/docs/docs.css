@@ -498,7 +498,7 @@ body.nav-open #sidebar { transform: none; }
 .nav-sublink {
   position: relative;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: .5rem;
   min-height: 2rem;
   padding: .375rem .5rem .375rem 1rem;
@@ -523,8 +523,9 @@ body.nav-open #sidebar { transform: none; }
   background: var(--product-accent);
 }
 
-/* Long method names stay on one line; the full name is in the tooltip. */
-.nav-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Long method names wrap between their words (the <wbr> of wordBreaks),
+   or anywhere when a word is still too long. */
+.nav-label { min-width: 0; overflow-wrap: anywhere; }
 
 /* Badges: one color per HTTP method. */
 
@@ -540,7 +541,7 @@ body.nav-open #sidebar { transform: none; }
   border-radius: 5px;
 }
 
-.nav-sublink .badge { min-width: 44px; text-align: center; font-weight: 700; }
+.nav-sublink .badge { min-width: 44px; margin-top: 1px; text-align: center; font-weight: 700; }
 
 .badge-sm { font-size: 9.5px; padding: 1px 5px; }
 .badge-lg { font-size: 12px; padding: 4px 9px; border-radius: 6px; }

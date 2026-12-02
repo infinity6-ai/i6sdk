@@ -199,6 +199,16 @@ func TestUnitDocsPages(t *testing.T) {
 		})
 	})
 
+	t.Run("Sidebar names wrap between their camelCase words", func(t *testing.T) {
+		check(t, testScenario{
+			generated: "index.html",
+			contains: []string{
+				`<span class="nav-label">pipez<wbr>Scheduler<wbr>Deactivate<wbr>Relevance<wbr>Fashion<wbr>Relevance<wbr>Fashion<wbr>Batch<wbr>Ingest</span>`,
+				`<span class="nav-label">product<wbr>Relevance<wbr>Fashion<wbr>Dash<wbr>Impacted<wbr>Metrics<wbr>By<wbr>Showcase<wbr>Category<wbr>V1</span>`,
+			},
+		})
+	})
+
 	t.Run("API method page links SDK types with its relative path", func(t *testing.T) {
 		check(t, testScenario{
 			generated: filepath.Join("apis", "dsz-list-datasets.html"),

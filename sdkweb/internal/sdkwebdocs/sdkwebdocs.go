@@ -14,6 +14,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"unicode"
 	texttemplate "text/template"
 
 	"github.com/infinity6-ai/gox/commonz/stringz/camelz"
@@ -345,6 +346,21 @@ func (g *siteGenerator) page(title, description, section, baseRelativePath strin
 	}
 }
 
+// wordBreaks lets a camelCase name wrap between its words: a <wbr> before
+// each capital that follows a lowercase letter or a digit.
+func wordBreaks(name string) template.HTML {
+	var sb strings.Builder
+	for i, r := range name {
+		if i > 0 && unicode.IsUpper(r) {
+			if prev := rune(name[i-1]); unicode.IsLower(prev) || unicode.IsDigit(prev) {
+				sb.WriteString("<wbr>")
+			}
+		}
+		sb.WriteString(html.EscapeString(string(r)))
+	}
+	return template.HTML(sb.String())
+}
+
 // plainText is doc Markdown for places that show plain text (nav, cards):
 // `code` and {@link X} become their text.
 func plainText(s string) string {
@@ -383,7 +399,7 @@ func (g *siteGenerator) markdown(s, base string) template.HTML {
 
 func (g *siteGenerator) layoutTemplate(content string) *template.Template {
 	return template.Must(template.New("").
-		Funcs(template.FuncMap{"lower": strings.ToLower, "typeLink": g.typeLink, "icon": icon, "navIcon": navIcon, "markdown": g.markdown}).
+		Funcs(template.FuncMap{"lower": strings.ToLower, "typeLink": g.typeLink, "icon": icon, "navIcon": navIcon, "markdown": g.markdown, "wordBreaks": wordBreaks}).
 		ParseFS(docsTemplatesFS, "docstpl/layout.html.tmpl", "docstpl/"+content))
 }
 
