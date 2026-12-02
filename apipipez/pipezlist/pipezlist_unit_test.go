@@ -5,9 +5,7 @@ import (
 
 	"github.com/infinity6-ai/gox/commonz/jsonz"
 	"github.com/infinity6-ai/i6sdk/apipipez/pipezlist"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/domain"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/solution"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/solutiondomain"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/pipez"
 	"github.com/stretchr/testify/require"
@@ -20,14 +18,11 @@ func TestUnitPipezListApi(t *testing.T) {
 				Dataset: lakedsz.MustParse("myds"),
 			},
 			Query: &pipezlist.ReqQuery{
-				SolutionDomain: solutiondomain.MustParse(solutiondomain.Value{
-					Solution: solution.Relevance().Solution,
-					Domain:   domain.MustParse("fashion"),
-				}),
-				Name:   "mypipe",
-				Status: "CREATED",
-				Cursor: "mycursor",
-				Limit:  10,
+				SolutionDomain: solutiondomain.RelevanceFashion,
+				Name:           "mypipe",
+				Status:         "CREATED",
+				Cursor:         "mycursor",
+				Limit:          10,
 			},
 		},
 		Resp: &pipezlist.Resp{
@@ -36,7 +31,7 @@ func TestUnitPipezListApi(t *testing.T) {
 					{
 						Id:             "pipe-123",
 						ConcurrentId:   "concurrent-123",
-						SolutionDomain: solutiondomain.MustParseString("relevance_fashion"),
+						SolutionDomain: solutiondomain.RelevanceFashion,
 						Name:           "mypipe",
 						Dataset:        "myds",
 						States: []*pipez.PipeState{

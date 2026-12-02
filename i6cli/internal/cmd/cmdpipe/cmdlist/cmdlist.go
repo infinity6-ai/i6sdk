@@ -65,7 +65,7 @@ func New(ctx context.Context) *cobra.Command {
 				return err
 			}
 
-			sd := solutiondomain.MustParseString("relevance_fashion")
+			sd := solutiondomain.RelevanceFashion
 			if solDomainFlag != "" {
 				sd, err = solutiondomain.ParseString(solDomainFlag)
 				if err != nil {

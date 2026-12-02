@@ -59,6 +59,22 @@ func (v *Value) UnmarshalJSON(data []byte) error {
 
 type SolutionDomain checked.Value[Value]
 
+const (
+	RelevanceFashionStr    = "relevance_fashion"
+	PlatPlatStr            = "plat_plat"
+	PrcbiddingMarginStr    = "prcbidding_margin"
+	TargetingFinanceStr    = "targeting_finance"
+	DummySolutionDomainStr = "dummysolution_dummydomain"
+)
+
+var (
+	RelevanceFashion    = MustParseString(RelevanceFashionStr)
+	PlatPlat            = MustParseString(PlatPlatStr)
+	PrcbiddingMargin    = MustParseString(PrcbiddingMarginStr)
+	TargetingFinance    = MustParseString(TargetingFinanceStr)
+	DummySolutionDomain = MustParseString(DummySolutionDomainStr)
+)
+
 func (*SolutionDomain) JSType() string {
 	return typeastz.TypString
 }
