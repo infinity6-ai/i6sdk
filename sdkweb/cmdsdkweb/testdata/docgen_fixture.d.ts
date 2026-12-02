@@ -51,11 +51,11 @@ declare class Apis {
 }
 
 /**
- * Configuration options.
+ * [Go: models.Config] Configuration options.
  */
 export type SampleConfig = {
     /**
-     * - Application identifier.
+     * - [Go: string] Application identifier.
      */
     app: string;
 };

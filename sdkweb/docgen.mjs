@@ -31,7 +31,9 @@ function getCommentText(comment) {
   } else if (Array.isArray(comment)) {
     text = comment.map((c) => c.text || "").join("");
   }
-  return text.trim().replace(/^-\s+/, "");
+  // "[Go: pkg.Type]" tags the Go source type for SDK maintainers; it means
+  // nothing to web users.
+  return text.trim().replace(/^-\s+/, "").replace(/^\[Go: [^\]]*\]\s*/, "");
 }
 
 function parseJSDoc(node) {
