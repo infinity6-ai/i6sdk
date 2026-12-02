@@ -191,18 +191,16 @@ func New(ctx context.Context, opts config.Options) (*I6Client, error) {
 	}
 
 	// 6. Initialize SdkApis with apiclientz invoker dispatching by service path
-	c.apis = &apicollectionz.SdkApis{
-		Invoker: func(ctx context.Context, api apiz.Api) (int, error) {
-			spec := api.ApiSpec()
-			targetClient := c.ClientForPath(spec.Path)
-			if spec.Desc != nil {
-				if desc := spec.Desc(); desc != nil && desc.Labels != nil && desc.Labels[speclabeltokentype.Key] == speclabeltokentype.None {
-					ctx = context.WithValue(ctx, authSkipKey{}, true)
-				}
+	c.apis = apicollectionz.NewApis(func(ctx context.Context, api apiz.Api) (int, error) {
+		spec := api.ApiSpec()
+		targetClient := c.ClientForPath(spec.Path)
+		if spec.Desc != nil {
+			if desc := spec.Desc(); desc != nil && desc.Labels != nil && desc.Labels[speclabeltokentype.Key] == speclabeltokentype.None {
+				ctx = context.WithValue(ctx, authSkipKey{}, true)
 			}
-			return apiclientz.Do(ctx, targetClient, api)
-		},
-	}
+		}
+		return apiclientz.Do(ctx, targetClient, api)
+	})
 
 	// 7. Token manager
 	c.tokens = tokens.New(tokens.ManagerOptions{
@@ -235,19 +233,17 @@ func New(ctx context.Context, opts config.Options) (*I6Client, error) {
 	})
 
 	// 9. Initialize SdkFuncs with Dash & Infer delegators
-	c.funcs = &apicollectionz.SdkFuncs{
-		Invoker: func(ctx context.Context, fn sdkfuncz.Func) (int, error) {
-			spec := fn.SdkFuncSpec()
-			switch spec.Typ {
-			case sdkfuncz.TypClientQuery:
-				return c.dash.Execute(ctx, fn)
-			case sdkfuncz.TypClientInfer:
-				return c.infer.Execute(ctx, fn)
-			default:
-				return 501, fmt.Errorf("sdkfunc typ %q not yet implemented", spec.Typ)
-			}
-		},
-	}
+	c.funcs = apicollectionz.NewFuncs(func(ctx context.Context, fn sdkfuncz.Func) (int, error) {
+		spec := fn.SdkFuncSpec()
+		switch spec.Typ {
+		case sdkfuncz.TypClientQuery:
+			return c.dash.Execute(ctx, fn)
+		case sdkfuncz.TypClientInfer:
+			return c.infer.Execute(ctx, fn)
+		default:
+			return 501, fmt.Errorf("sdkfunc typ %q not yet implemented", spec.Typ)
+		}
+	})
 
 	return c, nil
 }

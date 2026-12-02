@@ -408,7 +408,7 @@ func (m *Manager) GetValidAccessToken(ctx context.Context, skewSeconds ...float6
 		},
 	}
 
-	status, err := m.apis.UserAuthRefresh(ctx, refreshApi)
+	status, err := m.apis.User().AuthRefresh(ctx, refreshApi)
 	if err != nil || status < 200 || status >= 300 || refreshApi.Resp == nil || refreshApi.Resp.Payload == nil {
 		if status == 401 || status == 403 {
 			if removeErr := m.RemoveUserToken(ctx); removeErr != nil {
@@ -524,7 +524,7 @@ func (m *Manager) RefreshDatasetAccessToken(ctx context.Context, dataset string,
 		},
 	}
 
-	status, err := m.apis.UserDatasetTokenRefresh(ctx, refreshApi)
+	status, err := m.apis.User().DatasetTokenRefresh(ctx, refreshApi)
 	if err != nil || status < 200 || status >= 300 || refreshApi.Resp == nil || refreshApi.Resp.Payload == nil {
 		return nil, fmt.Errorf("failed to refresh dataset token for %q (status %d): %w", dataset, status, err)
 	}
@@ -626,7 +626,7 @@ func (m *Manager) GetValidDatasetAccessToken(ctx context.Context, dataset string
 		},
 	}
 
-	status, err := m.apis.UserDatasetTokenAccessCreate(ctx, deriveApi)
+	status, err := m.apis.User().DatasetTokenAccessCreate(ctx, deriveApi)
 	if err != nil || status < 200 || status >= 300 || deriveApi.Resp == nil || deriveApi.Resp.Payload == nil {
 		return "", fmt.Errorf("failed to derive dataset token for %q (status %d): %w", dataset, status, err)
 	}
@@ -722,7 +722,7 @@ func (m *Manager) IngestToken(ctx context.Context, tokenStr string, options ...I
 				},
 			},
 		}
-		status, err := m.apis.UserTokenCheck(ctx, checkApi)
+		status, err := m.apis.User().TokenCheck(ctx, checkApi)
 		if err == nil && status == 200 && checkApi.Resp != nil && checkApi.Resp.Payload != nil {
 			diag := checkApi.Resp.Payload.Diagnostics
 			expAt := diag.ExpiresAt
@@ -776,7 +776,7 @@ func (m *Manager) IngestToken(ctx context.Context, tokenStr string, options ...I
 				},
 			},
 		}
-		rStatus, rErr := m.apis.UserAuthRefresh(ctx, refreshApi)
+		rStatus, rErr := m.apis.User().AuthRefresh(ctx, refreshApi)
 		if rErr == nil && rStatus == 200 && refreshApi.Resp != nil && refreshApi.Resp.Payload != nil {
 			p := refreshApi.Resp.Payload
 			expAt := p.ExpiresAt
