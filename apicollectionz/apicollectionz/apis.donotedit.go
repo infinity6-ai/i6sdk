@@ -5,6 +5,7 @@ package apicollectionz
 import (
 	"context"
 	"github.com/infinity6-ai/gox/routez/apiz"
+	"github.com/infinity6-ai/gox/routez/sampleroutez/routezsamplefraction"
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapicustomerportalcreate"
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapidatasetlist"
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapidatasetsolutions"
@@ -734,6 +735,7 @@ func (a *SdkApis) List() []apiz.Api {
 	if a.User() != nil {
 		list = append(list, a.User().Apis()...)
 	}
+	list = append(list, routezsamplefraction.NewService().Api())
 	return list
 }
 

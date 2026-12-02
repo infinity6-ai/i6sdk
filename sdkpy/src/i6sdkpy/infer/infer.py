@@ -171,7 +171,7 @@ class Infer:
         partitions = opts.get("partitions") or {}
         service_options = opts.get("service_options")
 
-        resp = self._services.apis().dsz_model_get(
+        resp = self._services.apis.dataset.model_get(
             req={
                 "params": {
                     "dataset": dataset,
@@ -262,7 +262,7 @@ class Infer:
                 raise RuntimeError(f"Input query {query_input!r} returned no inputs")
 
             # 3. Call server-side predict API (apitfz)
-            predict_resp = self._services.apis().tfz_model_predict(
+            predict_resp = self._services.apis.tf.model_predict(
                 req={
                     "params": {
                         "dataset": dataset,

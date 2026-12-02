@@ -185,6 +185,9 @@ func GenerateDir(dir string) (string, error) {
 	neededImports := make(map[string]string)
 	neededImports["context"] = "context"
 	neededImports["apiz"] = "github.com/infinity6-ai/gox/routez/apiz"
+	if path, ok := importMap["routezsamplefraction"]; ok {
+		neededImports["routezsamplefraction"] = path
+	}
 	for _, e := range allEntries {
 		if path, ok := importMap[e.pkgAlias]; ok {
 			neededImports[e.pkgAlias] = path
@@ -278,6 +281,9 @@ func GenerateDir(dir string) (string, error) {
 			buf.WriteString(fmt.Sprintf("\tif a.%s() != nil {\n", g.accessorName))
 			buf.WriteString(fmt.Sprintf("\t\tlist = append(list, a.%s().Apis()...)\n", g.accessorName))
 			buf.WriteString("\t}\n")
+		}
+		if _, ok := importMap["routezsamplefraction"]; ok {
+			buf.WriteString("\tlist = append(list, routezsamplefraction.NewService().Api())\n")
 		}
 		buf.WriteString("\treturn list\n")
 		buf.WriteString("}\n\n")

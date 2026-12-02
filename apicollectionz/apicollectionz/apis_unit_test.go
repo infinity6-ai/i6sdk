@@ -129,6 +129,6 @@ func TestUnitSdkApisGroupAccessors(t *testing.T) {
 
 	// Test Total List aggregation
 	allList := apis.List()
-	totalCount := len(apis.User().Apis()) + len(apis.Dataset().Apis()) + len(apis.Ingest().Apis()) + len(apis.Pipe().Apis()) + len(apis.Tf().Apis())
+	totalCount := len(apis.User().Apis()) + len(apis.Dataset().Apis()) + len(apis.Ingest().Apis()) + len(apis.Pipe().Apis()) + len(apis.Tf().Apis()) + 1 // includes routezsamplefraction
 	require.Equal(t, totalCount, len(allList))
 }

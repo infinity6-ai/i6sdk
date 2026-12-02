@@ -55,7 +55,7 @@ class Auth:
         if not self.get_valid_access_token():
             return None
 
-        resp = self._services.apis().user_auth_me()
+        resp = self._services.apis.user.auth_me()
         if not resp.ok:
             if resp.status == 401:
                 return None
@@ -64,7 +64,7 @@ class Auth:
 
     def sign_in(self, email: str, password: str) -> UserToken:
         """Authenticates with email and password."""
-        resp = self._services.apis().user_auth_password_signin(
+        resp = self._services.apis.user.auth_password_signin(
             req={
                 "payload": {
                     "email": email,
@@ -87,7 +87,7 @@ class Auth:
 
     def sign_up(self, email: str, password: str) -> UserToken:
         """Registers a new user account with email and password."""
-        resp = self._services.apis().user_auth_password_signup(
+        resp = self._services.apis.user.auth_password_signup(
             req={
                 "payload": {
                     "email": email,
@@ -111,7 +111,7 @@ class Auth:
     def sign_out(self) -> None:
         """Signs out the user and clears stored credentials."""
         try:
-            self._services.apis().user_auth_logout()
+            self._services.apis.user.auth_logout()
         except Exception:
             pass
         self._services.tokens().remove_user_token()
@@ -122,7 +122,7 @@ class Auth:
         if not ut or not (refresh_token := ut.get("user_refresh_token")):
             return None
 
-        resp = self._services.apis().user_auth_refresh(
+        resp = self._services.apis.user.auth_refresh(
             req={
                 "payload": {
                     "refresh_token": refresh_token,
@@ -167,7 +167,7 @@ class Auth:
     def device_code_start(self, client_id: Optional[str] = None) -> DeviceCodeFlow:
         """Initiates an OAuth device authorization flow."""
         app_name = client_id or self._services.config().app
-        resp = self._services.apis().user_auth_device_code(
+        resp = self._services.apis.user.auth_device_code(
             req={
                 "payload": {
                     "app": app_name,
@@ -188,7 +188,7 @@ class Auth:
         """Polls for completion of the device authorization flow."""
         start_time = time.time()
         while time.time() - start_time < timeout:
-            resp = self._services.apis().user_auth_device_token(
+            resp = self._services.apis.user.auth_device_token(
                 req={
                     "payload": {
                         "device_code": device_code,
