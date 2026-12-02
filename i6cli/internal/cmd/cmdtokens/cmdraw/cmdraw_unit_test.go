@@ -11,6 +11,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/infinity6-ai/i6sdk/apiuserz/userapidatasettokenrefresh"
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapitokencheck"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdtokens/cmdraw"
@@ -114,19 +115,12 @@ func TestUnitCmdRaw(t *testing.T) {
 		jtiB64 := base64.RawURLEncoding.EncodeToString(pub)
 
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if r.URL.Path == "/api/userz/token/check" {
-				var req userapitokencheck.ReqPayload
-				_ = json.NewDecoder(r.Body).Decode(&req)
-				require.NotEmpty(t, req.Token)
+			if r.URL.Path == "/api/userz/refresh-dataset" {
+				require.NotEmpty(t, r.Header.Get("X-I6-Signature"))
 				w.Header().Set("Content-Type", "application/json")
-				resp := &userapitokencheck.RespPayload{
-					Valid:     true,
-					TokenKind: "refresh_assertion",
-					Summary:   "Valid refresh assertion",
-					Diagnostics: userapitokencheck.Diagnostics{
-						Dataset: "robot-dataset",
-						Grants:  14,
-					},
+				resp := &userapidatasettokenrefresh.RespPayload{
+					AccessToken: "refreshed.dataset.token",
+					Grants:      14,
 				}
 				_ = json.NewEncoder(w).Encode(resp)
 				return
@@ -338,5 +332,49 @@ func TestUnitCmdRaw(t *testing.T) {
 		require.Equal(t, "Unbounded (Bearer)", res["mode"])
 		require.Equal(t, "unbound-ds", res["target"])
 		require.Equal(t, "valid", res["status"])
+	})
+
+	t.Run("Raw check routes composite request signature into ReqPayload.Signature", func(t *testing.T) {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.URL.Path == "/api/userz/token/check" {
+				var req userapitokencheck.ReqPayload
+				_ = json.NewDecoder(r.Body).Decode(&req)
+				require.Equal(t, "env_89B.access_token", req.Signature)
+				require.Empty(t, req.Token)
+				w.Header().Set("Content-Type", "application/json")
+				resp := &userapitokencheck.RespPayload{
+					Valid:     true,
+					TokenKind: "request_signature",
+					Summary:   "Valid request signature",
+					Diagnostics: userapitokencheck.Diagnostics{
+						ClientPubKeyHex: "aabbcc",
+					},
+				}
+				_ = json.NewEncoder(w).Encode(resp)
+				return
+			}
+			http.NotFound(w, r)
+		}))
+		defer srv.Close()
+
+		ctx := cliconfig.WithConfigDir(t.Context(), t.TempDir())
+		profile := "sig-prof"
+		require.NoError(t, cliconfig.SaveConfig(profile, &cliconfig.Config{UserzUrl: srv.URL}, ctx))
+
+		cmd := cmdraw.New(ctx)
+		cmd.PersistentFlags().String("profile", profile, "Profile")
+		cmd.PersistentFlags().String("format", "table", "Format")
+
+		outBuf := new(bytes.Buffer)
+		cmd.SetOut(outBuf)
+		cmd.SetArgs([]string{"--profile", profile, "check", "env_89B.access_token"})
+
+		err := cmd.ExecuteContext(ctx)
+		require.NoError(t, err)
+
+		out := outBuf.String()
+		require.Contains(t, out, "request_signature")
+		require.Contains(t, out, "Bounded (Sender-Constrained / PoP)")
+		require.Contains(t, out, "valid")
 	})
 }

@@ -52,8 +52,10 @@ These commands never read from or write to the local tokens.db store.`,
 }
 
 func newCheckCmd(ctx context.Context) *cobra.Command {
-	return &cobra.Command{
-		Use:   "check <token-string | ->",
+	var datasetStr string
+
+	cmd := &cobra.Command{
+		Use:   "check <token-string | -> [--dataset <dataset>]",
 		Short: "Statelessly inspect and validate an arbitrary token string",
 		SilenceUsage:  true,
 		SilenceErrors: true,
@@ -115,46 +117,90 @@ func newCheckCmd(ctx context.Context) *cobra.Command {
 					grantsStr = keyInfo.Grants.Format()
 				}
 
+				targetDs := keyInfo.Dataset
+				if targetDs == "" && datasetStr != "" {
+					targetDs = strings.TrimSpace(datasetStr)
+				}
+				if targetDs == "" {
+					cfg, _ := cliconfig.ResolveConfig(profile, c)
+					if cfg != nil && cfg.DefaultDataset != "" {
+						targetDs = cfg.DefaultDataset
+					}
+				}
+
 				if keyInfo.IsPrivateKey {
 					modeStr = "Can Mint Both (Bounded & Unbounded)"
-					// Cryptographically verify by signing a test standalone assertion and testing with server
-					var nonce [16]byte
-					exp := uint64(time.Now().Unix() + 300)
-					assertion, err := reqsign.SignAssertion(keyInfo.PrivKey, "POST", "/api/userz/refresh-dataset", "", nil, exp, nonce, false)
-					if err == nil {
-						checkApi := &userapitokencheck.Api{
-							Req: &userapitokencheck.Req{
-								Payload: &userapitokencheck.ReqPayload{
-									Token: assertion.Pack(),
-								},
-							},
-						}
-						if _, err := cli.Apis().UserTokenCheck(c, checkApi); err == nil && checkApi.Resp != nil && checkApi.Resp.Payload != nil {
-							p := checkApi.Resp.Payload
-							rawRespPayload = p
-							diagnostics = &p.Diagnostics
-							if p.Valid {
-								valid = true
-								status = "valid"
-								if p.Diagnostics.Dataset != "" {
-									target = p.Diagnostics.Dataset
+
+					if targetDs != "" {
+						var nonce [16]byte
+						exp := uint64(time.Now().Unix() + 300)
+						assertion, err := reqsign.SignAssertion(keyInfo.PrivKey, "POST", "/api/userz/refresh-dataset", "", nil, exp, nonce, false)
+						if err == nil {
+							var ds lakedsz.Dataset
+							if err := checked.Set(&ds, targetDs); err == nil {
+								refApi := &userapidatasettokenrefresh.Api{
+									Req: &userapidatasettokenrefresh.Req{
+										Headers: &userapidatasettokenrefresh.ReqHeaders{
+											SignatureHeader: assertion.Pack(),
+										},
+										Payload: &userapidatasettokenrefresh.ReqPayload{
+											Dataset:    ds,
+											ExpSeconds: 300,
+											Unbound:    true,
+										},
+									},
 								}
-								if p.Diagnostics.Grants > 0 {
-									grantsStr = grants.Grant(p.Diagnostics.Grants).Format()
+								statusHttp, err := cli.Apis().UserDatasetTokenRefresh(c, refApi)
+								if err == nil && statusHttp == 200 && refApi.Resp != nil && refApi.Resp.Payload != nil {
+									p := refApi.Resp.Payload
+									valid = true
+									status = "valid"
+									target = targetDs
+									if p.Grants > 0 {
+										grantsStr = p.Grants.Format()
+									}
+									summary = fmt.Sprintf("Valid Ed25519 dataset refresh private key (verified against userz for dataset %q)", targetDs)
+								} else if err != nil {
+									// Recorded as failed verification against userz
+									valid = false
+									status = "unregistered"
+									target = targetDs
+									summary = fmt.Sprintf("Valid keypair locally, but verification failed on userz for dataset %q: %v", targetDs, err)
 								}
-								summary = p.Summary
-								if summary == "" {
-									summary = "Valid Ed25519 dataset refresh private key (verified against server)"
+							}
+
+							// Also support diagnostic endpoint / mock server if not verified yet
+							if !valid && status != "unregistered" {
+								checkApi := &userapitokencheck.Api{
+									Req: &userapitokencheck.Req{
+										Payload: &userapitokencheck.ReqPayload{
+											Token: assertion.Pack(),
+										},
+									},
+								}
+								if _, err := cli.Apis().UserTokenCheck(c, checkApi); err == nil && checkApi.Resp != nil && checkApi.Resp.Payload != nil && checkApi.Resp.Payload.Valid {
+									p := checkApi.Resp.Payload
+									rawRespPayload = p
+									diagnostics = &p.Diagnostics
+									valid = true
+									status = "valid"
+									if p.Diagnostics.Dataset != "" {
+										target = p.Diagnostics.Dataset
+									}
+									if p.Diagnostics.Grants > 0 {
+										grantsStr = grants.Grant(p.Diagnostics.Grants).Format()
+									}
+									summary = p.Summary
 								}
 							}
 						}
 					}
-					if !valid {
+
+					if status == "" {
 						valid = true
 						status = "local_valid"
-						if keyInfo.KeyType == "Ed25519 Key (32-byte Seed or Public Key)" {
-							summary = fmt.Sprintf("Valid 32-byte Ed25519 key (seed JTI: %s, raw JTI: %s)", keyInfo.Jti, base64.RawURLEncoding.EncodeToString(keyInfo.PubKey))
-							modeStr = "Seed (Mints Bounded & Unbounded) or Public Key (Binding Target)"
+						if targetDs == "" {
+							summary = fmt.Sprintf("Valid %s (JTI: %s). Provide --dataset <dataset> to verify against userz machine registry.", keyInfo.KeyType, keyInfo.Jti)
 						} else {
 							summary = fmt.Sprintf("Valid %s (JTI: %s)", keyInfo.KeyType, keyInfo.Jti)
 						}
@@ -167,11 +213,16 @@ func newCheckCmd(ctx context.Context) *cobra.Command {
 				}
 			} else {
 				// 2. Standard token / signature check via /api/userz/token/check
+				payload := &userapitokencheck.ReqPayload{}
+				parts := strings.Split(tokenStr, ".")
+				if len(parts) == 2 {
+					payload.Signature = tokenStr
+				} else {
+					payload.Token = tokenStr
+				}
 				checkApi := &userapitokencheck.Api{
 					Req: &userapitokencheck.Req{
-						Payload: &userapitokencheck.ReqPayload{
-							Token: tokenStr,
-						},
+						Payload: payload,
 					},
 				}
 
@@ -316,6 +367,9 @@ func newCheckCmd(ctx context.Context) *cobra.Command {
 			return outfmt.Render(cmd.OutOrStdout(), format, data)
 		},
 	}
+
+	cmd.Flags().StringVar(&datasetStr, "dataset", "", "Target dataset identifier to verify refresh key on userz service")
+	return cmd
 }
 
 func newDatasetBearerCmd(ctx context.Context) *cobra.Command {
