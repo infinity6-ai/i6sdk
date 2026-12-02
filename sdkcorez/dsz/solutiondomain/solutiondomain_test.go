@@ -30,13 +30,13 @@ func TestUnitJson(t *testing.T) {
 	})
 }
 
-func TestUnitMutabilty(t *testing.T) {
-	tb := solutiondomain.MustParse(solutiondomain.Value{
-		Solution: solution.Relevance().Solution,
-		Domain:   domain.MustParse("fashion"),
-	})
-	x := tb.Get()
-	x.Solution = solution.DummySolution().Solution
-	require.Equal(t, "dummysolution_fashion", x.String())
-	require.Equal(t, "relevance_fashion", tb.Get().String())
+func TestUnitConstants(t *testing.T) {
+	require.Equal(t, "relevance_fashion", solutiondomain.RelevanceFashion.String())
+	require.Equal(t, "plat_plat", solutiondomain.PlatPlat.String())
+	require.Equal(t, "prcbidding_margin", solutiondomain.PrcbiddingMargin.String())
+	require.Equal(t, "targeting_finance", solutiondomain.TargetingFinance.String())
+	require.Equal(t, "dummysolution_dummydomain", solutiondomain.DummySolutionDomain.String())
+
+	require.Equal(t, solution.Relevance().Solution, solutiondomain.RelevanceFashion.Solution())
+	require.Equal(t, domain.Fashion, solutiondomain.RelevanceFashion.Domain())
 }
