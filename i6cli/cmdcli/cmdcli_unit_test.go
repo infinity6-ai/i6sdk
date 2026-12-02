@@ -43,7 +43,6 @@ func TestUnitCmdcli(t *testing.T) {
 		require.Contains(t, out, "I6_CLI_CONFIG_DIR")
 		require.Contains(t, out, "I6_CLI_CONFIG_PROFILE")
 		require.Contains(t, out, "I6_CLI_CONFIG_JSON")
-		require.Contains(t, out, "I6_CLI_DATASET")
 		require.Contains(t, out, "I6_CLI_HTTP_TRACE_DIR")
 		require.Contains(t, out, "I6_CLI_HTTP_EXEC")
 		require.Contains(t, out, "I6_LOGZ_NO_COLOR")

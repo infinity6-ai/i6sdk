@@ -378,7 +378,7 @@ func TestUnitCmdRaw(t *testing.T) {
 		require.Contains(t, out, "valid")
 	})
 
-	t.Run("Raw check resolves dataset from I6_CLI_DATASET environment variable", func(t *testing.T) {
+	t.Run("Raw check resolves dataset from default_dataset configuration", func(t *testing.T) {
 		pub, priv, err := ed25519.GenerateKey(nil)
 		require.NoError(t, err)
 		keypairB64 := base64.RawURLEncoding.EncodeToString(priv)
@@ -400,12 +400,8 @@ func TestUnitCmdRaw(t *testing.T) {
 		defer srv.Close()
 
 		ctx := cliconfig.WithConfigDir(t.Context(), t.TempDir())
-		profile := "env-ds-prof"
-		require.NoError(t, cliconfig.SaveConfig(profile, &cliconfig.Config{UserzUrl: srv.URL}, ctx))
-
-		rev, err := cliconfig.PropDataset.Set(ctx, "%s", "env-resolved-ds")
-		require.NoError(t, err)
-		defer rev.Close()
+		profile := "default-ds-prof"
+		require.NoError(t, cliconfig.SaveConfig(profile, &cliconfig.Config{UserzUrl: srv.URL, DefaultDataset: "config-resolved-ds"}, ctx))
 
 		cmd := cmdraw.New(ctx)
 		cmd.PersistentFlags().String("profile", profile, "Profile")
@@ -420,7 +416,7 @@ func TestUnitCmdRaw(t *testing.T) {
 
 		out := outBuf.String()
 		require.Contains(t, out, "dataset_refresh_key")
-		require.Contains(t, out, "env-resolved-ds")
+		require.Contains(t, out, "config-resolved-ds")
 		require.Contains(t, out, jtiB64)
 		require.Contains(t, out, "valid")
 	})

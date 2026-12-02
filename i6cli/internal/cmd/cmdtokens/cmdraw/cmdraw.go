@@ -201,7 +201,7 @@ func newCheckCmd(ctx context.Context) *cobra.Command {
 						valid = true
 						status = "local_valid"
 						if targetDs == "" {
-							summary = fmt.Sprintf("Valid %s (JTI: %s). Provide --dataset <dataset> or set I6_CLI_DATASET to verify against userz machine registry.", keyInfo.KeyType, keyInfo.Jti)
+							summary = fmt.Sprintf("Valid %s (JTI: %s). Provide --dataset <dataset> or configure default_dataset to verify against userz machine registry.", keyInfo.KeyType, keyInfo.Jti)
 						} else {
 							summary = fmt.Sprintf("Valid %s (JTI: %s)", keyInfo.KeyType, keyInfo.Jti)
 						}

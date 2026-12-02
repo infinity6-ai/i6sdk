@@ -271,16 +271,12 @@ func TestUnitResolveDataset(t *testing.T) {
 	type testScenario struct {
 		flagVal string
 		cfg     *cliconfig.Config
-		propVal string
 		want    string
 		wantErr bool
 	}
 
 	check := func(t *testing.T, s testScenario) {
 		t.Helper()
-		rev, err := cliconfig.PropDataset.Set(ctx, "%s", s.propVal)
-		require.NoError(t, err)
-		defer rev.Close()
 
 		got, err := cliconfig.ResolveDataset(s.flagVal, s.cfg, ctx)
 		if s.wantErr {
@@ -297,7 +293,6 @@ func TestUnitResolveDataset(t *testing.T) {
 		check(t, testScenario{
 			flagVal: "flag-ds",
 			cfg:     &cliconfig.Config{DefaultDataset: "cfg-ds"},
-			propVal: "env-ds",
 			want:    "flag-ds",
 		})
 	})
@@ -306,17 +301,7 @@ func TestUnitResolveDataset(t *testing.T) {
 		check(t, testScenario{
 			flagVal: "",
 			cfg:     &cliconfig.Config{DefaultDataset: "cfg-ds"},
-			propVal: "env-ds",
 			want:    "cfg-ds",
-		})
-	})
-
-	t.Run("Config property used when flag and config are empty", func(t *testing.T) {
-		check(t, testScenario{
-			flagVal: "",
-			cfg:     &cliconfig.Config{},
-			propVal: "env-ds",
-			want:    "env-ds",
 		})
 	})
 
@@ -324,7 +309,6 @@ func TestUnitResolveDataset(t *testing.T) {
 		check(t, testScenario{
 			flagVal: "",
 			cfg:     &cliconfig.Config{},
-			propVal: "",
 			wantErr: true,
 		})
 	})

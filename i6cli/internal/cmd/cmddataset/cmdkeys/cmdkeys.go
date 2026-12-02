@@ -166,7 +166,7 @@ func newListCmd(ctx context.Context) *cobra.Command {
 		},
 	}
 
-	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or default_dataset / I6_CLI_DATASET)")
+	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or default_dataset)")
 	return cmd
 }
 
@@ -317,7 +317,7 @@ Store it securely or pass --save to automatically persist it to the active profi
 		},
 	}
 
-	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or default_dataset / I6_CLI_DATASET)")
+	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or default_dataset)")
 	cmd.Flags().StringVar(&solFlag, "solution", "relevance", "Solution domain restriction")
 	cmd.Flags().StringVar(&grantsFlag, "grants", "", "Grants bitmask (e.g. 'admin,write,read' or '0x0E')")
 	cmd.Flags().Int64Var(&expSeconds, "exp", 0, "Expiration in seconds (0 = 100 years)")
@@ -479,7 +479,7 @@ If omitted, signs using the active profile's stored machine robot key.`,
 		},
 	}
 
-	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or default_dataset / I6_CLI_DATASET)")
+	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or default_dataset)")
 	cmd.Flags().StringVar(&method, "method", "GET", "HTTP request method (GET, POST, PUT, DELETE)")
 	cmd.Flags().StringVar(&path, "path", "", "HTTP request path")
 	cmd.Flags().StringVar(&body, "body", "", "HTTP request body (or '-' for stdin)")
@@ -557,7 +557,7 @@ func newDeleteCmd(ctx context.Context) *cobra.Command {
 		},
 	}
 
-	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or default_dataset / I6_CLI_DATASET)")
+	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or default_dataset)")
 	return cmd
 }
 

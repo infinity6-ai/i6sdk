@@ -43,9 +43,6 @@ var (
 	// PropConfigJSON provides an inline JSON configuration for zero-disk CI/CD execution.
 	PropConfigJSON = configz.Create("I6_CLI_CONFIG_JSON", "")
 
-	// PropDataset overrides the target dataset identifier.
-	PropDataset = configz.Create("I6_CLI_DATASET", "")
-
 	// PropHttpTraceDir specifies a directory where runnable curl scripts reproducing HTTP requests are written.
 	PropHttpTraceDir = configz.Create("I6_CLI_HTTP_TRACE_DIR", "")
 
@@ -357,7 +354,7 @@ func ResolveUrls(cfg *Config) config.UrlOptions {
 	return urls
 }
 
-// ResolveDataset resolves the active dataset using flag, config.json, and environment precedence.
+// ResolveDataset resolves the active dataset using flag and config.json precedence.
 // If unresolved, returns an ExitError with exit code 2 and actionable instructions.
 func ResolveDataset(flagVal string, cfg *Config, ctx ...context.Context) (string, error) {
 	if trimmed := strings.TrimSpace(flagVal); trimmed != "" {
@@ -365,10 +362,6 @@ func ResolveDataset(flagVal string, cfg *Config, ctx ...context.Context) (string
 	}
 	if cfg != nil && strings.TrimSpace(cfg.DefaultDataset) != "" {
 		return strings.TrimSpace(cfg.DefaultDataset), nil
-	}
-	c := getCtx(ctx...)
-	if propDs, err := PropDataset.Get(c); err == nil && strings.TrimSpace(propDs) != "" {
-		return strings.TrimSpace(propDs), nil
 	}
 	return "", exitcode.New(
 		exitcode.Usage,

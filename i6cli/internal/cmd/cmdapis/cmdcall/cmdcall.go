@@ -322,7 +322,7 @@ automatically resolving target service, path parameters, and authorization token
 		},
 	}
 
-	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or I6_CLI_DATASET)")
+	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or default_dataset)")
 	cmd.Flags().StringArrayVar(&paramsFlags, "params", nil, "Path parameters as 'k=v&x=y' (repeatable)")
 	cmd.Flags().StringVar(&paramsJsonFlag, "params-json", "", "Path parameters as JSON string or @filepath")
 	cmd.Flags().StringArrayVar(&queryFlags, "query", nil, "Query parameters as 'k=v&x=y' (repeatable)")

@@ -110,7 +110,6 @@ export I6_CLI_CONFIG_JSON='{
   "decsuite_url": "https://decsuite.app.rs.infinity6.ai",
   "default_dataset": "prod-lake"
 }'
-export I6_CLI_DATASET="prod-lake"
 i6 dash query coverage --partitions "store_id=1"
 ```
 
