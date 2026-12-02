@@ -12,6 +12,7 @@ import (
 	"github.com/infinity6-ai/gox/schemaz/typeastz"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesample"
 	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
+	"github.com/infinity6-ai/i6sdk/sdkweb/internal/sdkwebdts"
 )
 
 // exampleCall is the code of a Try it box. The result is kept in a const
@@ -208,7 +209,7 @@ func sampleExampleCode(callPath string, sample any) string {
 }
 
 // handwrittenExampleCode passes the required params, in order.
-func (g *siteGenerator) handwrittenExampleCode(m SdkMethod) string {
+func (g *siteGenerator) handwrittenExampleCode(m sdkwebdts.Method) string {
 	var args []string
 	for _, p := range m.Params {
 		if p.Optional {

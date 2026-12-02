@@ -11,6 +11,7 @@ import (
 	"github.com/infinity6-ai/gox/schemaz/typeastz"
 	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
 	"github.com/infinity6-ai/i6sdk/sdkweb/internal/sdkwebdocs"
+	"github.com/infinity6-ai/i6sdk/sdkweb/internal/sdkwebdts"
 	"github.com/stretchr/testify/require"
 )
 
@@ -25,7 +26,8 @@ func TestUnitDocsPages(t *testing.T) {
 	outDir := t.TempDir()
 
 	err := sdkwebdocs.Run(ctx, sdkwebdocs.Options{
-		SdkJsonPath:  filepath.Join("..", "..", "target", "sdk.json"),
+		DtsPath:      filepath.Join("..", "..", "dist", "types"),
+		SrcPath:      filepath.Join("..", "..", "src", "main"),
 		OutDir:       outDir,
 		BaseUrl:      "https://stack.infinity6.ai",
 		AllowMissing: true,
@@ -72,6 +74,21 @@ func TestUnitDocsPages(t *testing.T) {
 			generated:   "types.html",
 			contains:    []string{"Options of <code>selectResults</code>."},
 			notContains: []string{`id="methods"`, "Options of `selectResults`"},
+		})
+	})
+
+	t.Run("JSDoc links go to the method page and the types page, the meta description is plain text", func(t *testing.T) {
+		check(t, testScenario{
+			generated: "tokens-get-valid-dataset-access-token.html",
+			contains: []string{
+				`via <a href="tokens-get-valid-access-token.html">Tokens#getValidAccessToken</a>.`,
+				`the resulting <a href="types.html#type-DatasetToken">DatasetToken</a> in localStorage`,
+			},
+		})
+		check(t, testScenario{
+			generated:   "auth-user.html",
+			contains:    []string{`use <a href="auth-require-user.html">Auth#requireUser</a> to`, `Does not redirect; use Auth#requireUser to automatically`},
+			notContains: []string{"{@link"},
 		})
 	})
 
@@ -209,7 +226,7 @@ func TestUnitDocsCheck(t *testing.T) {
 		name        string
 		api         *apispecz.Api
 		sdkFunc     *moldsdkfunc.SdkFunc
-		sdk         sdkwebdocs.SdkJson
+		sdk         sdkwebdts.Sdk
 		errContains string
 		missing     []string // every missing doc, in order
 	}
@@ -291,13 +308,13 @@ func TestUnitDocsCheck(t *testing.T) {
 	t.Run("Rule 4: Missing handwritten method, param and property docs are reported", func(t *testing.T) {
 		check(t, testScenario{
 			name: "missing handwritten docs",
-			sdk: sdkwebdocs.SdkJson{
-				Modules: []sdkwebdocs.SdkModule{{
+			sdk: sdkwebdts.Sdk{
+				Modules: []sdkwebdts.Module{{
 					Id:      "infer",
-					Methods: []sdkwebdocs.SdkMethod{{CallPath: "sdk.infer().run", Params: []sdkwebdocs.SdkField{{Name: "opts"}}}},
+					Methods: []sdkwebdts.Method{{CallPath: "sdk.infer().run", Params: []sdkwebdts.Field{{Name: "opts"}}}},
 				}},
-				Typedefs: map[string]sdkwebdocs.SdkTypedef{
-					"RunOptions": {Name: "RunOptions", Properties: []sdkwebdocs.SdkField{{Name: "modelName"}}},
+				Typedefs: map[string]sdkwebdts.Typedef{
+					"RunOptions": {Name: "RunOptions", Properties: []sdkwebdts.Field{{Name: "modelName"}}},
 				},
 			},
 			missing: []string{

@@ -82,6 +82,14 @@ func TestUnitRenderMarkdown(t *testing.T) {
 		})
 	})
 
+	t.Run("JSDoc link with no page is code, not a link", func(t *testing.T) {
+		check(t, testScenario{
+			input:        "Uses {@link Unknown}.",
+			linkResolver: func(target string) string { return "" },
+			want:         `<p>Uses <code>Unknown</code>.</p>`,
+		})
+	})
+
 	t.Run("HTML escaping prevents injection", func(t *testing.T) {
 		check(t, testScenario{
 			input: `<script>alert("xss")</script> & "quotes"`,

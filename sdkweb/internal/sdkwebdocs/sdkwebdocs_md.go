@@ -83,6 +83,9 @@ func renderInline(text string, linkResolver func(target string) string) string {
 		if linkResolver != nil {
 			href = linkResolver(target)
 		}
+		if href == "" {
+			return "<code>" + html.EscapeString(target) + "</code>" // nothing to link to
+		}
 		return fmt.Sprintf(`<a href="%s">%s</a>`, html.EscapeString(href), html.EscapeString(target))
 	})
 }

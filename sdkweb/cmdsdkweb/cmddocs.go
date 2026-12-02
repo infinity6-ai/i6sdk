@@ -7,7 +7,7 @@ import (
 )
 
 func prepareDocsCmd() *cobra.Command {
-	var sdk, out, baseUrl string
+	var dts, src, out, baseUrl string
 	var allowMissing bool
 	cmd := &cobra.Command{
 		Use:   "docs",
@@ -15,13 +15,15 @@ func prepareDocsCmd() *cobra.Command {
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			ctx := cmd.Context()
-			sdk := errorz.Check2(cmd.Flags().GetString("sdk"))
+			dts := errorz.Check2(cmd.Flags().GetString("dts"))
+			src := errorz.Check2(cmd.Flags().GetString("src"))
 			out := errorz.Check2(cmd.Flags().GetString("out"))
 			baseUrl := errorz.Check2(cmd.Flags().GetString("base-url"))
 			allowMissing := errorz.Check2(cmd.Flags().GetBool("allow-missing"))
 
 			errorz.Check(sdkwebdocs.Run(ctx, sdkwebdocs.Options{
-				SdkJsonPath:  sdk,
+				DtsPath:      dts,
+				SrcPath:      src,
 				OutDir:       out,
 				BaseUrl:      baseUrl,
 				AllowMissing: allowMissing,
@@ -29,7 +31,8 @@ func prepareDocsCmd() *cobra.Command {
 			return nil
 		},
 	}
-	cmd.Flags().StringVar(&sdk, "sdk", "target/sdk.json", "path to sdk.json containing handwritten modules")
+	cmd.Flags().StringVar(&dts, "dts", "dist/types", "directory of the SDK .d.ts files, with the handwritten modules")
+	cmd.Flags().StringVar(&src, "src", "src/main", "directory of the SDK JS source, for the typedef docs tsc leaves out of the .d.ts")
 	cmd.Flags().StringVar(&out, "out", "target/docs", "output directory for static HTML pages")
 	cmd.Flags().StringVar(&baseUrl, "base-url", "https://stack.infinity6.ai", "canonical base URL for documentation links")
 	cmd.Flags().BoolVar(&allowMissing, "allow-missing", false, "continue generating even if missing docs are found")

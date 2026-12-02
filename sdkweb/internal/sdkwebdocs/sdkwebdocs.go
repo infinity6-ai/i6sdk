@@ -16,7 +16,6 @@ import (
 	"strings"
 	texttemplate "text/template"
 
-	"github.com/infinity6-ai/gox/commonz/filez"
 	"github.com/infinity6-ai/gox/commonz/stringz/camelz"
 	"github.com/infinity6-ai/gox/routez/apispecz"
 	"github.com/infinity6-ai/gox/schemaz/schemamold"
@@ -25,50 +24,11 @@ import (
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsschema"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesample"
 	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
+	"github.com/infinity6-ai/i6sdk/sdkweb/internal/sdkwebdts"
 )
 
 //go:embed docstpl/*.tmpl
 var docsTemplatesFS embed.FS
-
-// SdkJson is what docgen.mjs extracts from the handwritten modules.
-type SdkJson struct {
-	Modules  []SdkModule           `json:"modules"`
-	Typedefs map[string]SdkTypedef `json:"typedefs"`
-}
-
-type SdkModule struct {
-	Id          string      `json:"id"`
-	Name        string      `json:"name"`
-	CallPath    string      `json:"callPath"`
-	Summary     string      `json:"summary"`
-	Description string      `json:"description"`
-	Methods     []SdkMethod `json:"methods"`
-}
-
-type SdkMethod struct {
-	Name        string     `json:"name"`
-	CallPath    string     `json:"callPath"`
-	Summary     string     `json:"summary"`
-	Description string     `json:"description"`
-	Params      []SdkField `json:"params"`
-	ReturnType  string     `json:"returnType"`
-	ReturnDoc   string     `json:"returnDoc"`
-}
-
-type SdkTypedef struct {
-	Name        string     `json:"name"`
-	Summary     string     `json:"summary"`
-	Description string     `json:"description"`
-	Properties  []SdkField `json:"properties"`
-}
-
-// SdkField is a method param or a typedef property.
-type SdkField struct {
-	Name     string `json:"name"`
-	Type     string `json:"type"`
-	Optional bool   `json:"optional"`
-	Doc      string `json:"doc"`
-}
 
 // NavItem is a sidebar link. Section pages list the same items as cards.
 type NavItem struct {
@@ -124,11 +84,12 @@ type SectionPageData struct {
 	SummaryHtml     template.HTML
 	DescriptionHtml template.HTML
 	Methods         []NavItem
-	Typedefs        []SdkTypedef
+	Typedefs        []sdkwebdts.Typedef
 }
 
 type Options struct {
-	SdkJsonPath  string
+	DtsPath      string // the .d.ts files of the SDK (dist/types)
+	SrcPath      string // their JS source (src/main), for the typedef docs tsc leaves out
 	OutDir       string
 	BaseUrl      string
 	AllowMissing bool
@@ -140,15 +101,9 @@ func Run(ctx context.Context, opts Options) error {
 	apis := apispecz.New(schemaParser).ParseApis(ctx, apicollectionz.Apis()).Apis
 	funcs := moldsdkfunc.New(schemaParser).ParseSdkFuncs(ctx, apicollectionz.Funcs()).SdkFuncs
 
-	var sdkData SdkJson
-	if opts.SdkJsonPath != "" && filez.FileExists(opts.SdkJsonPath) {
-		b, err := os.ReadFile(opts.SdkJsonPath)
-		if err != nil {
-			return fmt.Errorf("failed to read sdk.json: %w", err)
-		}
-		if err := json.Unmarshal(b, &sdkData); err != nil {
-			return fmt.Errorf("failed to parse sdk.json: %w", err)
-		}
+	sdkData, err := sdkwebdts.Read(opts.DtsPath, opts.SrcPath)
+	if err != nil {
+		return fmt.Errorf("failed to read the SDK docs: %w", err)
 	}
 
 	if missing := MissingDocs(apis, funcs, sdkData); len(missing) > 0 {
@@ -165,7 +120,7 @@ func Run(ctx context.Context, opts Options) error {
 
 // MissingDocs lists every API, SdkFunc and leaf field with an empty summary,
 // and every handwritten method, param and typedef property with no doc.
-func MissingDocs(apis []*apispecz.Api, funcs []*moldsdkfunc.SdkFunc, sdk SdkJson) []string {
+func MissingDocs(apis []*apispecz.Api, funcs []*moldsdkfunc.SdkFunc, sdk sdkwebdts.Sdk) []string {
 	var missing []string
 	need := func(doc string, what string) {
 		if strings.TrimSpace(doc) == "" {
@@ -295,14 +250,14 @@ func walkFields(tdfs typeastz.Typedefs, groups []fieldGroup) []field {
 
 // fieldDocs are the table rows of the groups. anchorPrefix keeps request
 // and response anchors apart on the same page.
-func fieldDocs(tdfs typeastz.Typedefs, groups []fieldGroup, anchorPrefix string) []FieldDoc {
+func (g *siteGenerator) fieldDocs(tdfs typeastz.Typedefs, groups []fieldGroup, anchorPrefix, base string) []FieldDoc {
 	var docs []FieldDoc
 	for _, f := range walkFields(tdfs, groups) {
 		docs = append(docs, FieldDoc{
 			Name:        f.name,
 			Type:        strings.TrimSuffix(f.Typ, "?"),
 			Optional:    strings.HasSuffix(f.Typ, "?"),
-			SummaryHtml: markdown(f.Summary),
+			SummaryHtml: g.markdown(f.Summary, base),
 			Anchor:      anchorPrefix + strings.ReplaceAll(f.name, ".", "-"),
 		})
 	}
@@ -313,7 +268,7 @@ type siteGenerator struct {
 	opts     Options
 	apis     []*apispecz.Api
 	sdkFuncs []*moldsdkfunc.SdkFunc
-	sdkData  SdkJson
+	sdkData  sdkwebdts.Sdk
 
 	navModules   []NavItem
 	navApis      []NavItem
@@ -323,7 +278,7 @@ type siteGenerator struct {
 	search      []searchEntry
 }
 
-func newSiteGenerator(opts Options, apis []*apispecz.Api, funcs []*moldsdkfunc.SdkFunc, sdk SdkJson) *siteGenerator {
+func newSiteGenerator(opts Options, apis []*apispecz.Api, funcs []*moldsdkfunc.SdkFunc, sdk sdkwebdts.Sdk) *siteGenerator {
 	g := &siteGenerator{opts: opts, apis: apis, sdkFuncs: funcs, sdkData: sdk}
 
 	for _, mod := range sdk.Modules {
@@ -371,9 +326,9 @@ func newSiteGenerator(opts Options, apis []*apispecz.Api, funcs []*moldsdkfunc.S
 // user's disk, which the example cannot give.
 var noTryIt = map[string]bool{"ingest-upload": true}
 
-func moduleMethodId(mod SdkModule, m SdkMethod) string { return mod.Id + "-" + m.Name }
+func moduleMethodId(mod sdkwebdts.Module, m sdkwebdts.Method) string { return mod.Id + "-" + m.Name }
 
-func moduleMethodSlug(mod SdkModule, m SdkMethod) string {
+func moduleMethodSlug(mod sdkwebdts.Module, m sdkwebdts.Method) string {
 	return mod.Id + "-" + camelz.P(m.Name).QL() + ".html"
 }
 
@@ -381,7 +336,7 @@ func moduleMethodSlug(mod SdkModule, m SdkMethod) string {
 func (g *siteGenerator) page(title, description, section, baseRelativePath string) BasePageData {
 	return BasePageData{
 		Title:            title,
-		Description:      description,
+		Description:      plainText(description),
 		BaseRelativePath: baseRelativePath,
 		CurrentSection:   section,
 		NavModules:       g.navModules,
@@ -397,21 +352,38 @@ func plainText(s string) string {
 	return strings.ReplaceAll(s, "`", "")
 }
 
-// linkTo is the page of a {@link Target} or {@link Class#method}.
-func linkTo(target string) string {
-	if class, method, ok := strings.Cut(target, "#"); ok {
-		return strings.ToLower(class) + "-" + camelz.P(method).QL() + ".html"
+// linkTo is the page of a {@link Class#method}, {@link Class} or
+// {@link Type}, from a page at base; "" when the docs have no page for it.
+func (g *siteGenerator) linkTo(target, base string) string {
+	class, method, isMethod := strings.Cut(target, "#")
+	for _, mod := range g.sdkData.Modules {
+		if mod.Name != class {
+			continue
+		}
+		if !isMethod {
+			return base + mod.Id + ".html"
+		}
+		for _, m := range mod.Methods {
+			if m.Name == method {
+				return base + moduleMethodSlug(mod, m)
+			}
+		}
+		return ""
 	}
-	return strings.ToLower(target) + ".html"
+	if _, ok := g.sdkData.Typedefs[target]; ok && !isMethod {
+		return base + "types.html#type-" + target
+	}
+	return ""
 }
 
-func markdown(s string) template.HTML {
-	return template.HTML(RenderMarkdown(s, linkTo))
+// markdown renders doc Markdown on a page at base.
+func (g *siteGenerator) markdown(s, base string) template.HTML {
+	return template.HTML(RenderMarkdown(s, func(target string) string { return g.linkTo(target, base) }))
 }
 
 func (g *siteGenerator) layoutTemplate(content string) *template.Template {
 	return template.Must(template.New("").
-		Funcs(template.FuncMap{"lower": strings.ToLower, "typeLink": g.typeLink, "icon": icon, "navIcon": navIcon, "markdown": markdown}).
+		Funcs(template.FuncMap{"lower": strings.ToLower, "typeLink": g.typeLink, "icon": icon, "navIcon": navIcon, "markdown": g.markdown}).
 		ParseFS(docsTemplatesFS, "docstpl/layout.html.tmpl", "docstpl/"+content))
 }
 
@@ -520,15 +492,15 @@ func (g *siteGenerator) writeSections(tmpl *template.Template) error {
 		if err := g.writePage(mod.Id+".html", tmpl, SectionPageData{
 			BasePageData:    g.page(mod.Name+" Reference", mod.Summary, mod.Id, ""),
 			CallPath:        mod.CallPath,
-			SummaryHtml:     markdown(mod.Summary),
-			DescriptionHtml: markdown(mod.Description),
+			SummaryHtml:     g.markdown(mod.Summary, ""),
+			DescriptionHtml: g.markdown(mod.Description, ""),
 			Methods:         g.navModules[i].SubItems,
 		}); err != nil {
 			return err
 		}
 	}
 
-	var typedefs []SdkTypedef
+	var typedefs []sdkwebdts.Typedef
 	for _, t := range g.sdkData.Typedefs {
 		typedefs = append(typedefs, t)
 	}
@@ -563,12 +535,12 @@ func (g *siteGenerator) writeMethods(tmpl *template.Template) error {
 			BasePageData:   g.page(name+" ("+callPath+")", summary, "apis", "../"),
 			CallPath:       callPath,
 			Name:           name,
-			SummaryHtml:    markdown(summary),
+			SummaryHtml:    g.markdown(summary, "../"),
 			HttpMethod:     api.Spec.Method,
 			HttpPath:       api.Spec.Path,
 			TokenType:      apiTokenType(api),
-			RequestFields:  fieldDocs(api.Typedefs, req, "field-"),
-			ResponseFields: fieldDocs(api.Typedefs, resp, "resp-"),
+			RequestFields:  g.fieldDocs(api.Typedefs, req, "field-", "../"),
+			ResponseFields: g.fieldDocs(api.Typedefs, resp, "resp-", "../"),
 			ExampleCode:    sampleExampleCode(callPath, apiSample(api)),
 		}
 		if api.Resp.Payload.Head != nil {
@@ -591,9 +563,9 @@ func (g *siteGenerator) writeMethods(tmpl *template.Template) error {
 			BasePageData:   g.page(name+" ("+callPath+")", summary, "functions", "../"),
 			CallPath:       callPath,
 			Name:           name,
-			SummaryHtml:    markdown(summary),
-			RequestFields:  fieldDocs(fn.Typedefs, req, "field-"),
-			ResponseFields: fieldDocs(fn.Typedefs, resp, "resp-"),
+			SummaryHtml:    g.markdown(summary, "../"),
+			RequestFields:  g.fieldDocs(fn.Typedefs, req, "field-", "../"),
+			ResponseFields: g.fieldDocs(fn.Typedefs, resp, "resp-", "../"),
 			ExampleCode:    sampleExampleCode(callPath, funcSample(fn)),
 		}
 		if fn.Resp.Output.Head != nil {
@@ -613,13 +585,13 @@ func (g *siteGenerator) writeMethods(tmpl *template.Template) error {
 				BasePageData:    g.page(m.Name+" ("+m.CallPath+")", m.Summary, mod.Id, ""),
 				CallPath:        m.CallPath,
 				Name:            m.Name,
-				SummaryHtml:     markdown(m.Summary),
-				DescriptionHtml: markdown(m.Description),
+				SummaryHtml:     g.markdown(m.Summary, ""),
+				DescriptionHtml: g.markdown(m.Description, ""),
 				RequestFields:   g.paramDocs(m),
 				ExampleCode:     g.handwrittenExampleCode(m),
 			}
 			if m.ReturnType != "" && m.ReturnType != "void" {
-				d.ResponseFields = []FieldDoc{{Name: "return", Type: m.ReturnType, SummaryHtml: markdown(m.ReturnDoc), Anchor: "return-val"}}
+				d.ResponseFields = []FieldDoc{{Name: "return", Type: m.ReturnType, SummaryHtml: g.markdown(m.ReturnDoc, ""), Anchor: "return-val"}}
 				d.ResponseExample = responseExample(g.sdkTypeSample(m.ReturnType, false, 0))
 			}
 			d.MethodId = moduleMethodId(mod, m)
@@ -637,16 +609,16 @@ func (g *siteGenerator) writeMethods(tmpl *template.Template) error {
 
 // paramDocs are the params of a handwritten method; a param whose type is
 // a typedef is followed by its properties.
-func (g *siteGenerator) paramDocs(m SdkMethod) []FieldDoc {
+func (g *siteGenerator) paramDocs(m sdkwebdts.Method) []FieldDoc {
 	var docs []FieldDoc
 	for _, p := range m.Params {
-		docs = append(docs, FieldDoc{Name: p.Name, Type: p.Type, Optional: p.Optional, SummaryHtml: markdown(p.Doc), Anchor: "param-" + p.Name})
+		docs = append(docs, FieldDoc{Name: p.Name, Type: p.Type, Optional: p.Optional, SummaryHtml: g.markdown(p.Doc, ""), Anchor: "param-" + p.Name})
 		for _, prop := range g.sdkData.Typedefs[p.Type].Properties {
 			docs = append(docs, FieldDoc{
 				Name:        p.Name + "." + prop.Name,
 				Type:        prop.Type,
 				Optional:    prop.Optional,
-				SummaryHtml: markdown(prop.Doc),
+				SummaryHtml: g.markdown(prop.Doc, ""),
 				Anchor:      "field-" + p.Name + "-" + prop.Name,
 			})
 		}
