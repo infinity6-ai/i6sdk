@@ -215,6 +215,109 @@ statusCode, err := c.Funcs().Relevance().FashionFbtV1(ctx, fn)
 
 ---
 
+### E. SdkFuncs Architectural Design (`Relevance` & Future Products)
+
+Just as APIs are grouped by Go module, SdkFuncs are grouped by **Product Domain**.
+
+#### 1. Current State vs. Grouped State
+Today, all 8 funcs in `apicollectionz/apicollectionz/sdkfuncs.go` belong to the `relevance` product (fashion e-commerce recommendation inference and analytical dashboards) under `sdkcorez/productz/relevance/`. Every single method is currently named with a redundant `ProductRelevance` prefix:
+- `ProductRelevanceFashionFbtV1`
+- `ProductRelevanceFashionDashAttachedRevenueV1`
+- `ProductRelevanceFashionDashCoverageV1`
+- `ProductRelevanceFashionDashDisplayMetricsStatusV1`
+- `ProductRelevanceFashionDashFunnelV1`
+- `ProductRelevanceFashionDashImpactedMetricsByShowcaseCategoryV1`
+- `ProductRelevanceFashionDashImpactedMetricsBySkuV1`
+- `ProductRelevanceFashionDashListShowcaseCategoriesV1`
+
+When grouped under `c.Funcs().Relevance()`, the methods become clean and concise:
+- `c.Funcs().Relevance().FashionFbtV1(ctx, fn)`
+- `c.Funcs().Relevance().AttachedRevenueV1(ctx, fn)`
+- `c.Funcs().Relevance().CoverageV1(ctx, fn)`
+- `c.Funcs().Relevance().DisplayMetricsStatusV1(ctx, fn)`
+- `c.Funcs().Relevance().FunnelV1(ctx, fn)`
+- `c.Funcs().Relevance().ImpactedMetricsByShowcaseCategoryV1(ctx, fn)`
+- `c.Funcs().Relevance().ImpactedMetricsBySkuV1(ctx, fn)`
+- `c.Funcs().Relevance().ListShowcaseCategoriesV1(ctx, fn)`
+
+#### 2. Group Struct & Container Definition in `apicollectionz`
+
+```go
+package apicollectionz
+
+type SdkFuncInvokerFunc func(ctx context.Context, fn sdkfuncz.Func) (int, error)
+
+// RelevanceFuncs groups all recommendation and dashboard analytics for fashion & retail.
+type RelevanceFuncs struct {
+    inferzrelevancefashionfbt.ProductRelevanceFashionFbtV1Id
+    relevancefashiondashattachedrevenue.ProductRelevanceFashionDashAttachedRevenueV1Id
+    relevancefashiondashcoverage.ProductRelevanceFashionDashCoverageV1Id
+    relevancefashiondashdisplaymetricsstatus.ProductRelevanceFashionDashDisplayMetricsStatusV1Id
+    relevancefashiondashfunnel.ProductRelevanceFashionDashFunnelV1Id
+    relevancefashiondashimpactedmetricsbyshowcasecategory.ProductRelevanceFashionDashImpactedMetricsByShowcaseCategoryV1Id
+    relevancefashiondashimpactedmetricsbysku.ProductRelevanceFashionDashImpactedMetricsBySkuV1Id
+    relevancefashiondashlistshowcasecategories.ProductRelevanceFashionDashListShowcaseCategoriesV1Id
+
+    Invoker SdkFuncInvokerFunc
+    Samples RelevanceFuncSamples
+}
+
+// SdkFuncs container holding all product groups:
+type SdkFuncs struct {
+    relevance *RelevanceFuncs
+    // Future products plug in here:
+    // search   *SearchFuncs
+    // pricing  *PricingFuncs
+    // fraud    *FraudFuncs
+
+    Invoker SdkFuncInvokerFunc
+}
+
+func (s *SdkFuncs) Relevance() *RelevanceFuncs { return s.relevance }
+
+// NewFuncs instantiates SdkFuncs and wires the shared delegator into each product group.
+func NewFuncs(invoker SdkFuncInvokerFunc) *SdkFuncs {
+    return &SdkFuncs{
+        relevance: &RelevanceFuncs{Invoker: invoker},
+        Invoker:   invoker,
+    }
+}
+```
+
+#### 3. Why Future Products Plug in with Zero Runtime Code Changes
+In `sdkgo/client/client.go`, SdkFunc execution is handled by inspecting the function's execution type (`spec.Typ`):
+```go
+c.funcs = apicollectionz.NewFuncs(func(ctx context.Context, fn sdkfuncz.Func) (int, error) {
+    spec := fn.SdkFuncSpec()
+    switch spec.Typ {
+    case sdkfuncz.TypClientQuery:
+        return c.dash.Execute(ctx, fn)
+    case sdkfuncz.TypClientInfer:
+        return c.infer.Execute(ctx, fn)
+    default:
+        return 501, fmt.Errorf("sdkfunc typ %q not yet implemented", spec.Typ)
+    }
+})
+```
+This dispatch mechanism is **100% product-agnostic**:
+- Any analytical query (`TypClientQuery`) across *any* product runs automatically through `dash.Client` (fetches signed SQLite asset, queries local SQLite database).
+- Any ML inference (`TypClientInfer`) across *any* product runs automatically through `infer.Client` (runs input query, dispatches to `apitfz`, runs output query, reports attribution telemetry).
+
+When a new product is added (e.g. `search` under `sdkcorez/productz/search/`):
+1. Define the input/partition/output schemas and stub in `sdkcorez/productz/search/...`.
+2. Add `type SearchFuncs struct` to `apicollectionz/apicollectionz/sdkfuncs.go` and embed its stubs.
+3. Expose `func (s *SdkFuncs) Search() *SearchFuncs` on `SdkFuncs`.
+4. Run `go generate ./...`.
+5. **Done!** `c.Funcs().Search().VisualSearchV1(ctx, fn)` immediately works in `sdkgo` with zero modifications to `dash`, `infer`, or `I6Client`.
+
+#### 4. Unified Reflection & Catalog Discovery
+- **Per-Group Listing**: `c.Funcs().Relevance().List()` returns `[]sdkfuncz.Func` for relevance only.
+- **Global Listing**: `c.Funcs().List()` or `apicollectionz.Funcs()` aggregates funcs across all product groups.
+- **ID Lookup**: `apicollectionz.SdkFunc("product-relevance-fashion-fbt")` continues to find any func regardless of group.
+- **Group Inspection**: A helper `apicollectionz.FuncGroups() []string` returns `[]string{"relevance", ...}` for dynamic tooling and CLI reflection.
+
+---
+
 ## 5. Generator Updates (`mold` & `forgez`)
 
 ```
@@ -250,10 +353,11 @@ statusCode, err := c.Funcs().Relevance().FashionFbtV1(ctx, fn)
   - Performs intelligent prefix trimming (e.g. `UserAuthMe` -> `AuthMe`, `DszListDatasets` -> `ListDatasets`).
 
 ### 2. `forgez/forgepy` (Python SDK Generator)
-- Generates separate classes for each group:
+- Generates separate classes for each API and Func group:
   - `UserApis`: `auth_me(...)`, `auth_exchange(...)`
   - `DatasetApis`: `list_datasets(...)`, `create_store(...)`
-- In `Apis`:
+  - `RelevanceFuncs`: `fashion_fbt(...)`, `attached_revenue(...)`
+- In `Apis` and `SdkFuncs`:
   ```python
   class Apis:
       def __init__(self, services: Any) -> None:
@@ -265,12 +369,20 @@ statusCode, err := c.Funcs().Relevance().FashionFbtV1(ctx, fn)
       
       def __call__(self) -> "Apis":
           return self
+
+  class SdkFuncs:
+      def __init__(self, services: Any) -> None:
+          self.relevance = RelevanceFuncs(services)
+          # future: self.search = SearchFuncs(services)
+      
+      def __call__(self) -> "SdkFuncs":
+          return self
   ```
-- Each group class implements `__call__(self) -> self` so both `client.apis().user().auth_me()` and `client.apis.user.auth_me()` are valid.
+- Each group class implements `__call__(self) -> self` so both `client.funcs().relevance().fashion_fbt()` and `client.funcs.relevance.fashion_fbt()` are valid.
 
 ### 3. `forgez/forgejs` (Web / JavaScript SDK Generator)
-- Generates group classes (`UserApis`, `DatasetApis`, etc.) in `sdkapis.js`.
-- In `Apis`:
+- Generates group classes (`UserApis`, `DatasetApis`, `RelevanceFuncs`, etc.) in `sdkapis.js`.
+- In `Apis` and `SdkFuncs`:
   ```javascript
   class Apis {
     constructor(services) {
@@ -284,6 +396,17 @@ statusCode, err := c.Funcs().Relevance().FashionFbtV1(ctx, fn)
     dataset() { return this._dataset; }
     get dataset() { return this._dataset; }
   }
+
+  class SdkFuncs {
+    constructor(services) {
+      this._services = services;
+      this._relevance = new RelevanceFuncs(services);
+      // future: this._search = new SearchFuncs(services);
+    }
+    relevance() { return this._relevance; }
+    get relevance() { return this._relevance; }
+  }
+  ```
   ```
 
 ---
