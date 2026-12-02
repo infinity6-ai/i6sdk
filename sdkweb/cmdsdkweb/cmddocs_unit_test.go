@@ -78,10 +78,12 @@ func TestUnitDocsPages(t *testing.T) {
 		})
 	})
 
-	t.Run("ingest.upload page has no Try it", func(t *testing.T) {
+	t.Run("ingest.upload page shows its example without Try it", func(t *testing.T) {
 		b, err := os.ReadFile(filepath.Join(outDir, "ingest-upload.html"))
 		require.NoError(t, err)
 		require.Contains(t, string(b), "<title>upload (sdk.ingest().upload) — i6 SDK</title>")
+		require.Contains(t, string(b), "<h2>Example</h2>")
+		require.Contains(t, string(b), "<pre><code>const result = await sdk.ingest().upload({")
 		require.NotContains(t, string(b), "Try It")
 		require.NotContains(t, string(b), "tryit.js")
 	})

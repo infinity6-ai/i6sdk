@@ -379,8 +379,9 @@ func newSiteGenerator(opts DocsOptions, apis []*apispecz.Api, funcs []*moldsdkfu
 	return g
 }
 
-// noTryIt are the module methods without a Try it box: ingest.upload needs
-// a file from the user's disk, which the example cannot give.
+// noTryIt are the module methods whose example is shown as plain code,
+// without a Try it box to run it: ingest.upload needs a file from the
+// user's disk, which the example cannot give.
 var noTryIt = map[string]bool{"ingest-upload": true}
 
 func moduleMethodId(mod SdkModule, m SdkMethod) string { return mod.Id + "-" + m.Name }
