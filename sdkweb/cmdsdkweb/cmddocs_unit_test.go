@@ -69,6 +69,23 @@ func TestUnitDocsPages(t *testing.T) {
 		})
 	})
 
+	t.Run("API method page example is the SDK sample, with array items filled", func(t *testing.T) {
+		check(t, testScenario{
+			generated: filepath.Join("apis", "dsz-signed-url.html"),
+			contains: []string{
+				"    paths: [\n      {\n        method: &#34;&#34;,\n        path: &#34;&#34;,\n      },\n    ],",
+			},
+		})
+	})
+
+	t.Run("ingest.upload page has no Try it", func(t *testing.T) {
+		b, err := os.ReadFile(filepath.Join(outDir, "ingest-upload.html"))
+		require.NoError(t, err)
+		require.Contains(t, string(b), "<title>upload (sdk.ingest().upload) — i6 SDK</title>")
+		require.NotContains(t, string(b), "Try It")
+		require.NotContains(t, string(b), "tryit.js")
+	})
+
 	t.Run("Method page links SDK types to the types page in a new tab", func(t *testing.T) {
 		check(t, testScenario{
 			generated: "sdk-config.html",

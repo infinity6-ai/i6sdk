@@ -22,6 +22,7 @@ import (
 	"github.com/infinity6-ai/gox/schemaz/typeastz"
 	"github.com/infinity6-ai/i6sdk/apicollectionz/apicollectionz"
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsschema"
+	"github.com/infinity6-ai/i6sdk/forgez/forgesample"
 	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
 	"github.com/spf13/cobra"
 )
@@ -93,6 +94,7 @@ type BasePageData struct {
 	Title            string
 	Description      string
 	MethodId         string // method pages only: highlights it in the nav, loads Try it
+	NoTryIt          bool   // method page without a Try it box (see noTryIt)
 	BaseRelativePath string
 	CurrentSection   string
 	NavModules       []NavItem
@@ -377,6 +379,10 @@ func newSiteGenerator(opts DocsOptions, apis []*apispecz.Api, funcs []*moldsdkfu
 	return g
 }
 
+// noTryIt are the module methods without a Try it box: ingest.upload needs
+// a file from the user's disk, which the example cannot give.
+var noTryIt = map[string]bool{"ingest-upload": true}
+
 func moduleMethodId(mod SdkModule, m SdkMethod) string { return mod.Id + "-" + m.Name }
 
 func moduleMethodSlug(mod SdkModule, m SdkMethod) string {
@@ -561,7 +567,7 @@ func (g *siteGenerator) writeMethods(tmpl *template.Template) error {
 			TokenType:      apiTokenType(api),
 			RequestFields:  fieldDocs(api.Typedefs, req, "field-"),
 			ResponseFields: fieldDocs(api.Typedefs, resp, "resp-"),
-			ExampleCode:    apiExampleCode(callPath, api),
+			ExampleCode:    sampleExampleCode(callPath, apiSample(api)),
 		}
 		d.MethodId = api.Spec.Id
 		if err := g.writePage("apis/"+api.Spec.Id+".html", tmpl, d); err != nil {
@@ -581,7 +587,7 @@ func (g *siteGenerator) writeMethods(tmpl *template.Template) error {
 			SummaryHtml:    markdown(summary),
 			RequestFields:  fieldDocs(fn.Typedefs, req, "field-"),
 			ResponseFields: fieldDocs(fn.Typedefs, resp, "resp-"),
-			ExampleCode:    exampleCall(callPath, exampleGroups(req, forgeExampleTypes(fn.Typedefs))),
+			ExampleCode:    sampleExampleCode(callPath, funcSample(fn)),
 		}
 		d.MethodId = fn.Spec.Id
 		if err := g.writePage("functions/"+fn.Spec.Id+".html", tmpl, d); err != nil {
@@ -604,6 +610,7 @@ func (g *siteGenerator) writeMethods(tmpl *template.Template) error {
 				d.ResponseFields = []FieldDoc{{Name: "return", Type: m.ReturnType, SummaryHtml: markdown(m.ReturnDoc), Anchor: "return-val"}}
 			}
 			d.MethodId = moduleMethodId(mod, m)
+			d.NoTryIt = noTryIt[d.MethodId]
 			if err := g.writePage(moduleMethodSlug(mod, m), tmpl, d); err != nil {
 				return err
 			}
@@ -697,31 +704,13 @@ func writeTypesJson(typesDir, outPath string) error {
 
 // exampleProp is one property of a type, for building example values.
 type exampleProp struct {
-	name  string
-	typ   string
-	value string // code to use instead of a placeholder
+	name string
+	typ  string
 }
 
 // exampleTypes finds a type by name: its properties if it is a record, or
 // the type it stands for if it is an alias.
 type exampleTypes func(name string) (props []exampleProp, alias string, ok bool)
-
-func forgeExampleTypes(tdfs typeastz.Typedefs) exampleTypes {
-	return func(name string) ([]exampleProp, string, bool) {
-		td := findTypedef(tdfs, name)
-		if td == nil {
-			return nil, "", false
-		}
-		if td.Properties == nil {
-			return nil, td.Head.Typ, true
-		}
-		var props []exampleProp
-		for _, p := range td.Properties.All() {
-			props = append(props, exampleProp{name: p.Name, typ: p.Typ})
-		}
-		return props, "", true
-	}
-}
 
 func (g *siteGenerator) sdkExampleTypes(name string) ([]exampleProp, string, bool) {
 	td, ok := g.sdkData.Typedefs[name]
@@ -788,11 +777,7 @@ func exampleObject(props []exampleProp, types exampleTypes, indent string, depth
 		if strings.HasSuffix(p.typ, "?") {
 			continue // optional: listed in the field table, left out of the example
 		}
-		value := p.value
-		if value == "" {
-			value = exampleValue(p.typ, types, indent+"  ", depth)
-		}
-		fmt.Fprintf(&sb, "%s  %s: %s,\n", indent, p.name, value)
+		fmt.Fprintf(&sb, "%s  %s: %s,\n", indent, p.name, exampleValue(p.typ, types, indent+"  ", depth))
 	}
 	if sb.Len() == 0 {
 		return "{}"
@@ -807,36 +792,124 @@ func exampleCall(callPath string, args ...string) string {
 	return fmt.Sprintf("const result = await %s(%s)\nreturn result", callPath, strings.Join(args, ", "))
 }
 
-// exampleGroups is the request object of an API or SdkFunc: one property per
-// group (params, payload, ...) that has a type.
-func exampleGroups(groups []fieldGroup, types exampleTypes) string {
-	var props []exampleProp
-	for _, fg := range groups {
-		if fg.typeName() != "" {
-			props = append(props, exampleProp{name: fg.prefix, typ: fg.typeName()})
+// apiSample is the request an API's sdk.apis.samples method returns
+// (forgejsapi writeApiSampleDecl).
+func apiSample(api *apispecz.Api) map[string]any {
+	tdfs := forgesample.IndexTypedefs(&api.Typedefs)
+	visited := map[string]bool{}
+	out := map[string]any{}
+	for name, head := range map[string]*typeastz.Tuple{
+		"params":  api.Req.Params.Head,
+		"query":   api.Req.Query.Head,
+		"headers": api.Req.Headers.Head,
+		"payload": api.Req.Payload.Head,
+	} {
+		if head != nil {
+			out[name] = forgesample.SampleFromType(head.Typ, tdfs, visited)
 		}
 	}
-	return exampleObject(props, types, "", 0)
+	return out
 }
 
-// apiExampleCode passes the user's token to an API with an authorization
-// header (the SDK adds it only for APIs labeled with token_types).
-func apiExampleCode(callPath string, api *apispecz.Api) string {
-	types := forgeExampleTypes(api.Typedefs)
-	headersType := api.Req.Headers.Head
-	withAuth := func(name string) ([]exampleProp, string, bool) {
-		props, alias, ok := types(name)
-		if headersType != nil && name == headersType.Typ {
-			for i := range props {
-				if strings.EqualFold(props[i].name, "authorization") {
-					props[i].value = `"Bearer " + (await sdk.auth().getValidAccessToken())`
+// funcSample is the request an SdkFunc's sdk.funcs.samples method returns
+// (forgejssdkfunc writeFuncSampleDecl).
+func funcSample(fn *moldsdkfunc.SdkFunc) map[string]any {
+	tdfs := forgesample.IndexTypedefs(&fn.Typedefs)
+	visited := map[string]bool{}
+	out := map[string]any{}
+	for name, head := range map[string]*typeastz.Tuple{
+		"input":      fn.Req.Input.Head,
+		"partitions": fn.Req.Partitions.Head,
+	} {
+		if head != nil {
+			out[name] = forgesample.SampleFromType(head.Typ, tdfs, visited)
+		}
+	}
+	return out
+}
+
+// jsCode is code put in an example as is, not as a JSON value.
+type jsCode string
+
+// sampleExampleCode calls an API or SdkFunc with its request sample. An
+// authorization header gets the user's token (the SDK adds it only for APIs
+// labeled with token_types).
+func sampleExampleCode(callPath string, sample any) string {
+	if req, ok := sample.(map[string]any); ok {
+		if headers, ok := req["headers"].(map[string]any); ok {
+			for k := range headers {
+				if strings.EqualFold(k, "authorization") {
+					headers[k] = jsCode(`"Bearer " + (await sdk.auth().getValidAccessToken())`)
 				}
 			}
 		}
-		return props, alias, ok
 	}
-	req, _ := apiGroups(api)
-	return exampleCall(callPath, exampleGroups(req, withAuth))
+	return exampleCall(callPath, jsLiteral(sample, ""))
+}
+
+// sampleGroupOrder is the order of the request groups, as in the field
+// tables; other keys are sorted.
+var sampleGroupOrder = map[string]int{"params": 1, "query": 2, "headers": 3, "payload": 4, "input": 5, "partitions": 6}
+
+var reJsIdent = regexp.MustCompile(`^[A-Za-z_$][A-Za-z0-9_$]*$`)
+
+// jsLiteral writes a sample as a JS literal, in the style of exampleObject.
+func jsLiteral(v any, indent string) string {
+	switch v := v.(type) {
+	case nil:
+		return "{}"
+	case jsCode:
+		return string(v)
+	case map[string]any:
+		if len(v) == 0 {
+			return "{}"
+		}
+		keys := make([]string, 0, len(v))
+		for k := range v {
+			keys = append(keys, k)
+		}
+		sort.Slice(keys, func(i, j int) bool {
+			oi, oj := sampleGroupOrder[keys[i]], sampleGroupOrder[keys[j]]
+			if oi != oj && oi != 0 && oj != 0 {
+				return oi < oj
+			}
+			return keys[i] < keys[j]
+		})
+		var sb strings.Builder
+		for _, k := range keys {
+			name := k
+			if !reJsIdent.MatchString(k) {
+				name = jsonString(k)
+			}
+			fmt.Fprintf(&sb, "%s  %s: %s,\n", indent, name, jsLiteral(v[k], indent+"  "))
+		}
+		return "{\n" + sb.String() + indent + "}"
+	case []any:
+		if len(v) == 0 {
+			return "[]"
+		}
+		var sb strings.Builder
+		for _, e := range v {
+			fmt.Fprintf(&sb, "%s  %s,\n", indent, jsLiteral(e, indent+"  "))
+		}
+		return "[\n" + sb.String() + indent + "]"
+	case []string:
+		items := make([]any, len(v))
+		for i, e := range v {
+			items[i] = e
+		}
+		return jsLiteral(items, indent)
+	default:
+		return jsonString(v)
+	}
+}
+
+func jsonString(v any) string {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return "null"
+	}
+	return string(b)
 }
 
 // handwrittenExampleCode passes the required params, in order.
