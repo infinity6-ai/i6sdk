@@ -100,6 +100,16 @@ func TestUnitDocsPages(t *testing.T) {
 		})
 	})
 
+	t.Run("Grant fields get a number in Try it and in the response example", func(t *testing.T) {
+		check(t, testScenario{
+			generated: filepath.Join("apis", "user-dataset-token-access-create.html"),
+			contains: []string{
+				"    grants: 0,\n",
+				"  &#34;grants&#34;: 0,\n",
+			},
+		})
+	})
+
 	t.Run("Search index lists methods, types and fields", func(t *testing.T) {
 		check(t, testScenario{
 			generated: "search.json",
@@ -128,8 +138,8 @@ func TestUnitDocsPages(t *testing.T) {
 				`<details class="nav-group" open>`,
 				`class="nav-sublink active" href="sdk-config.html"`,
 				`<section class="section-example" id="try-it">`,
-				`<a class="support-btn" href="mailto:builders@infinity6.ai">Send email</a>`,
-				`<button class="support-btn" type="button" disabled>Coming soon</button>`,
+				`<a class="support-btn" href="mailto:suporte@infinity6.ai">Send email</a>`,
+				`<a class="support-btn" href="https://wa.me/5519971272931" target="_blank" rel="noopener">Open WhatsApp</a>`,
 			},
 		})
 	})

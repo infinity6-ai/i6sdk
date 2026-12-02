@@ -3,6 +3,7 @@ package grants
 import (
 	"testing"
 
+	"github.com/infinity6-ai/gox/schemaz/typeastz"
 	"github.com/stretchr/testify/require"
 )
 
@@ -185,4 +186,21 @@ func TestUnitGrantBitmaskOperations(t *testing.T) {
 		require.Equal(t, Read|Write|Admin, joined)
 		require.Equal(t, joined, JoinGrants(Read, Write, Admin))
 	})
+}
+
+func TestUnitGrantJSTypedef(t *testing.T) {
+	var g Grant
+	ref, tdfs := g.JSTypedef()
+	require.NotNil(t, ref)
+	require.Equal(t, "Grant", ref.Head.Typ)
+	require.Equal(t, typeastz.JsonTypNumber, ref.Head.JsonTyp)
+	require.Equal(t, "grants.Grant", ref.Head.GoTyp)
+
+	require.NotNil(t, tdfs)
+	all := tdfs.All()
+	require.Len(t, all, 1)
+	require.Equal(t, "Grant", all[0].Head.Name)
+	require.Equal(t, "1 | 2 | 4 | 8 | number", all[0].Head.Typ)
+	require.Equal(t, typeastz.JsonTypNumber, all[0].Head.JsonTyp)
+	require.Equal(t, "grants.Grant", all[0].Head.GoTyp)
 }

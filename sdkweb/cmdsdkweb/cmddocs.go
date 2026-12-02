@@ -588,7 +588,7 @@ func (g *siteGenerator) writeMethods(tmpl *template.Template) error {
 			ExampleCode:    sampleExampleCode(callPath, apiSample(api)),
 		}
 		if api.Resp.Payload.Head != nil {
-			d.ResponseExample = jsonExample(forgesample.SampleFromType(api.Resp.Payload.Head.Typ, forgesample.IndexTypedefs(&api.Typedefs), map[string]bool{}))
+			d.ResponseExample = jsonExample(forgesample.SampleFromTuple(*api.Resp.Payload.Head, forgesample.IndexTypedefs(&api.Typedefs), map[string]bool{}))
 		}
 		d.MethodId = api.Spec.Id
 		d.Prev, d.Next = neighbors(g.navApis, i)
@@ -613,7 +613,7 @@ func (g *siteGenerator) writeMethods(tmpl *template.Template) error {
 			ExampleCode:    sampleExampleCode(callPath, funcSample(fn)),
 		}
 		if fn.Resp.Output.Head != nil {
-			d.ResponseExample = jsonExample(forgesample.SampleFromType(fn.Resp.Output.Head.Typ, forgesample.IndexTypedefs(&fn.Typedefs), map[string]bool{}))
+			d.ResponseExample = jsonExample(forgesample.SampleFromTuple(*fn.Resp.Output.Head, forgesample.IndexTypedefs(&fn.Typedefs), map[string]bool{}))
 		}
 		d.MethodId = fn.Spec.Id
 		d.Prev, d.Next = neighbors(g.navFunctions, i)
@@ -823,8 +823,8 @@ func exampleCall(callPath string, args ...string) string {
 	return fmt.Sprintf("const result = await %s(%s)\nreturn result", callPath, strings.Join(args, ", "))
 }
 
-// apiSample is the request an API's sdk.apis.samples method returns
-// (forgejsapi writeApiSampleDecl).
+// apiSample is the sample request of an API, built like
+// forgesample.SampleFromApi does, from the API already parsed here.
 func apiSample(api *apispecz.Api) map[string]any {
 	tdfs := forgesample.IndexTypedefs(&api.Typedefs)
 	visited := map[string]bool{}
@@ -836,14 +836,14 @@ func apiSample(api *apispecz.Api) map[string]any {
 		"payload": api.Req.Payload.Head,
 	} {
 		if head != nil {
-			out[name] = forgesample.SampleFromType(head.Typ, tdfs, visited)
+			out[name] = forgesample.SampleFromTuple(*head, tdfs, visited)
 		}
 	}
 	return out
 }
 
-// funcSample is the request an SdkFunc's sdk.funcs.samples method returns
-// (forgejssdkfunc writeFuncSampleDecl).
+// funcSample is the sample request of an SdkFunc, built like
+// forgesample.SampleFromFunc does, from the SdkFunc already parsed here.
 func funcSample(fn *moldsdkfunc.SdkFunc) map[string]any {
 	tdfs := forgesample.IndexTypedefs(&fn.Typedefs)
 	visited := map[string]bool{}
@@ -853,7 +853,7 @@ func funcSample(fn *moldsdkfunc.SdkFunc) map[string]any {
 		"partitions": fn.Req.Partitions.Head,
 	} {
 		if head != nil {
-			out[name] = forgesample.SampleFromType(head.Typ, tdfs, visited)
+			out[name] = forgesample.SampleFromTuple(*head, tdfs, visited)
 		}
 	}
 	return out

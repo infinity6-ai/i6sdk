@@ -73,6 +73,7 @@ func TestUnitCmdcli(t *testing.T) {
 	})
 
 	t.Run("Auth status executes through root command", func(t *testing.T) {
+		t.Setenv("HOME", t.TempDir())
 		cmd := cmdcli.Prepare(t.Context())
 		buf := new(bytes.Buffer)
 		cmd.SetOut(buf)

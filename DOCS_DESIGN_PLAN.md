@@ -44,8 +44,8 @@ Copied from the stack site's right rail, in English:
 > **SUPPORT** — Implementation support
 > Official channels for questions during integration.
 >
-> - **Email** — Response within 1 business day — *Send email* (`builders@infinity6.ai`)
-> - **WhatsApp** — Response according to the support queue — *Coming soon* (disabled)
+> - **Email** — Response within 1 business day — *Send email* (`suporte@infinity6.ai`)
+> - **WhatsApp** — Response according to the support queue — *Open WhatsApp* (`+55 19 97127-2931`, opens `wa.me/5519971272931`)
 
 On screens under 1280px the right rail is hidden, so the box is also shown at the bottom of the page content.
 
