@@ -48,7 +48,7 @@
           {{range .Properties}}
           <tr>
             <td><code>{{.Name}}</code>{{if .Optional}}<span class="optional-tag">optional</span>{{end}}</td>
-            <td><code>{{.Type}}</code></td>
+            <td><code>{{typeLink .Type ""}}</code></td>
             <td>{{.Doc}}</td>
           </tr>
           {{end}}

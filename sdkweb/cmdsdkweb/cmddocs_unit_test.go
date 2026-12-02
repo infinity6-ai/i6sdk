@@ -69,6 +69,34 @@ func TestUnitDocsPages(t *testing.T) {
 		})
 	})
 
+	t.Run("Method page links SDK types to the types page in a new tab", func(t *testing.T) {
+		check(t, testScenario{
+			generated: "sdk-config.html",
+			contains: []string{
+				`<a class="type-link" href="types.html#type-I6SdkConfig" target="_blank" rel="noopener">I6SdkConfig</a>`,
+			},
+		})
+	})
+
+	t.Run("API method page links SDK types with its relative path", func(t *testing.T) {
+		check(t, testScenario{
+			generated: filepath.Join("apis", "dsz-list-datasets.html"),
+			contains: []string{
+				`<a class="type-link" href="../types.html#type-Grant" target="_blank" rel="noopener">Grant</a>`,
+			},
+		})
+	})
+
+	t.Run("Types page links SDK types to its own anchors", func(t *testing.T) {
+		check(t, testScenario{
+			generated: "types.html",
+			contains: []string{
+				`id="type-I6SdkConfig"`,
+				`<code>Array&lt;<a class="type-link" href="#type-WarmupModelOptions">WarmupModelOptions</a>&gt;</code>`,
+			},
+		})
+	})
+
 }
 
 func TestUnitDocsCheck(t *testing.T) {

@@ -35,7 +35,7 @@
         {{range .RequestFields}}
         <tr id="{{.Anchor}}">
           <td class="field-name"><code>{{.Name}}</code>{{if .Optional}}<span class="optional-tag">optional</span>{{end}}</td>
-          <td class="field-type"><code>{{.Type}}</code></td>
+          <td class="field-type"><code>{{typeLink .Type (print $.BaseRelativePath "types.html")}}</code></td>
           <td class="field-desc">{{.SummaryHtml}}</td>
         </tr>
         {{end}}
@@ -59,7 +59,7 @@
         {{range .ResponseFields}}
         <tr id="{{.Anchor}}">
           <td class="field-name"><code>{{.Name}}</code></td>
-          <td class="field-type"><code>{{.Type}}</code></td>
+          <td class="field-type"><code>{{typeLink .Type (print $.BaseRelativePath "types.html")}}</code></td>
           <td class="field-desc">{{.SummaryHtml}}</td>
         </tr>
         {{end}}

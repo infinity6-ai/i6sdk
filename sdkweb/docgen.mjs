@@ -182,7 +182,7 @@ export function extractDocs(dtsFiles) {
   const typedefs = {};
   const typedefTexts = {};
   // Texts of the skipped types: what they reference is still documented
-  // (on the API pages, or through I6SdkConfig.serviceOptions).
+  // (on the API pages).
   const skippedTexts = [];
   for (const [rawName, decl] of rawTypedefs) {
     const name = cleanType(rawName);
@@ -191,8 +191,6 @@ export function extractDocs(dtsFiles) {
       name.startsWith("api") ||
       name.startsWith("sdkFunc") ||
       name.startsWith("func") ||
-      name.startsWith("Services") ||
-      name.startsWith("ServiceOptions") ||
       name.startsWith("dsz")
     ) {
       skippedTexts.push(decl.getText());

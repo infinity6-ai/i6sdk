@@ -5,10 +5,12 @@ import (
 	"embed"
 	"encoding/json"
 	"fmt"
+	"html"
 	"html/template"
 	"io"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 	texttemplate "text/template"
@@ -413,10 +415,34 @@ func markdown(s string) template.HTML {
 	return template.HTML(RenderMarkdown(s, linkTo))
 }
 
-func layoutTemplate(content string) *template.Template {
+func (g *siteGenerator) layoutTemplate(content string) *template.Template {
 	return template.Must(template.New("").
-		Funcs(template.FuncMap{"lower": strings.ToLower}).
+		Funcs(template.FuncMap{"lower": strings.ToLower, "typeLink": g.typeLink}).
 		ParseFS(docsTemplatesFS, "docstpl/layout.html.tmpl", "docstpl/"+content))
+}
+
+var reTypeIdent = regexp.MustCompile(`[A-Za-z_$][A-Za-z0-9_$]*`)
+
+// typeLink renders a type like Promise<FileRef | null> with each SDK typedef
+// linked to its block on the types page. typesPage is the types page URL,
+// opened in a new tab; empty means the page is the types page itself.
+func (g *siteGenerator) typeLink(typ, typesPage string) template.HTML {
+	var b strings.Builder
+	last := 0
+	for _, m := range reTypeIdent.FindAllStringIndex(typ, -1) {
+		b.WriteString(html.EscapeString(typ[last:m[0]]))
+		name := typ[m[0]:m[1]]
+		if _, ok := g.sdkData.Typedefs[name]; !ok {
+			b.WriteString(html.EscapeString(name))
+		} else if typesPage == "" {
+			fmt.Fprintf(&b, `<a class="type-link" href="#type-%s">%s</a>`, name, name)
+		} else {
+			fmt.Fprintf(&b, `<a class="type-link" href="%s#type-%s" target="_blank" rel="noopener">%s</a>`, html.EscapeString(typesPage), name, name)
+		}
+		last = m[1]
+	}
+	b.WriteString(html.EscapeString(typ[last:]))
+	return template.HTML(b.String())
 }
 
 // write renders the template into the out dir.
@@ -448,13 +474,13 @@ func (g *siteGenerator) Generate() error {
 	}
 
 	home := g.page("i6 Web SDK Reference", "Interactive API reference and documentation for the i6 Web SDK.", "", "")
-	if err := g.writePage("index.html", layoutTemplate("index.html.tmpl"), home); err != nil {
+	if err := g.writePage("index.html", g.layoutTemplate("index.html.tmpl"), home); err != nil {
 		return err
 	}
-	if err := g.writeSections(layoutTemplate("section.html.tmpl")); err != nil {
+	if err := g.writeSections(g.layoutTemplate("section.html.tmpl")); err != nil {
 		return err
 	}
-	if err := g.writeMethods(layoutTemplate("method.html.tmpl")); err != nil {
+	if err := g.writeMethods(g.layoutTemplate("method.html.tmpl")); err != nil {
 		return err
 	}
 	for _, name := range []string{"callback.html", "404.html"} {
