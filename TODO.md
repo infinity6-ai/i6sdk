@@ -108,18 +108,18 @@ Checklist of cleanup tasks to eliminate legacy aliases, redundant overloads, dua
   - `mold/moldsdkfunc/moldsdkfunc_unit_test.go`: Add assertion verifying `JsonTyp` on SdkFunc tuples.
 
 ### Phase 3: `i6sdk` - Sample Generator & SDK Regeneration
-- [ ] **Update `forgesample` to utilize `JsonTyp`**
+- [x] **Update `forgesample` to utilize `JsonTyp`**
   - `forgez/forgesample/forgesample.go`: In `SampleFromType` / `SampleFromTypedef`, check `JsonTyp` before falling back to type string guessing:
     - `JsonTypNumber`: return `0`
     - `JsonTypString`: return `""`
     - `JsonTypBoolean`: return `false`
     - `JsonTypArray`: recurse into array element type
     - `JsonTypObject`: recurse into properties or record map
-- [ ] **Update unit tests & regenerate SDK APIs**
+- [x] **Update unit tests & regenerate SDK APIs**
   - `forgez/forgesample/forgesample_unit_test.go`: Update `TestUnitSampleFromApiComplex` to expect `"grants": 0` instead of `"grants": ""`.
   - Regenerate SDK artifacts for JS (`sdkweb`) and Python (`sdkpy`).
   - Verify `sdkweb/src/main/sdkapis/sdkapis.js` generates `"grants": 0` and `"subgrants": 0`.
   - Verify `sdkpy/src/i6sdkpy/sdkapis/apis.py` generates `"grants": 0` and `"subgrants": 0`.
-- [ ] **End-to-end verification**
+- [x] **End-to-end verification**
   - Run tests in `../gox` (`go test ./...`).
   - Run tests in `i6sdk` (`./build.sh test` or `./comp.sh forgez test`).
