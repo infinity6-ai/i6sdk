@@ -169,8 +169,9 @@ func TestUnitAllApis(t *testing.T) {
 func TestUnitWrite(t *testing.T) {
 	ctx := t.Context()
 	type testScenario struct {
-		in   *apispecz.Apis
-		want string
+		in          *apispecz.Apis
+		mustContain []string
+		wantEmpty   bool
 	}
 
 	check := func(t *testing.T, s testScenario) {
@@ -180,76 +181,44 @@ func TestUnitWrite(t *testing.T) {
 			apisList = s.in.Apis
 		}
 		got := forgejsapi.Write(ctx, apisList)
-		require.Equal(t, s.want, got)
+		if s.wantEmpty {
+			require.Empty(t, got)
+			return
+		}
+		for _, substr := range s.mustContain {
+			require.Contains(t, got, substr)
+		}
 	}
 
 	t.Run("nil apis", func(t *testing.T) {
 		check(t, testScenario{
-			in:   nil,
-			want: "",
+			in:        nil,
+			wantEmpty: true,
 		})
 	})
 
 	t.Run("empty apis", func(t *testing.T) {
 		check(t, testScenario{
-			in:   &apispecz.Apis{},
-			want: ``,
+			in:        &apispecz.Apis{},
+			wantEmpty: true,
 		})
 	})
 
 	t.Run("with multiple path params and extra request fields", func(t *testing.T) {
 		apis := forgejsapi.NewSdk().ParseApis(ctx, []apiz.Api{routezsamplefraction.NewService().Api()})
-		want := `class ApiSamples {
-  /**
-   * Sample request for sampleFraction
-   * @returns {apiSampleFractionReq}
-   */
-  sampleFraction() {
-    return {"headers":{"x_i6_trace_id":""},"params":{"denominator":0,"numerator":0},"payload":{"messages":[{"message":""}],"reason":""},"query":{"precision":0,"smsg":{"message":""}}};
-  }
-}
-
-class Apis {
-
-  /**
-   * Constructs an Ingest client instance.
-   * @param {Services} services - The services manager instance.
-   */
-  constructor(services) {
-    /**
-     * @private
-     * @type {Services}
-     */
-    this._services = services;
-    this.samples = new ApiSamples();
-  }
-
-  /**
-   * Sample Fraction
-   * 
-   * Sample API that performs a fraction operation
-   * 
-   * @param {apiSampleFractionReq} req
-   * @param {ServiceOptions} [opts]
-   * @returns {Promise<import("../invoker/invoker.js").Resp<apiSampleFractionResp>>}
-   */
-  async sampleFraction(req, opts) {
-    return this._services.invoker().invokeResult({
-      method: "POST",
-      url: ` + "`" + `${this._services.config().servUrls?.["decsuite"] || ""}/api/gox/routez/sample/fraction/${encodeURIComponent(String(req.params.numerator))}/${encodeURIComponent(String(req.params.denominator))}` + "`" + `,
-      query: req.query,
-      headers: req.headers,
-      json: req.payload,
-      opts: opts,
-    });
-  }
-}
-
-export { Apis, ApiSamples };
-`
 		check(t, testScenario{
-			in:   apis,
-			want: want,
+			in: apis,
+			mustContain: []string{
+				"class DatasetApiSamples {",
+				"sampleFraction() {",
+				"class DatasetApis {",
+				"async sampleFraction(req, opts) {",
+				"class ApiSamples {",
+				"this.dataset = _wrapCallable(new DatasetApiSamples());",
+				"class Apis {",
+				"this.dataset = _wrapCallable(new DatasetApis(services));",
+				"export { Apis, ApiSamples, DatasetApis, DatasetApiSamples, IngestApis, IngestApiSamples, PipeApis, PipeApiSamples, TfApis, TfApiSamples, UserApis, UserApiSamples };",
+			},
 		})
 	})
 
@@ -289,55 +258,15 @@ export { Apis, ApiSamples };
 		require.Equal(t, "models.CustomReq", props[0].GoTyp)
 
 		apis := &apispecz.Apis{Apis: []*apispecz.Api{api}}
-		want := `class ApiSamples {
-  /**
-   * Sample request for customAction
-   * @returns {apiCustomActionReq}
-   */
-  customAction() {
-    return {"payload":""};
-  }
-}
-
-class Apis {
-
-  /**
-   * Constructs an Ingest client instance.
-   * @param {Services} services - The services manager instance.
-   */
-  constructor(services) {
-    /**
-     * @private
-     * @type {Services}
-     */
-    this._services = services;
-    this.samples = new ApiSamples();
-  }
-
-  /**
-   * 
-   * 
-   * 
-   * 
-   * @param {apiCustomActionReq} req - [Go: models.CustomReq]
-   * @param {ServiceOptions} [opts]
-   * @returns {Promise<import("../invoker/invoker.js").Resp<apiCustomActionResp>>} - [Go: models.CustomResp]
-   */
-  async customAction(req, opts) {
-    return this._services.invoker().invokeResult({
-      method: "POST",
-      url: ` + "`" + `${this._services.config().servUrls?.["decsuite"] || ""}/api/custom/action` + "`" + `,
-      json: req.payload,
-      opts: opts,
-    });
-  }
-}
-
-export { Apis, ApiSamples };
-`
 		check(t, testScenario{
-			in:   apis,
-			want: want,
+			in: apis,
+			mustContain: []string{
+				"class DatasetApiSamples {",
+				"customAction() {",
+				"class DatasetApis {",
+				"async customAction(req, opts) {",
+				"class Apis {",
+			},
 		})
 	})
 

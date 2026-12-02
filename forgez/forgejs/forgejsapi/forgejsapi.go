@@ -28,6 +28,91 @@ func writeln(sb *strings.Builder, msg string, args ...any) {
 	errorz.Check(err)
 }
 
+func indent(s, prefix string) string {
+	lines := strings.Split(strings.TrimSuffix(s, "\n"), "\n")
+	for i, l := range lines {
+		if l != "" {
+			lines[i] = prefix + l
+		}
+	}
+	return strings.Join(lines, "\n")
+}
+
+func servNameOf(api *apispecz.Api) string {
+	if api.Spec.Desc == nil || api.Spec.Desc.Labels == nil {
+		return ""
+	}
+	return api.Spec.Desc.Labels["servname"]
+}
+
+func funcName(apiId string) string {
+	name := strings.TrimPrefix(apiId, "api")
+	return strings.ToLower(name[0:1]) + name[1:]
+}
+
+func groupOfApi(api *apispecz.Api) string {
+	id := api.Spec.Id
+	if strings.HasPrefix(id, "user-") {
+		return "user"
+	}
+	if strings.HasPrefix(id, "dsz-") {
+		return "dataset"
+	}
+	if strings.HasPrefix(id, "ingestz-") {
+		return "ingest"
+	}
+	if strings.HasPrefix(id, "pipez-") {
+		return "pipe"
+	}
+	if strings.HasPrefix(id, "tfz-") {
+		return "tf"
+	}
+	p := api.Spec.Path
+	if strings.HasPrefix(p, "/api/userz/") {
+		return "user"
+	}
+	if strings.HasPrefix(p, "/api/model/") {
+		return "tf"
+	}
+	if strings.HasPrefix(p, "/api/ingest/") {
+		return "ingest"
+	}
+	if strings.HasPrefix(p, "/api/pipe/") {
+		return "pipe"
+	}
+	return "dataset"
+}
+
+func cleanFuncNameJs(group, fullCamel string) string {
+	var prefixes []string
+	switch group {
+	case "user":
+		prefixes = []string{"user"}
+	case "dataset":
+		prefixes = []string{"dsz"}
+	case "ingest":
+		prefixes = []string{"ingestz"}
+	case "pipe":
+		prefixes = []string{"pipez"}
+	case "tf":
+		prefixes = []string{"tfz"}
+	}
+	for _, p := range prefixes {
+		if strings.HasPrefix(fullCamel, p) && len(fullCamel) > len(p) {
+			rest := fullCamel[len(p):]
+			return strings.ToLower(rest[0:1]) + rest[1:]
+		}
+	}
+	return fullCamel
+}
+
+type groupInfo struct {
+	id          string
+	className   string
+	samplesName string
+	apis        []*apispecz.Api
+}
+
 func Write(ctx context.Context, apis []*apispecz.Api) string {
 	return WriteV2(ctx, apis)
 }
@@ -37,9 +122,99 @@ func WriteV2(ctx context.Context, apis []*apispecz.Api) string {
 		return ""
 	}
 
+	groupsMap := map[string]*groupInfo{
+		"dataset": {id: "dataset", className: "DatasetApis", samplesName: "DatasetApiSamples"},
+		"ingest":  {id: "ingest", className: "IngestApis", samplesName: "IngestApiSamples"},
+		"pipe":    {id: "pipe", className: "PipeApis", samplesName: "PipeApiSamples"},
+		"tf":      {id: "tf", className: "TfApis", samplesName: "TfApiSamples"},
+		"user":    {id: "user", className: "UserApis", samplesName: "UserApiSamples"},
+	}
+
+	for _, api := range apis {
+		grpId := groupOfApi(api)
+		gi, ok := groupsMap[grpId]
+		if !ok {
+			gi = &groupInfo{id: grpId, className: strings.Title(grpId) + "Apis", samplesName: strings.Title(grpId) + "ApiSamples"}
+			groupsMap[grpId] = gi
+		}
+		gi.apis = append(gi.apis, api)
+	}
+
+	var groupIds []string
+	for grpId := range groupsMap {
+		groupIds = append(groupIds, grpId)
+	}
+	sort.Strings(groupIds)
+
 	var b strings.Builder
 
+	writeln(&b, "function _wrapCallable(instance) {")
+	writeln(&b, "  const fn = () => instance;")
+	writeln(&b, "  Object.setPrototypeOf(fn, instance);")
+	writeln(&b, "  return fn;")
+	writeln(&b, "}")
+	writeln(&b, "")
+
+	// 1. Emit group samples and group api classes
+	for _, grpId := range groupIds {
+		gi := groupsMap[grpId]
+		if len(gi.apis) == 0 {
+			continue
+		}
+
+		// Group samples class
+		writeln(&b, "class %s {", gi.samplesName)
+		for idx, api := range gi.apis {
+			if idx > 0 {
+				writeln(&b, "")
+			}
+			var decl strings.Builder
+			cleanName := cleanFuncNameJs(gi.id, funcName(api.Spec.CamelId))
+			writeApiSampleDeclWithName(&decl, api, cleanName)
+			writeln(&b, "%s", indent(decl.String(), "  "))
+		}
+		writeln(&b, "}")
+		writeln(&b, "")
+
+		// Group apis class
+		writeln(&b, "class %s {", gi.className)
+		writeln(&b, "  /**")
+		writeln(&b, "   * Constructs a %s client instance.", gi.id)
+		writeln(&b, "   * @param {Services} services - The services manager instance.")
+		writeln(&b, "   */")
+		writeln(&b, "  constructor(services) {")
+		writeln(&b, "    /**")
+		writeln(&b, "     * @private")
+		writeln(&b, "     * @type {Services}")
+		writeln(&b, "     */")
+		writeln(&b, "    this._services = services;")
+		writeln(&b, "    this.samples = _wrapCallable(new %s());", gi.samplesName)
+		writeln(&b, "  }")
+		writeln(&b, "")
+		for idx, api := range gi.apis {
+			if idx > 0 {
+				writeln(&b, "")
+			}
+			var decl strings.Builder
+			cleanName := cleanFuncNameJs(gi.id, funcName(api.Spec.CamelId))
+			writeApiDeclWithName(&decl, api, cleanName)
+			writeln(&b, "%s", indent(decl.String(), "  "))
+		}
+		writeln(&b, "}")
+		writeln(&b, "")
+	}
+
+	// 2. Global ApiSamples class (aggregates groups and has flat backward-compatible methods)
 	writeln(&b, "class ApiSamples {")
+	writeln(&b, "  constructor() {")
+	for _, grpId := range groupIds {
+		gi := groupsMap[grpId]
+		if len(gi.apis) > 0 {
+			writeln(&b, "    this.%s = _wrapCallable(new %s());", gi.id, gi.samplesName)
+		}
+	}
+	writeln(&b, "  }")
+	writeln(&b, "")
 	for idx, api := range apis {
 		if idx > 0 {
 			writeln(&b, "")
@@ -51,10 +226,11 @@ func WriteV2(ctx context.Context, apis []*apispecz.Api) string {
 	writeln(&b, "}")
 	writeln(&b, "")
 
+	// 3. Global Apis class (aggregates groups and has flat backward-compatible methods)
 	writeln(&b, "class Apis {")
 	writeln(&b, "")
 	writeln(&b, "  /**")
-	writeln(&b, "   * Constructs an Ingest client instance.")
+	writeln(&b, "   * Constructs an Apis client instance.")
 	writeln(&b, "   * @param {Services} services - The services manager instance.")
 	writeln(&b, "   */")
 	writeln(&b, "  constructor(services) {")
@@ -63,7 +239,13 @@ func WriteV2(ctx context.Context, apis []*apispecz.Api) string {
 	writeln(&b, "     * @type {Services}")
 	writeln(&b, "     */")
 	writeln(&b, "    this._services = services;")
-	writeln(&b, "    this.samples = new ApiSamples();")
+	writeln(&b, "    this.samples = _wrapCallable(new ApiSamples());")
+	for _, grpId := range groupIds {
+		gi := groupsMap[grpId]
+		if len(gi.apis) > 0 {
+			writeln(&b, "    this.%s = _wrapCallable(new %s(services));", gi.id, gi.className)
+		}
+	}
 	writeln(&b, "  }")
 	writeln(&b, "")
 
@@ -77,13 +259,16 @@ func WriteV2(ctx context.Context, apis []*apispecz.Api) string {
 	}
 	writeln(&b, "}")
 	writeln(&b, "")
-	writeln(&b, "export { Apis, ApiSamples };")
+	writeln(&b, "export { Apis, ApiSamples, DatasetApis, DatasetApiSamples, IngestApis, IngestApiSamples, PipeApis, PipeApiSamples, TfApis, TfApiSamples, UserApis, UserApiSamples };")
 
 	return b.String()
 }
 
 func writeApiSampleDecl(b *strings.Builder, api *apispecz.Api) {
-	methodName := funcName(api.Spec.CamelId)
+	writeApiSampleDeclWithName(b, api, funcName(api.Spec.CamelId))
+}
+
+func writeApiSampleDeclWithName(b *strings.Builder, api *apispecz.Api, methodName string) {
 	tdfs := forgesample.IndexTypedefs(&api.Typedefs)
 	visited := make(map[string]bool)
 
@@ -112,29 +297,11 @@ func writeApiSampleDecl(b *strings.Builder, api *apispecz.Api) {
 	writeln(b, "}")
 }
 
-func indent(s, prefix string) string {
-	lines := strings.Split(strings.TrimSuffix(s, "\n"), "\n")
-	for i, l := range lines {
-		if l != "" {
-			lines[i] = prefix + l
-		}
-	}
-	return strings.Join(lines, "\n")
-}
-
-func servNameOf(api *apispecz.Api) string {
-	if api.Spec.Desc == nil || api.Spec.Desc.Labels == nil {
-		return ""
-	}
-	return api.Spec.Desc.Labels["servname"]
-}
-
-func funcName(apiId string) string {
-	name := strings.TrimPrefix(apiId, "api")
-	return strings.ToLower(name[0:1]) + name[1:]
-}
-
 func writeApiDecl(b *strings.Builder, api *apispecz.Api) {
+	writeApiDeclWithName(b, api, funcName(api.Spec.CamelId))
+}
+
+func writeApiDeclWithName(b *strings.Builder, api *apispecz.Api, methodName string) {
 	apiId := api.Spec.CamelId
 
 	hasParams := api.Req.Params.Head != nil
@@ -165,9 +332,9 @@ func writeApiDecl(b *strings.Builder, api *apispecz.Api) {
 	writeln(b, " */")
 
 	if hasReq {
-		writeln(b, "async %s(req, opts) {", funcName(apiId))
+		writeln(b, "async %s(req, opts) {", methodName)
 	} else {
-		writeln(b, "async %s(opts) {", funcName(apiId))
+		writeln(b, "async %s(opts) {", methodName)
 	}
 
 	jsPath := strings.TrimPrefix(api.Spec.Path, "/")

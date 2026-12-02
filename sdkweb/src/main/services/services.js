@@ -38,12 +38,30 @@ class Services {
         Object.defineProperty(apisFn, 'samples', {
             get: () => origApis().samples,
         });
+        Object.defineProperty(apisFn, 'dataset', {
+            get: () => origApis().dataset,
+        });
+        Object.defineProperty(apisFn, 'ingest', {
+            get: () => origApis().ingest,
+        });
+        Object.defineProperty(apisFn, 'pipe', {
+            get: () => origApis().pipe,
+        });
+        Object.defineProperty(apisFn, 'tf', {
+            get: () => origApis().tf,
+        });
+        Object.defineProperty(apisFn, 'user', {
+            get: () => origApis().user,
+        });
         this.apis = apisFn;
 
         const origFuncs = this.funcs.bind(this);
         const funcsFn = () => origFuncs();
         Object.defineProperty(funcsFn, 'samples', {
             get: () => origFuncs().samples,
+        });
+        Object.defineProperty(funcsFn, 'relevance', {
+            get: () => origFuncs().relevance,
         });
         this.funcs = funcsFn;
     }

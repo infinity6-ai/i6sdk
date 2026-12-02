@@ -206,7 +206,11 @@ class Infer {
 
   async callModel(inputs, opts) {
     const { dataset, modelName, partitions } = opts
-    return await this._services.apis().tfzModelPredict({
+    const apis = this._services.apis()
+    const predictFn = typeof apis.tf === 'function'
+      ? (req, o) => apis.tf().modelPredict(req, o)
+      : (req, o) => apis.tfzModelPredict(req, o)
+    return await predictFn({
       params: {
         dataset: dataset,
         model_name: modelName,
@@ -308,7 +312,11 @@ class Infer {
     if (opts.sqliteUrl) return { sqlite: opts.sqliteUrl }
 
     const { modelName, partitions, dataset } = opts
-    const resp = await this._services.apis().dszModelGet({
+    const apis = this._services.apis()
+    const modelGetFn = typeof apis.dataset === 'function'
+      ? (req, o) => apis.dataset().modelGet(req, o)
+      : (req, o) => apis.dszModelGet(req, o)
+    const resp = await modelGetFn({
       params: { dataset, model_name: modelName },
       payload: { model_version: opts.partitions.version, model_partitions: partitions },
     }, opts.serviceOptions)
