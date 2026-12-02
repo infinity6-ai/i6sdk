@@ -1,4 +1,4 @@
-package cmdsdkweb_test
+package sdkwebdocs_test
 
 import (
 	"os"
@@ -15,7 +15,7 @@ func TestUnitDocgen(t *testing.T) {
 		expectedJSON string
 	}
 
-	docgenScript := filepath.Join("..", "docgen.mjs")
+	docgenScript := filepath.Join("..", "..", "docgen.mjs")
 
 	check := func(t *testing.T, s testScenario) {
 		t.Helper()

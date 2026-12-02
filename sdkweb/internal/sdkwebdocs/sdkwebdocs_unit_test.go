@@ -1,4 +1,4 @@
-package cmdsdkweb_test
+package sdkwebdocs_test
 
 import (
 	"context"
@@ -10,21 +10,22 @@ import (
 	"github.com/infinity6-ai/gox/schemaz/schemaz"
 	"github.com/infinity6-ai/gox/schemaz/typeastz"
 	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
-	"github.com/infinity6-ai/i6sdk/sdkweb/cmdsdkweb"
+	"github.com/infinity6-ai/i6sdk/sdkweb/internal/sdkwebdocs"
 	"github.com/stretchr/testify/require"
 )
 
 func TestUnitDocsPages(t *testing.T) {
 	type testScenario struct {
-		generated string
-		contains  []string
+		generated   string
+		contains    []string
+		notContains []string
 	}
 
 	ctx := context.Background()
 	outDir := t.TempDir()
 
-	err := cmdsdkweb.RunDocs(ctx, cmdsdkweb.DocsOptions{
-		SdkJsonPath:  filepath.Join("..", "target", "sdk.json"),
+	err := sdkwebdocs.Run(ctx, sdkwebdocs.Options{
+		SdkJsonPath:  filepath.Join("..", "..", "target", "sdk.json"),
 		OutDir:       outDir,
 		BaseUrl:      "https://stack.infinity6.ai",
 		AllowMissing: true,
@@ -39,6 +40,9 @@ func TestUnitDocsPages(t *testing.T) {
 
 		for _, want := range s.contains {
 			require.Contains(t, string(actualBytes), want)
+		}
+		for _, unwanted := range s.notContains {
+			require.NotContains(t, string(actualBytes), unwanted)
 		}
 	}
 
@@ -64,11 +68,11 @@ func TestUnitDocsPages(t *testing.T) {
 	})
 
 	t.Run("Types page has no Methods section and renders doc Markdown", func(t *testing.T) {
-		b, err := os.ReadFile(filepath.Join(outDir, "types.html"))
-		require.NoError(t, err)
-		require.NotContains(t, string(b), `id="methods"`)
-		require.NotContains(t, string(b), "Options of `selectResults`")
-		require.Contains(t, string(b), "Options of <code>selectResults</code>.")
+		check(t, testScenario{
+			generated:   "types.html",
+			contains:    []string{"Options of <code>selectResults</code>."},
+			notContains: []string{`id="methods"`, "Options of `selectResults`"},
+		})
 	})
 
 	t.Run("A field is optional only when its type ends with ?", func(t *testing.T) {
@@ -111,13 +115,15 @@ func TestUnitDocsPages(t *testing.T) {
 	})
 
 	t.Run("ingest.upload page shows its example without Try it", func(t *testing.T) {
-		b, err := os.ReadFile(filepath.Join(outDir, "ingest-upload.html"))
-		require.NoError(t, err)
-		require.Contains(t, string(b), "<title>upload (sdk.ingest().upload) — i6 Web SDK</title>")
-		require.Contains(t, string(b), "<h2>Example</h2>")
-		require.Contains(t, string(b), "<pre><code>const result = await sdk.ingest().upload({")
-		require.NotContains(t, string(b), "Try It")
-		require.NotContains(t, string(b), "tryit.js")
+		check(t, testScenario{
+			generated: "ingest-upload.html",
+			contains: []string{
+				"<title>upload (sdk.ingest().upload) — i6 Web SDK</title>",
+				"<h2>Example</h2>",
+				"<pre><code>const result = await sdk.ingest().upload({",
+			},
+			notContains: []string{"Try It", "tryit.js"},
+		})
 	})
 
 	t.Run("API method page has a response example and previous / next links", func(t *testing.T) {
@@ -203,7 +209,9 @@ func TestUnitDocsCheck(t *testing.T) {
 		name        string
 		api         *apispecz.Api
 		sdkFunc     *moldsdkfunc.SdkFunc
+		sdk         sdkwebdocs.SdkJson
 		errContains string
+		missing     []string // every missing doc, in order
 	}
 
 	check := func(t *testing.T, s testScenario) {
@@ -217,8 +225,12 @@ func TestUnitDocsCheck(t *testing.T) {
 		if s.sdkFunc != nil {
 			funcs = append(funcs, s.sdkFunc)
 		}
-		missingDocs := cmdsdkweb.MissingDocs(apis, funcs, cmdsdkweb.SdkJson{})
+		missingDocs := sdkwebdocs.MissingDocs(apis, funcs, s.sdk)
 
+		if s.missing != nil {
+			require.Equal(t, s.missing, missingDocs)
+			return
+		}
 		require.NotEmpty(t, missingDocs)
 		require.Contains(t, missingDocs[0], s.errContains)
 	}
@@ -277,20 +289,23 @@ func TestUnitDocsCheck(t *testing.T) {
 	})
 
 	t.Run("Rule 4: Missing handwritten method, param and property docs are reported", func(t *testing.T) {
-		sdk := cmdsdkweb.SdkJson{
-			Modules: []cmdsdkweb.SdkModule{{
-				Id:      "infer",
-				Methods: []cmdsdkweb.SdkMethod{{CallPath: "sdk.infer().run", Params: []cmdsdkweb.SdkField{{Name: "opts"}}}},
-			}},
-			Typedefs: map[string]cmdsdkweb.SdkTypedef{
-				"RunOptions": {Name: "RunOptions", Properties: []cmdsdkweb.SdkField{{Name: "modelName"}}},
+		check(t, testScenario{
+			name: "missing handwritten docs",
+			sdk: sdkwebdocs.SdkJson{
+				Modules: []sdkwebdocs.SdkModule{{
+					Id:      "infer",
+					Methods: []sdkwebdocs.SdkMethod{{CallPath: "sdk.infer().run", Params: []sdkwebdocs.SdkField{{Name: "opts"}}}},
+				}},
+				Typedefs: map[string]sdkwebdocs.SdkTypedef{
+					"RunOptions": {Name: "RunOptions", Properties: []sdkwebdocs.SdkField{{Name: "modelName"}}},
+				},
 			},
-		}
-		require.Equal(t, []string{
-			"RunOptions.modelName: missing doc",
-			"sdk.infer().run param opts: missing doc",
-			"sdk.infer().run: missing doc",
-		}, cmdsdkweb.MissingDocs(nil, nil, sdk))
+			missing: []string{
+				"RunOptions.modelName: missing doc",
+				"sdk.infer().run param opts: missing doc",
+				"sdk.infer().run: missing doc",
+			},
+		})
 	})
 
 }

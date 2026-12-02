@@ -258,7 +258,7 @@ func TestWebDocs(t *testing.T) {
 	t.Run("API page has its fields and typed sdk", func(t *testing.T) {
 		check(t, testScenario{
 			page:   "apis/dsz-create-customer-portal.html",
-			title:  "Create Customer Portal (sdk.apis().dszCreateCustomerPortal) — i6 SDK",
+			title:  "Create Customer Portal (sdk.apis().dszCreateCustomerPortal) — i6 Web SDK",
 			fields: []string{"field-params-dataset", "field-payload-locale", "field-payload-return_url"},
 		})
 	})
@@ -266,7 +266,7 @@ func TestWebDocs(t *testing.T) {
 	t.Run("Handwritten page has its fields and typed sdk", func(t *testing.T) {
 		check(t, testScenario{
 			page:   "infer-run.html",
-			title:  "run (sdk.infer().run) — i6 SDK",
+			title:  "run (sdk.infer().run) — i6 Web SDK",
 			fields: []string{"field-opts-modelName", "field-opts-partitions"},
 		})
 	})

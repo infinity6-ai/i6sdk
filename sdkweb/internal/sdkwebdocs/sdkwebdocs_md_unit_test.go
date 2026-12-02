@@ -1,9 +1,9 @@
-package cmdsdkweb_test
+package sdkwebdocs_test
 
 import (
 	"testing"
 
-	"github.com/infinity6-ai/i6sdk/sdkweb/cmdsdkweb"
+	"github.com/infinity6-ai/i6sdk/sdkweb/internal/sdkwebdocs"
 	"github.com/stretchr/testify/require"
 )
 
@@ -16,7 +16,7 @@ func TestUnitRenderMarkdown(t *testing.T) {
 
 	check := func(t *testing.T, s testScenario) {
 		t.Helper()
-		got := cmdsdkweb.RenderMarkdown(s.input, s.linkResolver)
+		got := sdkwebdocs.RenderMarkdown(s.input, s.linkResolver)
 		require.Equal(t, s.want, got)
 	}
 

@@ -1,4 +1,4 @@
-package cmdsdkweb
+package sdkwebdocs
 
 import "html/template"
 

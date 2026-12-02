@@ -271,22 +271,6 @@ kbd {
   color: var(--muted-foreground);
 }
 
-.subbar-back {
-  display: inline-flex;
-  align-items: center;
-  gap: .375rem;
-  font-weight: 600;
-  color: var(--foreground);
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.subbar-back .icon { width: 14px; height: 14px; color: var(--muted-foreground); transition: transform .15s, color .15s; }
-
-.subbar-back:hover { color: var(--product-accent); }
-
-.subbar-back:hover .icon { color: var(--product-accent); transform: translateX(-2px); }
-
 .header-panels {
   display: flex;
   flex-wrap: wrap;

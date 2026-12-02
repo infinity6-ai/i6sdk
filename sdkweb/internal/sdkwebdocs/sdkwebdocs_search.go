@@ -1,7 +1,8 @@
-package cmdsdkweb
+package sdkwebdocs
 
 import (
 	"encoding/json"
+	"fmt"
 	"html"
 	"os"
 	"path/filepath"
@@ -34,9 +35,12 @@ func (g *siteGenerator) addMethodSearch(kind string, item NavItem, context strin
 func (g *siteGenerator) writeSearchIndex() error {
 	b, err := json.Marshal(g.search)
 	if err != nil {
-		return err
+		return fmt.Errorf("failed to marshal search.json: %w", err)
 	}
-	return os.WriteFile(filepath.Join(g.opts.OutDir, "search.json"), b, 0o644)
+	if err := os.WriteFile(filepath.Join(g.opts.OutDir, "search.json"), b, 0o644); err != nil {
+		return fmt.Errorf("failed to write search.json: %w", err)
+	}
+	return nil
 }
 
 var reHtmlTag = regexp.MustCompile(`<[^>]+>`)
