@@ -105,7 +105,7 @@ func (p *Parser) ParseSdkFunc(ctx context.Context, fn sdkfuncz.Func) *SdkFunc {
 			td, tdfs := p.schemaParser.ParseSchema(ctx, fieldName, s)
 			checker.Equal("object", td.Head.Typ, "must be object")
 			out.Properties = &typeastz.Tuples{}
-			out.Head = &typeastz.Tuple{Typ: fieldName, Name: suffix}
+			out.Head = &typeastz.Tuple{Typ: fieldName, JsonTyp: typeastz.JsonTypObject, Name: suffix}
 			td.Head.Summary = fmt.Sprintf("%s %s", ret.Spec.CamelId, suffix)
 			ret.Typedefs.ExtractFrom(tdfs)
 			ret.Typedefs.Add(td)

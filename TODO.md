@@ -100,10 +100,10 @@ Checklist of cleanup tasks to eliminate legacy aliases, redundant overloads, dua
   - `../gox/routez/apispecz/apispecz_unit_test.go`: Assert `JsonTyp` presence on API request/response tuples.
 
 ### Phase 2: `i6sdk` - Custom Types & SdkFunc Mold Support
-- [ ] **Set `JsonTyp` in foundational domain types**
+- [x] **Set `JsonTyp` in foundational domain types**
   - `sdkcorez/grants/grants.go`: Update `Grant.JSTypedef()` to set `JsonTyp: typeastz.JsonTypNumber` (or `"number"`) on `ref.Head` and `def.Head`.
   - `sdkcorez/grants/grants_unit_test.go`: Update assertions to check `JsonTyp == "number"`.
-- [ ] **Preserve `JsonTyp` in `moldsdkfunc`**
+- [x] **Preserve `JsonTyp` in `moldsdkfunc`**
   - `mold/moldsdkfunc/moldsdkfunc.go`: Ensure `JsonTyp` is preserved across SdkFunc input, partition, and output tuples.
   - `mold/moldsdkfunc/moldsdkfunc_unit_test.go`: Add assertion verifying `JsonTyp` on SdkFunc tuples.
 
