@@ -1,0 +1,47 @@
+package cmdsdkweb
+
+import (
+	"encoding/json"
+	"html"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
+)
+
+// searchEntry is one result of the header search: a method, module, type
+// or field. Url is relative to the docs root.
+type searchEntry struct {
+	Title   string `json:"t"`
+	Kind    string `json:"k"`
+	Url     string `json:"u"`
+	Context string `json:"c,omitempty"` // the method or type a field belongs to
+	Text    string `json:"d,omitempty"` // summary
+}
+
+// addMethodSearch adds a method page and its request and response fields.
+func (g *siteGenerator) addMethodSearch(kind string, item NavItem, context string, d MethodPageData) {
+	g.search = append(g.search, searchEntry{Title: item.Title, Kind: kind, Url: item.Url, Context: context, Text: item.Summary})
+	for _, fields := range [][]FieldDoc{d.RequestFields, d.ResponseFields} {
+		for _, f := range fields {
+			g.search = append(g.search, searchEntry{Title: f.Name, Kind: "Field", Url: item.Url + "#" + f.Anchor, Context: item.Title, Text: htmlText(string(f.SummaryHtml))})
+		}
+	}
+}
+
+// writeSearchIndex writes search.json, which search.js loads on the first
+// search.
+func (g *siteGenerator) writeSearchIndex() error {
+	b, err := json.Marshal(g.search)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(filepath.Join(g.opts.OutDir, "search.json"), b, 0o644)
+}
+
+var reHtmlTag = regexp.MustCompile(`<[^>]+>`)
+
+// htmlText is the text of rendered HTML, on one line.
+func htmlText(s string) string {
+	return strings.Join(strings.Fields(html.UnescapeString(reHtmlTag.ReplaceAllString(s, " "))), " ")
+}

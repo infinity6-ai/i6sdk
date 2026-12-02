@@ -19,7 +19,7 @@ sdkweb src ─► tsc ─► dist/types/**/*.d.ts             │
 
 - **Scope:** sdkweb only.
 - **Customer API does not change.** No public name, signature or behaviour changes. We add the docs build and edit JSDoc comments.
-- **Hosting:** GitHub Pages, through the existing `i6pages` repo (`cdn.infinity6.ai/docs/`), copied there by hand (not by the release). There is one copy, the last one published; older versions are not kept.
+- **Hosting:** at the root of `stack.infinity6.ai`, in the design of that site (see `DOCS_DESIGN_PLAN.md`), copied there by hand (not by the release). There is one copy, the last one published; older versions are not kept.
 - **Out of scope:** the Python and Go SDKs, guides and tutorials (they stay in the READMEs).
 
 ---
@@ -71,7 +71,7 @@ sdkweb src ─► tsc ─► dist/types/**/*.d.ts             │
 | --- | --- | --- |
 | 1 | Only sdkweb | It runs in the browser, so the pages can run real calls with it |
 | 2 | **Static pages, built at build time.** Docs are never rendered in the browser | Google indexes them, and links can be shared. The pages work (read-only) with JavaScript off |
-| 3 | One page per method, plus one page per section and an index | Every method gets its own URL, title and description, so it shows up in search results and can be shared: `cdn.infinity6.ai/docs/apis/dsz-create-customer-portal.html` |
+| 3 | One page per method, plus one page per section and an index | Every method gets its own URL, title and description, so it shows up in search results and can be shared: `stack.infinity6.ai/apis/dsz-create-customer-portal.html` |
 | 4 | One Go command, `go run . docs` in sdkweb, writes every page with `html/template` | Go, like the rest of forge. `html/template` escapes everything, so no doc text can break the page |
 | 5 | The API docs come from forge, in process: `docs` calls the same parse as `generate` | Same parse that writes `sdkapis.js`, so the docs can't drift from the code. No JSON file in between |
 | 6 | The handwritten modules (auth, tokens, ingest, infer, dash, `I6Sdk`) are read from the `tsc` output (`dist/types/`) by `sdkweb/docgen.mjs`, which writes `sdk.json` for `docs` | They are not in forge. The same `.d.ts` files are what Monaco uses, so the docs and the autocomplete always agree |

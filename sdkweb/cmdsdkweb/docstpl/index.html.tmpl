@@ -35,19 +35,21 @@ const sdk = new I6Sdk({
     </ol>
   </section>
 
-  <section class="modules-overview">
+  <section class="modules-overview" id="explore">
     <h2>Explore the SDK</h2>
     <div class="method-cards">
       <div class="card card-feature">
         <div class="card-header">
-          <a href="{{.BaseRelativePath}}apis.html" class="card-title">APIs <code>sdk.apis()</code></a>
+          <span class="card-icon">{{navIcon "apis"}}</span>
+          <a href="{{.BaseRelativePath}}apis.html" class="card-title">APIs <code>sdk.apis()</code>{{icon "arrow-right"}}</a>
         </div>
         <p class="card-desc">Typed JSON endpoints for every platform service.</p>
       </div>
       {{if .NavFunctions}}
       <div class="card card-feature">
         <div class="card-header">
-          <a href="{{.BaseRelativePath}}functions.html" class="card-title">Functions <code>sdk.funcs()</code></a>
+          <span class="card-icon">{{navIcon "functions"}}</span>
+          <a href="{{.BaseRelativePath}}functions.html" class="card-title">Functions <code>sdk.funcs()</code>{{icon "arrow-right"}}</a>
         </div>
         <p class="card-desc">Product routines and domain queries, ready to call.</p>
       </div>
@@ -55,7 +57,8 @@ const sdk = new I6Sdk({
       {{range .NavModules}}
       <div class="card">
         <div class="card-header">
-          <a href="{{$.BaseRelativePath}}{{.Url}}" class="card-title">{{.Title}}</a>
+          <span class="card-icon">{{navIcon .Id}}</span>
+          <a href="{{$.BaseRelativePath}}{{.Url}}" class="card-title">{{.Title}}{{icon "arrow-right"}}</a>
         </div>
         <p class="card-desc">{{.Summary}}</p>
       </div>

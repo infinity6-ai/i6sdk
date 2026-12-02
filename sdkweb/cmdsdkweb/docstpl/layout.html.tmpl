@@ -10,44 +10,45 @@
 </head>
 <body>
   <header id="top-bar">
-    <div class="header-brand">
+    <div class="shell header-row">
+      <button id="nav-toggle" class="icon-btn" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">{{icon "menu"}}</button>
       <a href="{{.BaseRelativePath}}index.html" class="logo" aria-label="infinity6 Web SDK reference">
-        <picture>
-          <source srcset="{{.BaseRelativePath}}i6-logo-white.png" media="(prefers-color-scheme: dark)">
-          <img src="{{.BaseRelativePath}}i6-logo.png" alt="infinity6" class="logo-img">
-        </picture>
+        <img src="{{.BaseRelativePath}}i6creation-stack-logo.png" alt="i6Creation Stack" class="logo-img">
+        <span class="logo-divider" aria-hidden="true"></span>
         <span class="logo-product">Web SDK</span>
       </a>
       <div class="search-box">
-        <input type="search" id="search-input" placeholder="Search methods & types" autocomplete="off">
-        <kbd class="search-key">/</kbd>
+        {{icon "search"}}
+        <input type="search" id="search-input" placeholder="Search methods, types & fields" aria-label="Search methods, types & fields" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="search-results">
+        <div id="search-results" class="search-results" role="listbox" hidden></div>
       </div>
     </div>
-    <div class="header-panels">
-      <div id="help-panel" class="panel">
-        <div class="panel-header">
-          <span>See the requests</span>
-          <button id="btn-help" class="btn-link" type="button">How</button>
-        </div>
-        <span class="help-hint">F12 → Network &amp; Console</span>
-      </div>
-      <div id="sdk-config-panel" class="panel">
-        <div class="panel-header">
-          <span>SDK config</span>
-          <button id="btn-edit-config" class="btn-link" type="button">Edit</button>
-          <button id="btn-reset-config" class="btn-link" type="button" style="display:none;">Reset</button>
-        </div>
-        <details id="sdk-config-details" class="config-details">
-          <summary id="sdk-config-summary" class="config-summary" title="Show full SDK config">new I6Sdk({ ... })</summary>
-          <pre class="code-preview"><code id="sdk-config-preview"></code></pre>
-        </details>
-      </div>
-      <div id="account-panel" class="panel">
-        <div class="panel-header"><span>Account</span></div>
-        <div id="account-status" class="account-body">
-          <span id="account-label">Not signed in</span>
-          <code id="account-user-id" class="account-user-id" hidden></code>
-          <button id="btn-auth" class="btn-sm" type="button">Sign in</button>
+    <div class="header-subbar">
+      <div class="shell subbar-row">
+        <a class="subbar-back" href="https://stack.infinity6.ai">{{icon "arrow-left"}}Back to stack.infinity6.ai</a>
+        <div class="header-panels">
+          <div id="help-panel" class="panel">
+            <span class="panel-label">See the requests</span>
+            <span class="help-hint">F12 → Network &amp; Console</span>
+            <button id="btn-help" class="btn-link" type="button">How</button>
+          </div>
+          <div id="sdk-config-panel" class="panel">
+            <span class="panel-label">SDK config</span>
+            <details id="sdk-config-details" class="config-details">
+              <summary id="sdk-config-summary" class="config-summary" title="Show full SDK config">new I6Sdk({ ... })</summary>
+              <pre class="code-preview"><code id="sdk-config-preview"></code></pre>
+            </details>
+            <button id="btn-edit-config" class="btn-link" type="button">Edit</button>
+            <button id="btn-reset-config" class="btn-link" type="button" style="display:none;">Reset</button>
+          </div>
+          <div id="account-panel" class="panel">
+            <span class="panel-label">Account</span>
+            <div id="account-status" class="account-body">
+              <span id="account-label">Not signed in</span>
+              <code id="account-user-id" class="account-user-id" hidden></code>
+              <button id="btn-auth" class="btn-sm" type="button">Sign in</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -83,66 +84,108 @@
     </form>
   </dialog>
 
-  <div id="container">
-    <nav id="sidebar">
+  <div id="container" class="shell">
+    <nav id="sidebar" aria-label="Documentation">
       <div class="nav-section">
-        <div class="nav-title">Modules</div>
-        <ul class="nav-list">
-          {{range .NavModules}}
-          <li class="nav-item {{if eq $.CurrentSection .Id}}active{{end}}">
-            <a href="{{$.BaseRelativePath}}{{.Url}}">{{.Title}}</a>
-            {{if .SubItems}}
-            <ul class="nav-sublist">
-              {{range .SubItems}}
-              <li class="nav-subitem {{if eq $.MethodId .Id}}active{{end}}">
-                <a href="{{$.BaseRelativePath}}{{.Url}}" title="{{.Title}}"><span class="nav-label">{{.Title}}</span></a>
-              </li>
-              {{end}}
-            </ul>
+        <p class="nav-title">Modules</p>
+        {{range .NavModules}}
+        {{if .SubItems}}
+        <details class="nav-group" {{if eq $.CurrentSection .Id}}open{{end}}>
+          <summary class="nav-group-btn {{if eq $.CurrentSection .Id}}active{{end}}">{{navIcon .Id}}<span class="nav-group-label">{{.Title}}</span>{{icon "chevron-down"}}</summary>
+          <div class="nav-sublist">
+            <a class="nav-sublink {{if and (eq $.CurrentSection .Id) (not $.MethodId)}}active{{end}}" href="{{$.BaseRelativePath}}{{.Url}}">Overview</a>
+            {{range .SubItems}}
+            <a class="nav-sublink {{if eq $.MethodId .Id}}active{{end}}" href="{{$.BaseRelativePath}}{{.Url}}" title="{{.Title}}"><span class="nav-label">{{.Title}}</span></a>
             {{end}}
-          </li>
-          {{end}}
-        </ul>
+          </div>
+        </details>
+        {{else}}
+        <a class="nav-group-btn {{if eq $.CurrentSection .Id}}active{{end}}" href="{{$.BaseRelativePath}}{{.Url}}">{{navIcon .Id}}<span class="nav-group-label">{{.Title}}</span></a>
+        {{end}}
+        {{end}}
       </div>
       <div class="nav-section">
-        <div class="nav-title">API Reference</div>
-        <ul class="nav-list">
-          {{range .NavApis}}
-          <li class="nav-subitem {{if eq $.MethodId .Id}}active{{end}}">
-            <a href="{{$.BaseRelativePath}}{{.Url}}" title="{{.Title}}"><span class="badge badge-{{lower .Method}}">{{.Method}}</span><span class="nav-label">{{.Title}}</span></a>
-          </li>
-          {{end}}
-        </ul>
+        <p class="nav-title">API Reference</p>
+        <details class="nav-group" {{if eq $.CurrentSection "apis"}}open{{end}}>
+          <summary class="nav-group-btn {{if eq $.CurrentSection "apis"}}active{{end}}">{{navIcon "apis"}}<span class="nav-group-label">APIs</span>{{icon "chevron-down"}}</summary>
+          <div class="nav-sublist">
+            <a class="nav-sublink {{if and (eq $.CurrentSection "apis") (not $.MethodId)}}active{{end}}" href="{{$.BaseRelativePath}}apis.html">Overview</a>
+            {{range .NavApis}}
+            <a class="nav-sublink {{if eq $.MethodId .Id}}active{{end}}" href="{{$.BaseRelativePath}}{{.Url}}" title="{{.Title}}"><span class="badge badge-{{lower .Method}}">{{.Method}}</span><span class="nav-label">{{.Title}}</span></a>
+            {{end}}
+          </div>
+        </details>
       </div>
       {{if .NavFunctions}}
       <div class="nav-section">
-        <div class="nav-title">Functions</div>
-        <ul class="nav-list">
-          {{range .NavFunctions}}
-          <li class="nav-subitem {{if eq $.MethodId .Id}}active{{end}}">
-            <a href="{{$.BaseRelativePath}}{{.Url}}" title="{{.Title}}"><span class="nav-label">{{.Title}}</span></a>
-          </li>
-          {{end}}
-        </ul>
+        <p class="nav-title">Functions</p>
+        <details class="nav-group" {{if eq $.CurrentSection "functions"}}open{{end}}>
+          <summary class="nav-group-btn {{if eq $.CurrentSection "functions"}}active{{end}}">{{navIcon "functions"}}<span class="nav-group-label">Functions</span>{{icon "chevron-down"}}</summary>
+          <div class="nav-sublist">
+            <a class="nav-sublink {{if and (eq $.CurrentSection "functions") (not $.MethodId)}}active{{end}}" href="{{$.BaseRelativePath}}functions.html">Overview</a>
+            {{range .NavFunctions}}
+            <a class="nav-sublink {{if eq $.MethodId .Id}}active{{end}}" href="{{$.BaseRelativePath}}{{.Url}}" title="{{.Title}}"><span class="nav-label">{{.Title}}</span></a>
+            {{end}}
+          </div>
+        </details>
       </div>
       {{end}}
     </nav>
+    <div id="nav-backdrop" hidden></div>
 
     <main id="content">
       {{template "content" .}}
+      <div class="support-inline">{{template "support"}}</div>
       <footer class="site-footer">
         <span>© infinity6</span>
         <span>i6 Web SDK reference</span>
       </footer>
     </main>
+
+    <aside id="page-rail">
+      <p class="toc-title" hidden>On this page</p>
+      <nav id="toc" aria-label="On this page"></nav>
+      <div class="rail-support">{{template "support"}}</div>
+    </aside>
   </div>
 
   <script src="{{.BaseRelativePath}}i6sdkweb.min.js"></script>
   <script src="{{.BaseRelativePath}}bar.js"></script>
   <script src="{{.BaseRelativePath}}search.js"></script>
+  <script src="{{.BaseRelativePath}}nav.js"></script>
   {{if and .MethodId (not .NoTryIt)}}
   <script src="{{.BaseRelativePath}}tryit.js"></script>
   {{end}}
 </body>
 </html>
+{{end}}
+
+{{define "support"}}
+<section class="support-box" aria-label="Implementation support">
+  <p class="section-kicker">Support</p>
+  <h2 class="support-title">Implementation support</h2>
+  <p class="support-lead">Official channels for questions during integration.</p>
+  <ul class="support-list">
+    <li>
+      <div class="support-channel">
+        <span class="support-icon">{{icon "mail"}}</span>
+        <div>
+          <span class="support-name">Email</span>
+          <p class="support-note">Response within 1 business day</p>
+        </div>
+      </div>
+      <a class="support-btn" href="mailto:builders@infinity6.ai">Send email</a>
+    </li>
+    <li>
+      <div class="support-channel">
+        <span class="support-icon">{{icon "message-circle"}}</span>
+        <div>
+          <span class="support-name">WhatsApp</span>
+          <p class="support-note">Response according to the support queue</p>
+        </div>
+      </div>
+      <button class="support-btn" type="button" disabled>Coming soon</button>
+    </li>
+  </ul>
+</section>
 {{end}}

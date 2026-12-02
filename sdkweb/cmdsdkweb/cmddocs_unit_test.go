@@ -26,7 +26,7 @@ func TestUnitDocsPages(t *testing.T) {
 	err := cmdsdkweb.RunDocs(ctx, cmdsdkweb.DocsOptions{
 		SdkJsonPath:  filepath.Join("..", "target", "sdk.json"),
 		OutDir:       outDir,
-		BaseUrl:      "https://cdn.infinity6.ai/docs",
+		BaseUrl:      "https://stack.infinity6.ai",
 		AllowMissing: true,
 	})
 	require.NoError(t, err)
@@ -52,7 +52,7 @@ func TestUnitDocsPages(t *testing.T) {
 				`id="field-payload-return_url"`,
 				`id="resp-payload-url"`,
 				`data-default-code="const result = await sdk.apis().dszCreateCustomerPortal({`,
-				`<span>See the requests</span>`,
+				`<span class="panel-label">See the requests</span>`,
 			},
 		})
 	})
@@ -88,11 +88,48 @@ func TestUnitDocsPages(t *testing.T) {
 		require.NotContains(t, string(b), "tryit.js")
 	})
 
+	t.Run("API method page has a response example and previous / next links", func(t *testing.T) {
+		check(t, testScenario{
+			generated: filepath.Join("apis", "dsz-signed-url.html"),
+			contains: []string{
+				`<section class="section-example" id="response-example">`,
+				"<pre><code>{\n  &#34;urls&#34;: [\n    {\n      &#34;url&#34;: &#34;&#34;\n    }\n  ]\n}</code></pre>",
+				`class="page-nav-link" href="../apis/dsz-result-relevance-fashion-catalog.html"`,
+				`class="page-nav-link page-nav-next" href="../apis/dsz-store-display-create.html"`,
+			},
+		})
+	})
+
+	t.Run("Search index lists methods, types and fields", func(t *testing.T) {
+		check(t, testScenario{
+			generated: "search.json",
+			contains: []string{
+				`{"t":"dszSignedUrl","k":"API","u":"apis/dsz-signed-url.html","c":"Generate Signed URLs",`,
+				`{"t":"I6SdkConfig","k":"Type","u":"types.html#type-I6SdkConfig",`,
+				`{"t":"payload.paths.method","k":"Field","u":"apis/dsz-signed-url.html#field-payload-paths-method","c":"dszSignedUrl"`,
+			},
+		})
+	})
+
 	t.Run("Method page links SDK types to the types page in a new tab", func(t *testing.T) {
 		check(t, testScenario{
 			generated: "sdk-config.html",
 			contains: []string{
 				`<a class="type-link" href="types.html#type-I6SdkConfig" target="_blank" rel="noopener">I6SdkConfig</a>`,
+			},
+		})
+	})
+
+	t.Run("Method page has the stack layout: open nav group, active link, sections, support", func(t *testing.T) {
+		check(t, testScenario{
+			generated: "sdk-config.html",
+			contains: []string{
+				`<img src="i6creation-stack-logo.png" alt="i6Creation Stack" class="logo-img">`,
+				`<details class="nav-group" open>`,
+				`class="nav-sublink active" href="sdk-config.html"`,
+				`<section class="section-example" id="try-it">`,
+				`<a class="support-btn" href="mailto:builders@infinity6.ai">Send email</a>`,
+				`<button class="support-btn" type="button" disabled>Coming soon</button>`,
 			},
 		})
 	})
@@ -111,6 +148,7 @@ func TestUnitDocsPages(t *testing.T) {
 			generated: "types.html",
 			contains: []string{
 				`id="type-I6SdkConfig"`,
+				`<a class="share-btn" href="#type-I6SdkConfig" title="Copy link" aria-label="Copy link to I6SdkConfig">`,
 				`<code>Array&lt;<a class="type-link" href="#type-WarmupModelOptions">WarmupModelOptions</a>&gt;</code>`,
 			},
 		})

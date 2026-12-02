@@ -76,17 +76,16 @@
       const monaco = await loadMonaco();
       container.querySelector(".fallback-code").style.display = "none";
 
-      // Navy, like the code blocks (--code-bg in docs.css).
-      const bg = window.matchMedia("(prefers-color-scheme: dark)").matches ? "#040c18" : "#071a31";
+      // The code box colors of docs.css (--code, --code-muted), in hex.
       monaco.editor.defineTheme("i6", {
         base: "vs-dark",
         inherit: true,
         rules: [],
         colors: {
-          "editor.background": bg,
+          "editor.background": "#0c141f",
           "editor.lineHighlightBackground": "#ffffff0a",
-          "editorLineNumber.foreground": "#4d6380",
-          "editorLineNumber.activeForeground": "#9fb4cc",
+          "editorLineNumber.foreground": "#5b6878",
+          "editorLineNumber.activeForeground": "#8d9aa8",
         },
       });
       window.monacoEditor = monaco.editor.create(container, {

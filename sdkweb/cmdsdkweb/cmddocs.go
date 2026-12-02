@@ -113,7 +113,9 @@ type MethodPageData struct {
 	TokenType       string
 	RequestFields   []FieldDoc
 	ResponseFields  []FieldDoc
+	ResponseExample string // JSON; empty when the method returns no object
 	ExampleCode     string
+	Prev, Next      *NavItem // the methods before and after it in the sidebar
 }
 
 type SectionPageData struct {
@@ -144,7 +146,7 @@ func prepareDocsCmd() *cobra.Command {
 	}
 	cmd.Flags().StringVar(&opts.SdkJsonPath, "sdk", "target/sdk.json", "path to sdk.json containing handwritten modules")
 	cmd.Flags().StringVar(&opts.OutDir, "out", "target/docs", "output directory for static HTML pages")
-	cmd.Flags().StringVar(&opts.BaseUrl, "base-url", "https://cdn.infinity6.ai/docs", "canonical base URL for documentation links")
+	cmd.Flags().StringVar(&opts.BaseUrl, "base-url", "https://stack.infinity6.ai", "canonical base URL for documentation links")
 	cmd.Flags().BoolVar(&opts.AllowMissing, "allow-missing", false, "continue generating even if missing docs are found")
 	return cmd
 }
@@ -334,6 +336,7 @@ type siteGenerator struct {
 	navFunctions []NavItem
 
 	sitemapUrls []string
+	search      []searchEntry
 }
 
 func newSiteGenerator(opts DocsOptions, apis []*apispecz.Api, funcs []*moldsdkfunc.SdkFunc, sdk SdkJson) *siteGenerator {
@@ -424,7 +427,7 @@ func markdown(s string) template.HTML {
 
 func (g *siteGenerator) layoutTemplate(content string) *template.Template {
 	return template.Must(template.New("").
-		Funcs(template.FuncMap{"lower": strings.ToLower, "typeLink": g.typeLink}).
+		Funcs(template.FuncMap{"lower": strings.ToLower, "typeLink": g.typeLink, "icon": icon, "navIcon": navIcon}).
 		ParseFS(docsTemplatesFS, "docstpl/layout.html.tmpl", "docstpl/"+content))
 }
 
@@ -490,6 +493,9 @@ func (g *siteGenerator) Generate() error {
 	if err := g.writeMethods(g.layoutTemplate("method.html.tmpl")); err != nil {
 		return err
 	}
+	if err := g.writeSearchIndex(); err != nil {
+		return err
+	}
 	for _, name := range []string{"callback.html", "404.html"} {
 		tmpl := template.Must(template.ParseFS(docsTemplatesFS, "docstpl/"+name+".tmpl"))
 		if err := g.write(name, tmpl, name+".tmpl", nil); err != nil {
@@ -544,6 +550,17 @@ func (g *siteGenerator) writeSections(tmpl *template.Template) error {
 	}
 	sort.Slice(typedefs, func(i, j int) bool { return typedefs[i].Name < typedefs[j].Name })
 
+	for _, mod := range g.navModules {
+		g.search = append(g.search, searchEntry{Title: mod.Title, Kind: "Module", Url: mod.Url, Text: mod.Summary})
+	}
+	for _, t := range typedefs {
+		url := "types.html#type-" + t.Name
+		g.search = append(g.search, searchEntry{Title: t.Name, Kind: "Type", Url: url, Text: plainText(t.Summary)})
+		for _, p := range t.Properties {
+			g.search = append(g.search, searchEntry{Title: p.Name, Kind: "Field", Url: url, Context: t.Name, Text: plainText(p.Doc)})
+		}
+	}
+
 	return g.writePage("types.html", tmpl, SectionPageData{
 		BasePageData: g.page("Types & Helpers Reference", "Reference for shared SDK types, constants, and envelopes.", "types", ""),
 		CallPath:     "I6Sdk.Resp / I6Sdk.Grants",
@@ -553,7 +570,7 @@ func (g *siteGenerator) writeSections(tmpl *template.Template) error {
 }
 
 func (g *siteGenerator) writeMethods(tmpl *template.Template) error {
-	for _, api := range g.apis {
+	for i, api := range g.apis {
 		callPath := "sdk.apis()." + apiFuncName(api.Spec.CamelId)
 		name := schemamold.DescName(api.Spec.Desc)
 		summary := schemamold.DescSummary(api.Spec.Desc)
@@ -570,13 +587,18 @@ func (g *siteGenerator) writeMethods(tmpl *template.Template) error {
 			ResponseFields: fieldDocs(api.Typedefs, resp, "resp-"),
 			ExampleCode:    sampleExampleCode(callPath, apiSample(api)),
 		}
+		if api.Resp.Payload.Head != nil {
+			d.ResponseExample = jsonExample(forgesample.SampleFromType(api.Resp.Payload.Head.Typ, forgesample.IndexTypedefs(&api.Typedefs), map[string]bool{}))
+		}
 		d.MethodId = api.Spec.Id
+		d.Prev, d.Next = neighbors(g.navApis, i)
+		g.addMethodSearch("API", g.navApis[i], name, d)
 		if err := g.writePage("apis/"+api.Spec.Id+".html", tmpl, d); err != nil {
 			return err
 		}
 	}
 
-	for _, fn := range g.sdkFuncs {
+	for i, fn := range g.sdkFuncs {
 		callPath := "sdk.funcs()." + sdkFuncName(fn.Spec.CamelId, fn.Spec.Version)
 		name := schemamold.DescName(fn.Spec.Desc)
 		summary := schemamold.DescSummary(fn.Spec.Desc)
@@ -590,14 +612,19 @@ func (g *siteGenerator) writeMethods(tmpl *template.Template) error {
 			ResponseFields: fieldDocs(fn.Typedefs, resp, "resp-"),
 			ExampleCode:    sampleExampleCode(callPath, funcSample(fn)),
 		}
+		if fn.Resp.Output.Head != nil {
+			d.ResponseExample = jsonExample(forgesample.SampleFromType(fn.Resp.Output.Head.Typ, forgesample.IndexTypedefs(&fn.Typedefs), map[string]bool{}))
+		}
 		d.MethodId = fn.Spec.Id
+		d.Prev, d.Next = neighbors(g.navFunctions, i)
+		g.addMethodSearch("Function", g.navFunctions[i], name, d)
 		if err := g.writePage("functions/"+fn.Spec.Id+".html", tmpl, d); err != nil {
 			return err
 		}
 	}
 
-	for _, mod := range g.sdkData.Modules {
-		for _, m := range mod.Methods {
+	for mi, mod := range g.sdkData.Modules {
+		for j, m := range mod.Methods {
 			d := MethodPageData{
 				BasePageData:    g.page(m.Name+" ("+m.CallPath+")", m.Summary, mod.Id, ""),
 				CallPath:        m.CallPath,
@@ -609,9 +636,12 @@ func (g *siteGenerator) writeMethods(tmpl *template.Template) error {
 			}
 			if m.ReturnType != "" && m.ReturnType != "void" {
 				d.ResponseFields = []FieldDoc{{Name: "return", Type: m.ReturnType, SummaryHtml: markdown(m.ReturnDoc), Anchor: "return-val"}}
+				d.ResponseExample = jsonExample(g.sdkTypeSample(m.ReturnType, 0))
 			}
 			d.MethodId = moduleMethodId(mod, m)
 			d.NoTryIt = noTryIt[d.MethodId]
+			d.Prev, d.Next = neighbors(g.navModules[mi].SubItems, j)
+			g.addMethodSearch("Method", g.navModules[mi].SubItems[j], m.CallPath, d)
 			if err := g.writePage(moduleMethodSlug(mod, m), tmpl, d); err != nil {
 				return err
 			}
@@ -650,12 +680,12 @@ func (g *siteGenerator) writeSitemap() error {
 	return g.write("sitemap.xml", tmpl, "sitemap.xml.tmpl", map[string]any{"Urls": urls})
 }
 
-// copyAssets copies the page JS/CSS/images, the favicon and the SDK bundle
+// copyAssets copies the page JS/CSS/images (favicon included) and the SDK bundle
 // next to the pages. A missing source is skipped (the unit tests run without
 // a build).
 func (g *siteGenerator) copyAssets() error {
 	files, _ := filepath.Glob(filepath.Join("src", "site", "docs", "*"))
-	files = append(files, filepath.Join("src", "site", "favicon.png"), filepath.Join("dist", "bundle", "i6sdkweb.min.js"))
+	files = append(files, filepath.Join("dist", "bundle", "i6sdkweb.min.js"))
 	for _, src := range files {
 		b, err := os.ReadFile(src)
 		if os.IsNotExist(err) {
@@ -827,6 +857,84 @@ func funcSample(fn *moldsdkfunc.SdkFunc) map[string]any {
 		}
 	}
 	return out
+}
+
+// jsonExample is a response sample as indented JSON; empty unless the sample
+// is an object or a list (a lone "" or 0 tells the reader nothing).
+func jsonExample(sample any) string {
+	switch sample.(type) {
+	case map[string]any, []any:
+	default:
+		return ""
+	}
+	b, err := json.MarshalIndent(sample, "", "  ")
+	if err != nil {
+		return ""
+	}
+	return string(b)
+}
+
+// sdkTypeSample is a sample value of a handwritten module type, like
+// forgesample does for the forge types: Promise<T> and "T | null" are T.
+// Functions, and objects left with no property, are nil: left out.
+func (g *siteGenerator) sdkTypeSample(typ string, depth int) any {
+	typ = strings.TrimSpace(typ)
+	if strings.HasPrefix(typ, "Promise<") && strings.HasSuffix(typ, ">") {
+		typ = typ[len("Promise<") : len(typ)-1]
+	}
+	if strings.Contains(typ, "=>") && !strings.Contains(typ, "|") {
+		return nil
+	}
+	for _, part := range strings.Split(typ, "|") {
+		if part = strings.TrimSpace(part); part != "null" && part != "undefined" {
+			typ = part
+			break
+		}
+	}
+	switch {
+	case strings.Contains(typ, "=>") || typ == "Function":
+		return nil
+	case typ == "string":
+		return ""
+	case typ == "number":
+		return 0
+	case typ == "boolean":
+		return false
+	case strings.HasPrefix(typ, "Array<") && strings.HasSuffix(typ, ">"):
+		return []any{g.sdkTypeSample(typ[len("Array<"):len(typ)-1], depth+1)}
+	case strings.HasSuffix(typ, "[]"):
+		return []any{g.sdkTypeSample(strings.TrimSuffix(typ, "[]"), depth+1)}
+	case strings.HasPrefix(typ, "Record<"):
+		return map[string]any{"key": ""}
+	}
+	td, ok := g.sdkData.Typedefs[typ]
+	if !ok {
+		return ""
+	}
+	if len(td.Properties) == 0 || depth > 3 {
+		return nil // a function type (Fetcher, ...) or too deep
+	}
+	m := map[string]any{}
+	for _, p := range td.Properties {
+		if v := g.sdkTypeSample(p.Type, depth+1); v != nil {
+			m[p.Name] = v
+		}
+	}
+	if len(m) == 0 {
+		return nil
+	}
+	return m
+}
+
+// neighbors are the items before and after items[i], nil at the ends.
+func neighbors(items []NavItem, i int) (prev, next *NavItem) {
+	if i > 0 {
+		prev = &items[i-1]
+	}
+	if i+1 < len(items) {
+		next = &items[i+1]
+	}
+	return prev, next
 }
 
 // jsCode is code put in an example as is, not as a JSON value.
