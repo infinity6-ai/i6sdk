@@ -71,8 +71,8 @@ func MustParseOptional(id string) Solution {
 type Id uint8
 
 type Entry struct {
-	Id       Id
-	Solution Solution
+	Id       Id       `json:"id"`
+	Solution Solution `json:"solution"`
 }
 
 var ids = make(map[Id]Solution, 8)

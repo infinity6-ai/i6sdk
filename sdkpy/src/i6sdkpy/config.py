@@ -14,6 +14,12 @@ DEFAULT_DECSUITE_URL = "https://decsuite.sandbox.rs.infinity6.ai"
 DEFAULT_TFINFER_URL = "https://tfinfer.sandbox.lb.infinity6.ai"
 DEFAULT_USERZ_URL = "https://userz.sandbox.rs.infinity6.ai"
 
+PROD_SERV_URLS: Dict[str, str] = {
+    "decsuite": "https://decsuite.app.rs.infinity6.ai",
+    "tfinfer": "https://tfinfer.app.lb.infinity6.ai",
+    "userz": "https://userz.app.rs.infinity6.ai",
+}
+
 STAGING_SERV_URLS: Dict[str, str] = {
     "decsuite": "https://decsuite.staging.rs.infinity6.ai",
     "tfinfer": "https://tfinfer.staging.lb.infinity6.ai",

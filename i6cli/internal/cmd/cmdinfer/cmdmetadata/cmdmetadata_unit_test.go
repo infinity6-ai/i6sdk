@@ -50,12 +50,12 @@ func TestUnitInferMetadata(t *testing.T) {
 		}, ctx))
 
 		cmd := cmdmetadata.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"-p", profile, "relevance-fashion-fbt"})
+		cmd.SetArgs([]string{"--profile", profile, "relevance-fashion-fbt"})
 
 		err := cmd.ExecuteContext(ctx)
 		require.NoError(t, err)

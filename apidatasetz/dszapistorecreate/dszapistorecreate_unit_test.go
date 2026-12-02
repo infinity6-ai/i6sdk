@@ -23,4 +23,20 @@ func TestUnitDszCreateStoreApi(t *testing.T) {
 
 	spec := api.ApiSpec()
 	require.Equal(t, "dsz-create-store", spec.Id)
+
+	t.Run("Parse body JSON into ReqBody", func(t *testing.T) {
+		testApi := &dszapistorecreate.Api{}
+		refs := testApi.ApiDataRefs()
+		bodyJson := `{"store":{"id":"teste1","name":"Teste1","solution_domains":["relevance_fashion"]}}`
+		_, err := jsonz.Parse([]byte(bodyJson), refs.ReqBody)
+		require.NoError(t, err)
+		require.NotNil(t, testApi.Req)
+		require.NotNil(t, testApi.Req.Payload)
+		t.Logf("Store: %+v", testApi.Req.Payload.Store)
+		require.NotEmpty(t, testApi.Req.Payload.Store.SolutionDomains)
+
+		formatted, err := jsonz.FormatBytes(refs.ReqBody)
+		require.NoError(t, err)
+		t.Logf("Formatted: %s", string(formatted))
+	})
 }

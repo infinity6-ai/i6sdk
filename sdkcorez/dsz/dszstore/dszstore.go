@@ -8,9 +8,9 @@ import (
 )
 
 type DszStore struct {
-	Id              storeid.StoreId
-	Name            string
-	SolutionDomains []solutiondomain.SolutionDomain
+	Id              storeid.StoreId                 `json:"id"`
+	Name            string                          `json:"name"`
+	SolutionDomains []solutiondomain.SolutionDomain `json:"solution_domains"`
 }
 
 func (dss *DszStore) Schema() *schemaz.Schema {
@@ -44,9 +44,9 @@ func (dss *DszStore) Schema() *schemaz.Schema {
 }
 
 type DszStoreDisplay struct {
-	Id        storedisplayid.StoreDisplayId
-	Name      string
-	ModelName string
+	Id        storedisplayid.StoreDisplayId `json:"id"`
+	Name      string                        `json:"name"`
+	ModelName string                        `json:"model_name"`
 }
 
 func (d *DszStoreDisplay) Schema() *schemaz.Schema {

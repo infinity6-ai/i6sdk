@@ -2,6 +2,7 @@ package forgejsapi
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"regexp"
 	"sort"
@@ -11,6 +12,7 @@ import (
 	"github.com/infinity6-ai/gox/routez/apispecz"
 	"github.com/infinity6-ai/gox/schemaz/schemamold"
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsschema"
+	"github.com/infinity6-ai/i6sdk/forgez/forgesample"
 )
 
 func NewSdk() *apispecz.Parser {
@@ -37,6 +39,18 @@ func WriteV2(ctx context.Context, apis []*apispecz.Api) string {
 
 	var b strings.Builder
 
+	writeln(&b, "class ApiSamples {")
+	for idx, api := range apis {
+		if idx > 0 {
+			writeln(&b, "")
+		}
+		var decl strings.Builder
+		writeApiSampleDecl(&decl, api)
+		writeln(&b, "%s", indent(decl.String(), "  "))
+	}
+	writeln(&b, "}")
+	writeln(&b, "")
+
 	writeln(&b, "class Apis {")
 	writeln(&b, "")
 	writeln(&b, "  /**")
@@ -49,6 +63,7 @@ func WriteV2(ctx context.Context, apis []*apispecz.Api) string {
 	writeln(&b, "     * @type {Services}")
 	writeln(&b, "     */")
 	writeln(&b, "    this._services = services;")
+	writeln(&b, "    this.samples = new ApiSamples();")
 	writeln(&b, "  }")
 	writeln(&b, "")
 
@@ -62,9 +77,39 @@ func WriteV2(ctx context.Context, apis []*apispecz.Api) string {
 	}
 	writeln(&b, "}")
 	writeln(&b, "")
-	writeln(&b, "export { Apis };")
+	writeln(&b, "export { Apis, ApiSamples };")
 
 	return b.String()
+}
+
+func writeApiSampleDecl(b *strings.Builder, api *apispecz.Api) {
+	methodName := funcName(api.Spec.CamelId)
+	tdfs := forgesample.IndexTypedefs(&api.Typedefs)
+	visited := make(map[string]bool)
+
+	out := make(map[string]any)
+	if api.Req.Params.Head != nil {
+		out["params"] = forgesample.SampleFromType(api.Req.Params.Head.Typ, tdfs, visited)
+	}
+	if api.Req.Query.Head != nil {
+		out["query"] = forgesample.SampleFromType(api.Req.Query.Head.Typ, tdfs, visited)
+	}
+	if api.Req.Headers.Head != nil {
+		out["headers"] = forgesample.SampleFromType(api.Req.Headers.Head.Typ, tdfs, visited)
+	}
+	if api.Req.Payload.Head != nil {
+		out["payload"] = forgesample.SampleFromType(api.Req.Payload.Head.Typ, tdfs, visited)
+	}
+
+	jsBytes, _ := json.Marshal(out)
+
+	writeln(b, "/**")
+	writeln(b, " * Sample request for %s", methodName)
+	writeln(b, " * @returns {%sReq}", api.Spec.CamelId)
+	writeln(b, " */")
+	writeln(b, "%s() {", methodName)
+	writeln(b, "  return %s;", string(jsBytes))
+	writeln(b, "}")
 }
 
 func indent(s, prefix string) string {

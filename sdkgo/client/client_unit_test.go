@@ -14,6 +14,7 @@ import (
 
 	"github.com/infinity6-ai/gox/commonz/urlz"
 	"github.com/infinity6-ai/gox/httpz/httpzclient"
+	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapicustomerportalcreate"
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapistorelist"
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapiauthlogout"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
@@ -534,3 +535,32 @@ func TestUnitClientConstruction(t *testing.T) {
 		require.Equal(t, 1, res.Count)
 	})
 }
+
+func TestUnitClientSamples(t *testing.T) {
+	c, err := client.New(t.Context(), config.Options{})
+	require.NoError(t, err)
+
+	// 1. Api Samples via client.Apis().Samples.<endpoint>()
+	portalSample := c.Apis().Samples.DszCreateCustomerPortal()
+	require.NotNil(t, portalSample)
+	require.Contains(t, portalSample, "params")
+	require.Contains(t, portalSample, "payload")
+	params, ok := portalSample["params"].(map[string]any)
+	require.True(t, ok)
+	require.Equal(t, "", params["dataset"])
+
+	// 2. Func Samples via client.Funcs().Samples.<func>()
+	fbtSample := c.Funcs().Samples.ProductRelevanceFashionFbtV1()
+	require.NotNil(t, fbtSample)
+	require.Contains(t, fbtSample, "input")
+	require.Contains(t, fbtSample, "partitions")
+	input, ok := fbtSample["input"].(map[string]any)
+	require.True(t, ok)
+	require.Equal(t, "", input["dataset"])
+	require.Equal(t, []any{map[string]any{"sku_id": ""}}, input["skus"])
+
+	// 3. Generic Sample via client.Sample(target)
+	apiSample := c.Sample(&dszapicustomerportalcreate.Api{})
+	require.Equal(t, portalSample, apiSample)
+}
+

@@ -3,9 +3,10 @@ package cmdfuncs
 import (
 	"context"
 
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdfuncs/cmdcall"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdfuncs/cmddescribe"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdfuncs/cmdlist"
-	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdfuncs/cmdrun"
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdfuncs/cmdsample"
 	"github.com/spf13/cobra"
 )
 
@@ -19,7 +20,8 @@ func New(ctx context.Context) *cobra.Command {
 
 	cmd.AddCommand(cmdlist.New(ctx))
 	cmd.AddCommand(cmddescribe.New(ctx))
-	cmd.AddCommand(cmdrun.New(ctx))
+	cmd.AddCommand(cmdcall.New(ctx))
+	cmd.AddCommand(cmdsample.New(ctx))
 
 	return cmd
 }

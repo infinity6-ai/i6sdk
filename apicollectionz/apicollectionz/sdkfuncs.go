@@ -30,6 +30,7 @@ type SdkFuncs struct {
 	relevancefashiondashlistshowcasecategories.ProductRelevanceFashionDashListShowcaseCategoriesV1Id
 
 	Invoker SdkFuncInvokerFunc
+	Samples FuncSamples
 }
 
 func (a *SdkFuncs) List() []sdkfuncz.Func {

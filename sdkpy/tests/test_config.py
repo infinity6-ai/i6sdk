@@ -8,6 +8,14 @@ import i6sdkpy
 
 
 class TestConfig(unittest.TestCase):
+    def test_presets(self) -> None:
+        self.assertEqual(i6sdkpy.PROD_SERV_URLS["decsuite"], "https://decsuite.app.rs.infinity6.ai")
+        self.assertEqual(i6sdkpy.PROD_SERV_URLS["tfinfer"], "https://tfinfer.app.lb.infinity6.ai")
+        self.assertEqual(i6sdkpy.PROD_SERV_URLS["userz"], "https://userz.app.rs.infinity6.ai")
+
+        self.assertEqual(i6sdkpy.STAGING_SERV_URLS["decsuite"], "https://decsuite.staging.rs.infinity6.ai")
+        self.assertEqual(i6sdkpy.SANDBOX_SERV_URLS["decsuite"], "https://decsuite.sandbox.rs.infinity6.ai")
+
     def test_default_config(self) -> None:
         cfg = i6sdkpy.DEFAULT_CONFIG
         self.assertEqual(cfg.serv_urls.get("decsuite"), "https://decsuite.sandbox.rs.infinity6.ai")

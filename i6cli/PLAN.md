@@ -43,7 +43,7 @@ Commands follow modern CLI standards (`i6 <domain> <action> [flags]`):
 
 ### A. Authentication & Session (`i6 auth`)
 - `i6 auth login`: Interactive browser login screen (OAuth 2.0 Device Code flow). Displays authorization code and URL, polls `/api/userz/auth/device/token`, and saves full user session in `tokens.db`.
-- `i6 auth token [<token-string> | -] [--offline]`: Universal token ingestion command. Automatically detects the token type via local formatting and `/api/userz/token/check` (with `--offline`, skips network calls and ingests locally):
+- `i6 auth token <token-string | -> [--offline]`: Universal token ingestion command. Automatically detects the token type via local formatting and `/api/userz/token/check` (with `--offline`, skips network calls and ingests locally):
   - **Ed25519 Dataset Robot Key**: Ingests as machine robot root credential (`i6_rf:<dataset>`).
   - **User Refresh Token**: Refreshes via `/api/userz/auth/refresh` to establish a full user session (`i6_user_user_token`).
   - **Standalone User Access Token**: Saved as a non-refreshable user session in `i6_user_user_token`.
@@ -386,7 +386,7 @@ In `.github/workflows/release.yml`:
 - [x] **Phase 2: Authentication & Local Profile Tokens (`auth`, `tokens`, `config`)**
   - [x] Implement `i6 config init [--box prod|staging|sandbox] [--dataset <dataset>] [-f/--force]`, `i6 config list`, `i6 config show`, and `i6 config set <k> <v>`.
   - [x] Implement `i6 auth login` (Device code flow with polling; enforces mutual exclusivity).
-  - [x] Implement `i6 auth token [<token-string> | -] [--offline]` (universal token ingestion with auto-detection).
+  - [x] Implement `i6 auth token <token-string | -> [--offline]` (universal token ingestion with auto-detection).
   - [x] Implement `i6 auth inspect [<token-string> | -] [--refreshed]` (deep diagnostics of arbitrary user JWT or active session).
   - [x] Implement `i6 auth logout` and `i6 auth status`.
   - [x] Implement `i6 tokens check [--refreshed]` (audits all credentials stored in active profile's tokens.db via /api/userz/token/check).
@@ -426,7 +426,7 @@ In `.github/workflows/release.yml`:
   - [x] Implement `i6 funcs [list|describe|run]` for dynamic zero-codegen SdkFunc execution (`client_query` -> `c.Dash()`, `client_infer` -> `c.Infer()`).
   - [x] Implement `i6 apis [list|describe|call]` for dynamic inspection and execution of all 60+ platform HTTP APIs via `schemaz.Desc` and `c.ClientForPath()`.
 
-- [ ] **Phase 6: Multi-Platform Compatibility & Cross-Compilation**
+- [x] **Phase 6: Multi-Platform Compatibility & Cross-Compilation**
   - [x] **Step 6.1: Cross-Platform File System Primitives (`gox/commonz/filez`)**
     - Split `GetCreatedAt` using OS-specific build tags:
       - `filez_created_linux.go` (`//go:build linux`): uses `unix.Statx` with `STATX_BTIME`.
@@ -437,30 +437,39 @@ In `.github/workflows/release.yml`:
   - [x] **Step 6.2: Cross-Platform Process Management (`gox/commonz/execz`)**
     - Extract Unix process group creation (`Setpgid`) and `syscall.Kill` into `execz_unix.go` (`//go:build !windows`).
     - Add `execz_windows.go` (`//go:build windows`) with Windows process management and tree termination.
-  - [ ] **Step 6.3: Audit & Verify `i6cli` Across Target Operating Systems**
+  - [x] **Step 6.3: Audit & Verify `i6cli` Across Target Operating Systems**
     - Audit path handling to ensure strict `filepath.Join` and platform separator compliance (`\` on Windows).
     - Audit token database permissions (`0600`) and SQLite database lock compatibility across Windows and macOS.
     - Audit interactive TTY and progress bar rendering (`golang.org/x/term`) on Windows cmd/PowerShell.
     - Verify pure-Go CGO-free `modernc.org/sqlite` engine compiles cleanly across all targets.
-  - [ ] **Step 6.4: Validate Full Local Cross-Compilation Matrix**
+  - [x] **Step 6.4: Validate Full Local Cross-Compilation Matrix**
     - `linux/amd64` (Standard Linux)
     - `linux/arm64` (ARM Linux / Graviton)
     - `darwin/arm64` (Apple Silicon M-series Mac)
     - `darwin/amd64` (Intel Mac)
     - `windows/amd64` (Windows `i6.exe`)
 
-- [ ] **Phase 7: Release Packaging, Distribution & Documentation**
-  - [ ] **Step 7.1: Multi-Platform GitHub Actions Matrix (`.github/workflows/release.yml`)**
-    - Add compilation matrix for all 5 target platforms with `CGO_ENABLED=0`.
-    - Embed version, commit sha, and build date via `-ldflags="-s -w -X ..."`.
-    - Package `.tar.gz` (and `.zip` for Windows) with generated `SHA256SUMS`.
-    - Attach binary artifacts to GitHub Releases for both `edge` and tagged releases (`vX.Y.Z`).
-  - [ ] **Step 7.2: Universal Standalone Installer (`install.sh`)**
+- [x] **Phase 7: Release Packaging, Distribution & Documentation**
+  - [x] **Step 7.1: Self-Update Engine (`i6 update [check|do]`)**
+    - Implement `i6 update check [--target-version latest|edge]` to inspect available updates without modifying binary.
+    - Implement `i6 update do [--target-version latest|edge] [--force]` to perform atomic in-place binary swap with SHA256 integrity verification.
+    - Auto-resolve channel: defaults to `edge` if running an edge build (`-edge` in version), else defaults to `latest`.
+    - Cross-platform atomic replacement: standard Unix rename, Windows `.old` rename pattern, clear permission failure diagnostics.
+  - [x] **Step 7.2: Universal Standalone Installer (`install.sh`)**
     - Single-command installation (`curl -fsSL https://sdk.lp.infinity6.ai/install.sh | sh`).
     - Auto-detect OS (`Linux`, `Darwin`) and CPU architecture (`amd64`, `arm64`).
-    - Download matching release archive, verify SHA256 checksum, and install to `/usr/local/bin` (or `~/.local/bin`).
-  - [ ] **Step 7.3: Comprehensive Documentation (`i6cli/README.md`)**
-    - Quickstart guide, authentication workflows, profile engine, and full command reference with copy-pasteable examples.
-    - Shell completion configuration (`bash`, `zsh`, `fish`) and scripting best practices.
-  - [ ] **Step 7.4: Final Polish & 100% Mono-Repo Verification**
+    - Supports custom installation destination via `INSTALL_DIR` env var or arguments (`--dir <path>` or positional argument).
+    - Fetch manifest from `https://sdk.lp.infinity6.ai/release/i6/latest/version.json` (or `edge`).
+    - Download archive, verify SHA256 checksum, and install to `/usr/local/bin` (or `~/.local/bin` if non-root).
+  - [x] **Step 7.3: Deploy to GitHub Pages with `latest` and `edge` Only (`.github/workflows/release.yml`)**
+    - Compile all 5 targets with `CGO_ENABLED=0`, `-trimpath`, and `-ldflags`.
+    - Package `.tar.gz` and `.zip` archives with `SHA256SUMS` and `version.json`.
+    - Stage exclusively to `gh-pages-staging/release/i6/latest/` (for tagged releases) or `gh-pages-staging/release/i6/edge/` (for edge branch).
+    - Deploy via `peaceiris/actions-gh-pages@v4` with `force_orphan: true` to purge old builds and permanently cap repository size.
+    - Copy `install.sh` to `gh-pages-staging/install.sh`.
+    - Do NOT attach binaries to GitHub Releases (preventing git repo binary bloat).
+  - [x] **Step 7.4: Comprehensive Documentation (`i6cli/README.md`)**
+    - Quickstart guide, authentication workflows, profile engine, and full command reference with practical copy-pasteable examples.
+    - Automation patterns, format options (`json`, `tsv`, `quiet`), exit codes, and shell completion setup (`bash`, `zsh`, `fish`).
+  - [x] **Step 7.5: Final Polish & 100% Mono-Repo Verification**
     - End-to-end verification across all 14 components (`./build.sh test`).

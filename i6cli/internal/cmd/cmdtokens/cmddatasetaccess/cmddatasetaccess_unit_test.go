@@ -33,12 +33,12 @@ func TestUnitCmdDatasetAccess(t *testing.T) {
 		}))
 
 		cmd := cmddatasetaccess.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "table", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"-p", profile, "list"})
+		cmd.SetArgs([]string{"--profile", profile, "list"})
 
 		err = cmd.ExecuteContext(ctx)
 		require.NoError(t, err)
@@ -64,12 +64,12 @@ func TestUnitCmdDatasetAccess(t *testing.T) {
 		}))
 
 		cmd := cmddatasetaccess.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "table", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"-p", profile, "get", "--dataset", "my-target-ds"})
+		cmd.SetArgs([]string{"--profile", profile, "get", "--dataset", "my-target-ds"})
 
 		err = cmd.ExecuteContext(ctx)
 		require.NoError(t, err)
@@ -92,11 +92,11 @@ func TestUnitCmdDatasetAccess(t *testing.T) {
 		}))
 
 		cmd := cmddatasetaccess.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"-p", profile, "expose", "--dataset", "target-ds"})
+		cmd.SetArgs([]string{"--profile", profile, "expose", "--dataset", "target-ds"})
 
 		err = cmd.ExecuteContext(ctx)
 		require.NoError(t, err)
@@ -115,11 +115,11 @@ func TestUnitCmdDatasetAccess(t *testing.T) {
 		}))
 
 		cmd := cmddatasetaccess.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"-p", profile, "delete", "--dataset", "evict-ds"})
+		cmd.SetArgs([]string{"--profile", profile, "delete", "--dataset", "evict-ds"})
 
 		err = cmd.ExecuteContext(ctx)
 		require.NoError(t, err)

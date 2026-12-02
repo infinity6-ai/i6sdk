@@ -9,9 +9,9 @@ import (
 
 func TestUnitConfigPresets(t *testing.T) {
 	t.Run("DefaultUrlOptions contains production endpoints", func(t *testing.T) {
-		require.Equal(t, "https://decsuite.app.infinity6.ai", config.DefaultUrlOptions.Decsuite)
-		require.Equal(t, "https://tfinfer.app.infinity6.ai", config.DefaultUrlOptions.Tfinfer)
-		require.Equal(t, "https://userz.app.infinity6.ai", config.DefaultUrlOptions.Userz)
+		require.Equal(t, "https://decsuite.app.rs.infinity6.ai", config.DefaultUrlOptions.Decsuite)
+		require.Equal(t, "https://tfinfer.app.lb.infinity6.ai", config.DefaultUrlOptions.Tfinfer)
+		require.Equal(t, "https://userz.app.rs.infinity6.ai", config.DefaultUrlOptions.Userz)
 	})
 
 	t.Run("SandboxUrlOptions contains sandbox endpoints", func(t *testing.T) {

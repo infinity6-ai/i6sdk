@@ -2,6 +2,7 @@ package cmddescribe
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"strings"
 
@@ -157,6 +158,13 @@ func New(ctx context.Context) *cobra.Command {
 			rows = append(rows, []string{"JSDoc", "\n" + jsdocStr})
 			jsonOut["jsdoc"] = jsdocStr
 			jsonOut["typedefs"] = parsed.Typedefs.All()
+
+			sample := apicollectionz.Sample(api)
+			if sample != nil {
+				sampleBytes, _ := json.MarshalIndent(sample, "", "  ")
+				rows = append(rows, []string{"Sample Request", "\n" + string(sampleBytes)})
+				jsonOut["sample"] = sample
+			}
 
 			data := outfmt.Data{
 				Headers: []string{"Property", "Value"},

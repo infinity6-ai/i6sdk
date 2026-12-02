@@ -2,6 +2,7 @@ package forgejssdkfunc
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"strings"
 
@@ -11,6 +12,7 @@ import (
 	"github.com/infinity6-ai/gox/schemaz/schemamold"
 	"github.com/infinity6-ai/gox/schemaz/typeastz"
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsschema"
+	"github.com/infinity6-ai/i6sdk/forgez/forgesample"
 	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
 )
@@ -113,6 +115,18 @@ func Write(ctx context.Context, sdkFuncs []*moldsdkfunc.SdkFunc) string {
 
 	var b strings.Builder
 
+	writeln(&b, "class FuncSamples {")
+	for idx, fn := range sdkFuncs {
+		if idx > 0 {
+			writeln(&b, "")
+		}
+		var decl strings.Builder
+		writeFuncSampleDecl(&decl, fn)
+		writeln(&b, "%s", indent(decl.String(), "  "))
+	}
+	writeln(&b, "}")
+	writeln(&b, "")
+
 	writeln(&b, "class SdkFuncs {")
 	writeln(&b, "")
 	writeln(&b, "  /**")
@@ -125,6 +139,7 @@ func Write(ctx context.Context, sdkFuncs []*moldsdkfunc.SdkFunc) string {
 	writeln(&b, "     * @type {Services}")
 	writeln(&b, "     */")
 	writeln(&b, "    this._services = services;")
+	writeln(&b, "    this.samples = new FuncSamples();")
 	writeln(&b, "  }")
 	writeln(&b, "")
 
@@ -252,9 +267,34 @@ func Write(ctx context.Context, sdkFuncs []*moldsdkfunc.SdkFunc) string {
 	}
 	writeln(&b, "}")
 	writeln(&b, "")
-	writeln(&b, "export { SdkFuncs };")
+	writeln(&b, "export { SdkFuncs, FuncSamples };")
 
 	return b.String()
+}
+
+func writeFuncSampleDecl(b *strings.Builder, fn *moldsdkfunc.SdkFunc) {
+	funcId := fn.Spec.CamelId
+	methodName := funcName(funcId, fn.Spec.Version)
+	tdfs := forgesample.IndexTypedefs(&fn.Typedefs)
+	visited := make(map[string]bool)
+
+	out := make(map[string]any)
+	if fn.Req.Input.Head != nil {
+		out["input"] = forgesample.SampleFromType(fn.Req.Input.Head.Typ, tdfs, visited)
+	}
+	if fn.Req.Partitions.Head != nil {
+		out["partitions"] = forgesample.SampleFromType(fn.Req.Partitions.Head.Typ, tdfs, visited)
+	}
+
+	jsBytes, _ := json.Marshal(out)
+
+	writeln(b, "/**")
+	writeln(b, " * Sample request for %s", methodName)
+	writeln(b, " * @returns {%sReq}", funcId)
+	writeln(b, " */")
+	writeln(b, "%s() {", methodName)
+	writeln(b, "  return %s;", string(jsBytes))
+	writeln(b, "}")
 }
 
 func hasInputParams(fn *moldsdkfunc.SdkFunc) bool {

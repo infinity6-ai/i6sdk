@@ -60,12 +60,12 @@ func TestUnitCmdAuthInspect(t *testing.T) {
 		}, ctx))
 
 		cmd := cmdinspect.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"arbitrary-valid-token", "-p", profile})
+		cmd.SetArgs([]string{"arbitrary-valid-token", "--profile", profile})
 
 		err := cmd.ExecuteContext(ctx)
 		require.NoError(t, err)
@@ -84,13 +84,13 @@ func TestUnitCmdAuthInspect(t *testing.T) {
 		}, ctx))
 
 		cmd := cmdinspect.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "json", "Format")
 
 		cmd.SetIn(strings.NewReader("arbitrary-valid-token\n"))
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"-", "-p", profile, "--format", "json"})
+		cmd.SetArgs([]string{"-", "--profile", profile, "--format", "json"})
 
 		err := cmd.ExecuteContext(ctx)
 		require.NoError(t, err)
@@ -117,12 +117,12 @@ func TestUnitCmdAuthInspect(t *testing.T) {
 		require.NoError(t, err)
 
 		cmd := cmdinspect.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"-p", profile})
+		cmd.SetArgs([]string{"--profile", profile})
 
 		err = cmd.ExecuteContext(ctx)
 		require.NoError(t, err)
@@ -140,10 +140,10 @@ func TestUnitCmdAuthInspect(t *testing.T) {
 		}, ctx))
 
 		cmd := cmdinspect.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
-		cmd.SetArgs([]string{"-p", profile})
+		cmd.SetArgs([]string{"--profile", profile})
 
 		err := cmd.ExecuteContext(ctx)
 		require.Error(t, err)

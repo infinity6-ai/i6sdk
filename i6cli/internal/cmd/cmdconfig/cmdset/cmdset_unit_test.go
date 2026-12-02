@@ -30,7 +30,7 @@ func TestUnitCmdSet(t *testing.T) {
 		require.NoError(t, cliconfig.SaveConfig("main", initialCfg, ctx))
 
 		cmd := cmdset.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", "main", "Profile")
+		cmd.PersistentFlags().String("profile", "main", "Profile")
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
 		cmd.SetArgs(s.args)

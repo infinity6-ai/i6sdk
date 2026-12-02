@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"reflect"
 	"strings"
@@ -45,14 +46,20 @@ func cloneApi(template apiz.Api) apiz.Api {
 	return newVal.Interface().(apiz.Api)
 }
 
-// readJsonOrFile reads inline JSON string or @filepath content into a map.
+// readJsonOrFile reads inline JSON string, @filepath content, or @- stdin into a map.
 func readJsonOrFile(input string) (map[string]any, error) {
 	res := make(map[string]any)
 	trimmed := strings.TrimSpace(input)
 	if trimmed == "" {
 		return res, nil
 	}
-	if strings.HasPrefix(trimmed, "@") {
+	if trimmed == "@-" {
+		content, err := io.ReadAll(os.Stdin)
+		if err != nil {
+			return nil, fmt.Errorf("failed to read from stdin: %w", err)
+		}
+		trimmed = string(content)
+	} else if strings.HasPrefix(trimmed, "@") {
 		content, err := os.ReadFile(strings.TrimPrefix(trimmed, "@"))
 		if err != nil {
 			return nil, fmt.Errorf("failed to read file %q: %w", strings.TrimPrefix(trimmed, "@"), err)
@@ -95,13 +102,12 @@ func New(ctx context.Context) *cobra.Command {
 		headersFlags    []string
 		headersJsonFlag string
 		bodyFlag        string
-		bodyJsonFlag    string
+		reqJsonFlag     string
 	)
 
 	cmd := &cobra.Command{
-		Use:     "call <api-id>",
-		Aliases: []string{"run"},
-		Short:   "Directly invoke a platform RPC endpoint",
+		Use:   "call <api-id>",
+		Short: "Directly invoke a platform RPC endpoint",
 		Long: `Dynamically dispatches any registered HTTP API endpoint through the SDK invoker,
 automatically resolving target service, path parameters, and authorization tokens.`,
 		SilenceUsage:  true,
@@ -129,14 +135,78 @@ automatically resolving target service, path parameters, and authorization token
 				return err
 			}
 
-			// 1. Build and merge Path Parameters
-			pathParams, err := readJsonOrFile(paramsJsonFlag)
-			if err != nil {
-				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("invalid --params-json: %w", err))
-			}
-			mergeAmpersandPairs(pathParams, paramsFlags)
+			var pathParams map[string]any
+			var queryParams map[string]any
+			var headersParams map[string]any
+			var rawBody string
 
-			if strings.Contains(spec.Path, "{dataset}") {
+			if reqJsonFlag != "" {
+				if len(paramsFlags) > 0 || paramsJsonFlag != "" || len(queryFlags) > 0 || queryJsonFlag != "" || len(headersFlags) > 0 || headersJsonFlag != "" || bodyFlag != "" {
+					return exitcode.Wrap(exitcode.Usage, fmt.Errorf("--req-json is mutually exclusive with --params, --params-json, --query, --query-json, --headers, --headers-json, and --body"))
+				}
+				reqMap, err := readJsonOrFile(reqJsonFlag)
+				if err != nil {
+					return exitcode.Wrap(exitcode.Usage, fmt.Errorf("invalid --req-json: %w", err))
+				}
+				if p, ok := reqMap["params"].(map[string]any); ok {
+					pathParams = p
+				} else {
+					pathParams = make(map[string]any)
+				}
+				if q, ok := reqMap["query"].(map[string]any); ok {
+					queryParams = q
+				} else {
+					queryParams = make(map[string]any)
+				}
+				if h, ok := reqMap["headers"].(map[string]any); ok {
+					headersParams = h
+				} else {
+					headersParams = make(map[string]any)
+				}
+				if b, ok := reqMap["payload"]; ok {
+					bBytes, _ := json.Marshal(b)
+					rawBody = string(bBytes)
+				} else if b, ok := reqMap["body"]; ok {
+					bBytes, _ := json.Marshal(b)
+					rawBody = string(bBytes)
+				} else if _, hasP := reqMap["params"]; !hasP {
+					if _, hasQ := reqMap["query"]; !hasQ {
+						if _, hasH := reqMap["headers"]; !hasH {
+							if len(reqMap) > 0 {
+								bBytes, _ := json.Marshal(reqMap)
+								rawBody = string(bBytes)
+							}
+						}
+					}
+				}
+			} else {
+				// 1. Build and merge Path Parameters
+				var err error
+				pathParams, err = readJsonOrFile(paramsJsonFlag)
+				if err != nil {
+					return exitcode.Wrap(exitcode.Usage, fmt.Errorf("invalid --params-json: %w", err))
+				}
+				mergeAmpersandPairs(pathParams, paramsFlags)
+
+				// 2. Build and merge Query Parameters
+				queryParams, err = readJsonOrFile(queryJsonFlag)
+				if err != nil {
+					return exitcode.Wrap(exitcode.Usage, fmt.Errorf("invalid --query-json: %w", err))
+				}
+				mergeAmpersandPairs(queryParams, queryFlags)
+
+				// 3. Build and merge Request Headers
+				headersParams, err = readJsonOrFile(headersJsonFlag)
+				if err != nil {
+					return exitcode.Wrap(exitcode.Usage, fmt.Errorf("invalid --headers-json: %w", err))
+				}
+				mergeAmpersandPairs(headersParams, headersFlags)
+
+				// 4. Populate Request Body
+				rawBody = bodyFlag
+			}
+
+			if strings.Contains(spec.Path, "{dataset}") && pathParams["dataset"] == nil {
 				ds, err := cliconfig.ResolveDataset(datasetFlag, cfg, c)
 				if err != nil {
 					return err
@@ -153,13 +223,6 @@ automatically resolving target service, path parameters, and authorization token
 				}
 			}
 
-			// 2. Build and merge Query Parameters
-			queryParams, err := readJsonOrFile(queryJsonFlag)
-			if err != nil {
-				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("invalid --query-json: %w", err))
-			}
-			mergeAmpersandPairs(queryParams, queryFlags)
-
 			if len(queryParams) > 0 && refs.QueryParams != nil {
 				queryBytes, err := json.Marshal(queryParams)
 				if err != nil {
@@ -169,13 +232,6 @@ automatically resolving target service, path parameters, and authorization token
 					return exitcode.Wrap(exitcode.Usage, fmt.Errorf("failed to populate query params: %w", err))
 				}
 			}
-
-			// 3. Build and merge Request Headers
-			headersParams, err := readJsonOrFile(headersJsonFlag)
-			if err != nil {
-				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("invalid --headers-json: %w", err))
-			}
-			mergeAmpersandPairs(headersParams, headersFlags)
 
 			if len(headersParams) > 0 && refs.ReqHeaders != nil {
 				headersBytes, err := json.Marshal(headersParams)
@@ -187,11 +243,6 @@ automatically resolving target service, path parameters, and authorization token
 				}
 			}
 
-			// 4. Populate Request Body
-			rawBody := bodyFlag
-			if rawBody == "" {
-				rawBody = bodyJsonFlag
-			}
 			if rawBody != "" && refs.ReqBody != nil {
 				if strings.HasPrefix(rawBody, "@") {
 					content, err := os.ReadFile(strings.TrimPrefix(rawBody, "@"))
@@ -265,7 +316,7 @@ automatically resolving target service, path parameters, and authorization token
 	cmd.Flags().StringArrayVar(&headersFlags, "headers", nil, "Request headers as 'k=v&x=y' (repeatable)")
 	cmd.Flags().StringVar(&headersJsonFlag, "headers-json", "", "Request headers as JSON string or @filepath")
 	cmd.Flags().StringVar(&bodyFlag, "body", "", "Request payload JSON string or @filepath")
-	cmd.Flags().StringVar(&bodyJsonFlag, "body-json", "", "Request payload JSON string or @filepath (alias for --body)")
+	cmd.Flags().StringVar(&reqJsonFlag, "req-json", "", "Complete composite request JSON string, @filepath, or @- for stdin")
 
 	return cmd
 }

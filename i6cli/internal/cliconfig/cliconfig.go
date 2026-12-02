@@ -4,12 +4,14 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net/http"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 
 	"github.com/infinity6-ai/gox/commonz/configz"
+	"github.com/infinity6-ai/gox/commonz/httpexecz"
 	"github.com/infinity6-ai/gox/commonz/urlz"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/sdkgo/client"
@@ -43,6 +45,12 @@ var (
 
 	// PropDataset overrides the target dataset identifier.
 	PropDataset = configz.Create("I6_CLI_DATASET", "")
+
+	// PropHttpTraceDir specifies a directory where runnable curl scripts reproducing HTTP requests are written.
+	PropHttpTraceDir = configz.Create("I6_CLI_HTTP_TRACE_DIR", "")
+
+	// PropHttpExec overrides the executable binary for HTTP transactions (defaults to curl).
+	PropHttpExec = configz.Create("I6_CLI_HTTP_EXEC", "")
 )
 
 type contextKeyConfigDir struct{}
@@ -230,7 +238,11 @@ func ResolveTokensSqliteUrl(profile string, ctx ...context.Context) (*urlz.Url, 
 		return nil, err
 	}
 	dbPath := filepath.Join(pDir, "tokens.db")
-	u, err := urlz.Parse("file://" + filepath.ToSlash(dbPath))
+	cleanPath := filepath.ToSlash(dbPath)
+	if !strings.HasPrefix(cleanPath, "/") {
+		cleanPath = "/" + cleanPath
+	}
+	u, err := urlz.Parse("file://" + cleanPath)
 	if err != nil {
 		return nil, fmt.Errorf("failed to parse profile tokens sqlite url: %w", err)
 	}
@@ -392,6 +404,29 @@ func NewClient(profile string, ctx ...context.Context) (*client.I6Client, error)
 		Cache: config.CacheOptions{
 			Dir: cacheDir,
 		},
+	}
+
+	// Support external HTTP execution and request dumps via httpexecz
+	dumpDir := os.Getenv("I6_CLI_HTTP_TRACE_DIR")
+	if prop, err := PropHttpTraceDir.Get(c); err == nil && prop != "" {
+		dumpDir = prop
+	}
+	execCmd := os.Getenv("I6_CLI_HTTP_EXEC")
+	if prop, err := PropHttpExec.Get(c); err == nil && prop != "" {
+		execCmd = prop
+	}
+
+	dumpDir = strings.TrimSpace(dumpDir)
+	execCmd = strings.TrimSpace(execCmd)
+
+	if dumpDir != "" || execCmd != "" {
+		execOpts := httpexecz.Options{
+			Command:   execCmd,
+			OutScript: dumpDir,
+		}
+		opts.Http.GetClient = func(ctx context.Context) *http.Client {
+			return httpexecz.NewClient(execOpts)
+		}
 	}
 
 	cli, err := client.New(c, opts)

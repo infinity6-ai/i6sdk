@@ -23,6 +23,9 @@ const (
 	// FormatJSON renders indented JSON for programmatic processing and jq.
 	FormatJSON Format = "json"
 
+	// FormatJSONC renders compact single-line JSON without indentation.
+	FormatJSONC Format = "jsonc"
+
 	// FormatQuiet outputs only primary identifiers, suppressing tables and headers.
 	FormatQuiet Format = "quiet"
 
@@ -35,6 +38,7 @@ var AllFormats = []Format{
 	FormatTable,
 	FormatTSV,
 	FormatJSON,
+	FormatJSONC,
 	FormatQuiet,
 	FormatRaw,
 }
@@ -51,12 +55,12 @@ func ParseFormat(s string, defaultFormat ...Format) (Format, error) {
 
 	f := Format(trimmed)
 	switch f {
-	case FormatTable, FormatTSV, FormatJSON, FormatQuiet, FormatRaw:
+	case FormatTable, FormatTSV, FormatJSON, FormatJSONC, FormatQuiet, FormatRaw:
 		return f, nil
 	default:
 		return "", exitcode.New(
 			exitcode.Usage,
-			fmt.Sprintf("invalid format %q: expected one of table, tsv, json, quiet, raw", s),
+			fmt.Sprintf("invalid format %q: expected one of table, tsv, json, jsonc, quiet, raw", s),
 		)
 	}
 }
@@ -86,8 +90,8 @@ func Render(w io.Writer, f Format, d Data) error {
 		return renderTable(w, d)
 	case FormatTSV:
 		return renderTSV(w, d)
-	case FormatJSON:
-		return renderJSON(w, d)
+	case FormatJSON, FormatJSONC:
+		return renderJSON(w, d, f)
 	case FormatQuiet:
 		return renderQuiet(w, d)
 	case FormatRaw:
@@ -136,7 +140,7 @@ func renderTSV(w io.Writer, d Data) error {
 	return nil
 }
 
-func renderJSON(w io.Writer, d Data) error {
+func renderJSON(w io.Writer, d Data, f Format) error {
 	target := d.JSON
 	if target == nil {
 		// Fallback: build an array of maps from Headers and Rows
@@ -155,7 +159,13 @@ func renderJSON(w io.Writer, d Data) error {
 		target = list
 	}
 
-	bytes, err := json.MarshalIndent(target, "", "  ")
+	var bytes []byte
+	var err error
+	if f == FormatJSONC {
+		bytes, err = json.Marshal(target)
+	} else {
+		bytes, err = json.MarshalIndent(target, "", "  ")
+	}
 	if err != nil {
 		return fmt.Errorf("failed to marshal json output: %w", err)
 	}

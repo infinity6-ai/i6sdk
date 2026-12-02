@@ -12,6 +12,7 @@ import (
 	"github.com/infinity6-ai/gox/schemaz/schemamold"
 	"github.com/infinity6-ai/gox/schemaz/typeastz"
 	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepyschema"
+	"github.com/infinity6-ai/i6sdk/forgez/forgesample"
 	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
 )
@@ -148,11 +149,26 @@ func Write(ctx context.Context, sdkFuncs []*moldsdkfunc.SdkFunc) string {
 
 	var b strings.Builder
 
+	writeln(&b, "class FuncSamples:")
+	writeln(&b, "    \"\"\"Sample request dictionaries for i6 SDK functions.\"\"\"")
+	for _, fn := range sdkFuncs {
+		writeln(&b, "")
+		var decl strings.Builder
+		writeFuncSampleDecl(&decl, fn)
+		writeln(&b, "%s", indent(decl.String(), "    "))
+	}
+
+	writeln(&b, "")
+	writeln(&b, "")
 	writeln(&b, "class SdkFuncs:")
 	writeln(&b, "    \"\"\"Auto-generated SDK workflow functions.\"\"\"")
 	writeln(&b, "")
 	writeln(&b, "    def __init__(self, services: Any) -> None:")
 	writeln(&b, "        self._services = services")
+	writeln(&b, "        self.samples = FuncSamples()")
+	writeln(&b, "")
+	writeln(&b, "    def __call__(self) -> \"SdkFuncs\":")
+	writeln(&b, "        return self")
 
 	for _, fn := range sdkFuncs {
 		writeln(&b, "")
@@ -282,3 +298,25 @@ func Write(ctx context.Context, sdkFuncs []*moldsdkfunc.SdkFunc) string {
 
 	return b.String()
 }
+
+func writeFuncSampleDecl(b *strings.Builder, fn *moldsdkfunc.SdkFunc) {
+	funcId := fn.Spec.CamelId
+	methodName := funcName(funcId, fn.Spec.Version)
+	tdfs := forgesample.IndexTypedefs(&fn.Typedefs)
+	visited := make(map[string]bool)
+
+	out := make(map[string]any)
+	if fn.Req.Input.Head != nil {
+		out["input"] = forgesample.SampleFromType(fn.Req.Input.Head.Typ, tdfs, visited)
+	}
+	if fn.Req.Partitions.Head != nil {
+		out["partitions"] = forgesample.SampleFromType(fn.Req.Partitions.Head.Typ, tdfs, visited)
+	}
+
+	pyLiteral := forgesample.ToPythonLiteral(out)
+
+	writeln(b, "def %s(self) -> Dict[str, Any]:", methodName)
+	writeln(b, "    \"\"\"Sample request for %s.\"\"\"", methodName)
+	writeln(b, "    return %s", pyLiteral)
+}
+

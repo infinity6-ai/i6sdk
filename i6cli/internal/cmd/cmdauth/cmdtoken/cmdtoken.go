@@ -27,7 +27,7 @@ func New(ctx context.Context) *cobra.Command {
 	)
 
 	cmd := &cobra.Command{
-		Use:   "token [<token-string> | -]",
+		Use:   "token <token-string | ->",
 		Short: "Ingest and activate a credentials token into active profile",
 		Long: `Universally ingests and activates a credential token into the active profile's tokens.db.
 
@@ -41,7 +41,7 @@ Use '-' to read the token string from standard input (stdin).
 With --offline, network verification is bypassed and the token is parsed and stored locally.`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
-		Args:          cobra.MaximumNArgs(1),
+		Args:          cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c := cmd.Context()
 			if c == nil {
@@ -52,21 +52,21 @@ With --offline, network verification is bypassed and the token is parsed and sto
 			profile := cliconfig.ResolveProfile(profileFlag, c)
 
 			var tokenStr string
-			if len(args) == 1 && args[0] != "-" {
-				tokenStr = strings.TrimSpace(args[0])
-			} else {
+			if args[0] == "-" {
 				// Read from stdin
 				inputBytes, err := io.ReadAll(cmd.InOrStdin())
 				if err != nil {
 					return fmt.Errorf("failed to read token from stdin: %w", err)
 				}
 				tokenStr = strings.TrimSpace(string(inputBytes))
+			} else {
+				tokenStr = strings.TrimSpace(args[0])
 			}
 
 			if tokenStr == "" {
 				return exitcode.New(
 					exitcode.Usage,
-					"token string cannot be empty: provide token as argument or pipe via stdin",
+					"token string cannot be empty",
 				)
 			}
 

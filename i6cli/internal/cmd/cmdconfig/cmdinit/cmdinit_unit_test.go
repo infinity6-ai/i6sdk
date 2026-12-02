@@ -24,7 +24,7 @@ func TestUnitCmdInit(t *testing.T) {
 		ctx := cliconfig.WithConfigDir(t.Context(), t.TempDir())
 
 		cmd := cmdinit.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", "main", "Profile")
+		cmd.PersistentFlags().String("profile", "main", "Profile")
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
 		cmd.SetArgs(s.args)
@@ -79,18 +79,18 @@ func TestUnitCmdInit(t *testing.T) {
 
 		// First initialization succeeds
 		cmd1 := cmdinit.New(ctx)
-		cmd1.PersistentFlags().StringP("profile", "p", "main", "Profile")
+		cmd1.PersistentFlags().String("profile", "main", "Profile")
 		require.NoError(t, cmd1.ExecuteContext(ctx))
 
 		// Second initialization fails without force
 		cmd2 := cmdinit.New(ctx)
-		cmd2.PersistentFlags().StringP("profile", "p", "main", "Profile")
+		cmd2.PersistentFlags().String("profile", "main", "Profile")
 		err := cmd2.ExecuteContext(ctx)
 		require.Error(t, err)
 		require.Equal(t, exitcode.Usage, exitcode.Code(err))
 		require.Contains(t, err.Error(), "already exists")
 
-		// Third initialization succeeds with force
+		// Third initialization succeeds with force flag -f
 		cmd3 := cmdinit.New(ctx)
 		cmd3.PersistentFlags().StringP("profile", "p", "main", "Profile")
 		cmd3.SetArgs([]string{"-f", "--dataset", "overwritten-ds"})

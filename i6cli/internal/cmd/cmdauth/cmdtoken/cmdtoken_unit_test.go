@@ -30,13 +30,13 @@ func TestUnitCmdToken(t *testing.T) {
 
 		profile := "robot-worker"
 		cmd := cmdtoken.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
 		cmd.SetArgs([]string{
-			"-p", profile,
+			"--profile", profile,
 			"--offline",
 			"--dataset", "test-fashion",
 			privKeyB64,
@@ -59,7 +59,7 @@ func TestUnitCmdToken(t *testing.T) {
 
 		profile := "stdin-profile"
 		cmd := cmdtoken.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "json", "Format")
 
 		inBuf := strings.NewReader(privKeyB64)
@@ -67,7 +67,7 @@ func TestUnitCmdToken(t *testing.T) {
 		cmd.SetIn(inBuf)
 		cmd.SetOut(outBuf)
 		cmd.SetArgs([]string{
-			"-p", profile,
+			"--profile", profile,
 			"--offline",
 			"--dataset", "piped-ds",
 			"-",
@@ -85,7 +85,7 @@ func TestUnitCmdToken(t *testing.T) {
 		ctx := cliconfig.WithConfigDir(t.Context(), t.TempDir())
 
 		cmd := cmdtoken.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", "main", "Profile")
+		cmd.PersistentFlags().String("profile", "main", "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 		cmd.SetIn(strings.NewReader("   "))
 		cmd.SetArgs([]string{"-"})
@@ -95,4 +95,17 @@ func TestUnitCmdToken(t *testing.T) {
 		require.Equal(t, exitcode.Usage, exitcode.Code(err))
 		require.Contains(t, err.Error(), "token string cannot be empty")
 	})
+
+	t.Run("Fails when no arguments are provided", func(t *testing.T) {
+		ctx := cliconfig.WithConfigDir(t.Context(), t.TempDir())
+
+		cmd := cmdtoken.New(ctx)
+		cmd.PersistentFlags().String("profile", "main", "Profile")
+		cmd.SetArgs([]string{})
+
+		err := cmd.ExecuteContext(ctx)
+		require.Error(t, err)
+		require.Contains(t, err.Error(), "accepts 1 arg(s), received 0")
+	})
 }
+

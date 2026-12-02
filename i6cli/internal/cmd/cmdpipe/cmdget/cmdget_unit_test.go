@@ -65,12 +65,12 @@ func TestUnitPipeGet(t *testing.T) {
 		}, ctx))
 
 		cmd := cmdget.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"-p", profile, "pipe-101"})
+		cmd.SetArgs([]string{"--profile", profile, "pipe-101"})
 
 		err := cmd.ExecuteContext(ctx)
 		require.NoError(t, err)
@@ -94,12 +94,12 @@ func TestUnitPipeGet(t *testing.T) {
 		}, ctx))
 
 		cmd := cmdget.New(ctx)
-		cmd.PersistentFlags().StringP("profile", "p", profile, "Profile")
+		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"-p", profile, "pipe-999"})
+		cmd.SetArgs([]string{"--profile", profile, "pipe-999"})
 
 		err := cmd.ExecuteContext(ctx)
 		require.Error(t, err)

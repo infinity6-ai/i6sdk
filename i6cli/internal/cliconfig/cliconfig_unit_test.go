@@ -1,9 +1,15 @@
 package cliconfig_test
 
 import (
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 
+	"github.com/infinity6-ai/gox/httpz/httpzrequest"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/sdkgo/config"
@@ -322,4 +328,59 @@ func TestUnitResolveDataset(t *testing.T) {
 			wantErr: true,
 		})
 	})
+}
+
+func TestUnitNewClientHttpexecz(t *testing.T) {
+	if _, err := exec.LookPath("curl"); err != nil {
+		t.Skip("curl not available in PATH, skipping httpexecz test")
+	}
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"status":"ok"}`))
+	}))
+	defer srv.Close()
+
+	dumpDir := t.TempDir()
+	configDir := t.TempDir()
+
+	ctx := cliconfig.WithConfigDir(t.Context(), configDir)
+	t.Setenv("I6_CLI_HTTP_TRACE_DIR", dumpDir)
+	t.Setenv("I6_CLI_HTTP_EXEC", "curl")
+
+	profile := "curl-test-prof"
+	err := cliconfig.SaveConfig(profile, &cliconfig.Config{
+		DecsuiteUrl: srv.URL,
+		UserzUrl:    srv.URL,
+	}, ctx)
+	require.NoError(t, err)
+
+	client, err := cliconfig.NewClient(profile, ctx)
+	require.NoError(t, err)
+	require.NotNil(t, client)
+
+	// Perform a request using the client
+	req := httpzrequest.New(http.MethodGet, "/test/path")
+	resp, err := client.DecsuiteClient().Do(ctx, req)
+	require.NoError(t, err)
+	defer resp.Body.Close()
+	require.Equal(t, http.StatusOK, resp.StatusCode)
+
+	// Verify dumpDir contains the generated .sh curl script!
+	files, err := os.ReadDir(dumpDir)
+	require.NoError(t, err)
+	require.NotEmpty(t, files)
+
+	var hasSh bool
+	for _, f := range files {
+		if strings.HasSuffix(f.Name(), ".sh") {
+			hasSh = true
+			content, err := os.ReadFile(filepath.Join(dumpDir, f.Name()))
+			require.NoError(t, err)
+			require.Contains(t, string(content), "curl")
+			require.Contains(t, string(content), srv.URL)
+			break
+		}
+	}
+	require.True(t, hasSh, "expected .sh curl dump script in dumpDir")
 }

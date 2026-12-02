@@ -44,7 +44,17 @@ func TestUnitWrite(t *testing.T) {
 
 	t.Run("with client infer sdk func", func(t *testing.T) {
 		parsed := forgejssdkfunc.NewSdk().ParseSdkFunc(ctx, &inferzrelevancefashionfbt.Func{})
-		want := `class SdkFuncs {
+		want := `class FuncSamples {
+  /**
+   * Sample request for productRelevanceFashionFbtV1
+   * @returns {sdkFuncProductRelevanceFashionFbtReq}
+   */
+  productRelevanceFashionFbtV1() {
+    return {"input":{"dataset":"","session_id":"","skus":[{"sku_id":""}],"user_id":""},"partitions":{"store_id":""}};
+  }
+}
+
+class SdkFuncs {
 
   /**
    * Constructs an SdkFuncs instance.
@@ -56,6 +66,7 @@ func TestUnitWrite(t *testing.T) {
      * @type {Services}
      */
     this._services = services;
+    this.samples = new FuncSamples();
   }
 
   /**
@@ -97,7 +108,7 @@ func TestUnitWrite(t *testing.T) {
   }
 }
 
-export { SdkFuncs };
+export { SdkFuncs, FuncSamples };
 `
 		check(t, testScenario{
 			in:   []*moldsdkfunc.SdkFunc{parsed},
@@ -145,7 +156,17 @@ export { SdkFuncs };
 		require.Equal(t, "models.CustomInput", props[0].GoTyp)
 		require.Equal(t, "models.CustomPartitions", props[1].GoTyp)
 
-		want := `class SdkFuncs {
+		want := `class FuncSamples {
+  /**
+   * Sample request for productCustomTaskV1
+   * @returns {sdkFuncProductCustomTaskReq}
+   */
+  productCustomTaskV1() {
+    return {"input":"","partitions":""};
+  }
+}
+
+class SdkFuncs {
 
   /**
    * Constructs an SdkFuncs instance.
@@ -157,6 +178,7 @@ export { SdkFuncs };
      * @type {Services}
      */
     this._services = services;
+    this.samples = new FuncSamples();
   }
 
   /**
@@ -194,7 +216,7 @@ export { SdkFuncs };
   }
 }
 
-export { SdkFuncs };
+export { SdkFuncs, FuncSamples };
 `
 		check(t, testScenario{
 			in:   []*moldsdkfunc.SdkFunc{fn},
@@ -204,7 +226,17 @@ export { SdkFuncs };
 
 	t.Run("with client query sdk func", func(t *testing.T) {
 		parsed := forgejssdkfunc.NewSdk().ParseSdkFunc(ctx, &relevancefashiondashfunnel.Func{})
-		want := `class SdkFuncs {
+		want := `class FuncSamples {
+  /**
+   * Sample request for productRelevanceFashionDashFunnelV1
+   * @returns {sdkFuncProductRelevanceFashionDashFunnelReq}
+   */
+  productRelevanceFashionDashFunnelV1() {
+    return {"input":{"dataset":"","params":{"max_year_month":"","min_year_month":""}},"partitions":{"store_id":""}};
+  }
+}
+
+class SdkFuncs {
 
   /**
    * Constructs an SdkFuncs instance.
@@ -216,6 +248,7 @@ export { SdkFuncs };
      * @type {Services}
      */
     this._services = services;
+    this.samples = new FuncSamples();
   }
 
   /**
@@ -241,7 +274,7 @@ export { SdkFuncs };
   }
 }
 
-export { SdkFuncs };
+export { SdkFuncs, FuncSamples };
 `
 		check(t, testScenario{
 			in:   []*moldsdkfunc.SdkFunc{parsed},
@@ -251,7 +284,17 @@ export { SdkFuncs };
 
 	t.Run("with client query sdk func without params", func(t *testing.T) {
 		parsed := forgejssdkfunc.NewSdk().ParseSdkFunc(ctx, &relevancefashiondashlistshowcasecategories.Func{})
-		want := `class SdkFuncs {
+		want := `class FuncSamples {
+  /**
+   * Sample request for productRelevanceFashionDashListShowcaseCategoriesV1
+   * @returns {sdkFuncProductRelevanceFashionDashListShowcaseCategoriesReq}
+   */
+  productRelevanceFashionDashListShowcaseCategoriesV1() {
+    return {"input":{"dataset":""},"partitions":{"store_id":""}};
+  }
+}
+
+class SdkFuncs {
 
   /**
    * Constructs an SdkFuncs instance.
@@ -263,6 +306,7 @@ export { SdkFuncs };
      * @type {Services}
      */
     this._services = services;
+    this.samples = new FuncSamples();
   }
 
   /**
@@ -287,7 +331,7 @@ export { SdkFuncs };
   }
 }
 
-export { SdkFuncs };
+export { SdkFuncs, FuncSamples };
 `
 		check(t, testScenario{
 			in:   []*moldsdkfunc.SdkFunc{parsed},

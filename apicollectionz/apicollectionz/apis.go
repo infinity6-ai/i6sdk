@@ -1,4 +1,4 @@
-//go:generate go run github.com/infinity6-ai/i6sdk/mold@latest apisgen .
+//go:generate go run ../../mold apisgen .
 package apicollectionz
 
 import (
@@ -8,6 +8,7 @@ import (
 
 	"github.com/infinity6-ai/gox/routez/apiz"
 	"github.com/infinity6-ai/gox/routez/sampleroutez/routezsamplefraction"
+	_ "github.com/infinity6-ai/gox/schemaz/schemaz"
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapicustomerportalcreate"
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapidatasetlist"
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapidatasetsolutions"
@@ -123,6 +124,7 @@ type SdkApis struct {
 	userapitokencheck.UserTokenCheckId
 
 	Invoker InvokerFunc
+	Samples ApiSamples
 }
 
 func (a *SdkApis) RoutezSampleFraction(ctx context.Context, api *routezsamplefraction.FractionApi) (int, error) {

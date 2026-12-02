@@ -26,6 +26,19 @@ jobs:
           go-version: "1.26"
           cache: false
 
+      - name: Verify Edge Version Incremented
+        if: github.ref_name == 'next'
+        run: |
+          CURRENT_VERSION="$(cd versionz && go run . version)"
+          REMOTE_VERSION="$(curl -fsSL https://sdk.lp.infinity6.ai/release/i6/edge/version.json 2>/dev/null | jq -r .version || true)"
+          echo "Current Version: $CURRENT_VERSION"
+          echo "Remote Edge Version: $REMOTE_VERSION"
+          if [ -n "$REMOTE_VERSION" ] && [ "$REMOTE_VERSION" != "null" ] && [ "$REMOTE_VERSION" = "$CURRENT_VERSION" ]; then
+            echo "Error: Version $CURRENT_VERSION has already been released to the edge channel!" >&2
+            echo "Run './build.sh version-inc' before merging to edge." >&2
+            exit 1
+          fi
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -84,6 +97,17 @@ jobs:
           tar -czf "dist/i6sdkweb-${VERSION}.tar.gz" -C sdkweb/dist .
           cp "dist/i6sdkweb-${VERSION}.tar.gz" dist/i6sdkweb-latest.tar.gz
 
+      # CLI package builds
+      - name: Build CLI Edge Distribution
+        if: github.ref_name == 'next'
+        run: |
+          (cd i6cli && ./build.sh bundle)
+
+      - name: Build CLI Tagged Distribution
+        if: startsWith(github.ref_name, 'v') && !contains(github.ref_name, '/')
+        run: |
+          (cd i6cli && ./build.sh release)
+
       - name: Upload Release Artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -96,6 +120,13 @@ jobs:
         with:
           name: sdkweb-dist
           path: sdkweb/dist/
+          retention-days: 1
+
+      - name: Upload CLI Pages Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: i6cli-dist
+          path: i6cli/dist/
           retention-days: 1
 
   publish-release:
@@ -119,6 +150,12 @@ jobs:
         with:
           name: sdkweb-dist
           path: sdkweb-dist
+
+      - name: Download CLI Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: i6cli-dist
+          path: i6cli-dist
 
       # -----------------------------------------------------------------
       # Case 1: Push to 'next' branch -> Update in-place pre-release
@@ -174,6 +211,22 @@ jobs:
           rm -rf gh-pages-staging/release/sdkweb/latest/*
           cp -r sdkweb-dist/* "gh-pages-staging/release/sdkweb/${GITHUB_REF_NAME}/"
           cp -r sdkweb-dist/* gh-pages-staging/release/sdkweb/latest/
+
+      - name: Prepare Edge CLI for GitHub Pages
+        if: github.ref_name == 'next'
+        run: |
+          mkdir -p gh-pages-staging/release/i6/edge
+          rm -rf gh-pages-staging/release/i6/edge/*
+          cp -r i6cli-dist/* gh-pages-staging/release/i6/edge/
+          cp i6cli/install.sh gh-pages-staging/install.sh
+
+      - name: Prepare Tagged CLI for GitHub Pages
+        if: startsWith(github.ref_name, 'v') && !contains(github.ref_name, '/')
+        run: |
+          mkdir -p gh-pages-staging/release/i6/latest
+          rm -rf gh-pages-staging/release/i6/latest/*
+          cp -r i6cli-dist/* gh-pages-staging/release/i6/latest/
+          cp i6cli/install.sh gh-pages-staging/install.sh
 
       - name: Generate Static Directory Listings (index.html)
         run: |

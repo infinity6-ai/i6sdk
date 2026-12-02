@@ -23,6 +23,7 @@ func TestUnitFuncsDescribe(t *testing.T) {
 		out := outBuf.String()
 		require.Contains(t, out, "product-relevance-fashion-dash-funnel")
 		require.Contains(t, out, "client_query")
+		require.Contains(t, out, "Sample Request")
 	})
 
 	t.Run("Describes function by suffix alias in JSON format", func(t *testing.T) {
@@ -40,6 +41,7 @@ func TestUnitFuncsDescribe(t *testing.T) {
 		require.Contains(t, out, `"id": "product-relevance-fashion-dash-funnel"`)
 		require.Contains(t, out, `"schema_partitions"`)
 		require.Contains(t, out, `"schema_output"`)
+		require.Contains(t, out, `"sample"`)
 	})
 
 	t.Run("Fails with NotFound for unknown function", func(t *testing.T) {

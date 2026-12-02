@@ -12,6 +12,7 @@ import (
 	"github.com/infinity6-ai/gox/routez/apispecz"
 	"github.com/infinity6-ai/gox/schemaz/schemamold"
 	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepyschema"
+	"github.com/infinity6-ai/i6sdk/forgez/forgesample"
 )
 
 func NewSdk() *apispecz.Parser {
@@ -73,11 +74,26 @@ func Write(ctx context.Context, apis []*apispecz.Api) string {
 
 	var b strings.Builder
 
+	writeln(&b, "class ApiSamples:")
+	writeln(&b, "    \"\"\"Sample request dictionaries for i6 API endpoints.\"\"\"")
+	for _, api := range apis {
+		writeln(&b, "")
+		var decl strings.Builder
+		writeApiSampleDecl(&decl, api)
+		writeln(&b, "%s", indent(decl.String(), "    "))
+	}
+
+	writeln(&b, "")
+	writeln(&b, "")
 	writeln(&b, "class Apis:")
 	writeln(&b, "    \"\"\"Auto-generated API client methods for i6 services.\"\"\"")
 	writeln(&b, "")
 	writeln(&b, "    def __init__(self, services: Any) -> None:")
 	writeln(&b, "        self._services = services")
+	writeln(&b, "        self.samples = ApiSamples()")
+	writeln(&b, "")
+	writeln(&b, "    def __call__(self) -> \"Apis\":")
+	writeln(&b, "        return self")
 
 	for _, api := range apis {
 		writeln(&b, "")
@@ -87,6 +103,33 @@ func Write(ctx context.Context, apis []*apispecz.Api) string {
 	}
 
 	return b.String()
+}
+
+func writeApiSampleDecl(b *strings.Builder, api *apispecz.Api) {
+	apiId := api.Spec.CamelId
+	methodName := funcName(apiId)
+	tdfs := forgesample.IndexTypedefs(&api.Typedefs)
+	visited := make(map[string]bool)
+
+	out := make(map[string]any)
+	if api.Req.Params.Head != nil {
+		out["params"] = forgesample.SampleFromType(api.Req.Params.Head.Typ, tdfs, visited)
+	}
+	if api.Req.Query.Head != nil {
+		out["query"] = forgesample.SampleFromType(api.Req.Query.Head.Typ, tdfs, visited)
+	}
+	if api.Req.Headers.Head != nil {
+		out["headers"] = forgesample.SampleFromType(api.Req.Headers.Head.Typ, tdfs, visited)
+	}
+	if api.Req.Payload.Head != nil {
+		out["payload"] = forgesample.SampleFromType(api.Req.Payload.Head.Typ, tdfs, visited)
+	}
+
+	pyLiteral := forgesample.ToPythonLiteral(out)
+
+	writeln(b, "def %s(self) -> Dict[str, Any]:", methodName)
+	writeln(b, "    \"\"\"Sample request for %s.\"\"\"", methodName)
+	writeln(b, "    return %s", pyLiteral)
 }
 
 func writeApiDecl(b *strings.Builder, api *apispecz.Api) {

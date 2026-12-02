@@ -24,9 +24,8 @@ var logger = logz.Create(tlogger(true))
 // New constructs the 'dataset-access' command under 'tokens'.
 func New(ctx context.Context) *cobra.Command {
 	cmd := &cobra.Command{
-		Use:     "dataset-access",
-		Aliases: []string{"bearer"},
-		Short:   "Manage short-lived dataset access tokens cached in profile",
+		Use:   "dataset-access",
+		Short: "Manage short-lived dataset access tokens cached in profile",
 		Long: `Manages short-lived bearer access tokens cached in the active profile's tokens.db.
 A profile can cache tokens across multiple datasets concurrently.`,
 	}
