@@ -20,9 +20,9 @@ from typing import (
 )
 
 if TYPE_CHECKING:
-    from .services import I6Client
+    from .services import Sdk
 
-from .config import I6SdkConfig
+from .config import SdkConfig
 from .exceptions import I6ApiError, I6ConnectionError
 
 T = TypeVar("T")
@@ -127,12 +127,12 @@ def extract_dataset_from_url(url_str: str) -> Optional[str]:
 class Invoker:
     """HTTP dispatch engine executing requests using urllib.request."""
 
-    def __init__(self, services: I6Client) -> None:
+    def __init__(self, services: Sdk) -> None:
         self._services = services
 
     def invoke(self, opts: Union[InvokeOptions, Dict[str, Any]]) -> Tuple[int, Dict[str, str], str]:
         """Executes the HTTP call and returns (status, headers, text)."""
-        config: I6SdkConfig = self._services.config()
+        config: SdkConfig = self._services.config()
 
         # 1. Target URL
         if raw_url := opts.get("url"):

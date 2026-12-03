@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/infinity6-ai/i6sdk/versionz/version"
+	"github.com/infinity6-ai/i6sdk/sdkgo/version"
 	"github.com/spf13/cobra"
 )
 

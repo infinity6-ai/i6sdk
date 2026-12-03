@@ -8,23 +8,29 @@ import (
 	"strings"
 
 	"github.com/infinity6-ai/gox/fsz/fsz/fszsignmethod"
-	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapisignedurl"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/laketbpathz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkgo/internal/fszcache"
 	"github.com/infinity6-ai/i6sdk/sdkgo/internal/sqlitez"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
 
 // QueryOptions holds execution options for analytical SQLite dash queries.
 type QueryOptions struct {
-	Dataset    string            `json:"dataset"`
-	DashName   string            `json:"dash_name"`
-	Table      string            `json:"table,omitempty"`
+	// Dataset is the target dataset name.
+	Dataset string `json:"dataset"`
+	// DashName identifies the named SQL query within the dashboard table.
+	DashName string `json:"dash_name"`
+	// Table is the analytical dashboard table name or path.
+	Table string `json:"table,omitempty"`
+	// Partitions filters the query to specific key-value partition values.
 	Partitions map[string]string `json:"partitions,omitempty"`
-	Params     any               `json:"params,omitempty"`
-	SqliteUrl  string            `json:"sqlite_url,omitempty"`
+	// Params provides optional query parameter values.
+	Params any `json:"params,omitempty"`
+	// SqliteUrl provides an optional direct download/local URL for the SQLite database.
+	SqliteUrl string `json:"sqlite_url,omitempty"`
 }
 
 // PartitionPath builds a canonical hive partition path (e.g. k1=v1/k2=v2) from a partitions map.
@@ -98,7 +104,7 @@ func (c *Client) ResolveSqliteUrl(ctx context.Context, opts QueryOptions) (strin
 
 	table := opts.Table
 	if table == "" {
-		table = "results.relevance-fashion-store-dash"
+		return "", fmt.Errorf("dash: table is required to resolve sqlite url")
 	}
 
 	partStr := PartitionPath(opts.Partitions)
@@ -179,6 +185,15 @@ func (c *Client) QueryRaw(ctx context.Context, opts QueryOptions) ([]byte, error
 	}
 
 	return conn.NamedJsonQuery(ctx, opts.DashName, queryParams...)
+}
+
+// Query executes a named SQLite analytical query and returns raw unmarshaled JSON rows.
+func (c *Client) Query(ctx context.Context, opts QueryOptions) (map[string]any, error) {
+	var out map[string]any
+	if err := c.QueryInto(ctx, &out, opts); err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 // QueryInto executes QueryRaw and unmarshals the JSON result directly into target.

@@ -47,7 +47,7 @@ class Fetcher(Protocol):
 
 
 @dataclass
-class I6SdkConfig:
+class SdkConfig:
     """Configuration options for Infinity6 SDK client."""
 
     serv_urls: Dict[str, str] = field(
@@ -65,11 +65,11 @@ class I6SdkConfig:
     fetcher: Optional[Fetcher] = None
 
 
-DEFAULT_CONFIG = I6SdkConfig()
+DEFAULT_CONFIG = SdkConfig()
 
 
-def load_config_from_env() -> I6SdkConfig:
-    """Creates an I6SdkConfig populated from environment variables."""
+def load_config_from_env() -> SdkConfig:
+    """Creates an SdkConfig populated from environment variables."""
     serv_urls = {
         "decsuite": os.environ.get("I6_SDK_DECSUITE_URL", DEFAULT_DECSUITE_URL),
         "tfinfer": os.environ.get("I6_SDK_TFINFER_URL", DEFAULT_TFINFER_URL),
@@ -78,7 +78,7 @@ def load_config_from_env() -> I6SdkConfig:
 
     cache_dir = os.environ.get("I6_SDK_CACHE_DIR")
 
-    return I6SdkConfig(
+    return SdkConfig(
         serv_urls=serv_urls,
         cache_dir=cache_dir,
     )

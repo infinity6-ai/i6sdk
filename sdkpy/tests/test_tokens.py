@@ -5,7 +5,7 @@ import time
 import unittest
 from pathlib import Path
 
-from i6sdkpy import I6Client, I6SdkConfig, create_client
+from i6sdkpy import Sdk, SdkConfig, create_client
 from i6sdkpy.tokens import MemoryTokenStorage, SqliteTokenStorage, UserToken
 
 
@@ -52,7 +52,7 @@ class TestTokens(unittest.TestCase):
             storage2.close()
 
     def test_tokens_manager(self) -> None:
-        client = I6Client(I6SdkConfig())
+        client = Sdk(SdkConfig())
         self.assertIsNone(client.tokens().get_token())
 
         user_token: UserToken = {
@@ -94,7 +94,7 @@ class TestTokens(unittest.TestCase):
                 })
             return 404, {}, ""
 
-        client = I6Client(I6SdkConfig(fetcher=mock_fetcher))
+        client = Sdk(SdkConfig(fetcher=mock_fetcher))
         # Set expired access token but valid refresh token
         client.tokens().set_user_token({
             "user_access_token": "old-expired-token",
@@ -109,7 +109,7 @@ class TestTokens(unittest.TestCase):
         self.assertEqual(len(calls), 1)
 
     def test_is_access_token_expired(self) -> None:
-        client = I6Client(I6SdkConfig())
+        client = Sdk(SdkConfig())
         tokens = client.tokens()
 
         self.assertTrue(tokens.is_access_token_expired(None))
@@ -138,7 +138,7 @@ class TestTokens(unittest.TestCase):
         self.assertTrue(tokens.is_access_token_expired(expired))
 
     def test_is_refresh_token_expired(self) -> None:
-        client = I6Client(I6SdkConfig())
+        client = Sdk(SdkConfig())
         tokens = client.tokens()
 
         self.assertTrue(tokens.is_refresh_token_expired(None))
@@ -185,7 +185,7 @@ class TestTokens(unittest.TestCase):
                 })
             return 404, {}, ""
 
-        client = I6Client(I6SdkConfig(fetcher=mock_fetcher))
+        client = Sdk(SdkConfig(fetcher=mock_fetcher))
         client.tokens().set_user_token({
             "user_access_token": "old-expired-token",
             "user_refresh_token": "valid-refresh-token",
@@ -220,7 +220,7 @@ class TestTokens(unittest.TestCase):
                 })
             return 404, {}, ""
 
-        client = I6Client(I6SdkConfig(fetcher=mock_fetcher))
+        client = Sdk(SdkConfig(fetcher=mock_fetcher))
         client.tokens().set_user_token({
             "user_access_token": "expired-token",
             "user_refresh_token": "valid-rf",
@@ -238,7 +238,7 @@ class TestTokens(unittest.TestCase):
         self.assertEqual(len(calls), 1)
 
     def test_dataset_refresh_token_management(self) -> None:
-        client = I6Client(I6SdkConfig())
+        client = Sdk(SdkConfig())
         tokens = client.tokens()
 
         self.assertIsNone(tokens.get_dataset_refresh_token("ds-robot"))
@@ -283,7 +283,7 @@ class TestTokens(unittest.TestCase):
                 })
             return 404, {}, ""
 
-        client = I6Client(I6SdkConfig(
+        client = Sdk(SdkConfig(
             serv_urls={"decsuite": "https://api.i6.test", "userz": "https://auth.i6.test"},
             fetcher=mock_fetcher,
         ))
@@ -304,7 +304,7 @@ class TestTokens(unittest.TestCase):
         self.assertEqual(len(calls), 1)
 
     def test_granular_dataset_tokens_crud_and_clear(self) -> None:
-        client = I6Client(I6SdkConfig())
+        client = Sdk(SdkConfig())
         tokens = client.tokens()
 
         # Initially empty
@@ -346,7 +346,7 @@ class TestTokens(unittest.TestCase):
         self.assertEqual(tokens.get_dataset_refresh_tokens_map(), {})
 
     def test_ingest_token_ed25519(self):
-        client = I6Client(I6SdkConfig())
+        client = Sdk(SdkConfig())
         tokens = client.tokens()
         from cryptography.hazmat.primitives.asymmetric import ed25519
         from cryptography.hazmat.primitives import serialization
@@ -366,7 +366,7 @@ class TestTokens(unittest.TestCase):
         self.assertEqual(tokens.get_dataset_refresh_token("my-ds"), priv_b64)
 
     def test_ingest_token_jwt_offline(self):
-        client = I6Client(I6SdkConfig())
+        client = Sdk(SdkConfig())
         tokens = client.tokens()
         import base64
 

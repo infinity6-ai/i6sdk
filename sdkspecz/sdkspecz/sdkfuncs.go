@@ -73,6 +73,11 @@ func SdkFunc(id string) sdkfuncz.Func {
 	return ret
 }
 
+func FindFunc(id string) (sdkfuncz.Func, bool) {
+	ret, ok := sdkFuncs[id]
+	return ret, ok
+}
+
 func FuncGroup(id string) string {
 	return sdkFuncGroups[id]
 }

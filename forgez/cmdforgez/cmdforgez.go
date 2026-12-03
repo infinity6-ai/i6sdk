@@ -4,12 +4,14 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"path/filepath"
 
 	"github.com/infinity6-ai/gox/commonz/errorz"
 	"github.com/infinity6-ai/gox/routez/apispecz"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepybundle"
 	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepyschema"
+	"github.com/infinity6-ai/i6sdk/mold/moldsdk"
 	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
 	"github.com/infinity6-ai/i6sdk/versionz/version"
 	"github.com/spf13/cobra"
@@ -54,9 +56,24 @@ func preparePyCmd() *cobra.Command {
 			funcs := sdkspecz.Funcs()
 			parsedSdkFuncs := sdkFuncParser.ParseSdkFuncs(ctx, funcs)
 
-			if err := forgepybundle.WriteDir(ctx, outVal, forgepybundle.Options{
+			sdkModel, err := moldsdk.New().Parse(ctx)
+			if err != nil {
+				return fmt.Errorf("failed to parse sdk model: %w", err)
+			}
+
+			repoRoot, err := moldsdk.FindRepoRoot()
+			if err != nil {
+				return fmt.Errorf("failed to find repo root: %w", err)
+			}
+			targetDir := outVal
+			if !filepath.IsAbs(targetDir) {
+				targetDir = filepath.Join(repoRoot, outVal)
+			}
+
+			if err := forgepybundle.WriteDir(ctx, targetDir, forgepybundle.Options{
 				Apis:     parsedApis.Apis,
 				SdkFuncs: parsedSdkFuncs.SdkFuncs,
+				SdkModel: sdkModel,
 			}); err != nil {
 				return fmt.Errorf("failed to generate python SDK: %w", err)
 			}

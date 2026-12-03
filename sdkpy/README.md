@@ -49,19 +49,16 @@ pip install -e sdkpy
 ## Quick Start
 
 ```python
-import i6sdkpy
+from i6sdkpy import Sdk, default_config
 
-# Initialize client using environment variables (I6_SDK_DECSUITE_URL)
-client = i6sdkpy.create_client()
+# Initialize client using default production presets
+sdk = Sdk(default_config())
 
-# Or pass configuration explicitly
-config = i6sdkpy.I6SdkConfig(
-    serv_urls={"decsuite": "https://decsuite.sandbox.rs.infinity6.ai"},
-)
-client = i6sdkpy.I6Client(config)
+# Call product workflows
+resp = sdk.relevance.fashion_fbt_v1(req={...})
 
-# Call API endpoints
-resp = client.apis().dsz_list_datasets()
+# Or call low-level API endpoints
+resp = sdk.apis.dataset.list_datasets()
 if resp.ok:
     data = resp.parse()
     print("Datasets:", data)
