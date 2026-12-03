@@ -83,6 +83,7 @@ function cmd_codegen() {
 
 function cmd_test() {
   cmd_comps_run test "$@"
+  cmd_verify
 }
 
 function cmd_verify() {
