@@ -48,7 +48,7 @@ sdk.Funcs()    <-- High-level, stateful, client-side managed capabilities
 - [x] **Validation Gate 3**: Run `./comp.sh sdkspecz test`.
 
 ### Phase 4: Runtime Invoker & Root Forwarding in Go SDK (`sdkgo`)
-- [ ] **Step 4.1**: In `sdkgo/client/client.go`, update the `sdk.funcs` invoker callback switch statement to handle all 5 execution types (`TypClientInfer`, `TypClientQuery`, `TypClientIngest`, `TypClientAuth`, `TypClientTokens`).
+- [x] **Step 4.1**: In `sdkgo/client/client.go`, update the `sdk.funcs` invoker callback switch statement to handle all 5 execution types (`TypClientInfer`, `TypClientQuery`, `TypClientIngest`, `TypClientAuth`, `TypClientTokens`).
 - [ ] **Step 4.2**: Wire root convenience methods (`sdk.Infer().Run`, `sdk.Dash().Query`, `sdk.Auth().Me`, etc.) to forward through `sdk.Funcs()`.
 - [ ] **Step 4.3**: Add unit tests in `sdkgo/client/client_unit_test.go` confirming both direct engine methods and `sdk.Funcs()` calls execute identically.
 - [ ] **Validation Gate 4**: Run `./comp.sh sdkgo test`.

@@ -21,6 +21,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/solution"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/grants"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/reqsign"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkgo/tokenstore"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
@@ -941,4 +942,60 @@ func parseEd25519PrivateKey(keyInput string) (ed25519.PrivateKey, error) {
 
 	return nil, fmt.Errorf("invalid ed25519 private key length: expected %d (seed) or %d bytes, got %d",
 		ed25519.SeedSize, ed25519.PrivateKeySize, len(rawBytes))
+}
+
+// Execute runs a tokens workflow function.
+func (m *Manager) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
+	spec := fn.SdkFuncSpec()
+	switch spec.Id {
+	case "tokens-access":
+		token, err := m.GetValidAccessToken(ctx)
+		if err != nil {
+			return 500, err
+		}
+		wrapper := map[string]any{
+			"resp": map[string]any{
+				"output": map[string]any{
+					"access_token": token,
+				},
+			},
+		}
+		b, _ := json.Marshal(wrapper)
+		_ = json.Unmarshal(b, fn)
+		return 200, nil
+
+	case "tokens-ingest":
+		rawFn, err := json.Marshal(fn)
+		if err != nil {
+			return 400, err
+		}
+		var env struct {
+			Req struct {
+				Input struct {
+					Dataset string `json:"dataset"`
+				} `json:"input"`
+			} `json:"req"`
+		}
+		if err := json.Unmarshal(rawFn, &env); err != nil {
+			return 400, err
+		}
+		tok, err := m.IngestToken(ctx, env.Req.Input.Dataset)
+		if err != nil {
+			return 500, err
+		}
+		wrapper := map[string]any{
+			"resp": map[string]any{
+				"output": map[string]any{
+					"ingest_token": tok,
+					"dataset":      env.Req.Input.Dataset,
+				},
+			},
+		}
+		b, _ := json.Marshal(wrapper)
+		_ = json.Unmarshal(b, fn)
+		return 200, nil
+
+	default:
+		return 400, fmt.Errorf("tokens: unknown func id %q", spec.Id)
+	}
 }

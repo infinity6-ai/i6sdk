@@ -226,8 +226,9 @@ func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 	var envelope struct {
 		Req struct {
 			Input struct {
-				Dataset string `json:"dataset"`
-				Params  any    `json:"params"`
+				Dataset  string `json:"dataset"`
+				DashName string `json:"dash_name"`
+				Params   any    `json:"params"`
 			} `json:"input"`
 			Partitions map[string]string `json:"partitions"`
 		} `json:"req"`
@@ -244,9 +245,14 @@ func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 		partitions["version"] = spec.Version
 	}
 
+	dashName := spec.Id
+	if spec.Id == "dash-query" && envelope.Req.Input.DashName != "" {
+		dashName = envelope.Req.Input.DashName
+	}
+
 	opts := QueryOptions{
 		Dataset:    envelope.Req.Input.Dataset,
-		DashName:   spec.Id,
+		DashName:   dashName,
 		Table:      spec.Table,
 		Partitions: partitions,
 		Params:     envelope.Req.Input.Params,

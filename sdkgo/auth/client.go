@@ -2,6 +2,7 @@ package auth
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 
 	"github.com/infinity6-ai/gox/commonz/urlz"
@@ -10,6 +11,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapiauthme"
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapiauthpasswordsignin"
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapiauthpasswordsignup"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkgo/tokens"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
@@ -182,4 +184,111 @@ func (c *Client) SignOut(ctx context.Context) error {
 // Tokens returns the underlying token Manager.
 func (c *Client) Tokens() *tokens.Manager {
 	return c.tokens
+}
+
+// Execute runs an authentication workflow function.
+func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
+	spec := fn.SdkFuncSpec()
+	rawFn, err := json.Marshal(fn)
+	if err != nil {
+		return 400, err
+	}
+
+	switch spec.Id {
+	case "auth-sign-in":
+		var env struct {
+			Req struct {
+				Input struct {
+					Email    string `json:"email"`
+					Password string `json:"password"`
+				} `json:"input"`
+			} `json:"req"`
+		}
+		if err := json.Unmarshal(rawFn, &env); err != nil {
+			return 400, err
+		}
+		tok, err := c.SignIn(ctx, env.Req.Input.Email, env.Req.Input.Password)
+		if err != nil {
+			return 401, err
+		}
+		wrapper := map[string]any{
+			"resp": map[string]any{
+				"output": map[string]any{
+					"user_access_token":  tok.UserAccessToken,
+					"user_refresh_token": tok.UserRefreshToken,
+					"user_id":            tok.UserId,
+					"expires_at":         tok.ExpiresAt,
+				},
+			},
+		}
+		b, _ := json.Marshal(wrapper)
+		_ = json.Unmarshal(b, fn)
+		return 200, nil
+
+	case "auth-sign-out":
+		if err := c.SignOut(ctx); err != nil {
+			return 500, err
+		}
+		wrapper := map[string]any{
+			"resp": map[string]any{
+				"output": map[string]any{
+					"ok": true,
+				},
+			},
+		}
+		b, _ := json.Marshal(wrapper)
+		_ = json.Unmarshal(b, fn)
+		return 200, nil
+
+	case "auth-sign-up":
+		var env struct {
+			Req struct {
+				Input struct {
+					Email    string `json:"email"`
+					Password string `json:"password"`
+				} `json:"input"`
+			} `json:"req"`
+		}
+		if err := json.Unmarshal(rawFn, &env); err != nil {
+			return 400, err
+		}
+		res, err := c.SignUp(ctx, env.Req.Input.Email, env.Req.Input.Password)
+		if err != nil {
+			return 400, err
+		}
+		status := "ok"
+		if res != nil {
+			status = res.Status
+		}
+		wrapper := map[string]any{
+			"resp": map[string]any{
+				"output": map[string]any{
+					"status": status,
+				},
+			},
+		}
+		b, _ := json.Marshal(wrapper)
+		_ = json.Unmarshal(b, fn)
+		return 200, nil
+
+	case "auth-me":
+		profile, err := c.Me(ctx)
+		if err != nil {
+			return 500, err
+		}
+		if profile == nil {
+			return 401, fmt.Errorf("auth: unauthorized or no active session")
+		}
+		wrapper := map[string]any{
+			"resp": map[string]any{
+				"output": profile,
+			},
+		}
+		b, _ := json.Marshal(wrapper)
+		_ = json.Unmarshal(b, fn)
+		return 200, nil
+
+	default:
+		return 400, fmt.Errorf("auth: unknown func id %q", spec.Id)
+	}
 }

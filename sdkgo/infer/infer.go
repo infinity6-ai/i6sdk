@@ -13,6 +13,7 @@ import (
 	"github.com/infinity6-ai/gox/commonz/validation/checked"
 	"github.com/infinity6-ai/gox/routez/apiz"
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapimodelget"
+	"github.com/infinity6-ai/i6sdk/apitfz/tfzapimodelmetadata"
 	"github.com/infinity6-ai/i6sdk/apitfz/tfzapimodelpredict"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
@@ -369,8 +370,6 @@ func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 		return 400, fmt.Errorf("infer: sdkfunc spec id is empty")
 	}
 
-	modelName := strings.TrimPrefix(spec.Id, "product-")
-
 	rawFn, err := json.Marshal(fn)
 	if err != nil {
 		return 400, fmt.Errorf("infer: failed to marshal sdkfunc request: %w", err)
@@ -386,6 +385,51 @@ func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 		return 400, fmt.Errorf("infer: failed to parse sdkfunc request envelope: %w", err)
 	}
 
+	partitions := envelope.Req.Partitions
+	if partitions == nil {
+		partitions = make(map[string]string)
+	}
+	if partitions["version"] == "" && spec.Version != "" {
+		partitions["version"] = spec.Version
+	}
+
+	if spec.Id == "infer-metadata" {
+		mn, _ := envelope.Req.Input["model_name"].(string)
+		ver := partitions["version"]
+		if ver == "" {
+			ver = "v1"
+		}
+		metaApi := &tfzapimodelmetadata.Api{
+			Req: &tfzapimodelmetadata.Req{
+				Params: &tfzapimodelmetadata.ReqParams{
+					ModelName: mn,
+					Version:   ver,
+				},
+			},
+		}
+		status, err := c.apis.Tf().ModelMetadata(ctx, metaApi)
+		if err != nil {
+			return status, err
+		}
+		if metaApi.Resp != nil && metaApi.Resp.Payload != nil {
+			wrapper := map[string]any{
+				"resp": map[string]any{
+					"output": metaApi.Resp.Payload,
+				},
+			}
+			b, _ := json.Marshal(wrapper)
+			_ = json.Unmarshal(b, fn)
+		}
+		return 200, nil
+	}
+
+	modelName := strings.TrimPrefix(spec.Id, "product-")
+	if spec.Id == "infer-run" {
+		if mn, ok := envelope.Req.Input["model_name"].(string); ok && mn != "" {
+			modelName = mn
+		}
+	}
+
 	dataset, _ := envelope.Req.Input["dataset"].(string)
 	sessionId, _ := envelope.Req.Input["session_id"].(string)
 	userId, _ := envelope.Req.Input["user_id"].(string)
@@ -393,14 +437,6 @@ func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 	var params any = envelope.Req.Input["params"]
 	if params == nil {
 		params = envelope.Req.Input
-	}
-
-	partitions := envelope.Req.Partitions
-	if partitions == nil {
-		partitions = make(map[string]string)
-	}
-	if partitions["version"] == "" && spec.Version != "" {
-		partitions["version"] = spec.Version
 	}
 
 	eventApi := spec.EventApi
