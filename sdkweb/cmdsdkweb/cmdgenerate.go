@@ -10,6 +10,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsbundle"
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsschema"
+	"github.com/infinity6-ai/i6sdk/mold/moldsdk"
 	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
 	"github.com/spf13/cobra"
 )
@@ -38,13 +39,19 @@ func prepareGenerateCmd() *cobra.Command {
 			funcs := sdkspecz.Funcs()
 			parsedSdkFuncs := sdkFuncParser.ParseSdkFuncs(ctx, funcs)
 
+			sdkModel, err := moldsdk.New().Parse(ctx)
+			if err != nil {
+				return err
+			}
+
 			code := []byte(forgejsbundle.Write(ctx, forgejsbundle.Options{
 				Apis:     parsedApis.Apis,
 				SdkFuncs: parsedSdkFuncs.SdkFuncs,
+				SdkModel: sdkModel,
 			}))
 
 			errorz.Check(filez.CreateParentDirs(out))
-			err := os.WriteFile(out, []byte(code), os.ModePerm)
+			err = os.WriteFile(out, []byte(code), os.ModePerm)
 			errorz.Check(err)
 			logger.Info(ctx, "sdkapis generated", map[string]any{"out": out, "len": len(code)})
 			return nil
