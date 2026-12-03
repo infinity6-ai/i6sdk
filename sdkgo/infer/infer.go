@@ -4,21 +4,21 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"reflect"
 	"strings"
 	"time"
 
 	"github.com/google/uuid"
 	"github.com/infinity6-ai/gox/commonz/validation/checked"
-	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
+	"github.com/infinity6-ai/gox/routez/apiz"
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapimodelget"
-	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapieventevent"
 	"github.com/infinity6-ai/i6sdk/apitfz/tfzapimodelpredict"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/tabledataz/relevancefashiondataz"
 	"github.com/infinity6-ai/i6sdk/sdkgo/dash"
 	"github.com/infinity6-ai/i6sdk/sdkgo/internal/fszcache"
 	"github.com/infinity6-ai/i6sdk/sdkgo/internal/sqlitez"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
 
 // QueryOptions configures model inference queries.
@@ -553,59 +553,76 @@ func (c *Client) sendRecEvent(
 	payload any,
 	eventApi string,
 ) {
-	if eventApi == "none" || c.apis == nil {
+	if eventApi == "" || eventApi == "none" || c.apis == nil || c.apis.Invoker == nil {
 		return
 	}
 
+	// 1. Resolve target event API dynamically from the sdkspecz collection
+	targetApi, ok := sdkspecz.FindApi(eventApi)
+	if !ok {
+		// Try case/format normalization if needed
+		for _, a := range sdkspecz.Apis() {
+			if strings.EqualFold(strings.ReplaceAll(a.ApiSpec().Id, "-", ""), strings.ReplaceAll(eventApi, "-", "")) {
+				targetApi = a
+				ok = true
+				break
+			}
+		}
+	}
+	if !ok || targetApi == nil {
+		return
+	}
+
+	// 2. Instantiate a fresh instance of the target API struct via reflection
+	apiType := reflect.TypeOf(targetApi)
+	if apiType.Kind() == reflect.Ptr {
+		apiType = apiType.Elem()
+	}
+	apiInstance, ok := reflect.New(apiType).Interface().(apiz.Api)
+	if !ok {
+		return
+	}
+
+	// 3. Construct the generic event envelope
 	rawPayload, err := json.Marshal(payload)
 	if err != nil {
 		return
 	}
 
-	evt := &relevancefashiondataz.Event{
-		ID:        uuid.NewString(),
-		StoreId:   storeId,
-		SessionId: sessionId,
-		CreatedAt: time.Now().UTC(),
+	evtMap := map[string]any{
+		"id":         uuid.NewString(),
+		"store_id":   storeId,
+		"session_id": sessionId,
+		"created_at": time.Now().UTC().Format(time.RFC3339Nano),
+		kind: map[string]any{
+			"rec_id":        recId,
+			"model_id":      modelName,
+			"model_version": modelVersion,
+			"payload":       string(rawPayload),
+		},
 	}
 	if userId != "" {
-		evt.UserId = &userId
+		evtMap["user_id"] = userId
 	}
 
-	if kind == "recraw" {
-		evt.Recraw = &relevancefashiondataz.Recraw{
-			RecId:        recId,
-			ModelId:      modelName,
-			ModelVersion: modelVersion,
-			Payload:      string(rawPayload),
-		}
-	} else if kind == "recshow" {
-		evt.Recshow = &relevancefashiondataz.Recshow{
-			RecId:        recId,
-			ModelId:      modelName,
-			ModelVersion: modelVersion,
-			Payload:      string(rawPayload),
-		}
-	}
-
-	var ds lakedsz.Dataset
-	if err := checked.Set(&ds, dataset); err != nil {
-		return
-	}
-
-	api := &ingestzapieventevent.Api{
-		Req: &ingestzapieventevent.Req{
-			Params: &ingestzapieventevent.ReqParams{
-				Dataset: ds,
+	envelope := map[string]any{
+		"req": map[string]any{
+			"params": map[string]any{
+				"dataset": dataset,
 			},
-			Payload: evt,
+			"payload": evtMap,
 		},
 	}
 
-	if eventApi == "IngestzEventRelevanceFashionEvent" ||
-		eventApi == "ingestzEventRelevanceFashionEvent" ||
-		eventApi == "ingestz_event_relevance_fashion_event" ||
-		eventApi == "ingestz-event-relevance-fashion-event" {
-		_, _ = c.apis.Ingest().EventRelevanceFashionEvent(ctx, api)
+	envelopeBytes, err := json.Marshal(envelope)
+	if err != nil {
+		return
 	}
+
+	if err := json.Unmarshal(envelopeBytes, apiInstance); err != nil {
+		return
+	}
+
+	// 4. Dispatch through the generic SdkApis.Invoker!
+	_, _ = c.apis.Invoker(ctx, apiInstance)
 }
