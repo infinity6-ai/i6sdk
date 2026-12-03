@@ -312,25 +312,83 @@ To ensure that no language implementation falls out of sync:
 
 ---
 
-## 8. Step-by-Step Implementation Roadmap
+## 8. Staging Strategy: Shadow Component (`sdkgoblasting`)
 
-### Phase 1: Go SDK Redesign & `apicollectionz` Deletion
-1. Create `sdkgo/sdkapis/` and move all catalog definitions from `apicollectionz/apicollectionz/` into it.
-2. Implement `sdkgo.Sdk` and `sdkgo.SdkConfig` in `sdkgo/sdk.go` and `sdkgo/config.go`.
-3. Promote `RelevanceFuncs` to `sdk.Relevance()`.
-4. Expose `sdk.Apis()`, `sdk.Infer()`, `sdk.Dash()`, `sdk.Ingest()`, `sdk.Tokens()`.
-5. Update `sdkgo` unit tests to use `Sdk(SdkConfig)`.
-6. Update `i6cli` to instantiate `sdkgo.Sdk` instead of `I6Client` or `apicollectionz`.
-7. Remove `apicollectionz/` directory, update `build.sh` and `go.work`.
-8. Verify Go build: `./build.sh test`.
+To execute this major refactoring without destabilizing the monorepo or causing intermediate broken builds, we employ a **Blue/Green shadow component** strategy named `sdkgoblasting`.
 
-### Phase 2: `mold sdkmodel` Implementation
+### A. Core Benefits
+1. **Workspace Stays 100% Green**: Existing `sdkgo`, `apicollectionz`, and `i6cli` continue to compile and pass `./build.sh test` completely uninterrupted while the new architecture is built in isolation.
+2. **Clean-Slate Development**: No need to compromise or juggle deprecated structs, legacy naming, or migration shims. We build `Sdk(SdkConfig)` from scratch.
+3. **Atomic Cutover**: Once `sdkgoblasting` is fully built, tested, and verified, the switch takes place as a single atomic swap.
+
+### B. Shadow Module Setup
+1. **Directory & Go Module**:
+   Create directory `sdkgoblasting/` with:
+   ```go
+   module github.com/infinity6-ai/i6sdk/sdkgoblasting
+   ```
+   Internal packages import:
+   ```go
+   import "github.com/infinity6-ai/i6sdk/sdkgoblasting/sdkapis"
+   import "github.com/infinity6-ai/i6sdk/sdkgoblasting/dash"
+   ```
+2. **Monorepo Integration**:
+   Add `sdkgoblasting` to `build.sh` (`cmd_comps_list`) and run `./build.sh work init`.
+   This enables dedicated testing during development:
+   ```bash
+   ./comp.sh sdkgoblasting test
+   ```
+
+### C. Construction in Isolation
+Inside `sdkgoblasting/`:
+1. Build `sdkapis/` combining all API groups and product workflows (generated via `mold apisgen`).
+2. Build `config.go` with clean `SdkConfig`, `UrlConfig`, and presets (`DefaultConfig()`, `SandboxConfig()`, `StagingConfig()`).
+3. Build `sdk.go` implementing `Sdk` and top-level groups (`Infer()`, `Dash()`, `Ingest()`, `Tokens()`, `Relevance()`, `Apis()`).
+4. Port and clean up engines: `dash/`, `infer/`, `ingest/`, `tokens/`, `tokenstore/`.
+5. Implement unit tests verifying 100% test coverage and behavioral parity.
+
+### D. The Atomic Cutover
+When `sdkgoblasting` is green and passing all tests:
+1. **Delete Legacy Modules**:
+   - Delete `apicollectionz/`.
+   - Delete legacy `sdkgo/`.
+2. **Rename Shadow Component**:
+   - Rename directory `sdkgoblasting/` -> `sdkgo/`.
+3. **Module & Import Path Swap**:
+   - Replace `module github.com/infinity6-ai/i6sdk/sdkgoblasting` with `module github.com/infinity6-ai/i6sdk/sdkgo` in `sdkgo/go.mod`.
+   - Global find-and-replace across `sdkgo/`: replace `github.com/infinity6-ai/i6sdk/sdkgoblasting` with `github.com/infinity6-ai/i6sdk/sdkgo`.
+4. **Rewire Downstream Consumers**:
+   - Update `i6cli` to instantiate `sdkgo.New(ctx, cfg)`.
+   - Update `forgez`, `sdkpy`, and `sdkweb` generators.
+5. **Update Monorepo Build**:
+   - Update `build.sh` (remove `apicollectionz` and `sdkgoblasting`, keep `sdkgo`).
+   - Run `./build.sh work init` and `./build.sh test` across all components.
+
+---
+
+## 9. Step-by-Step Implementation Roadmap
+
+### Phase 1: Build Shadow Component (`sdkgoblasting`)
+1. Create `sdkgoblasting/` directory and configure `go.mod`.
+2. Set up `sdkgoblasting/sdkapis/` incorporating all API packages from `apidatasetz`, `apiingestz`, `apipipez`, `apitfz`, `apiuserz`, and `sdkcorez`.
+3. Run `mold apisgen` to generate `sdkapis.donotedit.go` and `sdkfuncs.donotedit.go`.
+4. Implement `SdkConfig` and `Sdk` in `sdkgoblasting`.
+5. Wire up `infer`, `dash`, `ingest`, `tokens`, and `tokenstore` with clean naming.
+6. Write unit tests for all groups and verify `./comp.sh sdkgoblasting test` is green.
+
+### Phase 2: Atomic Cutover to `sdkgo`
+1. Delete `apicollectionz/` and legacy `sdkgo/`.
+2. Rename `sdkgoblasting/` to `sdkgo/` and update module paths.
+3. Rewire `i6cli` to use `sdkgo.Sdk`.
+4. Run `./build.sh test` to verify the entire Go monorepo passes all tests.
+
+### Phase 3: `mold sdkmodel` Implementation
 1. Add `mold/moldsdk` AST parser inspecting `sdkgo`.
 2. Extract all groups, methods, options, and doc comments into `SdkModel`.
 3. Add CLI command `mold sdkmodel`.
 4. Add unit tests verifying model extraction against `sdkgo`.
 
-### Phase 3: `forgez` Multi-Language Synchronization
+### Phase 4: `forgez` Multi-Language Synchronization
 1. Update `forgepy`:
    - Generate `Sdk` root container and group facades.
    - Generate all `TypedDict` options from `SdkModel`.
@@ -340,6 +398,6 @@ To ensure that no language implementation falls out of sync:
 3. Update `sdkpy` and `sdkweb` runtimes to use the new `Sdk(SdkConfig)` pattern.
 4. Run full workspace test suite: `./build.sh test`.
 
-### Phase 4: CI Conformance Gate
+### Phase 5: CI Conformance Gate
 1. Implement `mold verify` to compare Python and JS SDK surfaces against `SdkModel`.
 2. Add conformance step to GitHub Actions CI workflow.
