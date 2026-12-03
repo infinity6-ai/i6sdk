@@ -64,8 +64,8 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 	}
 }
 
-type TfzModelPredictId struct{}
+type TfModelPredictId struct{}
 
-func (TfzModelPredictId) TfzModelPredict(ctx context.Context, api *Api) (int, error) {
+func (TfModelPredictId) TfModelPredict(ctx context.Context, api *Api) (int, error) {
 	panic("TfzModelPredict not implemented: run 'go generate ./...'")
 }

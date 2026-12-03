@@ -67,26 +67,26 @@ type InvokerFunc func(ctx context.Context, api apiz.Api) (int, error)
 
 // DatasetApis groups all dataset catalog, store, pricing, and table endpoints from apidatasetz.
 type DatasetApis struct {
-	dszapicustomerportalcreate.DszCreateCustomerPortalId
-	dszapidatasetlist.DszListDatasetsId
-	dszapidatasetsolutions.DszDatasetSolutionsId
-	dszapidomainsolutionget.DszDomainGetId
-	dszapiloadresultbatchsummary.DszResultLastBatchSummaryId
-	dszapiloadresultcatalog.DszResultRelevanceFashionCatalogId
-	dszapimodelget.DszModelGetId
-	dszapipaymentautorenewupdate.DszUpdatePaymentAutoRenewId
-	dszapipaymentlist.DszListPaymentsId
-	dszapiplanlist.DszListPlansId
-	dszapisignedurl.DszSignedUrlId
-	dszapistorecreate.DszCreateStoreId
-	dszapistoredisplaycreate.DszStoreDisplayCreateId
-	dszapistoredisplaylist.DszStoreDisplayListId
-	dszapistorelist.DszListStoresId
-	dszapistripecheckout.DszStripeCheckoutId
-	dszapisubscriptionget.DszGetSubscriptionId
-	dszapisubscriptionplanupdate.DszUpdateSubscriptionPlanId
-	dszapitableget.DszTableGetId
-	dszapitablelist.DszTableListId
+	dszapicustomerportalcreate.DatasetCreateCustomerPortalId
+	dszapidatasetlist.DatasetListDatasetsId
+	dszapidatasetsolutions.DatasetDatasetSolutionsId
+	dszapidomainsolutionget.DatasetDomainGetId
+	dszapiloadresultbatchsummary.DatasetResultLastBatchSummaryId
+	dszapiloadresultcatalog.DatasetResultRelevanceFashionCatalogId
+	dszapimodelget.DatasetModelGetId
+	dszapipaymentautorenewupdate.DatasetUpdatePaymentAutoRenewId
+	dszapipaymentlist.DatasetListPaymentsId
+	dszapiplanlist.DatasetListPlansId
+	dszapisignedurl.DatasetSignedUrlId
+	dszapistorecreate.DatasetCreateStoreId
+	dszapistoredisplaycreate.DatasetStoreDisplayCreateId
+	dszapistoredisplaylist.DatasetStoreDisplayListId
+	dszapistorelist.DatasetListStoresId
+	dszapistripecheckout.DatasetStripeCheckoutId
+	dszapisubscriptionget.DatasetGetSubscriptionId
+	dszapisubscriptionplanupdate.DatasetUpdateSubscriptionPlanId
+	dszapitableget.DatasetTableGetId
+	dszapitablelist.DatasetTableListId
 
 	Invoker InvokerFunc
 	samples DatasetSamples
@@ -94,12 +94,12 @@ type DatasetApis struct {
 
 // IngestApis groups all ingestion, event telemetry, and streaming endpoints from apiingestz.
 type IngestApis struct {
-	ingestzapibatchsummary.IngestzLastBatchSummaryId
-	ingestzapieventcatalog.IngestzEventRelevanceFashionCatalogId
-	ingestzapieventevent.IngestzEventRelevanceFashionEventId
-	ingestzapigeturl.IngestzGetUrlId
-	ingestzapistreamcatalog.IngestzStreamRelevanceFashionCatalogId
-	ingestzapistreamevent.IngestzStreamRelevanceFashionEventId
+	ingestzapibatchsummary.IngestLastBatchSummaryId
+	ingestzapieventcatalog.IngestEventRelevanceFashionCatalogId
+	ingestzapieventevent.IngestEventRelevanceFashionEventId
+	ingestzapigeturl.IngestGetUrlId
+	ingestzapistreamcatalog.IngestStreamRelevanceFashionCatalogId
+	ingestzapistreamevent.IngestStreamRelevanceFashionEventId
 
 	Invoker InvokerFunc
 	samples IngestSamples
@@ -107,13 +107,13 @@ type IngestApis struct {
 
 // PipeApis groups all pipeline execution and scheduler endpoints from apipipez.
 type PipeApis struct {
-	pipezget.PipezGetId
-	pipezlist.PipezListId
-	pipezstartbatchingest.PipezStartRelevanceFashionRelevanceFashionBatchIngestId
-	pipezstartmain.PipezStartRelevanceFashionRelevanceFashionMainId
-	scheduleractivatemain.PipezSchedulerActivateRelevanceFashionRelevanceFashionMainId
-	schedulerdeactivatemain.PipezSchedulerDeactivateRelevanceFashionRelevanceFashionMainId
-	schedulerlist.PipezSchedulerListId
+	pipezget.PipeGetId
+	pipezlist.PipeListId
+	pipezstartbatchingest.PipeStartRelevanceFashionRelevanceFashionBatchIngestId
+	pipezstartmain.PipeStartRelevanceFashionRelevanceFashionMainId
+	scheduleractivatemain.PipeSchedulerActivateRelevanceFashionRelevanceFashionMainId
+	schedulerdeactivatemain.PipeSchedulerDeactivateRelevanceFashionRelevanceFashionMainId
+	schedulerlist.PipeSchedulerListId
 
 	Invoker InvokerFunc
 	samples PipeSamples
@@ -121,8 +121,8 @@ type PipeApis struct {
 
 // TfApis groups all model metadata and prediction endpoints from apitfz.
 type TfApis struct {
-	tfzapimodelmetadata.TfzModelMetadataId
-	tfzapimodelpredict.TfzModelPredictId
+	tfzapimodelmetadata.TfModelMetadataId
+	tfzapimodelpredict.TfModelPredictId
 
 	Invoker InvokerFunc
 	samples TfSamples

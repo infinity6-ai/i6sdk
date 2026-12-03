@@ -86,8 +86,8 @@ func (d *Api) SetRespCount(count int) {
 	d.Resp.Payload.Count = count
 }
 
-type IngestzStreamRelevanceFashionCatalogId struct{}
+type IngestStreamRelevanceFashionCatalogId struct{}
 
-func (IngestzStreamRelevanceFashionCatalogId) IngestzStreamRelevanceFashionCatalog(ctx context.Context, api *Api) (int, error) {
+func (IngestStreamRelevanceFashionCatalogId) IngestStreamRelevanceFashionCatalog(ctx context.Context, api *Api) (int, error) {
 	panic("IngestzStreamRelevanceFashionCatalog not implemented: run 'go generate ./...'")
 }

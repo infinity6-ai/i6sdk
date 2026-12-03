@@ -78,7 +78,7 @@ func newListCmd(ctx context.Context) *cobra.Command {
 				},
 			}
 
-			status, err := cli.Apis().DszListStores(c, api)
+			status, err := cli.Apis().Dataset().ListStores(c, api)
 			if err != nil {
 				return exitcode.Wrap(exitcode.General, fmt.Errorf("failed to list stores: %w", err))
 			}
@@ -222,7 +222,7 @@ func newCreateCmd(ctx context.Context) *cobra.Command {
 				},
 			}
 
-			status, err := cli.Apis().DszCreateStore(c, api)
+			status, err := cli.Apis().Dataset().CreateStore(c, api)
 			if err != nil {
 				return exitcode.Wrap(exitcode.General, fmt.Errorf("failed to create store: %w", err))
 			}

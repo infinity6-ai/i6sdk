@@ -101,7 +101,7 @@ func newActivateMainCmd(ctx context.Context) *cobra.Command {
 				},
 			}
 
-			code, err := cli.Apis().PipezSchedulerActivateRelevanceFashionRelevanceFashionMain(c, api)
+			code, err := cli.Apis().Pipe().SchedulerActivateRelevanceFashionRelevanceFashionMain(c, api)
 			if err != nil {
 				return exitcode.Wrap(exitcode.FromHttpStatus(code), fmt.Errorf("failed to activate main scheduler: %w", err))
 			}
@@ -183,7 +183,7 @@ func newDeactivateMainCmd(ctx context.Context) *cobra.Command {
 				},
 			}
 
-			code, err := cli.Apis().PipezSchedulerDeactivateRelevanceFashionRelevanceFashionMain(c, api)
+			code, err := cli.Apis().Pipe().SchedulerDeactivateRelevanceFashionRelevanceFashionMain(c, api)
 			if err != nil {
 				return exitcode.Wrap(exitcode.FromHttpStatus(code), fmt.Errorf("failed to deactivate main scheduler: %w", err))
 			}

@@ -58,8 +58,8 @@ func (d *Api) PayloadData() tabledataz.TableData {
 	return d.Req.Payload
 }
 
-type IngestzEventRelevanceFashionCatalogId struct{}
+type IngestEventRelevanceFashionCatalogId struct{}
 
-func (IngestzEventRelevanceFashionCatalogId) IngestzEventRelevanceFashionCatalog(ctx context.Context, api *Api) (int, error) {
+func (IngestEventRelevanceFashionCatalogId) IngestEventRelevanceFashionCatalog(ctx context.Context, api *Api) (int, error) {
 	panic("IngestzEventRelevanceFashionCatalog not implemented: run 'go generate ./...'")
 }

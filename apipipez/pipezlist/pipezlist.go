@@ -69,8 +69,8 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 	}
 }
 
-type PipezListId struct{}
+type PipeListId struct{}
 
-func (PipezListId) PipezList(ctx context.Context, api *Api) (int, error) {
+func (PipeListId) PipeList(ctx context.Context, api *Api) (int, error) {
 	panic("PipezList not implemented: run 'go generate ./...'")
 }

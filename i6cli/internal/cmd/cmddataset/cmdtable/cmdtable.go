@@ -98,7 +98,7 @@ If no path is provided, lists the root tables of the dataset.`,
 				},
 			}
 
-			status, err := cli.Apis().DszTableList(c, api)
+			status, err := cli.Apis().Dataset().TableList(c, api)
 			if err != nil {
 				return exitcode.Wrap(exitcode.General, fmt.Errorf("failed to list tables: %w", err))
 			}
@@ -215,7 +215,7 @@ func newGetCmd(ctx context.Context) *cobra.Command {
 				},
 			}
 
-			status, err := cli.Apis().DszTableGet(c, api)
+			status, err := cli.Apis().Dataset().TableGet(c, api)
 			if err != nil {
 				return exitcode.Wrap(exitcode.General, fmt.Errorf("failed to get table file: %w", err))
 			}

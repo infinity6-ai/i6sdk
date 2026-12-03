@@ -68,8 +68,8 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 	}
 }
 
-type DszDomainGetId struct{}
+type DatasetDomainGetId struct{}
 
-func (DszDomainGetId) DszDomainGet(ctx context.Context, api *Api) (int, error) {
+func (DatasetDomainGetId) DatasetDomainGet(ctx context.Context, api *Api) (int, error) {
 	panic("DszDomainGet not implemented: run 'go generate ./...'")
 }

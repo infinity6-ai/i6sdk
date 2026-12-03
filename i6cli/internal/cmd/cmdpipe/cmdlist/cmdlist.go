@@ -90,7 +90,7 @@ func New(ctx context.Context) *cobra.Command {
 				Req: req,
 			}
 
-			code, err := cli.Apis().PipezList(c, api)
+			code, err := cli.Apis().Pipe().List(c, api)
 			if err != nil {
 				return exitcode.Wrap(exitcode.FromHttpStatus(code), fmt.Errorf("failed to list pipelines: %w", err))
 			}

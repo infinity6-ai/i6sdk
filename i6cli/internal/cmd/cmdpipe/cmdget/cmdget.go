@@ -66,7 +66,7 @@ func New(ctx context.Context) *cobra.Command {
 				},
 			}
 
-			code, err := cli.Apis().PipezGet(c, api)
+			code, err := cli.Apis().Pipe().Get(c, api)
 			if err != nil {
 				return exitcode.Wrap(exitcode.FromHttpStatus(code), fmt.Errorf("failed to get pipeline %q: %w", pipeId, err))
 			}

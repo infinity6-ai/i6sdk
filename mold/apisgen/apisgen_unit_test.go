@@ -46,7 +46,7 @@ func TestUnitApisgenGrouping(t *testing.T) {
 			require.Contains(t, apisStr, want)
 		}
 		require.NotContains(t, apisStr, "func (a *UserApis) UserAuthMe")
-		require.NotContains(t, apisStr, "func (a *DatasetApis) DszListDatasets")
+		require.NotContains(t, apisStr, "func (a *DatasetApis) DatasetListDatasets")
 
 		if s.funcsContent != "" {
 			funcsGenerated, err := os.ReadFile(filepath.Join(tmpDir, "sdkfuncs.donotedit.go"))
@@ -80,7 +80,7 @@ type UserApis struct {
 }
 
 type DatasetApis struct {
-	dszapidatasetlist.DszListDatasetsId
+	dszapidatasetlist.DatasetListDatasetsId
 	Invoker InvokerFunc
 }
 
@@ -117,7 +117,7 @@ type SdkFuncs struct {
 				"func (a *SdkApis) Dataset() *DatasetApis",
 				"func NewApis(invoker InvokerFunc) *SdkApis",
 				"func (a *SdkApis) UserAuthMe(ctx context.Context, api *userapiauthme.Api) (int, error)",
-				"func (a *SdkApis) DszListDatasets(ctx context.Context, api *dszapidatasetlist.Api) (int, error)",
+				"func (a *SdkApis) DatasetListDatasets(ctx context.Context, api *dszapidatasetlist.Api) (int, error)",
 				"func (a *UserApis) Apis() []apiz.Api",
 				"func (a *DatasetApis) Apis() []apiz.Api",
 				"func (a *UserApis) Samples() UserSamples",

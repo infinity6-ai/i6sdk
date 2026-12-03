@@ -65,7 +65,7 @@ If --dataset is omitted, uses the default dataset configured for the active prof
 				},
 			}
 
-			status, err := cli.Apis().DszDatasetSolutions(c, api)
+			status, err := cli.Apis().Dataset().DatasetSolutions(c, api)
 			if err != nil {
 				return exitcode.Wrap(exitcode.General, fmt.Errorf("failed to get dataset solutions: %w", err))
 			}

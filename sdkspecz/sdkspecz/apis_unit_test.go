@@ -85,7 +85,7 @@ func TestUnitSdkApisMethodShadowing(t *testing.T) {
 		},
 	}
 
-	code, err := apis.DszListDatasets(context.Background(), &dszapidatasetlist.Api{})
+	code, err := apis.DatasetListDatasets(context.Background(), &dszapidatasetlist.Api{})
 	require.NoError(t, err)
 	require.Equal(t, 200, code)
 	require.True(t, called)
