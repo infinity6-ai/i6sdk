@@ -5,15 +5,12 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"strings"
 
 	"github.com/infinity6-ai/gox/commonz/filez"
 	"github.com/infinity6-ai/gox/commonz/logz"
 	"github.com/infinity6-ai/gox/routez/apispecz"
 	"github.com/infinity6-ai/gox/schemaz/typeastz"
-	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepyapi"
 	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepygranular"
-	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepyschema"
 	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepysdkfunc"
 	"github.com/infinity6-ai/i6sdk/mold/moldsdk"
 	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
@@ -51,35 +48,7 @@ func (py *pygenerator) Prepare(ctx context.Context, opts Options) {
 	py.Typedefs.Merge(forgepysdkfunc.ExtractTypedefs(py.SdkFuncs))
 }
 
-// Write generates a single consolidated Python module string containing typedefs, APIs, and SDK functions.
-func Write(ctx context.Context, opts Options) string {
-	var py pygenerator
-	py.Prepare(ctx, opts)
-	var code strings.Builder
-	code.WriteString("\"\"\"Generated SDK APIs, types, and workflows for i6 Python SDK.\"\"\"\n\n")
-	code.WriteString("from __future__ import annotations\n\n")
-	code.WriteString("from typing import Any, Callable, Dict, Generic, List, Optional, TypeVar, TypedDict, Union\n")
-	code.WriteString("from urllib.parse import quote\n\n")
-	code.WriteString("T = TypeVar(\"T\")\n\n\n")
-	code.WriteString("class Resp(Generic[T]):\n")
-	code.WriteString("    \"\"\"HTTP response container with lazy parsing.\"\"\"\n\n")
-	code.WriteString("    status: int\n")
-	code.WriteString("    headers: Dict[str, str]\n")
-	code.WriteString("    ok: bool\n")
-	code.WriteString("    text: str\n\n")
-	code.WriteString("    def parse(self) -> T:\n")
-	code.WriteString("        \"\"\"Parse and return the typed payload.\"\"\"\n")
-	code.WriteString("        ...\n\n\n")
-	code.WriteString("#\n# typedefs\n#\n\n")
-	code.WriteString(forgepyschema.FormatTypedefs(&py.Typedefs))
-	code.WriteString("\n#\n# apis\n#\n\n")
-	code.WriteString(forgepyapi.Write(ctx, py.Apis))
-	code.WriteString("\n#\n# sdkfuncs\n#\n\n")
-	code.WriteString(forgepysdkfunc.Write(ctx, py.SdkFuncs))
-	return code.String()
-}
-
-// WriteFiles generates a map of filename to content for multi-file package output.
+// WriteFiles generates a map of filename to content for granular package output.
 func WriteFiles(ctx context.Context, opts Options) map[string]string {
 	var py pygenerator
 	py.Prepare(ctx, opts)

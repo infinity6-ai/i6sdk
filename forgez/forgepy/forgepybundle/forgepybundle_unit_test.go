@@ -15,33 +15,6 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestUnitWrite(t *testing.T) {
-	ctx := t.Context()
-
-	t.Run("empty options writes header and resp container", func(t *testing.T) {
-		got := forgepybundle.Write(ctx, forgepybundle.Options{})
-		require.Contains(t, got, "from __future__ import annotations")
-		require.Contains(t, got, "class Resp(Generic[T]):")
-		require.Contains(t, got, "# typedefs")
-	})
-
-	t.Run("with sdkfunc and api", func(t *testing.T) {
-		api := forgepyapi.NewSdk().ParseApi(ctx, routezsamplefraction.NewService().Api())
-		fn := forgepysdkfunc.NewSdk().ParseSdkFunc(ctx, &inferzrelevancefashionfbt.Func{})
-		got := forgepybundle.Write(ctx, forgepybundle.Options{
-			Apis:     []*apispecz.Api{api},
-			SdkFuncs: []*moldsdkfunc.SdkFunc{fn},
-		})
-		require.Contains(t, got, "# typedefs")
-		require.Contains(t, got, "# apis")
-		require.Contains(t, got, "class Apis:")
-		require.Contains(t, got, "def sample_fraction(")
-		require.Contains(t, got, "# sdkfuncs")
-		require.Contains(t, got, "class SdkFuncs:")
-		require.Contains(t, got, "def product_relevance_fashion_fbt_v1(")
-	})
-}
-
 func TestUnitWriteFiles(t *testing.T) {
 	ctx := t.Context()
 	api := forgepyapi.NewSdk().ParseApi(ctx, routezsamplefraction.NewService().Api())
