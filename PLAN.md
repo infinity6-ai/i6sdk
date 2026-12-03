@@ -27,9 +27,9 @@ sdk.Funcs()    <-- High-level, stateful, client-side managed capabilities
 
 ### Phase 1: Core Type System & Spec Foundation
 - [x] **Step 1.1**: Add `TypClientIngest`, `TypClientAuth`, and `TypClientTokens` to `sdkcorez/sdkfuncz/sdkfuncz.go`.
-- [ ] **Step 1.2**: Update `sdkspecz.FuncGroup(id)` in `sdkspecz/sdkspecz/apis.go` to map prefixes: `infer-`, `dash-`, `ingest-`, `auth-`, `tokens-` to their respective groups.
-- [ ] **Step 1.3**: Update `mold/apisgen` group name heuristics so it can automatically generate `InferFuncs`, `DashFuncs`, `IngestFuncs`, `AuthFuncs`, and `TokensFuncs`.
-- [ ] **Validation Gate 1**: Run `./comp.sh sdkcorez test`, `./comp.sh sdkspecz test`, and `./comp.sh mold test`.
+- [x] **Step 1.2**: Update `sdkspecz.FuncGroup(id)` in `sdkspecz/sdkspecz/apis.go` to map prefixes: `infer-`, `dash-`, `ingest-`, `auth-`, `tokens-` to their respective groups.
+- [x] **Step 1.3**: Update `mold/apisgen` group name heuristics so it can automatically generate `InferFuncs`, `DashFuncs`, `IngestFuncs`, `AuthFuncs`, and `TokensFuncs`.
+- [x] **Validation Gate 1**: Run `./comp.sh sdkcorez test`, `./comp.sh sdkspecz test`, and `./comp.sh mold test`.
 
 ### Phase 2: Local Compute Engine Contracts (`infer` & `dash`)
 - [ ] **Step 2.1**: Implement `sdkcorez/inferz/inferzrun` (`infer-run`). Run `go generate`.

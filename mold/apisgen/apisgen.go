@@ -44,6 +44,16 @@ func getGroupPrefixes(structName string) []string {
 		return []string{"Tfz", "Tf"}
 	case "RelevanceFuncs":
 		return []string{"ProductRelevance", "Relevance"}
+	case "InferFuncs":
+		return []string{"Infer", "ProductInfer"}
+	case "DashFuncs":
+		return []string{"Dash", "ProductDash"}
+	case "IngestFuncs":
+		return []string{"Ingest", "ProductIngest"}
+	case "AuthFuncs":
+		return []string{"Auth", "ProductAuth"}
+	case "TokensFuncs":
+		return []string{"Tokens", "ProductTokens", "Token"}
 	default:
 		base := strings.TrimSuffix(strings.TrimSuffix(structName, "Apis"), "Funcs")
 		return []string{"Product" + base, base + "z", base}

@@ -74,7 +74,16 @@ func TestUnitSdkFuncsGroupAccessors(t *testing.T) {
 func TestUnitFuncGroup(t *testing.T) {
 	require.Equal(t, "relevance", sdkspecz.FuncGroup("product-relevance-fashion-fbt"))
 	require.Equal(t, "relevance", sdkspecz.FuncGroup("product-relevance-fashion-dash-funnel"))
-	require.Equal(t, "", sdkspecz.FuncGroup("non-existent-func"))
+
+	// Unknown func panics in FuncGroup (programmer error)
+	require.Panics(t, func() {
+		_ = sdkspecz.FuncGroup("non-existent-func")
+	})
+
+	// FindFuncGroup safely returns false without panic
+	grp, ok := sdkspecz.FindFuncGroup("non-existent-func")
+	require.False(t, ok)
+	require.Empty(t, grp)
 
 	for _, fn := range sdkspecz.Funcs() {
 		spec := fn.SdkFuncSpec()

@@ -79,5 +79,12 @@ func FindFunc(id string) (sdkfuncz.Func, bool) {
 }
 
 func FuncGroup(id string) string {
-	return sdkFuncGroups[id]
+	grp, ok := sdkFuncGroups[id]
+	checker.True(ok, "sdkfunc group not found: %s", id)
+	return grp
+}
+
+func FindFuncGroup(id string) (string, bool) {
+	grp, ok := sdkFuncGroups[id]
+	return grp, ok
 }
