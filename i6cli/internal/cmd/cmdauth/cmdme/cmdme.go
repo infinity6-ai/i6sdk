@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/infinity6-ai/gox/commonz/logz"
-	"github.com/infinity6-ai/i6sdk/apiuserz/userapiauthme"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
@@ -51,16 +50,16 @@ session (/api/userz/auth/me), including User ID, redacted email address, and lin
 				)
 			}
 
-			meApi := &userapiauthme.Api{}
-			status, err := cli.Apis().User().AuthMe(c, meApi)
+			p, err := cli.Auth().Me(c)
 			if err != nil {
-				return exitcode.Wrap(exitcode.FromHttpStatus(status), fmt.Errorf("failed to fetch user profile: %w", err))
+				return exitcode.Wrap(exitcode.Auth, fmt.Errorf("failed to fetch user profile: %w", err))
 			}
-			if status >= 400 || meApi.Resp == nil || meApi.Resp.Payload == nil {
-				return exitcode.Wrap(exitcode.FromHttpStatus(status), fmt.Errorf("server returned status %d fetching user profile", status))
+			if p == nil {
+				return exitcode.New(
+					exitcode.Auth,
+					fmt.Sprintf("session expired or unauthorized in profile %q: please re-authenticate via 'i6 auth login'", profile),
+				)
 			}
-
-			p := meApi.Resp.Payload
 
 			formatFlag, _ := cmd.Flags().GetString("format")
 			format, err := outfmt.ParseFormat(formatFlag, outfmt.FormatTable)
