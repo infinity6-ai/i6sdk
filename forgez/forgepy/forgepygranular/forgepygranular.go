@@ -390,17 +390,64 @@ func writeFuncFile(fn *moldsdkfunc.SdkFunc, methodName string) string {
 	case "client_query":
 		b.WriteString("    dataset = target_req.get(\"input\", {}).get(\"dataset\", \"\")\n")
 		b.WriteString("    parts = target_req.get(\"partitions\", {})\n")
-		b.WriteString(fmt.Sprintf("    dash_name = %q\n", fn.Spec.Id))
+		if fn.Spec.Id == "dash-query" {
+			b.WriteString("    dash_name = target_req.get(\"input\", {}).get(\"dash_name\", \"dash-query\")\n")
+		} else {
+			b.WriteString(fmt.Sprintf("    dash_name = %q\n", fn.Spec.Id))
+		}
 		b.WriteString("    query_opts = {\"dataset\": dataset, \"dash_name\": dash_name, \"partitions\": parts}\n")
 		b.WriteString("    res = services.dash().query(query_opts)\n")
 		b.WriteString(fmt.Sprintf("    return Resp[%s](ok=True, status=200, headers={}, body=\"\", payload=res)\n\n\n", respType))
+	case "client_infer":
+		if fn.Spec.Id == "infer-metadata" {
+			b.WriteString("    model_name = target_req.get(\"input\", {}).get(\"model_name\", \"\")\n")
+			b.WriteString("    version = target_req.get(\"partitions\", {}).get(\"version\", \"v1\")\n")
+			b.WriteString("    res = services.infer().metadata(model_name, version)\n")
+			b.WriteString(fmt.Sprintf("    return Resp[%s](ok=True, status=200, headers={}, body=\"\", payload=res)\n\n\n", respType))
+		} else {
+			b.WriteString("    dataset = target_req.get(\"input\", {}).get(\"dataset\", \"\")\n")
+			b.WriteString("    parts = target_req.get(\"partitions\", {})\n")
+			b.WriteString("    params = target_req.get(\"input\", {})\n")
+			if fn.Spec.Id == "infer-run" {
+				b.WriteString("    model_name = target_req.get(\"input\", {}).get(\"model_name\", \"\")\n")
+			} else {
+				b.WriteString(fmt.Sprintf("    model_name = %q\n", strings.TrimPrefix(fn.Spec.Id, "product-relevance-")))
+			}
+			b.WriteString("    run_opts = {\"dataset\": dataset, \"model_name\": model_name, \"partitions\": parts, \"params\": params}\n")
+			b.WriteString("    res = services.infer().run(run_opts)\n")
+			b.WriteString(fmt.Sprintf("    return Resp[%s](ok=True, status=200, headers={}, body=\"\", payload=res)\n\n\n", respType))
+		}
+	case "client_ingest":
+		b.WriteString("    res = services.ingest().upload(target_req.get(\"input\", {}))\n")
+		b.WriteString(fmt.Sprintf("    return Resp[%s](ok=True, status=200, headers={}, body=\"\", payload=res)\n\n\n", respType))
+	case "client_tokens":
+		if fn.Spec.Id == "tokens-access" {
+			b.WriteString("    tok = services.tokens().get_valid_access_token()\n")
+			b.WriteString("    res = {\"access_token\": tok}\n")
+		} else {
+			b.WriteString("    tok = services.tokens().get_valid_dataset_access_token(target_req.get(\"input\", {}).get(\"dataset\", \"\"))\n")
+			b.WriteString("    res = {\"ingest_token\": tok, \"dataset\": target_req.get(\"input\", {}).get(\"dataset\", \"\")}\n")
+		}
+		b.WriteString(fmt.Sprintf("    return Resp[%s](ok=True, status=200, headers={}, body=\"\", payload=res)\n\n\n", respType))
+	case "client_auth":
+		switch fn.Spec.Id {
+		case "auth-sign-in":
+			b.WriteString("    tok = services.auth().sign_in(target_req.get(\"input\", {}).get(\"email\"), target_req.get(\"input\", {}).get(\"password\"))\n")
+			b.WriteString("    res = tok.to_dict() if hasattr(tok, \"to_dict\") else {}\n")
+		case "auth-sign-out":
+			b.WriteString("    ok = services.auth().sign_out()\n")
+			b.WriteString("    res = {\"ok\": ok}\n")
+		case "auth-sign-up":
+			b.WriteString("    res = services.auth().sign_up(target_req.get(\"input\", {}).get(\"email\"), target_req.get(\"input\", {}).get(\"password\"))\n")
+		case "auth-me":
+			b.WriteString("    me = services.auth().me()\n")
+			b.WriteString("    res = me.to_dict() if hasattr(me, \"to_dict\") else {}\n")
+		default:
+			b.WriteString("    res = {}\n")
+		}
+		b.WriteString(fmt.Sprintf("    return Resp[%s](ok=True, status=200, headers={}, body=\"\", payload=res)\n\n\n", respType))
 	default:
-		b.WriteString("    dataset = target_req.get(\"input\", {}).get(\"dataset\", \"\")\n")
-		b.WriteString("    parts = target_req.get(\"partitions\", {})\n")
-		b.WriteString("    params = target_req.get(\"input\", {})\n")
-		b.WriteString(fmt.Sprintf("    model_name = %q\n", strings.TrimPrefix(fn.Spec.Id, "product-relevance-")))
-		b.WriteString("    run_opts = {\"dataset\": dataset, \"model_name\": model_name, \"partitions\": parts, \"params\": params}\n")
-		b.WriteString("    res = services.infer().run(run_opts)\n")
+		b.WriteString("    res = {}\n")
 		b.WriteString(fmt.Sprintf("    return Resp[%s](ok=True, status=200, headers={}, body=\"\", payload=res)\n\n\n", respType))
 	}
 
@@ -497,7 +544,22 @@ func generateRootInit(model *moldsdk.SdkModel) string {
 	b.WriteString("    UserApis,\n")
 	b.WriteString("    UserApiSamples,\n")
 	b.WriteString(")\n")
-	b.WriteString("from .sdkfuncs import SdkFuncs, FuncSamples, RelevanceFuncs, RelevanceFuncSamples\n")
+	b.WriteString("from .sdkfuncs import (\n")
+	b.WriteString("    SdkFuncs,\n")
+	b.WriteString("    FuncSamples,\n")
+	b.WriteString("    RelevanceFuncs,\n")
+	b.WriteString("    RelevanceFuncSamples,\n")
+	b.WriteString("    InferFuncs,\n")
+	b.WriteString("    InferFuncSamples,\n")
+	b.WriteString("    DashFuncs,\n")
+	b.WriteString("    DashFuncSamples,\n")
+	b.WriteString("    IngestFuncs,\n")
+	b.WriteString("    IngestFuncSamples,\n")
+	b.WriteString("    TokensFuncs,\n")
+	b.WriteString("    TokensFuncSamples,\n")
+	b.WriteString("    AuthFuncs,\n")
+	b.WriteString("    AuthFuncSamples,\n")
+	b.WriteString(")\n")
 	b.WriteString("from .types import *\n")
 	if model != nil {
 		b.WriteString("from .config import (\n")
@@ -517,7 +579,13 @@ func generateRootInit(model *moldsdk.SdkModel) string {
 	b.WriteString("    \"Apis\",\n    \"ApiSamples\",\n    \"DatasetApis\",\n    \"DatasetApiSamples\",\n")
 	b.WriteString("    \"IngestApis\",\n    \"IngestApiSamples\",\n    \"PipeApis\",\n    \"PipeApiSamples\",\n")
 	b.WriteString("    \"TfApis\",\n    \"TfApiSamples\",\n    \"UserApis\",\n    \"UserApiSamples\",\n")
-	b.WriteString("    \"SdkFuncs\",\n    \"FuncSamples\",\n    \"RelevanceFuncs\",\n    \"RelevanceFuncSamples\",\n")
+	b.WriteString("    \"SdkFuncs\",\n    \"FuncSamples\",\n")
+	b.WriteString("    \"RelevanceFuncs\",\n    \"RelevanceFuncSamples\",\n")
+	b.WriteString("    \"InferFuncs\",\n    \"InferFuncSamples\",\n")
+	b.WriteString("    \"DashFuncs\",\n    \"DashFuncSamples\",\n")
+	b.WriteString("    \"IngestFuncs\",\n    \"IngestFuncSamples\",\n")
+	b.WriteString("    \"TokensFuncs\",\n    \"TokensFuncSamples\",\n")
+	b.WriteString("    \"AuthFuncs\",\n    \"AuthFuncSamples\",\n")
 	if model != nil {
 		b.WriteString("    \"Sdk\",\n    \"SdkConfig\",\n    \"UrlConfig\",\n")
 		b.WriteString("    \"default_config\",\n    \"sandbox_config\",\n    \"staging_config\",\n")
@@ -561,9 +629,16 @@ func cleanApiMethodName(group, fullSnake string) string {
 }
 
 func cleanFuncMethodName(group, fullSnake string) string {
-	prefix := "product_" + group + "_"
-	if strings.HasPrefix(fullSnake, prefix) && len(fullSnake) > len(prefix) {
-		return fullSnake[len(prefix):]
+	prodPrefix := "product_" + group + "_"
+	if strings.HasPrefix(fullSnake, prodPrefix) && len(fullSnake) > len(prodPrefix) {
+		fullSnake = fullSnake[len(prodPrefix):]
+	}
+	grpPrefix := group + "_"
+	if strings.HasPrefix(fullSnake, grpPrefix) && len(fullSnake) > len(grpPrefix) {
+		fullSnake = fullSnake[len(grpPrefix):]
+		if group != "relevance" {
+			fullSnake = strings.TrimSuffix(fullSnake, "_v1")
+		}
 	}
 	return fullSnake
 }
