@@ -11,7 +11,7 @@ import { Infer } from "../infer/infer.js";
 import { Dash } from "../dash/dash.js";
 
 /**
- * @typedef {import("../index.js").I6SdkConfig} I6SdkConfig
+ * @typedef {import("../index.js").SdkConfig} SdkConfig
  */
 
 /**
@@ -22,14 +22,14 @@ import { Dash } from "../dash/dash.js";
 class Services {
     /**
      * Constructs a Services instance.
-     * @param {I6SdkConfig} config - Configuration object for the SDK services.
+     * @param {SdkConfig} config - Configuration object for the SDK services.
      */
     constructor(config) {
         this._dispatcher = new EventTarget()
 
         /**
          * @private
-         * @type {I6SdkConfig}
+         * @type {SdkConfig}
          */
         this._config = config;
 
@@ -68,7 +68,7 @@ class Services {
 
     /**
      * Returns the SDK configuration.
-     * @returns {I6SdkConfig} The configuration object.
+     * @returns {SdkConfig} The configuration object.
      */
     config() {
         return this._config
@@ -77,7 +77,7 @@ class Services {
     /**
      * Overwrites the given keys of the SDK configuration; the other keys are kept.
      * Clients read the config on every call, so the change is seen by every client of this container at once.
-     * @param {Partial<I6SdkConfig>} config - The keys to overwrite.
+     * @param {Partial<SdkConfig>} config - The keys to overwrite.
      * @returns {void}
      */
     setConfig(config) {

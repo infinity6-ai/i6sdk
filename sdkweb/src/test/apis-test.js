@@ -2,12 +2,12 @@
 
     QUnit.module("i6sdkweb generated APIs", function (hooks) {
 
-        let I6Sdk
+        let Sdk
         let realFetch
         let lastRequest
 
         hooks.beforeEach(async function () {
-            ({ I6Sdk } = await import('../main/index.js'))
+            ({ Sdk } = await import('../main/index.js'))
             realFetch = globalThis.fetch
             lastRequest = null
         })
@@ -35,7 +35,7 @@
                 }
             })
 
-            const sdk = new I6Sdk({ servUrls: { decsuite: 'https://api.i6.test' } })
+            const sdk = new Sdk({ servUrls: { decsuite: 'https://api.i6.test' } })
             sdk.tokens().setUserToken({
                 user_access_token: "mock-user-token-123",
                 expires_at: Date.now() + 1000000,
@@ -60,7 +60,7 @@
         QUnit.test("pipezStartRelevanceFashionRelevanceFashionBatchIngest sends payload and parses id", async function (assert) {
             mockFetch({ payload: { id: "run_batch_999" } })
 
-            const sdk = new I6Sdk({ servUrls: { decsuite: 'https://api.i6.test' } })
+            const sdk = new Sdk({ servUrls: { decsuite: 'https://api.i6.test' } })
             sdk.tokens().setDatasetToken("fashion-ds", {
                 access_token: "mock-ds-token-abc",
                 dataset: "fashion-ds",
@@ -90,7 +90,7 @@
         QUnit.test("pipezStartRelevanceFashionRelevanceFashionMain interpolates dataset in path", async function (assert) {
             mockFetch({ payload: { id: "run_main_111" } })
 
-            const sdk = new I6Sdk({ servUrls: { decsuite: 'https://api.i6.test' } })
+            const sdk = new Sdk({ servUrls: { decsuite: 'https://api.i6.test' } })
             sdk.tokens().setDatasetToken("fashion-ds", {
                 access_token: "mock-ds-token-abc",
                 dataset: "fashion-ds",
@@ -115,7 +115,7 @@
         })
 
         QUnit.test("apis and funcs samples provide empty request templates", async function (assert) {
-            const sdk = new I6Sdk()
+            const sdk = new Sdk()
 
             // 1. Property access: sdk.apis.samples.<endpoint>()
             const portalSample = sdk.apis.samples.dszCreateCustomerPortal()
@@ -144,7 +144,7 @@
         })
 
         QUnit.test("grouped apis and funcs provide clean method names and dual syntax", async function (assert) {
-            const sdk = new I6Sdk()
+            const sdk = new Sdk()
 
             // 1. Groups exist on sdk.apis via both method and property
             assert.ok(sdk.apis().user())
@@ -169,7 +169,7 @@
         })
 
         QUnit.test("grouped samples provide clean method names and dual syntax", async function (assert) {
-            const sdk = new I6Sdk()
+            const sdk = new Sdk()
 
             // 1. Grouped API samples via property and method
             const portalSample = sdk.apis.dataset.samples.createCustomerPortal()

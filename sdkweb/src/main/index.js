@@ -18,7 +18,7 @@ import { defaultConfig, sandboxConfig, stagingConfig } from "./sdkapis/sdkapis.j
 
 /**
  * Configuration options for the i6 SDK.
- * @typedef {Object} I6SdkConfig
+ * @typedef {Object} SdkConfig
  * @property {Record<string, string>} [servUrls] - Base URL of the services, by the `servname` label of the api (e.g. `decsuite`, `tfinfer`). An api whose service is not listed uses `decsuite`.
  * @property {string} [userzUrl] - Direct base URL override for the i6userz authentication service.
  * @property {string} [userExchangeCallbackUrl] - Absolute URL of the application's exchange callback page handling PKCE token exchange.
@@ -31,7 +31,7 @@ import { defaultConfig, sandboxConfig, stagingConfig } from "./sdkapis/sdkapis.j
 
 /**
  * Default configuration for the SDK.
- * @type {I6SdkConfig}
+ * @type {SdkConfig}
  */
 const DEFAULT_CONFIG = {
   app: "default",
@@ -67,11 +67,11 @@ const DEFAULT_CONFIG = {
 /**
  * Main SDK class providing access to i6 services.
  */
-class I6Sdk {
+class Sdk {
 
   /**
    * Constructs an instance of the i6 SDK.
-   * @param {I6SdkConfig} [config] - Configuration options for the SDK.
+   * @param {SdkConfig} [config] - Configuration options for the SDK.
    */
   constructor(config) {
     let cfg = config || {};
@@ -255,16 +255,10 @@ const Grants = Object.freeze({
   All: 15,
 });
 
-class Sdk extends I6Sdk {}
-
-window.I6Sdk = I6Sdk;
 window.Sdk = Sdk;
-I6Sdk.Resp = Resp;
-I6Sdk.bitmapz = bitmapz;
-I6Sdk.Grants = Grants;
 Sdk.Resp = Resp;
 Sdk.bitmapz = bitmapz;
 Sdk.Grants = Grants;
 
-export { Sdk, I6Sdk, Resp, bitmapz, Grants, defaultConfig, sandboxConfig, stagingConfig };
+export { Sdk, Resp, bitmapz, Grants, defaultConfig, sandboxConfig, stagingConfig };
 

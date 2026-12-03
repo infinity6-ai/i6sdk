@@ -4,7 +4,7 @@ import json
 import unittest
 from typing import Any, Dict, Tuple
 
-from i6sdkpy import I6Client, I6SdkConfig
+from i6sdkpy import Sdk, SdkConfig
 from i6sdkpy.exceptions import I6ApiError, I6ConnectionError
 from i6sdkpy.invoker import Invoker, Resp, code_from_status
 
@@ -63,11 +63,11 @@ class TestInvoker(unittest.TestCase):
             )
             return 200, {"content-type": "application/json"}, json.dumps({"count": 42})
 
-        config = I6SdkConfig(
+        config = SdkConfig(
             serv_urls={"decsuite": "https://api.i6.test"},
             fetcher=mock_fetcher,
         )
-        client = I6Client(config)
+        client = Sdk(config)
         client.tokens().set_user_token({"user_access_token": "secret-token"})
         resp = client.invoker().invoke_result(
             method="POST",
@@ -103,11 +103,11 @@ class TestInvoker(unittest.TestCase):
                 return 200, {"content-type": "application/json"}, json.dumps({"ok": True})
             return 404, {}, ""
 
-        config = I6SdkConfig(
+        config = SdkConfig(
             serv_urls={"decsuite": "https://api.i6.test"},
             fetcher=mock_fetcher,
         )
-        client = I6Client(config)
+        client = Sdk(config)
         client.tokens().set_user_token({
             "user_access_token": "expired-token",
             "user_refresh_token": "valid-rf",

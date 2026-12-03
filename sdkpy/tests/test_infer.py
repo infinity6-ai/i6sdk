@@ -4,7 +4,7 @@ import json
 import unittest
 from typing import Any, Dict, List, Tuple
 
-from i6sdkpy import I6Client, I6SdkConfig
+from i6sdkpy import Sdk, SdkConfig
 from i6sdkpy.exceptions import I6ValidationError
 
 
@@ -28,7 +28,7 @@ class TestInfer(unittest.TestCase):
                 })
             return 404, {}, ""
 
-        client = I6Client(I6SdkConfig(
+        client = Sdk(SdkConfig(
             serv_urls={"decsuite": "https://api.i6.test"},
             fetcher=mock_fetcher,
         ))
@@ -47,7 +47,7 @@ class TestInfer(unittest.TestCase):
         self.assertEqual(sent_body.get("model_partitions"), {"store_id": "1", "version": "v1"})
 
     def test_run_requires_session_id_and_user_id(self) -> None:
-        client = I6Client(I6SdkConfig())
+        client = Sdk(SdkConfig())
         opts = {
             "dataset": "dectest",
             "model_name": "relevance-fashion-fbt",
@@ -58,7 +58,7 @@ class TestInfer(unittest.TestCase):
             client.infer().run(opts)
 
     def test_run_validation_options(self) -> None:
-        client = I6Client(I6SdkConfig())
+        client = Sdk(SdkConfig())
         base = {
             "dataset": "dectest",
             "model_name": "relevance-fashion-fbt",
@@ -90,7 +90,7 @@ class TestInfer(unittest.TestCase):
             client.infer().run({**base, "limit": 0})
 
     def test_select_results_validation_errors(self) -> None:
-        client = I6Client(I6SdkConfig())
+        client = Sdk(SdkConfig())
         self.assertFalse(hasattr(client.infer(), "selectResults"))
         valid = {
             "dataset": "dectest",
@@ -140,7 +140,7 @@ class TestInfer(unittest.TestCase):
                 return 200, {"content-type": "application/json"}, "{}"
             return 404, {}, ""
 
-        client = I6Client(I6SdkConfig(
+        client = Sdk(SdkConfig(
             serv_urls={"decsuite": "https://api.i6.test"},
             fetcher=mock_fetcher,
         ))
@@ -194,7 +194,7 @@ class TestInfer(unittest.TestCase):
                 return 200, {"content-type": "application/json"}, "{}"
             return 404, {}, ""
 
-        client = I6Client(I6SdkConfig(
+        client = Sdk(SdkConfig(
             serv_urls={"decsuite": "https://api.i6.test"},
             fetcher=mock_fetcher,
         ))
@@ -265,7 +265,7 @@ class TestInfer(unittest.TestCase):
                     return 200, {"content-type": "application/json"}, "{}"
                 return 404, {}, ""
 
-            client = I6Client(I6SdkConfig(
+            client = Sdk(SdkConfig(
                 serv_urls={"decsuite": "https://api.i6.test", "tfinfer": "https://api.i6.test"},
                 fetcher=mock_fetcher,
             ))

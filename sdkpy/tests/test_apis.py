@@ -4,7 +4,7 @@ import json
 import unittest
 from typing import Any, Dict, Tuple
 
-from i6sdkpy import I6Client, I6SdkConfig
+from i6sdkpy import Sdk, SdkConfig
 
 
 class TestApis(unittest.TestCase):
@@ -27,11 +27,11 @@ class TestApis(unittest.TestCase):
             }
             return 200, {"content-type": "application/json"}, json.dumps(resp_body)
 
-        config = I6SdkConfig(
+        config = SdkConfig(
             serv_urls={"decsuite": "https://api.i6.test"},
             fetcher=mock_fetcher,
         )
-        client = I6Client(config)
+        client = Sdk(config)
         client.tokens().set_user_token({"user_access_token": "bearer-token-xyz"})
 
         # Call generated method
@@ -59,11 +59,11 @@ class TestApis(unittest.TestCase):
             resp_body = {"payload": {"id": "run_batch_123"}}
             return 200, {"content-type": "application/json"}, json.dumps(resp_body)
 
-        config = I6SdkConfig(
+        config = SdkConfig(
             serv_urls={"decsuite": "https://api.i6.test"},
             fetcher=mock_fetcher,
         )
-        client = I6Client(config)
+        client = Sdk(config)
 
         resp = client.apis().pipez_start_relevance_fashion_relevance_fashion_batch_ingest(
             req={
@@ -90,11 +90,11 @@ class TestApis(unittest.TestCase):
             resp_body = {"payload": {"id": "run_main_789"}}
             return 200, {"content-type": "application/json"}, json.dumps(resp_body)
 
-        config = I6SdkConfig(
+        config = SdkConfig(
             serv_urls={"decsuite": "https://api.i6.test"},
             fetcher=mock_fetcher,
         )
-        client = I6Client(config)
+        client = Sdk(config)
 
         resp = client.apis().pipez_start_relevance_fashion_relevance_fashion_main(
             req={
@@ -116,11 +116,11 @@ class TestApis(unittest.TestCase):
             last_request["method"] = method
             return 200, {"content-type": "application/json"}, json.dumps({"status": "ok"})
 
-        config = I6SdkConfig(
+        config = SdkConfig(
             serv_urls={"decsuite": "https://api.i6.test"},
             fetcher=mock_fetcher,
         )
-        client = I6Client(config)
+        client = Sdk(config)
         client.tokens().set_user_token({"user_access_token": "token-123"})
 
         resp = client.apis().sample_fraction(
@@ -137,7 +137,7 @@ class TestApis(unittest.TestCase):
         self.assertFalse(hasattr(client.apis(), "sampleFraction"))
 
     def test_funcs_accessor(self) -> None:
-        client = I6Client(I6SdkConfig())
+        client = Sdk(SdkConfig())
         # client.funcs() must return an SdkFuncs instance
         funcs_instance = client.funcs()
         self.assertIsNotNone(funcs_instance)
@@ -148,7 +148,7 @@ class TestApis(unittest.TestCase):
         self.assertFalse(hasattr(client, "sdkFuncs"))
 
     def test_apis_and_funcs_samples(self) -> None:
-        client = I6Client(I6SdkConfig())
+        client = Sdk(SdkConfig())
 
         # 1. Test client.apis.samples.<endpoint>()
         portal_sample = client.apis.samples.dsz_create_customer_portal()
@@ -176,7 +176,7 @@ class TestApis(unittest.TestCase):
         self.assertEqual(client.funcs().samples.product_relevance_fashion_fbt_v1(), fbt_sample)
 
     def test_grouped_apis_and_funcs(self) -> None:
-        client = I6Client(I6SdkConfig())
+        client = Sdk(SdkConfig())
 
         # 1. Groups exist on client.apis
         self.assertIsNotNone(client.apis.user)
@@ -208,7 +208,7 @@ class TestApis(unittest.TestCase):
         self.assertTrue(hasattr(client.funcs.relevance, "fashion_dash_attached_revenue_v1"))
 
     def test_grouped_samples(self) -> None:
-        client = I6Client(I6SdkConfig())
+        client = Sdk(SdkConfig())
 
         # 1. Group samples via property and method call
         user_sample = client.apis.user.samples.auth_me()
