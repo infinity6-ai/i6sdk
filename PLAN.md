@@ -32,7 +32,7 @@ sdk.Funcs()    <-- High-level, stateful, client-side managed capabilities
 - [x] **Validation Gate 1**: Run `./comp.sh sdkcorez test`, `./comp.sh sdkspecz test`, and `./comp.sh mold test`.
 
 ### Phase 2: Local Compute Engine Contracts (`infer` & `dash`)
-- [ ] **Step 2.1**: Implement `sdkcorez/inferz/inferzrun` (`infer-run`). Run `go generate`.
+- [x] **Step 2.1**: Implement `sdkcorez/inferz/inferzrun` (`infer-run`). Run `go generate`.
 - [ ] **Step 2.2**: Implement `sdkcorez/inferz/inferzmetadata` (`infer-metadata`). Run `go generate`.
 - [ ] **Step 2.3**: Implement `sdkcorez/dashz/dashzquery` (`dash-query`). Run `go generate`.
 - [ ] **Step 2.4**: Register the 3 new Funcs in `sdkspecz/sdkspecz/funcs.go` and run `go generate` in `sdkspecz` to emit `InferFuncs` and `DashFuncs` in `sdkfuncs.donotedit.go`.
