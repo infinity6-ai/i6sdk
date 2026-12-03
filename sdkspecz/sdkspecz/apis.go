@@ -1,4 +1,4 @@
-//go:generate go run ../../mold apisgen .
+//go:generate go run -C ../../mold . apisgen
 package sdkspecz
 
 import (
