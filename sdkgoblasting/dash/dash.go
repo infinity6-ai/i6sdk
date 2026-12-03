@@ -98,7 +98,7 @@ func (c *Client) ResolveSqliteUrl(ctx context.Context, opts QueryOptions) (strin
 
 	table := opts.Table
 	if table == "" {
-		table = "results.relevance-fashion-store-dash"
+		return "", fmt.Errorf("dash: table is required to resolve sqlite url")
 	}
 
 	partStr := PartitionPath(opts.Partitions)

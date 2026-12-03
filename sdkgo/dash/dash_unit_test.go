@@ -164,6 +164,7 @@ func TestUnitDashSignedUrlResolution(t *testing.T) {
 
 	url, err := client.ResolveSqliteUrl(ctx, dash.QueryOptions{
 		Dataset: "my-dataset",
+		Table:   "results.relevance-fashion-store-dash",
 		Partitions: map[string]string{
 			"store_id": "42",
 		},

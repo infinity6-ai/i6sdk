@@ -164,6 +164,7 @@ func TestUnitDashSignedUrlResolution(t *testing.T) {
 
 	url, err := client.ResolveSqliteUrl(ctx, dash.QueryOptions{
 		Dataset: "my-dataset",
+		Table:   "results.relevance-fashion-store-dash",
 		Partitions: map[string]string{
 			"store_id": "42",
 		},
@@ -171,6 +172,14 @@ func TestUnitDashSignedUrlResolution(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, signedUrlCalled)
 	require.Equal(t, "https://storage.example.com/signed-sqlite.bin?token=xyz", url)
+
+	t.Run("Missing table returns error", func(t *testing.T) {
+		_, err := client.ResolveSqliteUrl(ctx, dash.QueryOptions{
+			Dataset: "my-dataset",
+		})
+		require.Error(t, err)
+		require.Contains(t, err.Error(), "table is required")
+	})
 }
 
 func TestUnitDashExecuteSdkFunc(t *testing.T) {
