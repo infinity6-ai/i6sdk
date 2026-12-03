@@ -5,6 +5,9 @@ import (
 	"fmt"
 
 	"github.com/infinity6-ai/gox/commonz/validation/checker"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/dashz/dashzquery"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/inferz/inferzmetadata"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/inferz/inferzrun"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/dash/relevancefashiondashattachedrevenue"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/dash/relevancefashiondashcoverage"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/dash/relevancefashiondashdisplaymetricsstatus"
@@ -17,6 +20,23 @@ import (
 )
 
 type SdkFuncInvokerFunc func(ctx context.Context, fn sdkfuncz.Func) (int, error)
+
+// InferFuncs groups all machine learning model inference and inspection functions.
+type InferFuncs struct {
+	inferzrun.InferRunId
+	inferzmetadata.InferMetadataId
+
+	Invoker SdkFuncInvokerFunc
+	samples InferFuncSamples
+}
+
+// DashFuncs groups all analytical SQLite dashboard queries.
+type DashFuncs struct {
+	dashzquery.DashQueryId
+
+	Invoker SdkFuncInvokerFunc
+	samples DashFuncSamples
+}
 
 // RelevanceFuncs groups all recommendation and dashboard analytics for fashion & retail.
 type RelevanceFuncs struct {
@@ -36,6 +56,8 @@ type RelevanceFuncs struct {
 // SdkFuncs container holding all product workflow function groups.
 type SdkFuncs struct {
 	relevance *RelevanceFuncs
+	infer     *InferFuncs
+	dash      *DashFuncs
 
 	Invoker SdkFuncInvokerFunc
 	samples FuncSamples
@@ -60,6 +82,12 @@ func init() {
 
 	for _, fn := range (&SdkFuncs{}).Relevance().Funcs() {
 		add("relevance", fn)
+	}
+	for _, fn := range (&SdkFuncs{}).Infer().Funcs() {
+		add("infer", fn)
+	}
+	for _, fn := range (&SdkFuncs{}).Dash().Funcs() {
+		add("dash", fn)
 	}
 }
 

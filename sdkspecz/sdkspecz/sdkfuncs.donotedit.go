@@ -4,6 +4,9 @@ package sdkspecz
 
 import (
 	"context"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/dashz/dashzquery"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/inferz/inferzmetadata"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/inferz/inferzrun"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/dash/relevancefashiondashattachedrevenue"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/dash/relevancefashiondashcoverage"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/dash/relevancefashiondashdisplaymetricsstatus"
@@ -14,6 +17,58 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/inferz/inferzrelevancefashionfbt"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
 )
+
+func (a *DashFuncs) Query(ctx context.Context, fn *dashzquery.Func) (int, error) {
+	return a.Invoker(ctx, fn)
+}
+
+type DashFuncSamples struct{}
+
+func (s DashFuncSamples) Query() map[string]any {
+	res, _ := Sample(&dashzquery.Func{}).(map[string]any)
+	return res
+}
+
+func (a *DashFuncs) Samples() DashFuncSamples {
+	return a.samples
+}
+
+func (a *DashFuncs) Funcs() []sdkfuncz.Func {
+	return []sdkfuncz.Func{
+		&dashzquery.Func{},
+	}
+}
+
+func (a *InferFuncs) Metadata(ctx context.Context, fn *inferzmetadata.Func) (int, error) {
+	return a.Invoker(ctx, fn)
+}
+
+func (a *InferFuncs) Run(ctx context.Context, fn *inferzrun.Func) (int, error) {
+	return a.Invoker(ctx, fn)
+}
+
+type InferFuncSamples struct{}
+
+func (s InferFuncSamples) Metadata() map[string]any {
+	res, _ := Sample(&inferzmetadata.Func{}).(map[string]any)
+	return res
+}
+
+func (s InferFuncSamples) Run() map[string]any {
+	res, _ := Sample(&inferzrun.Func{}).(map[string]any)
+	return res
+}
+
+func (a *InferFuncs) Samples() InferFuncSamples {
+	return a.samples
+}
+
+func (a *InferFuncs) Funcs() []sdkfuncz.Func {
+	return []sdkfuncz.Func{
+		&inferzmetadata.Func{},
+		&inferzrun.Func{},
+	}
+}
 
 func (a *RelevanceFuncs) FashionDashAttachedRevenueV1(ctx context.Context, fn *relevancefashiondashattachedrevenue.Func) (int, error) {
 	return a.Invoker(ctx, fn)
@@ -108,10 +163,30 @@ func (a *RelevanceFuncs) Funcs() []sdkfuncz.Func {
 
 func NewFuncs(invoker SdkFuncInvokerFunc) *SdkFuncs {
 	return &SdkFuncs{
+		dash:      &DashFuncs{Invoker: invoker, samples: DashFuncSamples{}},
+		infer:     &InferFuncs{Invoker: invoker, samples: InferFuncSamples{}},
 		relevance: &RelevanceFuncs{Invoker: invoker, samples: RelevanceFuncSamples{}},
 		Invoker:   invoker,
 		samples:   FuncSamples{},
 	}
+}
+
+func (s *SdkFuncs) Dash() *DashFuncs {
+	if s.dash == nil {
+		s.dash = &DashFuncs{Invoker: s.Invoker, samples: DashFuncSamples{}}
+	} else if s.dash.Invoker == nil && s.Invoker != nil {
+		s.dash.Invoker = s.Invoker
+	}
+	return s.dash
+}
+
+func (s *SdkFuncs) Infer() *InferFuncs {
+	if s.infer == nil {
+		s.infer = &InferFuncs{Invoker: s.Invoker, samples: InferFuncSamples{}}
+	} else if s.infer.Invoker == nil && s.Invoker != nil {
+		s.infer.Invoker = s.Invoker
+	}
+	return s.infer
 }
 
 func (s *SdkFuncs) Relevance() *RelevanceFuncs {
@@ -129,10 +204,28 @@ func (s *SdkFuncs) Samples() FuncSamples {
 
 func (s *SdkFuncs) List() []sdkfuncz.Func {
 	var list []sdkfuncz.Func
+	if s.Dash() != nil {
+		list = append(list, s.Dash().Funcs()...)
+	}
+	if s.Infer() != nil {
+		list = append(list, s.Infer().Funcs()...)
+	}
 	if s.Relevance() != nil {
 		list = append(list, s.Relevance().Funcs()...)
 	}
 	return list
+}
+
+func (a *SdkFuncs) DashQuery(ctx context.Context, fn *dashzquery.Func) (int, error) {
+	return a.Dash().Query(ctx, fn)
+}
+
+func (a *SdkFuncs) InferMetadata(ctx context.Context, fn *inferzmetadata.Func) (int, error) {
+	return a.Infer().Metadata(ctx, fn)
+}
+
+func (a *SdkFuncs) InferRun(ctx context.Context, fn *inferzrun.Func) (int, error) {
+	return a.Infer().Run(ctx, fn)
 }
 
 func (a *SdkFuncs) RelevanceFashionDashAttachedRevenueV1(ctx context.Context, fn *relevancefashiondashattachedrevenue.Func) (int, error) {
@@ -168,6 +261,21 @@ func (a *SdkFuncs) RelevanceFashionFbtV1(ctx context.Context, fn *inferzrelevanc
 }
 
 type FuncSamples struct{}
+
+func (s FuncSamples) DashQuery() map[string]any {
+	res, _ := Sample(&dashzquery.Func{}).(map[string]any)
+	return res
+}
+
+func (s FuncSamples) InferMetadata() map[string]any {
+	res, _ := Sample(&inferzmetadata.Func{}).(map[string]any)
+	return res
+}
+
+func (s FuncSamples) InferRun() map[string]any {
+	res, _ := Sample(&inferzrun.Func{}).(map[string]any)
+	return res
+}
 
 func (s FuncSamples) RelevanceFashionDashAttachedRevenueV1() map[string]any {
 	res, _ := Sample(&relevancefashiondashattachedrevenue.Func{}).(map[string]any)

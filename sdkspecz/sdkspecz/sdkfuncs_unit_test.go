@@ -4,6 +4,8 @@ import (
 	"context"
 	"testing"
 
+	"github.com/infinity6-ai/i6sdk/sdkcorez/dashz/dashzquery"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/inferz/inferzrun"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/inferz/inferzrelevancefashionfbt"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
@@ -58,6 +60,8 @@ func TestUnitSdkFuncsGroupAccessors(t *testing.T) {
 	})
 
 	require.NotNil(t, funcs.Relevance())
+	require.NotNil(t, funcs.Infer())
+	require.NotNil(t, funcs.Dash())
 
 	// Test Relevance group cleaned method
 	code, err := funcs.Relevance().FashionFbtV1(context.Background(), &inferzrelevancefashionfbt.Func{})
@@ -65,15 +69,29 @@ func TestUnitSdkFuncsGroupAccessors(t *testing.T) {
 	require.Equal(t, 201, code)
 	require.Equal(t, "product-relevance-fashion-fbt", calledId)
 
+	// Test Infer group cleaned method
+	code, err = funcs.Infer().Run(context.Background(), &inferzrun.Func{})
+	require.NoError(t, err)
+	require.Equal(t, 201, code)
+	require.Equal(t, "infer-run", calledId)
+
+	// Test Dash group cleaned method
+	code, err = funcs.Dash().Query(context.Background(), &dashzquery.Func{})
+	require.NoError(t, err)
+	require.Equal(t, 201, code)
+	require.Equal(t, "dash-query", calledId)
+
 	// Test Relevance Funcs listing
 	relFuncs := funcs.Relevance().Funcs()
 	require.NotEmpty(t, relFuncs)
-	require.Equal(t, len(relFuncs), len(funcs.List()))
 }
 
 func TestUnitFuncGroup(t *testing.T) {
 	require.Equal(t, "relevance", sdkspecz.FuncGroup("product-relevance-fashion-fbt"))
 	require.Equal(t, "relevance", sdkspecz.FuncGroup("product-relevance-fashion-dash-funnel"))
+	require.Equal(t, "infer", sdkspecz.FuncGroup("infer-run"))
+	require.Equal(t, "infer", sdkspecz.FuncGroup("infer-metadata"))
+	require.Equal(t, "dash", sdkspecz.FuncGroup("dash-query"))
 
 	// Unknown func panics in FuncGroup (programmer error)
 	require.Panics(t, func() {

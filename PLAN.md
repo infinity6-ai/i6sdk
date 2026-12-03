@@ -35,8 +35,8 @@ sdk.Funcs()    <-- High-level, stateful, client-side managed capabilities
 - [x] **Step 2.1**: Implement `sdkcorez/inferz/inferzrun` (`infer-run`). Run `go generate`.
 - [x] **Step 2.2**: Implement `sdkcorez/inferz/inferzmetadata` (`infer-metadata`). Run `go generate`.
 - [x] **Step 2.3**: Implement `sdkcorez/dashz/dashzquery` (`dash-query`). Run `go generate`.
-- [ ] **Step 2.4**: Register the 3 new Funcs in `sdkspecz/sdkspecz/funcs.go` and run `go generate` in `sdkspecz` to emit `InferFuncs` and `DashFuncs` in `sdkfuncs.donotedit.go`.
-- [ ] **Validation Gate 2**: Run `./comp.sh sdkspecz test` and verify typed `sdk.Funcs().Infer()` and `sdk.Funcs().Dash()` exist.
+- [x] **Step 2.4**: Register the 3 new Funcs in `sdkspecz/sdkspecz/funcs.go` and run `go generate` in `sdkspecz` to emit `InferFuncs` and `DashFuncs` in `sdkfuncs.donotedit.go`.
+- [x] **Validation Gate 2**: Run `./comp.sh sdkspecz test` and verify typed `sdk.Funcs().Infer()` and `sdk.Funcs().Dash()` exist.
 
 ### Phase 3: I/O & Identity Contracts (`ingest`, `tokens`, `auth`)
 - [ ] **Step 3.1**: Implement `sdkcorez/ingestz/ingestzupload` (`ingest-upload`). Run `go generate`.
