@@ -6,9 +6,7 @@ import (
 
 	"github.com/infinity6-ai/gox/commonz/logz"
 	"github.com/infinity6-ai/gox/commonz/validation/checked"
-	"github.com/infinity6-ai/i6sdk/apipipez/scheduleractivatebatchingest"
 	"github.com/infinity6-ai/i6sdk/apipipez/scheduleractivatemain"
-	"github.com/infinity6-ai/i6sdk/apipipez/schedulerdeactivatebatchingest"
 	"github.com/infinity6-ai/i6sdk/apipipez/schedulerdeactivatemain"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
@@ -42,7 +40,6 @@ func newActivateCmd(ctx context.Context) *cobra.Command {
 		Long:  `Enable recurring automated executions for a pipeline.`,
 	}
 
-	cmd.AddCommand(newActivateBatchIngestCmd(ctx))
 	cmd.AddCommand(newActivateMainCmd(ctx))
 
 	return cmd
@@ -55,91 +52,8 @@ func newDeactivateCmd(ctx context.Context) *cobra.Command {
 		Long:  `Disable recurring automated executions for a pipeline.`,
 	}
 
-	cmd.AddCommand(newDeactivateBatchIngestCmd(ctx))
 	cmd.AddCommand(newDeactivateMainCmd(ctx))
 
-	return cmd
-}
-
-func newActivateBatchIngestCmd(ctx context.Context) *cobra.Command {
-	var datasetFlag string
-
-	cmd := &cobra.Command{
-		Use:   "batch-ingest",
-		Short: "Activate recurring batch ingestion pipeline scheduler",
-		SilenceUsage:  true,
-		SilenceErrors: true,
-		Args:          cobra.NoArgs,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			c := cmd.Context()
-			if c == nil {
-				c = ctx
-			}
-
-			profile, _ := cmd.Flags().GetString("profile")
-			cfg, err := cliconfig.ResolveConfig(profile, c)
-			if err != nil {
-				return err
-			}
-
-			targetDataset, err := cliconfig.ResolveDataset(datasetFlag, cfg, c)
-			if err != nil {
-				return err
-			}
-
-			var ds lakedsz.Dataset
-			if err := checked.Set(&ds, targetDataset); err != nil {
-				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("invalid dataset name %q: %w", targetDataset, err))
-			}
-
-			cli, err := cliconfig.NewClient(profile, c)
-			if err != nil {
-				return err
-			}
-
-			api := &scheduleractivatebatchingest.Api{
-				Req: &scheduleractivatebatchingest.Req{
-					Params: &scheduleractivatebatchingest.ReqParams{
-						Dataset: ds,
-					},
-				},
-			}
-
-			code, err := cli.Apis().PipezSchedulerActivateRelevanceFashionRelevanceFashionBatchIngest(c, api)
-			if err != nil {
-				return exitcode.Wrap(exitcode.FromHttpStatus(code), fmt.Errorf("failed to activate batch ingestion scheduler: %w", err))
-			}
-
-			formatFlag, _ := cmd.Flags().GetString("format")
-			format, err := outfmt.ParseFormat(formatFlag, outfmt.FormatTable)
-			if err != nil {
-				return err
-			}
-
-			data := outfmt.Data{
-				Headers: []string{"Property", "Value"},
-				Rows: [][]string{
-					{"Status", "activated"},
-					{"Dataset", targetDataset},
-					{"Pipeline", "relevance-fashion-batch-ingest"},
-				},
-				JSON: map[string]any{
-					"status":   "activated",
-					"dataset":  targetDataset,
-					"pipeline": "relevance-fashion-batch-ingest",
-				},
-			}
-
-			logger.Info(c, "scheduler-activate-batch-ingest-complete", map[string]any{
-				"dataset": targetDataset,
-				"status":  "activated",
-			})
-
-			return outfmt.Render(cmd.OutOrStdout(), format, data)
-		},
-	}
-
-	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or default_dataset)")
 	return cmd
 }
 
@@ -147,8 +61,8 @@ func newActivateMainCmd(ctx context.Context) *cobra.Command {
 	var datasetFlag string
 
 	cmd := &cobra.Command{
-		Use:   "main",
-		Short: "Activate recurring main pipeline scheduler",
+		Use:           "main",
+		Short:         "Activate recurring main pipeline scheduler",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		Args:          cobra.NoArgs,
@@ -225,94 +139,12 @@ func newActivateMainCmd(ctx context.Context) *cobra.Command {
 	return cmd
 }
 
-func newDeactivateBatchIngestCmd(ctx context.Context) *cobra.Command {
-	var datasetFlag string
-
-	cmd := &cobra.Command{
-		Use:   "batch-ingest",
-		Short: "Deactivate recurring batch ingestion pipeline scheduler",
-		SilenceUsage:  true,
-		SilenceErrors: true,
-		Args:          cobra.NoArgs,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			c := cmd.Context()
-			if c == nil {
-				c = ctx
-			}
-
-			profile, _ := cmd.Flags().GetString("profile")
-			cfg, err := cliconfig.ResolveConfig(profile, c)
-			if err != nil {
-				return err
-			}
-
-			targetDataset, err := cliconfig.ResolveDataset(datasetFlag, cfg, c)
-			if err != nil {
-				return err
-			}
-
-			var ds lakedsz.Dataset
-			if err := checked.Set(&ds, targetDataset); err != nil {
-				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("invalid dataset name %q: %w", targetDataset, err))
-			}
-
-			cli, err := cliconfig.NewClient(profile, c)
-			if err != nil {
-				return err
-			}
-
-			api := &schedulerdeactivatebatchingest.Api{
-				Req: &schedulerdeactivatebatchingest.Req{
-					Params: &schedulerdeactivatebatchingest.ReqParams{
-						Dataset: ds,
-					},
-				},
-			}
-
-			code, err := cli.Apis().PipezSchedulerDeactivateRelevanceFashionRelevanceFashionBatchIngest(c, api)
-			if err != nil {
-				return exitcode.Wrap(exitcode.FromHttpStatus(code), fmt.Errorf("failed to deactivate batch ingestion scheduler: %w", err))
-			}
-
-			formatFlag, _ := cmd.Flags().GetString("format")
-			format, err := outfmt.ParseFormat(formatFlag, outfmt.FormatTable)
-			if err != nil {
-				return err
-			}
-
-			data := outfmt.Data{
-				Headers: []string{"Property", "Value"},
-				Rows: [][]string{
-					{"Status", "deactivated"},
-					{"Dataset", targetDataset},
-					{"Pipeline", "relevance-fashion-batch-ingest"},
-				},
-				JSON: map[string]any{
-					"status":   "deactivated",
-					"dataset":  targetDataset,
-					"pipeline": "relevance-fashion-batch-ingest",
-				},
-			}
-
-			logger.Info(c, "scheduler-deactivate-batch-ingest-complete", map[string]any{
-				"dataset": targetDataset,
-				"status":  "deactivated",
-			})
-
-			return outfmt.Render(cmd.OutOrStdout(), format, data)
-		},
-	}
-
-	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or default_dataset)")
-	return cmd
-}
-
 func newDeactivateMainCmd(ctx context.Context) *cobra.Command {
 	var datasetFlag string
 
 	cmd := &cobra.Command{
-		Use:   "main",
-		Short: "Deactivate recurring main pipeline scheduler",
+		Use:           "main",
+		Short:         "Deactivate recurring main pipeline scheduler",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		Args:          cobra.NoArgs,
