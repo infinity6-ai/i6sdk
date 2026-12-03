@@ -15,9 +15,7 @@ func TestUnitPipeScheduler(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		switch r.URL.Path {
-		case "/api/pipe/dataset/ds-test/scheduler/activate/relevance-fashion/relevance-fashion-batch-ingest",
-			"/api/pipe/dataset/ds-test/scheduler/activate/relevance-fashion/relevance-fashion-main",
-			"/api/pipe/dataset/ds-test/scheduler/deactivate/relevance-fashion/relevance-fashion-batch-ingest",
+		case "/api/pipe/dataset/ds-test/scheduler/activate/relevance-fashion/relevance-fashion-main",
 			"/api/pipe/dataset/ds-test/scheduler/deactivate/relevance-fashion/relevance-fashion-main":
 			w.WriteHeader(http.StatusOK)
 			_, _ = w.Write([]byte(`{}`))
@@ -27,7 +25,7 @@ func TestUnitPipeScheduler(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	t.Run("Activate batch-ingest scheduler", func(t *testing.T) {
+	t.Run("Activate main scheduler", func(t *testing.T) {
 		tmpDir := t.TempDir()
 		ctx := cliconfig.WithConfigDir(t.Context(), tmpDir)
 		profile := "pipe-sched-profile"
@@ -43,14 +41,14 @@ func TestUnitPipeScheduler(t *testing.T) {
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"activate", "batch-ingest", "--profile", profile})
+		cmd.SetArgs([]string{"activate", "main", "--profile", profile})
 
 		err := cmd.ExecuteContext(ctx)
 		require.NoError(t, err)
 
 		out := outBuf.String()
 		require.Contains(t, out, "activated")
-		require.Contains(t, out, "relevance-fashion-batch-ingest")
+		require.Contains(t, out, "relevance-fashion-main")
 	})
 
 	t.Run("Deactivate main scheduler", func(t *testing.T) {
