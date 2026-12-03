@@ -426,7 +426,7 @@ func TestUnitClientConstruction(t *testing.T) {
 		_, err = db.Exec(`
 			INSERT INTO namedqueries (name, query) VALUES 
 			('model-relevance-fashion-fbt-input', 'SELECT json_object("tensors", ?1) AS ret'),
-			('model-relevance-fashion-fbt-output', 'SELECT json_object("results", json_array(json_object("sku_id", "rec-item-1", "rating", 0.99))) AS ret')
+			('model-relevance-fashion-fbt-output', 'SELECT json_object("results", json_array(json_object("rating", 0.99, "skus", json_array(json_object("sku_id", "rec-item-1"))))) AS ret')
 		`)
 		require.NoError(t, err)
 		db.Close()

@@ -51,7 +51,7 @@ type SelectOptions struct {
 	Partitions    map[string]string
 	Req           any
 	Results       any
-	SelectResults func(req any, results any) map[string]any
+	SelectResults func(req any, results any) any
 }
 
 // Options configures the Infer client runner.
@@ -79,88 +79,9 @@ func (c *Client) Downloader() *fszcache.Downloader {
 	return c.downloader
 }
 
-// DefaultSelectResults filters out SKUs already in the cart and deduplicates recommendations.
-func DefaultSelectResults(req any, results any) map[string]any {
-	resMap, ok := results.(map[string]any)
-	if !ok {
-		return map[string]any{"results": []any{}}
-	}
-
-	rawResults, _ := resMap["results"].([]any)
-	cartSkus := make(map[string]struct{})
-
-	if reqMap, ok := req.(map[string]any); ok {
-		if r, ok := reqMap["req"].(map[string]any); ok {
-			reqMap = r
-		}
-		if inputMap, ok := reqMap["input"].(map[string]any); ok {
-			if skusList, ok := inputMap["skus"].([]any); ok {
-				for _, s := range skusList {
-					if skuMap, ok := s.(map[string]any); ok {
-						if skuId, ok := skuMap["sku_id"].(string); ok && skuId != "" {
-							cartSkus[skuId] = struct{}{}
-						}
-					} else if skuStr, ok := s.(string); ok && skuStr != "" {
-						cartSkus[skuStr] = struct{}{}
-					}
-				}
-			}
-		}
-	}
-
-	var selected []any
-	seenSkus := make(map[string]struct{})
-
-	for _, item := range rawResults {
-		itemMap, ok := item.(map[string]any)
-		if !ok {
-			continue
-		}
-
-		var itemSkus []any
-		if skus, ok := itemMap["skus"].([]any); ok {
-			itemSkus = skus
-		} else if skuId, ok := itemMap["sku_id"]; ok {
-			itemSkus = []any{map[string]any{"sku_id": fmt.Sprintf("%v", skuId)}}
-		}
-
-		for _, skuObj := range itemSkus {
-			skuId := ""
-			if sMap, ok := skuObj.(map[string]any); ok {
-				if id, ok := sMap["sku_id"].(string); ok {
-					skuId = id
-				}
-			} else if sStr, ok := skuObj.(string); ok {
-				skuId = sStr
-			}
-
-			if skuId != "" {
-				if _, inCart := cartSkus[skuId]; !inCart {
-					if _, seen := seenSkus[skuId]; !seen {
-						seenSkus[skuId] = struct{}{}
-						entry := map[string]any{
-							"sku_id": skuId,
-							"rating": itemMap["rating"],
-							"skus":   []any{map[string]any{"sku_id": skuId}},
-						}
-						if skus, ok := itemMap["skus"].([]any); ok && len(skus) > 0 {
-							entry["skus"] = skus
-						}
-						if enriched, ok := itemMap["enriched"]; ok {
-							entry["enriched"] = enriched
-						}
-						selected = append(selected, entry)
-						break
-					}
-				}
-			}
-		}
-	}
-
-	if len(selected) > 0 {
-		return map[string]any{"results": selected}
-	}
-	return resMap
+// DefaultSelectResults returns the raw inference query results as-is without modification.
+func DefaultSelectResults(_ any, results any) any {
+	return results
 }
 
 // ResolveSqliteUrl resolves the presigned download URL for the model's sqlite.bin file.
@@ -384,7 +305,7 @@ func (c *Client) Run(ctx context.Context, opts QueryOptions) (map[string]any, er
 }
 
 // SelectResults applies recommendation selection, dispatches recshow telemetry, and returns final recommendations.
-func (c *Client) SelectResults(ctx context.Context, opts SelectOptions) (map[string]any, error) {
+func (c *Client) SelectResults(ctx context.Context, opts SelectOptions) (any, error) {
 	if opts.RecId == "" {
 		return nil, fmt.Errorf("infer: rec_id is required")
 	}
@@ -448,13 +369,7 @@ func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 
 	var envelope struct {
 		Req struct {
-			Input struct {
-				Dataset   string `json:"dataset"`
-				SessionId string `json:"session_id"`
-				UserId    string `json:"user_id"`
-				Skus      any    `json:"skus"`
-				Params    any    `json:"params"`
-			} `json:"input"`
+			Input      map[string]any    `json:"input"`
 			Partitions map[string]string `json:"partitions"`
 		} `json:"req"`
 	}
@@ -462,13 +377,13 @@ func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 		return 400, fmt.Errorf("infer: failed to parse sdkfunc request envelope: %w", err)
 	}
 
-	var params any = envelope.Req.Input.Params
+	dataset, _ := envelope.Req.Input["dataset"].(string)
+	sessionId, _ := envelope.Req.Input["session_id"].(string)
+	userId, _ := envelope.Req.Input["user_id"].(string)
+
+	var params any = envelope.Req.Input["params"]
 	if params == nil {
-		if envelope.Req.Input.Skus != nil {
-			params = map[string]any{"skus": envelope.Req.Input.Skus}
-		} else {
-			params = map[string]any{"skus": []any{}}
-		}
+		params = envelope.Req.Input
 	}
 
 	partitions := envelope.Req.Partitions
@@ -481,16 +396,16 @@ func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 
 	eventApi := spec.EventApi
 	if eventApi == "" {
-		eventApi = "IngestzEventRelevanceFashionEvent"
+		eventApi = "none"
 	}
 
 	opts := QueryOptions{
-		Dataset:    envelope.Req.Input.Dataset,
+		Dataset:    dataset,
 		ModelName:  modelName,
 		Partitions: partitions,
 		Params:     params,
-		SessionId:  envelope.Req.Input.SessionId,
-		UserId:     envelope.Req.Input.UserId,
+		SessionId:  sessionId,
+		UserId:     userId,
 		EventApi:   eventApi,
 	}
 
@@ -513,11 +428,11 @@ func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 	}
 
 	selected, err := c.SelectResults(ctx, SelectOptions{
-		Dataset:      envelope.Req.Input.Dataset,
+		Dataset:      dataset,
 		ModelName:    modelName,
 		ModelVersion: partitions["version"],
-		SessionId:    envelope.Req.Input.SessionId,
-		UserId:       envelope.Req.Input.UserId,
+		SessionId:    sessionId,
+		UserId:       userId,
 		RecId:        recId,
 		EventApi:     eventApi,
 		Partitions:   partitions,

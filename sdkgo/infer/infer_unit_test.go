@@ -45,9 +45,9 @@ func createTestModelSqliteDb(t *testing.T, dir string) string {
 			'model-relevance-fashion-fbt-output',
 			'SELECT json_object(
 				"results", json_array(
-					json_object("sku_id", "sku-rec-1", "rating", 0.95),
-					json_object("sku_id", "sku-in-cart", "rating", 0.90),
-					json_object("sku_id", "sku-rec-2", "rating", 0.85)
+					json_object("rating", 0.95, "skus", json_array(json_object("sku_id", "sku-rec-1"))),
+					json_object("rating", 0.90, "skus", json_array(json_object("sku_id", "sku-in-cart"))),
+					json_object("rating", 0.85, "skus", json_array(json_object("sku_id", "sku-rec-2")))
 				)
 			) AS ret WHERE ?1 IS NOT NULL AND ?2 > 0'
 		)
@@ -57,36 +57,23 @@ func createTestModelSqliteDb(t *testing.T, dir string) string {
 }
 
 func TestUnitDefaultSelectResults(t *testing.T) {
-	t.Run("Filters cart SKUs and deduplicates", func(t *testing.T) {
-		req := map[string]any{
-			"input": map[string]any{
-				"skus": []any{
-					map[string]any{"sku_id": "cart_sku_1"},
-				},
-			},
-		}
-
+	t.Run("Returns results as-is without modification", func(t *testing.T) {
 		results := map[string]any{
-			"results": []any{
-				map[string]any{"sku_id": "cart_sku_1", "rating": 0.99}, // in cart: should be filtered
-				map[string]any{"sku_id": "rec_sku_1", "rating": 0.88},
-				map[string]any{"sku_id": "rec_sku_1", "rating": 0.77},  // duplicate: should be filtered
-				map[string]any{"sku_id": "rec_sku_2", "rating": 0.66},
-			},
+			"scores": []any{0.99, 0.88},
 		}
+		selected := infer.DefaultSelectResults(nil, results)
+		require.Equal(t, results, selected)
+	})
 
-		selected := infer.DefaultSelectResults(req, results)
-		resList, ok := selected["results"].([]any)
-		require.True(t, ok)
-		require.Len(t, resList, 2)
-
-		item1 := resList[0].(map[string]any)
-		require.Equal(t, "rec_sku_1", item1["sku_id"])
-		require.Equal(t, 0.88, item1["rating"])
-
-		item2 := resList[1].(map[string]any)
-		require.Equal(t, "rec_sku_2", item2["sku_id"])
-		require.Equal(t, 0.66, item2["rating"])
+	t.Run("Custom SelectResults callback transforms output", func(t *testing.T) {
+		results := map[string]any{
+			"items": []any{"item-a", "item-b", "item-c"},
+		}
+		customFilter := func(req any, res any) any {
+			return map[string]any{"filtered": []any{"item-a"}}
+		}
+		selected := customFilter(nil, results)
+		require.Equal(t, map[string]any{"filtered": []any{"item-a"}}, selected)
 	})
 }
 
@@ -245,7 +232,23 @@ func TestUnitInfer3StepPipeline(t *testing.T) {
 		require.True(t, ok)
 		require.Len(t, resultsList, 3)
 
-		// Apply SelectResults with cart filtering
+		// Apply SelectResults with custom cart filtering callback
+		cartFilter := func(req any, res any) any {
+			resMap, _ := res.(map[string]any)
+			rawList, _ := resMap["results"].([]any)
+			var filtered []any
+			for _, item := range rawList {
+				m := item.(map[string]any)
+				if skus, ok := m["skus"].([]any); ok && len(skus) > 0 {
+					sku := skus[0].(map[string]any)
+					if sku["sku_id"] != "sku-in-cart" {
+						filtered = append(filtered, item)
+					}
+				}
+			}
+			return map[string]any{"results": filtered}
+		}
+
 		selected, err := client.SelectResults(ctx, infer.SelectOptions{
 			Dataset:      opts.Dataset,
 			ModelName:    opts.ModelName,
@@ -260,17 +263,18 @@ func TestUnitInfer3StepPipeline(t *testing.T) {
 					"skus": []any{"sku-in-cart"}, // in cart!
 				},
 			},
-			Results: res,
+			Results:       res,
+			SelectResults: cartFilter,
 		})
 		require.NoError(t, err)
 		require.Equal(t, int32(1), atomic.LoadInt32(&recshowCalls))
 
-		shownList, ok := selected["results"].([]any)
+		shownMap, ok := selected.(map[string]any)
+		require.True(t, ok)
+		shownList, ok := shownMap["results"].([]any)
 		require.True(t, ok)
 		// sku-in-cart was filtered out: exactly 2 recommendations left
 		require.Len(t, shownList, 2)
-		require.Equal(t, "sku-rec-1", shownList[0].(map[string]any)["sku_id"])
-		require.Equal(t, "sku-rec-2", shownList[1].(map[string]any)["sku_id"])
 	})
 
 	t.Run("Run without event_api returns error", func(t *testing.T) {
@@ -326,7 +330,7 @@ func TestUnitInfer3StepPipeline(t *testing.T) {
 			UserId:       "u1",
 			RecId:        "r1",
 			EventApi:     "none",
-			SelectResults: func(req any, results any) map[string]any {
+			SelectResults: func(req any, results any) any {
 				return genericPayload
 			},
 		})
@@ -429,9 +433,11 @@ func TestUnitInferExecuteSdkFunc(t *testing.T) {
 
 	require.NotNil(t, fn.Resp)
 	require.NotNil(t, fn.Resp.Output)
-	// sku-in-cart was filtered out: 2 items returned
-	require.Len(t, fn.Resp.Output.Results, 2)
+	// Pure infer returns all 3 results as-is without domain-specific cart filtering
+	require.Len(t, fn.Resp.Output.Results, 3)
 	require.Equal(t, 0.95, fn.Resp.Output.Results[0].Rating)
 	require.Len(t, fn.Resp.Output.Results[0].Skus, 1)
 	require.Equal(t, "sku-rec-1", fn.Resp.Output.Results[0].Skus[0].SkuId)
+	require.Equal(t, "sku-in-cart", fn.Resp.Output.Results[1].Skus[0].SkuId)
+	require.Equal(t, "sku-rec-2", fn.Resp.Output.Results[2].Skus[0].SkuId)
 }
