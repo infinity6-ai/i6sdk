@@ -193,47 +193,56 @@ To implement this without breaking monorepo tests or destabilizing existing code
 
 ## 6. Step-by-Step Implementation Roadmap
 
-### Phase 1: Rename `apicollectionz` to `sdkspecz` & Add `SdkConfig`
-1. Rename directory `apicollectionz/` to `sdkspecz/`.
-2. Update module path in `sdkspecz/go.mod` to `github.com/infinity6-ai/i6sdk/sdkspecz`.
-3. Add `SdkConfig`, `UrlConfig`, and environment presets in `sdkspecz/sdkspecz/config.go`.
-4. Update import paths across legacy `sdkgo`, `i6cli`, `mold`, `forgez`, `sdkpy`, and `sdkweb`.
-5. Update `build.sh` (`cmd_comps_list`) and run `./build.sh work init`.
-6. Run `./build.sh test` to verify workspace integrity and ensure all existing tests remain 100% green.
+### Phase 1: Rename `apicollectionz` to `sdkspecz` & Add `SdkConfig` [DONE]
+1. [x] Rename directory `apicollectionz/` to `sdkspecz/`.
+2. [x] Update module path in `sdkspecz/go.mod` to `github.com/infinity6-ai/i6sdk/sdkspecz`.
+3. [x] Add `SdkConfig`, `UrlConfig`, and environment presets in `sdkspecz/sdkspecz/config.go`.
+4. [x] Update import paths across legacy `sdkgo`, `i6cli`, `mold`, `forgez`, `sdkpy`, and `sdkweb`.
+5. [x] Update `build.sh` (`cmd_comps_list`) and run `./build.sh work init`.
+6. [x] Run `./build.sh test` to verify workspace integrity and ensure all existing tests remain 100% green.
 
-### Phase 2: Build Shadow Component (`sdkgoblasting`)
-* **Phase 2.1 (Scaffolding & Workspace Wiring)**: Create `sdkgoblasting/go.mod`, register in `build.sh` and `go.work`, and verify `./comp.sh sdkgoblasting test` passes on an initial skeleton importing `sdkspecz`.
-* **Phase 2.2 (Port `internal/sqlitez`)**: Port SQLite connection and schema management utilities into `sdkgoblasting/internal/sqlitez/` and verify unit tests pass.
-* **Phase 2.3 (Port `internal/fszcache`)**: Port filesystem caching, asset downloading, and synchronization utilities into `sdkgoblasting/internal/fszcache/` and verify unit tests pass.
-* **Phase 2.4 (Port `tokenstore`)**: Port `tokenstore` (SQLite and memory store implementations) into `sdkgoblasting/tokenstore/` and verify unit tests pass.
-* **Phase 2.5 (Port `tokens`)**: Port `tokens.Manager` into `sdkgoblasting/tokens/`, wire to `sdkspecz` and `tokenstore`, and verify unit tests pass.
-* **Phase 2.6 (Port `dash`)**: Port the Dash SQLite analytical query engine into `sdkgoblasting/dash/`, wire to `sdkspecz` and internal caches, and verify unit tests pass.
-* **Phase 2.7 (Port `infer`)**: Port the ML inference runner into `sdkgoblasting/infer/`, wire to `sdkspecz` and internal caches, and verify unit tests pass.
-* **Phase 2.8 (Port `ingest`)**: Port the streaming ingestion client into `sdkgoblasting/ingest/`, wire to `sdkspecz`, and verify unit tests pass.
-* **Phase 2.9 (Root `Sdk` Container)**: Implement the hand-written `Sdk` container accepting `sdkspecz.SdkConfig` directly and wiring all functional groups (`Infer()`, `Dash()`, `Ingest()`, `Tokens()`, `Relevance()`, `Apis()`).
-* **Phase 2.10 (Verification & End-to-End Testing)**: Write integration and unit tests for `Sdk(SdkConfig)` verifying all functional groups and ensuring `./comp.sh sdkgoblasting test` is 100% green while monorepo tests remain unaffected.
+### Phase 2: Build Shadow Component (`sdkgoblasting`) [DONE]
+* [x] **Phase 2.1 (Scaffolding & Workspace Wiring)**: Create `sdkgoblasting/go.mod`, register in `build.sh` and `go.work`, and verify `./comp.sh sdkgoblasting test` passes on an initial skeleton importing `sdkspecz`.
+* [x] **Phase 2.2 (Port `internal/sqlitez`)**: Port SQLite connection and schema management utilities into `sdkgoblasting/internal/sqlitez/` and verify unit tests pass.
+* [x] **Phase 2.3 (Port `internal/fszcache`)**: Port filesystem caching, asset downloading, and synchronization utilities into `sdkgoblasting/internal/fszcache/` and verify unit tests pass.
+* [x] **Phase 2.4 (Port `tokenstore`)**: Port `tokenstore` (SQLite and memory store implementations) into `sdkgoblasting/tokenstore/` and verify unit tests pass.
+* [x] **Phase 2.5 (Port `tokens`)**: Port `tokens.Manager` into `sdkgoblasting/tokens/`, wire to `sdkspecz` and `tokenstore`, and verify unit tests pass.
+* [x] **Phase 2.6 (Port `dash`)**: Port the Dash SQLite analytical query engine into `sdkgoblasting/dash/`, wire to `sdkspecz` and internal caches, and verify unit tests pass.
+* [x] **Phase 2.7 (Port `infer`)**: Port the ML inference runner into `sdkgoblasting/infer/`, wire to `sdkspecz` and internal caches, and verify unit tests pass.
+* [x] **Phase 2.8 (Port `ingest`)**: Port the streaming ingestion client into `sdkgoblasting/ingest/`, wire to `sdkspecz`, and verify unit tests pass.
+* [x] **Phase 2.9 (Root `Sdk` Container)**: Implement the hand-written `Sdk` container accepting `sdkspecz.SdkConfig` directly and wiring all functional groups (`Infer()`, `Dash()`, `Ingest()`, `Tokens()`, `Relevance()`, `Apis()`).
+* [x] **Phase 2.10 (Verification & End-to-End Testing)**: Write integration and unit tests for `Sdk(SdkConfig)` verifying all functional groups and ensuring `./comp.sh sdkgoblasting test` is 100% green while monorepo tests remain unaffected.
 
-### Phase 3: Atomic Cutover to `sdkgo`
-1. Delete legacy `sdkgo/`.
-2. Rename `sdkgoblasting/` to `sdkgo/` and update module paths.
-3. Rewire `i6cli` to instantiate `sdkgo.New(ctx, cfg)`.
-4. Run `./build.sh test` to verify the entire Go monorepo passes all tests.
+### Phase 3: Atomic Cutover to `sdkgo` [DONE]
+1. [x] Delete legacy `sdkgo/`.
+2. [x] Rename `sdkgoblasting/` to `sdkgo/` and update module paths.
+3. [x] Rewire `i6cli` to instantiate `sdkgo.New(ctx, cfg)`.
+4. [x] Remove legacy `type I6Client = Sdk` aliases and clean up all backwards-compatibility overloads.
+5. [x] Run `go vet ./...` and `./build.sh test` to verify the entire Go monorepo passes all tests.
 
-### Phase 4: `mold sdkmodel` Implementation
-1. Add `mold/moldsdk` AST parser inspecting `sdkspecz` (specs/config) and `sdkgo` (runtime engines/options).
-2. Extract all groups, methods, options, and doc comments into unified `SdkModel`.
-3. Add CLI command `mold sdkmodel`.
-4. Add unit tests verifying model extraction.
+### Phase 4: `mold sdkmodel` Implementation [DONE]
+1. [x] Add `mold/moldsdk` AST parser using Go standard `go/parser` and `go/doc` to inspect `sdkspecz` (specs/config) and `sdkgo` (runtime engines/options) directly from `.go` source files without hardcoding.
+2. [x] Extract all groups, methods, options, field types, JSON tags, and doc comments into unified `SdkModel`.
+3. [x] Add CLI command `mold sdkmodel`.
+4. [x] Add unit tests verifying model extraction and exact doc comment preservation.
 
 ### Phase 5: `forgez` Multi-Language Synchronization
-1. Update `forgepy`:
-   - Generate `Sdk` root container and group facades.
-   - Generate all `TypedDict` options and `SdkConfig` presets from `SdkModel`.
-2. Update `forgejs`:
-   - Generate `Sdk` root container and group facades.
-   - Generate JSDoc typedefs, `SdkConfig` presets, and `.d.ts` declaration files.
-3. Update `sdkpy` and `sdkweb` runtimes to use the new `Sdk(SdkConfig)` pattern.
-4. Run full workspace test suite: `./build.sh test`.
+* **Phase 5.1 (Python Generator `forgepy`) [DONE]**:
+  - [x] Create `forgepysdk` consuming `SdkModel`.
+  - [x] Generate `Sdk` root container delegating to all capability groups (`infer`, `dash`, `ingest`, `tokens`, `relevance`, `apis`).
+  - [x] Generate `TypedDict` options (`InferRunOptions`, `DashQueryOptions`, `IngestUploadOptions`) and `SdkConfig` presets (`default_config()`, `sandbox_config()`, `staging_config()`).
+  - [x] Ensure all generated files have `# Code generated by mold/forgez. DO NOT EDIT.` at line 1.
+  - [x] Synchronize `sdkpy` and verify all 70 unit tests pass.
+* **Phase 5.2 (Web / TypeScript Generator `forgejs`) [CURRENT]**:
+  - [ ] Enhance `forgejs` to consume `SdkModel`.
+  - [ ] Generate JSDoc typedefs for `SdkConfig`, `UrlConfig`, and presets (`defaultConfig()`, `sandboxConfig()`, `stagingConfig()`).
+  - [ ] Generate JSDoc typedefs for engine options (`InferRunOptions`, `DashQueryOptions`, `IngestUploadOptions`) with Go doc comments.
+  - [ ] Generate the root `Sdk` container class with matching functional groups.
+  - [ ] Ensure all generated files have `// Code generated by mold/forgez. DO NOT EDIT.` at line 1.
+  - [ ] Leverage `sdkweb`'s automated `npx tsc` pipeline to compile JSDoc into `.d.ts` declaration bundles.
+  - [ ] Run `./comp.sh sdkweb test` to verify all Node and browser web tests pass.
+* **Phase 5.3 (Clean-Slate Alias Elimination)**:
+  - [ ] Fully replace older `I6Client` / `I6Sdk` / `I6SdkConfig` classes across `sdkpy` and `sdkweb` with canonical `Sdk` and `SdkConfig`.
 
 ### Phase 6: CI Conformance Gate
 1. Implement `mold verify` to compare Python and JS SDK surfaces against `SdkModel`.
