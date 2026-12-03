@@ -55,10 +55,10 @@ sdk.Funcs()    <-- High-level, stateful, client-side managed capabilities
 
 ### Phase 5: Multi-Language Code Generation (`forgepy` & `forgejs`)
 - [x] **Step 5.1**: Verify and update `forgepygranular` to generate granular Python files for all new func groups.
-- [ ] **Step 5.2**: Verify and update `forgejsgranular` to generate granular JS files for all new func groups.
+- [x] **Step 5.2**: Verify and update `forgejsgranular` to generate granular JS files for all new func groups.
 - [x] **Step 5.3**: Run `./comp.sh forgez run py` and verify with `./comp.sh sdkpy test`.
-- [ ] **Step 5.4**: Run `./comp.sh forgez run js` and verify with `./comp.sh sdkweb test`.
-- [ ] **Validation Gate 5**: All 70 Python unit tests and Web browser tests pass 100%.
+- [x] **Step 5.4**: Run `./comp.sh forgez run js` and verify with `./comp.sh sdkweb test`.
+- [x] **Validation Gate 5**: All 70 Python unit tests and Web browser tests pass 100%.
 
 ### Phase 6: CLI Universal Integration & Simplification (`i6cli`)
 - [ ] **Step 6.1**: Verify `i6 funcs list`, `describe`, `sample`, and `call` for all new groups (`infer/*`, `dash/*`, `ingest/*`, `auth/*`, `tokens/*`).

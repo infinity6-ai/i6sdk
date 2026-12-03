@@ -106,6 +106,11 @@ func cleanFuncMethodNameJs(group, fullCamel string) string {
 		rest := fullCamel[len(prefix):]
 		return strings.ToLower(rest[0:1]) + rest[1:]
 	}
+	grpPrefix := strings.ToLower(group)
+	if strings.HasPrefix(strings.ToLower(fullCamel), grpPrefix) && len(fullCamel) > len(grpPrefix) {
+		rest := fullCamel[len(grpPrefix):]
+		return strings.ToLower(rest[0:1]) + rest[1:]
+	}
 	return fullCamel
 }
 
@@ -251,7 +256,13 @@ func Write(ctx context.Context, sdkFuncs []*moldsdkfunc.SdkFunc) string {
 	}
 	writeln(&b, "}")
 	writeln(&b, "")
-	writeln(&b, "export { SdkFuncs, FuncSamples, RelevanceFuncs, RelevanceFuncSamples };")
+	var exportClasses []string
+	exportClasses = append(exportClasses, "SdkFuncs", "FuncSamples")
+	for _, grpId := range groupIds {
+		gi := groupsMap[grpId]
+		exportClasses = append(exportClasses, gi.className, gi.samplesName)
+	}
+	writeln(&b, "export { %s };", strings.Join(exportClasses, ", "))
 
 	return b.String()
 }
@@ -332,50 +343,66 @@ func writeFuncDeclWithName(b *strings.Builder, fn *moldsdkfunc.SdkFunc, methodNa
 		writeln(&decl, "async %s(opts) {", methodName)
 	}
 
-	modelName, ok := strings.CutPrefix(fn.Spec.Id, "product-")
-	checker.True(ok, "id does not start with 'product-': %s", fn.Spec.Id)
+	modelName := strings.TrimPrefix(fn.Spec.Id, "product-")
 
 	switch fn.Spec.Typ {
 	case sdkfuncz.TypClientInfer:
-		eventApi := "none"
-		if fn.Spec.EventApi != "" {
-			eventApi = camelz.P(fn.Spec.EventApi).P()
+		if fn.Spec.Id == "infer-metadata" {
+			writeln(&decl, "  const infer = this._services.infer();")
+			writeln(&decl, "  return await infer.metadata(req?.input?.model_name, req?.partitions?.version || \"v1\");")
+		} else {
+			eventApi := "none"
+			if fn.Spec.EventApi != "" {
+				eventApi = camelz.P(fn.Spec.EventApi).P()
+			}
+			writeln(&decl, "  const infer = this._services.infer();")
+			writeln(&decl, "  const partitions = {")
+			if fn.Spec.Version != "" {
+				writeln(&decl, "    version: %q,", fn.Spec.Version)
+			}
+			writeln(&decl, "    ...(req?.partitions || {})")
+			writeln(&decl, "  };")
+			modelLiteral := fmt.Sprintf("%q", modelName)
+			if fn.Spec.Id == "infer-run" {
+				modelLiteral = fmt.Sprintf("req?.input?.model_name || %q", modelName)
+			}
+			writeln(&decl, "  const results = await infer.run({")
+			writeln(&decl, "    dataset: req.input.dataset,")
+			writeln(&decl, "    modelName: %s,", modelLiteral)
+			writeln(&decl, "    params: req.input,")
+			writeln(&decl, "    partitions: partitions,")
+			writeln(&decl, "    sessionId: req.input?.session_id,")
+			writeln(&decl, "    userId: req.input?.user_id,")
+			writeln(&decl, "    eventApi: %q,", eventApi)
+			writeln(&decl, "    serviceOptions: opts,")
+			writeln(&decl, "  });")
+			if fn.Spec.Id == "infer-run" {
+				writeln(&decl, "  return results;")
+			} else {
+				writeln(&decl, "  return await infer.selectResults({")
+				writeln(&decl, "    dataset: req.input.dataset,")
+				writeln(&decl, "    modelName: %s,", modelLiteral)
+				writeln(&decl, "    partitions: partitions,")
+				writeln(&decl, "    req: req,")
+				writeln(&decl, "    results: results,")
+				writeln(&decl, "    recId: results.rec_id,")
+				writeln(&decl, "    sessionId: req.input?.session_id,")
+				writeln(&decl, "    userId: req.input?.user_id,")
+				writeln(&decl, "    eventApi: %q,", eventApi)
+				writeln(&decl, "    selectResults: selectResults,")
+				writeln(&decl, "    serviceOptions: opts,")
+				writeln(&decl, "  });")
+			}
 		}
-		writeln(&decl, "  const infer = this._services.infer();")
-		writeln(&decl, "  const partitions = {")
-		if fn.Spec.Version != "" {
-			writeln(&decl, "    version: %q,", fn.Spec.Version)
-		}
-		writeln(&decl, "    ...(req?.partitions || {})")
-		writeln(&decl, "  };")
-		writeln(&decl, "  const results = await infer.run({")
-		writeln(&decl, "    dataset: req.input.dataset,")
-		writeln(&decl, "    modelName: %q,", modelName)
-		writeln(&decl, "    params: req.input,")
-		writeln(&decl, "    partitions: partitions,")
-		writeln(&decl, "    sessionId: req.input?.session_id,")
-		writeln(&decl, "    userId: req.input?.user_id,")
-		writeln(&decl, "    eventApi: %q,", eventApi)
-		writeln(&decl, "    serviceOptions: opts,")
-		writeln(&decl, "  });")
-		writeln(&decl, "  return await infer.selectResults({")
-		writeln(&decl, "    dataset: req.input.dataset,")
-		writeln(&decl, "    modelName: %q,", modelName)
-		writeln(&decl, "    partitions: partitions,")
-		writeln(&decl, "    req: req,")
-		writeln(&decl, "    results: results,")
-		writeln(&decl, "    recId: results.rec_id,")
-		writeln(&decl, "    sessionId: req.input?.session_id,")
-		writeln(&decl, "    userId: req.input?.user_id,")
-		writeln(&decl, "    eventApi: %q,", eventApi)
-		writeln(&decl, "    selectResults: selectResults,")
-		writeln(&decl, "    serviceOptions: opts,")
-		writeln(&decl, "  });")
 	case sdkfuncz.TypClientQuery:
+		dashLiteral := fmt.Sprintf("%q", fn.Spec.Id)
+		if fn.Spec.Id == "dash-query" {
+			dashLiteral = fmt.Sprintf("req?.input?.dash_name || %q", fn.Spec.Id)
+		}
 		writeln(&decl, "  const dash = this._services.dash();")
 		writeln(&decl, "  return await dash.query({")
 		writeln(&decl, "    dataset: req?.input?.dataset,")
-		writeln(&decl, "    dashName: %q,", fn.Spec.Id)
+		writeln(&decl, "    dashName: %s,", dashLiteral)
 		if fn.Spec.Table != "" {
 			writeln(&decl, "    table: %q,", fn.Spec.Table)
 		}
@@ -387,6 +414,32 @@ func writeFuncDeclWithName(b *strings.Builder, fn *moldsdkfunc.SdkFunc, methodNa
 		writeln(&decl, "    },")
 		writeln(&decl, "    serviceOptions: opts,")
 		writeln(&decl, "  });")
+	case sdkfuncz.TypClientIngest:
+		writeln(&decl, "  const ingest = this._services.ingest();")
+		writeln(&decl, "  return await ingest.upload(req?.input || {});")
+	case sdkfuncz.TypClientTokens:
+		writeln(&decl, "  const tokens = this._services.tokens();")
+		if fn.Spec.Id == "tokens-access" {
+			writeln(&decl, "  const token = await tokens.getValidAccessToken();")
+			writeln(&decl, "  return { access_token: token };")
+		} else {
+			writeln(&decl, "  const token = await tokens.getValidDatasetAccessToken(req?.input?.dataset || \"\");")
+			writeln(&decl, "  return { ingest_token: token, dataset: req?.input?.dataset || \"\" };")
+		}
+	case sdkfuncz.TypClientAuth:
+		writeln(&decl, "  const auth = this._services.auth();")
+		switch fn.Spec.Id {
+		case "auth-sign-in":
+			writeln(&decl, "  return await auth.signIn(req?.input?.email || \"\", req?.input?.password || \"\");")
+		case "auth-sign-out":
+			writeln(&decl, "  return await auth.signOut();")
+		case "auth-sign-up":
+			writeln(&decl, "  return await auth.signUp(req?.input?.email || \"\", req?.input?.password || \"\");")
+		case "auth-me":
+			writeln(&decl, "  return await auth.me();")
+		default:
+			writeln(&decl, "  return {};")
+		}
 	default:
 		writeln(&decl, "  return {};")
 	}
