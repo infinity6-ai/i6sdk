@@ -38,10 +38,9 @@ import (
 	"github.com/infinity6-ai/i6sdk/apipipez/pipezlist"
 	"github.com/infinity6-ai/i6sdk/apipipez/pipezstartbatchingest"
 	"github.com/infinity6-ai/i6sdk/apipipez/pipezstartmain"
-	"github.com/infinity6-ai/i6sdk/apipipez/scheduleractivatebatchingest"
 	"github.com/infinity6-ai/i6sdk/apipipez/scheduleractivatemain"
-	"github.com/infinity6-ai/i6sdk/apipipez/schedulerdeactivatebatchingest"
 	"github.com/infinity6-ai/i6sdk/apipipez/schedulerdeactivatemain"
+	"github.com/infinity6-ai/i6sdk/apipipez/schedulerlist"
 	"github.com/infinity6-ai/i6sdk/apitfz/tfzapimodelmetadata"
 	"github.com/infinity6-ai/i6sdk/apitfz/tfzapimodelpredict"
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapiauthdevicecode"
@@ -112,10 +111,9 @@ type PipeApis struct {
 	pipezlist.PipezListId
 	pipezstartbatchingest.PipezStartRelevanceFashionRelevanceFashionBatchIngestId
 	pipezstartmain.PipezStartRelevanceFashionRelevanceFashionMainId
-	scheduleractivatebatchingest.PipezSchedulerActivateRelevanceFashionRelevanceFashionBatchIngestId
 	scheduleractivatemain.PipezSchedulerActivateRelevanceFashionRelevanceFashionMainId
-	schedulerdeactivatebatchingest.PipezSchedulerDeactivateRelevanceFashionRelevanceFashionBatchIngestId
 	schedulerdeactivatemain.PipezSchedulerDeactivateRelevanceFashionRelevanceFashionMainId
+	schedulerlist.PipezSchedulerListId
 
 	Invoker InvokerFunc
 	samples PipeSamples
