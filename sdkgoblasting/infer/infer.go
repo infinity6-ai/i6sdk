@@ -22,6 +22,10 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
 
+type tlogger logz.Type
+
+var logger = logz.Create(tlogger(true))
+
 // QueryOptions configures model inference queries.
 type QueryOptions struct {
 	Dataset    string            `json:"dataset"`
@@ -540,10 +544,6 @@ func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 
 	return 200, nil
 }
-
-type tlogger logz.Type
-
-var logger = logz.Create(tlogger(true))
 
 func (c *Client) sendRecEvent(
 	ctx context.Context,
