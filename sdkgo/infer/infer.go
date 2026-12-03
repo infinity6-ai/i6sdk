@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/infinity6-ai/gox/commonz/logz"
 	"github.com/infinity6-ai/gox/commonz/validation/checked"
 	"github.com/infinity6-ai/gox/routez/apiz"
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapimodelget"
@@ -540,6 +541,10 @@ func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 	return 200, nil
 }
 
+type tlogger logz.Type
+
+var logger = logz.Create(tlogger(true))
+
 func (c *Client) sendRecEvent(
 	ctx context.Context,
 	dataset string,
@@ -570,6 +575,11 @@ func (c *Client) sendRecEvent(
 		}
 	}
 	if !ok || targetApi == nil {
+		logger.Error(ctx, "unrecognized inference telemetry event api", map[string]any{
+			"event_api": eventApi,
+			"model":     modelName,
+			"kind":      kind,
+		})
 		return
 	}
 
@@ -580,12 +590,22 @@ func (c *Client) sendRecEvent(
 	}
 	apiInstance, ok := reflect.New(apiType).Interface().(apiz.Api)
 	if !ok {
+		logger.Error(ctx, "failed to instantiate telemetry api struct", map[string]any{
+			"event_api": eventApi,
+			"model":     modelName,
+		})
 		return
 	}
 
 	// 3. Construct the generic event envelope
 	rawPayload, err := json.Marshal(payload)
 	if err != nil {
+		logger.Error(ctx, "failed to marshal telemetry payload", map[string]any{
+			"error":     err.Error(),
+			"event_api": eventApi,
+			"model":     modelName,
+			"kind":      kind,
+		})
 		return
 	}
 
@@ -616,13 +636,33 @@ func (c *Client) sendRecEvent(
 
 	envelopeBytes, err := json.Marshal(envelope)
 	if err != nil {
+		logger.Error(ctx, "failed to marshal telemetry envelope", map[string]any{
+			"error":     err.Error(),
+			"event_api": eventApi,
+			"model":     modelName,
+			"kind":      kind,
+		})
 		return
 	}
 
 	if err := json.Unmarshal(envelopeBytes, apiInstance); err != nil {
+		logger.Error(ctx, "failed to unmarshal telemetry event into api instance", map[string]any{
+			"error":     err.Error(),
+			"event_api": eventApi,
+			"model":     modelName,
+			"kind":      kind,
+		})
 		return
 	}
 
 	// 4. Dispatch through the generic SdkApis.Invoker!
-	_, _ = c.apis.Invoker(ctx, apiInstance)
+	if _, err := c.apis.Invoker(ctx, apiInstance); err != nil {
+		logger.Error(ctx, "failed to send inference telemetry event", map[string]any{
+			"error":     err.Error(),
+			"event_api": eventApi,
+			"model":     modelName,
+			"kind":      kind,
+			"dataset":   dataset,
+		})
+	}
 }
