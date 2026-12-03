@@ -24,6 +24,17 @@ from .exceptions import (
 from .grants import Grants
 from .internal import bitmapz
 from .invoker import Resp, ServiceOptions
+from .sdkapis import (
+    DashQueryOptions,
+    InferRunOptions,
+    IngestUploadOptions,
+    Sdk,
+    SdkConfig,
+    UrlConfig,
+    default_config,
+    sandbox_config,
+    staging_config,
+)
 from .services import I6Client, Services
 from .tokens.storage import MemoryTokenStorage, SqliteTokenStorage, TokenStorage
 
@@ -51,6 +62,15 @@ def create_client(
 
 
 __all__ = [
+    "Sdk",
+    "SdkConfig",
+    "UrlConfig",
+    "default_config",
+    "sandbox_config",
+    "staging_config",
+    "InferRunOptions",
+    "DashQueryOptions",
+    "IngestUploadOptions",
     "I6Client",
     "Services",
     "I6SdkConfig",
