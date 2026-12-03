@@ -22,6 +22,8 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkcorez/grants"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/reqsign"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/tokenz/tokenzaccess"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/tokenz/tokenzingest"
 	"github.com/infinity6-ai/i6sdk/sdkgo/tokenstore"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
@@ -946,56 +948,40 @@ func parseEd25519PrivateKey(keyInput string) (ed25519.PrivateKey, error) {
 
 // Execute runs a tokens workflow function.
 func (m *Manager) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
-	spec := fn.SdkFuncSpec()
-	switch spec.Id {
-	case "tokens-access":
-		token, err := m.GetValidAccessToken(ctx)
+	switch f := fn.(type) {
+	case *tokenzaccess.Func:
+		skew := 0.0
+		if f.Req != nil && f.Req.Input != nil {
+			skew = f.Req.Input.SkewSeconds
+		}
+		token, err := m.GetValidAccessToken(ctx, skew)
 		if err != nil {
 			return 500, err
 		}
-		wrapper := map[string]any{
-			"resp": map[string]any{
-				"output": map[string]any{
-					"access_token": token,
-				},
+		f.Resp = &tokenzaccess.Resp{
+			Output: &tokenzaccess.RespOutput{
+				AccessToken: token,
 			},
 		}
-		b, _ := json.Marshal(wrapper)
-		_ = json.Unmarshal(b, fn)
 		return 200, nil
 
-	case "tokens-ingest":
-		rawFn, err := json.Marshal(fn)
-		if err != nil {
-			return 400, err
+	case *tokenzingest.Func:
+		if f.Req == nil || f.Req.Input == nil {
+			return 400, fmt.Errorf("tokens: ingest token input is required")
 		}
-		var env struct {
-			Req struct {
-				Input struct {
-					Dataset string `json:"dataset"`
-				} `json:"input"`
-			} `json:"req"`
-		}
-		if err := json.Unmarshal(rawFn, &env); err != nil {
-			return 400, err
-		}
-		tok, err := m.IngestToken(ctx, env.Req.Input.Dataset)
+		tok, err := m.GetValidDatasetAccessToken(ctx, f.Req.Input.Dataset.Get())
 		if err != nil {
 			return 500, err
 		}
-		wrapper := map[string]any{
-			"resp": map[string]any{
-				"output": map[string]any{
-					"ingest_token": tok,
-					"dataset":      env.Req.Input.Dataset,
-				},
+		f.Resp = &tokenzingest.Resp{
+			Output: &tokenzingest.RespOutput{
+				IngestToken: tok,
+				Dataset:     f.Req.Input.Dataset.Get(),
 			},
 		}
-		b, _ := json.Marshal(wrapper)
-		_ = json.Unmarshal(b, fn)
 		return 200, nil
 
 	default:
-		return 400, fmt.Errorf("tokens: unknown func id %q", spec.Id)
+		return 400, fmt.Errorf("tokens: unsupported sdkfunc type %T (id %q)", fn, fn.SdkFuncSpec().Id)
 	}
 }

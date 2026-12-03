@@ -18,6 +18,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapigeturl"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/laketbnamez"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/ingestz/ingestzupload"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
@@ -384,72 +385,57 @@ func (p *progressReader) Read(buf []byte) (int, error) {
 
 // Execute runs an ingest workflow function through the lake upload pipeline.
 func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
-	spec := fn.SdkFuncSpec()
-	if spec.Id == "" {
-		return 400, fmt.Errorf("ingest: sdkfunc spec id is empty")
-	}
-
-	rawFn, err := json.Marshal(fn)
-	if err != nil {
-		return 400, fmt.Errorf("ingest: failed to marshal sdkfunc request: %w", err)
-	}
-
-	var envelope struct {
-		Req struct {
-			Input struct {
-				Dataset string `json:"dataset"`
-				Table   string `json:"table"`
-				File    string `json:"file"`
-				Records []any  `json:"records"`
-			} `json:"input"`
-			Partitions map[string]string `json:"partitions"`
-		} `json:"req"`
-	}
-	if err := json.Unmarshal(rawFn, &envelope); err != nil {
-		return 400, fmt.Errorf("ingest: failed to parse sdkfunc request envelope: %w", err)
-	}
-
-	var streams []StreamItem
-	if envelope.Req.Input.File != "" {
-		st, err := FromFile(envelope.Req.Input.File)
-		if err != nil {
-			return 400, err
+	switch f := fn.(type) {
+	case *ingestzupload.Func:
+		if f.Req == nil || f.Req.Input == nil {
+			return 400, fmt.Errorf("ingest: upload input is required")
 		}
-		streams = append(streams, st)
-	} else if len(envelope.Req.Input.Records) > 0 {
-		var buf bytes.Buffer
-		for _, rec := range envelope.Req.Input.Records {
-			line, err := json.Marshal(rec)
+
+		var streams []StreamItem
+		if f.Req.Input.File != "" {
+			st, err := FromFile(f.Req.Input.File)
 			if err != nil {
 				return 400, err
 			}
-			buf.Write(line)
-			buf.WriteByte('\n')
+			streams = append(streams, st)
+		} else if len(f.Req.Input.Records) > 0 {
+			var buf bytes.Buffer
+			for _, rec := range f.Req.Input.Records {
+				line, err := json.Marshal(rec)
+				if err != nil {
+					return 400, err
+				}
+				buf.Write(line)
+				buf.WriteByte('\n')
+			}
+			streams = append(streams, FromBytes(buf.Bytes()))
 		}
-		streams = append(streams, FromBytes(buf.Bytes()))
-	}
 
-	res, err := c.Upload(ctx, UploadOptions{
-		Dataset:    envelope.Req.Input.Dataset,
-		Table:      envelope.Req.Input.Table,
-		Partitions: envelope.Req.Partitions,
-		Streams:    streams,
-	})
-	if err != nil {
-		return 500, err
-	}
+		var partitions map[string]string
+		if f.Req.Partitions != nil {
+			partitions = f.Req.Partitions.Partitions
+		}
 
-	wrapper := map[string]any{
-		"resp": map[string]any{
-			"output": map[string]any{
-				"batch_id":      res.IngestId,
-				"records_count": res.Count,
-				"status":        "ok",
+		res, err := c.Upload(ctx, UploadOptions{
+			Dataset:    f.Req.Input.Dataset.Get(),
+			Table:      f.Req.Input.Table.Get(),
+			Partitions: partitions,
+			Streams:    streams,
+		})
+		if err != nil {
+			return 500, err
+		}
+
+		f.Resp = &ingestzupload.Resp{
+			Output: &ingestzupload.RespOutput{
+				BatchId:      res.IngestId,
+				RecordsCount: res.Count,
+				Status:       "ok",
 			},
-		},
-	}
-	wrapBytes, _ := json.Marshal(wrapper)
-	_ = json.Unmarshal(wrapBytes, fn)
+		}
+		return 200, nil
 
-	return 200, nil
+	default:
+		return 400, fmt.Errorf("ingest: unsupported sdkfunc type %T (id %q)", fn, fn.SdkFuncSpec().Id)
+	}
 }

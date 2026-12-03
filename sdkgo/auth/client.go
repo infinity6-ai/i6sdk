@@ -2,7 +2,6 @@ package auth
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 
 	"github.com/infinity6-ai/gox/commonz/urlz"
@@ -11,6 +10,10 @@ import (
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapiauthme"
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapiauthpasswordsignin"
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapiauthpasswordsignup"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/authz/authzme"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/authz/authzsignin"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/authz/authzsignout"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/authz/authzsignup"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkgo/tokens"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
@@ -188,71 +191,41 @@ func (c *Client) Tokens() *tokens.Manager {
 
 // Execute runs an authentication workflow function.
 func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
-	spec := fn.SdkFuncSpec()
-	rawFn, err := json.Marshal(fn)
-	if err != nil {
-		return 400, err
-	}
-
-	switch spec.Id {
-	case "auth-sign-in":
-		var env struct {
-			Req struct {
-				Input struct {
-					Email    string `json:"email"`
-					Password string `json:"password"`
-				} `json:"input"`
-			} `json:"req"`
+	switch f := fn.(type) {
+	case *authzsignin.Func:
+		if f.Req == nil || f.Req.Input == nil {
+			return 400, fmt.Errorf("auth: sign-in input is required")
 		}
-		if err := json.Unmarshal(rawFn, &env); err != nil {
-			return 400, err
-		}
-		tok, err := c.SignIn(ctx, env.Req.Input.Email, env.Req.Input.Password)
+		tok, err := c.SignIn(ctx, f.Req.Input.Email, f.Req.Input.Password)
 		if err != nil {
 			return 401, err
 		}
-		wrapper := map[string]any{
-			"resp": map[string]any{
-				"output": map[string]any{
-					"user_access_token":  tok.UserAccessToken,
-					"user_refresh_token": tok.UserRefreshToken,
-					"user_id":            tok.UserId,
-					"expires_at":         tok.ExpiresAt,
-				},
+		f.Resp = &authzsignin.Resp{
+			Output: &authzsignin.RespOutput{
+				UserAccessToken:  tok.UserAccessToken,
+				UserRefreshToken: tok.UserRefreshToken,
+				UserId:           tok.UserId,
+				ExpiresAt:        tok.ExpiresAt,
 			},
 		}
-		b, _ := json.Marshal(wrapper)
-		_ = json.Unmarshal(b, fn)
 		return 200, nil
 
-	case "auth-sign-out":
+	case *authzsignout.Func:
 		if err := c.SignOut(ctx); err != nil {
 			return 500, err
 		}
-		wrapper := map[string]any{
-			"resp": map[string]any{
-				"output": map[string]any{
-					"ok": true,
-				},
+		f.Resp = &authzsignout.Resp{
+			Output: &authzsignout.RespOutput{
+				Ok: true,
 			},
 		}
-		b, _ := json.Marshal(wrapper)
-		_ = json.Unmarshal(b, fn)
 		return 200, nil
 
-	case "auth-sign-up":
-		var env struct {
-			Req struct {
-				Input struct {
-					Email    string `json:"email"`
-					Password string `json:"password"`
-				} `json:"input"`
-			} `json:"req"`
+	case *authzsignup.Func:
+		if f.Req == nil || f.Req.Input == nil {
+			return 400, fmt.Errorf("auth: sign-up input is required")
 		}
-		if err := json.Unmarshal(rawFn, &env); err != nil {
-			return 400, err
-		}
-		res, err := c.SignUp(ctx, env.Req.Input.Email, env.Req.Input.Password)
+		res, err := c.SignUp(ctx, f.Req.Input.Email, f.Req.Input.Password)
 		if err != nil {
 			return 400, err
 		}
@@ -260,18 +233,14 @@ func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 		if res != nil {
 			status = res.Status
 		}
-		wrapper := map[string]any{
-			"resp": map[string]any{
-				"output": map[string]any{
-					"status": status,
-				},
+		f.Resp = &authzsignup.Resp{
+			Output: &authzsignup.RespOutput{
+				Status: status,
 			},
 		}
-		b, _ := json.Marshal(wrapper)
-		_ = json.Unmarshal(b, fn)
 		return 200, nil
 
-	case "auth-me":
+	case *authzme.Func:
 		profile, err := c.Me(ctx)
 		if err != nil {
 			return 500, err
@@ -279,16 +248,17 @@ func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 		if profile == nil {
 			return 401, fmt.Errorf("auth: unauthorized or no active session")
 		}
-		wrapper := map[string]any{
-			"resp": map[string]any{
-				"output": profile,
+		f.Resp = &authzme.Resp{
+			Output: &authzme.RespOutput{
+				UserId:        profile.UserId,
+				EmailRedacted: profile.EmailRedacted,
+				Providers:     profile.Providers,
+				CreatedAt:     profile.CreatedAt,
 			},
 		}
-		b, _ := json.Marshal(wrapper)
-		_ = json.Unmarshal(b, fn)
 		return 200, nil
 
 	default:
-		return 400, fmt.Errorf("auth: unknown func id %q", spec.Id)
+		return 400, fmt.Errorf("auth: unsupported sdkfunc type %T (id %q)", fn, fn.SdkFuncSpec().Id)
 	}
 }

@@ -16,6 +16,8 @@ import (
 	"github.com/infinity6-ai/i6sdk/apitfz/tfzapimodelmetadata"
 	"github.com/infinity6-ai/i6sdk/apitfz/tfzapimodelpredict"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/inferz/inferzmetadata"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/inferz/inferzrun"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkgo/dash"
 	"github.com/infinity6-ai/i6sdk/sdkgo/internal/fszcache"
@@ -365,6 +367,95 @@ func (c *Client) SelectResults(ctx context.Context, opts SelectOptions) (any, er
 
 // Execute runs an inference workflow function through the 3-step pipeline.
 func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
+	switch f := fn.(type) {
+	case *inferzmetadata.Func:
+		if f.Req == nil || f.Req.Input == nil {
+			return 400, fmt.Errorf("infer: metadata input is required")
+		}
+		ver := "v1"
+		if f.Req.Partitions != nil && f.Req.Partitions.Version != "" {
+			ver = f.Req.Partitions.Version
+		}
+		metaApi := &tfzapimodelmetadata.Api{
+			Req: &tfzapimodelmetadata.Req{
+				Params: &tfzapimodelmetadata.ReqParams{
+					ModelName: f.Req.Input.ModelName,
+					Version:   ver,
+				},
+			},
+		}
+		status, err := c.apis.Tf().ModelMetadata(ctx, metaApi)
+		if err != nil {
+			return status, err
+		}
+		if metaApi.Resp != nil && metaApi.Resp.Payload != nil {
+			inputs := make([]inferzmetadata.TensorDetail, len(metaApi.Resp.Payload.Inputs))
+			for i, td := range metaApi.Resp.Payload.Inputs {
+				inputs[i] = inferzmetadata.TensorDetail{
+					Name:  td.Name,
+					Index: td.Index,
+					Shape: td.Shape,
+					DType: td.DType,
+				}
+			}
+			outputs := make([]inferzmetadata.TensorDetail, len(metaApi.Resp.Payload.Outputs))
+			for i, td := range metaApi.Resp.Payload.Outputs {
+				outputs[i] = inferzmetadata.TensorDetail{
+					Name:  td.Name,
+					Index: td.Index,
+					Shape: td.Shape,
+					DType: td.DType,
+				}
+			}
+			f.Resp = &inferzmetadata.Resp{
+				Output: &inferzmetadata.RespOutput{
+					Inputs:  inputs,
+					Outputs: outputs,
+				},
+			}
+		}
+		return 200, nil
+
+	case *inferzrun.Func:
+		if f.Req == nil || f.Req.Input == nil {
+			return 400, fmt.Errorf("infer: run input is required")
+		}
+		partitions := make(map[string]string)
+		if f.Req.Partitions != nil {
+			if f.Req.Partitions.Version != "" {
+				partitions["version"] = f.Req.Partitions.Version
+			}
+			if f.Req.Partitions.StoreId != "" {
+				partitions["store_id"] = f.Req.Partitions.StoreId
+			}
+		}
+		if partitions["version"] == "" {
+			partitions["version"] = "v1"
+		}
+		opts := QueryOptions{
+			Dataset:    f.Req.Input.Dataset.Get(),
+			ModelName:  f.Req.Input.ModelName,
+			Partitions: partitions,
+			Params:     f.Req.Input.Params,
+			SessionId:  f.Req.Input.SessionId,
+			UserId:     f.Req.Input.UserId,
+			Limit:      f.Req.Input.Limit,
+			EventApi:   f.SdkFuncSpec().EventApi,
+		}
+		results, err := c.Run(ctx, opts)
+		if err != nil {
+			return 500, err
+		}
+		recId, _ := results["rec_id"].(string)
+		f.Resp = &inferzrun.Resp{
+			Output: &inferzrun.RespOutput{
+				RecId:   recId,
+				Results: results,
+			},
+		}
+		return 200, nil
+	}
+
 	spec := fn.SdkFuncSpec()
 	if spec.Id == "" {
 		return 400, fmt.Errorf("infer: sdkfunc spec id is empty")
@@ -393,42 +484,7 @@ func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 		partitions["version"] = spec.Version
 	}
 
-	if spec.Id == "infer-metadata" {
-		mn, _ := envelope.Req.Input["model_name"].(string)
-		ver := partitions["version"]
-		if ver == "" {
-			ver = "v1"
-		}
-		metaApi := &tfzapimodelmetadata.Api{
-			Req: &tfzapimodelmetadata.Req{
-				Params: &tfzapimodelmetadata.ReqParams{
-					ModelName: mn,
-					Version:   ver,
-				},
-			},
-		}
-		status, err := c.apis.Tf().ModelMetadata(ctx, metaApi)
-		if err != nil {
-			return status, err
-		}
-		if metaApi.Resp != nil && metaApi.Resp.Payload != nil {
-			wrapper := map[string]any{
-				"resp": map[string]any{
-					"output": metaApi.Resp.Payload,
-				},
-			}
-			b, _ := json.Marshal(wrapper)
-			_ = json.Unmarshal(b, fn)
-		}
-		return 200, nil
-	}
-
 	modelName := strings.TrimPrefix(spec.Id, "product-")
-	if spec.Id == "infer-run" {
-		if mn, ok := envelope.Req.Input["model_name"].(string); ok && mn != "" {
-			modelName = mn
-		}
-	}
 
 	dataset, _ := envelope.Req.Input["dataset"].(string)
 	sessionId, _ := envelope.Req.Input["session_id"].(string)
