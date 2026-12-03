@@ -5,9 +5,14 @@ import (
 	"fmt"
 
 	"github.com/infinity6-ai/gox/commonz/validation/checker"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/authz/authzme"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/authz/authzsignin"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/authz/authzsignout"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/authz/authzsignup"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dashz/dashzquery"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/inferz/inferzmetadata"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/inferz/inferzrun"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/ingestz/ingestzupload"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/dash/relevancefashiondashattachedrevenue"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/dash/relevancefashiondashcoverage"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/dash/relevancefashiondashdisplaymetricsstatus"
@@ -17,9 +22,39 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/dash/relevancefashiondashlistshowcasecategories"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/inferz/inferzrelevancefashionfbt"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/tokenz/tokenzaccess"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/tokenz/tokenzingest"
 )
 
 type SdkFuncInvokerFunc func(ctx context.Context, fn sdkfuncz.Func) (int, error)
+
+// IngestFuncs groups all lake streaming and file ingestion functions.
+type IngestFuncs struct {
+	ingestzupload.IngestUploadId
+
+	Invoker SdkFuncInvokerFunc
+	samples IngestFuncSamples
+}
+
+// TokensFuncs groups all token access and dataset grant retrieval functions.
+type TokensFuncs struct {
+	tokenzaccess.TokensAccessId
+	tokenzingest.TokensIngestId
+
+	Invoker SdkFuncInvokerFunc
+	samples TokensFuncSamples
+}
+
+// AuthFuncs groups all human user authentication, registration, and profile functions.
+type AuthFuncs struct {
+	authzsignin.AuthSignInId
+	authzsignup.AuthSignUpId
+	authzsignout.AuthSignOutId
+	authzme.AuthMeId
+
+	Invoker SdkFuncInvokerFunc
+	samples AuthFuncSamples
+}
 
 // InferFuncs groups all machine learning model inference and inspection functions.
 type InferFuncs struct {
@@ -58,6 +93,9 @@ type SdkFuncs struct {
 	relevance *RelevanceFuncs
 	infer     *InferFuncs
 	dash      *DashFuncs
+	ingest    *IngestFuncs
+	tokens    *TokensFuncs
+	auth      *AuthFuncs
 
 	Invoker SdkFuncInvokerFunc
 	samples FuncSamples
@@ -88,6 +126,15 @@ func init() {
 	}
 	for _, fn := range (&SdkFuncs{}).Dash().Funcs() {
 		add("dash", fn)
+	}
+	for _, fn := range (&SdkFuncs{}).Ingest().Funcs() {
+		add("ingest", fn)
+	}
+	for _, fn := range (&SdkFuncs{}).Tokens().Funcs() {
+		add("tokens", fn)
+	}
+	for _, fn := range (&SdkFuncs{}).Auth().Funcs() {
+		add("auth", fn)
 	}
 }
 

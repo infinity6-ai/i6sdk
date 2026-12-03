@@ -39,13 +39,13 @@ sdk.Funcs()    <-- High-level, stateful, client-side managed capabilities
 - [x] **Validation Gate 2**: Run `./comp.sh sdkspecz test` and verify typed `sdk.Funcs().Infer()` and `sdk.Funcs().Dash()` exist.
 
 ### Phase 3: I/O & Identity Contracts (`ingest`, `tokens`, `auth`)
-- [ ] **Step 3.1**: Implement `sdkcorez/ingestz/ingestzupload` (`ingest-upload`). Run `go generate`.
-- [ ] **Step 3.2**: Implement `sdkcorez/tokenz/tokenzaccess` (`tokens-access`). Run `go generate`.
-- [ ] **Step 3.3**: Implement `sdkcorez/tokenz/tokenzingest` (`tokens-ingest`). Run `go generate`.
-- [ ] **Step 3.4**: Implement `sdkcorez/authz/authzsignin` (`auth-sign-in`) and `authzsignout` (`auth-sign-out`). Run `go generate`.
-- [ ] **Step 3.5**: Implement `sdkcorez/authz/authzsignup` (`auth-sign-up`) and `authzme` (`auth-me`). Run `go generate`.
-- [ ] **Step 3.6**: Register all 6 in `sdkspecz/sdkspecz/funcs.go` and run `go generate` to emit `IngestFuncs`, `TokensFuncs`, and `AuthFuncs`.
-- [ ] **Validation Gate 3**: Run `./comp.sh sdkspecz test`.
+- [x] **Step 3.1**: Implement `sdkcorez/ingestz/ingestzupload` (`ingest-upload`). Run `go generate`.
+- [x] **Step 3.2**: Implement `sdkcorez/tokenz/tokenzaccess` (`tokens-access`). Run `go generate`.
+- [x] **Step 3.3**: Implement `sdkcorez/tokenz/tokenzingest` (`tokens-ingest`). Run `go generate`.
+- [x] **Step 3.4**: Implement `sdkcorez/authz/authzsignin` (`auth-sign-in`) and `authzsignout` (`auth-sign-out`). Run `go generate`.
+- [x] **Step 3.5**: Implement `sdkcorez/authz/authzsignup` (`auth-sign-up`) and `authzme` (`auth-me`). Run `go generate`.
+- [x] **Step 3.6**: Register all 6 in `sdkspecz/sdkspecz/funcs.go` and run `go generate` to emit `IngestFuncs`, `TokensFuncs`, and `AuthFuncs`.
+- [x] **Validation Gate 3**: Run `./comp.sh sdkspecz test`.
 
 ### Phase 4: Runtime Invoker & Root Forwarding in Go SDK (`sdkgo`)
 - [ ] **Step 4.1**: In `sdkgo/client/client.go`, update the `sdk.funcs` invoker callback switch statement to handle all 5 execution types (`TypClientInfer`, `TypClientQuery`, `TypClientIngest`, `TypClientAuth`, `TypClientTokens`).

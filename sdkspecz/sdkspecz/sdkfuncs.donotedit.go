@@ -4,9 +4,14 @@ package sdkspecz
 
 import (
 	"context"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/authz/authzme"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/authz/authzsignin"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/authz/authzsignout"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/authz/authzsignup"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dashz/dashzquery"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/inferz/inferzmetadata"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/inferz/inferzrun"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/ingestz/ingestzupload"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/dash/relevancefashiondashattachedrevenue"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/dash/relevancefashiondashcoverage"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/dash/relevancefashiondashdisplaymetricsstatus"
@@ -16,7 +21,60 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/dash/relevancefashiondashlistshowcasecategories"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/inferz/inferzrelevancefashionfbt"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/tokenz/tokenzaccess"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/tokenz/tokenzingest"
 )
+
+func (a *AuthFuncs) Me(ctx context.Context, fn *authzme.Func) (int, error) {
+	return a.Invoker(ctx, fn)
+}
+
+func (a *AuthFuncs) SignIn(ctx context.Context, fn *authzsignin.Func) (int, error) {
+	return a.Invoker(ctx, fn)
+}
+
+func (a *AuthFuncs) SignOut(ctx context.Context, fn *authzsignout.Func) (int, error) {
+	return a.Invoker(ctx, fn)
+}
+
+func (a *AuthFuncs) SignUp(ctx context.Context, fn *authzsignup.Func) (int, error) {
+	return a.Invoker(ctx, fn)
+}
+
+type AuthFuncSamples struct{}
+
+func (s AuthFuncSamples) Me() map[string]any {
+	res, _ := Sample(&authzme.Func{}).(map[string]any)
+	return res
+}
+
+func (s AuthFuncSamples) SignIn() map[string]any {
+	res, _ := Sample(&authzsignin.Func{}).(map[string]any)
+	return res
+}
+
+func (s AuthFuncSamples) SignOut() map[string]any {
+	res, _ := Sample(&authzsignout.Func{}).(map[string]any)
+	return res
+}
+
+func (s AuthFuncSamples) SignUp() map[string]any {
+	res, _ := Sample(&authzsignup.Func{}).(map[string]any)
+	return res
+}
+
+func (a *AuthFuncs) Samples() AuthFuncSamples {
+	return a.samples
+}
+
+func (a *AuthFuncs) Funcs() []sdkfuncz.Func {
+	return []sdkfuncz.Func{
+		&authzme.Func{},
+		&authzsignin.Func{},
+		&authzsignout.Func{},
+		&authzsignup.Func{},
+	}
+}
 
 func (a *DashFuncs) Query(ctx context.Context, fn *dashzquery.Func) (int, error) {
 	return a.Invoker(ctx, fn)
@@ -67,6 +125,27 @@ func (a *InferFuncs) Funcs() []sdkfuncz.Func {
 	return []sdkfuncz.Func{
 		&inferzmetadata.Func{},
 		&inferzrun.Func{},
+	}
+}
+
+func (a *IngestFuncs) Upload(ctx context.Context, fn *ingestzupload.Func) (int, error) {
+	return a.Invoker(ctx, fn)
+}
+
+type IngestFuncSamples struct{}
+
+func (s IngestFuncSamples) Upload() map[string]any {
+	res, _ := Sample(&ingestzupload.Func{}).(map[string]any)
+	return res
+}
+
+func (a *IngestFuncs) Samples() IngestFuncSamples {
+	return a.samples
+}
+
+func (a *IngestFuncs) Funcs() []sdkfuncz.Func {
+	return []sdkfuncz.Func{
+		&ingestzupload.Func{},
 	}
 }
 
@@ -161,14 +240,57 @@ func (a *RelevanceFuncs) Funcs() []sdkfuncz.Func {
 	}
 }
 
+func (a *TokensFuncs) Access(ctx context.Context, fn *tokenzaccess.Func) (int, error) {
+	return a.Invoker(ctx, fn)
+}
+
+func (a *TokensFuncs) Ingest(ctx context.Context, fn *tokenzingest.Func) (int, error) {
+	return a.Invoker(ctx, fn)
+}
+
+type TokensFuncSamples struct{}
+
+func (s TokensFuncSamples) Access() map[string]any {
+	res, _ := Sample(&tokenzaccess.Func{}).(map[string]any)
+	return res
+}
+
+func (s TokensFuncSamples) Ingest() map[string]any {
+	res, _ := Sample(&tokenzingest.Func{}).(map[string]any)
+	return res
+}
+
+func (a *TokensFuncs) Samples() TokensFuncSamples {
+	return a.samples
+}
+
+func (a *TokensFuncs) Funcs() []sdkfuncz.Func {
+	return []sdkfuncz.Func{
+		&tokenzaccess.Func{},
+		&tokenzingest.Func{},
+	}
+}
+
 func NewFuncs(invoker SdkFuncInvokerFunc) *SdkFuncs {
 	return &SdkFuncs{
+		auth:      &AuthFuncs{Invoker: invoker, samples: AuthFuncSamples{}},
 		dash:      &DashFuncs{Invoker: invoker, samples: DashFuncSamples{}},
 		infer:     &InferFuncs{Invoker: invoker, samples: InferFuncSamples{}},
+		ingest:    &IngestFuncs{Invoker: invoker, samples: IngestFuncSamples{}},
 		relevance: &RelevanceFuncs{Invoker: invoker, samples: RelevanceFuncSamples{}},
+		tokens:    &TokensFuncs{Invoker: invoker, samples: TokensFuncSamples{}},
 		Invoker:   invoker,
 		samples:   FuncSamples{},
 	}
+}
+
+func (s *SdkFuncs) Auth() *AuthFuncs {
+	if s.auth == nil {
+		s.auth = &AuthFuncs{Invoker: s.Invoker, samples: AuthFuncSamples{}}
+	} else if s.auth.Invoker == nil && s.Invoker != nil {
+		s.auth.Invoker = s.Invoker
+	}
+	return s.auth
 }
 
 func (s *SdkFuncs) Dash() *DashFuncs {
@@ -189,6 +311,15 @@ func (s *SdkFuncs) Infer() *InferFuncs {
 	return s.infer
 }
 
+func (s *SdkFuncs) Ingest() *IngestFuncs {
+	if s.ingest == nil {
+		s.ingest = &IngestFuncs{Invoker: s.Invoker, samples: IngestFuncSamples{}}
+	} else if s.ingest.Invoker == nil && s.Invoker != nil {
+		s.ingest.Invoker = s.Invoker
+	}
+	return s.ingest
+}
+
 func (s *SdkFuncs) Relevance() *RelevanceFuncs {
 	if s.relevance == nil {
 		s.relevance = &RelevanceFuncs{Invoker: s.Invoker, samples: RelevanceFuncSamples{}}
@@ -198,22 +329,56 @@ func (s *SdkFuncs) Relevance() *RelevanceFuncs {
 	return s.relevance
 }
 
+func (s *SdkFuncs) Tokens() *TokensFuncs {
+	if s.tokens == nil {
+		s.tokens = &TokensFuncs{Invoker: s.Invoker, samples: TokensFuncSamples{}}
+	} else if s.tokens.Invoker == nil && s.Invoker != nil {
+		s.tokens.Invoker = s.Invoker
+	}
+	return s.tokens
+}
+
 func (s *SdkFuncs) Samples() FuncSamples {
 	return s.samples
 }
 
 func (s *SdkFuncs) List() []sdkfuncz.Func {
 	var list []sdkfuncz.Func
+	if s.Auth() != nil {
+		list = append(list, s.Auth().Funcs()...)
+	}
 	if s.Dash() != nil {
 		list = append(list, s.Dash().Funcs()...)
 	}
 	if s.Infer() != nil {
 		list = append(list, s.Infer().Funcs()...)
 	}
+	if s.Ingest() != nil {
+		list = append(list, s.Ingest().Funcs()...)
+	}
 	if s.Relevance() != nil {
 		list = append(list, s.Relevance().Funcs()...)
 	}
+	if s.Tokens() != nil {
+		list = append(list, s.Tokens().Funcs()...)
+	}
 	return list
+}
+
+func (a *SdkFuncs) AuthMe(ctx context.Context, fn *authzme.Func) (int, error) {
+	return a.Auth().Me(ctx, fn)
+}
+
+func (a *SdkFuncs) AuthSignIn(ctx context.Context, fn *authzsignin.Func) (int, error) {
+	return a.Auth().SignIn(ctx, fn)
+}
+
+func (a *SdkFuncs) AuthSignOut(ctx context.Context, fn *authzsignout.Func) (int, error) {
+	return a.Auth().SignOut(ctx, fn)
+}
+
+func (a *SdkFuncs) AuthSignUp(ctx context.Context, fn *authzsignup.Func) (int, error) {
+	return a.Auth().SignUp(ctx, fn)
 }
 
 func (a *SdkFuncs) DashQuery(ctx context.Context, fn *dashzquery.Func) (int, error) {
@@ -226,6 +391,10 @@ func (a *SdkFuncs) InferMetadata(ctx context.Context, fn *inferzmetadata.Func) (
 
 func (a *SdkFuncs) InferRun(ctx context.Context, fn *inferzrun.Func) (int, error) {
 	return a.Infer().Run(ctx, fn)
+}
+
+func (a *SdkFuncs) IngestUpload(ctx context.Context, fn *ingestzupload.Func) (int, error) {
+	return a.Ingest().Upload(ctx, fn)
 }
 
 func (a *SdkFuncs) RelevanceFashionDashAttachedRevenueV1(ctx context.Context, fn *relevancefashiondashattachedrevenue.Func) (int, error) {
@@ -260,7 +429,35 @@ func (a *SdkFuncs) RelevanceFashionFbtV1(ctx context.Context, fn *inferzrelevanc
 	return a.Relevance().FashionFbtV1(ctx, fn)
 }
 
+func (a *SdkFuncs) TokensAccess(ctx context.Context, fn *tokenzaccess.Func) (int, error) {
+	return a.Tokens().Access(ctx, fn)
+}
+
+func (a *SdkFuncs) TokensIngest(ctx context.Context, fn *tokenzingest.Func) (int, error) {
+	return a.Tokens().Ingest(ctx, fn)
+}
+
 type FuncSamples struct{}
+
+func (s FuncSamples) AuthMe() map[string]any {
+	res, _ := Sample(&authzme.Func{}).(map[string]any)
+	return res
+}
+
+func (s FuncSamples) AuthSignIn() map[string]any {
+	res, _ := Sample(&authzsignin.Func{}).(map[string]any)
+	return res
+}
+
+func (s FuncSamples) AuthSignOut() map[string]any {
+	res, _ := Sample(&authzsignout.Func{}).(map[string]any)
+	return res
+}
+
+func (s FuncSamples) AuthSignUp() map[string]any {
+	res, _ := Sample(&authzsignup.Func{}).(map[string]any)
+	return res
+}
 
 func (s FuncSamples) DashQuery() map[string]any {
 	res, _ := Sample(&dashzquery.Func{}).(map[string]any)
@@ -274,6 +471,11 @@ func (s FuncSamples) InferMetadata() map[string]any {
 
 func (s FuncSamples) InferRun() map[string]any {
 	res, _ := Sample(&inferzrun.Func{}).(map[string]any)
+	return res
+}
+
+func (s FuncSamples) IngestUpload() map[string]any {
+	res, _ := Sample(&ingestzupload.Func{}).(map[string]any)
 	return res
 }
 
@@ -314,5 +516,15 @@ func (s FuncSamples) RelevanceFashionDashListShowcaseCategoriesV1() map[string]a
 
 func (s FuncSamples) RelevanceFashionFbtV1() map[string]any {
 	res, _ := Sample(&inferzrelevancefashionfbt.Func{}).(map[string]any)
+	return res
+}
+
+func (s FuncSamples) TokensAccess() map[string]any {
+	res, _ := Sample(&tokenzaccess.Func{}).(map[string]any)
+	return res
+}
+
+func (s FuncSamples) TokensIngest() map[string]any {
+	res, _ := Sample(&tokenzingest.Func{}).(map[string]any)
 	return res
 }
