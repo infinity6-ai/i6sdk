@@ -22,12 +22,49 @@
           {{if .Method}}<span class="badge badge-sm badge-{{lower .Method}}">{{.Method}}</span>{{end}}
           <a href="{{$.BaseRelativePath}}{{.Url}}" class="card-title">{{.Title}}</a>
         </div>
-        <code class="card-call">{{$.CallPath}}.{{.Title}}</code>
+        <code class="card-call">{{.Call}}</code>
         <p class="card-desc">{{.Summary}}</p>
       </div>
       {{end}}
     </div>
   </section>
+  {{end}}
+
+  {{if .Groups}}
+  <section class="section-groups" id="groups">
+    <h2>Groups</h2>
+    <div class="method-cards">
+      {{range .Groups}}
+      <div class="card card-feature">
+        <div class="card-header">
+          <span class="card-icon">{{icon .Icon}}</span>
+          <a href="{{$.BaseRelativePath}}{{.Url}}" class="card-title">{{.Title}}{{icon "arrow-right"}}</a>
+        </div>
+        <code class="card-call">{{.Call}}</code>
+        <p class="card-desc">{{.Summary}}</p>
+        <p class="card-count">{{.Count}} method{{if ne .Count 1}}s{{end}}</p>
+      </div>
+      {{end}}
+    </div>
+  </section>
+
+  {{range .Groups}}
+  <section class="section-methods section-group" id="{{.Id}}">
+    <h2><a class="group-heading" href="{{$.BaseRelativePath}}{{.Url}}">{{.Title}}</a> <code class="group-heading-call">{{.Call}}</code></h2>
+    <div class="method-cards">
+      {{range .SubItems}}
+      <div class="card">
+        <div class="card-header">
+          {{if .Method}}<span class="badge badge-sm badge-{{lower .Method}}">{{.Method}}</span>{{end}}
+          <a href="{{$.BaseRelativePath}}{{.Url}}" class="card-title">{{.Title}}</a>
+        </div>
+        <code class="card-call">{{.Call}}</code>
+        <p class="card-desc">{{.Summary}}</p>
+      </div>
+      {{end}}
+    </div>
+  </section>
+  {{end}}
   {{end}}
 
   {{if .Typedefs}}

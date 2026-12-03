@@ -104,29 +104,13 @@
         {{end}}
       </div>
       <div class="nav-section">
-        <p class="nav-title">API Reference</p>
-        <details class="nav-group" {{if eq $.CurrentSection "apis"}}open{{end}}>
-          <summary class="nav-group-btn {{if eq $.CurrentSection "apis"}}active{{end}}">{{navIcon "apis"}}<span class="nav-group-label">APIs</span>{{icon "chevron-down"}}</summary>
-          <div class="nav-sublist">
-            <a class="nav-sublink {{if and (eq $.CurrentSection "apis") (not $.MethodId)}}active{{end}}" href="{{$.BaseRelativePath}}apis.html">Overview</a>
-            {{range .NavApis}}
-            <a class="nav-sublink {{if eq $.MethodId .Id}}active{{end}}" href="{{$.BaseRelativePath}}{{.Url}}" title="{{.Title}}"><span class="badge badge-{{lower .Method}}">{{.Method}}</span><span class="nav-label">{{wordBreaks .Title}}</span></a>
-            {{end}}
-          </div>
-        </details>
+        <p class="nav-title"><a class="nav-title-link {{if eq $.CurrentSection "apis"}}active{{end}}" href="{{$.BaseRelativePath}}apis.html">API Reference</a></p>
+        {{range .NavApis}}{{template "nav-group" (dict "Root" $ "Group" .)}}{{end}}
       </div>
       {{if .NavFunctions}}
       <div class="nav-section">
-        <p class="nav-title">Functions</p>
-        <details class="nav-group" {{if eq $.CurrentSection "functions"}}open{{end}}>
-          <summary class="nav-group-btn {{if eq $.CurrentSection "functions"}}active{{end}}">{{navIcon "functions"}}<span class="nav-group-label">Functions</span>{{icon "chevron-down"}}</summary>
-          <div class="nav-sublist">
-            <a class="nav-sublink {{if and (eq $.CurrentSection "functions") (not $.MethodId)}}active{{end}}" href="{{$.BaseRelativePath}}functions.html">Overview</a>
-            {{range .NavFunctions}}
-            <a class="nav-sublink {{if eq $.MethodId .Id}}active{{end}}" href="{{$.BaseRelativePath}}{{.Url}}" title="{{.Title}}"><span class="nav-label">{{wordBreaks .Title}}</span></a>
-            {{end}}
-          </div>
-        </details>
+        <p class="nav-title"><a class="nav-title-link {{if eq $.CurrentSection "functions"}}active{{end}}" href="{{$.BaseRelativePath}}functions.html">Functions</a></p>
+        {{range .NavFunctions}}{{template "nav-group" (dict "Root" $ "Group" .)}}{{end}}
       </div>
       {{end}}
     </nav>
@@ -159,6 +143,18 @@
 </body>
 </html>
 {{end}}
+
+{{define "nav-group"}}{{$r := .Root}}{{with .Group}}
+        <details class="nav-group" {{if eq $r.CurrentSection .Id}}open{{end}}>
+          <summary class="nav-group-btn {{if eq $r.CurrentSection .Id}}active{{end}}" title="{{.Call}}">{{icon .Icon}}<span class="nav-group-label">{{.Title}}</span><span class="nav-count">{{.Count}}</span>{{icon "chevron-down"}}</summary>
+          <div class="nav-sublist">
+            <a class="nav-sublink {{if and (eq $r.CurrentSection .Id) (not $r.MethodId)}}active{{end}}" href="{{$r.BaseRelativePath}}{{.Url}}">Overview</a>
+            {{range .SubItems}}
+            <a class="nav-sublink {{if eq $r.MethodId .Id}}active{{end}}" href="{{$r.BaseRelativePath}}{{.Url}}" title="{{.Call}}">{{if .Method}}<span class="badge badge-{{lower .Method}}">{{.Method}}</span>{{end}}<span class="nav-label">{{wordBreaks .Title}}</span></a>
+            {{end}}
+          </div>
+        </details>
+{{end}}{{end}}
 
 {{define "support"}}
 <section class="support-box" aria-label="Implementation support">

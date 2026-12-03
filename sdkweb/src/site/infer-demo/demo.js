@@ -63,7 +63,7 @@ async function selectResults(req, { results }) {
 }
 
 // --- what the SDK user passes in ---------------------------------------------------------------------
-// The request of sdk.funcs().productRelevanceFashionFbtV1, from the config card.
+// The request of sdk.funcs().relevance().fashionFbtV1, from the config card.
 function funcsRequest() {
   const text = (id) => $(id).value.trim()
   return {
@@ -94,7 +94,7 @@ sdk.setConfig(${JSON.stringify(sdkConfig)}) // anytime; overwrites only the give
 
 ${selectResults}
 
-const result = await sdk.funcs().productRelevanceFashionFbtV1(${JSON.stringify(funcsRequest(), null, 2)}, selectResults${usageOpts()})`
+const result = await sdk.funcs().relevance().fashionFbtV1(${JSON.stringify(funcsRequest(), null, 2)}, selectResults${usageOpts()})`
 }
 for (const id of ['modelName', 'modelVersion', 'storeId', 'dataset', 'sku_ids', 'bearerToken']) $(id).addEventListener('input', () => { $('usage').textContent = usage() })
 $('usage').textContent = usage()
@@ -134,8 +134,8 @@ $('run').onclick = async () => {
   card.querySelector('.in').textContent = JSON.stringify(req, null, 1)
   card.querySelector('.out').textContent = ''
   // try {
-    const result = await sdk.funcs().productRelevanceFashionFbtV1(req, selectResults, serviceOptions())
-    // const result = await sdk.funcs().productRelevanceFashionFbtV1(req)
+    const result = await sdk.funcs().relevance().fashionFbtV1(req, selectResults, serviceOptions())
+    // const result = await sdk.funcs().relevance().fashionFbtV1(req)
     card.querySelector('.out').textContent = JSON.stringify(result, null, 1)
     setStatus('ok')
   // } catch (e) {
@@ -146,7 +146,7 @@ $('run').onclick = async () => {
 }
 
 // --- dash --------------------------------------------------------------------------------------------
-const isDisplayMetrics = () => $('dashFunc').value === 'productRelevanceFashionDashDisplayMetricsV1'
+const isDisplayMetrics = () => $('dashFunc').value === 'fashionDashDisplayMetricsV1'
 
 function dashRequest() {
   const text = (id) => $(id).value.trim()
@@ -162,7 +162,7 @@ function dashRequest() {
   }
 }
 
-const dashUsage = () => `const result = await new I6Sdk().funcs().${$('dashFunc').value}(${JSON.stringify(dashRequest(), null, 2)}${usageOpts()})`
+const dashUsage = () => `const result = await new I6Sdk().funcs().relevance().${$('dashFunc').value}(${JSON.stringify(dashRequest(), null, 2)}${usageOpts()})`
 const dashIds = ['dashFunc', 'dashDataset', 'dashStoreId', 'dashVersion', 'minYearMonth', 'maxYearMonth', 'fromRec', 'displayId']
 for (const id of [...dashIds, 'bearerToken']) $(id).addEventListener('input', () => {
   $('displayMetricsParams').hidden = !isDisplayMetrics()
@@ -181,7 +181,7 @@ $('dashRun').onclick = async () => {
   $('dashIn').textContent = JSON.stringify(req, null, 1)
   $('dashOut').textContent = ''
   try {
-    const result = await sdk.funcs()[$('dashFunc').value](req, serviceOptions())
+    const result = await sdk.funcs().relevance()[$('dashFunc').value](req, serviceOptions())
     $('dashOut').textContent = JSON.stringify(result, null, 1)
     setDashStatus('ok')
   } catch (e) {

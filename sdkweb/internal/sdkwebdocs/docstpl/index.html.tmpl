@@ -43,7 +43,8 @@ const sdk = new I6Sdk({
           <span class="card-icon">{{navIcon "apis"}}</span>
           <a href="{{.BaseRelativePath}}apis.html" class="card-title">APIs <code>sdk.apis()</code>{{icon "arrow-right"}}</a>
         </div>
-        <p class="card-desc">Typed JSON endpoints for every platform service.</p>
+        <p class="card-desc">Typed JSON endpoints for every platform service, grouped by service.</p>
+        <p class="card-groups">{{range .NavApis}}<a href="{{$.BaseRelativePath}}{{.Url}}"><code>{{.Id | trimKind}}()</code></a>{{end}}</p>
       </div>
       {{if .NavFunctions}}
       <div class="card card-feature">
@@ -51,7 +52,8 @@ const sdk = new I6Sdk({
           <span class="card-icon">{{navIcon "functions"}}</span>
           <a href="{{.BaseRelativePath}}functions.html" class="card-title">Functions <code>sdk.funcs()</code>{{icon "arrow-right"}}</a>
         </div>
-        <p class="card-desc">Product routines and domain queries, ready to call.</p>
+        <p class="card-desc">Product routines and domain queries, grouped by product.</p>
+        <p class="card-groups">{{range .NavFunctions}}<a href="{{$.BaseRelativePath}}{{.Url}}"><code>{{.Id | trimKind}}()</code></a>{{end}}</p>
       </div>
       {{end}}
       {{range .NavModules}}

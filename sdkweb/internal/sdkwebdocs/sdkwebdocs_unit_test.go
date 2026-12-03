@@ -4,6 +4,8 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"regexp"
+	"strings"
 	"testing"
 
 	"github.com/infinity6-ai/gox/routez/apispecz"
@@ -50,14 +52,14 @@ func TestUnitDocsPages(t *testing.T) {
 
 	t.Run("API method page has title, fields and example", func(t *testing.T) {
 		check(t, testScenario{
-			generated: filepath.Join("apis", "dsz-create-customer-portal.html"),
+			generated: filepath.Join("apis", "dataset-create-customer-portal.html"),
 			contains: []string{
-				"<title>Create Customer Portal (sdk.apis().dszCreateCustomerPortal) — i6 Web SDK</title>",
+				"<title>Create Customer Portal (sdk.apis().dataset().createCustomerPortal) — i6 Web SDK</title>",
 				`id="field-params-dataset"`,
 				`id="field-payload-locale"`,
 				`id="field-payload-return_url"`,
 				`id="resp-payload-url"`,
-				`data-default-code="const result = await sdk.apis().dszCreateCustomerPortal({`,
+				`data-default-code="const result = await sdk.apis().dataset().createCustomerPortal({`,
 				`<span class="panel-label">See the requests</span>`,
 			},
 		})
@@ -124,7 +126,7 @@ func TestUnitDocsPages(t *testing.T) {
 
 	t.Run("API method page example is the SDK sample, with array items filled", func(t *testing.T) {
 		check(t, testScenario{
-			generated: filepath.Join("apis", "dsz-signed-url.html"),
+			generated: filepath.Join("apis", "dataset-signed-url.html"),
 			contains: []string{
 				"    paths: [\n      {\n        method: &#34;&#34;,\n        path: &#34;&#34;,\n      },\n    ],",
 			},
@@ -145,12 +147,12 @@ func TestUnitDocsPages(t *testing.T) {
 
 	t.Run("API method page has a response example and previous / next links", func(t *testing.T) {
 		check(t, testScenario{
-			generated: filepath.Join("apis", "dsz-signed-url.html"),
+			generated: filepath.Join("apis", "dataset-signed-url.html"),
 			contains: []string{
 				`<section class="section-example" id="response-example">`,
 				"<pre><code>{\n  &#34;urls&#34;: [\n    {\n      &#34;url&#34;: &#34;&#34;\n    }\n  ]\n}</code></pre>",
-				`class="page-nav-link" href="../apis/dsz-result-relevance-fashion-catalog.html"`,
-				`class="page-nav-link page-nav-next" href="../apis/dsz-store-display-create.html"`,
+				`class="page-nav-link" href="../apis/dataset-sample-fraction.html"`,
+				`class="page-nav-link page-nav-next" href="../apis/dataset-store-display-create.html"`,
 			},
 		})
 	})
@@ -169,9 +171,10 @@ func TestUnitDocsPages(t *testing.T) {
 		check(t, testScenario{
 			generated: "search.json",
 			contains: []string{
-				`{"t":"dszSignedUrl","k":"API","u":"apis/dsz-signed-url.html","c":"Generate Signed URLs",`,
+				`{"t":"signedUrl","k":"API","u":"apis/dataset-signed-url.html","c":"sdk.apis().dataset()",`,
 				`{"t":"I6SdkConfig","k":"Type","u":"types.html#type-I6SdkConfig",`,
-				`{"t":"payload.paths.method","k":"Field","u":"apis/dsz-signed-url.html#field-payload-paths-method","c":"dszSignedUrl"`,
+				`{"t":"payload.paths.method","k":"Field","u":"apis/dataset-signed-url.html#field-payload-paths-method","c":"apis().dataset().signedUrl"`,
+				`{"t":"Dataset","k":"Group","u":"apis/dataset.html","c":"sdk.apis().dataset()",`,
 			},
 		})
 	})
@@ -204,19 +207,114 @@ func TestUnitDocsPages(t *testing.T) {
 		check(t, testScenario{
 			generated: "index.html",
 			contains: []string{
-				`<span class="nav-label">pipez<wbr>Scheduler<wbr>Deactivate<wbr>Relevance<wbr>Fashion<wbr>Relevance<wbr>Fashion<wbr>Batch<wbr>Ingest</span>`,
-				`<span class="nav-label">product<wbr>Relevance<wbr>Fashion<wbr>Dash<wbr>Impacted<wbr>Metrics<wbr>By<wbr>Showcase<wbr>Category<wbr>V1</span>`,
+				`<span class="nav-label">scheduler<wbr>Deactivate<wbr>Relevance<wbr>Fashion<wbr>Relevance<wbr>Fashion<wbr>Batch<wbr>Ingest</span>`,
+				`<span class="nav-label">fashion<wbr>Dash<wbr>Impacted<wbr>Metrics<wbr>By<wbr>Showcase<wbr>Category<wbr>V1</span>`,
 			},
 		})
 	})
 
 	t.Run("API method page links SDK types with its relative path", func(t *testing.T) {
 		check(t, testScenario{
-			generated: filepath.Join("apis", "dsz-list-datasets.html"),
+			generated: filepath.Join("apis", "dataset-list-datasets.html"),
 			contains: []string{
 				`<a class="type-link" href="../types.html#type-Grant" target="_blank" rel="noopener">Grant</a>`,
 			},
 		})
+	})
+
+	t.Run("API group page lists its methods with their grouped call", func(t *testing.T) {
+		check(t, testScenario{
+			generated: filepath.Join("apis", "dataset.html"),
+			contains: []string{
+				"<title>Dataset Reference — i6 Web SDK</title>",
+				`<div class="call-path"><code>sdk.apis().dataset()</code></div>`,
+				`<a href="../apis/dataset-signed-url.html" class="card-title">signedUrl</a>`,
+				`<code class="card-call">sdk.apis().dataset().signedUrl</code>`,
+				`<details class="nav-group" open>`,
+				`class="nav-sublink active" href="../apis/dataset.html">Overview</a>`,
+			},
+		})
+	})
+
+	t.Run("APIs overview has a card per group and every method with its full call", func(t *testing.T) {
+		check(t, testScenario{
+			generated: "apis.html",
+			contains: []string{
+				`<a href="apis/dataset.html" class="card-title">Dataset`,
+				`<code class="card-call">sdk.apis().user()</code>`,
+				`<code class="card-call">sdk.apis().dataset().createStore</code>`,
+				`<code class="card-call">sdk.apis().pipe().get</code>`,
+			},
+			notContains: []string{"sdk.apis().createStore", `<details class="nav-group" open>`},
+		})
+	})
+
+	t.Run("Function page shows the grouped call, in its group's sidebar list", func(t *testing.T) {
+		check(t, testScenario{
+			generated: filepath.Join("functions", "relevance-fashion-fbt-v1.html"),
+			contains: []string{
+				`<div class="call-path"><code>sdk.funcs().relevance().fashionFbtV1</code></div>`,
+				`data-default-code="const result = await sdk.funcs().relevance().fashionFbtV1({`,
+				`class="nav-sublink active" href="../functions/relevance-fashion-fbt-v1.html"`,
+			},
+		})
+	})
+
+	t.Run("Previous / next go on from one group to the next", func(t *testing.T) {
+		check(t, testScenario{
+			generated: filepath.Join("apis", "dataset-update-subscription-plan.html"),
+			contains:  []string{`class="page-nav-link page-nav-next" href="../apis/ingest-event-relevance-fashion-catalog.html"`},
+		})
+	})
+
+	t.Run("A method page opens only its own group in the sidebar", func(t *testing.T) {
+		b, err := os.ReadFile(filepath.Join(outDir, "apis", "user-auth-me.html"))
+		require.NoError(t, err)
+		require.Equal(t, 1, strings.Count(string(b), `<details class="nav-group" open>`))
+		require.Contains(t, string(b), `<summary class="nav-group-btn active" title="sdk.apis().user()">`)
+	})
+
+	t.Run("Site URLs and calls have no flat API or function names", func(t *testing.T) {
+		check(t, testScenario{
+			generated:   "sitemap.xml",
+			notContains: []string{"/dsz-", "/ingestz-", "/pipez-", "/tfz-", "/product-relevance-"},
+		})
+		check(t, testScenario{
+			generated:   "index.html",
+			notContains: []string{"sdk.apis().dsz", "sdk.apis().ingestz", "sdk.apis().pipez", "sdk.apis().tfz", "sdk.funcs().productRelevance"},
+		})
+	})
+
+	t.Run("Every call the docs print is a method of its group class in the SDK", func(t *testing.T) {
+		src, err := os.ReadFile(filepath.Join("..", "..", "src", "main", "sdkapis", "sdkapis.js"))
+		if os.IsNotExist(err) {
+			t.Skip("sdkapis.js is not generated")
+		}
+		require.NoError(t, err)
+		classes := jsClassBodies(string(src))
+
+		var calls []string
+		for _, page := range []string{"apis.html", "functions.html"} {
+			b, err := os.ReadFile(filepath.Join(outDir, page))
+			require.NoError(t, err)
+			for _, m := range reCardCall.FindAllStringSubmatch(string(b), -1) {
+				calls = append(calls, m[1])
+			}
+		}
+		require.Greater(t, len(calls), 50)
+		for _, call := range calls {
+			m := reGroupedCall.FindStringSubmatch(call)
+			require.NotNil(t, m, call)
+			class := strings.ToUpper(m[2][:1]) + m[2][1:]
+			if m[1] == "apis" {
+				class += "Apis"
+			} else {
+				class += "Funcs"
+			}
+			body, ok := classes[class]
+			require.True(t, ok, "%s: no class %s in sdkapis.js", call, class)
+			require.Regexp(t, `(?m)^  (async )?`+regexp.QuoteMeta(m[3])+`\(`, body, "%s: no method %s in class %s", call, m[3], class)
+		}
 	})
 
 	t.Run("Types page links SDK types to its own anchors", func(t *testing.T) {
@@ -230,6 +328,27 @@ func TestUnitDocsPages(t *testing.T) {
 		})
 	})
 
+}
+
+var (
+	reCardCall    = regexp.MustCompile(`<code class="card-call">(sdk\.(?:apis|funcs)\(\)\.[a-z]+\(\)\.[A-Za-z0-9]+)</code>`)
+	reGroupedCall = regexp.MustCompile(`^sdk\.(apis|funcs)\(\)\.([a-z]+)\(\)\.([A-Za-z0-9]+)$`)
+	reJsClass     = regexp.MustCompile(`(?m)^class ([A-Za-z0-9_]+) \{$`)
+)
+
+// jsClassBodies are the bodies of the top-level classes of a JS file, by
+// class name: from "class X {" to the next top-level class.
+func jsClassBodies(src string) map[string]string {
+	bodies := map[string]string{}
+	locs := reJsClass.FindAllStringSubmatchIndex(src, -1)
+	for i, loc := range locs {
+		end := len(src)
+		if i+1 < len(locs) {
+			end = locs[i+1][0]
+		}
+		bodies[src[loc[2]:loc[3]]] = src[loc[1]:end]
+	}
+	return bodies
 }
 
 func TestUnitDocsCheck(t *testing.T) {

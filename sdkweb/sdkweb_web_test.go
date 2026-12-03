@@ -257,8 +257,8 @@ func TestWebDocs(t *testing.T) {
 
 	t.Run("API page has its fields and typed sdk", func(t *testing.T) {
 		check(t, testScenario{
-			page:   "apis/dsz-create-customer-portal.html",
-			title:  "Create Customer Portal (sdk.apis().dszCreateCustomerPortal) — i6 Web SDK",
+			page:   "apis/dataset-create-customer-portal.html",
+			title:  "Create Customer Portal (sdk.apis().dataset().createCustomerPortal) — i6 Web SDK",
 			fields: []string{"field-params-dataset", "field-payload-locale", "field-payload-return_url"},
 		})
 	})

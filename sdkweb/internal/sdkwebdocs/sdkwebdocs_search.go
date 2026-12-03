@@ -21,11 +21,16 @@ type searchEntry struct {
 }
 
 // addMethodSearch adds a method page and its request and response fields.
+// A field's context is the method's call, or its name when it has none.
 func (g *siteGenerator) addMethodSearch(kind string, item NavItem, context string, d MethodPageData) {
 	g.search = append(g.search, searchEntry{Title: item.Title, Kind: kind, Url: item.Url, Context: context, Text: item.Summary})
+	fieldContext := item.Title
+	if item.Call != "" {
+		fieldContext = strings.TrimPrefix(item.Call, "sdk.")
+	}
 	for _, fields := range [][]FieldDoc{d.RequestFields, d.ResponseFields} {
 		for _, f := range fields {
-			g.search = append(g.search, searchEntry{Title: f.Name, Kind: "Field", Url: item.Url + "#" + f.Anchor, Context: item.Title, Text: htmlText(string(f.SummaryHtml))})
+			g.search = append(g.search, searchEntry{Title: f.Name, Kind: "Field", Url: item.Url + "#" + f.Anchor, Context: fieldContext, Text: htmlText(string(f.SummaryHtml))})
 		}
 	}
 }

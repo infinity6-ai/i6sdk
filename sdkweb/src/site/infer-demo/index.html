@@ -40,7 +40,7 @@
   </style>
 </head>
 <body>
-  <h1>infer demo <span class="badge">uses the SDK: new I6Sdk().funcs().productRelevanceFashionFbtV1(req)</span></h1>
+  <h1>infer demo <span class="badge">uses the SDK: new I6Sdk().funcs().relevance().fashionFbtV1(req)</span></h1>
 
   <nav class="tabs">
     <button data-tab="infer">Infer</button>
@@ -85,21 +85,21 @@
 
   <div class="card" id="step" data-page="infer">
     <h2><button id="warmup">Warmup</button><button id="run" class="primary">Run with the SDK</button><span class="badge">idle</span></h2>
-    <p class="hint">new I6Sdk().funcs().productRelevanceFashionFbtV1(req), the real code path.</p>
+    <p class="hint">new I6Sdk().funcs().relevance().fashionFbtV1(req), the real code path.</p>
     <div class="io"><div><h3>Input (req)</h3><pre class="in"></pre></div><div><h3>Output (result)</h3><pre class="out"></pre></div></div>
   </div>
 
   <div class="card" data-page="dash">
-    <h2>Dash <span class="badge">new I6Sdk().funcs().&lt;dash func&gt;(req)</span></h2>
+    <h2>Dash <span class="badge">new I6Sdk().funcs().relevance().&lt;dash func&gt;(req)</span></h2>
     <label for="dashFunc">dash query</label>
     <select id="dashFunc">
-      <option value="productRelevanceFashionDashFunnelV1">product-relevance-fashion-dash-funnel</option>
-      <option value="productRelevanceFashionDashAttachedRevenueV1">product-relevance-fashion-dash-attached-revenue</option>
-      <option value="productRelevanceFashionDashListShowcaseCategoriesV1">product-relevance-fashion-dash-list-showcase-categories</option>
-      <option value="productRelevanceFashionDashImpactedMetricsByShowcaseCategoryV1">product-relevance-fashion-dash-impacted-metrics-by-showcase-category</option>
-      <option value="productRelevanceFashionDashImpactedMetricsBySkuV1">product-relevance-fashion-dash-impacted-metrics-by-sku</option>
-      <option value="productRelevanceFashionDashCoverageV1">product-relevance-fashion-dash-coverage</option>
-      <option value="productRelevanceFashionDashDisplayMetricsStatusV1">product-relevance-fashion-dash-display-metrics-status</option>
+      <option value="fashionDashFunnelV1">product-relevance-fashion-dash-funnel</option>
+      <option value="fashionDashAttachedRevenueV1">product-relevance-fashion-dash-attached-revenue</option>
+      <option value="fashionDashListShowcaseCategoriesV1">product-relevance-fashion-dash-list-showcase-categories</option>
+      <option value="fashionDashImpactedMetricsByShowcaseCategoryV1">product-relevance-fashion-dash-impacted-metrics-by-showcase-category</option>
+      <option value="fashionDashImpactedMetricsBySkuV1">product-relevance-fashion-dash-impacted-metrics-by-sku</option>
+      <option value="fashionDashCoverageV1">product-relevance-fashion-dash-coverage</option>
+      <option value="fashionDashDisplayMetricsStatusV1">product-relevance-fashion-dash-display-metrics-status</option>
     </select>
     <label for="dashDataset">input.dataset</label>
     <input type="text" id="dashDataset" value="dectest">

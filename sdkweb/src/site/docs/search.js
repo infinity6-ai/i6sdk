@@ -11,7 +11,7 @@
   // is right on every page depth.
   const DOCS_ROOT_URL = new URL(".", (document.currentScript && document.currentScript.src) || window.location.href).href;
   const MAX_RESULTS = 30;
-  const KIND_ORDER = { Method: 0, API: 0, Function: 0, Module: 1, Type: 1, Field: 2 };
+  const KIND_ORDER = { Method: 0, API: 0, Function: 0, Module: 1, Group: 1, Type: 1, Field: 2 };
 
   let index = null; // loaded on the first search
   let shown = []; // the result links

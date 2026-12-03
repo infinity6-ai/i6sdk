@@ -14,8 +14,8 @@ import (
 	"regexp"
 	"sort"
 	"strings"
-	"unicode"
 	texttemplate "text/template"
+	"unicode"
 
 	"github.com/infinity6-ai/gox/commonz/stringz/camelz"
 	"github.com/infinity6-ai/gox/routez/apispecz"
@@ -35,9 +35,12 @@ var docsTemplatesFS embed.FS
 type NavItem struct {
 	Id       string
 	Title    string
+	Call     string // the call it documents: sdk.apis().dataset().createStore
 	Url      string
 	Method   string // HTTP method, APIs only
 	Summary  string
+	Icon     string // sidebar icon, groups only
+	Count    int    // number of methods, groups only
 	SubItems []NavItem
 }
 
@@ -59,8 +62,8 @@ type BasePageData struct {
 	BaseRelativePath string
 	CurrentSection   string
 	NavModules       []NavItem
-	NavApis          []NavItem
-	NavFunctions     []NavItem
+	NavApis          []NavItem // the API groups, their methods in SubItems
+	NavFunctions     []NavItem // the function groups, their methods in SubItems
 }
 
 type MethodPageData struct {
@@ -85,6 +88,7 @@ type SectionPageData struct {
 	SummaryHtml     template.HTML
 	DescriptionHtml template.HTML
 	Methods         []NavItem
+	Groups          []NavItem // overview pages: the groups, then their methods
 	Typedefs        []sdkwebdts.Typedef
 }
 
@@ -116,11 +120,16 @@ func Run(ctx context.Context, opts Options) error {
 		}
 	}
 
-	return newSiteGenerator(opts, apis, funcs, sdkData).Generate()
+	g, err := newSiteGenerator(opts, apis, funcs, sdkData)
+	if err != nil {
+		return err
+	}
+	return g.Generate()
 }
 
-// MissingDocs lists every API, SdkFunc and leaf field with an empty summary,
-// and every handwritten method, param and typedef property with no doc.
+// MissingDocs lists every API, SdkFunc, group and leaf field with an empty
+// summary, and every handwritten method, param and typedef property with no
+// doc.
 func MissingDocs(apis []*apispecz.Api, funcs []*moldsdkfunc.SdkFunc, sdk sdkwebdts.Sdk) []string {
 	var missing []string
 	need := func(doc string, what string) {
@@ -138,13 +147,26 @@ func MissingDocs(apis []*apispecz.Api, funcs []*moldsdkfunc.SdkFunc, sdk sdkwebd
 			}
 		}
 	}
+	seenGroup := map[string]bool{}
+	needGroup := func(call string, info groupInfo) {
+		if !seenGroup[call] {
+			seenGroup[call] = true
+			need(info.Summary, call)
+		}
+	}
 	for _, api := range apis {
 		req, resp := apiGroups(api)
 		check(api.Spec.Id, schemamold.DescSummary(api.Spec.Desc), api.Typedefs, req, resp)
+		if id := apicollectionz.ApiGroup(api.Spec.Id); id != "" {
+			needGroup("sdk.apis()."+id+"()", apiGroupInfos[id])
+		}
 	}
 	for _, fn := range funcs {
 		req, resp := funcGroups(fn)
 		check(fn.Spec.Id, schemamold.DescSummary(fn.Spec.Desc), fn.Typedefs, req, resp)
+		if id := apicollectionz.FuncGroup(fn.Spec.Id); id != "" {
+			needGroup("sdk.funcs()."+id+"()", funcGroupInfos[id])
+		}
 	}
 	for _, mod := range sdk.Modules {
 		for _, m := range mod.Methods {
@@ -272,14 +294,14 @@ type siteGenerator struct {
 	sdkData  sdkwebdts.Sdk
 
 	navModules   []NavItem
-	navApis      []NavItem
-	navFunctions []NavItem
+	navApis      []NavItem // groups
+	navFunctions []NavItem // groups
 
 	sitemapUrls []string
 	search      []searchEntry
 }
 
-func newSiteGenerator(opts Options, apis []*apispecz.Api, funcs []*moldsdkfunc.SdkFunc, sdk sdkwebdts.Sdk) *siteGenerator {
+func newSiteGenerator(opts Options, apis []*apispecz.Api, funcs []*moldsdkfunc.SdkFunc, sdk sdkwebdts.Sdk) (*siteGenerator, error) {
 	g := &siteGenerator{opts: opts, apis: apis, sdkFuncs: funcs, sdkData: sdk}
 
 	for _, mod := range sdk.Modules {
@@ -288,6 +310,7 @@ func newSiteGenerator(opts Options, apis []*apispecz.Api, funcs []*moldsdkfunc.S
 			item.SubItems = append(item.SubItems, NavItem{
 				Id:      moduleMethodId(mod, m),
 				Title:   m.Name,
+				Call:    m.CallPath,
 				Url:     moduleMethodSlug(mod, m),
 				Summary: plainText(m.Summary),
 			})
@@ -301,25 +324,13 @@ func newSiteGenerator(opts Options, apis []*apispecz.Api, funcs []*moldsdkfunc.S
 		Summary: "Types, constants (Grants, bitmapz), and response envelopes (Resp).",
 	})
 
-	for _, api := range apis {
-		g.navApis = append(g.navApis, NavItem{
-			Id:      api.Spec.Id,
-			Title:   apiFuncName(api.Spec.CamelId),
-			Url:     "apis/" + api.Spec.Id + ".html",
-			Method:  api.Spec.Method,
-			Summary: plainText(schemamold.DescSummary(api.Spec.Desc)),
-		})
+	apiGroups, funcGroups, err := buildGroups(apis, funcs)
+	if err != nil {
+		return nil, err
 	}
-
-	for _, fn := range funcs {
-		g.navFunctions = append(g.navFunctions, NavItem{
-			Id:      fn.Spec.Id,
-			Title:   sdkFuncName(fn.Spec.CamelId, fn.Spec.Version),
-			Url:     "functions/" + fn.Spec.Id + ".html",
-			Summary: plainText(schemamold.DescSummary(fn.Spec.Desc)),
-		})
-	}
-	return g
+	g.navApis = navGroups(apiGroups)
+	g.navFunctions = navGroups(funcGroups)
+	return g, nil
 }
 
 // noTryIt are the module methods whose example is shown as plain code,
@@ -399,8 +410,24 @@ func (g *siteGenerator) markdown(s, base string) template.HTML {
 
 func (g *siteGenerator) layoutTemplate(content string) *template.Template {
 	return template.Must(template.New("").
-		Funcs(template.FuncMap{"lower": strings.ToLower, "typeLink": g.typeLink, "icon": icon, "navIcon": navIcon, "markdown": g.markdown, "wordBreaks": wordBreaks}).
+		Funcs(template.FuncMap{"lower": strings.ToLower, "typeLink": g.typeLink, "icon": icon, "navIcon": navIcon, "markdown": g.markdown, "wordBreaks": wordBreaks, "dict": dict, "trimKind": trimKind}).
 		ParseFS(docsTemplatesFS, "docstpl/layout.html.tmpl", "docstpl/"+content))
+}
+
+// trimKind is the group id of a group's section id: apis-dataset is dataset.
+func trimKind(navId string) string {
+	_, id, _ := strings.Cut(navId, "-")
+	return id
+}
+
+// dict makes a map from key, value pairs, to pass several values to a
+// template.
+func dict(kv ...any) map[string]any {
+	m := map[string]any{}
+	for i := 0; i+1 < len(kv); i += 2 {
+		m[kv[i].(string)] = kv[i+1]
+	}
+	return m
 }
 
 var reTypeIdent = regexp.MustCompile(`[A-Za-z_$][A-Za-z0-9_$]*`)
@@ -485,22 +512,36 @@ func (g *siteGenerator) Generate() error {
 
 func (g *siteGenerator) writeSections(tmpl *template.Template) error {
 	if err := g.writePage("apis.html", tmpl, SectionPageData{
-		BasePageData: g.page("API Reference", "Direct JSON APIs for Infinity6 platform services.", "apis", ""),
+		BasePageData: g.page("API Reference", "Direct JSON APIs for Infinity6 platform services, grouped by service.", "apis", ""),
 		CallPath:     "sdk.apis()",
-		SummaryHtml:  "<p>Direct JSON APIs for Infinity6 platform services.</p>",
-		Methods:      g.navApis,
+		SummaryHtml:  "<p>Direct JSON APIs for Infinity6 platform services, grouped by service: call them as <code>sdk.apis().dataset().createStore(...)</code>.</p>",
+		Groups:       g.navApis,
 	}); err != nil {
 		return err
 	}
 
 	if len(g.navFunctions) > 0 {
 		if err := g.writePage("functions.html", tmpl, SectionPageData{
-			BasePageData: g.page("Functions Reference", "Client-side product routines and domain queries.", "functions", ""),
+			BasePageData: g.page("Functions Reference", "Client-side product routines and domain queries, grouped by product.", "functions", ""),
 			CallPath:     "sdk.funcs()",
-			SummaryHtml:  "<p>Client-side product routines and domain queries.</p>",
-			Methods:      g.navFunctions,
+			SummaryHtml:  "<p>Client-side product routines and domain queries, grouped by product: call them as <code>sdk.funcs().relevance().fashionFbtV1(...)</code>.</p>",
+			Groups:       g.navFunctions,
 		}); err != nil {
 			return err
+		}
+	}
+
+	for _, groups := range [][]NavItem{g.navApis, g.navFunctions} {
+		for _, grp := range groups {
+			if err := g.writePage(grp.Url, tmpl, SectionPageData{
+				BasePageData: g.page(grp.Title+" Reference", grp.Summary, grp.Id, "../"),
+				CallPath:     grp.Call,
+				SummaryHtml:  g.markdown(grp.Summary, "../"),
+				Methods:      grp.SubItems,
+			}); err != nil {
+				return err
+			}
+			g.search = append(g.search, searchEntry{Title: grp.Title, Kind: "Group", Url: grp.Url, Context: grp.Call, Text: grp.Summary})
 		}
 	}
 
@@ -542,56 +583,72 @@ func (g *siteGenerator) writeSections(tmpl *template.Template) error {
 }
 
 func (g *siteGenerator) writeMethods(tmpl *template.Template) error {
-	for i, api := range g.apis {
-		callPath := "sdk.apis()." + apiFuncName(api.Spec.CamelId)
-		name := schemamold.DescName(api.Spec.Desc)
-		summary := schemamold.DescSummary(api.Spec.Desc)
-		req, resp := apiGroups(api)
-		d := MethodPageData{
-			BasePageData:   g.page(name+" ("+callPath+")", summary, "apis", "../"),
-			CallPath:       callPath,
-			Name:           name,
-			SummaryHtml:    g.markdown(summary, "../"),
-			HttpMethod:     api.Spec.Method,
-			HttpPath:       api.Spec.Path,
-			TokenType:      apiTokenType(api),
-			RequestFields:  g.fieldDocs(api.Typedefs, req, "field-", "../"),
-			ResponseFields: g.fieldDocs(api.Typedefs, resp, "resp-", "../"),
-			ExampleCode:    sampleExampleCode(callPath, apiSample(api)),
-		}
-		if api.Resp.Payload.Head != nil {
-			d.ResponseExample = responseExample(forgesample.SampleFromTuple(*api.Resp.Payload.Head, forgesample.IndexTypedefs(&api.Typedefs), map[string]bool{}))
-		}
-		d.MethodId = api.Spec.Id
-		d.Prev, d.Next = neighbors(g.navApis, i)
-		g.addMethodSearch("API", g.navApis[i], name, d)
-		if err := g.writePage("apis/"+api.Spec.Id+".html", tmpl, d); err != nil {
-			return err
+	apisById := map[string]*apispecz.Api{}
+	for _, api := range g.apis {
+		apisById[api.Spec.Id] = api
+	}
+	apiItems := flatItems(g.navApis)
+	for _, grp := range g.navApis {
+		for _, item := range grp.SubItems {
+			api := apisById[item.Id]
+			callPath := item.Call
+			name := schemamold.DescName(api.Spec.Desc)
+			summary := schemamold.DescSummary(api.Spec.Desc)
+			req, resp := apiGroups(api)
+			d := MethodPageData{
+				BasePageData:   g.page(name+" ("+callPath+")", summary, grp.Id, "../"),
+				CallPath:       callPath,
+				Name:           name,
+				SummaryHtml:    g.markdown(summary, "../"),
+				HttpMethod:     api.Spec.Method,
+				HttpPath:       api.Spec.Path,
+				TokenType:      apiTokenType(api),
+				RequestFields:  g.fieldDocs(api.Typedefs, req, "field-", "../"),
+				ResponseFields: g.fieldDocs(api.Typedefs, resp, "resp-", "../"),
+				ExampleCode:    sampleExampleCode(callPath, apiSample(api)),
+			}
+			if api.Resp.Payload.Head != nil {
+				d.ResponseExample = responseExample(forgesample.SampleFromTuple(*api.Resp.Payload.Head, forgesample.IndexTypedefs(&api.Typedefs), map[string]bool{}))
+			}
+			d.MethodId = api.Spec.Id
+			d.Prev, d.Next = neighbors(apiItems, indexOf(apiItems, item.Id))
+			g.addMethodSearch("API", item, grp.Call, d)
+			if err := g.writePage(item.Url, tmpl, d); err != nil {
+				return err
+			}
 		}
 	}
 
-	for i, fn := range g.sdkFuncs {
-		callPath := "sdk.funcs()." + sdkFuncName(fn.Spec.CamelId, fn.Spec.Version)
-		name := schemamold.DescName(fn.Spec.Desc)
-		summary := schemamold.DescSummary(fn.Spec.Desc)
-		req, resp := funcGroups(fn)
-		d := MethodPageData{
-			BasePageData:   g.page(name+" ("+callPath+")", summary, "functions", "../"),
-			CallPath:       callPath,
-			Name:           name,
-			SummaryHtml:    g.markdown(summary, "../"),
-			RequestFields:  g.fieldDocs(fn.Typedefs, req, "field-", "../"),
-			ResponseFields: g.fieldDocs(fn.Typedefs, resp, "resp-", "../"),
-			ExampleCode:    sampleExampleCode(callPath, funcSample(fn)),
-		}
-		if fn.Resp.Output.Head != nil {
-			d.ResponseExample = responseExample(forgesample.SampleFromTuple(*fn.Resp.Output.Head, forgesample.IndexTypedefs(&fn.Typedefs), map[string]bool{}))
-		}
-		d.MethodId = fn.Spec.Id
-		d.Prev, d.Next = neighbors(g.navFunctions, i)
-		g.addMethodSearch("Function", g.navFunctions[i], name, d)
-		if err := g.writePage("functions/"+fn.Spec.Id+".html", tmpl, d); err != nil {
-			return err
+	funcsById := map[string]*moldsdkfunc.SdkFunc{}
+	for _, fn := range g.sdkFuncs {
+		funcsById[fn.Spec.Id] = fn
+	}
+	funcItems := flatItems(g.navFunctions)
+	for _, grp := range g.navFunctions {
+		for _, item := range grp.SubItems {
+			fn := funcsById[item.Id]
+			callPath := item.Call
+			name := schemamold.DescName(fn.Spec.Desc)
+			summary := schemamold.DescSummary(fn.Spec.Desc)
+			req, resp := funcGroups(fn)
+			d := MethodPageData{
+				BasePageData:   g.page(name+" ("+callPath+")", summary, grp.Id, "../"),
+				CallPath:       callPath,
+				Name:           name,
+				SummaryHtml:    g.markdown(summary, "../"),
+				RequestFields:  g.fieldDocs(fn.Typedefs, req, "field-", "../"),
+				ResponseFields: g.fieldDocs(fn.Typedefs, resp, "resp-", "../"),
+				ExampleCode:    sampleExampleCode(callPath, funcSample(fn)),
+			}
+			if fn.Resp.Output.Head != nil {
+				d.ResponseExample = responseExample(forgesample.SampleFromTuple(*fn.Resp.Output.Head, forgesample.IndexTypedefs(&fn.Typedefs), map[string]bool{}))
+			}
+			d.MethodId = fn.Spec.Id
+			d.Prev, d.Next = neighbors(funcItems, indexOf(funcItems, item.Id))
+			g.addMethodSearch("Function", item, grp.Call, d)
+			if err := g.writePage(item.Url, tmpl, d); err != nil {
+				return err
+			}
 		}
 	}
 
@@ -717,6 +774,25 @@ func writeTypesJson(typesDir, outPath string) error {
 		return fmt.Errorf("failed to write %s: %w", outPath, err)
 	}
 	return nil
+}
+
+// flatItems are the methods of the groups, in sidebar order, so previous /
+// next go on from one group to the next.
+func flatItems(groups []NavItem) []NavItem {
+	var items []NavItem
+	for _, grp := range groups {
+		items = append(items, grp.SubItems...)
+	}
+	return items
+}
+
+func indexOf(items []NavItem, id string) int {
+	for i, it := range items {
+		if it.Id == id {
+			return i
+		}
+	}
+	return -1
 }
 
 // neighbors are the items before and after items[i], nil at the ends.
