@@ -36,17 +36,7 @@ function cmd_comps_run() {
 function cmd_work_init() {
   [ ! -f go.work.sum ] || rm go.work.sum
   [ ! -f go.work ] || rm go.work
-  cat <<EOF > go.work
-go 1.26.1
-
-use (
-$(cmd_comps_list | sed 's/^/\t.\//')
-)
-
-replace (
-	github.com/infinity6-ai/i6sdk/sdkspecz v0.0.36 => ./sdkspecz
-)
-EOF
+  cmd_comps_list | xargs go work init
 }
 
 function cmd_clean() {
