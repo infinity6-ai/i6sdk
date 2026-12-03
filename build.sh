@@ -14,7 +14,6 @@ function cmd_comps_list() {
   echo "mold"
   echo "forgez"
   echo "sdkgo"
-  echo "sdkgoblasting"
   echo "i6cli"
   echo "sdkweb"
   echo "sdkpy"

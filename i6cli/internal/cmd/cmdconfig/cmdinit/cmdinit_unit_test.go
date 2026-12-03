@@ -7,7 +7,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdconfig/cmdinit"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
-	"github.com/infinity6-ai/i6sdk/sdkgo/config"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/stretchr/testify/require"
 )
 
@@ -47,7 +47,7 @@ func TestUnitCmdInit(t *testing.T) {
 		check(t, testScenario{
 			args:        []string{},
 			wantDataset: "",
-			wantUserz:   config.DefaultUrlOptions.Userz,
+			wantUserz:   sdkspecz.DefaultUrls.Userz,
 		})
 	})
 
@@ -55,7 +55,7 @@ func TestUnitCmdInit(t *testing.T) {
 		check(t, testScenario{
 			args:        []string{"--box", "staging", "--dataset", "my-fashion-ds"},
 			wantDataset: "my-fashion-ds",
-			wantUserz:   config.StagingUrlOptions.Userz,
+			wantUserz:   sdkspecz.StagingUrls.Userz,
 		})
 	})
 
@@ -63,7 +63,7 @@ func TestUnitCmdInit(t *testing.T) {
 		check(t, testScenario{
 			args:        []string{"--box", "sandbox"},
 			wantDataset: "",
-			wantUserz:   config.SandboxUrlOptions.Userz,
+			wantUserz:   sdkspecz.SandboxUrls.Userz,
 		})
 	})
 

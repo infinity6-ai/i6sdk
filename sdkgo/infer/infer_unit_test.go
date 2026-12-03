@@ -13,7 +13,6 @@ import (
 
 	"github.com/infinity6-ai/gox/commonz/urlz"
 	"github.com/infinity6-ai/gox/routez/apiz"
-	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapimodelget"
 	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapieventevent"
 	"github.com/infinity6-ai/i6sdk/apitfz/tfzapimodelpredict"
@@ -21,6 +20,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/inferz/inferzrelevancefashionfbt"
 	"github.com/infinity6-ai/i6sdk/sdkgo/infer"
 	"github.com/infinity6-ai/i6sdk/sdkgo/internal/fszcache"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/stretchr/testify/require"
 	_ "modernc.org/sqlite"
 )

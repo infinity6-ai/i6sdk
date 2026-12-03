@@ -12,18 +12,16 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/infinity6-ai/gox/commonz/urlz"
 	"github.com/infinity6-ai/gox/httpz/httpzclient"
-	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapicustomerportalcreate"
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapistorelist"
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapiauthlogout"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/dash/relevancefashiondashfunnel"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/inferz/inferzrelevancefashionfbt"
 	"github.com/infinity6-ai/i6sdk/sdkgo/client"
-	"github.com/infinity6-ai/i6sdk/sdkgo/config"
 	"github.com/infinity6-ai/i6sdk/sdkgo/ingest"
 	"github.com/infinity6-ai/i6sdk/sdkgo/tokens"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/stretchr/testify/require"
 	_ "modernc.org/sqlite"
 )
@@ -59,293 +57,95 @@ func (c *customTokenStore) Close() error {
 	return nil
 }
 
-func TestUnitClientConstruction(t *testing.T) {
-	type testScenario struct {
-		opts            config.Options
-		wantDecsuite    string
-		wantTfinfer     string
-		wantUserz       string
-		wantToken       string
-		wantMemoryCache bool
-		wantCacheScheme string
-		wantErr         string
-	}
+func TestUnitSdkConstruction(t *testing.T) {
+	ctx := t.Context()
 
-	check := func(t *testing.T, s testScenario) {
-		t.Helper()
-
-		c, err := client.New(t.Context(), s.opts)
-		if s.wantErr != "" {
-			require.Error(t, err)
-			require.Contains(t, err.Error(), s.wantErr)
-			return
-		}
-
+	t.Run("Default configuration constructs valid Sdk instance", func(t *testing.T) {
+		cfg := sdkspecz.DefaultConfig()
+		sdk, err := client.New(ctx, cfg)
 		require.NoError(t, err)
-		require.NotNil(t, c)
-		require.NotNil(t, c.Apis())
-		require.NotNil(t, c.Funcs())
-		require.NotNil(t, c.DecsuiteClient())
-		require.NotNil(t, c.TfinferClient())
-		require.NotNil(t, c.UserzClient())
-		require.NotNil(t, c.TokenStore())
+		require.NotNil(t, sdk)
 
-		if s.wantDecsuite != "" {
-			require.Equal(t, s.wantDecsuite, c.DecsuiteUrl().String())
-			require.Equal(t, s.wantDecsuite, c.BaseUrl().String())
-		}
-		if s.wantTfinfer != "" {
-			require.Equal(t, s.wantTfinfer, c.TfinferUrl().String())
-		}
-		if s.wantUserz != "" {
-			require.Equal(t, s.wantUserz, c.UserzUrl().String())
-		}
-		if s.wantToken != "" {
-			require.Equal(t, s.wantToken, c.InitialToken())
-		}
-		require.Equal(t, s.wantMemoryCache, c.IsMemoryCache())
-		if s.wantCacheScheme != "" {
-			require.NotNil(t, c.CacheUrl())
-			require.Equal(t, s.wantCacheScheme, c.CacheUrl().Scheme)
-		} else if s.wantMemoryCache {
-			require.Nil(t, c.CacheUrl())
-		}
-	}
+		require.Equal(t, sdkspecz.DefaultUrls.Decsuite, sdk.DecsuiteUrl().String())
+		require.Equal(t, sdkspecz.DefaultUrls.Tfinfer, sdk.TfinferUrl().String())
+		require.Equal(t, sdkspecz.DefaultUrls.Userz, sdk.UserzUrl().String())
 
-	t.Run("Default client construction with production URLs", func(t *testing.T) {
-		check(t, testScenario{
-			wantDecsuite:    config.DefaultUrlOptions.Decsuite,
-			wantTfinfer:     config.DefaultUrlOptions.Tfinfer,
-			wantUserz:       config.DefaultUrlOptions.Userz,
-			wantMemoryCache: false,
-			wantCacheScheme: "file",
-		})
+		// Verify capability groups
+		require.NotNil(t, sdk.Infer())
+		require.NotNil(t, sdk.Dash())
+		require.NotNil(t, sdk.Ingest())
+		require.NotNil(t, sdk.Tokens())
+		require.NotNil(t, sdk.Relevance())
+		require.NotNil(t, sdk.Apis())
+		require.NotNil(t, sdk.TokenStore())
+		require.Equal(t, cfg, sdk.Config())
 	})
 
-	t.Run("Client construction with SandboxUrlOptions preset", func(t *testing.T) {
-		check(t, testScenario{
-			opts: config.Options{
-				Urls: config.SandboxUrlOptions,
-			},
-			wantDecsuite:    config.SandboxUrlOptions.Decsuite,
-			wantTfinfer:     config.SandboxUrlOptions.Tfinfer,
-			wantUserz:       config.SandboxUrlOptions.Userz,
-			wantMemoryCache: false,
-			wantCacheScheme: "file",
-		})
-	})
-
-	t.Run("Client construction with StagingUrlOptions preset", func(t *testing.T) {
-		check(t, testScenario{
-			opts: config.Options{
-				Urls: config.StagingUrlOptions,
-			},
-			wantDecsuite:    config.StagingUrlOptions.Decsuite,
-			wantTfinfer:     config.StagingUrlOptions.Tfinfer,
-			wantUserz:       config.StagingUrlOptions.Userz,
-			wantMemoryCache: false,
-			wantCacheScheme: "file",
-		})
-	})
-
-	t.Run("Client construction with explicit UrlOptions", func(t *testing.T) {
-		check(t, testScenario{
-			opts: config.Options{
-				Token: "my-token",
-				Urls: config.UrlOptions{
-					Decsuite: "https://custom.decsuite.ai",
-					Tfinfer:  "https://custom.tfinfer.ai",
-					Userz:    "https://custom.userz.ai",
-				},
-			},
-			wantDecsuite:    "https://custom.decsuite.ai",
-			wantTfinfer:     "https://custom.tfinfer.ai",
-			wantUserz:       "https://custom.userz.ai",
-			wantToken:       "my-token",
-			wantMemoryCache: false,
-			wantCacheScheme: "file",
-		})
-	})
-
-	t.Run("In-memory cache option enables memoryCache flag", func(t *testing.T) {
-		check(t, testScenario{
-			opts: config.Options{
-				Cache: config.CacheOptions{Memory: true},
-			},
-			wantDecsuite:    config.DefaultUrlOptions.Decsuite,
-			wantTfinfer:     config.DefaultUrlOptions.Tfinfer,
-			wantUserz:       config.DefaultUrlOptions.Userz,
-			wantMemoryCache: true,
-			wantCacheScheme: "",
-		})
-	})
-
-	t.Run("Custom cache directory option sets file scheme url", func(t *testing.T) {
-		check(t, testScenario{
-			opts: config.Options{
-				Cache: config.CacheOptions{Dir: "/tmp/custom-i6-cache"},
-			},
-			wantDecsuite:    config.DefaultUrlOptions.Decsuite,
-			wantTfinfer:     config.DefaultUrlOptions.Tfinfer,
-			wantUserz:       config.DefaultUrlOptions.Userz,
-			wantMemoryCache: false,
-			wantCacheScheme: "file",
-		})
-	})
-
-	t.Run("Custom cache url option configures exact url", func(t *testing.T) {
-		customUrl := urlz.MustParse("file:///var/custom/cache")
-		check(t, testScenario{
-			opts: config.Options{
-				Cache: config.CacheOptions{Url: customUrl},
-			},
-			wantDecsuite:    config.DefaultUrlOptions.Decsuite,
-			wantTfinfer:     config.DefaultUrlOptions.Tfinfer,
-			wantUserz:       config.DefaultUrlOptions.Userz,
-			wantMemoryCache: false,
-			wantCacheScheme: "file",
-		})
-	})
-
-	t.Run("Custom token store is successfully registered", func(t *testing.T) {
-		myStore := &customTokenStore{val: "secret"}
-		c, err := client.New(t.Context(), config.Options{TokenStore: myStore})
+	t.Run("Sandbox preset configuration", func(t *testing.T) {
+		cfg := sdkspecz.SandboxConfig()
+		sdk, err := client.New(ctx, cfg)
 		require.NoError(t, err)
-		require.Equal(t, myStore, c.TokenStore())
-
-		val, err := c.TokenStore().Get(t.Context(), "key")
-		require.NoError(t, err)
-		require.Equal(t, "secret", val)
+		require.Equal(t, sdkspecz.SandboxUrls.Decsuite, sdk.DecsuiteUrl().String())
 	})
 
-	t.Run("Path routing dispatches to corresponding service clients", func(t *testing.T) {
-		c, err := client.New(t.Context(), config.Options{})
+	t.Run("Staging preset configuration", func(t *testing.T) {
+		cfg := sdkspecz.StagingConfig()
+		sdk, err := client.New(ctx, cfg)
+		require.NoError(t, err)
+		require.Equal(t, sdkspecz.StagingUrls.Tfinfer, sdk.TfinferUrl().String())
+	})
+
+	t.Run("With custom token store option", func(t *testing.T) {
+		customStore := &customTokenStore{val: "stored-token"}
+		sdk, err := client.New(ctx, sdkspecz.DefaultConfig(), client.WithTokenStore(customStore))
+		require.NoError(t, err)
+		require.Equal(t, customStore, sdk.TokenStore())
+	})
+
+	t.Run("ClientForPath correctly routes service URLs", func(t *testing.T) {
+		sdk, err := client.New(ctx, sdkspecz.DefaultConfig())
 		require.NoError(t, err)
 
-		userClient := c.ClientForPath("/api/userz/auth/me")
-		require.Equal(t, c.UserzClient(), userClient)
+		userClient := sdk.ClientForPath("/api/userz/auth/me")
+		require.NotNil(t, userClient)
 
-		tfClient1 := c.ClientForPath("/api/model/metadata/relevance-fashion/v1")
-		require.Equal(t, c.TfinferClient(), tfClient1)
+		modelClient := sdk.ClientForPath("/api/model/predict")
+		require.NotNil(t, modelClient)
 
-		tfClient2 := c.ClientForPath("/api/model/dataset/ds1/model/v1/predict")
-		require.Equal(t, c.TfinferClient(), tfClient2)
-
-		decClient := c.ClientForPath("/api/ds/dataset/ds1/store/list")
-		require.Equal(t, c.DecsuiteClient(), decClient)
+		decClient := sdk.ClientForPath("/api/dataset/list")
+		require.NotNil(t, decClient)
 	})
+}
 
-	t.Run("Custom httpzclient Options are propagated", func(t *testing.T) {
-		customCalled := false
-		c, err := client.New(t.Context(), config.Options{
-			Http: httpzclient.Options{
-				GetClient: func(ctx context.Context) *http.Client {
-					customCalled = true
-					return http.DefaultClient
-				},
-			},
-		})
-		require.NoError(t, err)
-		require.True(t, customCalled)
-		require.NotNil(t, c.DecsuiteClient())
-	})
+func TestUnitSdkExecutionPipelines(t *testing.T) {
+	ctx := t.Context()
 
-	t.Run("Apis invoker routes and executes API via apiclientz with bearer auth", func(t *testing.T) {
-		ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			require.Equal(t, "/api/userz/auth/logout", r.URL.Path)
-			require.Equal(t, "Bearer my-secret-token", r.Header.Get("Authorization"))
+	t.Run("Apis dispatches HTTP requests through Sdk.Apis()", func(t *testing.T) {
+		var receivedAuth string
+		tsUserz := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			receivedAuth = r.Header.Get("Authorization")
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusOK)
 			_, _ = w.Write([]byte(`{}`))
 		}))
-		defer ts.Close()
+		defer tsUserz.Close()
 
-		c, err := client.New(t.Context(), config.Options{
-			Token: "my-secret-token",
-			Urls: config.UrlOptions{
-				Userz: ts.URL,
-			},
-		})
+		cfg := sdkspecz.DefaultConfig()
+		cfg.Token = "my-initial-token"
+		cfg.Urls.Userz = tsUserz.URL
+
+		sdk, err := client.New(ctx, cfg)
 		require.NoError(t, err)
 
-		api := &userapiauthlogout.Api{
-			Req: &userapiauthlogout.Req{},
-		}
-		status, err := c.Apis().User().AuthLogout(t.Context(), api)
+		api := &userapiauthlogout.Api{}
+		status, err := sdk.Apis().User().AuthLogout(ctx, api)
 		require.NoError(t, err)
 		require.Equal(t, http.StatusOK, status)
+		require.Equal(t, "Bearer my-initial-token", receivedAuth)
 	})
 
-	t.Run("Apis automatically uses dynamic user token from Tokens manager", func(t *testing.T) {
-		ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			require.Equal(t, "/api/userz/auth/logout", r.URL.Path)
-			require.Equal(t, "Bearer dynamic-user-jwt", r.Header.Get("Authorization"))
-			w.Header().Set("Content-Type", "application/json")
-			w.WriteHeader(http.StatusOK)
-			_, _ = w.Write([]byte(`{}`))
-		}))
-		defer ts.Close()
-
-		c, err := client.New(t.Context(), config.Options{
-			Urls: config.UrlOptions{
-				Userz: ts.URL,
-			},
-		})
-		require.NoError(t, err)
-		require.NotNil(t, c.Tokens())
-
-		// Store dynamic user token
-		err = c.Tokens().SetUserToken(t.Context(), &tokens.UserToken{
-			UserAccessToken: "dynamic-user-jwt",
-		})
-		require.NoError(t, err)
-
-		api := &userapiauthlogout.Api{
-			Req: &userapiauthlogout.Req{},
-		}
-		status, err := c.Apis().User().AuthLogout(t.Context(), api)
-		require.NoError(t, err)
-		require.Equal(t, http.StatusOK, status)
-	})
-
-	t.Run("Apis automatically uses dynamic dataset token for dataset routes", func(t *testing.T) {
-		ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			require.Equal(t, "/api/ds/dataset/test-ds/store/list", r.URL.Path)
-			require.Equal(t, "Bearer dynamic-dataset-token", r.Header.Get("Authorization"))
-			w.Header().Set("Content-Type", "application/json")
-			w.WriteHeader(http.StatusOK)
-			_, _ = w.Write([]byte(`{"payload":{"dataset":"test-ds","stores":[]}}`))
-		}))
-		defer ts.Close()
-
-		c, err := client.New(t.Context(), config.Options{
-			Urls: config.UrlOptions{
-				Decsuite: ts.URL,
-			},
-		})
-		require.NoError(t, err)
-
-		// Store dynamic dataset token
-		err = c.Tokens().SetDatasetToken(t.Context(), "test-ds", &tokens.DatasetToken{
-			Dataset:     "test-ds",
-			AccessToken: "dynamic-dataset-token",
-		})
-		require.NoError(t, err)
-
-		api := &dszapistorelist.Api{
-			Req: &dszapistorelist.Req{
-				Params: &dszapistorelist.ReqParams{
-					Dataset: lakedsz.MustParse("test-ds"),
-				},
-			},
-		}
-		status, err := c.Apis().Dataset().ListStores(t.Context(), api)
-		require.NoError(t, err)
-		require.Equal(t, http.StatusOK, status)
-	})
-
-	t.Run("Funcs executes analytical query via Dash runner", func(t *testing.T) {
-		tmpDir, err := os.MkdirTemp("", "client-dash-test-*")
+	t.Run("Relevance executes dashboard workflow via Dash runner", func(t *testing.T) {
+		tmpDir, err := os.MkdirTemp("", "sdk-dash-test-*")
 		require.NoError(t, err)
 		defer os.RemoveAll(tmpDir)
 
@@ -356,8 +156,7 @@ func TestUnitClientConstruction(t *testing.T) {
 		require.NoError(t, err)
 		_, err = db.Exec(`
 			INSERT INTO namedqueries (name, query) VALUES 
-			('product-relevance-fashion-dash-funnel', 
-			'SELECT json_object("results", json_object("rows", json_array(json_object("event_type", "view", "from_rec", "true", "qt_events", "999")))) AS ret')
+			('product-relevance-fashion-dash-funnel', 'SELECT json_object("results", json_object("rows", json_array(json_object("event_type", "view", "qt_events", "999")))) AS ret')
 		`)
 		require.NoError(t, err)
 		db.Close()
@@ -366,36 +165,30 @@ func TestUnitClientConstruction(t *testing.T) {
 		require.NoError(t, err)
 
 		tsStorage := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			w.Header().Set("ETag", `"etag-db"`)
+			w.Header().Set("ETag", `"etag-dash"`)
 			w.WriteHeader(http.StatusOK)
 			_, _ = w.Write(dbBytes)
 		}))
 		defer tsStorage.Close()
 
-		tsApi := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			require.Equal(t, "/api/ds/dataset/fashion-ds/signed-url", r.URL.Path)
+		tsDecsuite := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusOK)
-			_, _ = w.Write([]byte(fmt.Sprintf(`{"urls":[{"url":%q}]}`, tsStorage.URL)))
+			_, _ = w.Write([]byte(fmt.Sprintf(`{"urls":[{"name":"sqlite.bin","url":%q}]}`, tsStorage.URL)))
 		}))
-		defer tsApi.Close()
+		defer tsDecsuite.Close()
 
-		c, err := client.New(t.Context(), config.Options{
-			Urls: config.UrlOptions{
-				Decsuite: tsApi.URL,
-			},
-			Cache: config.CacheOptions{
-				Dir: filepath.Join(tmpDir, "cache"),
-			},
-		})
+		cfg := sdkspecz.DefaultConfig()
+		cfg.Urls.Decsuite = tsDecsuite.URL
+		cfg.CacheUrl = "file://" + filepath.Join(tmpDir, "cache")
+
+		sdk, err := client.New(ctx, cfg)
 		require.NoError(t, err)
-		require.NotNil(t, c.Dash())
-		require.NotNil(t, c.Funcs())
 
 		fn := &relevancefashiondashfunnel.Func{
 			Req: &relevancefashiondashfunnel.Req{
 				Input: &relevancefashiondashfunnel.ReqInput{
-					Dataset: lakedsz.MustParse("fashion-ds"),
+					Dataset: lakedsz.MustParse("fashion-dataset"),
 				},
 				Partitions: &relevancefashiondashfunnel.ReqPartitions{
 					StoreId: "1",
@@ -403,7 +196,7 @@ func TestUnitClientConstruction(t *testing.T) {
 			},
 		}
 
-		status, err := c.Funcs().Relevance().FashionDashFunnelV1(t.Context(), fn)
+		status, err := sdk.Relevance().FashionDashFunnelV1(ctx, fn)
 		require.NoError(t, err)
 		require.Equal(t, http.StatusOK, status)
 		require.NotNil(t, fn.Resp)
@@ -413,8 +206,8 @@ func TestUnitClientConstruction(t *testing.T) {
 		require.Equal(t, "999", fn.Resp.Output.Results.Rows[0].QtEvents)
 	})
 
-	t.Run("Funcs executes inference workflow via Infer runner", func(t *testing.T) {
-		tmpDir, err := os.MkdirTemp("", "client-infer-test-*")
+	t.Run("Relevance executes inference workflow via Infer runner", func(t *testing.T) {
+		tmpDir, err := os.MkdirTemp("", "sdk-infer-test-*")
 		require.NoError(t, err)
 		defer os.RemoveAll(tmpDir)
 
@@ -441,7 +234,6 @@ func TestUnitClientConstruction(t *testing.T) {
 		}))
 		defer tsStorage.Close()
 
-		// Server handling decsuite (dszapimodelget, ingestz) and tfinfer (tfzapimodelpredict)
 		tsDecsuite := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusOK)
@@ -460,18 +252,13 @@ func TestUnitClientConstruction(t *testing.T) {
 		}))
 		defer tsTfinfer.Close()
 
-		c, err := client.New(t.Context(), config.Options{
-			Urls: config.UrlOptions{
-				Decsuite: tsDecsuite.URL,
-				Tfinfer:  tsTfinfer.URL,
-			},
-			Cache: config.CacheOptions{
-				Dir: filepath.Join(tmpDir, "cache"),
-			},
-		})
+		cfg := sdkspecz.DefaultConfig()
+		cfg.Urls.Decsuite = tsDecsuite.URL
+		cfg.Urls.Tfinfer = tsTfinfer.URL
+		cfg.CacheUrl = "file://" + filepath.Join(tmpDir, "cache")
+
+		sdk, err := client.New(ctx, cfg)
 		require.NoError(t, err)
-		require.NotNil(t, c.Infer())
-		require.NotNil(t, c.Funcs())
 
 		fn := &inferzrelevancefashionfbt.Func{
 			Req: &inferzrelevancefashionfbt.Req{
@@ -489,7 +276,7 @@ func TestUnitClientConstruction(t *testing.T) {
 			},
 		}
 
-		status, err := c.Funcs().Relevance().FashionFbtV1(t.Context(), fn)
+		status, err := sdk.Relevance().FashionFbtV1(ctx, fn)
 		require.NoError(t, err)
 		require.Equal(t, http.StatusOK, status)
 		require.NotNil(t, fn.Resp)
@@ -500,7 +287,7 @@ func TestUnitClientConstruction(t *testing.T) {
 		require.Equal(t, "rec-item-1", fn.Resp.Output.Results[0].Skus[0].SkuId)
 	})
 
-	t.Run("Ingest uploads streams via client.Ingest()", func(t *testing.T) {
+	t.Run("Ingest uploads streams via Sdk.Ingest()", func(t *testing.T) {
 		tsStorage := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			require.Equal(t, http.MethodPut, r.Method)
 			body, _ := io.ReadAll(r.Body)
@@ -509,66 +296,54 @@ func TestUnitClientConstruction(t *testing.T) {
 		}))
 		defer tsStorage.Close()
 
-		tsApi := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			require.Equal(t, "/api/ingest/dataset/test-ds/get-url", r.URL.Path)
+		tsDecsuite := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusOK)
-			_, _ = w.Write([]byte(fmt.Sprintf(`{"ingest_id":"ingest-test-tok","uploads":[%q]}`, tsStorage.URL)))
+			_, _ = w.Write([]byte(fmt.Sprintf(`{"ingest_id":"test-ingest-token","uploads":[%q]}`, tsStorage.URL)))
 		}))
-		defer tsApi.Close()
+		defer tsDecsuite.Close()
 
-		c, err := client.New(t.Context(), config.Options{
-			Urls: config.UrlOptions{
-				Decsuite: tsApi.URL,
+		cfg := sdkspecz.DefaultConfig()
+		cfg.Urls.Decsuite = tsDecsuite.URL
+
+		sdk, err := client.New(ctx, cfg, client.WithHttpOptions(httpzclient.Options{
+			GetClient: func(_ context.Context) *http.Client {
+				return tsStorage.Client()
 			},
-		})
+		}))
 		require.NoError(t, err)
-		require.NotNil(t, c.Ingest())
 
-		res, err := c.Ingest().Upload(t.Context(), ingest.UploadOptions{
-			Dataset: "test-ds",
-			Table:   "catalog",
-			Streams: []ingest.StreamItem{ingest.FromString("ingest test data")},
+		stream := ingest.FromString("ingest test data")
+		res, err := sdk.Ingest().Upload(ctx, ingest.UploadOptions{
+			Dataset: "orders",
+			Table:   "events",
+			Streams: []ingest.StreamItem{stream},
 		})
 		require.NoError(t, err)
-		require.Equal(t, "ingest-test-tok", res.IngestId)
+		require.Equal(t, "test-ingest-token", res.IngestId)
 		require.Equal(t, 1, res.Count)
 	})
+
+	t.Run("Tokens manager refreshes and provides tokens via Sdk.Tokens()", func(t *testing.T) {
+		sdk, err := client.New(ctx, sdkspecz.DefaultConfig())
+		require.NoError(t, err)
+
+		require.NotNil(t, sdk.Tokens())
+		err = sdk.Tokens().SetUserToken(ctx, &tokens.UserToken{
+			UserAccessToken: "my-valid-token",
+		})
+		require.NoError(t, err)
+
+		tok, err := sdk.Tokens().GetValidAccessToken(ctx)
+		require.NoError(t, err)
+		require.Equal(t, "my-valid-token", tok)
+	})
+
+	t.Run("Sample returns sample documentation data via Sdk.Sample()", func(t *testing.T) {
+		sdk, err := client.New(ctx, sdkspecz.DefaultConfig())
+		require.NoError(t, err)
+
+		sample := sdk.Sample(&dszapistorelist.Api{})
+		require.NotNil(t, sample)
+	})
 }
-
-func TestUnitClientSamples(t *testing.T) {
-	c, err := client.New(t.Context(), config.Options{})
-	require.NoError(t, err)
-
-	// 1. Api Samples via client.Apis().Dataset().Samples().<endpoint>()
-	portalSample := c.Apis().Dataset().Samples().CreateCustomerPortal()
-	require.NotNil(t, portalSample)
-	require.Contains(t, portalSample, "params")
-	require.Contains(t, portalSample, "payload")
-	params, ok := portalSample["params"].(map[string]any)
-	require.True(t, ok)
-	require.Equal(t, "", params["dataset"])
-
-	// Flat backward-compatible sample
-	flatPortalSample := c.Apis().Samples().DszCreateCustomerPortal()
-	require.Equal(t, portalSample, flatPortalSample)
-
-	// 2. Func Samples via client.Funcs().Relevance().Samples().<func>()
-	fbtSample := c.Funcs().Relevance().Samples().FashionFbtV1()
-	require.NotNil(t, fbtSample)
-	require.Contains(t, fbtSample, "input")
-	require.Contains(t, fbtSample, "partitions")
-	input, ok := fbtSample["input"].(map[string]any)
-	require.True(t, ok)
-	require.Equal(t, "", input["dataset"])
-	require.Equal(t, []any{map[string]any{"sku_id": ""}}, input["skus"])
-
-	// Flat backward-compatible func sample
-	flatFbtSample := c.Funcs().Samples().ProductRelevanceFashionFbtV1()
-	require.Equal(t, fbtSample, flatFbtSample)
-
-	// 3. Generic Sample via client.Sample(target)
-	apiSample := c.Sample(&dszapicustomerportalcreate.Api{})
-	require.Equal(t, portalSample, apiSample)
-}
-

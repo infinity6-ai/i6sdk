@@ -7,7 +7,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdconfig/cmdset"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
-	"github.com/infinity6-ai/i6sdk/sdkgo/config"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/stretchr/testify/require"
 )
 
@@ -61,9 +61,9 @@ func TestUnitCmdSet(t *testing.T) {
 		check(t, testScenario{
 			args:        []string{"box", "staging"},
 			wantDataset: "orig-ds",
-			wantUserz:   config.StagingUrlOptions.Userz,
-			wantDec:     config.StagingUrlOptions.Decsuite,
-			wantTf:      config.StagingUrlOptions.Tfinfer,
+			wantUserz:   sdkspecz.StagingUrls.Userz,
+			wantDec:     sdkspecz.StagingUrls.Decsuite,
+			wantTf:      sdkspecz.StagingUrls.Tfinfer,
 		})
 	})
 

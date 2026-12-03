@@ -8,13 +8,13 @@ import (
 	"strings"
 
 	"github.com/infinity6-ai/gox/fsz/fsz/fszsignmethod"
-	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapisignedurl"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/laketbpathz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkgo/internal/fszcache"
 	"github.com/infinity6-ai/i6sdk/sdkgo/internal/sqlitez"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
 
 // QueryOptions holds execution options for analytical SQLite dash queries.

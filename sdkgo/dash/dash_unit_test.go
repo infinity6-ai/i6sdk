@@ -12,12 +12,12 @@ import (
 
 	"github.com/infinity6-ai/gox/commonz/urlz"
 	"github.com/infinity6-ai/gox/routez/apiz"
-	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapisignedurl"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/dash/relevancefashiondashfunnel"
 	"github.com/infinity6-ai/i6sdk/sdkgo/dash"
 	"github.com/infinity6-ai/i6sdk/sdkgo/internal/fszcache"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/stretchr/testify/require"
 	_ "modernc.org/sqlite"
 )
@@ -172,6 +172,14 @@ func TestUnitDashSignedUrlResolution(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, signedUrlCalled)
 	require.Equal(t, "https://storage.example.com/signed-sqlite.bin?token=xyz", url)
+
+	t.Run("Missing table returns error", func(t *testing.T) {
+		_, err := client.ResolveSqliteUrl(ctx, dash.QueryOptions{
+			Dataset: "my-dataset",
+		})
+		require.Error(t, err)
+		require.Contains(t, err.Error(), "table is required")
+	})
 }
 
 func TestUnitDashExecuteSdkFunc(t *testing.T) {
