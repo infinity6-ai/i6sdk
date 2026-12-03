@@ -52,16 +52,19 @@ func TestUnitWriteFiles(t *testing.T) {
 		SdkFuncs: []*moldsdkfunc.SdkFunc{fn},
 	})
 
+	require.Contains(t, files, "types/base.py")
+	require.Contains(t, files, "types/__init__.py")
 	require.Contains(t, files, "types.py")
+	require.Contains(t, files, "apis/__init__.py")
 	require.Contains(t, files, "apis.py")
+	require.Contains(t, files, "sdkfuncs/__init__.py")
 	require.Contains(t, files, "sdkfuncs.py")
 	require.Contains(t, files, "__init__.py")
 
-	require.Contains(t, files["types.py"], "class ServiceOptions(TypedDict, total=False):")
-	require.Contains(t, files["apis.py"], "class Apis:")
-	require.Contains(t, files["apis.py"], "def sample_fraction(")
-	require.Contains(t, files["sdkfuncs.py"], "class SdkFuncs:")
-	require.Contains(t, files["sdkfuncs.py"], "def product_relevance_fashion_fbt_v1(")
+	require.Contains(t, files["types/base.py"], "class ServiceOptions(TypedDict, total=False):")
+	require.Contains(t, files["apis/__init__.py"], "class Apis:")
+	require.Contains(t, files["apis/__init__.py"], "def sample_fraction(")
+	require.Contains(t, files["sdkfuncs/__init__.py"], "class SdkFuncs:")
 	require.Contains(t, files["__init__.py"], "\"Apis\"")
 	require.Contains(t, files["__init__.py"], "\"SdkFuncs\"")
 }

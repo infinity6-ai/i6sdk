@@ -1,10 +1,9 @@
 package cmdsdkweb
 
 import (
-	"os"
+	"path/filepath"
 
 	"github.com/infinity6-ai/gox/commonz/errorz"
-	"github.com/infinity6-ai/gox/commonz/filez"
 	"github.com/infinity6-ai/gox/commonz/logz"
 	"github.com/infinity6-ai/gox/routez/apispecz"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
@@ -44,16 +43,15 @@ func prepareGenerateCmd() *cobra.Command {
 				return err
 			}
 
-			code := []byte(forgejsbundle.Write(ctx, forgejsbundle.Options{
+			outDir := filepath.Dir(out)
+			if err := forgejsbundle.WriteDir(ctx, outDir, forgejsbundle.Options{
 				Apis:     parsedApis.Apis,
 				SdkFuncs: parsedSdkFuncs.SdkFuncs,
 				SdkModel: sdkModel,
-			}))
-
-			errorz.Check(filez.CreateParentDirs(out))
-			err = os.WriteFile(out, []byte(code), os.ModePerm)
-			errorz.Check(err)
-			logger.Info(ctx, "sdkapis generated", map[string]any{"out": out, "len": len(code)})
+			}); err != nil {
+				return err
+			}
+			logger.Info(ctx, "sdkapis granular package generated", map[string]any{"outDir": outDir})
 			return nil
 		},
 	}
