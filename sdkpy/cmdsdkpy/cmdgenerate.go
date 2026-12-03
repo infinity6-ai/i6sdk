@@ -9,6 +9,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepybundle"
 	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepyschema"
+	"github.com/infinity6-ai/i6sdk/mold/moldsdk"
 	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
 	"github.com/spf13/cobra"
 )
@@ -37,9 +38,15 @@ func prepareGenerateCmd() *cobra.Command {
 			funcs := sdkspecz.Funcs()
 			parsedSdkFuncs := sdkFuncParser.ParseSdkFuncs(ctx, funcs)
 
+			sdkModel, err := moldsdk.New().Parse(ctx)
+			if err != nil {
+				return fmt.Errorf("failed to parse sdk model: %w", err)
+			}
+
 			if err := forgepybundle.WriteDir(ctx, outVal, forgepybundle.Options{
 				Apis:     parsedApis.Apis,
 				SdkFuncs: parsedSdkFuncs.SdkFuncs,
+				SdkModel: sdkModel,
 			}); err != nil {
 				return fmt.Errorf("failed to generate python SDK into %s: %w", outVal, err)
 			}
