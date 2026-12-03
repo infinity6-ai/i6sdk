@@ -15,9 +15,15 @@ import (
 	"github.com/infinity6-ai/gox/httpz/httpzclient"
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapistorelist"
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapiauthlogout"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/authz/authzsignout"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/dashz/dashzquery"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/inferz/inferzmetadata"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/inferz/inferzrun"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/ingestz/ingestzupload"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/dash/relevancefashiondashfunnel"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/inferz/inferzrelevancefashionfbt"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/tokenz/tokenzaccess"
 	"github.com/infinity6-ai/i6sdk/sdkgo/client"
 	"github.com/infinity6-ai/i6sdk/sdkgo/ingest"
 	"github.com/infinity6-ai/i6sdk/sdkgo/tokens"
@@ -78,6 +84,13 @@ func TestUnitSdkConstruction(t *testing.T) {
 		require.NotNil(t, sdk.Auth())
 		require.NotNil(t, sdk.Relevance())
 		require.NotNil(t, sdk.Apis())
+		require.NotNil(t, sdk.Funcs())
+		require.NotNil(t, sdk.Funcs().Infer())
+		require.NotNil(t, sdk.Funcs().Dash())
+		require.NotNil(t, sdk.Funcs().Ingest())
+		require.NotNil(t, sdk.Funcs().Tokens())
+		require.NotNil(t, sdk.Funcs().Auth())
+		require.NotNil(t, sdk.Funcs().Relevance())
 		require.NotNil(t, sdk.TokenStore())
 		require.Equal(t, cfg, sdk.Config())
 	})
@@ -346,5 +359,64 @@ func TestUnitSdkExecutionPipelines(t *testing.T) {
 
 		sample := sdk.Sample(&dszapistorelist.Api{})
 		require.NotNil(t, sample)
+	})
+}
+
+func TestUnitSdkFuncsRouting(t *testing.T) {
+	ctx := t.Context()
+	sdk, err := client.New(ctx, sdkspecz.DefaultConfig())
+	require.NoError(t, err)
+
+	t.Run("Tokens.Access executes through Sdk.Funcs()", func(t *testing.T) {
+		err := sdk.Tokens().SetUserToken(ctx, &tokens.UserToken{
+			UserAccessToken: "funcs-user-token",
+		})
+		require.NoError(t, err)
+
+		fn := &tokenzaccess.Func{}
+		status, err := sdk.Funcs().Tokens().Access(ctx, fn)
+		require.NoError(t, err)
+		require.Equal(t, 200, status)
+		require.NotNil(t, fn.Resp)
+		require.NotNil(t, fn.Resp.Output)
+		require.Equal(t, "funcs-user-token", fn.Resp.Output.AccessToken)
+	})
+
+	t.Run("Auth.SignOut executes through Sdk.Funcs()", func(t *testing.T) {
+		fn := &authzsignout.Func{}
+		status, err := sdk.Funcs().Auth().SignOut(ctx, fn)
+		require.NoError(t, err)
+		require.Equal(t, 200, status)
+		require.NotNil(t, fn.Resp)
+		require.NotNil(t, fn.Resp.Output)
+		require.True(t, fn.Resp.Output.Ok)
+	})
+
+	t.Run("Ingest.Upload validates input through Sdk.Funcs()", func(t *testing.T) {
+		fn := &ingestzupload.Func{}
+		status, err := sdk.Funcs().Ingest().Upload(ctx, fn)
+		require.Error(t, err)
+		require.Equal(t, 400, status)
+	})
+
+	t.Run("Infer.Run validates input through Sdk.Funcs()", func(t *testing.T) {
+		fn := &inferzrun.Func{}
+		status, err := sdk.Funcs().Infer().Run(ctx, fn)
+		require.Error(t, err)
+		require.Equal(t, 400, status)
+	})
+
+	t.Run("Infer.Metadata validates input through Sdk.Funcs()", func(t *testing.T) {
+		fn := &inferzmetadata.Func{}
+		status, err := sdk.Funcs().Infer().Metadata(ctx, fn)
+		require.Error(t, err)
+		require.Equal(t, 400, status)
+	})
+
+	t.Run("Dash.Query validates input through Sdk.Funcs()", func(t *testing.T) {
+		fn := &dashzquery.Func{}
+		status, err := sdk.Funcs().Dash().Query(ctx, fn)
+		require.Error(t, err)
+		require.Equal(t, 400, status)
 	})
 }

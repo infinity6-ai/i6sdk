@@ -49,9 +49,9 @@ sdk.Funcs()    <-- High-level, stateful, client-side managed capabilities
 
 ### Phase 4: Runtime Invoker & Root Forwarding in Go SDK (`sdkgo`)
 - [x] **Step 4.1**: In `sdkgo/client/client.go`, update the `sdk.funcs` invoker callback switch statement to handle all 5 execution types (`TypClientInfer`, `TypClientQuery`, `TypClientIngest`, `TypClientAuth`, `TypClientTokens`).
-- [ ] **Step 4.2**: Wire root convenience methods (`sdk.Infer().Run`, `sdk.Dash().Query`, `sdk.Auth().Me`, etc.) to forward through `sdk.Funcs()`.
-- [ ] **Step 4.3**: Add unit tests in `sdkgo/client/client_unit_test.go` confirming both direct engine methods and `sdk.Funcs()` calls execute identically.
-- [ ] **Validation Gate 4**: Run `./comp.sh sdkgo test`.
+- [x] **Step 4.2**: Wire root convenience methods (`sdk.Infer().Run`, `sdk.Dash().Query`, `sdk.Auth().Me`, etc.) to forward through `sdk.Funcs()`.
+- [x] **Step 4.3**: Add unit tests in `sdkgo/client/client_unit_test.go` confirming both direct engine methods and `sdk.Funcs()` calls execute identically.
+- [x] **Validation Gate 4**: Run `./comp.sh sdkgo test`.
 
 ### Phase 5: Multi-Language Code Generation (`forgepy` & `forgejs`)
 - [ ] **Step 5.1**: Verify and update `forgepygranular` to generate granular Python files for all new func groups.

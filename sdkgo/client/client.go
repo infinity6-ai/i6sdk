@@ -268,6 +268,12 @@ func New(ctx context.Context, cfg sdkspecz.SdkConfig, options ...Option) (*Sdk, 
 			return sdk.dash.Execute(ctx, fn)
 		case sdkfuncz.TypClientInfer:
 			return sdk.infer.Execute(ctx, fn)
+		case sdkfuncz.TypClientIngest:
+			return sdk.ingest.Execute(ctx, fn)
+		case sdkfuncz.TypClientTokens:
+			return sdk.tokens.Execute(ctx, fn)
+		case sdkfuncz.TypClientAuth:
+			return sdk.auth.Execute(ctx, fn)
 		default:
 			return 501, fmt.Errorf("sdkfunc typ %q not yet implemented", spec.Typ)
 		}
