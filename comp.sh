@@ -69,8 +69,8 @@ function cmd_release_prepare() {
 }
 
 function cmd_test() {
-  cmd_test_unit
-  cmd_test_web
+  [ ! -f cmd_unit_test.sh ] || ./cmd_unit_test.sh all
+  go test -run '^TestUnit.*$' ./... "$@"
 }
 
 function cmd_fmt() {
@@ -166,4 +166,8 @@ function _go_base_path() {
 _comp="${1?"comp is required"}"; shift; 
 _cmd="${1?"cmd is required"}"; shift; 
 cd "$(dirname "$0")/$_comp"; 
-"cmd_${_cmd}" "$@"
+if [ -f "./build.sh" ] && grep -q "function cmd_${_cmd}()" ./build.sh; then
+  ./build.sh "$_cmd" "$@"
+else
+  "cmd_${_cmd}" "$@"
+fi
