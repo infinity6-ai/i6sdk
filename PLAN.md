@@ -245,6 +245,7 @@ To implement this without breaking monorepo tests or destabilizing existing code
   - [x] Fully replace older `I6Client` / `I6Sdk` / `I6SdkConfig` classes across `sdkpy` and `sdkweb` with canonical `Sdk` and `SdkConfig`.
   - [x] Ensure zero legacy alias shims remain.
 
-### Phase 6: CI Conformance Gate
-1. Implement `mold verify` to compare Python and JS SDK surfaces against `SdkModel`.
-2. Add conformance step to GitHub Actions CI workflow.
+### Phase 6: CI Conformance Gate [DONE]
+1. [x] Implement `mold verify` to compare Go, Python, and Web SDK surfaces against `SdkModel`.
+2. [x] Add conformance verification step (`./build.sh verify`) to GitHub Actions CI workflow (`.github/workflows/release.yml`) and `build.sh`.
+3. [x] Verify all SDK surfaces pass conformance check with 100% success.

@@ -85,6 +85,10 @@ function cmd_test() {
   cmd_comps_run test "$@"
 }
 
+function cmd_verify() {
+  ./comp.sh mold run verify "$@"
+}
+
 function cmd_test_unit() {
   cmd_comps_run test_unit "$@"
 }

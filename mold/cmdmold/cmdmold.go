@@ -30,6 +30,7 @@ func Prepare(ctx context.Context) *cobra.Command {
 	rootCmd.AddCommand(prepareSchemagenCmd())
 	rootCmd.AddCommand(prepareApisgenCmd())
 	rootCmd.AddCommand(prepareSdkModelCmd())
+	rootCmd.AddCommand(prepareVerifyCmd())
 
 	return rootCmd
 }
@@ -122,6 +123,51 @@ func prepareSdkModelCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&outPath, "out", "", "output file path (default stdout)")
+	return cmd
+}
+
+func prepareVerifyCmd() *cobra.Command {
+	var repoRoot string
+	cmd := &cobra.Command{
+		Use:   "verify [repoRoot]",
+		Short: "verify Go, Python, and Web SDK implementations for API conformance against SdkModel",
+		Args:  cobra.MaximumNArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			root := repoRoot
+			if len(args) > 0 {
+				root = args[0]
+			}
+
+			results, err := moldsdk.Verify(cmd.Context(), root)
+			if err != nil {
+				return err
+			}
+
+			hasFailed := false
+			for _, r := range results {
+				status := "PASS"
+				if !r.Passed {
+					status = "FAIL"
+					hasFailed = true
+				}
+				fmt.Printf("\n==> [%s] %s\n", status, r.Language)
+				for _, c := range r.Checks {
+					mark := "  ✓"
+					if !c.Passed {
+						mark = "  ✗"
+					}
+					fmt.Printf("%s %s: %s\n", mark, c.Name, c.Message)
+				}
+			}
+
+			if hasFailed {
+				return fmt.Errorf("SDK conformance verification failed")
+			}
+			fmt.Printf("\nAll SDK surfaces verified conformant with SdkModel!\n")
+			return nil
+		},
+	}
+	cmd.Flags().StringVar(&repoRoot, "root", "", "monorepo root directory")
 	return cmd
 }
 
