@@ -7,7 +7,7 @@ import (
 
 	"github.com/infinity6-ai/gox/commonz/errorz"
 	"github.com/infinity6-ai/gox/routez/apispecz"
-	"github.com/infinity6-ai/i6sdk/apicollectionz/apicollectionz"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepybundle"
 	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepyschema"
 	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
@@ -48,10 +48,10 @@ func preparePyCmd() *cobra.Command {
 			apiParser := apispecz.New(schemaParser)
 			sdkFuncParser := moldsdkfunc.New(schemaParser)
 
-			apis := apicollectionz.Apis()
+			apis := sdkspecz.Apis()
 			parsedApis := apiParser.ParseApis(ctx, apis)
 
-			funcs := apicollectionz.Funcs()
+			funcs := sdkspecz.Funcs()
 			parsedSdkFuncs := sdkFuncParser.ParseSdkFuncs(ctx, funcs)
 
 			if err := forgepybundle.WriteDir(ctx, outVal, forgepybundle.Options{

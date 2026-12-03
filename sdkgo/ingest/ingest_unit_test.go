@@ -16,7 +16,7 @@ import (
 
 	"github.com/infinity6-ai/gox/httpz/httpzclient"
 	"github.com/infinity6-ai/gox/routez/apiz"
-	"github.com/infinity6-ai/i6sdk/apicollectionz/apicollectionz"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapigeturl"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/ingestztoken"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
@@ -81,7 +81,7 @@ func TestUnitIngestGetUrl(t *testing.T) {
 
 	t.Run("Requests signed URLs from ingest service", func(t *testing.T) {
 		var called bool
-		apis := &apicollectionz.SdkApis{
+		apis := &sdkspecz.SdkApis{
 			Invoker: func(_ context.Context, api apiz.Api) (int, error) {
 				if gApi, ok := api.(*ingestzapigeturl.Api); ok {
 					called = true
@@ -147,7 +147,7 @@ func TestUnitIngestUpload(t *testing.T) {
 		}))
 		defer ts.Close()
 
-		apis := &apicollectionz.SdkApis{
+		apis := &sdkspecz.SdkApis{
 			Invoker: func(_ context.Context, api apiz.Api) (int, error) {
 				if gApi, ok := api.(*ingestzapigeturl.Api); ok {
 					count := gApi.Req.Payload.Amount
@@ -228,7 +228,7 @@ func TestUnitIngestUpload(t *testing.T) {
 		}))
 		defer ts.Close()
 
-		apis := &apicollectionz.SdkApis{
+		apis := &sdkspecz.SdkApis{
 			Invoker: func(_ context.Context, api apiz.Api) (int, error) {
 				if gApi, ok := api.(*ingestzapigeturl.Api); ok {
 					gApi.Resp = &ingestzapigeturl.Resp{
@@ -276,7 +276,7 @@ func TestUnitIngestUpload(t *testing.T) {
 		}))
 		defer ts.Close()
 
-		apis := &apicollectionz.SdkApis{
+		apis := &sdkspecz.SdkApis{
 			Invoker: func(_ context.Context, api apiz.Api) (int, error) {
 				if gApi, ok := api.(*ingestzapigeturl.Api); ok {
 					gApi.Resp = &ingestzapigeturl.Resp{

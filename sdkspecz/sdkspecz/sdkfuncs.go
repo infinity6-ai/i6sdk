@@ -1,4 +1,4 @@
-package apicollectionz
+package sdkspecz
 
 import (
 	"context"

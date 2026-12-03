@@ -10,10 +10,11 @@ function cmd_comps_list() {
   echo "apiingestz"
   echo "apipipez"
   echo "apitfz"
-  echo "apicollectionz"
+  echo "sdkspecz"
   echo "mold"
   echo "forgez"
   echo "sdkgo"
+  echo "sdkgoblasting"
   echo "i6cli"
   echo "sdkweb"
   echo "sdkpy"
@@ -41,6 +42,10 @@ go 1.26.1
 
 use (
 $(cmd_comps_list | sed 's/^/\t.\//')
+)
+
+replace (
+	github.com/infinity6-ai/i6sdk/sdkspecz v0.0.36 => ./sdkspecz
 )
 EOF
 }

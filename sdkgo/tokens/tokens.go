@@ -13,7 +13,7 @@ import (
 
 	"github.com/infinity6-ai/gox/commonz/urlz"
 	"github.com/infinity6-ai/gox/commonz/validation/checked"
-	"github.com/infinity6-ai/i6sdk/apicollectionz/apicollectionz"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapidatasettokenaccesscreate"
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapidatasettokenrefresh"
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapiauthrefresh"
@@ -76,7 +76,7 @@ type DatasetTokenOptions struct {
 // ManagerOptions holds configuration parameters for the Token Manager.
 type ManagerOptions struct {
 	Store        tokenstore.Store
-	Apis         *apicollectionz.SdkApis
+	Apis         *sdkspecz.SdkApis
 	UserzBaseUrl *urlz.Url
 	InitialToken string
 }
@@ -84,7 +84,7 @@ type ManagerOptions struct {
 // Manager orchestrates storage, double-checked locking renewal, and derivation of access tokens.
 type Manager struct {
 	store        tokenstore.Store
-	apis         *apicollectionz.SdkApis
+	apis         *sdkspecz.SdkApis
 	userzBaseUrl *urlz.Url
 	initialToken string
 

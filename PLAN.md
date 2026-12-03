@@ -1,190 +1,148 @@
-# Architectural Plan: Unified `Sdk(SdkConfig)` & Multi-Language Generation (`PLAN.md`)
+# Architectural Plan: Unified `Sdk(SdkConfig)` & Layered Registry Architecture (`PLAN.md`)
 
-This document outlines the architectural plan to redesign the Infinity6 SDK ecosystem around a clean, hand-written root **`Sdk(SdkConfig)`** pattern. 
-
-Because there are **no legacy external users**, we have zero backward-compatibility constraints. We will perform a complete, clean-slate refactoring that eliminates all historical artifacts, stutters, and indirection.
+This document outlines the architectural plan to redesign the Infinity6 SDK ecosystem around a clean separation of concerns:
+1. **Phase 1 establishes `sdkspecz`**: Renames `apicollectionz` to `sdkspecz`, establishing it as the canonical contract specification, API/SdkFunc registry, and home of `SdkConfig`. (Follows workspace `z` conventions alongside `versionz`, `sdkcorez`, and `forgez` without naming collisions).
+2. **`sdkgo` as the Client Runtime (`Sdk(SdkConfig)`)**: Rebuilt cleanly via shadow component `sdkgoblasting` as the developer-facing runtime container providing unified functional groups (`sdk.Infer()`, `sdk.Dash()`, `sdk.Ingest()`, `sdk.Tokens()`, `sdk.Relevance()`, `sdk.Apis()`). Accepts `sdkspecz.SdkConfig` directly with **no type-aliasing**.
+3. **`mold` & `forgez` Multi-Language Synchronization**: Upgraded to understand both the contract registry (`sdkspecz`) and runtime engine interfaces (`sdkgo`) to generate unified Python (`sdkpy`) and Web (`sdkweb`) client SDKs.
+4. **Blue/Green Staging via `sdkgoblasting`**: Safely constructing the new Go runtime in an isolated shadow component importing `sdkspecz` directly, keeping `./build.sh test` 100% green before performing an atomic cutover.
 
 ---
 
-## 1. Core Architectural Vision
+## 1. Architectural Vision: `sdkspecz` (Specs) vs. `sdk{lang}` (Runtimes)
 
-### A. The Mental Model
-The entire SDK across all languages (Go, Python, Web/JS) is organized around a single root object:
+### A. The Clean Multi-Language Symmetry
 ```
-sdk = Sdk(SdkConfig)
+                       [sdkspecz]
+                       • SdkConfig & URL presets (DefaultConfig, SandboxConfig)
+                       • SdkApis (raw endpoint definitions)
+                       • SdkFuncs (Relevance product workflows)
+                       • Reflection & dynamic discovery: Apis(), Funcs(), Sample()
+                       • Pure contracts, zero network/I/O drivers
+                               │
+     ┌─────────────────────────┼─────────────────────────┐
+     ▼                         ▼                         ▼
+  [sdkgo]                   [sdkpy]                   [sdkweb]
+Go Client Runtime      Python Client Runtime      Web Client Runtime
+sdkgo.New(ctx, cfg)    sdkpy.Sdk(cfg)             new sdkweb.Sdk(cfg)
 ```
 
-Every capability provided by the SDK is accessed as a **functional group** directly on the root `sdk`:
-```
-sdk.[group]().[func](...)
-```
+### B. Why `SdkConfig` Belongs in `sdkspecz` (Specification Package)
+1. **Single Source of Truth for URLs Across Languages**:
+   Service endpoint URLs (Decsuite, Tfinfer, Userz) are platform properties, not just Go SDK properties. Placing `SdkConfig`, `UrlConfig`, and the environment presets (`DefaultConfig()`, `SandboxConfig()`, `StagingConfig()`) in `sdkspecz` allows `forgepy` and `forgejs` to generate the default configuration and URL presets for Python and Web automatically from Go.
+2. **Zero Heavy Dependencies**:
+   `SdkConfig` is composed of pure primitives (`string`, `bool`). It requires no SQLite, disk caches, or HTTP connection pools.
+3. **Explicit Go Ergonomics (No Type-Aliasing)**:
+   In Go, `sdkgo.New(ctx, cfg)` takes `cfg` directly from `sdkspecz`:
+   ```go
+   import (
+       "github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
+       "github.com/infinity6-ai/i6sdk/sdkgo"
+   )
 
-There is exactly **one** nested special group, `sdk.Apis()`, which serves as the escape hatch for raw HTTP API endpoints.
+   cfg := sdkspecz.DefaultConfig()
+   sdk, err := sdkgo.New(ctx, cfg)
+   ```
+   Idiomatic, explicit, and with zero type-aliasing magic.
+
+---
+
+## 2. Multi-Language Parity: Developer Ergonomics
+
+The developer mental model across all languages is unified around `sdk = Sdk(SdkConfig)`:
 
 ```go
+sdk, err := sdkgo.New(ctx, sdkspecz.DefaultConfig())
+
 // 1. Core Engine Capability Groups (Hand-written Go runtimes)
 sdk.Infer().Run(...)
 sdk.Dash().Query(...)
 sdk.Ingest().Upload(...)
 sdk.Tokens().GetValidAccessToken(...)
 
-// 2. Product Workflow Groups (Formerly nested under Funcs)
+// 2. Product Workflow Groups (Delegated to sdkspecz.RelevanceFuncs)
 sdk.Relevance().FashionFbtV1(...)
 sdk.Relevance().AttachedRevenueV1(...)
 sdk.Relevance().CoverageV1(...)
-// sdk.Search().... (future product workflow groups)
 
-// 3. Raw HTTP APIs (Dedicated nested catalog)
+// 3. Raw HTTP APIs (Delegated to sdkspecz.SdkApis)
 sdk.Apis().User().AuthMe(...)
 sdk.Apis().Dataset().ListDatasets(...)
 sdk.Apis().Ingest().GetUrl(...)
-sdk.Apis().Pipe().Get(...)
-sdk.Apis().Tf().ModelPredict(...)
 ```
-
-### B. What Gets Eliminated
-1. **`apicollectionz` is Deleted**: Completely removed from the repository. Its catalog moves into `sdkgo/sdkapis`.
-2. **`I6Client` is Replaced by `Sdk`**: The stuttering names (`I6Client`, `I6Sdk`, `Services = I6Client`) are removed. The root class is universally named `Sdk`.
-3. **`config.Options` is Replaced by `SdkConfig`**: A clean, unified configuration struct with explicit presets.
-4. **`c.Funcs()` is Flattened**: Product workflow groups (`Relevance`, etc.) are promoted to top-level groups on `Sdk`. The redundant `Funcs()` intermediate wrapper is removed.
-5. **No Flat Method Duplication**: We delete all deprecated flat methods (e.g. `c.Apis().UserAuthMe()`, `c.Funcs().ProductRelevanceFashionFbtV1()`). Strict method chaining (`sdk.apis().user().authMe()`) is used everywhere.
-
----
-
-## 2. Multi-Language Parity: Developer Ergonomics
 
 | Area | Golang (`sdkgo`) | Python (`sdkpy`) | Web / JavaScript (`sdkweb`) |
 | :--- | :--- | :--- | :--- |
-| **Root Class** | `sdk, err := sdkgo.New(ctx, sdkgo.SdkConfig{...})` | `sdk = Sdk(SdkConfig(...))` | `const sdk = new Sdk(new SdkConfig({...}))` |
-| **Config** | `sdkgo.SdkConfig`<br>Presets: `DefaultConfig()`, `SandboxConfig()`, `StagingConfig()` | `SdkConfig`<br>Presets: `default_config()`, `sandbox_config()`, `staging_config()` | `SdkConfig`<br>Presets: `defaultConfig()`, `sandboxConfig()`, `stagingConfig()` |
+| **Root Class** | `sdk, err := sdkgo.New(ctx, cfg)` | `sdk = Sdk(cfg)` | `const sdk = new Sdk(cfg)` |
+| **Config Source** | `sdkspecz.DefaultConfig()` | `default_config()`<br>*(generated from spec)* | `defaultConfig()`<br>*(generated from spec)* |
 | **Engine Groups** | `sdk.Infer().Run(ctx, opts)`<br>`sdk.Dash().Query(ctx, opts)`<br>`sdk.Ingest().Upload(ctx, opts)`<br>`sdk.Tokens().GetToken(ctx)` | `sdk.infer.run(opts)` or `sdk.infer().run(opts)`<br>`sdk.dash.query(opts)`<br>`sdk.ingest.upload(opts)`<br>`sdk.tokens.get_token()` | `sdk.infer.run(opts)` or `sdk.infer().run(opts)`<br>`sdk.dash.query(opts)`<br>`sdk.ingest.upload(opts)`<br>`sdk.tokens.getToken()` |
-| **Product Groups** | `sdk.Relevance().FashionFbtV1(ctx, req)`<br>`sdk.Relevance().FunnelV1(ctx, req)` | `sdk.relevance.fashion_fbt_v1(req)`<br>`sdk.relevance.funnel_v1(req)` | `sdk.relevance.fashionFbtV1(req)`<br>`sdk.relevance.funnelV1(req)` |
-| **Raw HTTP APIs** | `sdk.Apis().User().AuthMe(ctx, api)`<br>`sdk.Apis().Dataset().ListDatasets(ctx, api)` | `sdk.apis.user.auth_me(req)`<br>`sdk.apis.dataset.list_datasets(req)` | `sdk.apis.user.authMe(req)`<br>`sdk.apis.dataset.listDatasets(req)` |
-
-In Python and JavaScript, groups support both callable syntax (`sdk.infer().run()`) and property syntax (`sdk.infer.run()`). In Go, clean method chaining (`sdk.Infer().Run()`) is standard and interface-friendly.
+| **Product Groups** | `sdk.Relevance().FashionFbtV1(ctx, req)` | `sdk.relevance.fashion_fbt_v1(req)` | `sdk.relevance.fashionFbtV1(req)` |
+| **Raw HTTP APIs** | `sdk.Apis().User().AuthMe(ctx, api)` | `sdk.apis.user.auth_me(req)` | `sdk.apis.user.authMe(req)` |
 
 ---
 
-## 3. Repository Architecture & Dependency Graph
+## 3. Detailed Runtime Design (`sdkgo`)
 
-### Consolidated Dependency Flow
-```
-apiuserz, apidatasetz, apiingestz, apipipez, apitfz, sdkcorez
-                             │
-                             ▼
-          ┌─────────────────────────────────────────┐
-          │                  sdkgo                  │
-          │  ├── sdk.go       (Sdk root class)      │
-          │  ├── config.go    (SdkConfig & presets) │
-          │  ├── sdkapis/     (APIs & SdkFuncs)     │
-          │  ├── dash/        (SQLite analytics)    │
-          │  ├── infer/       (Inference runner)    │
-          │  ├── ingest/      (Streaming upload)    │
-          │  ├── tokens/      (Token manager)       │
-          │  └── tokenstore/  (SQLite & Memory)     │
-          └────────────────────┬────────────────────┘
-                               │
-            ┌──────────────────┼──────────────────┐
-            ▼                  ▼                  ▼
-          i6cli               mold              (Go Apps)
-                               │
-                               ▼
-                            forgez
-                               │
-            ┌──────────────────┴──────────────────┐
-            ▼                                     ▼
-          sdkpy                                 sdkweb
-     (Generated Types,                     (Generated Types,
-     Facades & Conformance)                Facades & Conformance)
-```
-
-### Component Build Order in `build.sh`
-```bash
-versionz
-sdkcorez
-apiuserz
-apidatasetz
-apiingestz
-apipipez
-apitfz
-sdkgo          # Hand-written Sdk + sdkapis catalog
-mold           # Analyzes sdkgo AST and extracts SdkModel
-forgez         # Generates multi-language facades & types from SdkModel
-i6cli          # CLI tool compiled against sdkgo
-sdkweb         # Web SDK bundle
-sdkpy          # Python SDK package
-```
-
----
-
-## 4. Detailed Component Design
-
-### A. `sdkgo`: The Hand-Written Foundation
-
-#### 1. Root `Sdk` Container (`sdkgo/sdk.go`)
+### A. Root `Sdk` Container (`sdkgo/sdk.go`)
 ```go
 package sdkgo
 
 import (
     "context"
+    "github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
     "github.com/infinity6-ai/i6sdk/sdkgo/dash"
     "github.com/infinity6-ai/i6sdk/sdkgo/infer"
     "github.com/infinity6-ai/i6sdk/sdkgo/ingest"
-    "github.com/infinity6-ai/i6sdk/sdkgo/sdkapis"
     "github.com/infinity6-ai/i6sdk/sdkgo/tokens"
     "github.com/infinity6-ai/i6sdk/sdkgo/tokenstore"
 )
 
 type Sdk struct {
-    config     SdkConfig
+    config     sdkspecz.SdkConfig
     tokenStore tokenstore.Store
     tokens     *tokens.Manager
     dash       *dash.Client
     infer      *infer.Client
     ingest     *ingest.Client
-    apis       *sdkapis.SdkApis
-    relevance  *sdkapis.RelevanceFuncs
+    apis       *sdkspecz.SdkApis
+    relevance  *sdkspecz.RelevanceFuncs
 }
 
-func New(ctx context.Context, cfg SdkConfig) (*Sdk, error) {
-    // 1. Resolve configuration and defaults
-    // 2. Initialize tokenStore and tokens.Manager
-    // 3. Initialize HTTP routing clients
+func New(ctx context.Context, cfg sdkspecz.SdkConfig) (*Sdk, error) {
+    // 1. Resolve configuration and URL presets
+    // 2. Initialize tokenStore (SQLite or in-memory) and tokens.Manager
+    // 3. Initialize HTTP routing clients with bearer token injection
     // 4. Initialize Apis() dispatcher
-    // 5. Initialize Dash, Infer, Ingest runners
+    // 5. Initialize Dash, Infer, Ingest engine clients
     // 6. Initialize RelevanceFuncs delegator
     // ...
 }
 
-// Capability Groups
-func (s *Sdk) Infer() *infer.Client          { return s.infer }
-func (s *Sdk) Dash() *dash.Client            { return s.dash }
-func (s *Sdk) Ingest() *ingest.Client        { return s.ingest }
-func (s *Sdk) Tokens() *tokens.Manager       { return s.tokens }
-func (s *Sdk) Relevance() *sdkapis.RelevanceFuncs { return s.relevance }
+// Capability Groups (Core Engines)
+func (s *Sdk) Infer() *infer.Client                  { return s.infer }
+func (s *Sdk) Dash() *dash.Client                    { return s.dash }
+func (s *Sdk) Ingest() *ingest.Client                { return s.ingest }
+func (s *Sdk) Tokens() *tokens.Manager               { return s.tokens }
 
-// Raw APIs Escape Hatch
-func (s *Sdk) Apis() *sdkapis.SdkApis        { return s.apis }
+// Product Workflow Groups (Delegated to sdkspecz)
+func (s *Sdk) Relevance() *sdkspecz.RelevanceFuncs   { return s.relevance }
+
+// Raw APIs Escape Hatch (Delegated to sdkspecz)
+func (s *Sdk) Apis() *sdkspecz.SdkApis               { return s.apis }
 
 // Configuration & Utilities
-func (s *Sdk) Config() SdkConfig             { return s.config }
-func (s *Sdk) TokenStore() tokenstore.Store  { return s.tokenStore }
+func (s *Sdk) Config() sdkspecz.SdkConfig            { return s.config }
+func (s *Sdk) TokenStore() tokenstore.Store          { return s.tokenStore }
 ```
 
-#### 2. Configuration (`sdkgo/config.go`)
+### B. Configuration Contract (`sdkspecz/config.go`)
 ```go
-package sdkgo
-
-import (
-    "github.com/infinity6-ai/gox/httpz/httpzclient"
-)
+package sdkspecz
 
 type SdkConfig struct {
-    Token       string              `json:"token,omitempty"`
-    Urls        UrlConfig           `json:"urls,omitempty"`
-    CacheUrl    string              `json:"cache_url,omitempty"`
-    MemoryCache bool                `json:"memory_cache,omitempty"`
-    Http        httpzclient.Options `json:"http,omitempty"`
+    Token       string    `json:"token,omitempty"`
+    Urls        UrlConfig `json:"urls,omitempty"`
+    CacheUrl    string    `json:"cache_url,omitempty"`
+    MemoryCache bool      `json:"memory_cache,omitempty"`
 }
 
 type UrlConfig struct {
@@ -193,211 +151,90 @@ type UrlConfig struct {
     Userz    string `json:"userz,omitempty"`
 }
 
-func DefaultConfig() SdkConfig { /* production URLs */ }
-func SandboxConfig() SdkConfig { /* sandbox URLs */ }
-func StagingConfig() SdkConfig { /* staging URLs */ }
-```
-
-#### 3. Catalog Package (`sdkgo/sdkapis/`)
-Contains all raw API group structs (`UserApis`, `DatasetApis`, `IngestApis`, `PipeApis`, `TfApis`, `SdkApis`) and product workflow groups (`RelevanceFuncs`).
-- `apis.go` & `apis.donotedit.go`
-- `sdkfuncs.go` & `sdkfuncs.donotedit.go`
-- `sample.go`
-- `mold apisgen .` generates the delegation methods for `sdkapis`.
-
----
-
-## 5. Expanding `mold` to Model the Entire `sdkgo`
-
-### A. The AST Extraction Engine (`mold sdkmodel`)
-Because `Sdk` is the root container and all groups are methods on `Sdk`, `mold` can parse the Go AST of `sdkgo` without special cases:
-1. **Finds all methods on `*Sdk`**:
-   - Discovers group names: `Infer`, `Dash`, `Ingest`, `Tokens`, `Relevance`, `Apis`.
-2. **Inspects the return type of each group**:
-   - `Infer` -> inspects `*infer.Client` -> extracts `Run`, `SelectResults`.
-   - `Dash` -> inspects `*dash.Client` -> extracts `Query`.
-   - `Ingest` -> inspects `*ingest.Client` -> extracts `Upload`, `GetUrl`.
-   - `Tokens` -> inspects `*tokens.Manager` -> extracts `GetValidAccessToken`, `IngestToken`, etc.
-   - `Relevance` -> inspects `*sdkapis.RelevanceFuncs` -> extracts `FashionFbtV1`, `FunnelV1`, etc.
-   - `Apis` -> inspects `*sdkapis.SdkApis` -> extracts sub-groups (`User`, `Dataset`, `Ingest`, `Pipe`, `Tf`).
-3. **Parses Options and Struct Types**:
-   - Extracts `SdkConfig`, `DashQueryOptions`, `InferRunOptions`, `UploadOptions`, etc., along with field names, types, JSON tags, and doc comments.
-
-### B. The Unified `SdkModel` (JSON Schema)
-```json
-{
-  "version": "0.1.0",
-  "root": "Sdk",
-  "config": {
-    "name": "SdkConfig",
-    "fields": [
-      { "name": "token", "type": "string", "doc": "Bearer authentication token" },
-      { "name": "urls", "type": "UrlConfig", "doc": "Service endpoint URLs" }
-    ]
-  },
-  "groups": [
-    {
-      "name": "infer",
-      "type": "engine",
-      "doc": "TensorFlow and ONNX ML inference client",
-      "methods": [
-        {
-          "name": "run",
-          "doc": "Executes model inference against cached SQLite feature tensors",
-          "params": [{ "name": "options", "type": "InferRunOptions" }],
-          "returns": { "type": "InferRunResult" }
-        }
-      ]
-    },
-    {
-      "name": "relevance",
-      "type": "workflow",
-      "doc": "E-commerce recommendations and analytical dashboards",
-      "methods": [
-        {
-          "name": "fashionFbtV1",
-          "doc": "Frequently Bought Together recommendations for retail items",
-          "params": [{ "name": "req", "type": "RelevanceFashionFbtReq" }],
-          "returns": { "type": "RelevanceFashionFbtResp" }
-        }
-      ]
-    },
-    {
-      "name": "apis",
-      "type": "apis_catalog",
-      "doc": "Raw HTTP endpoint callers",
-      "subgroups": ["user", "dataset", "ingest", "pipe", "tf"]
-    }
-  ]
-}
+func DefaultConfig() SdkConfig { /* production endpoint defaults */ }
+func SandboxConfig() SdkConfig { /* sandbox endpoint defaults */ }
+func StagingConfig() SdkConfig { /* staging endpoint defaults */ }
 ```
 
 ---
 
-## 6. Enhancing `forgez` (`forgepy` & `forgejs`)
+## 4. Expanding `mold` & `forgez`
 
-### A. Generator Scope
+### A. Role of `mold`
+`mold` reads two distinct sources of truth:
+1. **From `sdkspecz`**: Extracts all API endpoints (`apispecz`), SdkFunc definitions (`moldsdkfunc`), `SdkConfig`, `UrlConfig`, environment presets, request/response data contracts, and validation rules.
+2. **From `sdkgo`**: Extracts engine option structs (`DashQueryOptions`, `InferRunOptions`, `UploadOptions`), return models, and public engine method signatures.
+
+`mold` outputs the unified `SdkModel` combining both contract specs and engine facades into a single coherent schema.
+
+### B. Role of `forgez` (`forgepy` & `forgejs`)
 `forgez` reads `SdkModel` and generates:
-1. **The Root `Sdk` Class**:
-   - Python: `class Sdk: def __init__(self, config: SdkConfig): ...`
-   - JS: `class Sdk { constructor(config) { ... } }`
-2. **Group Accessors & Facades**:
-   - Emits property getters / callable methods for `sdk.infer`, `sdk.dash`, `sdk.relevance`, `sdk.apis`.
-   - Performs clean casing translation (`fashionFbtV1` in JS vs `fashion_fbt_v1` in Python).
-3. **Typed Options & Return Schemas**:
-   - Python: Generates `TypedDict`s for all options and payloads in `i6sdkpy/sdkapis/types.py`.
-   - Web: Generates TypeScript declarations (`.d.ts`) and JSDoc typedefs.
-4. **Algorithmic Utilities**:
-   - Generates partition path helpers (`partition_path()`, `partition_key()`), Grants bitmasks (`Grants`), and token expiration checks.
-
-### B. Platform-Native Engines Underneath
-The generated facades delegate to platform-native engines:
-- **Web (`sdkweb`)**: Delegates to OPFS cache, `sql.js` WASM engine, browser Fetch, and PKCE auth.
-- **Python (`sdkpy`)**: Delegates to POSIX disk cache, Python `sqlite3`, `urllib`, and threading locks.
-- **Go (`sdkgo`)**: Native `modernc.org/sqlite`, `fszcache`, and `httpzclient`.
+1. **The Root `Sdk` Class**: Unified container wrapping both native engine facades and `sdkspecz` delegators.
+2. **Typed Options & Schemas**: `TypedDict`s for Python and JSDoc/`.d.ts` definitions for Web, including `SdkConfig` and URL presets.
+3. **Algorithmic Utilities**: Partition path formatting (`partition_path()`), Grants bitmasks (`bitmapz`), token expiration calculations.
+4. **Platform Engines Stay Native**: The generated facades call into native Web (OPFS / `sql.js` / Fetch) and Python (disk / `sqlite3` / `urllib`) runtimes.
 
 ---
 
-## 7. SDK Conformance & Drift Testing (`mold verify`)
+## 5. Blue/Green Staging Strategy (`sdkgoblasting`)
 
-To ensure that no language implementation falls out of sync:
-1. **Command**:
-   ```bash
-   ./comp.sh mold verify
-   ```
-2. **Automated Checks**:
-   - **Method Parity**: Asserts that every method in `SdkModel` exists on `sdkpy.Sdk` and `sdkweb.Sdk`.
-   - **Option Parity**: Asserts that every option field defined in Go exists in Python and JS type definitions.
-   - **Documentation Check**: Asserts that all public SDK methods have non-empty doc comments.
-
----
-
-## 8. Staging Strategy: Shadow Component (`sdkgoblasting`)
-
-To execute this major refactoring without destabilizing the monorepo or causing intermediate broken builds, we employ a **Blue/Green shadow component** strategy named `sdkgoblasting`.
-
-### A. Core Benefits
-1. **Workspace Stays 100% Green**: Existing `sdkgo`, `apicollectionz`, and `i6cli` continue to compile and pass `./build.sh test` completely uninterrupted while the new architecture is built in isolation.
-2. **Clean-Slate Development**: No need to compromise or juggle deprecated structs, legacy naming, or migration shims. We build `Sdk(SdkConfig)` from scratch.
-3. **Atomic Cutover**: Once `sdkgoblasting` is fully built, tested, and verified, the switch takes place as a single atomic swap.
-
-### B. Shadow Module Setup
-1. **Directory & Go Module**:
-   Create directory `sdkgoblasting/` with:
-   ```go
-   module github.com/infinity6-ai/i6sdk/sdkgoblasting
-   ```
-   Internal packages import:
-   ```go
-   import "github.com/infinity6-ai/i6sdk/sdkgoblasting/sdkapis"
-   import "github.com/infinity6-ai/i6sdk/sdkgoblasting/dash"
-   ```
-2. **Monorepo Integration**:
-   Add `sdkgoblasting` to `build.sh` (`cmd_comps_list`) and run `./build.sh work init`.
-   This enables dedicated testing during development:
-   ```bash
-   ./comp.sh sdkgoblasting test
-   ```
-
-### C. Construction in Isolation
-Inside `sdkgoblasting/`:
-1. Build `sdkapis/` combining all API groups and product workflows (generated via `mold apisgen`).
-2. Build `config.go` with clean `SdkConfig`, `UrlConfig`, and presets (`DefaultConfig()`, `SandboxConfig()`, `StagingConfig()`).
-3. Build `sdk.go` implementing `Sdk` and top-level groups (`Infer()`, `Dash()`, `Ingest()`, `Tokens()`, `Relevance()`, `Apis()`).
-4. Port and clean up engines: `dash/`, `infer/`, `ingest/`, `tokens/`, `tokenstore/`.
-5. Implement unit tests verifying 100% test coverage and behavioral parity.
-
-### D. The Atomic Cutover
-When `sdkgoblasting` is green and passing all tests:
-1. **Delete Legacy Modules**:
-   - Delete `apicollectionz/`.
+To implement this without breaking monorepo tests or destabilizing existing code:
+1. **Phase 1 executes first**: Rename `apicollectionz` $\rightarrow$ `sdkspecz`, add `SdkConfig`, verify `./build.sh test` is green.
+2. **Shadow Component**: Build the new Go runtime in `sdkgoblasting/` (`module github.com/infinity6-ai/i6sdk/sdkgoblasting`). It imports `sdkspecz` cleanly and directly.
+3. **Workspace Isolation**: Register `sdkgoblasting` in `build.sh` and `go.work`. Run `./comp.sh sdkgoblasting test` during development while `./build.sh test` remains 100% green.
+4. **Atomic Cutover**: Once `sdkgoblasting` is complete and fully tested:
    - Delete legacy `sdkgo/`.
-2. **Rename Shadow Component**:
-   - Rename directory `sdkgoblasting/` -> `sdkgo/`.
-3. **Module & Import Path Swap**:
-   - Replace `module github.com/infinity6-ai/i6sdk/sdkgoblasting` with `module github.com/infinity6-ai/i6sdk/sdkgo` in `sdkgo/go.mod`.
-   - Global find-and-replace across `sdkgo/`: replace `github.com/infinity6-ai/i6sdk/sdkgoblasting` with `github.com/infinity6-ai/i6sdk/sdkgo`.
-4. **Rewire Downstream Consumers**:
-   - Update `i6cli` to instantiate `sdkgo.New(ctx, cfg)`.
-   - Update `forgez`, `sdkpy`, and `sdkweb` generators.
-5. **Update Monorepo Build**:
-   - Update `build.sh` (remove `apicollectionz` and `sdkgoblasting`, keep `sdkgo`).
-   - Run `./build.sh work init` and `./build.sh test` across all components.
+   - Rename `sdkgoblasting/` $\rightarrow$ `sdkgo/`.
+   - Replace module path `sdkgoblasting` with `sdkgo` in `sdkgo/go.mod` and internal imports.
+   - Rewire `i6cli` to use `sdkgo.New(ctx, cfg)`.
+   - Run `./build.sh test`.
 
 ---
 
-## 9. Step-by-Step Implementation Roadmap
+## 6. Step-by-Step Implementation Roadmap
 
-### Phase 1: Build Shadow Component (`sdkgoblasting`)
-1. Create `sdkgoblasting/` directory and configure `go.mod`.
-2. Set up `sdkgoblasting/sdkapis/` incorporating all API packages from `apidatasetz`, `apiingestz`, `apipipez`, `apitfz`, `apiuserz`, and `sdkcorez`.
-3. Run `mold apisgen` to generate `sdkapis.donotedit.go` and `sdkfuncs.donotedit.go`.
-4. Implement `SdkConfig` and `Sdk` in `sdkgoblasting`.
-5. Wire up `infer`, `dash`, `ingest`, `tokens`, and `tokenstore` with clean naming.
-6. Write unit tests for all groups and verify `./comp.sh sdkgoblasting test` is green.
+### Phase 1: Rename `apicollectionz` to `sdkspecz` & Add `SdkConfig`
+1. Rename directory `apicollectionz/` to `sdkspecz/`.
+2. Update module path in `sdkspecz/go.mod` to `github.com/infinity6-ai/i6sdk/sdkspecz`.
+3. Add `SdkConfig`, `UrlConfig`, and environment presets in `sdkspecz/sdkspecz/config.go`.
+4. Update import paths across legacy `sdkgo`, `i6cli`, `mold`, `forgez`, `sdkpy`, and `sdkweb`.
+5. Update `build.sh` (`cmd_comps_list`) and run `./build.sh work init`.
+6. Run `./build.sh test` to verify workspace integrity and ensure all existing tests remain 100% green.
 
-### Phase 2: Atomic Cutover to `sdkgo`
-1. Delete `apicollectionz/` and legacy `sdkgo/`.
+### Phase 2: Build Shadow Component (`sdkgoblasting`)
+* **Phase 2.1 (Scaffolding & Workspace Wiring)**: Create `sdkgoblasting/go.mod`, register in `build.sh` and `go.work`, and verify `./comp.sh sdkgoblasting test` passes on an initial skeleton importing `sdkspecz`.
+* **Phase 2.2 (Port `internal/sqlitez`)**: Port SQLite connection and schema management utilities into `sdkgoblasting/internal/sqlitez/` and verify unit tests pass.
+* **Phase 2.3 (Port `internal/fszcache`)**: Port filesystem caching, asset downloading, and synchronization utilities into `sdkgoblasting/internal/fszcache/` and verify unit tests pass.
+* **Phase 2.4 (Port `tokenstore`)**: Port `tokenstore` (SQLite and memory store implementations) into `sdkgoblasting/tokenstore/` and verify unit tests pass.
+* **Phase 2.5 (Port `tokens`)**: Port `tokens.Manager` into `sdkgoblasting/tokens/`, wire to `sdkspecz` and `tokenstore`, and verify unit tests pass.
+* **Phase 2.6 (Port `dash`)**: Port the Dash SQLite analytical query engine into `sdkgoblasting/dash/`, wire to `sdkspecz` and internal caches, and verify unit tests pass.
+* **Phase 2.7 (Port `infer`)**: Port the ML inference runner into `sdkgoblasting/infer/`, wire to `sdkspecz` and internal caches, and verify unit tests pass.
+* **Phase 2.8 (Port `ingest`)**: Port the streaming ingestion client into `sdkgoblasting/ingest/`, wire to `sdkspecz`, and verify unit tests pass.
+* **Phase 2.9 (Root `Sdk` Container)**: Implement the hand-written `Sdk` container accepting `sdkspecz.SdkConfig` directly and wiring all functional groups (`Infer()`, `Dash()`, `Ingest()`, `Tokens()`, `Relevance()`, `Apis()`).
+* **Phase 2.10 (Verification & End-to-End Testing)**: Write integration and unit tests for `Sdk(SdkConfig)` verifying all functional groups and ensuring `./comp.sh sdkgoblasting test` is 100% green while monorepo tests remain unaffected.
+
+### Phase 3: Atomic Cutover to `sdkgo`
+1. Delete legacy `sdkgo/`.
 2. Rename `sdkgoblasting/` to `sdkgo/` and update module paths.
-3. Rewire `i6cli` to use `sdkgo.Sdk`.
+3. Rewire `i6cli` to instantiate `sdkgo.New(ctx, cfg)`.
 4. Run `./build.sh test` to verify the entire Go monorepo passes all tests.
 
-### Phase 3: `mold sdkmodel` Implementation
-1. Add `mold/moldsdk` AST parser inspecting `sdkgo`.
-2. Extract all groups, methods, options, and doc comments into `SdkModel`.
+### Phase 4: `mold sdkmodel` Implementation
+1. Add `mold/moldsdk` AST parser inspecting `sdkspecz` (specs/config) and `sdkgo` (runtime engines/options).
+2. Extract all groups, methods, options, and doc comments into unified `SdkModel`.
 3. Add CLI command `mold sdkmodel`.
-4. Add unit tests verifying model extraction against `sdkgo`.
+4. Add unit tests verifying model extraction.
 
-### Phase 4: `forgez` Multi-Language Synchronization
+### Phase 5: `forgez` Multi-Language Synchronization
 1. Update `forgepy`:
    - Generate `Sdk` root container and group facades.
-   - Generate all `TypedDict` options from `SdkModel`.
+   - Generate all `TypedDict` options and `SdkConfig` presets from `SdkModel`.
 2. Update `forgejs`:
    - Generate `Sdk` root container and group facades.
-   - Generate JSDoc typedefs and `.d.ts` declaration files.
+   - Generate JSDoc typedefs, `SdkConfig` presets, and `.d.ts` declaration files.
 3. Update `sdkpy` and `sdkweb` runtimes to use the new `Sdk(SdkConfig)` pattern.
 4. Run full workspace test suite: `./build.sh test`.
 
-### Phase 5: CI Conformance Gate
+### Phase 6: CI Conformance Gate
 1. Implement `mold verify` to compare Python and JS SDK surfaces against `SdkModel`.
 2. Add conformance step to GitHub Actions CI workflow.

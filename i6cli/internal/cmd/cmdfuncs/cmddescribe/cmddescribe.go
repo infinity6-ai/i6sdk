@@ -8,7 +8,7 @@ import (
 
 	"github.com/infinity6-ai/gox/commonz/logz"
 	"github.com/infinity6-ai/gox/schemaz/schemamold"
-	"github.com/infinity6-ai/i6sdk/apicollectionz/apicollectionz"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
 	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
@@ -21,14 +21,14 @@ type tlogger logz.Type
 var logger = logz.Create(tlogger(true))
 
 func resolveFuncId(query string) (sdkfuncz.Func, error) {
-	funcs := apicollectionz.Funcs()
+	funcs := sdkspecz.Funcs()
 
 	if strings.Contains(query, "/") {
 		parts := strings.SplitN(query, "/", 2)
 		grp, action := strings.ToLower(parts[0]), strings.ToLower(parts[1])
 		for _, fn := range funcs {
 			id := fn.SdkFuncSpec().Id
-			if apicollectionz.FuncGroup(id) == grp {
+			if sdkspecz.FuncGroup(id) == grp {
 				cleanAction := strings.TrimPrefix(strings.TrimPrefix(id, "product-"), grp+"-")
 				if strings.EqualFold(id, action) ||
 					strings.EqualFold(cleanAction, action) ||
@@ -167,7 +167,7 @@ func New(ctx context.Context) *cobra.Command {
 			jsonOut["jsdoc"] = jsdocStr
 			jsonOut["typedefs"] = parsed.Typedefs.All()
 
-			sample := apicollectionz.Sample(fn)
+			sample := sdkspecz.Sample(fn)
 			if sample != nil {
 				sampleBytes, _ := json.MarshalIndent(sample, "", "  ")
 				rows = append(rows, []string{"Sample Request", "\n" + string(sampleBytes)})

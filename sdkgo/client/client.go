@@ -11,7 +11,7 @@ import (
 	"github.com/infinity6-ai/gox/httpz/httpzrequest"
 	"github.com/infinity6-ai/gox/routez/apiclientz"
 	"github.com/infinity6-ai/gox/routez/apiz"
-	"github.com/infinity6-ai/i6sdk/apicollectionz/apicollectionz"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/speclabels/speclabeltokentype"
 	"github.com/infinity6-ai/i6sdk/sdkgo/config"
@@ -69,8 +69,8 @@ type I6Client struct {
 	userzClient    *httpzclient.Client
 	ingestClient   *httpzclient.Client
 
-	apis   *apicollectionz.SdkApis
-	funcs  *apicollectionz.SdkFuncs
+	apis   *sdkspecz.SdkApis
+	funcs  *sdkspecz.SdkFuncs
 	dash   *dash.Client
 	infer  *infer.Client
 	ingest *ingest.Client
@@ -191,7 +191,7 @@ func New(ctx context.Context, opts config.Options) (*I6Client, error) {
 	}
 
 	// 6. Initialize SdkApis with apiclientz invoker dispatching by service path
-	c.apis = apicollectionz.NewApis(func(ctx context.Context, api apiz.Api) (int, error) {
+	c.apis = sdkspecz.NewApis(func(ctx context.Context, api apiz.Api) (int, error) {
 		spec := api.ApiSpec()
 		targetClient := c.ClientForPath(spec.Path)
 		if spec.Desc != nil {
@@ -233,7 +233,7 @@ func New(ctx context.Context, opts config.Options) (*I6Client, error) {
 	})
 
 	// 9. Initialize SdkFuncs with Dash & Infer delegators
-	c.funcs = apicollectionz.NewFuncs(func(ctx context.Context, fn sdkfuncz.Func) (int, error) {
+	c.funcs = sdkspecz.NewFuncs(func(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 		spec := fn.SdkFuncSpec()
 		switch spec.Typ {
 		case sdkfuncz.TypClientQuery:
@@ -260,18 +260,18 @@ func (c *I6Client) ClientForPath(path string) *httpzclient.Client {
 }
 
 // Apis returns the typed SdkApis client containing all API endpoints.
-func (c *I6Client) Apis() *apicollectionz.SdkApis {
+func (c *I6Client) Apis() *sdkspecz.SdkApis {
 	return c.apis
 }
 
 // Funcs returns the typed SdkFuncs client containing all workflow functions.
-func (c *I6Client) Funcs() *apicollectionz.SdkFuncs {
+func (c *I6Client) Funcs() *sdkspecz.SdkFuncs {
 	return c.funcs
 }
 
 // Sample returns a documentation sample value for an API, Func, or Schema.
 func (c *I6Client) Sample(target any) any {
-	return apicollectionz.Sample(target)
+	return sdkspecz.Sample(target)
 }
 
 // DecsuiteUrl returns the configured DecSuite base URL.
