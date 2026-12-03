@@ -3,7 +3,7 @@ package forgepysdkfunc_test
 import (
 	"testing"
 
-	"github.com/infinity6-ai/i6sdk/apicollectionz/apicollectionz"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepysdkfunc"
 	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/dash/relevancefashiondashfunnel"
@@ -109,7 +109,7 @@ func TestUnitExtractTypedefs(t *testing.T) {
 
 func TestUnitAllSdkFuncs(t *testing.T) {
 	ctx := t.Context()
-	funcs := apicollectionz.Funcs()
+	funcs := sdkspecz.Funcs()
 	require.NotEmpty(t, funcs)
 	for _, fn := range funcs {
 		parsed := forgepysdkfunc.NewSdk().ParseSdkFunc(ctx, fn)

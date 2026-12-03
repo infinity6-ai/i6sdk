@@ -12,7 +12,7 @@ import (
 	"time"
 
 	"github.com/infinity6-ai/gox/routez/apiz"
-	"github.com/infinity6-ai/i6sdk/apicollectionz/apicollectionz"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapidatasettokenaccesscreate"
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapidatasettokenrefresh"
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapiauthrefresh"
@@ -243,7 +243,7 @@ func TestUnitSilentUserTokenRenewal(t *testing.T) {
 	t.Run("Returns valid cached access token without API call", func(t *testing.T) {
 		store := tokenstore.NewMemory()
 		var apiCalls int32
-		apis := &apicollectionz.SdkApis{
+		apis := &sdkspecz.SdkApis{
 			Invoker: func(_ context.Context, _ apiz.Api) (int, error) {
 				atomic.AddInt32(&apiCalls, 1)
 				return 200, nil
@@ -266,7 +266,7 @@ func TestUnitSilentUserTokenRenewal(t *testing.T) {
 	t.Run("Silently refreshes expired access token", func(t *testing.T) {
 		store := tokenstore.NewMemory()
 		var refreshCalls int32
-		apis := &apicollectionz.SdkApis{
+		apis := &sdkspecz.SdkApis{
 			Invoker: func(_ context.Context, api apiz.Api) (int, error) {
 				if rApi, ok := api.(*userapiauthrefresh.Api); ok {
 					atomic.AddInt32(&refreshCalls, 1)
@@ -307,7 +307,7 @@ func TestUnitSilentUserTokenRenewal(t *testing.T) {
 	t.Run("Double-checked locking deduplicates concurrent refreshes", func(t *testing.T) {
 		store := tokenstore.NewMemory()
 		var refreshCalls int32
-		apis := &apicollectionz.SdkApis{
+		apis := &sdkspecz.SdkApis{
 			Invoker: func(_ context.Context, api apiz.Api) (int, error) {
 				if rApi, ok := api.(*userapiauthrefresh.Api); ok {
 					atomic.AddInt32(&refreshCalls, 1)
@@ -356,7 +356,7 @@ func TestUnitSilentUserTokenRenewal(t *testing.T) {
 
 	t.Run("401 error clears user token", func(t *testing.T) {
 		store := tokenstore.NewMemory()
-		apis := &apicollectionz.SdkApis{
+		apis := &sdkspecz.SdkApis{
 			Invoker: func(_ context.Context, _ apiz.Api) (int, error) {
 				return 401, fmt.Errorf("invalid refresh token")
 			},
@@ -385,7 +385,7 @@ func TestUnitDatasetTokenDerivation(t *testing.T) {
 	t.Run("Derives dataset token using user access token", func(t *testing.T) {
 		store := tokenstore.NewMemory()
 		var derivationCalls int32
-		apis := &apicollectionz.SdkApis{
+		apis := &sdkspecz.SdkApis{
 			Invoker: func(_ context.Context, api apiz.Api) (int, error) {
 				if dApi, ok := api.(*userapidatasettokenaccesscreate.Api); ok {
 					atomic.AddInt32(&derivationCalls, 1)
@@ -431,7 +431,7 @@ func TestUnitDatasetTokenDerivation(t *testing.T) {
 		privKeyB64 := base64.RawURLEncoding.EncodeToString(privKey)
 
 		var robotCalls int32
-		apis := &apicollectionz.SdkApis{
+		apis := &sdkspecz.SdkApis{
 			Invoker: func(_ context.Context, api apiz.Api) (int, error) {
 				if rApi, ok := api.(*userapidatasettokenrefresh.Api); ok {
 					atomic.AddInt32(&robotCalls, 1)
@@ -488,7 +488,7 @@ func TestUnitIngestToken(t *testing.T) {
 	t.Run("Explicit Offline mode skips server check", func(t *testing.T) {
 		store := tokenstore.NewMemory()
 		serverCalled := false
-		apis := &apicollectionz.SdkApis{
+		apis := &sdkspecz.SdkApis{
 			Invoker: func(_ context.Context, _ apiz.Api) (int, error) {
 				serverCalled = true
 				return 500, fmt.Errorf("should not be called in offline mode")

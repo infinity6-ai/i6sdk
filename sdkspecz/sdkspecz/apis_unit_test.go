@@ -1,21 +1,21 @@
-package apicollectionz_test
+package sdkspecz_test
 
 import (
 	"context"
 	"testing"
 
 	"github.com/infinity6-ai/gox/routez/apiz"
-	"github.com/infinity6-ai/i6sdk/apicollectionz/apicollectionz"
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapidatasetlist"
 	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapigeturl"
 	"github.com/infinity6-ai/i6sdk/apipipez/pipezget"
 	"github.com/infinity6-ai/i6sdk/apitfz/tfzapimodelpredict"
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapiauthme"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/stretchr/testify/require"
 )
 
 func TestUnitApis(t *testing.T) {
-	apis := apicollectionz.Apis()
+	apis := sdkspecz.Apis()
 	require.NotEmpty(t, apis)
 
 	expectedIds := []string{
@@ -47,7 +47,7 @@ func TestUnitApis(t *testing.T) {
 
 	check := func(t *testing.T, s testScenario) {
 		t.Helper()
-		api := apicollectionz.Api(s.apiId)
+		api := sdkspecz.Api(s.apiId)
 		require.NotNil(t, api)
 		spec := api.ApiSpec()
 		require.Equal(t, s.apiId, spec.Id)
@@ -64,13 +64,13 @@ func TestUnitApis(t *testing.T) {
 
 func TestUnitApiNotFound(t *testing.T) {
 	require.Panics(t, func() {
-		apicollectionz.Api("non-existent-api-id")
+		sdkspecz.Api("non-existent-api-id")
 	})
 }
 
 func TestUnitSdkApisMethodShadowing(t *testing.T) {
 	called := false
-	apis := &apicollectionz.SdkApis{
+	apis := &sdkspecz.SdkApis{
 		Invoker: func(ctx context.Context, api apiz.Api) (int, error) {
 			called = true
 			return 200, nil
@@ -85,7 +85,7 @@ func TestUnitSdkApisMethodShadowing(t *testing.T) {
 
 func TestUnitSdkApisGroupAccessors(t *testing.T) {
 	calledPath := ""
-	apis := apicollectionz.NewApis(func(ctx context.Context, api apiz.Api) (int, error) {
+	apis := sdkspecz.NewApis(func(ctx context.Context, api apiz.Api) (int, error) {
 		calledPath = api.ApiSpec().Path
 		return 201, nil
 	})
@@ -134,16 +134,16 @@ func TestUnitSdkApisGroupAccessors(t *testing.T) {
 }
 
 func TestUnitApiGroup(t *testing.T) {
-	require.Equal(t, "user", apicollectionz.ApiGroup("user-auth-me"))
-	require.Equal(t, "dataset", apicollectionz.ApiGroup("dsz-list-datasets"))
-	require.Equal(t, "ingest", apicollectionz.ApiGroup("ingestz-get-url"))
-	require.Equal(t, "pipe", apicollectionz.ApiGroup("pipez-list"))
-	require.Equal(t, "tf", apicollectionz.ApiGroup("tfz-model-predict"))
-	require.Equal(t, "", apicollectionz.ApiGroup("non-existent-api"))
+	require.Equal(t, "user", sdkspecz.ApiGroup("user-auth-me"))
+	require.Equal(t, "dataset", sdkspecz.ApiGroup("dsz-list-datasets"))
+	require.Equal(t, "ingest", sdkspecz.ApiGroup("ingestz-get-url"))
+	require.Equal(t, "pipe", sdkspecz.ApiGroup("pipez-list"))
+	require.Equal(t, "tf", sdkspecz.ApiGroup("tfz-model-predict"))
+	require.Equal(t, "", sdkspecz.ApiGroup("non-existent-api"))
 
-	for _, api := range apicollectionz.Apis() {
+	for _, api := range sdkspecz.Apis() {
 		spec := api.ApiSpec()
-		grp := apicollectionz.ApiGroup(spec.Id)
+		grp := sdkspecz.ApiGroup(spec.Id)
 		require.NotEmpty(t, grp, "api %s must have a registered group", spec.Id)
 	}
 }

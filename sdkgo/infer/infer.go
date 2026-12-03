@@ -9,7 +9,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/infinity6-ai/gox/commonz/validation/checked"
-	"github.com/infinity6-ai/i6sdk/apicollectionz/apicollectionz"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapimodelget"
 	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapieventevent"
 	"github.com/infinity6-ai/i6sdk/apitfz/tfzapimodelpredict"
@@ -51,13 +51,13 @@ type SelectOptions struct {
 
 // Options configures the Infer client runner.
 type Options struct {
-	Apis       *apicollectionz.SdkApis
+	Apis       *sdkspecz.SdkApis
 	Downloader *fszcache.Downloader
 }
 
 // Client coordinates local candidate generation, remote model prediction, and hydration.
 type Client struct {
-	apis       *apicollectionz.SdkApis
+	apis       *sdkspecz.SdkApis
 	downloader *fszcache.Downloader
 }
 

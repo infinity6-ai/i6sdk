@@ -12,7 +12,7 @@ import (
 	"github.com/infinity6-ai/gox/commonz/validation/checker"
 	"github.com/infinity6-ai/gox/schemaz/schemamold"
 	"github.com/infinity6-ai/gox/schemaz/typeastz"
-	"github.com/infinity6-ai/i6sdk/apicollectionz/apicollectionz"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsschema"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesample"
 	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
@@ -123,8 +123,8 @@ func Write(ctx context.Context, sdkFuncs []*moldsdkfunc.SdkFunc) string {
 
 	groupsMap := make(map[string]*funcGroupInfo)
 	for _, fn := range sdkFuncs {
-		grpId := apicollectionz.FuncGroup(fn.Spec.Id)
-		checker.True(grpId != "", "sdkfunc %q has no registered group in apicollectionz; please add it to an SdkFunc group in apicollectionz/sdkfuncs.go", fn.Spec.Id)
+		grpId := sdkspecz.FuncGroup(fn.Spec.Id)
+		checker.True(grpId != "", "sdkfunc %q has no registered group in sdkspecz; please add it to an SdkFunc group in sdkspecz/sdkfuncs.go", fn.Spec.Id)
 		gi, ok := groupsMap[grpId]
 		if !ok {
 			gi = &funcGroupInfo{

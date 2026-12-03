@@ -10,7 +10,7 @@ require (
 	github.com/infinity6-ai/gox/httpz v0.0.88
 	github.com/infinity6-ai/gox/routez v0.0.88
 	github.com/infinity6-ai/gox/schemaz v0.0.88
-	github.com/infinity6-ai/i6sdk/apicollectionz v0.0.36
+	github.com/infinity6-ai/i6sdk/sdkspecz v0.0.36
 	github.com/infinity6-ai/i6sdk/apidatasetz v0.0.36
 	github.com/infinity6-ai/i6sdk/apiingestz v0.0.36
 	github.com/infinity6-ai/i6sdk/apipipez v0.0.36

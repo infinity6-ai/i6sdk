@@ -6,7 +6,7 @@ import (
 	"github.com/infinity6-ai/gox/routez/apispecz"
 	"github.com/infinity6-ai/gox/routez/apiz"
 	"github.com/infinity6-ai/gox/routez/sampleroutez/routezsamplefraction"
-	"github.com/infinity6-ai/i6sdk/apicollectionz/apicollectionz"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepyapi"
 	"github.com/stretchr/testify/require"
 )
@@ -24,7 +24,7 @@ func TestUnitFractionSample(t *testing.T) {
 
 func TestUnitAllApis(t *testing.T) {
 	ctx := t.Context()
-	apis := apicollectionz.Apis()
+	apis := sdkspecz.Apis()
 	require.NotEmpty(t, apis)
 	for _, api := range apis {
 		expected := forgepyapi.NewSdk().ParseApi(ctx, api)

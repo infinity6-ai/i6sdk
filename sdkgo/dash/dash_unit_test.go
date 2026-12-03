@@ -12,7 +12,7 @@ import (
 
 	"github.com/infinity6-ai/gox/commonz/urlz"
 	"github.com/infinity6-ai/gox/routez/apiz"
-	"github.com/infinity6-ai/i6sdk/apicollectionz/apicollectionz"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapisignedurl"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/dash/relevancefashiondashfunnel"
@@ -138,7 +138,7 @@ func TestUnitDashSignedUrlResolution(t *testing.T) {
 	defer os.RemoveAll(tmpDir)
 
 	var signedUrlCalled bool
-	apis := &apicollectionz.SdkApis{
+	apis := &sdkspecz.SdkApis{
 		Invoker: func(_ context.Context, api apiz.Api) (int, error) {
 			if sApi, ok := api.(*dszapisignedurl.Api); ok {
 				signedUrlCalled = true
@@ -190,7 +190,7 @@ func TestUnitDashExecuteSdkFunc(t *testing.T) {
 	}))
 	defer ts.Close()
 
-	apis := &apicollectionz.SdkApis{
+	apis := &sdkspecz.SdkApis{
 		Invoker: func(_ context.Context, api apiz.Api) (int, error) {
 			if sApi, ok := api.(*dszapisignedurl.Api); ok {
 				require.NotEmpty(t, sApi.Req.Payload.Paths)

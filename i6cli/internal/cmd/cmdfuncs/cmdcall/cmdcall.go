@@ -10,7 +10,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/infinity6-ai/gox/commonz/logz"
-	"github.com/infinity6-ai/i6sdk/apicollectionz/apicollectionz"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/clipartitions"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
@@ -24,13 +24,13 @@ type tlogger logz.Type
 var logger = logz.Create(tlogger(true))
 
 func resolveFuncId(query string) (sdkfuncz.Func, error) {
-	funcs := apicollectionz.Funcs()
+	funcs := sdkspecz.Funcs()
 	if strings.Contains(query, "/") {
 		parts := strings.SplitN(query, "/", 2)
 		grp, action := strings.ToLower(parts[0]), strings.ToLower(parts[1])
 		for _, fn := range funcs {
 			id := fn.SdkFuncSpec().Id
-			if apicollectionz.FuncGroup(id) == grp {
+			if sdkspecz.FuncGroup(id) == grp {
 				cleanAction := strings.TrimPrefix(strings.TrimPrefix(id, "product-"), grp+"-")
 				if strings.EqualFold(id, action) ||
 					strings.EqualFold(cleanAction, action) ||
@@ -232,7 +232,7 @@ func New(ctx context.Context) *cobra.Command {
 			_ = fnType // just to see types if debugging needed
 			// Let's rely on JSON unmarshal against the empty template, but since it's an interface,
 			// we need to get a new instance of the concrete type!
-			// Actually, apicollectionz.SdkFunc returns a new instance every time in List().
+			// Actually, sdkspecz.SdkFunc returns a new instance every time in List().
 			// Wait, List() returns new instances! So fnTemplate is already a fresh pointer!
 			fn := fnTemplate
 			if err := json.Unmarshal(envelopeBytes, fn); err != nil {
