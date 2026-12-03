@@ -372,14 +372,15 @@ When `sdkgoblasting` is green and passing all tests:
 
 * **Phase 1.1 (Scaffolding & Workspace Wiring)**: Create `sdkgoblasting/go.mod`, register it in `build.sh` and `go.work`, and verify `./comp.sh sdkgoblasting test` passes on an initial skeleton.
 * **Phase 1.2 (Merged Catalog `sdkapis`)**: Port all API and SdkFunc definitions into `sdkgoblasting/sdkapis`, run `mold apisgen` to generate delegation methods, and verify unit tests pass.
-* **Phase 1.3 (Internal Utilities)**: Port `internal/sqlitez` and `internal/fszcache` into `sdkgoblasting/internal/`, update imports, and verify their unit tests pass.
-* **Phase 1.4 (Port `tokenstore`)**: Port `tokenstore` (SQLite and memory store implementations) into `sdkgoblasting/tokenstore/` and verify unit tests pass.
-* **Phase 1.5 (Port `tokens`)**: Port `tokens.Manager` into `sdkgoblasting/tokens/`, rewire dependencies to `sdkapis` and `tokenstore`, and verify unit tests pass.
-* **Phase 1.6 (Port `dash`)**: Port the Dash SQLite analytical query engine into `sdkgoblasting/dash/`, rewire to `sdkapis` and internal caches, and verify unit tests pass.
-* **Phase 1.7 (Port `infer`)**: Port the ML inference runner into `sdkgoblasting/infer/`, rewire to `sdkapis` and internal caches, and verify unit tests pass.
-* **Phase 1.8 (Port `ingest`)**: Port the streaming ingestion client into `sdkgoblasting/ingest/`, rewire to `sdkapis`, and verify unit tests pass.
-* **Phase 1.9 (Root `Sdk` & `SdkConfig` Container)**: Implement `SdkConfig` presets and the hand-written `Sdk` container wiring all functional groups (`Infer()`, `Dash()`, `Ingest()`, `Tokens()`, `Relevance()`, `Apis()`).
-* **Phase 1.10 (Verification & End-to-End Testing)**: Write integration and unit tests for `Sdk(SdkConfig)` verifying all functional groups and ensuring `./comp.sh sdkgoblasting test` is 100% green while existing monorepo tests remain unaffected.
+* **Phase 1.3 (Port `internal/sqlitez`)**: Port SQLite connection and schema management utilities into `sdkgoblasting/internal/sqlitez/` and verify unit tests pass.
+* **Phase 1.4 (Port `internal/fszcache`)**: Port filesystem caching, asset downloading, and synchronization utilities into `sdkgoblasting/internal/fszcache/` and verify unit tests pass.
+* **Phase 1.5 (Port `tokenstore`)**: Port `tokenstore` (SQLite and memory store implementations) into `sdkgoblasting/tokenstore/` and verify unit tests pass.
+* **Phase 1.6 (Port `tokens`)**: Port `tokens.Manager` into `sdkgoblasting/tokens/`, rewire dependencies to `sdkapis` and `tokenstore`, and verify unit tests pass.
+* **Phase 1.7 (Port `dash`)**: Port the Dash SQLite analytical query engine into `sdkgoblasting/dash/`, rewire to `sdkapis` and internal caches, and verify unit tests pass.
+* **Phase 1.8 (Port `infer`)**: Port the ML inference runner into `sdkgoblasting/infer/`, rewire to `sdkapis` and internal caches, and verify unit tests pass.
+* **Phase 1.9 (Port `ingest`)**: Port the streaming ingestion client into `sdkgoblasting/ingest/`, rewire to `sdkapis`, and verify unit tests pass.
+* **Phase 1.10 (Root `Sdk` & `SdkConfig` Container)**: Implement `SdkConfig` presets and the hand-written `Sdk` container wiring all functional groups (`Infer()`, `Dash()`, `Ingest()`, `Tokens()`, `Relevance()`, `Apis()`).
+* **Phase 1.11 (Verification & End-to-End Testing)**: Write integration and unit tests for `Sdk(SdkConfig)` verifying all functional groups and ensuring `./comp.sh sdkgoblasting test` is 100% green while existing monorepo tests remain unaffected.
 
 ### Phase 2: Atomic Cutover to `sdkgo`
 1. Delete `apicollectionz/` and legacy `sdkgo/`.
