@@ -193,72 +193,84 @@ func (c *Client) Tokens() *tokens.Manager {
 func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 	switch f := fn.(type) {
 	case *authzsignin.Func:
-		if f.Req == nil || f.Req.Input == nil {
-			return 400, fmt.Errorf("auth: sign-in input is required")
-		}
-		tok, err := c.SignIn(ctx, f.Req.Input.Email, f.Req.Input.Password)
-		if err != nil {
-			return 401, err
-		}
-		f.Resp = &authzsignin.Resp{
-			Output: &authzsignin.RespOutput{
-				UserAccessToken:  tok.UserAccessToken,
-				UserRefreshToken: tok.UserRefreshToken,
-				UserId:           tok.UserId,
-				ExpiresAt:        tok.ExpiresAt,
-			},
-		}
-		return 200, nil
-
+		return c.executeSignIn(ctx, f)
 	case *authzsignout.Func:
-		if err := c.SignOut(ctx); err != nil {
-			return 500, err
-		}
-		f.Resp = &authzsignout.Resp{
-			Output: &authzsignout.RespOutput{
-				Ok: true,
-			},
-		}
-		return 200, nil
-
+		return c.executeSignOut(ctx, f)
 	case *authzsignup.Func:
-		if f.Req == nil || f.Req.Input == nil {
-			return 400, fmt.Errorf("auth: sign-up input is required")
-		}
-		res, err := c.SignUp(ctx, f.Req.Input.Email, f.Req.Input.Password)
-		if err != nil {
-			return 400, err
-		}
-		status := "ok"
-		if res != nil {
-			status = res.Status
-		}
-		f.Resp = &authzsignup.Resp{
-			Output: &authzsignup.RespOutput{
-				Status: status,
-			},
-		}
-		return 200, nil
-
+		return c.executeSignUp(ctx, f)
 	case *authzme.Func:
-		profile, err := c.Me(ctx)
-		if err != nil {
-			return 500, err
-		}
-		if profile == nil {
-			return 401, fmt.Errorf("auth: unauthorized or no active session")
-		}
-		f.Resp = &authzme.Resp{
-			Output: &authzme.RespOutput{
-				UserId:        profile.UserId,
-				EmailRedacted: profile.EmailRedacted,
-				Providers:     profile.Providers,
-				CreatedAt:     profile.CreatedAt,
-			},
-		}
-		return 200, nil
-
+		return c.executeMe(ctx, f)
 	default:
 		return 400, fmt.Errorf("auth: unsupported sdkfunc type %T (id %q)", fn, fn.SdkFuncSpec().Id)
 	}
+}
+
+func (c *Client) executeSignIn(ctx context.Context, f *authzsignin.Func) (int, error) {
+	if f.Req == nil || f.Req.Input == nil {
+		return 400, fmt.Errorf("auth: sign-in input is required")
+	}
+	tok, err := c.SignIn(ctx, f.Req.Input.Email, f.Req.Input.Password)
+	if err != nil {
+		return 401, err
+	}
+	f.Resp = &authzsignin.Resp{
+		Output: &authzsignin.RespOutput{
+			UserAccessToken:  tok.UserAccessToken,
+			UserRefreshToken: tok.UserRefreshToken,
+			UserId:           tok.UserId,
+			ExpiresAt:        tok.ExpiresAt,
+		},
+	}
+	return 200, nil
+}
+
+func (c *Client) executeSignOut(ctx context.Context, f *authzsignout.Func) (int, error) {
+	if err := c.SignOut(ctx); err != nil {
+		return 500, err
+	}
+	f.Resp = &authzsignout.Resp{
+		Output: &authzsignout.RespOutput{
+			Ok: true,
+		},
+	}
+	return 200, nil
+}
+
+func (c *Client) executeSignUp(ctx context.Context, f *authzsignup.Func) (int, error) {
+	if f.Req == nil || f.Req.Input == nil {
+		return 400, fmt.Errorf("auth: sign-up input is required")
+	}
+	res, err := c.SignUp(ctx, f.Req.Input.Email, f.Req.Input.Password)
+	if err != nil {
+		return 400, err
+	}
+	status := "ok"
+	if res != nil {
+		status = res.Status
+	}
+	f.Resp = &authzsignup.Resp{
+		Output: &authzsignup.RespOutput{
+			Status: status,
+		},
+	}
+	return 200, nil
+}
+
+func (c *Client) executeMe(ctx context.Context, f *authzme.Func) (int, error) {
+	profile, err := c.Me(ctx)
+	if err != nil {
+		return 500, err
+	}
+	if profile == nil {
+		return 401, fmt.Errorf("auth: unauthorized or no active session")
+	}
+	f.Resp = &authzme.Resp{
+		Output: &authzme.RespOutput{
+			UserId:        profile.UserId,
+			EmailRedacted: profile.EmailRedacted,
+			Providers:     profile.Providers,
+			CreatedAt:     profile.CreatedAt,
+		},
+	}
+	return 200, nil
 }

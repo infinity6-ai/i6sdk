@@ -215,39 +215,46 @@ func (c *Client) QueryInto(ctx context.Context, target any, opts QueryOptions) e
 // Execute runs an analytical sdkfuncz.Func workflow function through the Dash SQLite execution pipeline.
 func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 	if q, ok := fn.(*dashzquery.Func); ok {
-		if q.Req == nil || q.Req.Input == nil {
-			return 400, fmt.Errorf("dash: query input is required")
-		}
-		var partitions map[string]string
-		if q.Req.Partitions != nil {
-			partitions = q.Req.Partitions.Partitions
-		}
-		opts := QueryOptions{
-			Dataset:    q.Req.Input.Dataset.Get(),
-			DashName:   q.Req.Input.DashName,
-			Partitions: partitions,
-			Params:     q.Req.Input.Params,
-		}
-		rawRet, err := c.QueryRaw(ctx, opts)
-		if err != nil {
-			return 500, err
-		}
-		var rows []any
-		if len(rawRet) > 0 {
-			if err := json.Unmarshal(rawRet, &rows); err != nil {
-				var single any
-				_ = json.Unmarshal(rawRet, &single)
-				rows = []any{single}
-			}
-		}
-		q.Resp = &dashzquery.Resp{
-			Output: &dashzquery.RespOutput{
-				Rows: rows,
-			},
-		}
-		return 200, nil
+		return c.executeQuery(ctx, q)
 	}
+	return c.executeGeneric(ctx, fn)
+}
 
+func (c *Client) executeQuery(ctx context.Context, q *dashzquery.Func) (int, error) {
+	if q.Req == nil || q.Req.Input == nil {
+		return 400, fmt.Errorf("dash: query input is required")
+	}
+	var partitions map[string]string
+	if q.Req.Partitions != nil {
+		partitions = q.Req.Partitions.Partitions
+	}
+	opts := QueryOptions{
+		Dataset:    q.Req.Input.Dataset.Get(),
+		DashName:   q.Req.Input.DashName,
+		Partitions: partitions,
+		Params:     q.Req.Input.Params,
+	}
+	rawRet, err := c.QueryRaw(ctx, opts)
+	if err != nil {
+		return 500, err
+	}
+	var rows []any
+	if len(rawRet) > 0 {
+		if err := json.Unmarshal(rawRet, &rows); err != nil {
+			var single any
+			_ = json.Unmarshal(rawRet, &single)
+			rows = []any{single}
+		}
+	}
+	q.Resp = &dashzquery.Resp{
+		Output: &dashzquery.RespOutput{
+			Rows: rows,
+		},
+	}
+	return 200, nil
+}
+
+func (c *Client) executeGeneric(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 	spec := fn.SdkFuncSpec()
 	if spec.Id == "" {
 		return 400, fmt.Errorf("dash: sdkfunc spec id is empty")
