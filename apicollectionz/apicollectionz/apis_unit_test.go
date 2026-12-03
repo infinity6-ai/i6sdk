@@ -7,6 +7,10 @@ import (
 	"github.com/infinity6-ai/gox/routez/apiz"
 	"github.com/infinity6-ai/i6sdk/apicollectionz/apicollectionz"
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapidatasetlist"
+	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapigeturl"
+	"github.com/infinity6-ai/i6sdk/apipipez/pipezget"
+	"github.com/infinity6-ai/i6sdk/apitfz/tfzapimodelpredict"
+	"github.com/infinity6-ai/i6sdk/apiuserz/userapiauthme"
 	"github.com/stretchr/testify/require"
 )
 
@@ -77,4 +81,69 @@ func TestUnitSdkApisMethodShadowing(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, 200, code)
 	require.True(t, called)
+}
+
+func TestUnitSdkApisGroupAccessors(t *testing.T) {
+	calledPath := ""
+	apis := apicollectionz.NewApis(func(ctx context.Context, api apiz.Api) (int, error) {
+		calledPath = api.ApiSpec().Path
+		return 201, nil
+	})
+
+	require.NotNil(t, apis.User())
+	require.NotNil(t, apis.Dataset())
+	require.NotNil(t, apis.Ingest())
+	require.NotNil(t, apis.Pipe())
+	require.NotNil(t, apis.Tf())
+
+	// Test User group
+	code, err := apis.User().AuthMe(context.Background(), &userapiauthme.Api{})
+	require.NoError(t, err)
+	require.Equal(t, 201, code)
+	require.Equal(t, "/api/userz/auth/me", calledPath)
+	require.NotEmpty(t, apis.User().Apis())
+
+	// Test Dataset group
+	code, err = apis.Dataset().ListDatasets(context.Background(), &dszapidatasetlist.Api{})
+	require.NoError(t, err)
+	require.Equal(t, 201, code)
+	require.NotEmpty(t, apis.Dataset().Apis())
+
+	// Test Ingest group
+	code, err = apis.Ingest().GetUrl(context.Background(), &ingestzapigeturl.Api{})
+	require.NoError(t, err)
+	require.Equal(t, 201, code)
+	require.NotEmpty(t, apis.Ingest().Apis())
+
+	// Test Pipe group
+	code, err = apis.Pipe().Get(context.Background(), &pipezget.Api{})
+	require.NoError(t, err)
+	require.Equal(t, 201, code)
+	require.NotEmpty(t, apis.Pipe().Apis())
+
+	// Test Tf group
+	code, err = apis.Tf().ModelPredict(context.Background(), &tfzapimodelpredict.Api{})
+	require.NoError(t, err)
+	require.Equal(t, 201, code)
+	require.NotEmpty(t, apis.Tf().Apis())
+
+	// Test Total List aggregation
+	allList := apis.List()
+	totalCount := len(apis.User().Apis()) + len(apis.Dataset().Apis()) + len(apis.Ingest().Apis()) + len(apis.Pipe().Apis()) + len(apis.Tf().Apis()) + 1 // includes routezsamplefraction
+	require.Equal(t, totalCount, len(allList))
+}
+
+func TestUnitApiGroup(t *testing.T) {
+	require.Equal(t, "user", apicollectionz.ApiGroup("user-auth-me"))
+	require.Equal(t, "dataset", apicollectionz.ApiGroup("dsz-list-datasets"))
+	require.Equal(t, "ingest", apicollectionz.ApiGroup("ingestz-get-url"))
+	require.Equal(t, "pipe", apicollectionz.ApiGroup("pipez-list"))
+	require.Equal(t, "tf", apicollectionz.ApiGroup("tfz-model-predict"))
+	require.Equal(t, "", apicollectionz.ApiGroup("non-existent-api"))
+
+	for _, api := range apicollectionz.Apis() {
+		spec := api.ApiSpec()
+		grp := apicollectionz.ApiGroup(spec.Id)
+		require.NotEmpty(t, grp, "api %s must have a registered group", spec.Id)
+	}
 }

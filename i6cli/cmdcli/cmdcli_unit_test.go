@@ -43,7 +43,6 @@ func TestUnitCmdcli(t *testing.T) {
 		require.Contains(t, out, "I6_CLI_CONFIG_DIR")
 		require.Contains(t, out, "I6_CLI_CONFIG_PROFILE")
 		require.Contains(t, out, "I6_CLI_CONFIG_JSON")
-		require.Contains(t, out, "I6_CLI_DATASET")
 		require.Contains(t, out, "I6_CLI_HTTP_TRACE_DIR")
 		require.Contains(t, out, "I6_CLI_HTTP_EXEC")
 		require.Contains(t, out, "I6_LOGZ_NO_COLOR")
@@ -70,6 +69,18 @@ func TestUnitCmdcli(t *testing.T) {
 		code := cmdcli.ExecuteWithCode(t.Context(), cmd)
 		require.Equal(t, exitcode.Success, code)
 		require.Equal(t, "main\n", buf.String())
+	})
+
+	t.Run("Whoami help executes through root command", func(t *testing.T) {
+		cmd := cmdcli.Prepare(t.Context())
+		buf := new(bytes.Buffer)
+		cmd.SetOut(buf)
+		cmd.SetArgs([]string{"whoami", "--help"})
+
+		code := cmdcli.ExecuteWithCode(t.Context(), cmd)
+		require.Equal(t, exitcode.Success, code)
+		require.Contains(t, buf.String(), "whoami")
+		require.Contains(t, buf.String(), "auth me")
 	})
 
 	t.Run("Auth status executes through root command", func(t *testing.T) {

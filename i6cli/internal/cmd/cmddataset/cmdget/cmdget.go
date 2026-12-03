@@ -28,7 +28,7 @@ func New(ctx context.Context) *cobra.Command {
 		Long: `Queries the dataset service to display metadata, active solution domains,
 and configuration for the specified dataset.
 
-If --dataset is omitted, uses the default dataset configured for the active profile or I6_CLI_DATASET.`,
+If --dataset is omitted, uses the default dataset configured for the active profile.`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		Args:          cobra.NoArgs,
@@ -120,7 +120,7 @@ If --dataset is omitted, uses the default dataset configured for the active prof
 		},
 	}
 
-	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or I6_CLI_DATASET)")
+	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or default_dataset)")
 
 	return cmd
 }

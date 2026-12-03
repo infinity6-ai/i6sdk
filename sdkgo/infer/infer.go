@@ -198,7 +198,7 @@ func (c *Client) ResolveSqliteUrl(ctx context.Context, opts QueryOptions) (strin
 		},
 	}
 
-	status, err := c.apis.DszModelGet(ctx, api)
+	status, err := c.apis.Dataset().ModelGet(ctx, api)
 	if err != nil || status < 200 || status >= 300 || api.Resp == nil || api.Resp.Payload == nil {
 		return "", fmt.Errorf("infer: failed to get model metadata for %s (status %d): %w", opts.ModelName, status, err)
 	}
@@ -324,7 +324,7 @@ func (c *Client) Run(ctx context.Context, opts QueryOptions) (map[string]any, er
 		},
 	}
 
-	status, err := c.apis.TfzModelPredict(ctx, predictApi)
+	status, err := c.apis.Tf().ModelPredict(ctx, predictApi)
 	if err != nil || status < 200 || status >= 300 || predictApi.Resp == nil || predictApi.Resp.Payload == nil {
 		return nil, fmt.Errorf("infer: model prediction API failed (status %d): %w", status, err)
 	}
@@ -606,6 +606,6 @@ func (c *Client) sendRecEvent(
 		eventApi == "ingestzEventRelevanceFashionEvent" ||
 		eventApi == "ingestz_event_relevance_fashion_event" ||
 		eventApi == "ingestz-event-relevance-fashion-event" {
-		_, _ = c.apis.IngestzEventRelevanceFashionEvent(ctx, api)
+		_, _ = c.apis.Ingest().EventRelevanceFashionEvent(ctx, api)
 	}
 }

@@ -139,7 +139,7 @@ func newActivateBatchIngestCmd(ctx context.Context) *cobra.Command {
 		},
 	}
 
-	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or I6_CLI_DATASET)")
+	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or default_dataset)")
 	return cmd
 }
 
@@ -221,7 +221,7 @@ func newActivateMainCmd(ctx context.Context) *cobra.Command {
 		},
 	}
 
-	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or I6_CLI_DATASET)")
+	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or default_dataset)")
 	return cmd
 }
 
@@ -303,7 +303,7 @@ func newDeactivateBatchIngestCmd(ctx context.Context) *cobra.Command {
 		},
 	}
 
-	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or I6_CLI_DATASET)")
+	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or default_dataset)")
 	return cmd
 }
 
@@ -385,6 +385,6 @@ func newDeactivateMainCmd(ctx context.Context) *cobra.Command {
 		},
 	}
 
-	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or I6_CLI_DATASET)")
+	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or default_dataset)")
 	return cmd
 }

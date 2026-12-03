@@ -96,7 +96,11 @@ class Dash {
       ? `i6tb://${table}/${partStr}/sqlite.bin`
       : `i6tb://${table}/sqlite.bin`
 
-    const resp = await apis.dszSignedUrl({
+    const signedUrlFn = typeof apis.dataset === 'function'
+      ? (req, opts) => apis.dataset().signedUrl(req, opts)
+      : (req, opts) => apis.dszSignedUrl(req, opts)
+
+    const resp = await signedUrlFn({
       params: { dataset: dataset },
       payload: {
         paths: [

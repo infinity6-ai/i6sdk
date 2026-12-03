@@ -31,7 +31,7 @@ function cmd_ingestion_large() {
 
   ensure_gen_files 10
   local _profile="${I6_CLI_CONFIG_PROFILE:-sandbox}"
-  local _dataset="${I6_CLI_DATASET:-dectest}"
+  local _dataset="${SAMPLE_DATASET:-dectest}"
   local _table="prcbidding-margin-catalog"
 
   echo "======================================================================"
@@ -107,7 +107,7 @@ function cmd_funcs_run() {
   fi
   go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" funcs run "$_func" \
     --partitions "store_id=$_store" \
-    --dataset "${I6_CLI_DATASET:-dectest}" \
+    --dataset "${SAMPLE_DATASET:-dectest}" \
     "$@"
 }
 
@@ -133,7 +133,7 @@ function cmd_infer_run() {
   fi
   go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" infer run "$_model" \
     --partitions "store_id=$_store&version=v1" \
-    --dataset "${I6_CLI_DATASET:-dectest}" \
+    --dataset "${SAMPLE_DATASET:-dectest}" \
     "$@"
 }
 
@@ -151,7 +151,7 @@ function cmd_apis_call() {
   local _api="${1?"api_id is required"}"
   shift
   go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" apis call "$_api" \
-    --dataset "${I6_CLI_DATASET:-dectest}" \
+    --dataset "${SAMPLE_DATASET:-dectest}" \
     "$@"
 }
 
@@ -172,18 +172,18 @@ function cmd_dash_query() {
   fi
   go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" dash query "$_query" \
     --partitions "store_id=$_store" \
-    --dataset "${I6_CLI_DATASET:-dectest}" \
+    --dataset "${SAMPLE_DATASET:-dectest}" \
     "$@"
 }
 
 function cmd_pipe_list() {
-  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" pipe list --dataset "${I6_CLI_DATASET:-dectest}" "$@"
+  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" pipe list --dataset "${SAMPLE_DATASET:-dectest}" "$@"
 }
 
 function cmd_pipe_get() {
   local _id="${1?"pipeline_id is required"}"
   shift
-  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" pipe get "$_id" --dataset "${I6_CLI_DATASET:-dectest}" "$@"
+  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" pipe get "$_id" --dataset "${SAMPLE_DATASET:-dectest}" "$@"
 }
 
 function cmd_pipe_start_batch() {
@@ -197,7 +197,7 @@ function cmd_pipe_start_batch() {
   go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" pipe start batch-ingest \
     --table "$_table" \
     --ingest-id "$_ingest_id" \
-    --dataset "${I6_CLI_DATASET:-dectest}" \
+    --dataset "${SAMPLE_DATASET:-dectest}" \
     "$@"
 }
 
@@ -207,7 +207,7 @@ function cmd_summary() {
     _table="$1"
     shift
   fi
-  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" ingest summary "$_table" --dataset "${I6_CLI_DATASET:-dectest}" "$@"
+  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" ingest summary "$_table" --dataset "${SAMPLE_DATASET:-dectest}" "$@"
 }
 
 function cmd_status() {
@@ -227,16 +227,16 @@ function cmd_dataset_list() {
 }
 
 function cmd_dataset_get() {
-  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" dataset get --dataset "${I6_CLI_DATASET:-dectest}" "$@"
+  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" dataset get --dataset "${SAMPLE_DATASET:-dectest}" "$@"
 }
 
 function cmd_store_list() {
-  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" dataset store list --dataset "${I6_CLI_DATASET:-dectest}" "$@"
+  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" dataset store list --dataset "${SAMPLE_DATASET:-dectest}" "$@"
 }
 
 function cmd_table_list() {
   local _path="${1:-i6tb://results.relevance-fashion-catalog/}"; shift || true
-  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" dataset table list "$_path" --dataset "${I6_CLI_DATASET:-dectest}" "$@"
+  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" dataset table list "$_path" --dataset "${SAMPLE_DATASET:-dectest}" "$@"
 }
 
 _cmd="${1:-help}"; shift || true

@@ -42,6 +42,22 @@ func TestUnitFuncsList(t *testing.T) {
 		require.NotContains(t, out, "product-relevance-fashion-dash-funnel")
 	})
 
+	t.Run("Filters by group relevance", func(t *testing.T) {
+		cmd := cmdlist.New(t.Context())
+		cmd.PersistentFlags().String("format", "", "Format")
+
+		outBuf := new(bytes.Buffer)
+		cmd.SetOut(outBuf)
+		cmd.SetArgs([]string{"--group", "relevance"})
+
+		err := cmd.ExecuteContext(t.Context())
+		require.NoError(t, err)
+
+		out := outBuf.String()
+		require.Contains(t, out, "product-relevance-fashion-fbt")
+		require.Contains(t, out, "product-relevance-fashion-dash-funnel")
+	})
+
 	t.Run("Emits raw IDs in quiet format", func(t *testing.T) {
 		cmd := cmdlist.New(t.Context())
 		cmd.PersistentFlags().String("format", "", "Format")

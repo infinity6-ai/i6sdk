@@ -155,7 +155,7 @@ func New(ctx context.Context) *cobra.Command {
 		},
 	}
 
-	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or I6_CLI_DATASET)")
+	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or default_dataset)")
 	cmd.Flags().StringVar(&solDomainFlag, "solution-domain", "relevance_fashion", "Solution domain filter (default: relevance_fashion)")
 	cmd.Flags().StringVar(&statusFlag, "status", "", "Filter by pipeline status")
 	cmd.Flags().StringVar(&nameFlag, "name", "", "Filter by pipeline name")

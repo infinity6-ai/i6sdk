@@ -25,6 +25,21 @@ var logger = logz.Create(tlogger(true))
 
 func resolveFuncId(query string) (sdkfuncz.Func, error) {
 	funcs := apicollectionz.Funcs()
+	if strings.Contains(query, "/") {
+		parts := strings.SplitN(query, "/", 2)
+		grp, action := strings.ToLower(parts[0]), strings.ToLower(parts[1])
+		for _, fn := range funcs {
+			id := fn.SdkFuncSpec().Id
+			if apicollectionz.FuncGroup(id) == grp {
+				cleanAction := strings.TrimPrefix(strings.TrimPrefix(id, "product-"), grp+"-")
+				if strings.EqualFold(id, action) ||
+					strings.EqualFold(cleanAction, action) ||
+					strings.HasSuffix(strings.ToLower(id), action) {
+					return fn, nil
+				}
+			}
+		}
+	}
 	for _, fn := range funcs {
 		if fn.SdkFuncSpec().Id == query {
 			return fn, nil
@@ -278,7 +293,7 @@ func New(ctx context.Context) *cobra.Command {
 		},
 	}
 
-	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or I6_CLI_DATASET)")
+	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or default_dataset)")
 	cmd.Flags().StringArrayVar(&partitionsFlags, "partitions", nil, "Partition 'k=v&x=y' pairs (repeatable, or I6_CLI_PARTITIONS)")
 	cmd.Flags().StringVar(&partitionsJsonFlag, "partitions-json", "", "Partition key-values as JSON string or @filepath")
 	cmd.Flags().StringVar(&inputFlag, "input", "", "Function input JSON string or @filepath")

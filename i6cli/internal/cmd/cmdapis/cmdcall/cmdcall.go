@@ -24,6 +24,20 @@ type tlogger logz.Type
 var logger = logz.Create(tlogger(true))
 
 func findApi(id string) (apiz.Api, error) {
+	if strings.Contains(id, "/") {
+		parts := strings.SplitN(id, "/", 2)
+		grp, action := strings.ToLower(parts[0]), strings.ToLower(parts[1])
+		for _, a := range apicollectionz.Apis() {
+			spec := a.ApiSpec()
+			if apicollectionz.ApiGroup(spec.Id) == grp {
+				if strings.EqualFold(spec.Id, action) ||
+					strings.HasSuffix(strings.ToLower(spec.Id), action) ||
+					strings.EqualFold(strings.TrimPrefix(strings.TrimPrefix(spec.Id, grp+"-"), "dsz-"), action) {
+					return a, nil
+				}
+			}
+		}
+	}
 	for _, a := range apicollectionz.Apis() {
 		if strings.EqualFold(a.ApiSpec().Id, id) {
 			return a, nil
@@ -308,7 +322,7 @@ automatically resolving target service, path parameters, and authorization token
 		},
 	}
 
-	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or I6_CLI_DATASET)")
+	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or default_dataset)")
 	cmd.Flags().StringArrayVar(&paramsFlags, "params", nil, "Path parameters as 'k=v&x=y' (repeatable)")
 	cmd.Flags().StringVar(&paramsJsonFlag, "params-json", "", "Path parameters as JSON string or @filepath")
 	cmd.Flags().StringArrayVar(&queryFlags, "query", nil, "Query parameters as 'k=v&x=y' (repeatable)")

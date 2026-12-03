@@ -86,11 +86,29 @@ class I6Sdk {
     Object.defineProperty(apisFn, 'samples', {
       get: () => this._service.apis().samples,
     })
+    Object.defineProperty(apisFn, 'dataset', {
+      get: () => this._service.apis().dataset,
+    })
+    Object.defineProperty(apisFn, 'ingest', {
+      get: () => this._service.apis().ingest,
+    })
+    Object.defineProperty(apisFn, 'pipe', {
+      get: () => this._service.apis().pipe,
+    })
+    Object.defineProperty(apisFn, 'tf', {
+      get: () => this._service.apis().tf,
+    })
+    Object.defineProperty(apisFn, 'user', {
+      get: () => this._service.apis().user,
+    })
     this.apis = apisFn
 
     const funcsFn = () => this._service.funcs()
     Object.defineProperty(funcsFn, 'samples', {
       get: () => this._service.funcs().samples,
+    })
+    Object.defineProperty(funcsFn, 'relevance', {
+      get: () => this._service.funcs().relevance,
     })
     this.funcs = funcsFn
   }

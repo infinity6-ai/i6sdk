@@ -44,6 +44,22 @@ func TestUnitFuncsDescribe(t *testing.T) {
 		require.Contains(t, out, `"sample"`)
 	})
 
+	t.Run("Describes function with scoped group/action syntax", func(t *testing.T) {
+		cmd := cmddescribe.New(t.Context())
+		cmd.PersistentFlags().String("format", "", "Format")
+
+		outBuf := new(bytes.Buffer)
+		cmd.SetOut(outBuf)
+		cmd.SetArgs([]string{"relevance/fashion-fbt"})
+
+		err := cmd.ExecuteContext(t.Context())
+		require.NoError(t, err)
+
+		out := outBuf.String()
+		require.Contains(t, out, "product-relevance-fashion-fbt")
+		require.Contains(t, out, "client_infer")
+	})
+
 	t.Run("Fails with NotFound for unknown function", func(t *testing.T) {
 		cmd := cmddescribe.New(t.Context())
 		cmd.PersistentFlags().String("format", "", "Format")

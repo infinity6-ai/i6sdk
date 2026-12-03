@@ -143,6 +143,56 @@
             assert.deepEqual(sdk.funcs().samples.productRelevanceFashionFbtV1(), fbtSample)
         })
 
+        QUnit.test("grouped apis and funcs provide clean method names and dual syntax", async function (assert) {
+            const sdk = new I6Sdk()
+
+            // 1. Groups exist on sdk.apis via both method and property
+            assert.ok(sdk.apis().user())
+            assert.strictEqual(sdk.apis().user().authMe, sdk.apis.user.authMe)
+            assert.strictEqual(sdk.apis().dataset().listDatasets, sdk.apis.dataset.listDatasets)
+            assert.strictEqual(sdk.apis().ingest().getUrl, sdk.apis.ingest.getUrl)
+            assert.strictEqual(sdk.apis().pipe().get, sdk.apis.pipe.get)
+            assert.strictEqual(sdk.apis().tf().modelPredict, sdk.apis.tf.modelPredict)
+
+            // 2. Clean method names on groups
+            assert.strictEqual(typeof sdk.apis.user.authMe, "function")
+            assert.strictEqual(typeof sdk.apis.dataset.listDatasets, "function")
+            assert.strictEqual(typeof sdk.apis.ingest.getUrl, "function")
+            assert.strictEqual(typeof sdk.apis.pipe.get, "function")
+            assert.strictEqual(typeof sdk.apis.tf.modelPredict, "function")
+
+            // 3. Relevance group on sdk.funcs
+            assert.ok(sdk.funcs().relevance())
+            assert.strictEqual(sdk.funcs().relevance().fashionFbtV1, sdk.funcs.relevance.fashionFbtV1)
+            assert.strictEqual(typeof sdk.funcs.relevance.fashionFbtV1, "function")
+            assert.strictEqual(typeof sdk.funcs.relevance.fashionDashFunnelV1, "function")
+        })
+
+        QUnit.test("grouped samples provide clean method names and dual syntax", async function (assert) {
+            const sdk = new I6Sdk()
+
+            // 1. Grouped API samples via property and method
+            const portalSample = sdk.apis.dataset.samples.createCustomerPortal()
+            assert.deepEqual(portalSample, {
+                params: { dataset: "" },
+                payload: { locale: "", return_url: "" }
+            })
+            assert.deepEqual(sdk.apis().dataset().samples.createCustomerPortal(), portalSample)
+
+            // 2. Grouped Func samples via property and method
+            const fbtSample = sdk.funcs.relevance.samples.fashionFbtV1()
+            assert.deepEqual(fbtSample, {
+                input: {
+                    dataset: "",
+                    session_id: "",
+                    skus: [{ sku_id: "" }],
+                    user_id: ""
+                },
+                partitions: { store_id: "" }
+            })
+            assert.deepEqual(sdk.funcs().relevance().samples.fashionFbtV1(), fbtSample)
+        })
+
     })
 
 })(QUnit)

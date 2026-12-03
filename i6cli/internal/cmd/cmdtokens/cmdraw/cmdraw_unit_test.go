@@ -377,4 +377,47 @@ func TestUnitCmdRaw(t *testing.T) {
 		require.Contains(t, out, "Bounded (Sender-Constrained / PoP)")
 		require.Contains(t, out, "valid")
 	})
+
+	t.Run("Raw check resolves dataset from default_dataset configuration", func(t *testing.T) {
+		pub, priv, err := ed25519.GenerateKey(nil)
+		require.NoError(t, err)
+		keypairB64 := base64.RawURLEncoding.EncodeToString(priv)
+		jtiB64 := base64.RawURLEncoding.EncodeToString(pub)
+
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.URL.Path == "/api/userz/refresh-dataset" {
+				require.NotEmpty(t, r.Header.Get("X-I6-Signature"))
+				w.Header().Set("Content-Type", "application/json")
+				resp := &userapidatasettokenrefresh.RespPayload{
+					AccessToken: "refreshed.env.token",
+					Grants:      14,
+				}
+				_ = json.NewEncoder(w).Encode(resp)
+				return
+			}
+			http.NotFound(w, r)
+		}))
+		defer srv.Close()
+
+		ctx := cliconfig.WithConfigDir(t.Context(), t.TempDir())
+		profile := "default-ds-prof"
+		require.NoError(t, cliconfig.SaveConfig(profile, &cliconfig.Config{UserzUrl: srv.URL, DefaultDataset: "config-resolved-ds"}, ctx))
+
+		cmd := cmdraw.New(ctx)
+		cmd.PersistentFlags().String("profile", profile, "Profile")
+		cmd.PersistentFlags().String("format", "table", "Format")
+
+		outBuf := new(bytes.Buffer)
+		cmd.SetOut(outBuf)
+		cmd.SetArgs([]string{"--profile", profile, "check", keypairB64})
+
+		err = cmd.ExecuteContext(ctx)
+		require.NoError(t, err)
+
+		out := outBuf.String()
+		require.Contains(t, out, "dataset_refresh_key")
+		require.Contains(t, out, "config-resolved-ds")
+		require.Contains(t, out, jtiB64)
+		require.Contains(t, out, "valid")
+	})
 }

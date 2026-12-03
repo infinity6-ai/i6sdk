@@ -271,7 +271,7 @@ func TestUnitClientConstruction(t *testing.T) {
 		api := &userapiauthlogout.Api{
 			Req: &userapiauthlogout.Req{},
 		}
-		status, err := c.Apis().UserAuthLogout(t.Context(), api)
+		status, err := c.Apis().User().AuthLogout(t.Context(), api)
 		require.NoError(t, err)
 		require.Equal(t, http.StatusOK, status)
 	})
@@ -303,7 +303,7 @@ func TestUnitClientConstruction(t *testing.T) {
 		api := &userapiauthlogout.Api{
 			Req: &userapiauthlogout.Req{},
 		}
-		status, err := c.Apis().UserAuthLogout(t.Context(), api)
+		status, err := c.Apis().User().AuthLogout(t.Context(), api)
 		require.NoError(t, err)
 		require.Equal(t, http.StatusOK, status)
 	})
@@ -339,7 +339,7 @@ func TestUnitClientConstruction(t *testing.T) {
 				},
 			},
 		}
-		status, err := c.Apis().DszListStores(t.Context(), api)
+		status, err := c.Apis().Dataset().ListStores(t.Context(), api)
 		require.NoError(t, err)
 		require.Equal(t, http.StatusOK, status)
 	})
@@ -403,7 +403,7 @@ func TestUnitClientConstruction(t *testing.T) {
 			},
 		}
 
-		status, err := c.Funcs().ProductRelevanceFashionDashFunnelV1(t.Context(), fn)
+		status, err := c.Funcs().Relevance().FashionDashFunnelV1(t.Context(), fn)
 		require.NoError(t, err)
 		require.Equal(t, http.StatusOK, status)
 		require.NotNil(t, fn.Resp)
@@ -489,7 +489,7 @@ func TestUnitClientConstruction(t *testing.T) {
 			},
 		}
 
-		status, err := c.Funcs().ProductRelevanceFashionFbtV1(t.Context(), fn)
+		status, err := c.Funcs().Relevance().FashionFbtV1(t.Context(), fn)
 		require.NoError(t, err)
 		require.Equal(t, http.StatusOK, status)
 		require.NotNil(t, fn.Resp)
@@ -540,8 +540,8 @@ func TestUnitClientSamples(t *testing.T) {
 	c, err := client.New(t.Context(), config.Options{})
 	require.NoError(t, err)
 
-	// 1. Api Samples via client.Apis().Samples.<endpoint>()
-	portalSample := c.Apis().Samples.DszCreateCustomerPortal()
+	// 1. Api Samples via client.Apis().Dataset().Samples().<endpoint>()
+	portalSample := c.Apis().Dataset().Samples().CreateCustomerPortal()
 	require.NotNil(t, portalSample)
 	require.Contains(t, portalSample, "params")
 	require.Contains(t, portalSample, "payload")
@@ -549,8 +549,12 @@ func TestUnitClientSamples(t *testing.T) {
 	require.True(t, ok)
 	require.Equal(t, "", params["dataset"])
 
-	// 2. Func Samples via client.Funcs().Samples.<func>()
-	fbtSample := c.Funcs().Samples.ProductRelevanceFashionFbtV1()
+	// Flat backward-compatible sample
+	flatPortalSample := c.Apis().Samples().DszCreateCustomerPortal()
+	require.Equal(t, portalSample, flatPortalSample)
+
+	// 2. Func Samples via client.Funcs().Relevance().Samples().<func>()
+	fbtSample := c.Funcs().Relevance().Samples().FashionFbtV1()
 	require.NotNil(t, fbtSample)
 	require.Contains(t, fbtSample, "input")
 	require.Contains(t, fbtSample, "partitions")
@@ -558,6 +562,10 @@ func TestUnitClientSamples(t *testing.T) {
 	require.True(t, ok)
 	require.Equal(t, "", input["dataset"])
 	require.Equal(t, []any{map[string]any{"sku_id": ""}}, input["skus"])
+
+	// Flat backward-compatible func sample
+	flatFbtSample := c.Funcs().Samples().ProductRelevanceFashionFbtV1()
+	require.Equal(t, fbtSample, flatFbtSample)
 
 	// 3. Generic Sample via client.Sample(target)
 	apiSample := c.Sample(&dszapicustomerportalcreate.Api{})

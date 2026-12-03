@@ -45,6 +45,23 @@ func TestUnitApisList(t *testing.T) {
 		require.NotContains(t, out, "tfz-model-metadata")
 	})
 
+	t.Run("Filters APIs by group", func(t *testing.T) {
+		cmd := cmdlist.New(t.Context())
+		cmd.PersistentFlags().String("format", "", "Format")
+
+		outBuf := new(bytes.Buffer)
+		cmd.SetOut(outBuf)
+		cmd.SetArgs([]string{"--group", "user"})
+
+		err := cmd.ExecuteContext(t.Context())
+		require.NoError(t, err)
+
+		out := outBuf.String()
+		require.Contains(t, out, "user-auth-me")
+		require.NotContains(t, out, "dsz-list-datasets")
+		require.NotContains(t, out, "tfz-model-metadata")
+	})
+
 	t.Run("Emits raw IDs in quiet format", func(t *testing.T) {
 		cmd := cmdlist.New(t.Context())
 		cmd.PersistentFlags().String("format", "", "Format")

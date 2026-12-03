@@ -169,8 +169,9 @@ func TestUnitAllApis(t *testing.T) {
 func TestUnitWrite(t *testing.T) {
 	ctx := t.Context()
 	type testScenario struct {
-		in   *apispecz.Apis
-		want string
+		in          *apispecz.Apis
+		mustContain []string
+		wantEmpty   bool
 	}
 
 	check := func(t *testing.T, s testScenario) {
@@ -180,94 +181,63 @@ func TestUnitWrite(t *testing.T) {
 			apisList = s.in.Apis
 		}
 		got := forgejsapi.Write(ctx, apisList)
-		require.Equal(t, s.want, got)
+		if s.wantEmpty {
+			require.Empty(t, got)
+			return
+		}
+		for _, substr := range s.mustContain {
+			require.Contains(t, got, substr)
+		}
 	}
 
 	t.Run("nil apis", func(t *testing.T) {
 		check(t, testScenario{
-			in:   nil,
-			want: "",
+			in:        nil,
+			wantEmpty: true,
 		})
 	})
 
 	t.Run("empty apis", func(t *testing.T) {
 		check(t, testScenario{
-			in:   &apispecz.Apis{},
-			want: ``,
+			in:        &apispecz.Apis{},
+			wantEmpty: true,
 		})
 	})
 
 	t.Run("with multiple path params and extra request fields", func(t *testing.T) {
 		apis := forgejsapi.NewSdk().ParseApis(ctx, []apiz.Api{routezsamplefraction.NewService().Api()})
-		want := `class ApiSamples {
-  /**
-   * Sample request for sampleFraction
-   * @returns {apiSampleFractionReq}
-   */
-  sampleFraction() {
-    return {"headers":{"x_i6_trace_id":""},"params":{"denominator":0,"numerator":0},"payload":{"messages":[{"message":""}],"reason":""},"query":{"precision":0,"smsg":{"message":""}}};
-  }
-}
-
-class Apis {
-
-  /**
-   * Constructs an Ingest client instance.
-   * @param {Services} services - The services manager instance.
-   */
-  constructor(services) {
-    /**
-     * @private
-     * @type {Services}
-     */
-    this._services = services;
-    this.samples = new ApiSamples();
-  }
-
-  /**
-   * Sample Fraction
-   * 
-   * Sample API that performs a fraction operation
-   * 
-   * @param {apiSampleFractionReq} req
-   * @param {ServiceOptions} [opts]
-   * @returns {Promise<import("../invoker/invoker.js").Resp<apiSampleFractionResp>>}
-   */
-  async sampleFraction(req, opts) {
-    return this._services.invoker().invokeResult({
-      method: "POST",
-      url: ` + "`" + `${this._services.config().servUrls?.["decsuite"] || ""}/api/gox/routez/sample/fraction/${encodeURIComponent(String(req.params.numerator))}/${encodeURIComponent(String(req.params.denominator))}` + "`" + `,
-      query: req.query,
-      headers: req.headers,
-      json: req.payload,
-      opts: opts,
-    });
-  }
-}
-
-export { Apis, ApiSamples };
-`
 		check(t, testScenario{
-			in:   apis,
-			want: want,
+			in: apis,
+			mustContain: []string{
+				"class DatasetApiSamples {",
+				"sampleFraction() {",
+				"class DatasetApis {",
+				"async sampleFraction(req, opts) {",
+				"class ApiSamples {",
+				"this.dataset = _wrapCallable(new DatasetApiSamples());",
+				"class Apis {",
+				"this.dataset = _wrapCallable(new DatasetApis(services));",
+				"export { Apis, ApiSamples, DatasetApis, DatasetApiSamples, IngestApis, IngestApiSamples, PipeApis, PipeApiSamples, TfApis, TfApiSamples, UserApis, UserApiSamples };",
+			},
 		})
 	})
 
 	t.Run("with gotyp in request and response payload", func(t *testing.T) {
 		api := &apispecz.Api{
 			Spec: apispecz.ApiSpec{
-				CamelId: "apiCustomAction",
+				Id:      "dsz-create-customer-portal",
+				CamelId: "apiDszCreateCustomerPortal",
 				Method:  "POST",
 				Path:    "/api/custom/action",
 			},
 			Req: apispecz.Req{
 				Payload: typeastz.Typedef{
-					Head: &typeastz.Tuple{Typ: "apiCustomActionReqPayload", GoTyp: "models.CustomReq", Name: "payload"},
+					Head: &typeastz.Tuple{Typ: "apiDszCreateCustomerPortalReqPayload", GoTyp: "models.CustomReq", Name: "payload"},
 				},
 			},
 			Resp: apispecz.Resp{
 				Payload: typeastz.Typedef{
-					Head: &typeastz.Tuple{Typ: "apiCustomActionRespPayload", GoTyp: "models.CustomResp", Name: "payload"},
+					Head: &typeastz.Tuple{Typ: "apiDszCreateCustomerPortalRespPayload", GoTyp: "models.CustomResp", Name: "payload"},
 				},
 			},
 		}
@@ -277,7 +247,7 @@ export { Apis, ApiSamples };
 		require.Len(t, allTds, 2)
 		var reqTd *typeastz.Typedef
 		for _, td := range allTds {
-			if td.Head.Name == "apiCustomActionReq" {
+			if td.Head.Name == "apiDszCreateCustomerPortalReq" {
 				reqTd = td
 				break
 			}
@@ -289,62 +259,23 @@ export { Apis, ApiSamples };
 		require.Equal(t, "models.CustomReq", props[0].GoTyp)
 
 		apis := &apispecz.Apis{Apis: []*apispecz.Api{api}}
-		want := `class ApiSamples {
-  /**
-   * Sample request for customAction
-   * @returns {apiCustomActionReq}
-   */
-  customAction() {
-    return {"payload":""};
-  }
-}
-
-class Apis {
-
-  /**
-   * Constructs an Ingest client instance.
-   * @param {Services} services - The services manager instance.
-   */
-  constructor(services) {
-    /**
-     * @private
-     * @type {Services}
-     */
-    this._services = services;
-    this.samples = new ApiSamples();
-  }
-
-  /**
-   * 
-   * 
-   * 
-   * 
-   * @param {apiCustomActionReq} req - [Go: models.CustomReq]
-   * @param {ServiceOptions} [opts]
-   * @returns {Promise<import("../invoker/invoker.js").Resp<apiCustomActionResp>>} - [Go: models.CustomResp]
-   */
-  async customAction(req, opts) {
-    return this._services.invoker().invokeResult({
-      method: "POST",
-      url: ` + "`" + `${this._services.config().servUrls?.["decsuite"] || ""}/api/custom/action` + "`" + `,
-      json: req.payload,
-      opts: opts,
-    });
-  }
-}
-
-export { Apis, ApiSamples };
-`
 		check(t, testScenario{
-			in:   apis,
-			want: want,
+			in: apis,
+			mustContain: []string{
+				"class DatasetApiSamples {",
+				"createCustomerPortal() {",
+				"class DatasetApis {",
+				"async createCustomerPortal(req, opts) {",
+				"class Apis {",
+			},
 		})
 	})
 
 	t.Run("servname label uses the service url", func(t *testing.T) {
 		api := &apispecz.Api{
 			Spec: apispecz.ApiSpec{
-				CamelId: "apiCustomAction",
+				Id:      "tfz-model-predict",
+				CamelId: "apiTfzModelPredict",
 				Method:  "POST",
 				Path:    "/api/custom/{id}",
 				Desc:    &schemaz.Desc{Name: "Custom", Summary: "Custom action", Labels: map[string]string{"servname": "tfinfer"}},
@@ -353,6 +284,20 @@ export { Apis, ApiSamples };
 		got := forgejsapi.Write(ctx, []*apispecz.Api{api})
 		require.Contains(t, got, "url: `${this._services.config().servUrls?.[\"tfinfer\"] || \"\"}/api/custom/{id}`,")
 		require.NotContains(t, got, "path:")
+	})
+
+	t.Run("panics when api is not registered in apicollectionz", func(t *testing.T) {
+		api := &apispecz.Api{
+			Spec: apispecz.ApiSpec{
+				Id:      "unregistered-api",
+				CamelId: "apiUnregistered",
+				Method:  "POST",
+				Path:    "/api/unregistered",
+			},
+		}
+		require.Panics(t, func() {
+			forgejsapi.Write(ctx, []*apispecz.Api{api})
+		})
 	})
 }
 

@@ -175,6 +175,66 @@ class TestApis(unittest.TestCase):
         # 4. Test client.funcs().samples.<workflow>() callable compatibility
         self.assertEqual(client.funcs().samples.product_relevance_fashion_fbt_v1(), fbt_sample)
 
+    def test_grouped_apis_and_funcs(self) -> None:
+        client = I6Client(I6SdkConfig())
+
+        # 1. Groups exist on client.apis
+        self.assertIsNotNone(client.apis.user)
+        self.assertIsNotNone(client.apis.dataset)
+        self.assertIsNotNone(client.apis.ingest)
+        self.assertIsNotNone(client.apis.pipe)
+        self.assertIsNotNone(client.apis.tf)
+
+        # 2. Dual syntax: callable client.apis().user() and property client.apis.user
+        self.assertTrue(callable(client.apis.user))
+        self.assertIs(client.apis().user(), client.apis.user)
+        self.assertIs(client.apis().dataset(), client.apis.dataset)
+        self.assertIs(client.apis().ingest(), client.apis.ingest)
+        self.assertIs(client.apis().pipe(), client.apis.pipe)
+        self.assertIs(client.apis().tf(), client.apis.tf)
+
+        # 3. Clean method names on groups
+        self.assertTrue(hasattr(client.apis.user, "auth_me"))
+        self.assertTrue(hasattr(client.apis.dataset, "list_datasets"))
+        self.assertTrue(hasattr(client.apis.ingest, "get_url"))
+        self.assertTrue(hasattr(client.apis.pipe, "get"))
+        self.assertTrue(hasattr(client.apis.tf, "model_predict"))
+
+        # 4. Relevance group on client.funcs
+        self.assertIsNotNone(client.funcs.relevance)
+        self.assertTrue(callable(client.funcs.relevance))
+        self.assertIs(client.funcs().relevance(), client.funcs.relevance)
+        self.assertTrue(hasattr(client.funcs.relevance, "fashion_fbt_v1"))
+        self.assertTrue(hasattr(client.funcs.relevance, "fashion_dash_attached_revenue_v1"))
+
+    def test_grouped_samples(self) -> None:
+        client = I6Client(I6SdkConfig())
+
+        # 1. Group samples via property and method call
+        user_sample = client.apis.user.samples.auth_me()
+        self.assertIsInstance(user_sample, dict)
+        self.assertEqual(client.apis().user().samples().auth_me(), user_sample)
+
+        ds_sample = client.apis.dataset.samples.create_customer_portal()
+        self.assertEqual(ds_sample, {"params": {"dataset": ""}, "payload": {"locale": "", "return_url": ""}})
+        self.assertEqual(client.apis().dataset().samples().create_customer_portal(), ds_sample)
+
+        # 2. Func samples via property and method call
+        fbt_sample = client.funcs.relevance.samples.fashion_fbt_v1()
+        self.assertEqual(
+            fbt_sample,
+            {
+                "input": {
+                    "dataset": "",
+                    "session_id": "",
+                    "skus": [{"sku_id": ""}],
+                    "user_id": "",
+                },
+                "partitions": {"store_id": ""},
+            },
+        )
+        self.assertEqual(client.funcs().relevance().samples().fashion_fbt_v1(), fbt_sample)
+
 
 if __name__ == "__main__":
     unittest.main()

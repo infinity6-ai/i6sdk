@@ -39,6 +39,7 @@ func resolveTokenType(labels map[string]string) string {
 // New constructs the 'list' command under 'i6 apis'.
 func New(ctx context.Context) *cobra.Command {
 	var (
+		groupFlag   string
 		serviceFlag string
 		methodFlag  string
 	)
@@ -46,7 +47,7 @@ func New(ctx context.Context) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "list",
 		Short: "List all registered platform RPC endpoints",
-		Long:  `Lists all 40+ HTTP endpoints registered in the SDK catalog across userz, datasetz, ingestz, pipez, and tfz.`,
+		Long:  `Lists all 40+ HTTP endpoints registered in the SDK catalog across user, dataset, ingest, pipe, and tf groups.`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -57,13 +58,17 @@ func New(ctx context.Context) *cobra.Command {
 			}
 
 			apis := apicollectionz.Apis()
-			headers := []string{"API ID", "Method", "Path", "Service", "Auth"}
+			headers := []string{"Group", "API ID", "Method", "Path", "Service", "Auth"}
 			var rows [][]string
 			var quietIds []string
 			var jsonList []map[string]any
 
 			for _, a := range apis {
 				spec := a.ApiSpec()
+				group := apicollectionz.ApiGroup(spec.Id)
+				if group == "" {
+					group = "unknown"
+				}
 				service := resolveService(spec.Path)
 				tokenType := "none"
 				summary := ""
@@ -75,6 +80,9 @@ func New(ctx context.Context) *cobra.Command {
 					}
 				}
 
+				if groupFlag != "" && !strings.EqualFold(group, groupFlag) {
+					continue
+				}
 				if serviceFlag != "" && !strings.EqualFold(service, serviceFlag) {
 					continue
 				}
@@ -83,6 +91,7 @@ func New(ctx context.Context) *cobra.Command {
 				}
 
 				rows = append(rows, []string{
+					group,
 					spec.Id,
 					spec.Method,
 					spec.Path,
@@ -91,6 +100,7 @@ func New(ctx context.Context) *cobra.Command {
 				})
 				quietIds = append(quietIds, spec.Id)
 				jsonList = append(jsonList, map[string]any{
+					"group":      group,
 					"id":         spec.Id,
 					"method":     spec.Method,
 					"path":       spec.Path,
@@ -101,7 +111,7 @@ func New(ctx context.Context) *cobra.Command {
 			}
 
 			sort.Slice(rows, func(i, j int) bool {
-				return rows[i][0] < rows[j][0]
+				return rows[i][1] < rows[j][1]
 			})
 
 			data := outfmt.Data{
@@ -115,6 +125,7 @@ func New(ctx context.Context) *cobra.Command {
 		},
 	}
 
+	cmd.Flags().StringVar(&groupFlag, "group", "", "Filter by API group (user|dataset|ingest|pipe|tf)")
 	cmd.Flags().StringVar(&serviceFlag, "service", "", "Filter by backend service (userz|decsuite|tfinfer)")
 	cmd.Flags().StringVar(&methodFlag, "method", "", "Filter by HTTP method (GET|POST|PUT|DELETE)")
 

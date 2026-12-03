@@ -271,7 +271,7 @@ class Tokens:
             body_bytes=b"",
         )
 
-        resp = self._services.apis().user_dataset_token_refresh(
+        resp = self._services.apis.user.dataset_token_refresh(
             req={
                 "headers": {
                     "x-i6-signature": assertion_sig,
@@ -416,9 +416,9 @@ class Tokens:
             }
 
         # 2. Check via /api/userz/token/check API unless offline mode is requested
-        if not offline and self._services and self._services.apis():
+        if not offline and self._services and self._services.apis:
             try:
-                resp = self._services.apis().user_token_check(
+                resp = self._services.apis.user.token_check(
                     req={"payload": {"token": token_str}},
                     opts={"labels": {"token_types": "none"}},
                 )
@@ -462,7 +462,7 @@ class Tokens:
 
             # 3. Check if token is an opaque user refresh token
             try:
-                r_resp = self._services.apis().user_auth_refresh(
+                r_resp = self._services.apis.user.auth_refresh(
                     req={"payload": {"refresh_token": token_str}},
                     opts={"labels": {"token_types": "none"}},
                 )

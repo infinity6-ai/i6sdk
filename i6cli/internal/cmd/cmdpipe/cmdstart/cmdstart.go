@@ -162,7 +162,7 @@ func newStartBatchIngestCmd(ctx context.Context) *cobra.Command {
 		},
 	}
 
-	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or I6_CLI_DATASET)")
+	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or default_dataset)")
 	cmd.Flags().StringVar(&tableFlag, "table", "", "Lake table that received the batch (required)")
 	cmd.Flags().StringVar(&ingestIdFlag, "ingest-id", "", "Batch ingestion identifier (required)")
 	cmd.Flags().StringVar(&pipeIdOut, "pipe-id-out", "", "File path to write the assigned Pipeline ID (or '-' for raw stdout)")
@@ -272,7 +272,7 @@ func newStartMainCmd(ctx context.Context) *cobra.Command {
 		},
 	}
 
-	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or I6_CLI_DATASET)")
+	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or default_dataset)")
 	cmd.Flags().StringVar(&pipeIdOut, "pipe-id-out", "", "File path to write the assigned Pipeline ID (or '-' for raw stdout)")
 
 	return cmd

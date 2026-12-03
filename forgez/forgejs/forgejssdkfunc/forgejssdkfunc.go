@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"sort"
 	"strings"
 
 	"github.com/infinity6-ai/gox/commonz/errorz"
@@ -11,6 +12,7 @@ import (
 	"github.com/infinity6-ai/gox/commonz/validation/checker"
 	"github.com/infinity6-ai/gox/schemaz/schemamold"
 	"github.com/infinity6-ai/gox/schemaz/typeastz"
+	"github.com/infinity6-ai/i6sdk/apicollectionz/apicollectionz"
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsschema"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesample"
 	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
@@ -26,16 +28,6 @@ func writeln(sb *strings.Builder, msg string, args ...any) {
 	errorz.Check(err)
 	_, err = sb.WriteRune('\n')
 	errorz.Check(err)
-}
-
-func indent(s, prefix string) string {
-	lines := strings.Split(strings.TrimSuffix(s, "\n"), "\n")
-	for i, l := range lines {
-		if l != "" {
-			lines[i] = prefix + l
-		}
-	}
-	return strings.Join(lines, "\n")
 }
 
 func ExtractTypedefs(sdkFuncs []*moldsdkfunc.SdkFunc) typeastz.Typedefs {
@@ -101,11 +93,27 @@ func buildSelectedTypedefs(fn *moldsdkfunc.SdkFunc) (typeastz.Typedef, typeastz.
 
 func funcName(funcId string, version string) string {
 	name := strings.TrimPrefix(funcId, "sdkFunc")
-	name = strings.ToLower(name[0:1]) + name[1:]
+	res := strings.ToLower(name[0:1]) + name[1:]
 	if version != "" {
-		name += camelz.P(version).P()
+		res += strings.ToUpper(version[0:1]) + version[1:]
 	}
-	return name
+	return res
+}
+
+func cleanFuncMethodNameJs(group, fullCamel string) string {
+	prefix := "product" + strings.Title(group)
+	if strings.HasPrefix(fullCamel, prefix) && len(fullCamel) > len(prefix) {
+		rest := fullCamel[len(prefix):]
+		return strings.ToLower(rest[0:1]) + rest[1:]
+	}
+	return fullCamel
+}
+
+type funcGroupInfo struct {
+	id          string
+	className   string
+	samplesName string
+	funcs       []*moldsdkfunc.SdkFunc
 }
 
 func Write(ctx context.Context, sdkFuncs []*moldsdkfunc.SdkFunc) string {
@@ -113,9 +121,92 @@ func Write(ctx context.Context, sdkFuncs []*moldsdkfunc.SdkFunc) string {
 		return ""
 	}
 
+	groupsMap := make(map[string]*funcGroupInfo)
+	for _, fn := range sdkFuncs {
+		grpId := apicollectionz.FuncGroup(fn.Spec.Id)
+		checker.True(grpId != "", "sdkfunc %q has no registered group in apicollectionz; please add it to an SdkFunc group in apicollectionz/sdkfuncs.go", fn.Spec.Id)
+		gi, ok := groupsMap[grpId]
+		if !ok {
+			gi = &funcGroupInfo{
+				id:          grpId,
+				className:   strings.Title(grpId) + "Funcs",
+				samplesName: strings.Title(grpId) + "FuncSamples",
+			}
+			groupsMap[grpId] = gi
+		}
+		gi.funcs = append(gi.funcs, fn)
+	}
+
+	var groupIds []string
+	for grpId := range groupsMap {
+		groupIds = append(groupIds, grpId)
+	}
+	sort.Strings(groupIds)
+
 	var b strings.Builder
 
+	// 1. Emit group samples and group func classes
+	for _, grpId := range groupIds {
+		gi := groupsMap[grpId]
+		if len(gi.funcs) == 0 {
+			continue
+		}
+
+		// Group samples class
+		writeln(&b, "class %s {", gi.samplesName)
+		for idx, fn := range gi.funcs {
+			if idx > 0 {
+				writeln(&b, "")
+			}
+			var decl strings.Builder
+			fullName := funcName(fn.Spec.CamelId, fn.Spec.Version)
+			cleanName := cleanFuncMethodNameJs(gi.id, fullName)
+			writeFuncSampleDeclWithName(&decl, fn, cleanName)
+			writeln(&b, "%s", indent(decl.String(), "  "))
+		}
+		writeln(&b, "}")
+		writeln(&b, "")
+
+		// Group funcs class
+		writeln(&b, "class %s {", gi.className)
+		writeln(&b, "  /**")
+		writeln(&b, "   * Constructs a %s client instance.", gi.className)
+		writeln(&b, "   * @param {Services} services - The services manager instance.")
+		writeln(&b, "   */")
+		writeln(&b, "  constructor(services) {")
+		writeln(&b, "    /**")
+		writeln(&b, "     * @private")
+		writeln(&b, "     * @type {Services}")
+		writeln(&b, "     */")
+		writeln(&b, "    this._services = services;")
+		writeln(&b, "    this.samples = _wrapCallable(new %s());", gi.samplesName)
+		writeln(&b, "  }")
+		writeln(&b, "")
+		for idx, fn := range gi.funcs {
+			if idx > 0 {
+				writeln(&b, "")
+			}
+			var decl strings.Builder
+			fullName := funcName(fn.Spec.CamelId, fn.Spec.Version)
+			cleanName := cleanFuncMethodNameJs(gi.id, fullName)
+			writeFuncDeclWithName(&decl, fn, cleanName)
+			writeln(&b, "%s", indent(decl.String(), "  "))
+		}
+		writeln(&b, "}")
+		writeln(&b, "")
+	}
+
+	// 2. Global FuncSamples class (aggregates groups and has flat backward-compatible methods)
 	writeln(&b, "class FuncSamples {")
+	writeln(&b, "  constructor() {")
+	for _, grpId := range groupIds {
+		gi := groupsMap[grpId]
+		if len(gi.funcs) > 0 {
+			writeln(&b, "    this.%s = _wrapCallable(new %s());", gi.id, gi.samplesName)
+		}
+	}
+	writeln(&b, "  }")
+	writeln(&b, "")
 	for idx, fn := range sdkFuncs {
 		if idx > 0 {
 			writeln(&b, "")
@@ -127,6 +218,7 @@ func Write(ctx context.Context, sdkFuncs []*moldsdkfunc.SdkFunc) string {
 	writeln(&b, "}")
 	writeln(&b, "")
 
+	// 3. Global SdkFuncs class (aggregates groups and has flat backward-compatible methods)
 	writeln(&b, "class SdkFuncs {")
 	writeln(&b, "")
 	writeln(&b, "  /**")
@@ -139,7 +231,13 @@ func Write(ctx context.Context, sdkFuncs []*moldsdkfunc.SdkFunc) string {
 	writeln(&b, "     * @type {Services}")
 	writeln(&b, "     */")
 	writeln(&b, "    this._services = services;")
-	writeln(&b, "    this.samples = new FuncSamples();")
+	writeln(&b, "    this.samples = _wrapCallable(new FuncSamples());")
+	for _, grpId := range groupIds {
+		gi := groupsMap[grpId]
+		if len(gi.funcs) > 0 {
+			writeln(&b, "    this.%s = _wrapCallable(new %s(services));", gi.id, gi.className)
+		}
+	}
 	writeln(&b, "  }")
 	writeln(&b, "")
 
@@ -148,133 +246,21 @@ func Write(ctx context.Context, sdkFuncs []*moldsdkfunc.SdkFunc) string {
 			writeln(&b, "")
 		}
 		var decl strings.Builder
-		funcId := fn.Spec.CamelId
-
-		hasInput := fn.Req.Input.Head != nil
-		hasPartitions := fn.Req.Partitions.Head != nil
-		hasReq := hasInput || hasPartitions
-
-		writeln(&decl, "/**")
-		if fn.Spec.Desc != nil {
-			writeln(&decl, " * %s", schemamold.DescName(fn.Spec.Desc))
-			writeln(&decl, " * ")
-			writeln(&decl, " * %s", schemamold.DescSummary(fn.Spec.Desc))
-			writeln(&decl, " * ")
-		}
-		if hasReq {
-			paramDesc := ""
-			if fn.Req.Input.Head != nil && fn.Req.Input.Head.GoTyp != "" {
-				paramDesc = fmt.Sprintf(" - [Go: %s]", fn.Req.Input.Head.GoTyp)
-			}
-			writeln(&decl, " * @param {%sReq} req%s", funcId, paramDesc)
-		}
-		isInfer := fn.Spec.Typ == sdkfuncz.TypClientInfer
-		if isInfer {
-			writeln(&decl, " * @param {(req: %sReq, results: %sOutput) => Promise<%sSelected>} [selectResults] - picks which of the recommended skus are shown and may attach your own data to each in enriched; default: for each result, in order, the first sku not in req.input.skus (the cart) and not already picked, with the rating of that result; no duplicates, and results with no such sku are skipped", funcId, funcId, funcId)
-			writeln(&decl, " * @param {ServiceOptions} [opts]")
-			writeln(&decl, " * @returns {Promise<%sSelected>}", funcId)
-		} else {
-			returnDesc := ""
-			if fn.Resp.Output.Head != nil && fn.Resp.Output.Head.GoTyp != "" {
-				returnDesc = fmt.Sprintf(" - [Go: %s]", fn.Resp.Output.Head.GoTyp)
-			}
-			if fn.Spec.Typ == sdkfuncz.TypClientQuery {
-				writeln(&decl, " * @param {ServiceOptions} [opts]")
-			}
-			writeln(&decl, " * @returns {Promise<%sOutput>}%s", funcId, returnDesc)
-		}
-		writeln(&decl, " */")
-
-		if isInfer {
-			writeln(&decl, "async %s(req, selectResults, opts) {", funcName(funcId, fn.Spec.Version))
-		} else if fn.Spec.Typ == sdkfuncz.TypClientQuery {
-			writeln(&decl, "async %s(req, opts) {", funcName(funcId, fn.Spec.Version))
-		} else if hasReq {
-			writeln(&decl, "async %s(req) {", funcName(funcId, fn.Spec.Version))
-		} else {
-			writeln(&decl, "async %s() {", funcName(funcId, fn.Spec.Version))
-		}
-
-		modelName, ok := strings.CutPrefix(fn.Spec.Id, "product-")
-		checker.True(ok, "id does not start with 'product-': %s", fn.Spec.Id)
-
-		switch fn.Spec.Typ {
-		case sdkfuncz.TypClientInfer:
-			eventApi := "none"
-			if fn.Spec.EventApi != "" {
-				apiMethod := camelz.P(fn.Spec.EventApi).P()
-				eventApi = strings.ToLower(apiMethod[0:1]) + apiMethod[1:]
-			}
-			writeln(&decl, "  const infer = this._services.infer()")
-			if fn.Spec.Version != "" {
-				writeln(&decl, "  const partitions = {\"version\": \"%s\", ...req.partitions}", fn.Spec.Version)
-			} else {
-				writeln(&decl, "  const partitions = req.partitions")
-			}
-			writeln(&decl, "  const results = await infer.run({")
-			writeln(&decl, "    dataset: req.input.dataset,")
-			writeln(&decl, "    modelName: \"%s\",", modelName)
-			writeln(&decl, "    params: req.input,")
-			writeln(&decl, "    partitions,")
-			writeln(&decl, "    sessionId: req.input.session_id,")
-			writeln(&decl, "    userId: req.input.user_id,")
-			writeln(&decl, "    eventApi: \"%s\",", eventApi)
-			writeln(&decl, "    serviceOptions: opts,")
-			writeln(&decl, "  })")
-			writeln(&decl, "  return infer.selectResults({")
-			writeln(&decl, "    dataset: req.input.dataset,")
-			writeln(&decl, "    modelName: \"%s\",", modelName)
-			writeln(&decl, "    partitions,")
-			writeln(&decl, "    req,")
-			writeln(&decl, "    results,")
-			writeln(&decl, "    recId: results.rec_id,")
-			writeln(&decl, "    sessionId: req.input.session_id,")
-			writeln(&decl, "    userId: req.input.user_id,")
-			writeln(&decl, "    eventApi: \"%s\",", eventApi)
-			writeln(&decl, "    selectResults,")
-			writeln(&decl, "    serviceOptions: opts,")
-			writeln(&decl, "  })")
-		case sdkfuncz.TypClientQuery:
-			writeln(&decl, "  const dash = this._services.dash()")
-			writeln(&decl, "  const ret = await dash.query({")
-			writeln(&decl, "    dataset: req.input.dataset,")
-			writeln(&decl, "    dashName: \"%s\",", fn.Spec.Id)
-			if fn.Spec.Table != "" {
-				writeln(&decl, "    table: \"%s\",", fn.Spec.Table)
-			}
-			if hasInputParams(fn) {
-				writeln(&decl, "    params: req.input,")
-			}
-			if fn.Spec.Version != "" {
-				writeln(&decl, "    partitions: {\"version\": \"%s\", ...req.partitions},", fn.Spec.Version)
-			} else {
-				writeln(&decl, "    partitions: req.partitions,")
-			}
-			writeln(&decl, "    serviceOptions: opts,")
-			writeln(&decl, "  })")
-			writeln(&decl, "  return ret;")
-		default:
-			if hasReq {
-				writeln(&decl, "  console.log(req);")
-			} else {
-				writeln(&decl, "  console.log(\"no req\");")
-			}
-			writeln(&decl, "  return {};")
-		}
-		writeln(&decl, "}")
-
+		writeFuncDecl(&decl, fn)
 		writeln(&b, "%s", indent(decl.String(), "  "))
 	}
 	writeln(&b, "}")
 	writeln(&b, "")
-	writeln(&b, "export { SdkFuncs, FuncSamples };")
+	writeln(&b, "export { SdkFuncs, FuncSamples, RelevanceFuncs, RelevanceFuncSamples };")
 
 	return b.String()
 }
 
 func writeFuncSampleDecl(b *strings.Builder, fn *moldsdkfunc.SdkFunc) {
-	funcId := fn.Spec.CamelId
-	methodName := funcName(funcId, fn.Spec.Version)
+	writeFuncSampleDeclWithName(b, fn, funcName(fn.Spec.CamelId, fn.Spec.Version))
+}
+
+func writeFuncSampleDeclWithName(b *strings.Builder, fn *moldsdkfunc.SdkFunc, methodName string) {
 	tdfs := forgesample.IndexTypedefs(&fn.Typedefs)
 	visited := make(map[string]bool)
 
@@ -290,26 +276,131 @@ func writeFuncSampleDecl(b *strings.Builder, fn *moldsdkfunc.SdkFunc) {
 
 	writeln(b, "/**")
 	writeln(b, " * Sample request for %s", methodName)
-	writeln(b, " * @returns {%sReq}", funcId)
+	writeln(b, " * @returns {%sReq}", fn.Spec.CamelId)
 	writeln(b, " */")
 	writeln(b, "%s() {", methodName)
 	writeln(b, "  return %s;", string(jsBytes))
 	writeln(b, "}")
 }
 
-func hasInputParams(fn *moldsdkfunc.SdkFunc) bool {
-	if fn.Req.Input.Head == nil {
-		return false
+func writeFuncDecl(b *strings.Builder, fn *moldsdkfunc.SdkFunc) {
+	writeFuncDeclWithName(b, fn, funcName(fn.Spec.CamelId, fn.Spec.Version))
+}
+
+func writeFuncDeclWithName(b *strings.Builder, fn *moldsdkfunc.SdkFunc, methodName string) {
+	var decl strings.Builder
+	funcId := fn.Spec.CamelId
+
+	hasInput := fn.Req.Input.Head != nil
+	hasPartitions := fn.Req.Partitions.Head != nil
+	hasReq := hasInput || hasPartitions
+
+	writeln(&decl, "/**")
+	if fn.Spec.Desc != nil {
+		writeln(&decl, " * %s", schemamold.DescName(fn.Spec.Desc))
+		writeln(&decl, " * ")
+		writeln(&decl, " * %s", schemamold.DescSummary(fn.Spec.Desc))
+		writeln(&decl, " * ")
 	}
-	for _, td := range fn.Typedefs.All() {
-		if td.Head.Name != fn.Req.Input.Head.Typ || td.Properties == nil {
-			continue
+	if hasReq {
+		paramDesc := ""
+		if fn.Req.Input.Head != nil && fn.Req.Input.Head.GoTyp != "" {
+			paramDesc = fmt.Sprintf(" - [Go: %s]", fn.Req.Input.Head.GoTyp)
 		}
-		for _, prop := range td.Properties.All() {
-			if prop.Name == "params" {
-				return true
-			}
+		writeln(&decl, " * @param {%sReq} req%s", funcId, paramDesc)
+	}
+	isInfer := fn.Spec.Typ == sdkfuncz.TypClientInfer
+	if isInfer {
+		writeln(&decl, " * @param {(req: %sReq, results: %sOutput) => Promise<%sSelected>} [selectResults] - picks which of the recommended skus are shown and may attach your own data to each in enriched; default: for each result, in order, the first sku not in req.input.skus (the cart) and not already picked, with the rating of that result; no duplicates, and results with no such sku are skipped", funcId, funcId, funcId)
+		writeln(&decl, " * @param {ServiceOptions} [opts]")
+		writeln(&decl, " * @returns {Promise<%sSelected>}", funcId)
+	} else {
+		returnDesc := ""
+		if fn.Resp.Output.Head != nil && fn.Resp.Output.Head.GoTyp != "" {
+			returnDesc = fmt.Sprintf(" - [Go: %s]", fn.Resp.Output.Head.GoTyp)
+		}
+		writeln(&decl, " * @param {ServiceOptions} [opts]")
+		writeln(&decl, " * @returns {Promise<%sOutput>}%s", funcId, returnDesc)
+	}
+	writeln(&decl, " */")
+
+	if isInfer {
+		writeln(&decl, "async %s(req, selectResults, opts) {", methodName)
+	} else if hasReq {
+		writeln(&decl, "async %s(req, opts) {", methodName)
+	} else {
+		writeln(&decl, "async %s(opts) {", methodName)
+	}
+
+	modelName, ok := strings.CutPrefix(fn.Spec.Id, "product-")
+	checker.True(ok, "id does not start with 'product-': %s", fn.Spec.Id)
+
+	switch fn.Spec.Typ {
+	case sdkfuncz.TypClientInfer:
+		eventApi := "none"
+		if fn.Spec.EventApi != "" {
+			eventApi = camelz.P(fn.Spec.EventApi).P()
+		}
+		writeln(&decl, "  const infer = this._services.infer();")
+		writeln(&decl, "  const partitions = {")
+		if fn.Spec.Version != "" {
+			writeln(&decl, "    version: %q,", fn.Spec.Version)
+		}
+		writeln(&decl, "    ...(req?.partitions || {})")
+		writeln(&decl, "  };")
+		writeln(&decl, "  const results = await infer.run({")
+		writeln(&decl, "    dataset: req.input.dataset,")
+		writeln(&decl, "    modelName: %q,", modelName)
+		writeln(&decl, "    params: req.input,")
+		writeln(&decl, "    partitions: partitions,")
+		writeln(&decl, "    sessionId: req.input?.session_id,")
+		writeln(&decl, "    userId: req.input?.user_id,")
+		writeln(&decl, "    eventApi: %q,", eventApi)
+		writeln(&decl, "    serviceOptions: opts,")
+		writeln(&decl, "  });")
+		writeln(&decl, "  return await infer.selectResults({")
+		writeln(&decl, "    dataset: req.input.dataset,")
+		writeln(&decl, "    modelName: %q,", modelName)
+		writeln(&decl, "    partitions: partitions,")
+		writeln(&decl, "    req: req,")
+		writeln(&decl, "    results: results,")
+		writeln(&decl, "    recId: results.rec_id,")
+		writeln(&decl, "    sessionId: req.input?.session_id,")
+		writeln(&decl, "    userId: req.input?.user_id,")
+		writeln(&decl, "    eventApi: %q,", eventApi)
+		writeln(&decl, "    selectResults: selectResults,")
+		writeln(&decl, "    serviceOptions: opts,")
+		writeln(&decl, "  });")
+	case sdkfuncz.TypClientQuery:
+		writeln(&decl, "  const dash = this._services.dash();")
+		writeln(&decl, "  return await dash.query({")
+		writeln(&decl, "    dataset: req?.input?.dataset,")
+		writeln(&decl, "    dashName: %q,", fn.Spec.Id)
+		if fn.Spec.Table != "" {
+			writeln(&decl, "    table: %q,", fn.Spec.Table)
+		}
+		writeln(&decl, "    partitions: {")
+		if fn.Spec.Version != "" {
+			writeln(&decl, "      version: %q,", fn.Spec.Version)
+		}
+		writeln(&decl, "      ...(req?.partitions || {})")
+		writeln(&decl, "    },")
+		writeln(&decl, "    serviceOptions: opts,")
+		writeln(&decl, "  });")
+	default:
+		writeln(&decl, "  return {};")
+	}
+
+	writeln(&decl, "}")
+	b.WriteString(decl.String())
+}
+
+func indent(s, prefix string) string {
+	lines := strings.Split(strings.TrimSuffix(s, "\n"), "\n")
+	for i, l := range lines {
+		if l != "" {
+			lines[i] = prefix + l
 		}
 	}
-	return false
+	return strings.Join(lines, "\n")
 }

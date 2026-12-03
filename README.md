@@ -79,8 +79,9 @@ Every API definition across `apiuserz/`, `apidatasetz/`, `apiingestz/`, `apipipe
 - **Explicit HTTP Transport Slots**: Requests define explicit sub-structs for slots they consume (`Req{Params, Query, Headers, Payload}`) and responses define `Resp{Headers, Payload}`. Unused transport slots are simply omitted.
 - **Go Doc Comments**: Standard doc comments (`// ...`) written above structs and fields are automatically parsed and mapped into schema summaries (`schemaz.Desc{Summary: "..."}`), eliminating documentation duplication.
 - **Zero Custom Tag DSL**: Standard `json:"..."` tags handle naming and serialization natively without risk of path parameters polluting JSON request bodies.
-- **Clean Checkout Compilation (`<MethodName>Id` Stubs)**: Every API package defines a compile-time stub struct `type <MethodName>Id struct{}` with an actionable panic. `SdkApis` in `apicollectionz` embeds these stubs so that fresh checkouts compile cleanly without requiring `.donotedit.go` files on disk.
-- **Client Workflow Symmetry (`sdkfuncz`)**: Client workflow functions in `sdkcorez/productz/` mirror the envelope architecture with `{Input, Partitions, Output}` sub-structs and stub promotion into `apicollectionz.SdkFuncs`.
+- **Clean Checkout Compilation (`<MethodName>Id` Stubs)**: Every API package defines a compile-time stub struct `type <MethodName>Id struct{}` with an actionable panic. Group structs (`UserApis`, `DatasetApis`, `IngestApis`, `PipeApis`, `TfApis`) in `apicollectionz` embed these stubs so that fresh checkouts compile cleanly without requiring `.donotedit.go` files on disk.
+- **Domain & Product Grouping**: Endpoints and functions are grouped into clean namespaces by module (`User`, `Dataset`, `Ingest`, `Pipe`, `Tf`) and product domain (`Relevance`), providing clean method names and `Samples()` accessors across Go (`c.Apis().User().AuthMe(...)`), Python (`client.apis.user.auth_me()`), Web/JS (`sdk.apis().user().authMe()`), and the CLI (`i6 apis user call auth-me`).
+- **Client Workflow Symmetry (`sdkfuncz`)**: Client workflow functions in `sdkcorez/productz/` mirror the envelope architecture with `{Input, Partitions, Output}` sub-structs and stub promotion into product groups in `apicollectionz.SdkFuncs`.
 
 ---
 

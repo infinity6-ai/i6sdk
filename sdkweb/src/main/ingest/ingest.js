@@ -89,7 +89,11 @@ class Ingest {
    * @returns {Promise<{ingestId: string, url: string}>} The ingest id and the signed PUT URL.
    */
   async #getUrl({ dataset, table, partitions, serviceOptions }) {
-    const resp = await this._services.apis().ingestzGetUrl({
+    const apis = this._services.apis()
+    const getUrlFn = typeof apis.ingest === 'function'
+      ? (req, o) => apis.ingest().getUrl(req, o)
+      : (req, o) => apis.ingestzGetUrl(req, o)
+    const resp = await getUrlFn({
       params: { dataset },
       payload: { table, partitions, amount: 1 },
     }, serviceOptions)
