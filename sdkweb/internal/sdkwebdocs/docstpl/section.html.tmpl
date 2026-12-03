@@ -1,0 +1,102 @@
+{{define "content"}}
+<article class="doc-page section-overview">
+  <div class="method-header">
+    <div class="call-path"><code>{{.CallPath}}</code></div>
+    <h1 class="method-title">{{.Title}}</h1>
+    <div class="method-summary">{{.SummaryHtml}}</div>
+  </div>
+
+  {{if .DescriptionHtml}}
+  <section class="section-description">
+    <div class="prose">{{.DescriptionHtml}}</div>
+  </section>
+  {{end}}
+
+  {{if .Methods}}
+  <section class="section-methods" id="methods">
+    <h2>Methods</h2>
+    <div class="method-cards">
+      {{range .Methods}}
+      <div class="card">
+        <div class="card-header">
+          {{if .Method}}<span class="badge badge-sm badge-{{lower .Method}}">{{.Method}}</span>{{end}}
+          <a href="{{$.BaseRelativePath}}{{.Url}}" class="card-title">{{.Title}}</a>
+        </div>
+        <code class="card-call">{{.Call}}</code>
+        <p class="card-desc">{{.Summary}}</p>
+      </div>
+      {{end}}
+    </div>
+  </section>
+  {{end}}
+
+  {{if .Groups}}
+  <section class="section-groups" id="groups">
+    <h2>Groups</h2>
+    <div class="method-cards">
+      {{range .Groups}}
+      <div class="card card-feature">
+        <div class="card-header">
+          <span class="card-icon">{{icon .Icon}}</span>
+          <a href="{{$.BaseRelativePath}}{{.Url}}" class="card-title">{{.Title}}{{icon "arrow-right"}}</a>
+        </div>
+        <code class="card-call">{{.Call}}</code>
+        <p class="card-desc">{{.Summary}}</p>
+        <p class="card-count">{{.Count}} method{{if ne .Count 1}}s{{end}}</p>
+      </div>
+      {{end}}
+    </div>
+  </section>
+
+  {{range .Groups}}
+  <section class="section-methods section-group" id="{{.Id}}">
+    <h2><a class="group-heading" href="{{$.BaseRelativePath}}{{.Url}}">{{.Title}}</a> <code class="group-heading-call">{{.Call}}</code></h2>
+    <div class="method-cards">
+      {{range .SubItems}}
+      <div class="card">
+        <div class="card-header">
+          {{if .Method}}<span class="badge badge-sm badge-{{lower .Method}}">{{.Method}}</span>{{end}}
+          <a href="{{$.BaseRelativePath}}{{.Url}}" class="card-title">{{.Title}}</a>
+        </div>
+        <code class="card-call">{{.Call}}</code>
+        <p class="card-desc">{{.Summary}}</p>
+      </div>
+      {{end}}
+    </div>
+  </section>
+  {{end}}
+  {{end}}
+
+  {{if .Typedefs}}
+  <section class="section-types" id="types">
+    <h2>Types & Interfaces</h2>
+    {{range .Typedefs}}
+    <div class="type-block" id="type-{{.Name}}">
+      <h3><code>{{.Name}}</code><a class="share-btn" href="#type-{{.Name}}" title="Copy link" aria-label="Copy link to {{.Name}}">{{icon "link"}}{{icon "check"}}</a></h3>
+      {{if .Summary}}<div class="type-summary">{{markdown .Summary $.BaseRelativePath}}</div>{{end}}
+      {{if .Properties}}
+      <table class="field-table">
+        <thead>
+          <tr>
+            <th>Field</th>
+            <th>Type</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{range .Properties}}
+          <tr>
+            <td><code>{{.Name}}</code>{{if .Optional}}<span class="optional-tag">optional</span>{{end}}</td>
+            <td><code>{{typeLink .Type ""}}</code></td>
+            <td class="field-desc">{{markdown .Doc $.BaseRelativePath}}</td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+      {{end}}
+    </div>
+    {{end}}
+  </section>
+  {{end}}
+</article>
+{{end}}

@@ -1,0 +1,187 @@
+{{define "layout"}}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{.Title}}{{if .CurrentSection}} — i6 Web SDK{{end}}</title>
+  {{if .Description}}<meta name="description" content="{{.Description}}">{{end}}
+  <link rel="icon" type="image/png" href="{{.BaseRelativePath}}favicon.png">
+  <link rel="stylesheet" href="{{.BaseRelativePath}}docs.css">
+</head>
+<body>
+  <header id="top-bar">
+    <div class="shell header-row">
+      <button id="nav-toggle" class="icon-btn" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">{{icon "menu"}}</button>
+      <a href="{{.BaseRelativePath}}index.html" class="logo" aria-label="infinity6 Web SDK reference">
+        <img src="{{.BaseRelativePath}}i6creation-stack-logo.png" alt="i6Creation Stack" class="logo-img">
+        <span class="logo-divider" aria-hidden="true"></span>
+        <span class="logo-product">Web SDK</span>
+      </a>
+      <div class="search-box">
+        {{icon "search"}}
+        <input type="search" id="search-input" placeholder="Search methods, types & fields" aria-label="Search methods, types & fields" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="search-results">
+        <div id="search-results" class="search-results" role="listbox" hidden></div>
+      </div>
+    </div>
+    <div class="header-subbar">
+      <div class="shell subbar-row">
+        <div class="header-panels">
+          <div id="help-panel" class="panel">
+            <span class="panel-label">See the requests</span>
+            <span class="help-hint">F12 → Network &amp; Console</span>
+            <button id="btn-help" class="btn-link" type="button">How</button>
+          </div>
+          <div id="sdk-config-panel" class="panel">
+            <span class="panel-label">SDK config</span>
+            <details id="sdk-config-details" class="config-details">
+              <summary id="sdk-config-summary" class="config-summary" title="Show full SDK config">new I6Sdk({ ... })</summary>
+              <pre class="code-preview"><code id="sdk-config-preview"></code></pre>
+            </details>
+            <button id="btn-edit-config" class="btn-link" type="button">Edit</button>
+            <button id="btn-reset-config" class="btn-link" type="button" style="display:none;">Reset</button>
+          </div>
+          <div id="account-panel" class="panel">
+            <span class="panel-label">Account</span>
+            <div id="account-status" class="account-body">
+              <span id="account-label">Not signed in</span>
+              <code id="account-user-id" class="account-user-id" hidden></code>
+              <button id="btn-auth" class="btn-sm" type="button">Sign in</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <dialog id="config-dialog" class="modal-content">
+    <form method="dialog">
+      <h3 class="modal-title">Edit SDK Configuration</h3>
+      <textarea id="config-json" class="modal-textarea" spellcheck="false"></textarea>
+      <p id="config-error" class="config-error"></p>
+      <div class="modal-actions">
+        <button value="cancel" class="btn btn-secondary">Cancel</button>
+        <button id="btn-save-config" value="save" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="help-dialog" class="modal-content">
+    <form method="dialog">
+      <h3 class="modal-title">See the requests</h3>
+      <div class="help-body">
+        <p>The page runs the SDK exactly as your app would. Use the browser's developer tools to see what it does:</p>
+        <ol>
+          <li>Open the developer tools: <kbd>F12</kbd>, or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>I</kbd> (<kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>I</kbd> on Mac).</li>
+          <li><b>Network</b> tab, filtered by <b>Fetch/XHR</b>: every request a <b>Run</b> makes, with its headers, body and response.</li>
+          <li><b>Console</b> tab: errors, and anything you <code>console.log</code> in the code box. <code>sdk</code> is there too, to call by hand.</li>
+        </ol>
+        <p>No request in Network? The SDK answered from its cache: dataset tokens and downloaded models are kept in the browser.</p>
+      </div>
+      <div class="modal-actions">
+        <button value="close" class="btn btn-primary">Got it</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="container" class="shell">
+    <nav id="sidebar" aria-label="Documentation">
+      <div class="nav-section">
+        <p class="nav-title">Modules</p>
+        {{range .NavModules}}
+        {{if .SubItems}}
+        <details class="nav-group" {{if eq $.CurrentSection .Id}}open{{end}}>
+          <summary class="nav-group-btn {{if eq $.CurrentSection .Id}}active{{end}}">{{navIcon .Id}}<span class="nav-group-label">{{.Title}}</span>{{icon "chevron-down"}}</summary>
+          <div class="nav-sublist">
+            <a class="nav-sublink {{if and (eq $.CurrentSection .Id) (not $.MethodId)}}active{{end}}" href="{{$.BaseRelativePath}}{{.Url}}">Overview</a>
+            {{range .SubItems}}
+            <a class="nav-sublink {{if eq $.MethodId .Id}}active{{end}}" href="{{$.BaseRelativePath}}{{.Url}}" title="{{.Title}}"><span class="nav-label">{{wordBreaks .Title}}</span></a>
+            {{end}}
+          </div>
+        </details>
+        {{else}}
+        <a class="nav-group-btn {{if eq $.CurrentSection .Id}}active{{end}}" href="{{$.BaseRelativePath}}{{.Url}}">{{navIcon .Id}}<span class="nav-group-label">{{.Title}}</span></a>
+        {{end}}
+        {{end}}
+      </div>
+      <div class="nav-section">
+        <p class="nav-title"><a class="nav-title-link {{if eq $.CurrentSection "apis"}}active{{end}}" href="{{$.BaseRelativePath}}apis.html">API Reference</a></p>
+        {{range .NavApis}}{{template "nav-group" (dict "Root" $ "Group" .)}}{{end}}
+      </div>
+      {{if .NavFunctions}}
+      <div class="nav-section">
+        <p class="nav-title"><a class="nav-title-link {{if eq $.CurrentSection "functions"}}active{{end}}" href="{{$.BaseRelativePath}}functions.html">Functions</a></p>
+        {{range .NavFunctions}}{{template "nav-group" (dict "Root" $ "Group" .)}}{{end}}
+      </div>
+      {{end}}
+    </nav>
+    <div id="nav-backdrop" hidden></div>
+
+    <main id="content">
+      {{template "content" .}}
+      <div class="support-inline">{{template "support"}}</div>
+      <footer class="site-footer">
+        <span>© infinity6</span>
+        <span>i6 Web SDK reference</span>
+      </footer>
+    </main>
+
+    <aside id="page-rail">
+      <p class="toc-title" hidden>On this page</p>
+      <nav id="toc" aria-label="On this page"></nav>
+      <div class="rail-support">{{template "support"}}</div>
+    </aside>
+  </div>
+
+  <script src="{{.BaseRelativePath}}i6sdkweb.min.js"></script>
+  <script src="{{.BaseRelativePath}}bar.js"></script>
+  <script src="{{.BaseRelativePath}}search.js"></script>
+  <script src="{{.BaseRelativePath}}highlight.js"></script>
+  <script src="{{.BaseRelativePath}}nav.js"></script>
+  {{if and .MethodId (not .NoTryIt)}}
+  <script src="{{.BaseRelativePath}}tryit.js"></script>
+  {{end}}
+</body>
+</html>
+{{end}}
+
+{{define "nav-group"}}{{$r := .Root}}{{with .Group}}
+        <details class="nav-group" {{if eq $r.CurrentSection .Id}}open{{end}}>
+          <summary class="nav-group-btn {{if eq $r.CurrentSection .Id}}active{{end}}" title="{{.Call}}">{{icon .Icon}}<span class="nav-group-label">{{.Title}}</span><span class="nav-count">{{.Count}}</span>{{icon "chevron-down"}}</summary>
+          <div class="nav-sublist">
+            <a class="nav-sublink {{if and (eq $r.CurrentSection .Id) (not $r.MethodId)}}active{{end}}" href="{{$r.BaseRelativePath}}{{.Url}}">Overview</a>
+            {{range .SubItems}}
+            <a class="nav-sublink {{if eq $r.MethodId .Id}}active{{end}}" href="{{$r.BaseRelativePath}}{{.Url}}" title="{{.Call}}">{{if .Method}}<span class="badge badge-{{lower .Method}}">{{.Method}}</span>{{end}}<span class="nav-label">{{wordBreaks .Title}}</span></a>
+            {{end}}
+          </div>
+        </details>
+{{end}}{{end}}
+
+{{define "support"}}
+<section class="support-box" aria-label="Implementation support">
+  <p class="section-kicker">Support</p>
+  <h2 class="support-title">Implementation support</h2>
+  <p class="support-lead">Official channels for questions during integration.</p>
+  <ul class="support-list">
+    <li>
+      <div class="support-channel">
+        <span class="support-icon">{{icon "mail"}}</span>
+        <div>
+          <span class="support-name">Email</span>
+          <p class="support-note">Response within 1 business day</p>
+        </div>
+      </div>
+      <a class="support-btn" href="mailto:suporte@infinity6.ai">Send email</a>
+    </li>
+    <li>
+      <div class="support-channel">
+        <span class="support-icon">{{icon "message-circle"}}</span>
+        <div>
+          <span class="support-name">WhatsApp</span>
+          <p class="support-note">Response according to the support queue</p>
+        </div>
+      </div>
+      <a class="support-btn" href="https://wa.me/5519971272931" target="_blank" rel="noopener">Open WhatsApp</a>
+    </li>
+  </ul>
+</section>
+{{end}}

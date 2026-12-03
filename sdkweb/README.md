@@ -2,6 +2,8 @@
 
 The JavaScript/TypeScript SDK for the Infinity6 platform in the browser. Zero install, zero build step—served directly via CDN from GitHub Pages.
 
+Reference docs, with a **Try it** box for every method: <https://stack.infinity6.ai>.
+
 ## CDN Endpoints
 
 All built bundles, ES modules, and TypeScript types are hosted at:

@@ -31,6 +31,18 @@ function cmd_release() {
     cmd_bundle
 }
 
+# Builds the docs site into target/docs (published by hand, not by release).
+# Pass --allow-missing to build even with missing docs.
+function cmd_docs() {
+    cmd_bundle
+    # Built next to the old site and swapped in only on success, so a
+    # failed doc check keeps the previous site.
+    rm -rf target/docs.new
+    go run . docs --out target/docs.new "$@"
+    rm -rf target/docs
+    mv target/docs.new target/docs
+}
+
 function cmd_test_visual() {
     BRWJSZ_DISABLE_HEADLESS=true go test -run '^TestWeb.*$' ./... "$@"
 }

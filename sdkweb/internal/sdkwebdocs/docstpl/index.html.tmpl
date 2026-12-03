@@ -1,0 +1,71 @@
+{{define "content"}}
+<article class="doc-page home-page">
+  <section class="hero">
+    <p class="hero-eyebrow">i6 Web SDK reference</p>
+    <h1 class="hero-title">Build with infinity6 in the browser</h1>
+    <p class="hero-lead">Every API, function and SDK module, with its fields and a live code box. Sign in and press <b>Run</b> to call the platform from this page with your own account.</p>
+    <div class="hero-actions">
+      <a href="#quickstart" class="btn btn-primary btn-lg">Quickstart</a>
+      <a href="{{.BaseRelativePath}}apis.html" class="btn btn-secondary btn-lg">Browse the APIs</a>
+    </div>
+  </section>
+
+  <section class="quickstart-section" id="quickstart">
+    <h2>Quickstart</h2>
+    <ol class="steps">
+      <li>
+        <h3>Load the SDK</h3>
+        <p>Add the script tag to your page. It sets <code>window.I6Sdk</code>.</p>
+        <pre><code>&lt;script src="https://sdk.lp.infinity6.ai/release/sdkweb/latest/bundle/i6sdkweb.min.js"&gt;&lt;/script&gt;</code></pre>
+        <p>Or import it as an ES module:</p>
+        <pre><code>import { I6Sdk } from "https://sdk.lp.infinity6.ai/release/sdkweb/latest/module-min/index.js";</code></pre>
+        <p class="note"><code>latest</code> follows every release. In production, put a pinned version (<code>vX.Y.Z</code>) in place of <code>latest</code>.</p>
+      </li>
+      <li>
+        <h3>Create the client</h3>
+        <pre><code>// Service URLs default to the i6 sandbox; pass servUrls to point elsewhere.
+const sdk = new I6Sdk({
+  userExchangeCallbackUrl: "https://your.app/auth/callback",
+});</code></pre>
+      </li>
+      <li>
+        <h3>Call the platform</h3>
+        <p>Pick a method below: each page lists its fields and has a code box you can run here.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="modules-overview" id="explore">
+    <h2>Explore the SDK</h2>
+    <div class="method-cards">
+      <div class="card card-feature">
+        <div class="card-header">
+          <span class="card-icon">{{navIcon "apis"}}</span>
+          <a href="{{.BaseRelativePath}}apis.html" class="card-title">APIs <code>sdk.apis()</code>{{icon "arrow-right"}}</a>
+        </div>
+        <p class="card-desc">Typed JSON endpoints for every platform service, grouped by service.</p>
+        <p class="card-groups">{{range .NavApis}}<a href="{{$.BaseRelativePath}}{{.Url}}"><code>{{.Id | trimKind}}()</code></a>{{end}}</p>
+      </div>
+      {{if .NavFunctions}}
+      <div class="card card-feature">
+        <div class="card-header">
+          <span class="card-icon">{{navIcon "functions"}}</span>
+          <a href="{{.BaseRelativePath}}functions.html" class="card-title">Functions <code>sdk.funcs()</code>{{icon "arrow-right"}}</a>
+        </div>
+        <p class="card-desc">Product routines and domain queries, grouped by product.</p>
+        <p class="card-groups">{{range .NavFunctions}}<a href="{{$.BaseRelativePath}}{{.Url}}"><code>{{.Id | trimKind}}()</code></a>{{end}}</p>
+      </div>
+      {{end}}
+      {{range .NavModules}}
+      <div class="card">
+        <div class="card-header">
+          <span class="card-icon">{{navIcon .Id}}</span>
+          <a href="{{$.BaseRelativePath}}{{.Url}}" class="card-title">{{.Title}}{{icon "arrow-right"}}</a>
+        </div>
+        <p class="card-desc">{{.Summary}}</p>
+      </div>
+      {{end}}
+    </div>
+  </section>
+</article>
+{{end}}

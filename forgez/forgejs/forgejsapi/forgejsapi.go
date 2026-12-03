@@ -118,6 +118,11 @@ func WriteV2(ctx context.Context, apis []*apispecz.Api) string {
 
 	var b strings.Builder
 
+	writeln(&b, "/**")
+	writeln(&b, " * @template T")
+	writeln(&b, " * @param {T} instance")
+	writeln(&b, " * @returns {T & (() => T)}")
+	writeln(&b, " */")
 	writeln(&b, "function _wrapCallable(instance) {")
 	writeln(&b, "  const fn = () => instance;")
 	writeln(&b, "  Object.setPrototypeOf(fn, instance);")
