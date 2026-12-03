@@ -235,6 +235,11 @@ func Api(id string) apiz.Api {
 	return ret
 }
 
+func FindApi(id string) (apiz.Api, bool) {
+	ret, ok := defaultApis.Map()[id]
+	return ret, ok
+}
+
 func ApiGroup(id string) string {
 	return defaultApis.GroupMap()[id]
 }

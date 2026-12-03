@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Any, Dict, Optional, TypedDict, Union
 
 if TYPE_CHECKING:
     from ..invoker import ServiceOptions
-    from ..services import I6Client
+    from ..services import Sdk
 
 from ..exceptions import I6ApiError, I6ValidationError
 from ..infer.infer import partitions_key
@@ -32,7 +32,7 @@ class Dash:
 
     def __init__(
         self,
-        services: I6Client,
+        services: Sdk,
         fs: Optional[Fs] = None,
         downloader: Optional[Downloader] = None,
     ) -> None:

@@ -19,8 +19,8 @@ type ClientEvent struct {
 	UserId                   string    `json:"user_id" bigquery:"user_id"`
 	UserCd                   string    `json:"user_cd" bigquery:"user_cd"`
 	UserVlSal                float64   `json:"user_vl_sal" bigquery:"user_vl_sal"`
-	UserMnSal                float64   `json:"user_vl_sal" bigquery:"user_mn_sal"` // wait, let's keep original bigquery/json tag mappings
-	UserMxSal                float64   `json:"user_vl_sal" bigquery:"user_mx_sal"` // wait, let's make sure we match original exactly
+	UserMnSal                float64   `json:"user_mn_sal" bigquery:"user_mn_sal"`
+	UserMxSal                float64   `json:"user_mx_sal" bigquery:"user_mx_sal"`
 	UserSmRmm                float64   `json:"user_sm_rmm" bigquery:"user_sm_rmm"`
 	UserMdRmm                float64   `json:"user_md_rmm" bigquery:"user_md_rmm"`
 	UserRiskScore            *float64  `json:"user_risk_score" bigquery:"user_risk_score"`

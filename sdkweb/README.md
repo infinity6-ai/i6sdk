@@ -25,13 +25,13 @@ https://sdk.lp.infinity6.ai/release/sdkweb/<channel>/<path>
 
 ### 1. Single Bundle (Classic `<script>`)
 
-Loads the entire SDK in a single minified bundle and exposes `window.I6Sdk`:
+Loads the entire SDK in a single minified bundle and exposes `window.Sdk`:
 
 ```html
 <script src="https://sdk.lp.infinity6.ai/release/sdkweb/latest/bundle/i6sdkweb.min.js"></script>
 <script>
-  const sdk = new I6Sdk();
-  // sdk.apis(), sdk.funcs(), sdk.auth(), sdk.tokens(), sdk.ingest(), sdk.infer(), sdk.dash()
+  const sdk = new Sdk();
+  // sdk.apis, sdk.funcs, sdk.relevance, sdk.tokens(), sdk.ingest(), sdk.infer(), sdk.dash()
 </script>
 ```
 
@@ -41,8 +41,8 @@ Browser-native ES module imports:
 
 ```html
 <script type="module">
-  import { I6Sdk, Resp, bitmapz, Grants } from "https://sdk.lp.infinity6.ai/release/sdkweb/latest/module-min/index.js";
-  const sdk = new I6Sdk();
+  import { Sdk, Resp, bitmapz, Grants, defaultConfig } from "https://sdk.lp.infinity6.ai/release/sdkweb/latest/module-min/index.js";
+  const sdk = new Sdk(defaultConfig());
 </script>
 ```
 

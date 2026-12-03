@@ -2,12 +2,12 @@
 
     QUnit.module("i6sdkweb auth & tokens", function (hooks) {
 
-        let I6Sdk
+        let Sdk
         let realFetch
         let mockStorage
 
         hooks.beforeEach(async function () {
-            ({ I6Sdk } = await import('../main/index.js'))
+            ({ Sdk } = await import('../main/index.js'))
             realFetch = globalThis.fetch
 
             // Mock localStorage if needed
@@ -33,7 +33,7 @@
         })
 
         QUnit.test("tokens() is exposed on sdk and manages token storage", async function (assert) {
-            const sdk = new I6Sdk({ servUrls: { decsuite: 'http://test.api' } })
+            const sdk = new Sdk({ servUrls: { decsuite: 'http://test.api' } })
             const tokens = sdk.tokens()
             assert.ok(tokens, "tokens service instance exists")
 
@@ -62,7 +62,7 @@
         })
 
         QUnit.test("tokens.exchange sends code and verifier and saves token", async function (assert) {
-            const sdk = new I6Sdk({ servUrls: { userz: 'http://userz.test' } })
+            const sdk = new Sdk({ servUrls: { userz: 'http://userz.test' } })
             const tokens = sdk.tokens()
 
             let capturedUrl = null
@@ -89,7 +89,7 @@
         })
 
         QUnit.test("expiration checks correctly identify expired vs fresh tokens", async function (assert) {
-            const sdk = new I6Sdk({ servUrls: { userz: 'http://userz.test' } })
+            const sdk = new Sdk({ servUrls: { userz: 'http://userz.test' } })
             const tokens = sdk.tokens()
 
             assert.true(tokens.isAccessTokenExpired(null), "null token is expired")
@@ -124,7 +124,7 @@
         })
 
         QUnit.test("getValidAccessToken returns existing token when fresh, refreshes when expired", async function (assert) {
-            const sdk = new I6Sdk({ servUrls: { userz: 'http://userz.test' } })
+            const sdk = new Sdk({ servUrls: { userz: 'http://userz.test' } })
             const tokens = sdk.tokens()
 
             const now = Date.now()
@@ -177,7 +177,7 @@
         })
 
         QUnit.test("concurrent getValidAccessToken deduplicates refresh in flight", async function (assert) {
-            const sdk = new I6Sdk({ servUrls: { userz: 'http://userz.test' } })
+            const sdk = new Sdk({ servUrls: { userz: 'http://userz.test' } })
             const tokens = sdk.tokens()
 
             tokens.setUserToken({
@@ -214,7 +214,7 @@
         })
 
         QUnit.test("refresh 401 response wipes stored session and returns null", async function (assert) {
-            const sdk = new I6Sdk({ servUrls: { userz: 'http://userz.test' } })
+            const sdk = new Sdk({ servUrls: { userz: 'http://userz.test' } })
             const tokens = sdk.tokens()
 
             tokens.setUserToken({
@@ -234,7 +234,7 @@
         })
 
         QUnit.test("auth.user automatically refreshes expired access token", async function (assert) {
-            const sdk = new I6Sdk({ servUrls: { userz: 'http://userz.test' } })
+            const sdk = new Sdk({ servUrls: { userz: 'http://userz.test' } })
             const tokens = sdk.tokens()
 
             // Expired access token but valid refresh token
@@ -274,7 +274,7 @@
         })
 
         QUnit.test("dataset tokens cache per dataset and clear on clearTokens and exchange", async function (assert) {
-            const sdk = new I6Sdk({ servUrls: { userz: 'http://userz.test' } })
+            const sdk = new Sdk({ servUrls: { userz: 'http://userz.test' } })
             const tokens = sdk.tokens()
 
             tokens.setDatasetToken("dataset-1", {
@@ -315,7 +315,7 @@
         })
 
         QUnit.test("getValidDatasetAccessToken returns cached when fresh, requests when expired", async function (assert) {
-            const sdk = new I6Sdk({ servUrls: { userz: 'http://userz.test' } })
+            const sdk = new Sdk({ servUrls: { userz: 'http://userz.test' } })
             const tokens = sdk.tokens()
 
             // User must be authenticated
@@ -366,7 +366,7 @@
         })
 
         QUnit.test("concurrent getValidDatasetAccessToken deduplicates request in flight", async function (assert) {
-            const sdk = new I6Sdk({ servUrls: { userz: 'http://userz.test' } })
+            const sdk = new Sdk({ servUrls: { userz: 'http://userz.test' } })
             const tokens = sdk.tokens()
 
             tokens.setUserToken({
@@ -407,7 +407,7 @@
                 removeItem: (key) => memoryMap.delete(key),
             }
 
-            const sdk = new I6Sdk({ storage: customStorage })
+            const sdk = new Sdk({ storage: customStorage })
             const tokens = sdk.tokens()
 
             const sampleToken = {
@@ -443,7 +443,7 @@
                 removeItem: (key) => memoryMap.delete(key),
             }
 
-            const sdk = new I6Sdk({ storage: () => customStorage })
+            const sdk = new Sdk({ storage: () => customStorage })
             const tokens = sdk.tokens()
 
             const sampleToken = {
@@ -474,7 +474,7 @@
                 removeItem: (k) => sessionMap.delete(k),
             }
 
-            const sdk = new I6Sdk({
+            const sdk = new Sdk({
                 userExchangeCallbackUrl: "https://my.app/auth/callback",
                 servUrls: { userz: "https://userz.test" },
                 storage: localAdapter,
@@ -511,7 +511,7 @@
             let exchangedVerifier = null
             let redirectedTo = null
 
-            const sdk = new I6Sdk({
+            const sdk = new Sdk({
                 callbackUrl: "https://my.app/home",
                 sessionStorage: {
                     getItem: (k) => sessionMap.get(k) || null,
@@ -548,7 +548,7 @@
 
         QUnit.test("auth generates and stores CSRF state on login, and passes it to userz auth URL", async function (assert) {
             const sessionMap = new Map()
-            const sdk = new I6Sdk({
+            const sdk = new Sdk({
                 userExchangeCallbackUrl: "https://my.app/auth/callback",
                 servUrls: { userz: "https://userz.test" },
                 sessionStorage: {
@@ -576,7 +576,7 @@
             sessionMap.set("i6_auth_code_verifier", "ver-123")
             sessionMap.set("i6_auth_state", "valid-csrf-state-abc")
 
-            const sdk = new I6Sdk({
+            const sdk = new Sdk({
                 sessionStorage: {
                     getItem: (k) => sessionMap.get(k) || null,
                     setItem: (k, v) => sessionMap.set(k, v),
@@ -604,7 +604,7 @@
             sessionMap.set("i6_auth_code_verifier", "ver-123")
             sessionMap.set("i6_auth_state", "legitimate-state")
 
-            const sdk = new I6Sdk({
+            const sdk = new Sdk({
                 sessionStorage: {
                     getItem: (k) => sessionMap.get(k) || null,
                     setItem: (k, v) => sessionMap.set(k, v),
@@ -634,7 +634,7 @@
         })
 
         QUnit.test("auth.handleCallback rejects callback when state is absent in sessionStorage and URL (Login CSRF)", async function (assert) {
-            const sdk = new I6Sdk()
+            const sdk = new Sdk()
             const auth = sdk.auth()
             sessionStorage.removeItem("i6_auth_state")
             sessionStorage.setItem("i6_auth_code_verifier", "ver-123")
@@ -658,7 +658,7 @@
         })
 
         QUnit.test("auth.handleCallback rejects missing code_verifier in sessionStorage even if passed in URL", async function (assert) {
-            const sdk = new I6Sdk()
+            const sdk = new Sdk()
             const auth = sdk.auth()
             sessionStorage.removeItem("i6_auth_code_verifier")
             sessionStorage.setItem("i6_auth_state", "state-valid")
@@ -683,7 +683,7 @@
 
         QUnit.test("auth.handleCallback allows safe relative redirect path", async function (assert) {
             let redirectedTo = null
-            const sdk = new I6Sdk()
+            const sdk = new Sdk()
             sdk.tokens().exchange = async () => ({})
             sessionStorage.setItem("i6_auth_code_verifier", "ver-safe-123")
             sessionStorage.setItem("i6_auth_state", "state-safe-123")
@@ -705,7 +705,7 @@
         })
 
         QUnit.test("auth.handleCallback rejects open redirect to untrusted external URL", async function (assert) {
-            const sdk = new I6Sdk()
+            const sdk = new Sdk()
             sdk.tokens().exchange = async () => ({})
             sessionStorage.setItem("i6_auth_code_verifier", "ver-untrusted-123")
             sessionStorage.setItem("i6_auth_state", "state-untrusted-1")
@@ -749,7 +749,7 @@
             let redeemedCode = null
             let redirectedTo = null
 
-            const sdk = new I6Sdk()
+            const sdk = new Sdk()
             sdk.tokens().redeemCheckout = async (code) => {
                 redeemedCode = code
                 return {
@@ -774,7 +774,7 @@
         })
 
         QUnit.test("auth.handleCallback rejects untrusted callback URL when redeeming checkout_code", async function (assert) {
-            const sdk = new I6Sdk()
+            const sdk = new Sdk()
             sdk.tokens().redeemCheckout = async () => ({})
 
             const auth = sdk.auth()
@@ -798,7 +798,7 @@
 
         QUnit.test("tokens.redeemCheckout performs POST /api/decsuite/auth/checkoutredeem and saves token in storage", async function (assert) {
             const storageMap = new Map()
-            const sdk = new I6Sdk({
+            const sdk = new Sdk({
                 servUrls: { decsuite: "https://decsuite.sandbox.rs.infinity6.ai" },
                 storage: {
                     getItem: (k) => storageMap.get(k) || null,
@@ -842,7 +842,7 @@
 
         QUnit.test("tokens.redeemCheckout returns dataset without storing it in UserToken", async function (assert) {
             const storageMap = new Map()
-            const sdk = new I6Sdk({
+            const sdk = new Sdk({
                 servUrls: { decsuite: "https://decsuite.test" },
                 storage: {
                     getItem: (k) => storageMap.get(k) || null,
@@ -883,7 +883,7 @@
         QUnit.test("auth.handleCallback returns dataset on checkout exchange and substitutes {{DATASET}} in callback", async function (assert) {
             let redirectedTo = null
 
-            const sdk = new I6Sdk()
+            const sdk = new Sdk()
             sdk.tokens().redeemCheckout = async (code) => {
                 return {
                     user_access_token: "redeemed-access-token",
@@ -907,7 +907,7 @@
         })
 
         QUnit.test("auth.handleCallback returns null when no auth or checkout code in URL", async function (assert) {
-            const sdk = new I6Sdk()
+            const sdk = new Sdk()
             const auth = sdk.auth()
 
             const origSearch = window.location.search
@@ -922,7 +922,7 @@
 
         QUnit.test("tokens.logout revokes session server-side via POST /api/userz/auth/logout", async function (assert) {
             const localMap = new Map()
-            const sdk = new I6Sdk({
+            const sdk = new Sdk({
                 servUrls: { userz: "https://userz.test" },
                 storage: {
                     getItem: (k) => localMap.get(k) || null,
@@ -969,7 +969,7 @@
             sessionMap.set("i6_auth_code_verifier", "ver-leftover")
             sessionMap.set("i6_auth_state", "state-leftover")
 
-            const sdk = new I6Sdk({
+            const sdk = new Sdk({
                 servUrls: { userz: "https://userz.test" },
                 storage: {
                     getItem: (k) => localMap.get(k) || null,

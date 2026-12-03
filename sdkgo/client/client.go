@@ -3,7 +3,6 @@ package client
 import (
 	"context"
 	"fmt"
-	"path/filepath"
 	"strings"
 
 	"github.com/infinity6-ai/gox/commonz/urlz"
@@ -11,35 +10,29 @@ import (
 	"github.com/infinity6-ai/gox/httpz/httpzrequest"
 	"github.com/infinity6-ai/gox/routez/apiclientz"
 	"github.com/infinity6-ai/gox/routez/apiz"
-	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/speclabels/speclabeltokentype"
-	"github.com/infinity6-ai/i6sdk/sdkgo/config"
 	"github.com/infinity6-ai/i6sdk/sdkgo/dash"
 	"github.com/infinity6-ai/i6sdk/sdkgo/infer"
 	"github.com/infinity6-ai/i6sdk/sdkgo/ingest"
 	"github.com/infinity6-ai/i6sdk/sdkgo/internal/fszcache"
 	"github.com/infinity6-ai/i6sdk/sdkgo/tokens"
 	"github.com/infinity6-ai/i6sdk/sdkgo/tokenstore"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
 
 type authSkipKey struct{}
 
-// WithAuthSkip returns a context instructing client auth filters to bypass automatic token injection.
-func WithAuthSkip(ctx context.Context) context.Context {
-	return context.WithValue(ctx, authSkipKey{}, true)
-}
-
-func isAuthBypassPath(pathStr string) bool {
-	clean := strings.Trim(pathStr, "/")
-	return strings.HasPrefix(clean, "api/userz/refresh-") ||
-		strings.HasPrefix(clean, "api/userz/auth/device/") ||
-		strings.HasPrefix(clean, "api/userz/auth/signin/") ||
-		strings.HasPrefix(clean, "api/userz/auth/signup/") ||
-		strings.HasPrefix(clean, "api/userz/auth/exchange") ||
-		strings.HasPrefix(clean, "api/userz/auth/google") ||
-		strings.HasPrefix(clean, "api/userz/auth/password/reset") ||
-		strings.HasPrefix(clean, "api/userz/token/check")
+func isAuthBypassPath(path string) bool {
+	clean := strings.Trim(path, "/")
+	return clean == "api/userz/token/check" ||
+		clean == "api/userz/auth/google" ||
+		clean == "api/userz/auth/password-signin" ||
+		clean == "api/userz/auth/password-signup" ||
+		clean == "api/userz/auth/password-reset" ||
+		clean == "api/userz/auth/device-code" ||
+		clean == "api/userz/auth/device-token" ||
+		clean == "api/userz/auth/refresh"
 }
 
 func extractDatasetFromPath(path string) string {
@@ -52,10 +45,41 @@ func extractDatasetFromPath(path string) string {
 	return ""
 }
 
-// I6Client is the primary client for the Infinity6 SDK.
-type I6Client struct {
-	tokenStore   tokenstore.Store
-	tokens       *tokens.Manager
+// Option configures optional Sdk initialization parameters.
+type Option func(*SdkOptions)
+
+// SdkOptions holds optional parameters for Sdk initialization.
+type SdkOptions struct {
+	TokenStore  tokenstore.Store
+	HttpOptions httpzclient.Options
+}
+
+// WithTokenStore overrides the default in-memory token store with a custom store.
+func WithTokenStore(store tokenstore.Store) Option {
+	return func(o *SdkOptions) {
+		o.TokenStore = store
+	}
+}
+
+// WithHttpOptions overrides default HTTP transport settings.
+func WithHttpOptions(httpOpts httpzclient.Options) Option {
+	return func(o *SdkOptions) {
+		o.HttpOptions = httpOpts
+	}
+}
+
+// Sdk is the root client container organizing all Infinity6 capabilities into functional groups.
+type Sdk struct {
+	config     sdkspecz.SdkConfig
+	tokenStore tokenstore.Store
+	tokens     *tokens.Manager
+	dash       *dash.Client
+	infer      *infer.Client
+	ingest     *ingest.Client
+	apis       *sdkspecz.SdkApis
+	funcs      *sdkspecz.SdkFuncs
+	relevance  *sdkspecz.RelevanceFuncs
+
 	cacheUrl     *urlz.Url
 	memoryCache  bool
 	initialToken string
@@ -68,52 +92,52 @@ type I6Client struct {
 	tfinferClient  *httpzclient.Client
 	userzClient    *httpzclient.Client
 	ingestClient   *httpzclient.Client
-
-	apis   *sdkspecz.SdkApis
-	funcs  *sdkspecz.SdkFuncs
-	dash   *dash.Client
-	infer  *infer.Client
-	ingest *ingest.Client
 }
 
-// New constructs an I6Client configured with the provided Options.
-func New(ctx context.Context, opts config.Options) (*I6Client, error) {
-	c := &I6Client{
-		initialToken: opts.Token,
+// New constructs a new Sdk root client configured with sdkspecz.SdkConfig and optional overrides.
+func New(ctx context.Context, cfg sdkspecz.SdkConfig, options ...Option) (*Sdk, error) {
+	var opts SdkOptions
+	for _, o := range options {
+		o(&opts)
 	}
 
-	// 1. Resolve URLs
-	decUrlStr := opts.Urls.Decsuite
+	sdk := &Sdk{
+		config:       cfg,
+		initialToken: cfg.Token,
+	}
+
+	// 1. Resolve URLs from SdkConfig presets
+	decUrlStr := cfg.Urls.Decsuite
 	if decUrlStr == "" {
-		decUrlStr = config.DefaultUrlOptions.Decsuite
+		decUrlStr = sdkspecz.DefaultUrls.Decsuite
 	}
 	decUrl, err := urlz.Parse(decUrlStr)
 	if err != nil {
 		return nil, fmt.Errorf("failed to parse decsuite url %q: %w", decUrlStr, err)
 	}
-	c.decsuiteUrl = decUrl
+	sdk.decsuiteUrl = decUrl
 
-	tfUrlStr := opts.Urls.Tfinfer
+	tfUrlStr := cfg.Urls.Tfinfer
 	if tfUrlStr == "" {
-		tfUrlStr = config.DefaultUrlOptions.Tfinfer
+		tfUrlStr = sdkspecz.DefaultUrls.Tfinfer
 	}
 	tfUrl, err := urlz.Parse(tfUrlStr)
 	if err != nil {
 		return nil, fmt.Errorf("failed to parse tfinfer url %q: %w", tfUrlStr, err)
 	}
-	c.tfinferUrl = tfUrl
+	sdk.tfinferUrl = tfUrl
 
-	userUrlStr := opts.Urls.Userz
+	userUrlStr := cfg.Urls.Userz
 	if userUrlStr == "" {
-		userUrlStr = config.DefaultUrlOptions.Userz
+		userUrlStr = sdkspecz.DefaultUrls.Userz
 	}
 	userUrl, err := urlz.Parse(userUrlStr)
 	if err != nil {
 		return nil, fmt.Errorf("failed to parse userz url %q: %w", userUrlStr, err)
 	}
-	c.userzUrl = userUrl
+	sdk.userzUrl = userUrl
 
-	// 2. Auth filter for bearer token injection (supports dynamic user and dataset tokens)
+	// 2. Auth filter for bearer token injection
 	authFilter := func(ctx context.Context, req *httpzrequest.Req, next httpzclient.Handler) (*httpzclient.Resp, error) {
 		var pathStr string
 		if req.Path != nil {
@@ -125,20 +149,20 @@ func New(ctx context.Context, opts config.Options) (*I6Client, error) {
 		if ctx.Value(authSkipKey{}) != true && !isAuthBypassPath(pathStr) && req.Headers.Get("Authorization") == "" {
 			var tokenToInject string
 
-			if ds := extractDatasetFromPath(pathStr); ds != "" && c.tokens != nil {
-				if dsTok, err := c.tokens.GetValidDatasetAccessToken(ctx, ds); err == nil && dsTok != "" {
+			if ds := extractDatasetFromPath(pathStr); ds != "" && sdk.tokens != nil {
+				if dsTok, err := sdk.tokens.GetValidDatasetAccessToken(ctx, ds); err == nil && dsTok != "" {
 					tokenToInject = dsTok
 				}
 			}
 
-			if tokenToInject == "" && c.tokens != nil {
-				if usrTok, err := c.tokens.GetValidAccessToken(ctx); err == nil && usrTok != "" {
+			if tokenToInject == "" && sdk.tokens != nil {
+				if usrTok, err := sdk.tokens.GetValidAccessToken(ctx); err == nil && usrTok != "" {
 					tokenToInject = usrTok
 				}
 			}
 
-			if tokenToInject == "" && c.initialToken != "" {
-				tokenToInject = c.initialToken
+			if tokenToInject == "" && sdk.initialToken != "" {
+				tokenToInject = sdk.initialToken
 			}
 
 			if tokenToInject != "" {
@@ -149,51 +173,49 @@ func New(ctx context.Context, opts config.Options) (*I6Client, error) {
 	}
 
 	// 3. Initialize httpzclient instances with BaseUrl and auth filter
-	decOpts := opts.Http
+	decOpts := opts.HttpOptions
 	decOpts.BaseUrl = decUrl
-	c.decsuiteClient = httpzclient.New(ctx, decOpts)
-	c.decsuiteClient.AddFilter(authFilter)
+	sdk.decsuiteClient = httpzclient.New(ctx, decOpts)
+	sdk.decsuiteClient.AddFilter(authFilter)
 
-	tfOpts := opts.Http
+	tfOpts := opts.HttpOptions
 	tfOpts.BaseUrl = tfUrl
-	c.tfinferClient = httpzclient.New(ctx, tfOpts)
-	c.tfinferClient.AddFilter(authFilter)
+	sdk.tfinferClient = httpzclient.New(ctx, tfOpts)
+	sdk.tfinferClient.AddFilter(authFilter)
 
-	userOpts := opts.Http
+	userOpts := opts.HttpOptions
 	userOpts.BaseUrl = userUrl
-	c.userzClient = httpzclient.New(ctx, userOpts)
-	c.userzClient.AddFilter(authFilter)
+	sdk.userzClient = httpzclient.New(ctx, userOpts)
+	sdk.userzClient.AddFilter(authFilter)
 
 	// 4. Resolve cache settings
-	if opts.Cache.Memory {
-		c.memoryCache = true
-	} else if opts.Cache.Url != nil {
-		c.cacheUrl = opts.Cache.Url
-	} else if opts.Cache.Dir != "" {
-		absDir, err := filepath.Abs(opts.Cache.Dir)
+	if cfg.MemoryCache {
+		sdk.memoryCache = true
+	} else if cfg.CacheUrl != "" {
+		u, err := urlz.Parse(cfg.CacheUrl)
 		if err != nil {
-			return nil, fmt.Errorf("failed to resolve absolute cache dir %q: %w", opts.Cache.Dir, err)
+			return nil, fmt.Errorf("failed to parse cache_url %q: %w", cfg.CacheUrl, err)
 		}
-		c.cacheUrl = urlz.MustParse("file://" + filepath.Clean(absDir))
+		sdk.cacheUrl = u
 	} else {
 		defUrl, err := fszcache.DefaultBaseUrl()
 		if err != nil {
 			return nil, fmt.Errorf("failed to resolve default cache url: %w", err)
 		}
-		c.cacheUrl = defUrl
+		sdk.cacheUrl = defUrl
 	}
 
 	// 5. Token store
 	if opts.TokenStore != nil {
-		c.tokenStore = opts.TokenStore
+		sdk.tokenStore = opts.TokenStore
 	} else {
-		c.tokenStore = tokenstore.NewMemory()
+		sdk.tokenStore = tokenstore.NewMemory()
 	}
 
 	// 6. Initialize SdkApis with apiclientz invoker dispatching by service path
-	c.apis = sdkspecz.NewApis(func(ctx context.Context, api apiz.Api) (int, error) {
+	sdk.apis = sdkspecz.NewApis(func(ctx context.Context, api apiz.Api) (int, error) {
 		spec := api.ApiSpec()
-		targetClient := c.ClientForPath(spec.Path)
+		targetClient := sdk.ClientForPath(spec.Path)
 		if spec.Desc != nil {
 			if desc := spec.Desc(); desc != nil && desc.Labels != nil && desc.Labels[speclabeltokentype.Key] == speclabeltokentype.None {
 				ctx = context.WithValue(ctx, authSkipKey{}, true)
@@ -203,159 +225,169 @@ func New(ctx context.Context, opts config.Options) (*I6Client, error) {
 	})
 
 	// 7. Token manager
-	c.tokens = tokens.New(tokens.ManagerOptions{
-		Store:        c.tokenStore,
-		Apis:         c.apis,
-		UserzBaseUrl: c.userzUrl,
-		InitialToken: c.initialToken,
+	sdk.tokens = tokens.New(tokens.ManagerOptions{
+		Store:        sdk.tokenStore,
+		Apis:         sdk.apis,
+		UserzBaseUrl: sdk.userzUrl,
+		InitialToken: sdk.initialToken,
 	})
 
-	// 8. Dash analytical query runner & Infer model runner
-	fsStore, err := fszcache.NewFs(c.cacheUrl)
+	// 8. Dash, Infer, and Ingest engine clients
+	fsStore, err := fszcache.NewFs(sdk.cacheUrl)
 	if err != nil {
 		return nil, fmt.Errorf("failed to initialize fszcache store: %w", err)
 	}
 	downloader := fszcache.NewDownloader(fsStore)
-	c.dash = dash.New(dash.Options{
-		Apis:       c.apis,
+	sdk.dash = dash.New(dash.Options{
+		Apis:       sdk.apis,
 		Downloader: downloader,
 	})
-	c.infer = infer.New(infer.Options{
-		Apis:       c.apis,
+	sdk.infer = infer.New(infer.Options{
+		Apis:       sdk.apis,
 		Downloader: downloader,
 	})
-	ingestOpts := opts.Http
-	c.ingestClient = httpzclient.New(ctx, ingestOpts)
-	c.ingest = ingest.New(ctx, ingest.Options{
-		Apis: c.apis,
-		// Direct streaming client for GCS signed URLs (bypasses curl script dump / proxy overhead)
+	sdk.ingestClient = httpzclient.New(ctx, opts.HttpOptions)
+	sdk.ingest = ingest.New(ctx, ingest.Options{
+		Apis:   sdk.apis,
 		Client: httpzclient.New(ctx, httpzclient.Options{}),
 	})
 
-	// 9. Initialize SdkFuncs with Dash & Infer delegators
-	c.funcs = sdkspecz.NewFuncs(func(ctx context.Context, fn sdkfuncz.Func) (int, error) {
+	// 9. Wire product workflow groups directly onto Sdk
+	funcs := sdkspecz.NewFuncs(func(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 		spec := fn.SdkFuncSpec()
 		switch spec.Typ {
 		case sdkfuncz.TypClientQuery:
-			return c.dash.Execute(ctx, fn)
+			return sdk.dash.Execute(ctx, fn)
 		case sdkfuncz.TypClientInfer:
-			return c.infer.Execute(ctx, fn)
+			return sdk.infer.Execute(ctx, fn)
 		default:
 			return 501, fmt.Errorf("sdkfunc typ %q not yet implemented", spec.Typ)
 		}
 	})
+	sdk.funcs = funcs
+	sdk.relevance = funcs.Relevance()
 
-	return c, nil
+	return sdk, nil
 }
 
-// ClientForPath routes an API path to the appropriate service httpzclient.Client.
-func (c *I6Client) ClientForPath(path string) *httpzclient.Client {
-	if strings.HasPrefix(path, "/api/userz/") {
-		return c.userzClient
-	}
-	if strings.HasPrefix(path, "/api/model/") {
-		return c.tfinferClient
-	}
-	return c.decsuiteClient
-}
-
-// Apis returns the typed SdkApis client containing all API endpoints.
-func (c *I6Client) Apis() *sdkspecz.SdkApis {
-	return c.apis
-}
-
-// Funcs returns the typed SdkFuncs client containing all workflow functions.
-func (c *I6Client) Funcs() *sdkspecz.SdkFuncs {
-	return c.funcs
-}
-
-// Sample returns a documentation sample value for an API, Func, or Schema.
-func (c *I6Client) Sample(target any) any {
-	return sdkspecz.Sample(target)
-}
-
-// DecsuiteUrl returns the configured DecSuite base URL.
-func (c *I6Client) DecsuiteUrl() *urlz.Url {
-	return c.decsuiteUrl
-}
-
-// TfinferUrl returns the configured TensorFlow Inference base URL.
-func (c *I6Client) TfinferUrl() *urlz.Url {
-	return c.tfinferUrl
-}
-
-// UserzUrl returns the configured Userz authentication base URL.
-func (c *I6Client) UserzUrl() *urlz.Url {
-	return c.userzUrl
+// Funcs returns the SdkFuncs container holding all product workflow function groups.
+func (s *Sdk) Funcs() *sdkspecz.SdkFuncs {
+	return s.funcs
 }
 
 // BaseUrl returns the default Decsuite base URL.
-func (c *I6Client) BaseUrl() *urlz.Url {
-	return c.decsuiteUrl
+func (s *Sdk) BaseUrl() *urlz.Url {
+	return s.decsuiteUrl
 }
 
 // DecsuiteClient returns the httpzclient for the Decsuite service.
-func (c *I6Client) DecsuiteClient() *httpzclient.Client {
-	return c.decsuiteClient
+func (s *Sdk) DecsuiteClient() *httpzclient.Client {
+	return s.decsuiteClient
 }
 
 // TfinferClient returns the httpzclient for the TensorFlow Inference service.
-func (c *I6Client) TfinferClient() *httpzclient.Client {
-	return c.tfinferClient
+func (s *Sdk) TfinferClient() *httpzclient.Client {
+	return s.tfinferClient
 }
 
 // UserzClient returns the httpzclient for the Userz service.
-func (c *I6Client) UserzClient() *httpzclient.Client {
-	return c.userzClient
-}
-
-// CacheUrl returns the configured fsz cache URL.
-func (c *I6Client) CacheUrl() *urlz.Url {
-	return c.cacheUrl
-}
-
-// IsMemoryCache returns true if in-memory cache is active.
-func (c *I6Client) IsMemoryCache() bool {
-	return c.memoryCache
-}
-
-// TokenStore returns the active token persistence store.
-func (c *I6Client) TokenStore() tokenstore.Store {
-	return c.tokenStore
-}
-
-// InitialToken returns the initial token provided to the client.
-func (c *I6Client) InitialToken() string {
-	return c.initialToken
-}
-
-// Tokens returns the Token Manager instance.
-func (c *I6Client) Tokens() *tokens.Manager {
-	return c.tokens
-}
-
-// Dash returns the Dash analytical query runner.
-func (c *I6Client) Dash() *dash.Client {
-	return c.dash
-}
-
-// Infer returns the Infer model execution runner.
-func (c *I6Client) Infer() *infer.Client {
-	return c.infer
-}
-
-// Ingest returns the Ingest client runner.
-func (c *I6Client) Ingest() *ingest.Client {
-	return c.ingest
+func (s *Sdk) UserzClient() *httpzclient.Client {
+	return s.userzClient
 }
 
 // IngestClient returns the httpzclient for stream uploads.
-func (c *I6Client) IngestClient() *httpzclient.Client {
-	return c.ingestClient
+func (s *Sdk) IngestClient() *httpzclient.Client {
+	return s.ingestClient
+}
+
+// CacheUrl returns the configured fsz cache URL.
+func (s *Sdk) CacheUrl() *urlz.Url {
+	return s.cacheUrl
+}
+
+// IsMemoryCache returns true if in-memory cache is active.
+func (s *Sdk) IsMemoryCache() bool {
+	return s.memoryCache
+}
+
+// InitialToken returns the initial token provided to the client.
+func (s *Sdk) InitialToken() string {
+	return s.initialToken
 }
 
 // IngestToken inspects a token string, automatically determines its type,
 // stores it in the token store following mutual exclusivity rules, and returns metadata.
-func (c *I6Client) IngestToken(ctx context.Context, tokenStr string, options ...tokens.IngestOptions) (*tokens.IngestResult, error) {
-	return c.tokens.IngestToken(ctx, tokenStr, options...)
+func (s *Sdk) IngestToken(ctx context.Context, tokenStr string, options ...tokens.IngestOptions) (*tokens.IngestResult, error) {
+	return s.tokens.IngestToken(ctx, tokenStr, options...)
+}
+
+// Infer returns the ML model inference capability group.
+func (s *Sdk) Infer() *infer.Client {
+	return s.infer
+}
+
+// Dash returns the SQLite dashboard analytics capability group.
+func (s *Sdk) Dash() *dash.Client {
+	return s.dash
+}
+
+// Ingest returns the streaming ingestion capability group.
+func (s *Sdk) Ingest() *ingest.Client {
+	return s.ingest
+}
+
+// Tokens returns the authentication and token management capability group.
+func (s *Sdk) Tokens() *tokens.Manager {
+	return s.tokens
+}
+
+// Relevance returns the Relevance product workflow group (fashion recommendations, analytics).
+func (s *Sdk) Relevance() *sdkspecz.RelevanceFuncs {
+	return s.relevance
+}
+
+// Apis returns the raw HTTP API endpoint catalog escape hatch.
+func (s *Sdk) Apis() *sdkspecz.SdkApis {
+	return s.apis
+}
+
+// Config returns the resolved SdkConfig.
+func (s *Sdk) Config() sdkspecz.SdkConfig {
+	return s.config
+}
+
+// TokenStore returns the underlying token persistence store.
+func (s *Sdk) TokenStore() tokenstore.Store {
+	return s.tokenStore
+}
+
+// Sample returns a documentation sample value for an API, Func, or Schema.
+func (s *Sdk) Sample(target any) any {
+	return sdkspecz.Sample(target)
+}
+
+// ClientForPath routes an API path to the appropriate service httpzclient.Client.
+func (s *Sdk) ClientForPath(path string) *httpzclient.Client {
+	if strings.HasPrefix(path, "/api/userz/") {
+		return s.userzClient
+	}
+	if strings.HasPrefix(path, "/api/model/") {
+		return s.tfinferClient
+	}
+	return s.decsuiteClient
+}
+
+// DecsuiteUrl returns the configured DecSuite base URL.
+func (s *Sdk) DecsuiteUrl() *urlz.Url {
+	return s.decsuiteUrl
+}
+
+// TfinferUrl returns the configured TfInfer base URL.
+func (s *Sdk) TfinferUrl() *urlz.Url {
+	return s.tfinferUrl
+}
+
+// UserzUrl returns the configured Userz base URL.
+func (s *Sdk) UserzUrl() *urlz.Url {
+	return s.userzUrl
 }

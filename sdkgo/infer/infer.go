@@ -4,34 +4,48 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"reflect"
 	"strings"
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/infinity6-ai/gox/commonz/logz"
 	"github.com/infinity6-ai/gox/commonz/validation/checked"
-	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
+	"github.com/infinity6-ai/gox/routez/apiz"
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapimodelget"
-	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapieventevent"
 	"github.com/infinity6-ai/i6sdk/apitfz/tfzapimodelpredict"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/tabledataz/relevancefashiondataz"
 	"github.com/infinity6-ai/i6sdk/sdkgo/dash"
 	"github.com/infinity6-ai/i6sdk/sdkgo/internal/fszcache"
 	"github.com/infinity6-ai/i6sdk/sdkgo/internal/sqlitez"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
+
+type tlogger logz.Type
+
+var logger = logz.Create(tlogger(true))
 
 // QueryOptions configures model inference queries.
 type QueryOptions struct {
-	Dataset    string            `json:"dataset"`
-	ModelName  string            `json:"model_name"`
+	// Dataset is the target dataset name.
+	Dataset string `json:"dataset"`
+	// ModelName is the registered ML model identifier.
+	ModelName string `json:"model_name"`
+	// Partitions filters the query to specific key-value partition values.
 	Partitions map[string]string `json:"partitions,omitempty"`
-	Params     any               `json:"params,omitempty"`
-	SessionId  string            `json:"session_id,omitempty"`
-	UserId     string            `json:"user_id,omitempty"`
-	EventApi   string            `json:"event_api,omitempty"`
-	Limit      int               `json:"limit,omitempty"`
-	SqliteUrl  string            `json:"sqlite_url,omitempty"`
+	// Params provides dynamic model feature input parameters.
+	Params any `json:"params,omitempty"`
+	// SessionId is the active user session identifier.
+	SessionId string `json:"session_id,omitempty"`
+	// UserId is the active end-user identifier.
+	UserId string `json:"user_id,omitempty"`
+	// EventApi specifies an optional telemetry event API endpoint.
+	EventApi string `json:"event_api,omitempty"`
+	// Limit specifies the maximum number of recommendation candidates.
+	Limit int `json:"limit,omitempty"`
+	// SqliteUrl provides an optional direct download/local URL for the model database.
+	SqliteUrl string `json:"sqlite_url,omitempty"`
 }
 
 // SelectOptions configures result selection and telemetry tracking.
@@ -46,7 +60,7 @@ type SelectOptions struct {
 	Partitions    map[string]string
 	Req           any
 	Results       any
-	SelectResults func(req any, results any) map[string]any
+	SelectResults func(req any, results any) any
 }
 
 // Options configures the Infer client runner.
@@ -74,88 +88,9 @@ func (c *Client) Downloader() *fszcache.Downloader {
 	return c.downloader
 }
 
-// DefaultSelectResults filters out SKUs already in the cart and deduplicates recommendations.
-func DefaultSelectResults(req any, results any) map[string]any {
-	resMap, ok := results.(map[string]any)
-	if !ok {
-		return map[string]any{"results": []any{}}
-	}
-
-	rawResults, _ := resMap["results"].([]any)
-	cartSkus := make(map[string]struct{})
-
-	if reqMap, ok := req.(map[string]any); ok {
-		if r, ok := reqMap["req"].(map[string]any); ok {
-			reqMap = r
-		}
-		if inputMap, ok := reqMap["input"].(map[string]any); ok {
-			if skusList, ok := inputMap["skus"].([]any); ok {
-				for _, s := range skusList {
-					if skuMap, ok := s.(map[string]any); ok {
-						if skuId, ok := skuMap["sku_id"].(string); ok && skuId != "" {
-							cartSkus[skuId] = struct{}{}
-						}
-					} else if skuStr, ok := s.(string); ok && skuStr != "" {
-						cartSkus[skuStr] = struct{}{}
-					}
-				}
-			}
-		}
-	}
-
-	var selected []any
-	seenSkus := make(map[string]struct{})
-
-	for _, item := range rawResults {
-		itemMap, ok := item.(map[string]any)
-		if !ok {
-			continue
-		}
-
-		var itemSkus []any
-		if skus, ok := itemMap["skus"].([]any); ok {
-			itemSkus = skus
-		} else if skuId, ok := itemMap["sku_id"]; ok {
-			itemSkus = []any{map[string]any{"sku_id": fmt.Sprintf("%v", skuId)}}
-		}
-
-		for _, skuObj := range itemSkus {
-			skuId := ""
-			if sMap, ok := skuObj.(map[string]any); ok {
-				if id, ok := sMap["sku_id"].(string); ok {
-					skuId = id
-				}
-			} else if sStr, ok := skuObj.(string); ok {
-				skuId = sStr
-			}
-
-			if skuId != "" {
-				if _, inCart := cartSkus[skuId]; !inCart {
-					if _, seen := seenSkus[skuId]; !seen {
-						seenSkus[skuId] = struct{}{}
-						entry := map[string]any{
-							"sku_id": skuId,
-							"rating": itemMap["rating"],
-							"skus":   []any{map[string]any{"sku_id": skuId}},
-						}
-						if skus, ok := itemMap["skus"].([]any); ok && len(skus) > 0 {
-							entry["skus"] = skus
-						}
-						if enriched, ok := itemMap["enriched"]; ok {
-							entry["enriched"] = enriched
-						}
-						selected = append(selected, entry)
-						break
-					}
-				}
-			}
-		}
-	}
-
-	if len(selected) > 0 {
-		return map[string]any{"results": selected}
-	}
-	return resMap
+// DefaultSelectResults returns the raw inference query results as-is without modification.
+func DefaultSelectResults(_ any, results any) any {
+	return results
 }
 
 // ResolveSqliteUrl resolves the presigned download URL for the model's sqlite.bin file.
@@ -379,7 +314,7 @@ func (c *Client) Run(ctx context.Context, opts QueryOptions) (map[string]any, er
 }
 
 // SelectResults applies recommendation selection, dispatches recshow telemetry, and returns final recommendations.
-func (c *Client) SelectResults(ctx context.Context, opts SelectOptions) (map[string]any, error) {
+func (c *Client) SelectResults(ctx context.Context, opts SelectOptions) (any, error) {
 	if opts.RecId == "" {
 		return nil, fmt.Errorf("infer: rec_id is required")
 	}
@@ -443,13 +378,7 @@ func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 
 	var envelope struct {
 		Req struct {
-			Input struct {
-				Dataset   string `json:"dataset"`
-				SessionId string `json:"session_id"`
-				UserId    string `json:"user_id"`
-				Skus      any    `json:"skus"`
-				Params    any    `json:"params"`
-			} `json:"input"`
+			Input      map[string]any    `json:"input"`
 			Partitions map[string]string `json:"partitions"`
 		} `json:"req"`
 	}
@@ -457,13 +386,13 @@ func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 		return 400, fmt.Errorf("infer: failed to parse sdkfunc request envelope: %w", err)
 	}
 
-	var params any = envelope.Req.Input.Params
+	dataset, _ := envelope.Req.Input["dataset"].(string)
+	sessionId, _ := envelope.Req.Input["session_id"].(string)
+	userId, _ := envelope.Req.Input["user_id"].(string)
+
+	var params any = envelope.Req.Input["params"]
 	if params == nil {
-		if envelope.Req.Input.Skus != nil {
-			params = map[string]any{"skus": envelope.Req.Input.Skus}
-		} else {
-			params = map[string]any{"skus": []any{}}
-		}
+		params = envelope.Req.Input
 	}
 
 	partitions := envelope.Req.Partitions
@@ -476,16 +405,16 @@ func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 
 	eventApi := spec.EventApi
 	if eventApi == "" {
-		eventApi = "IngestzEventRelevanceFashionEvent"
+		eventApi = "none"
 	}
 
 	opts := QueryOptions{
-		Dataset:    envelope.Req.Input.Dataset,
+		Dataset:    dataset,
 		ModelName:  modelName,
 		Partitions: partitions,
 		Params:     params,
-		SessionId:  envelope.Req.Input.SessionId,
-		UserId:     envelope.Req.Input.UserId,
+		SessionId:  sessionId,
+		UserId:     userId,
 		EventApi:   eventApi,
 	}
 
@@ -508,11 +437,11 @@ func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 	}
 
 	selected, err := c.SelectResults(ctx, SelectOptions{
-		Dataset:      envelope.Req.Input.Dataset,
+		Dataset:      dataset,
 		ModelName:    modelName,
 		ModelVersion: partitions["version"],
-		SessionId:    envelope.Req.Input.SessionId,
-		UserId:       envelope.Req.Input.UserId,
+		SessionId:    sessionId,
+		UserId:       userId,
 		RecId:        recId,
 		EventApi:     eventApi,
 		Partitions:   partitions,
@@ -553,59 +482,111 @@ func (c *Client) sendRecEvent(
 	payload any,
 	eventApi string,
 ) {
-	if eventApi == "none" || c.apis == nil {
+	if eventApi == "" || eventApi == "none" || c.apis == nil || c.apis.Invoker == nil {
 		return
 	}
 
+	// 1. Resolve target event API dynamically from the sdkspecz collection
+	targetApi, ok := sdkspecz.FindApi(eventApi)
+	if !ok {
+		// Try case/format normalization if needed
+		for _, a := range sdkspecz.Apis() {
+			if strings.EqualFold(strings.ReplaceAll(a.ApiSpec().Id, "-", ""), strings.ReplaceAll(eventApi, "-", "")) {
+				targetApi = a
+				ok = true
+				break
+			}
+		}
+	}
+	if !ok || targetApi == nil {
+		logger.Error(ctx, "unrecognized inference telemetry event api", map[string]any{
+			"event_api": eventApi,
+			"model":     modelName,
+			"kind":      kind,
+		})
+		return
+	}
+
+	// 2. Instantiate a fresh instance of the target API struct via reflection
+	apiType := reflect.TypeOf(targetApi)
+	if apiType.Kind() == reflect.Ptr {
+		apiType = apiType.Elem()
+	}
+	apiInstance, ok := reflect.New(apiType).Interface().(apiz.Api)
+	if !ok {
+		logger.Error(ctx, "failed to instantiate telemetry api struct", map[string]any{
+			"event_api": eventApi,
+			"model":     modelName,
+		})
+		return
+	}
+
+	// 3. Construct the generic event envelope
 	rawPayload, err := json.Marshal(payload)
 	if err != nil {
+		logger.Error(ctx, "failed to marshal telemetry payload", map[string]any{
+			"error":     err.Error(),
+			"event_api": eventApi,
+			"model":     modelName,
+			"kind":      kind,
+		})
 		return
 	}
 
-	evt := &relevancefashiondataz.Event{
-		ID:        uuid.NewString(),
-		StoreId:   storeId,
-		SessionId: sessionId,
-		CreatedAt: time.Now().UTC(),
+	evtMap := map[string]any{
+		"id":         uuid.NewString(),
+		"store_id":   storeId,
+		"session_id": sessionId,
+		"created_at": time.Now().UTC().Format(time.RFC3339Nano),
+		kind: map[string]any{
+			"rec_id":        recId,
+			"model_id":      modelName,
+			"model_version": modelVersion,
+			"payload":       string(rawPayload),
+		},
 	}
 	if userId != "" {
-		evt.UserId = &userId
+		evtMap["user_id"] = userId
 	}
 
-	if kind == "recraw" {
-		evt.Recraw = &relevancefashiondataz.Recraw{
-			RecId:        recId,
-			ModelId:      modelName,
-			ModelVersion: modelVersion,
-			Payload:      string(rawPayload),
-		}
-	} else if kind == "recshow" {
-		evt.Recshow = &relevancefashiondataz.Recshow{
-			RecId:        recId,
-			ModelId:      modelName,
-			ModelVersion: modelVersion,
-			Payload:      string(rawPayload),
-		}
-	}
-
-	var ds lakedsz.Dataset
-	if err := checked.Set(&ds, dataset); err != nil {
-		return
-	}
-
-	api := &ingestzapieventevent.Api{
-		Req: &ingestzapieventevent.Req{
-			Params: &ingestzapieventevent.ReqParams{
-				Dataset: ds,
+	envelope := map[string]any{
+		"req": map[string]any{
+			"params": map[string]any{
+				"dataset": dataset,
 			},
-			Payload: evt,
+			"payload": evtMap,
 		},
 	}
 
-	if eventApi == "IngestzEventRelevanceFashionEvent" ||
-		eventApi == "ingestzEventRelevanceFashionEvent" ||
-		eventApi == "ingestz_event_relevance_fashion_event" ||
-		eventApi == "ingestz-event-relevance-fashion-event" {
-		_, _ = c.apis.Ingest().EventRelevanceFashionEvent(ctx, api)
+	envelopeBytes, err := json.Marshal(envelope)
+	if err != nil {
+		logger.Error(ctx, "failed to marshal telemetry envelope", map[string]any{
+			"error":     err.Error(),
+			"event_api": eventApi,
+			"model":     modelName,
+			"kind":      kind,
+		})
+		return
+	}
+
+	if err := json.Unmarshal(envelopeBytes, apiInstance); err != nil {
+		logger.Error(ctx, "failed to unmarshal telemetry event into api instance", map[string]any{
+			"error":     err.Error(),
+			"event_api": eventApi,
+			"model":     modelName,
+			"kind":      kind,
+		})
+		return
+	}
+
+	// 4. Dispatch through the generic SdkApis.Invoker!
+	if _, err := c.apis.Invoker(ctx, apiInstance); err != nil {
+		logger.Error(ctx, "failed to send inference telemetry event", map[string]any{
+			"error":     err.Error(),
+			"event_api": eventApi,
+			"model":     modelName,
+			"kind":      kind,
+			"dataset":   dataset,
+		})
 	}
 }

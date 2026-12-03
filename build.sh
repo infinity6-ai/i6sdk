@@ -14,7 +14,6 @@ function cmd_comps_list() {
   echo "mold"
   echo "forgez"
   echo "sdkgo"
-  echo "sdkgoblasting"
   echo "i6cli"
   echo "sdkweb"
   echo "sdkpy"
@@ -84,6 +83,11 @@ function cmd_codegen() {
 
 function cmd_test() {
   cmd_comps_run test "$@"
+  cmd_verify
+}
+
+function cmd_verify() {
+  ./comp.sh mold run verify "$@"
 }
 
 function cmd_test_unit() {

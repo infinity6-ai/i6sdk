@@ -66,6 +66,14 @@ func TestUnitApiNotFound(t *testing.T) {
 	require.Panics(t, func() {
 		sdkspecz.Api("non-existent-api-id")
 	})
+
+	api, ok := sdkspecz.FindApi("non-existent-api-id")
+	require.False(t, ok)
+	require.Nil(t, api)
+
+	api, ok = sdkspecz.FindApi("user-auth-me")
+	require.True(t, ok)
+	require.NotNil(t, api)
 }
 
 func TestUnitSdkApisMethodShadowing(t *testing.T) {

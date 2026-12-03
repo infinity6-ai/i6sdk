@@ -13,10 +13,11 @@ import (
 	"github.com/infinity6-ai/gox/commonz/configz"
 	"github.com/infinity6-ai/gox/commonz/httpexecz"
 	"github.com/infinity6-ai/gox/commonz/urlz"
+	"github.com/infinity6-ai/gox/httpz/httpzclient"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/sdkgo/client"
-	"github.com/infinity6-ai/i6sdk/sdkgo/config"
 	"github.com/infinity6-ai/i6sdk/sdkgo/tokenstore"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
 
 const (
@@ -144,17 +145,17 @@ func ListProfiles(ctx ...context.Context) ([]ProfileSummary, error) {
 	return result, nil
 }
 
-// BoxPresetUrls maps a box preset name ("prod", "staging", "sandbox") to its corresponding concrete UrlOptions.
-func BoxPresetUrls(box string) (config.UrlOptions, error) {
+// BoxPresetUrls maps a box preset name ("prod", "staging", "sandbox") to its corresponding concrete UrlConfig.
+func BoxPresetUrls(box string) (sdkspecz.UrlConfig, error) {
 	switch strings.ToLower(strings.TrimSpace(box)) {
 	case "", BoxProd:
-		return config.DefaultUrlOptions, nil
+		return sdkspecz.DefaultUrls, nil
 	case BoxStaging:
-		return config.StagingUrlOptions, nil
+		return sdkspecz.StagingUrls, nil
 	case BoxSandbox:
-		return config.SandboxUrlOptions, nil
+		return sdkspecz.SandboxUrls, nil
 	default:
-		return config.UrlOptions{}, exitcode.New(
+		return sdkspecz.UrlConfig{}, exitcode.New(
 			exitcode.Usage,
 			fmt.Sprintf("invalid box environment %q: expected prod, staging, or sandbox", box),
 		)
@@ -337,9 +338,9 @@ func SaveConfig(profile string, cfg *Config, ctx ...context.Context) error {
 	return nil
 }
 
-// ResolveUrls resolves the service UrlOptions, applying profile custom URLs over defaults.
-func ResolveUrls(cfg *Config) config.UrlOptions {
-	urls := config.DefaultUrlOptions
+// ResolveUrls resolves the service UrlConfig, applying profile custom URLs over defaults.
+func ResolveUrls(cfg *Config) sdkspecz.UrlConfig {
+	urls := sdkspecz.DefaultUrls
 	if cfg != nil {
 		if u := strings.TrimSpace(cfg.UserzUrl); u != "" {
 			urls.Userz = u
@@ -369,8 +370,8 @@ func ResolveDataset(flagVal string, cfg *Config, ctx ...context.Context) (string
 	)
 }
 
-// NewClient initializes an *client.I6Client configured for the specified profile.
-func NewClient(profile string, ctx ...context.Context) (*client.I6Client, error) {
+// NewClient initializes an *client.Sdk configured for the specified profile.
+func NewClient(profile string, ctx ...context.Context) (*client.Sdk, error) {
 	c := getCtx(ctx...)
 	p := ResolveProfile(profile, c)
 
@@ -391,12 +392,14 @@ func NewClient(profile string, ctx ...context.Context) (*client.I6Client, error)
 
 	urls := ResolveUrls(cfg)
 
-	opts := config.Options{
-		TokenStore: store,
-		Urls:       urls,
-		Cache: config.CacheOptions{
-			Dir: cacheDir,
-		},
+	sdkCfg := sdkspecz.SdkConfig{
+		Urls:     urls,
+		CacheUrl: "file://" + filepath.Clean(cacheDir),
+	}
+
+	var clientOpts []client.Option
+	if store != nil {
+		clientOpts = append(clientOpts, client.WithTokenStore(store))
 	}
 
 	// Support external HTTP execution and request dumps via httpexecz
@@ -417,12 +420,14 @@ func NewClient(profile string, ctx ...context.Context) (*client.I6Client, error)
 			Command:   execCmd,
 			OutScript: dumpDir,
 		}
-		opts.Http.GetClient = func(ctx context.Context) *http.Client {
-			return httpexecz.NewClient(execOpts)
-		}
+		clientOpts = append(clientOpts, client.WithHttpOptions(httpzclient.Options{
+			GetClient: func(ctx context.Context) *http.Client {
+				return httpexecz.NewClient(execOpts)
+			},
+		}))
 	}
 
-	cli, err := client.New(c, opts)
+	cli, err := client.New(c, sdkCfg, clientOpts...)
 	if err != nil {
 		return nil, fmt.Errorf("failed to initialize i6 client: %w", err)
 	}

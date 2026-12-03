@@ -12,7 +12,7 @@ import (
 	"github.com/infinity6-ai/gox/httpz/httpzrequest"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
-	"github.com/infinity6-ai/i6sdk/sdkgo/config"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/stretchr/testify/require"
 )
 
@@ -175,18 +175,18 @@ func TestUnitResolveUrls(t *testing.T) {
 	t.Run("Nil config resolves to production defaults", func(t *testing.T) {
 		check(t, testScenario{
 			cfg:      nil,
-			wantUser: config.DefaultUrlOptions.Userz,
-			wantDec:  config.DefaultUrlOptions.Decsuite,
-			wantTf:   config.DefaultUrlOptions.Tfinfer,
+			wantUser: sdkspecz.DefaultUrls.Userz,
+			wantDec:  sdkspecz.DefaultUrls.Decsuite,
+			wantTf:   sdkspecz.DefaultUrls.Tfinfer,
 		})
 	})
 
 	t.Run("Empty config resolves to production defaults", func(t *testing.T) {
 		check(t, testScenario{
 			cfg:      &cliconfig.Config{},
-			wantUser: config.DefaultUrlOptions.Userz,
-			wantDec:  config.DefaultUrlOptions.Decsuite,
-			wantTf:   config.DefaultUrlOptions.Tfinfer,
+			wantUser: sdkspecz.DefaultUrls.Userz,
+			wantDec:  sdkspecz.DefaultUrls.Decsuite,
+			wantTf:   sdkspecz.DefaultUrls.Tfinfer,
 		})
 	})
 
@@ -198,7 +198,7 @@ func TestUnitResolveUrls(t *testing.T) {
 			},
 			wantUser: "https://custom-user.example.com",
 			wantDec:  "https://custom-dec.example.com",
-			wantTf:   config.DefaultUrlOptions.Tfinfer,
+			wantTf:   sdkspecz.DefaultUrls.Tfinfer,
 		})
 	})
 }

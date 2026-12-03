@@ -20,7 +20,7 @@ from typing import (
 
 if TYPE_CHECKING:
     from ..invoker import ServiceOptions
-    from ..services import I6Client
+    from ..services import Sdk
 
 from ..exceptions import I6ApiError, I6ValidationError
 from ..internal.downloader import Downloader
@@ -101,7 +101,7 @@ class Infer:
 
     def __init__(
         self,
-        services: I6Client,
+        services: Sdk,
         fs: Optional[Fs] = None,
         downloader: Optional[Downloader] = None,
     ) -> None:
