@@ -31,33 +31,8 @@ type groupDef struct {
 }
 
 func getGroupPrefixes(structName string) []string {
-	switch structName {
-	case "UserApis":
-		return []string{"User"}
-	case "DatasetApis":
-		return []string{"Dsz", "Datasetz", "Dataset"}
-	case "IngestApis":
-		return []string{"Ingestz", "Ingest"}
-	case "PipeApis":
-		return []string{"Pipez", "Pipe"}
-	case "TfApis":
-		return []string{"Tfz", "Tf"}
-	case "RelevanceFuncs":
-		return []string{"ProductRelevance", "Relevance"}
-	case "InferFuncs":
-		return []string{"Infer", "ProductInfer"}
-	case "DashFuncs":
-		return []string{"Dash", "ProductDash"}
-	case "IngestFuncs":
-		return []string{"Ingest", "ProductIngest"}
-	case "AuthFuncs":
-		return []string{"Auth", "ProductAuth"}
-	case "TokensFuncs":
-		return []string{"Tokens", "ProductTokens", "Token"}
-	default:
-		base := strings.TrimSuffix(strings.TrimSuffix(structName, "Apis"), "Funcs")
-		return []string{"Product" + base, base + "z", base}
-	}
+	base := strings.TrimSuffix(strings.TrimSuffix(structName, "Apis"), "Funcs")
+	return []string{base, base + "z", "Ds", "Dsz"}
 }
 
 func cleanMethodName(prefixes []string, fullMethodName string) string {

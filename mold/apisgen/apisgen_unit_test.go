@@ -101,7 +101,7 @@ import (
 type SdkFuncInvokerFunc func(ctx context.Context, fn sdkfuncz.Func) (int, error)
 
 type RelevanceFuncs struct {
-	inferzrelevancefashionfbt.ProductRelevanceFashionFbtV1Id
+	inferzrelevancefashionfbt.RelevanceFashionFbtV1Id
 	Invoker SdkFuncInvokerFunc
 }
 
@@ -128,7 +128,7 @@ type SdkFuncs struct {
 				"func (a *RelevanceFuncs) FashionFbtV1(ctx context.Context, fn *inferzrelevancefashionfbt.Func) (int, error)",
 				"func (s *SdkFuncs) Relevance() *RelevanceFuncs",
 				"func NewFuncs(invoker SdkFuncInvokerFunc) *SdkFuncs",
-				"func (a *SdkFuncs) ProductRelevanceFashionFbtV1(ctx context.Context, fn *inferzrelevancefashionfbt.Func) (int, error)",
+				"func (a *SdkFuncs) RelevanceFashionFbtV1(ctx context.Context, fn *inferzrelevancefashionfbt.Func) (int, error)",
 				"func (a *RelevanceFuncs) Funcs() []sdkfuncz.Func",
 				"func (a *RelevanceFuncs) Samples() RelevanceFuncSamples",
 				"func (s *SdkFuncs) Samples() FuncSamples",

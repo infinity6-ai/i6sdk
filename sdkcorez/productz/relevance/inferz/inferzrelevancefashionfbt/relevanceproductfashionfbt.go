@@ -66,8 +66,8 @@ func (d *Func) SdkFuncRoute() sdkfuncz.Spec {
 	}
 }
 
-type ProductRelevanceFashionFbtV1Id struct{}
+type RelevanceFashionFbtV1Id struct{}
 
-func (ProductRelevanceFashionFbtV1Id) ProductRelevanceFashionFbtV1(ctx context.Context, fn *Func) (int, error) {
-	panic("ProductRelevanceFashionFbtV1 not implemented: run 'go generate ./...'")
+func (RelevanceFashionFbtV1Id) RelevanceFashionFbtV1(ctx context.Context, fn *Func) (int, error) {
+	panic("RelevanceFashionFbtV1 not implemented: run 'go generate ./...'")
 }

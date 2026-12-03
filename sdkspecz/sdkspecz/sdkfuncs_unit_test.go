@@ -44,7 +44,7 @@ func TestUnitSdkFuncsMethodShadowing(t *testing.T) {
 		},
 	}
 
-	code, err := funcs.ProductRelevanceFashionFbtV1(context.Background(), &inferzrelevancefashionfbt.Func{})
+	code, err := funcs.RelevanceFashionFbtV1(context.Background(), &inferzrelevancefashionfbt.Func{})
 	require.NoError(t, err)
 	require.Equal(t, 200, code)
 	require.True(t, called)

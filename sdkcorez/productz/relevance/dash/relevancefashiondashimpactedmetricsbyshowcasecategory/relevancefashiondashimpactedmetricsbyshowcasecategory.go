@@ -81,8 +81,8 @@ func (d *Func) SdkFuncRoute() sdkfuncz.Spec {
 	}
 }
 
-type ProductRelevanceFashionDashImpactedMetricsByShowcaseCategoryV1Id struct{}
+type RelevanceFashionDashImpactedMetricsByShowcaseCategoryV1Id struct{}
 
-func (ProductRelevanceFashionDashImpactedMetricsByShowcaseCategoryV1Id) ProductRelevanceFashionDashImpactedMetricsByShowcaseCategoryV1(ctx context.Context, fn *Func) (int, error) {
-	panic("ProductRelevanceFashionDashImpactedMetricsByShowcaseCategoryV1 not implemented: run 'go generate ./...'")
+func (RelevanceFashionDashImpactedMetricsByShowcaseCategoryV1Id) RelevanceFashionDashImpactedMetricsByShowcaseCategoryV1(ctx context.Context, fn *Func) (int, error) {
+	panic("RelevanceFashionDashImpactedMetricsByShowcaseCategoryV1 not implemented: run 'go generate ./...'")
 }
