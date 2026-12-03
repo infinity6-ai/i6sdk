@@ -114,9 +114,15 @@ func (p *ParsedPackage) ExtractStruct(structName string) (*OptionsModel, error) 
 				if f.Tag != nil {
 					rawTag := strings.Trim(f.Tag.Value, "`")
 					tagVal = reflect.StructTag(rawTag).Get("json")
+					if tagVal == "-" {
+						continue // Explicitly ignored non-data field
+					}
 					if tagVal != "" {
 						tagParts := strings.Split(tagVal, ",")
 						jsonName = tagParts[0]
+						if jsonName == "-" {
+							continue
+						}
 						if len(tagParts) > 1 && tagParts[1] == "omitempty" {
 							required = false
 						}
@@ -224,6 +230,10 @@ func exprToString(expr ast.Expr) string {
 		return fmt.Sprintf("%s.%s", exprToString(e.X), e.Sel.Name)
 	case *ast.InterfaceType:
 		return "any"
+	case *ast.FuncType:
+		return "func"
+	case *ast.ChanType:
+		return "chan"
 	case *ast.Ellipsis:
 		return "..." + exprToString(e.Elt)
 	default:
