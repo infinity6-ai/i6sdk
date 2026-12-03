@@ -8,8 +8,8 @@ import (
 	"github.com/infinity6-ai/gox/commonz/stringz/camelz"
 	"github.com/infinity6-ai/gox/routez/apispecz"
 	"github.com/infinity6-ai/gox/schemaz/schemamold"
-	"github.com/infinity6-ai/i6sdk/apicollectionz/apicollectionz"
 	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
 
 // groupInfo is how the docs show a product group of sdk.apis() or
@@ -20,7 +20,7 @@ type groupInfo struct {
 	Icon    string
 }
 
-// apiGroupInfos are the groups of sdk.apis(), by apicollectionz.ApiGroup.
+// apiGroupInfos are the groups of sdk.apis(), by sdkspecz.ApiGroup.
 var apiGroupInfos = map[string]groupInfo{
 	"dataset": {"Dataset", "Datasets, stores, tables, models, results, plans and billing.", "database"},
 	"ingest":  {"Ingest", "Send catalog and event data, and follow the ingestion batches.", "upload"},
@@ -29,7 +29,7 @@ var apiGroupInfos = map[string]groupInfo{
 	"user":    {"User", "Sign-in, the signed-in user, settings and dataset tokens.", "user"},
 }
 
-// funcGroupInfos are the groups of sdk.funcs(), by apicollectionz.FuncGroup.
+// funcGroupInfos are the groups of sdk.funcs(), by sdkspecz.FuncGroup.
 var funcGroupInfos = map[string]groupInfo{
 	"relevance": {"Relevance", "Recommendations and dashboard metrics for fashion and retail.", "target"},
 }
@@ -46,7 +46,7 @@ var apiGroupPrefixes = map[string]string{
 
 // docGroup is a product group with the methods the docs list in it.
 type docGroup struct {
-	Id    string // apicollectionz group id: dataset, relevance, ...
+	Id    string // sdkspecz group id: dataset, relevance, ...
 	NavId string // section id of its pages: apis-dataset, functions-relevance
 	Info  groupInfo
 	Call  string // sdk.apis().dataset()
@@ -106,9 +106,9 @@ func buildGroups(apis []*apispecz.Api, funcs []*moldsdkfunc.SdkFunc) (apiGroups,
 	}
 
 	for _, api := range apis {
-		id := apicollectionz.ApiGroup(api.Spec.Id)
+		id := sdkspecz.ApiGroup(api.Spec.Id)
 		if id == "" {
-			return nil, nil, fmt.Errorf("api %q has no group in apicollectionz", api.Spec.Id)
+			return nil, nil, fmt.Errorf("api %q has no group in sdkspecz", api.Spec.Id)
 		}
 		g := group("apis", id, apiGroupInfos, "sdk.apis()")
 		name := apiGroupMethodName(id, api.Spec.CamelId)
@@ -122,9 +122,9 @@ func buildGroups(apis []*apispecz.Api, funcs []*moldsdkfunc.SdkFunc) (apiGroups,
 		})
 	}
 	for _, fn := range funcs {
-		id := apicollectionz.FuncGroup(fn.Spec.Id)
+		id := sdkspecz.FuncGroup(fn.Spec.Id)
 		if id == "" {
-			return nil, nil, fmt.Errorf("sdkfunc %q has no group in apicollectionz", fn.Spec.Id)
+			return nil, nil, fmt.Errorf("sdkfunc %q has no group in sdkspecz", fn.Spec.Id)
 		}
 		g := group("functions", id, funcGroupInfos, "sdk.funcs()")
 		name := funcGroupMethodName(id, fn.Spec.CamelId, fn.Spec.Version)

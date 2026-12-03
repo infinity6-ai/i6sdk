@@ -14,7 +14,7 @@ import (
 	"github.com/infinity6-ai/gox/commonz/validation/checked"
 	"github.com/infinity6-ai/gox/httpz/httpzclient"
 	"github.com/infinity6-ai/gox/httpz/httpzrequest"
-	"github.com/infinity6-ai/i6sdk/apicollectionz/apicollectionz"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapigeturl"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/laketbnamez"
@@ -105,13 +105,13 @@ type UploadOptions struct {
 
 // Options configures the Ingest client.
 type Options struct {
-	Apis   *apicollectionz.SdkApis
+	Apis   *sdkspecz.SdkApis
 	Client *httpzclient.Client
 }
 
 // Client coordinates presigned URL acquisition and multi-stream parallel uploads.
 type Client struct {
-	apis   *apicollectionz.SdkApis
+	apis   *sdkspecz.SdkApis
 	client *httpzclient.Client
 }
 

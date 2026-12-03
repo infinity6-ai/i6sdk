@@ -1,5 +1,5 @@
 //go:generate go run ../../mold apisgen .
-package apicollectionz
+package sdkspecz
 
 import (
 	"context"

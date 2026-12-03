@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/infinity6-ai/i6sdk/apicollectionz/apicollectionz"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
@@ -16,12 +16,12 @@ func findFunc(id string) (sdkfuncz.Func, error) {
 	if strings.Contains(id, "/") {
 		parts := strings.SplitN(id, "/", 2)
 		grp, action := strings.ToLower(parts[0]), strings.ToLower(parts[1])
-		for _, fn := range apicollectionz.Funcs() {
+		for _, fn := range sdkspecz.Funcs() {
 			if fn == nil {
 				continue
 			}
 			spec := fn.SdkFuncSpec()
-			if apicollectionz.FuncGroup(spec.Id) == grp {
+			if sdkspecz.FuncGroup(spec.Id) == grp {
 				cleanAction := strings.TrimPrefix(strings.TrimPrefix(spec.Id, "product-"), grp+"-")
 				if strings.EqualFold(spec.Id, action) ||
 					strings.EqualFold(cleanAction, action) ||
@@ -31,12 +31,12 @@ func findFunc(id string) (sdkfuncz.Func, error) {
 			}
 		}
 	}
-	for _, fn := range apicollectionz.Funcs() {
+	for _, fn := range sdkspecz.Funcs() {
 		if strings.EqualFold(fn.SdkFuncSpec().Id, id) {
 			return fn, nil
 		}
 	}
-	for _, fn := range apicollectionz.Funcs() {
+	for _, fn := range sdkspecz.Funcs() {
 		if strings.HasSuffix(strings.ToLower(fn.SdkFuncSpec().Id), strings.ToLower(id)) {
 			return fn, nil
 		}
@@ -60,7 +60,7 @@ func New(ctx context.Context) *cobra.Command {
 				return exitcode.Wrap(exitcode.NotFound, err)
 			}
 
-			sample := apicollectionz.Sample(fn)
+			sample := sdkspecz.Sample(fn)
 			if sample == nil {
 				sample = map[string]any{}
 			}

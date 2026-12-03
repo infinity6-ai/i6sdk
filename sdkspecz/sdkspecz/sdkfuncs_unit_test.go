@@ -1,36 +1,36 @@
-package apicollectionz_test
+package sdkspecz_test
 
 import (
 	"context"
 	"testing"
 
-	"github.com/infinity6-ai/i6sdk/apicollectionz/apicollectionz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/inferz/inferzrelevancefashionfbt"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/stretchr/testify/require"
 )
 
 func TestUnitSdkFuncs(t *testing.T) {
-	funcs := apicollectionz.Funcs()
+	funcs := sdkspecz.Funcs()
 	require.NotEmpty(t, funcs)
 
-	f := apicollectionz.SdkFunc("product-relevance-fashion-fbt")
+	f := sdkspecz.SdkFunc("product-relevance-fashion-fbt")
 	require.NotNil(t, f)
 	require.Equal(t, "product-relevance-fashion-fbt", f.SdkFuncSpec().Id)
 	require.Equal(t, "v1", f.SdkFuncSpec().Version)
 	require.Equal(t, sdkfuncz.TypClientInfer, f.SdkFuncSpec().Typ)
 
 	// Test aliases
-	sdkFuncs := apicollectionz.Funcs()
+	sdkFuncs := sdkspecz.Funcs()
 	require.Equal(t, len(funcs), len(sdkFuncs))
 
-	sdkFunc := apicollectionz.SdkFunc("product-relevance-fashion-fbt")
+	sdkFunc := sdkspecz.SdkFunc("product-relevance-fashion-fbt")
 	require.Equal(t, f, sdkFunc)
 }
 
 func TestUnitSdkFuncsMethodShadowing(t *testing.T) {
 	called := false
-	funcs := &apicollectionz.SdkFuncs{
+	funcs := &sdkspecz.SdkFuncs{
 		Invoker: func(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 			called = true
 			return 200, nil
@@ -45,7 +45,7 @@ func TestUnitSdkFuncsMethodShadowing(t *testing.T) {
 
 func TestUnitSdkFuncsGroupAccessors(t *testing.T) {
 	calledId := ""
-	funcs := apicollectionz.NewFuncs(func(ctx context.Context, fn sdkfuncz.Func) (int, error) {
+	funcs := sdkspecz.NewFuncs(func(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 		calledId = fn.SdkFuncSpec().Id
 		return 201, nil
 	})
@@ -65,13 +65,13 @@ func TestUnitSdkFuncsGroupAccessors(t *testing.T) {
 }
 
 func TestUnitFuncGroup(t *testing.T) {
-	require.Equal(t, "relevance", apicollectionz.FuncGroup("product-relevance-fashion-fbt"))
-	require.Equal(t, "relevance", apicollectionz.FuncGroup("product-relevance-fashion-dash-funnel"))
-	require.Equal(t, "", apicollectionz.FuncGroup("non-existent-func"))
+	require.Equal(t, "relevance", sdkspecz.FuncGroup("product-relevance-fashion-fbt"))
+	require.Equal(t, "relevance", sdkspecz.FuncGroup("product-relevance-fashion-dash-funnel"))
+	require.Equal(t, "", sdkspecz.FuncGroup("non-existent-func"))
 
-	for _, fn := range apicollectionz.Funcs() {
+	for _, fn := range sdkspecz.Funcs() {
 		spec := fn.SdkFuncSpec()
-		grp := apicollectionz.FuncGroup(spec.Id)
+		grp := sdkspecz.FuncGroup(spec.Id)
 		require.NotEmpty(t, grp, "func %s must have a registered group", spec.Id)
 	}
 }

@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/infinity6-ai/gox/schemaz/typeastz"
-	"github.com/infinity6-ai/i6sdk/apicollectionz/apicollectionz"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejssdkfunc"
 	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/dash/relevancefashiondashfunnel"
@@ -122,7 +122,7 @@ func TestUnitWrite(t *testing.T) {
 		})
 	})
 
-	t.Run("panics when func is not registered in apicollectionz", func(t *testing.T) {
+	t.Run("panics when func is not registered in sdkspecz", func(t *testing.T) {
 		fn := &moldsdkfunc.SdkFunc{
 			Spec: moldsdkfunc.SdkFuncSpec{
 				Id:      "unregistered-func",
@@ -169,7 +169,7 @@ func TestUnitWrite(t *testing.T) {
 
 func TestUnitAllSdkFuncs(t *testing.T) {
 	ctx := t.Context()
-	funcs := apicollectionz.Funcs()
+	funcs := sdkspecz.Funcs()
 	require.NotEmpty(t, funcs)
 	p := forgejssdkfunc.NewSdk()
 	for _, fn := range funcs {

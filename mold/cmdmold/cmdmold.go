@@ -35,7 +35,7 @@ func prepareApisgenCmd() *cobra.Command {
 	var dir string
 	cmd := &cobra.Command{
 		Use:   "apisgen [dir]",
-		Short: "generate SdkApis method delegations for apicollectionz",
+		Short: "generate SdkApis method delegations for sdkspecz",
 		Args:  cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			targetDir := dir

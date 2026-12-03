@@ -1,4 +1,4 @@
-package cmdapicollectionz
+package cmdsdkspecz
 
 import (
 	"context"
@@ -12,8 +12,8 @@ import (
 func Prepare(ctx context.Context) *cobra.Command {
 	var rootCmd = &cobra.Command{
 		Version: version.Version(),
-		Use:     "apicollectionz",
-		Short:   "apicollectionz",
+		Use:     "sdkspecz",
+		Short:   "sdkspecz",
 	}
 
 	rootCmd.AddCommand(&cobra.Command{

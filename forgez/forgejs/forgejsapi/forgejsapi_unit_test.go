@@ -11,7 +11,7 @@ import (
 	"github.com/infinity6-ai/gox/routez/sampleroutez/routezsamplefraction"
 	"github.com/infinity6-ai/gox/schemaz/schemaz"
 	"github.com/infinity6-ai/gox/schemaz/typeastz"
-	"github.com/infinity6-ai/i6sdk/apicollectionz/apicollectionz"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapimodelget"
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapistripecheckout"
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsapi"
@@ -150,7 +150,7 @@ func TestUnitFractionSample(t *testing.T) {
 
 func TestUnitAllApis(t *testing.T) {
 	ctx := t.Context()
-	apis := apicollectionz.Apis()
+	apis := sdkspecz.Apis()
 	require.NotEmpty(t, apis)
 	for _, api := range apis {
 		expected := forgejsapi.NewSdk().ParseApi(ctx, api)
@@ -286,7 +286,7 @@ func TestUnitWrite(t *testing.T) {
 		require.NotContains(t, got, "path:")
 	})
 
-	t.Run("panics when api is not registered in apicollectionz", func(t *testing.T) {
+	t.Run("panics when api is not registered in sdkspecz", func(t *testing.T) {
 		api := &apispecz.Api{
 			Spec: apispecz.ApiSpec{
 				Id:      "unregistered-api",

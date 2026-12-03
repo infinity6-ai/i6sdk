@@ -21,10 +21,10 @@ import (
 	"github.com/infinity6-ai/gox/routez/apispecz"
 	"github.com/infinity6-ai/gox/schemaz/schemamold"
 	"github.com/infinity6-ai/gox/schemaz/typeastz"
-	"github.com/infinity6-ai/i6sdk/apicollectionz/apicollectionz"
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsschema"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesample"
 	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/infinity6-ai/i6sdk/sdkweb/internal/sdkwebdts"
 )
 
@@ -103,8 +103,8 @@ type Options struct {
 // Run builds the docs site into opts.OutDir.
 func Run(ctx context.Context, opts Options) error {
 	schemaParser := forgejsschema.NewSdk()
-	apis := apispecz.New(schemaParser).ParseApis(ctx, apicollectionz.Apis()).Apis
-	funcs := moldsdkfunc.New(schemaParser).ParseSdkFuncs(ctx, apicollectionz.Funcs()).SdkFuncs
+	apis := apispecz.New(schemaParser).ParseApis(ctx, sdkspecz.Apis()).Apis
+	funcs := moldsdkfunc.New(schemaParser).ParseSdkFuncs(ctx, sdkspecz.Funcs()).SdkFuncs
 
 	sdkData, err := sdkwebdts.Read(opts.DtsPath, opts.SrcPath)
 	if err != nil {
@@ -157,14 +157,14 @@ func MissingDocs(apis []*apispecz.Api, funcs []*moldsdkfunc.SdkFunc, sdk sdkwebd
 	for _, api := range apis {
 		req, resp := apiGroups(api)
 		check(api.Spec.Id, schemamold.DescSummary(api.Spec.Desc), api.Typedefs, req, resp)
-		if id := apicollectionz.ApiGroup(api.Spec.Id); id != "" {
+		if id := sdkspecz.ApiGroup(api.Spec.Id); id != "" {
 			needGroup("sdk.apis()."+id+"()", apiGroupInfos[id])
 		}
 	}
 	for _, fn := range funcs {
 		req, resp := funcGroups(fn)
 		check(fn.Spec.Id, schemamold.DescSummary(fn.Spec.Desc), fn.Typedefs, req, resp)
-		if id := apicollectionz.FuncGroup(fn.Spec.Id); id != "" {
+		if id := sdkspecz.FuncGroup(fn.Spec.Id); id != "" {
 			needGroup("sdk.funcs()."+id+"()", funcGroupInfos[id])
 		}
 	}

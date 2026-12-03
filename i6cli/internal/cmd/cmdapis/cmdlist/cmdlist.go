@@ -6,7 +6,7 @@ import (
 	"strings"
 
 	"github.com/infinity6-ai/gox/commonz/logz"
-	"github.com/infinity6-ai/i6sdk/apicollectionz/apicollectionz"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/speclabels/speclabeltokentype"
 	"github.com/spf13/cobra"
@@ -57,7 +57,7 @@ func New(ctx context.Context) *cobra.Command {
 				return err
 			}
 
-			apis := apicollectionz.Apis()
+			apis := sdkspecz.Apis()
 			headers := []string{"Group", "API ID", "Method", "Path", "Service", "Auth"}
 			var rows [][]string
 			var quietIds []string
@@ -65,7 +65,7 @@ func New(ctx context.Context) *cobra.Command {
 
 			for _, a := range apis {
 				spec := a.ApiSpec()
-				group := apicollectionz.ApiGroup(spec.Id)
+				group := sdkspecz.ApiGroup(spec.Id)
 				if group == "" {
 					group = "unknown"
 				}

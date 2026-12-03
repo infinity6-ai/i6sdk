@@ -274,3 +274,4 @@ Browser-optimized JavaScript/TypeScript SDK served directly via CDN with zero in
 ```
 
 See [sdkweb/README.md](sdkweb/README.md) for channels (`latest`, `edge`, `vX.Y.Z`), ES module usage, and distribution layout.
+

@@ -13,7 +13,7 @@ import (
 
 	"github.com/infinity6-ai/gox/commonz/urlz"
 	"github.com/infinity6-ai/gox/routez/apiz"
-	"github.com/infinity6-ai/i6sdk/apicollectionz/apicollectionz"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapimodelget"
 	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapieventevent"
 	"github.com/infinity6-ai/i6sdk/apitfz/tfzapimodelpredict"
@@ -94,7 +94,7 @@ func TestUnitInferResolveSqliteUrl(t *testing.T) {
 	ctx := context.Background()
 
 	t.Run("Resolves sqlite.bin URL from model metadata", func(t *testing.T) {
-		apis := &apicollectionz.SdkApis{
+		apis := &sdkspecz.SdkApis{
 			Invoker: func(_ context.Context, api apiz.Api) (int, error) {
 				if mApi, ok := api.(*dszapimodelget.Api); ok {
 					require.Equal(t, lakedsz.MustParse("my-ds"), mApi.Req.Params.Dataset)
@@ -123,7 +123,7 @@ func TestUnitInferResolveSqliteUrl(t *testing.T) {
 	})
 
 	t.Run("Returns error when sqlite.bin file is missing", func(t *testing.T) {
-		apis := &apicollectionz.SdkApis{
+		apis := &sdkspecz.SdkApis{
 			Invoker: func(_ context.Context, api apiz.Api) (int, error) {
 				if mApi, ok := api.(*dszapimodelget.Api); ok {
 					mApi.Resp = &dszapimodelget.Resp{
@@ -170,7 +170,7 @@ func TestUnitInfer3StepPipeline(t *testing.T) {
 	var recrawCalls int32
 	var recshowCalls int32
 
-	apis := &apicollectionz.SdkApis{
+	apis := &sdkspecz.SdkApis{
 		Invoker: func(_ context.Context, api apiz.Api) (int, error) {
 			switch typed := api.(type) {
 			case *dszapimodelget.Api:
@@ -371,7 +371,7 @@ func TestUnitInferExecuteSdkFunc(t *testing.T) {
 	}))
 	defer tsStorage.Close()
 
-	apis := &apicollectionz.SdkApis{
+	apis := &sdkspecz.SdkApis{
 		Invoker: func(_ context.Context, api apiz.Api) (int, error) {
 			switch typed := api.(type) {
 			case *dszapimodelget.Api:

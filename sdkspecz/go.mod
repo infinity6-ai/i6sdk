@@ -1,4 +1,4 @@
-module github.com/infinity6-ai/i6sdk/apicollectionz
+module github.com/infinity6-ai/i6sdk/sdkspecz
 
 go 1.26.1
 

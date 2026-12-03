@@ -6,7 +6,7 @@ import (
 	"strings"
 
 	"github.com/infinity6-ai/gox/routez/apiz"
-	"github.com/infinity6-ai/i6sdk/apicollectionz/apicollectionz"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
 	"github.com/spf13/cobra"
@@ -16,9 +16,9 @@ func findApi(id string) (apiz.Api, error) {
 	if strings.Contains(id, "/") {
 		parts := strings.SplitN(id, "/", 2)
 		grp, action := strings.ToLower(parts[0]), strings.ToLower(parts[1])
-		for _, a := range apicollectionz.Apis() {
+		for _, a := range sdkspecz.Apis() {
 			spec := a.ApiSpec()
-			if apicollectionz.ApiGroup(spec.Id) == grp {
+			if sdkspecz.ApiGroup(spec.Id) == grp {
 				if strings.EqualFold(spec.Id, action) ||
 					strings.HasSuffix(strings.ToLower(spec.Id), action) ||
 					strings.EqualFold(strings.TrimPrefix(strings.TrimPrefix(spec.Id, grp+"-"), "dsz-"), action) {
@@ -27,12 +27,12 @@ func findApi(id string) (apiz.Api, error) {
 			}
 		}
 	}
-	for _, a := range apicollectionz.Apis() {
+	for _, a := range sdkspecz.Apis() {
 		if strings.EqualFold(a.ApiSpec().Id, id) {
 			return a, nil
 		}
 	}
-	for _, a := range apicollectionz.Apis() {
+	for _, a := range sdkspecz.Apis() {
 		if strings.HasSuffix(strings.ToLower(a.ApiSpec().Id), strings.ToLower(id)) {
 			return a, nil
 		}
@@ -56,7 +56,7 @@ func New(ctx context.Context) *cobra.Command {
 				return exitcode.Wrap(exitcode.NotFound, err)
 			}
 
-			sample := apicollectionz.Sample(api)
+			sample := sdkspecz.Sample(api)
 			if sample == nil {
 				sample = map[string]any{}
 			}

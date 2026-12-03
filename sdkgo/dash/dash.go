@@ -8,7 +8,7 @@ import (
 	"strings"
 
 	"github.com/infinity6-ai/gox/fsz/fsz/fszsignmethod"
-	"github.com/infinity6-ai/i6sdk/apicollectionz/apicollectionz"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapisignedurl"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/laketbpathz"
@@ -63,13 +63,13 @@ func PartitionsKey(partitions map[string]string) string {
 
 // Options configures the Dash client runner.
 type Options struct {
-	Apis       *apicollectionz.SdkApis
+	Apis       *sdkspecz.SdkApis
 	Downloader *fszcache.Downloader
 }
 
 // Client executes dashboard analytical queries on pre-aggregated SQLite bundles.
 type Client struct {
-	apis       *apicollectionz.SdkApis
+	apis       *sdkspecz.SdkApis
 	downloader *fszcache.Downloader
 }
 
