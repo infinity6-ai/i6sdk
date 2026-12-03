@@ -270,9 +270,6 @@ func New(ctx context.Context, cfg sdkspecz.SdkConfig, options ...Option) (*Sdk, 
 	return sdk, nil
 }
 
-// I6Client is an alias to Sdk for seamless migration.
-type I6Client = Sdk
-
 // Funcs returns the SdkFuncs container holding all product workflow function groups.
 func (s *Sdk) Funcs() *sdkspecz.SdkFuncs {
 	return s.funcs
