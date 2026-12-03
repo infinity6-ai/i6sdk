@@ -369,12 +369,17 @@ When `sdkgoblasting` is green and passing all tests:
 ## 9. Step-by-Step Implementation Roadmap
 
 ### Phase 1: Build Shadow Component (`sdkgoblasting`)
-1. Create `sdkgoblasting/` directory and configure `go.mod`.
-2. Set up `sdkgoblasting/sdkapis/` incorporating all API packages from `apidatasetz`, `apiingestz`, `apipipez`, `apitfz`, `apiuserz`, and `sdkcorez`.
-3. Run `mold apisgen` to generate `sdkapis.donotedit.go` and `sdkfuncs.donotedit.go`.
-4. Implement `SdkConfig` and `Sdk` in `sdkgoblasting`.
-5. Wire up `infer`, `dash`, `ingest`, `tokens`, and `tokenstore` with clean naming.
-6. Write unit tests for all groups and verify `./comp.sh sdkgoblasting test` is green.
+
+* **Phase 1.1 (Scaffolding & Workspace Wiring)**: Create `sdkgoblasting/go.mod`, register it in `build.sh` and `go.work`, and verify `./comp.sh sdkgoblasting test` passes on an initial skeleton.
+* **Phase 1.2 (Merged Catalog `sdkapis`)**: Port all API and SdkFunc definitions into `sdkgoblasting/sdkapis`, run `mold apisgen` to generate delegation methods, and verify unit tests pass.
+* **Phase 1.3 (Internal Utilities)**: Port `internal/sqlitez` and `internal/fszcache` into `sdkgoblasting/internal/`, update imports, and verify their unit tests pass.
+* **Phase 1.4 (Port `tokenstore`)**: Port `tokenstore` (SQLite and memory store implementations) into `sdkgoblasting/tokenstore/` and verify unit tests pass.
+* **Phase 1.5 (Port `tokens`)**: Port `tokens.Manager` into `sdkgoblasting/tokens/`, rewire dependencies to `sdkapis` and `tokenstore`, and verify unit tests pass.
+* **Phase 1.6 (Port `dash`)**: Port the Dash SQLite analytical query engine into `sdkgoblasting/dash/`, rewire to `sdkapis` and internal caches, and verify unit tests pass.
+* **Phase 1.7 (Port `infer`)**: Port the ML inference runner into `sdkgoblasting/infer/`, rewire to `sdkapis` and internal caches, and verify unit tests pass.
+* **Phase 1.8 (Port `ingest`)**: Port the streaming ingestion client into `sdkgoblasting/ingest/`, rewire to `sdkapis`, and verify unit tests pass.
+* **Phase 1.9 (Root `Sdk` & `SdkConfig` Container)**: Implement `SdkConfig` presets and the hand-written `Sdk` container wiring all functional groups (`Infer()`, `Dash()`, `Ingest()`, `Tokens()`, `Relevance()`, `Apis()`).
+* **Phase 1.10 (Verification & End-to-End Testing)**: Write integration and unit tests for `Sdk(SdkConfig)` verifying all functional groups and ensuring `./comp.sh sdkgoblasting test` is 100% green while existing monorepo tests remain unaffected.
 
 ### Phase 2: Atomic Cutover to `sdkgo`
 1. Delete `apicollectionz/` and legacy `sdkgo/`.
