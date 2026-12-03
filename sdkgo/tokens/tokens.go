@@ -957,37 +957,3 @@ func (m *Manager) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 		return 400, fmt.Errorf("tokens: unsupported sdkfunc type %T (id %q)", fn, fn.SdkFuncSpec().Id)
 	}
 }
-
-func (m *Manager) executeTokensAccess(ctx context.Context, f *tokenzaccess.Func) (int, error) {
-	skew := 0.0
-	if f.Req != nil && f.Req.Input != nil {
-		skew = f.Req.Input.SkewSeconds
-	}
-	token, err := m.GetValidAccessToken(ctx, skew)
-	if err != nil {
-		return 500, err
-	}
-	f.Resp = &tokenzaccess.Resp{
-		Output: &tokenzaccess.RespOutput{
-			AccessToken: token,
-		},
-	}
-	return 200, nil
-}
-
-func (m *Manager) executeTokensIngest(ctx context.Context, f *tokenzingest.Func) (int, error) {
-	if f.Req == nil || f.Req.Input == nil {
-		return 400, fmt.Errorf("tokens: ingest token input is required")
-	}
-	tok, err := m.GetValidDatasetAccessToken(ctx, f.Req.Input.Dataset.Get())
-	if err != nil {
-		return 500, err
-	}
-	f.Resp = &tokenzingest.Resp{
-		Output: &tokenzingest.RespOutput{
-			IngestToken: tok,
-			Dataset:     f.Req.Input.Dataset.Get(),
-		},
-	}
-	return 200, nil
-}
