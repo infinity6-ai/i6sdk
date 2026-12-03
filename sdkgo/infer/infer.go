@@ -28,15 +28,24 @@ var logger = logz.Create(tlogger(true))
 
 // QueryOptions configures model inference queries.
 type QueryOptions struct {
-	Dataset    string            `json:"dataset"`
-	ModelName  string            `json:"model_name"`
+	// Dataset is the target dataset name.
+	Dataset string `json:"dataset"`
+	// ModelName is the registered ML model identifier.
+	ModelName string `json:"model_name"`
+	// Partitions filters the query to specific key-value partition values.
 	Partitions map[string]string `json:"partitions,omitempty"`
-	Params     any               `json:"params,omitempty"`
-	SessionId  string            `json:"session_id,omitempty"`
-	UserId     string            `json:"user_id,omitempty"`
-	EventApi   string            `json:"event_api,omitempty"`
-	Limit      int               `json:"limit,omitempty"`
-	SqliteUrl  string            `json:"sqlite_url,omitempty"`
+	// Params provides dynamic model feature input parameters.
+	Params any `json:"params,omitempty"`
+	// SessionId is the active user session identifier.
+	SessionId string `json:"session_id,omitempty"`
+	// UserId is the active end-user identifier.
+	UserId string `json:"user_id,omitempty"`
+	// EventApi specifies an optional telemetry event API endpoint.
+	EventApi string `json:"event_api,omitempty"`
+	// Limit specifies the maximum number of recommendation candidates.
+	Limit int `json:"limit,omitempty"`
+	// SqliteUrl provides an optional direct download/local URL for the model database.
+	SqliteUrl string `json:"sqlite_url,omitempty"`
 }
 
 // SelectOptions configures result selection and telemetry tracking.

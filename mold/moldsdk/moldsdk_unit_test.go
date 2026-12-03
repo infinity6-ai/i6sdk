@@ -16,10 +16,21 @@ func TestUnitSdkModelParser(t *testing.T) {
 	require.NoError(t, err)
 	require.NotNil(t, model)
 
-	t.Run("Config and presets are extracted", func(t *testing.T) {
+	t.Run("Config and presets are extracted from Go source AST", func(t *testing.T) {
 		cfg := model.Config
 		require.Len(t, cfg.Fields, 4)
 		require.Len(t, cfg.UrlFields, 3)
+
+		// Verify fields extracted from SdkConfig in sdkspecz/sdkspecz/config.go
+		fieldMap := make(map[string]moldsdk.FieldModel)
+		for _, f := range cfg.Fields {
+			fieldMap[f.Name] = f
+		}
+		require.Contains(t, fieldMap, "Token")
+		require.Contains(t, fieldMap, "Urls")
+		require.Contains(t, fieldMap, "CacheUrl")
+		require.Contains(t, fieldMap, "MemoryCache")
+		require.NotEmpty(t, fieldMap["Token"].Doc)
 
 		// Verify presets
 		require.Contains(t, cfg.Presets, "default")
@@ -34,20 +45,82 @@ func TestUnitSdkModelParser(t *testing.T) {
 		require.Equal(t, sdkspecz.StagingUrls.Tfinfer, cfg.Presets["staging"]["tfinfer"])
 	})
 
-	t.Run("Core runtime engines are extracted", func(t *testing.T) {
+	t.Run("Core runtime engines are extracted from sdkgo Go source AST", func(t *testing.T) {
 		require.Len(t, model.Engines, 4)
 
-		engineNames := make(map[string]bool)
+		engines := make(map[string]moldsdk.EngineGroupModel)
 		for _, e := range model.Engines {
-			engineNames[e.Name] = true
+			engines[e.Name] = e
 			require.NotEmpty(t, e.Doc)
 			require.NotEmpty(t, e.Methods)
 		}
 
-		require.True(t, engineNames["infer"])
-		require.True(t, engineNames["dash"])
-		require.True(t, engineNames["ingest"])
-		require.True(t, engineNames["tokens"])
+		// 1. Dash
+		dashEngine, hasDash := engines["dash"]
+		require.True(t, hasDash)
+		var queryMethod *moldsdk.EngineMethodModel
+		for i := range dashEngine.Methods {
+			if dashEngine.Methods[i].Name == "Query" {
+				queryMethod = &dashEngine.Methods[i]
+				break
+			}
+		}
+		require.NotNil(t, queryMethod)
+		require.Contains(t, queryMethod.Doc, "Query executes a named SQLite analytical query")
+		require.NotNil(t, queryMethod.Options)
+		require.Equal(t, "DashQueryOptions", queryMethod.Options.Name)
+		dashFieldNames := make(map[string]bool)
+		for _, f := range queryMethod.Options.Fields {
+			dashFieldNames[f.Name] = true
+			require.NotEmpty(t, f.Doc, "field %s should have doc", f.Name)
+		}
+		require.True(t, dashFieldNames["Dataset"])
+		require.True(t, dashFieldNames["Table"])
+		require.True(t, dashFieldNames["DashName"])
+
+		// 2. Infer
+		inferEngine, hasInfer := engines["infer"]
+		require.True(t, hasInfer)
+		var runMethod *moldsdk.EngineMethodModel
+		for i := range inferEngine.Methods {
+			if inferEngine.Methods[i].Name == "Run" {
+				runMethod = &inferEngine.Methods[i]
+				break
+			}
+		}
+		require.NotNil(t, runMethod)
+		require.Contains(t, runMethod.Doc, "Run executes the 3-step inference pipeline")
+		require.NotNil(t, runMethod.Options)
+		require.Equal(t, "InferRunOptions", runMethod.Options.Name)
+		inferFieldNames := make(map[string]bool)
+		for _, f := range runMethod.Options.Fields {
+			inferFieldNames[f.Name] = true
+			require.NotEmpty(t, f.Doc, "field %s should have doc", f.Name)
+		}
+		require.True(t, inferFieldNames["Dataset"])
+		require.True(t, inferFieldNames["ModelName"])
+		require.True(t, inferFieldNames["SessionId"])
+
+		// 3. Ingest
+		ingestEngine, hasIngest := engines["ingest"]
+		require.True(t, hasIngest)
+		ingestMethodNames := make(map[string]bool)
+		for _, m := range ingestEngine.Methods {
+			ingestMethodNames[m.Name] = true
+		}
+		require.True(t, ingestMethodNames["Upload"])
+		require.True(t, ingestMethodNames["GetUrl"])
+
+		// 4. Tokens
+		tokensEngine, hasTokens := engines["tokens"]
+		require.True(t, hasTokens)
+		tokensMethodNames := make(map[string]bool)
+		for _, m := range tokensEngine.Methods {
+			tokensMethodNames[m.Name] = true
+		}
+		require.True(t, tokensMethodNames["GetValidAccessToken"])
+		require.True(t, tokensMethodNames["GetValidDatasetAccessToken"])
+		require.True(t, tokensMethodNames["IngestToken"])
 	})
 
 	t.Run("Product workflow groups are extracted", func(t *testing.T) {

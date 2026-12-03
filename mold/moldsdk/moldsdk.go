@@ -3,6 +3,7 @@ package moldsdk
 import (
 	"context"
 	"fmt"
+	"path/filepath"
 	"strings"
 
 	"github.com/infinity6-ai/gox/commonz/stringz/camelz"
@@ -15,28 +16,52 @@ import (
 	"github.com/infinity6-ai/i6sdk/versionz/version"
 )
 
+// Options configures the SdkModel Parser.
+type Options struct {
+	RepoRoot     string
+	SchemaParser *schemamold.Parser
+}
+
 // Parser coordinates the extraction of SdkModel from sdkspecz specifications and sdkgo runtime engines.
 type Parser struct {
+	repoRoot   string
 	funcParser *moldsdkfunc.Parser
 }
 
 // New constructs a new SdkModel Parser.
-func New(schemaParser ...*schemamold.Parser) *Parser {
-	var sp *schemamold.Parser
-	if len(schemaParser) > 0 {
-		sp = schemaParser[0]
+func New(opts ...Options) *Parser {
+	var opt Options
+	if len(opts) > 0 {
+		opt = opts[0]
+	}
+	repoRoot := opt.RepoRoot
+	if repoRoot == "" {
+		if root, err := FindRepoRoot(); err == nil {
+			repoRoot = root
+		} else {
+			repoRoot = "."
+		}
 	}
 	return &Parser{
-		funcParser: moldsdkfunc.New(sp),
+		repoRoot:   repoRoot,
+		funcParser: moldsdkfunc.New(opt.SchemaParser),
 	}
 }
 
-// Parse extracts the complete SdkModel.
+// Parse extracts the complete SdkModel by reading Go ASTs and spec registries.
 func (p *Parser) Parse(ctx context.Context) (*SdkModel, error) {
-	configModel := p.parseConfig()
+	configModel, err := p.parseConfig()
+	if err != nil {
+		return nil, fmt.Errorf("failed to parse config model: %w", err)
+	}
+
 	workflowModels := p.parseWorkflows(ctx)
 	apiModels := p.parseApis()
-	engineModels := p.parseEngines()
+
+	engineModels, err := p.parseEngines()
+	if err != nil {
+		return nil, fmt.Errorf("failed to parse engine models: %w", err)
+	}
 
 	return &SdkModel{
 		Version:   version.Version(),
@@ -47,18 +72,20 @@ func (p *Parser) Parse(ctx context.Context) (*SdkModel, error) {
 	}, nil
 }
 
-func (p *Parser) parseConfig() ConfigModel {
-	fields := []FieldModel{
-		{Name: "Token", JsonName: "token", Type: "string", Required: false, Doc: "Static initial bearer token for authentication"},
-		{Name: "Urls", JsonName: "urls", Type: "UrlConfig", Required: false, Doc: "Base service URLs for decsuite, tfinfer, and userz"},
-		{Name: "CacheUrl", JsonName: "cache_url", Type: "string", Required: false, Doc: "Base storage URL for SQLite models and dashboards cache"},
-		{Name: "MemoryCache", JsonName: "memory_cache", Type: "bool", Required: false, Doc: "When true, uses purely in-memory SQLite and token stores"},
+func (p *Parser) parseConfig() (ConfigModel, error) {
+	specPkg, err := ParsePackageDir(filepath.Join(p.repoRoot, "sdkspecz/sdkspecz"))
+	if err != nil {
+		return ConfigModel{}, fmt.Errorf("failed to parse sdkspecz AST: %w", err)
 	}
 
-	urlFields := []FieldModel{
-		{Name: "Decsuite", JsonName: "decsuite", Type: "string", Required: false, Doc: "Base URL for the Decision Suite (analytical/dataset) backend"},
-		{Name: "Tfinfer", JsonName: "tfinfer", Type: "string", Required: false, Doc: "Base URL for TensorFlow ML inference backend"},
-		{Name: "Userz", JsonName: "userz", Type: "string", Required: false, Doc: "Base URL for User identity and authentication backend"},
+	cfgStruct, err := specPkg.ExtractStruct("SdkConfig")
+	if err != nil {
+		return ConfigModel{}, fmt.Errorf("failed to extract SdkConfig: %w", err)
+	}
+
+	urlStruct, err := specPkg.ExtractStruct("UrlConfig")
+	if err != nil {
+		return ConfigModel{}, fmt.Errorf("failed to extract UrlConfig: %w", err)
 	}
 
 	presets := map[string]map[string]string{
@@ -80,10 +107,10 @@ func (p *Parser) parseConfig() ConfigModel {
 	}
 
 	return ConfigModel{
-		Fields:    fields,
-		UrlFields: urlFields,
+		Fields:    cfgStruct.Fields,
+		UrlFields: urlStruct.Fields,
 		Presets:   presets,
-	}
+	}, nil
 }
 
 func (p *Parser) parseWorkflows(ctx context.Context) []WorkflowGroupModel {
@@ -182,121 +209,113 @@ func (p *Parser) parseApis() []ApiGroupModel {
 	return results
 }
 
-func (p *Parser) parseEngines() []EngineGroupModel {
+func (p *Parser) parseEngines() ([]EngineGroupModel, error) {
+	// 1. Dash
+	dashPkg, err := ParsePackageDir(filepath.Join(p.repoRoot, "sdkgo/dash"))
+	if err != nil {
+		return nil, fmt.Errorf("failed to parse sdkgo/dash: %w", err)
+	}
+	dashMethods, err := dashPkg.ExtractMethods("Client")
+	if err != nil {
+		return nil, fmt.Errorf("failed to extract dash methods: %w", err)
+	}
+	dashOpts, err := dashPkg.ExtractStruct("QueryOptions")
+	if err != nil {
+		return nil, fmt.Errorf("failed to extract dash QueryOptions: %w", err)
+	}
+	dashOpts.Name = "DashQueryOptions"
+	for i := range dashMethods {
+		if dashMethods[i].Name == "Query" || dashMethods[i].Name == "QueryRaw" {
+			dashMethods[i].Options = dashOpts
+		}
+	}
+	dashDoc := dashPkg.Doc
+	if dashDoc == "" {
+		dashDoc = "Local SQLite analytical query engine with automated database caching"
+	}
+
+	// 2. Infer
+	inferPkg, err := ParsePackageDir(filepath.Join(p.repoRoot, "sdkgo/infer"))
+	if err != nil {
+		return nil, fmt.Errorf("failed to parse sdkgo/infer: %w", err)
+	}
+	inferMethods, err := inferPkg.ExtractMethods("Client")
+	if err != nil {
+		return nil, fmt.Errorf("failed to extract infer methods: %w", err)
+	}
+	inferOpts, err := inferPkg.ExtractStruct("QueryOptions")
+	if err != nil {
+		return nil, fmt.Errorf("failed to extract infer QueryOptions: %w", err)
+	}
+	inferOpts.Name = "InferRunOptions"
+	for i := range inferMethods {
+		if inferMethods[i].Name == "Run" {
+			inferMethods[i].Options = inferOpts
+		}
+	}
+	inferDoc := inferPkg.Doc
+	if inferDoc == "" {
+		inferDoc = "Machine learning model inference engine with local SQLite tensor caching"
+	}
+
+	// 3. Ingest
+	ingestPkg, err := ParsePackageDir(filepath.Join(p.repoRoot, "sdkgo/ingest"))
+	if err != nil {
+		return nil, fmt.Errorf("failed to parse sdkgo/ingest: %w", err)
+	}
+	ingestMethods, err := ingestPkg.ExtractMethods("Client")
+	if err != nil {
+		return nil, fmt.Errorf("failed to extract ingest methods: %w", err)
+	}
+	ingestOpts, err := ingestPkg.ExtractStruct("UploadOptions")
+	if err != nil {
+		return nil, fmt.Errorf("failed to extract ingest UploadOptions: %w", err)
+	}
+	ingestOpts.Name = "IngestUploadOptions"
+	for i := range ingestMethods {
+		if ingestMethods[i].Name == "Upload" {
+			ingestMethods[i].Options = ingestOpts
+		}
+	}
+	ingestDoc := ingestPkg.Doc
+	if ingestDoc == "" {
+		ingestDoc = "Parallel streaming ingestion client coordinating presigned URLs and multi-part uploads"
+	}
+
+	// 4. Tokens
+	tokensPkg, err := ParsePackageDir(filepath.Join(p.repoRoot, "sdkgo/tokens"))
+	if err != nil {
+		return nil, fmt.Errorf("failed to parse sdkgo/tokens: %w", err)
+	}
+	tokensMethods, err := tokensPkg.ExtractMethods("Manager")
+	if err != nil {
+		return nil, fmt.Errorf("failed to extract tokens methods: %w", err)
+	}
+	tokensDoc := tokensPkg.Doc
+	if tokensDoc == "" {
+		tokensDoc = "Authentication and token manager with automatic silent renewal and token ingestion"
+	}
+
 	return []EngineGroupModel{
 		{
-			Name: "infer",
-			Doc:  "Machine learning model inference engine with local SQLite tensor caching",
-			Methods: []EngineMethodModel{
-				{
-					Name:       "Run",
-					CamelName:  "run",
-					Doc:        "Executes a machine learning model inference query against cached weights and remote predictors",
-					ReturnType: "map[string]any",
-					Options: &OptionsModel{
-						Name: "InferRunOptions",
-						Doc:  "Options for configuring model inference execution",
-						Fields: []FieldModel{
-							{Name: "Dataset", JsonName: "dataset", Type: "string", Required: true, Doc: "Target dataset identifier"},
-							{Name: "ModelName", JsonName: "model_name", Type: "string", Required: true, Doc: "Registered model identifier"},
-							{Name: "SessionId", JsonName: "session_id", Type: "string", Required: false, Doc: "User session identifier"},
-							{Name: "UserId", JsonName: "user_id", Type: "string", Required: false, Doc: "End-user identifier"},
-							{Name: "EventApi", JsonName: "event_api", Type: "string", Required: false, Doc: "Telemetry event API identifier"},
-							{Name: "Params", JsonName: "params", Type: "map[string]any", Required: false, Doc: "Dynamic model feature input parameters"},
-							{Name: "Partitions", JsonName: "partitions", Type: "map[string]string", Required: false, Doc: "Partition key-value filters"},
-							{Name: "SqliteUrl", JsonName: "sqlite_url", Type: "string", Required: false, Doc: "Direct override URL for the model SQLite database"},
-						},
-					},
-				},
-			},
+			Name:    "infer",
+			Doc:     inferDoc,
+			Methods: inferMethods,
 		},
 		{
-			Name: "dash",
-			Doc:  "Local SQLite analytical query engine with automated database caching",
-			Methods: []EngineMethodModel{
-				{
-					Name:       "Query",
-					CamelName:  "query",
-					Doc:        "Executes a named SQL query against the local cached analytics database and returns raw results",
-					ReturnType: "map[string]any",
-					Options: &OptionsModel{
-						Name: "DashQueryOptions",
-						Doc:  "Options for configuring analytical dashboard query execution",
-						Fields: []FieldModel{
-							{Name: "Dataset", JsonName: "dataset", Type: "string", Required: true, Doc: "Target dataset identifier"},
-							{Name: "Table", JsonName: "table", Type: "string", Required: true, Doc: "Table path or identifier"},
-							{Name: "DashName", JsonName: "dash_name", Type: "string", Required: true, Doc: "Named query identifier"},
-							{Name: "Partitions", JsonName: "partitions", Type: "map[string]string", Required: false, Doc: "Partition key-value filters"},
-							{Name: "SqliteUrl", JsonName: "sqlite_url", Type: "string", Required: false, Doc: "Direct override URL for the dashboard SQLite database"},
-						},
-					},
-				},
-			},
+			Name:    "dash",
+			Doc:     dashDoc,
+			Methods: dashMethods,
 		},
 		{
-			Name: "ingest",
-			Doc:  "Parallel streaming ingestion client coordinating presigned URLs and multi-part uploads",
-			Methods: []EngineMethodModel{
-				{
-					Name:       "Upload",
-					CamelName:  "upload",
-					Doc:        "Uploads one or more data streams in parallel to the ingestion backend",
-					ReturnType: "UploadResult",
-					Options: &OptionsModel{
-						Name: "IngestUploadOptions",
-						Doc:  "Options for configuring streaming upload execution",
-						Fields: []FieldModel{
-							{Name: "Dataset", JsonName: "dataset", Type: "string", Required: true, Doc: "Target dataset identifier"},
-							{Name: "Table", JsonName: "table", Type: "string", Required: true, Doc: "Target table name"},
-							{Name: "Partitions", JsonName: "partitions", Type: "map[string]string", Required: false, Doc: "Target partition key-value pairs"},
-							{Name: "Streams", JsonName: "streams", Type: "[]StreamItem", Required: true, Doc: "List of data streams to upload"},
-							{Name: "Workers", JsonName: "workers", Type: "int", Required: false, Doc: "Maximum concurrent upload workers"},
-						},
-					},
-				},
-				{
-					Name:       "GetUrl",
-					CamelName:  "getUrl",
-					Doc:        "Requests presigned upload PUT URLs from the ingestion service",
-					ReturnType: "SignedUrlResult",
-					Params: []FieldModel{
-						{Name: "Dataset", JsonName: "dataset", Type: "string", Required: true},
-						{Name: "Table", JsonName: "table", Type: "string", Required: true},
-						{Name: "Partitions", JsonName: "partitions", Type: "map[string]string", Required: false},
-						{Name: "Amount", JsonName: "amount", Type: "int", Required: true},
-					},
-				},
-			},
+			Name:    "ingest",
+			Doc:     ingestDoc,
+			Methods: ingestMethods,
 		},
 		{
-			Name: "tokens",
-			Doc:  "Authentication and token manager with automatic silent renewal and token ingestion",
-			Methods: []EngineMethodModel{
-				{
-					Name:       "GetValidAccessToken",
-					CamelName:  "getValidAccessToken",
-					Doc:        "Returns a valid user access token, silently refreshing it if expired",
-					ReturnType: "string",
-				},
-				{
-					Name:       "GetValidDatasetAccessToken",
-					CamelName:  "getValidDatasetAccessToken",
-					Doc:        "Returns a valid dataset-scoped access token for the specified dataset",
-					ReturnType: "string",
-					Params: []FieldModel{
-						{Name: "Dataset", JsonName: "dataset", Type: "string", Required: true},
-					},
-				},
-				{
-					Name:       "IngestToken",
-					CamelName:  "ingestToken",
-					Doc:        "Inspects a token string, determines its type, and stores it in the token store",
-					ReturnType: "IngestResult",
-					Params: []FieldModel{
-						{Name: "TokenStr", JsonName: "token_str", Type: "string", Required: true},
-					},
-				},
-			},
+			Name:    "tokens",
+			Doc:     tokensDoc,
+			Methods: tokensMethods,
 		},
-	}
+	}, nil
 }
