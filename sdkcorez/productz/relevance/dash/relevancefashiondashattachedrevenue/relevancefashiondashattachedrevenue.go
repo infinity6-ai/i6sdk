@@ -1,4 +1,4 @@
-//go:generate go run -C ../../../../../mold . schemagen "$(pwd)"
+//go:generate go run -C ../../../../../mold . schemagen
 package relevancefashiondashattachedrevenue
 
 import (
