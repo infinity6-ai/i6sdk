@@ -1,6 +1,7 @@
 package forgejsbundle_test
 
 import (
+	"os"
 	"testing"
 
 	"github.com/infinity6-ai/gox/routez/apispecz"
@@ -13,28 +14,44 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestUnitWrite(t *testing.T) {
+func TestUnitWriteFiles(t *testing.T) {
 	ctx := t.Context()
+	api := forgejsapi.NewSdk().ParseApi(ctx, routezsamplefraction.NewService().Api())
+	fn := forgejssdkfunc.NewSdk().ParseSdkFunc(ctx, &inferzrelevancefashionfbt.Func{})
 
-	t.Run("empty options writes typedefs and classes", func(t *testing.T) {
-		got := forgejsbundle.Write(ctx, forgejsbundle.Options{})
-		require.Contains(t, got, "// typedefs")
-		require.Contains(t, got, "@typedef {import(\"../services/services.js\").Services} Services")
+	files := forgejsbundle.WriteFiles(ctx, forgejsbundle.Options{
+		Apis:     []*apispecz.Api{api},
+		SdkFuncs: []*moldsdkfunc.SdkFunc{fn},
 	})
 
-	t.Run("with sdkfunc and api", func(t *testing.T) {
-		api := forgejsapi.NewSdk().ParseApi(ctx, routezsamplefraction.NewService().Api())
-		fn := forgejssdkfunc.NewSdk().ParseSdkFunc(ctx, &inferzrelevancefashionfbt.Func{})
-		got := forgejsbundle.Write(ctx, forgejsbundle.Options{
-			Apis:     []*apispecz.Api{api},
-			SdkFuncs: []*moldsdkfunc.SdkFunc{fn},
-		})
-		require.Contains(t, got, "// typedefs")
-		require.Contains(t, got, "// apis")
-		require.Contains(t, got, "class Apis")
-		require.Contains(t, got, "sampleFraction")
-		require.Contains(t, got, "// sdkfuncs")
-		require.Contains(t, got, "class SdkFuncs")
-		require.Contains(t, got, "productRelevanceFashionFbtV1")
+	require.Contains(t, files, "types/typedefs.js")
+	require.Contains(t, files, "config.js")
+	require.Contains(t, files, "sdkapis.js")
+
+	require.Contains(t, files["types/typedefs.js"], "@typedef {import(\"../services/services.js\").Services} Services")
+	require.Contains(t, files["sdkapis.js"], "class Apis")
+	require.Contains(t, files["sdkapis.js"], "sampleFraction")
+	require.Contains(t, files["sdkapis.js"], "class SdkFuncs")
+	require.Contains(t, files["sdkapis.js"], "productRelevanceFashionFbtV1")
+}
+
+func TestUnitWriteDir(t *testing.T) {
+	ctx := t.Context()
+	tmpDir, err := os.MkdirTemp("", "forgejsbundle_test_*")
+	require.NoError(t, err)
+	defer os.RemoveAll(tmpDir)
+
+	api := forgejsapi.NewSdk().ParseApi(ctx, routezsamplefraction.NewService().Api())
+	fn := forgejssdkfunc.NewSdk().ParseSdkFunc(ctx, &inferzrelevancefashionfbt.Func{})
+
+	err = forgejsbundle.WriteDir(ctx, tmpDir, forgejsbundle.Options{
+		Apis:     []*apispecz.Api{api},
+		SdkFuncs: []*moldsdkfunc.SdkFunc{fn},
 	})
+	require.NoError(t, err)
+
+	_, err = os.Stat(tmpDir + "/types/typedefs.js")
+	require.NoError(t, err)
+	_, err = os.Stat(tmpDir + "/sdkapis.js")
+	require.NoError(t, err)
 }

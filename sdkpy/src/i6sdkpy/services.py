@@ -7,9 +7,8 @@ from typing import Any, Dict, Optional, Union
 import pathlib
 
 from .auth.auth import Auth
-from .config import DEFAULT_CONFIG, I6SdkConfig
+from .config import DEFAULT_CONFIG, SdkConfig
 from .dash.dash import Dash
-from .exceptions import I6ValidationError
 from .grants import Grants
 from .infer.infer import Infer
 from .ingest.ingest import Ingest
@@ -23,14 +22,28 @@ from .tokens.storage import SqliteTokenStorage
 from .tokens.tokens import Tokens
 
 
-class I6Client:
+class Sdk:
     """Service container orchestrating configuration and sub-clients."""
 
     bitmapz = bitmapz
     Grants = Grants
 
-    def __init__(self, config: Optional[I6SdkConfig] = None) -> None:
-        self._config: I6SdkConfig = config or DEFAULT_CONFIG
+    def __init__(self, config: Optional[Union[SdkConfig, Dict[str, Any]]] = None) -> None:
+        if isinstance(config, SdkConfig):
+            self._config = config
+        elif isinstance(config, dict):
+            # Map SdkConfig dictionary (with "urls") to internal SdkConfig
+            urls = config.get("urls") if isinstance(config.get("urls"), dict) else None
+            serv_urls = {
+                "decsuite": urls.get("decsuite", DEFAULT_CONFIG.serv_urls.get("decsuite", "")) if urls else DEFAULT_CONFIG.serv_urls.get("decsuite", ""),
+                "tfinfer": urls.get("tfinfer", DEFAULT_CONFIG.serv_urls.get("tfinfer", "")) if urls else DEFAULT_CONFIG.serv_urls.get("tfinfer", ""),
+                "userz": urls.get("userz", DEFAULT_CONFIG.serv_urls.get("userz", "")) if urls else DEFAULT_CONFIG.serv_urls.get("userz", ""),
+            }
+            cache_dir = config.get("cache_url") or config.get("cache_dir")
+            self._config = SdkConfig(serv_urls=serv_urls, cache_dir=cache_dir)
+        else:
+            self._config = DEFAULT_CONFIG
+
         self._auth: Optional[Auth] = None
         self._tokens: Optional[Tokens] = None
         self._apis: Optional[Apis] = None
@@ -41,13 +54,13 @@ class I6Client:
         self._dash: Optional[Dash] = None
         self._ingest: Optional[Ingest] = None
 
-    def config(self) -> I6SdkConfig:
+    def config(self) -> SdkConfig:
         """Returns the active SDK configuration."""
         return self._config
 
-    def set_config(self, config: Union[I6SdkConfig, Dict[str, Any]]) -> None:
+    def set_config(self, config: Union[SdkConfig, Dict[str, Any]]) -> None:
         """Updates the active SDK configuration."""
-        if isinstance(config, I6SdkConfig):
+        if isinstance(config, SdkConfig):
             self._config = config
         elif isinstance(config, dict):
             for k, v in config.items():
@@ -122,8 +135,11 @@ class I6Client:
             self._funcs = SdkFuncs(self)
         return self._funcs
 
+    @property
+    def relevance(self):
+        """Returns the Relevance product workflow functions client."""
+        return self.funcs.relevance
 
-Services = I6Client
 
-__all__ = ["I6Client", "Services"]
+__all__ = ["Sdk"]
 

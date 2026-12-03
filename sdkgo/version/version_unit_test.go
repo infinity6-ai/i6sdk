@@ -3,7 +3,7 @@ package version_test
 import (
 	"testing"
 
-	"github.com/infinity6-ai/i6sdk/sdkgoblasting/version"
+	"github.com/infinity6-ai/i6sdk/sdkgo/version"
 	"github.com/stretchr/testify/require"
 )
 

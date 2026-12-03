@@ -19,10 +19,11 @@ i6sdk/
 ├── apiingestz/               # Ingestion Streaming, Events, & Batch Summary APIs
 ├── apipipez/                 # Pipeline execution & Scheduler APIs
 ├── apitfz/                   # ML Model metadata & prediction APIs
-├── apicollectionz/           # Unified catalog & registry of all service APIs & SdkFuncs (SdkApis & SdkFuncs)
-├── mold/                     # Schema & catalog generators (schemagen, apisgen)
+├── sdkspecz/                 # Contract specification & registry of all service APIs & SdkFuncs (SdkApis & SdkFuncs)
+├── mold/                     # Schema, catalog, & sdkmodel AST generators (schemagen, apisgen, moldsdk)
 ├── forgez/                   # Multi-language client AST generator & bundler (forgejs, forgepy)
 ├── sdkgo/                    # Official Go client SDK
+├── i6cli/                    # Official cross-platform CLI tool
 ├── sdkweb/                   # Official Web JS/TS client SDK (ES modules & browser bundle via jsDelivr)
 └── sdkpy/                    # Official Python client SDK (Python >= 3.10)
 ```
@@ -49,22 +50,23 @@ graph TD
     Mold -. "generates .donotedit.go" .-> TF
     Mold -. "generates .donotedit.go" .-> Core
 
-    %% Catalog Collection
-    Collection[apicollectionz] --> User
-    Collection --> Dataset
-    Collection --> Ingest
-    Collection --> Pipe
-    Collection --> TF
-    Collection --> Core
-    Mold -. "apisgen" .-> Collection
+    %% Contract Specification
+    Spec[sdkspecz] --> User
+    Spec --> Dataset
+    Spec --> Ingest
+    Spec --> Pipe
+    Spec --> TF
+    Spec --> Core
+    Mold -. "apisgen" .-> Spec
 
     %% Generators & Tooling
-    Forge[forgez] --> Collection
+    Forge[forgez] --> Spec
     Forge --> Mold
 
-    %% Client SDKs
-    GoSDK[sdkgo] --> Collection
+    %% Client SDKs & CLI
+    GoSDK[sdkgo] --> Spec
     GoSDK --> Core
+    CLI[i6cli] --> GoSDK
 
     WebSDK[sdkweb] -. "generated bundle" .-> Forge
     PySDK[sdkpy] -. "generated bundle" .-> Forge
@@ -79,9 +81,9 @@ Every API definition across `apiuserz/`, `apidatasetz/`, `apiingestz/`, `apipipe
 - **Explicit HTTP Transport Slots**: Requests define explicit sub-structs for slots they consume (`Req{Params, Query, Headers, Payload}`) and responses define `Resp{Headers, Payload}`. Unused transport slots are simply omitted.
 - **Go Doc Comments**: Standard doc comments (`// ...`) written above structs and fields are automatically parsed and mapped into schema summaries (`schemaz.Desc{Summary: "..."}`), eliminating documentation duplication.
 - **Zero Custom Tag DSL**: Standard `json:"..."` tags handle naming and serialization natively without risk of path parameters polluting JSON request bodies.
-- **Clean Checkout Compilation (`<MethodName>Id` Stubs)**: Every API package defines a compile-time stub struct `type <MethodName>Id struct{}` with an actionable panic. Group structs (`UserApis`, `DatasetApis`, `IngestApis`, `PipeApis`, `TfApis`) in `apicollectionz` embed these stubs so that fresh checkouts compile cleanly without requiring `.donotedit.go` files on disk.
-- **Domain & Product Grouping**: Endpoints and functions are grouped into clean namespaces by module (`User`, `Dataset`, `Ingest`, `Pipe`, `Tf`) and product domain (`Relevance`), providing clean method names and `Samples()` accessors across Go (`c.Apis().User().AuthMe(...)`), Python (`client.apis.user.auth_me()`), Web/JS (`sdk.apis().user().authMe()`), and the CLI (`i6 apis user call auth-me`).
-- **Client Workflow Symmetry (`sdkfuncz`)**: Client workflow functions in `sdkcorez/productz/` mirror the envelope architecture with `{Input, Partitions, Output}` sub-structs and stub promotion into product groups in `apicollectionz.SdkFuncs`.
+- **Clean Checkout Compilation (`<MethodName>Id` Stubs)**: Every API package defines a compile-time stub struct `type <MethodName>Id struct{}` with an actionable panic. Group structs (`UserApis`, `DatasetApis`, `IngestApis`, `PipeApis`, `TfApis`) in `sdkspecz` embed these stubs so that fresh checkouts compile cleanly without requiring `.donotedit.go` files on disk.
+- **Domain & Product Grouping**: Endpoints and functions are grouped into clean namespaces by module (`User`, `Dataset`, `Ingest`, `Pipe`, `Tf`) and product domain (`Relevance`), providing clean method names and `Samples()` accessors across Go (`sdk.Apis().User().AuthMe(...)`), Python (`sdk.apis.user.auth_me()`), Web/JS (`sdk.apis.user.authMe()`), and the CLI (`i6 apis user call auth-me`).
+- **Client Workflow Symmetry (`sdkfuncz`)**: Client workflow functions in `sdkcorez/productz/` mirror the envelope architecture with `{Input, Partitions, Output}` sub-structs and stub promotion into product groups in `sdkspecz.SdkFuncs`.
 
 ---
 
@@ -89,9 +91,13 @@ Every API definition across `apiuserz/`, `apidatasetz/`, `apiingestz/`, `apipipe
 
 ### Workspace Orchestration (`build.sh`)
 
-- **Run all tests:**
+- **Run all tests (with automated conformance check):**
   ```bash
   ./build.sh test
+  ```
+- **Verify multi-language SDK conformance against SdkModel:**
+  ```bash
+  ./build.sh verify
   ```
 - **Run unit tests only:**
   ```bash
@@ -158,8 +164,9 @@ Examples:
 Running `./build.sh codegen` executes the complete generation pipeline across all tiers:
 
 1. **Schema Generation (`mold schemagen`)**: Inspects Go AST and doc comments across all `api*z` and `sdkcorez/productz` packages to emit `<endpoint>.donotedit.go` (`ApiDataRefs()` and `SdkFuncDataRefs()`).
-2. **Catalog & Stubs Generation (`mold apisgen`)**: Emits `apis.donotedit.go` and `sdkfuncs.donotedit.go` in `apicollectionz`, shadowing compile-time stubs with runtime delegating methods.
-3. **Multi-Language SDK Bundles (`forgez`)**:
+2. **Catalog & Stubs Generation (`mold apisgen`)**: Emits `apis.donotedit.go` and `sdkfuncs.donotedit.go` in `sdkspecz`, shadowing compile-time stubs with runtime delegating methods.
+3. **Unified SdkModel (`mold sdkmodel`)**: Extracts all Go AST schemas, engine options, methods, and doc comments into a language-agnostic `SdkModel`.
+4. **Multi-Language SDK Bundles (`forgez`)**:
    - **Web JS/TS SDK**: Generates `sdkweb/src/main/sdkapis/sdkapis.js` (via `forgejs`).
    - **Python SDK**: Generates `sdkpy/src/i6sdkpy/sdkapis/` (via `forgepy`).
    - **Static Assets**: Generates `sdkweb/internal/stzfiles/stzfiles.blob.go`.
@@ -170,8 +177,8 @@ You can also trigger generation directly within specific components:
 # Generate schemas for a single API package
 cd apidatasetz/dszapidatasetlist && go generate ./...
 
-# Re-generate apicollectionz catalog
-cd apicollectionz && go generate ./...
+# Re-generate sdkspecz catalog
+cd sdkspecz && go generate ./...
 
 # Re-generate Web SDK bundle
 cd sdkweb && go generate ./...
@@ -186,9 +193,10 @@ cd sdkpy && go generate ./...
 
 High-performance, concurrency-safe Go client SDK built natively for Go applications and backend microservices:
 
-- **Path-Based Service Routing**: Automatically routes requests across Infinity6 backend services (`decsuite`, `tfinfer`, `userz`) based on endpoint path prefixes.
+- **Root `Sdk` Container**: Single, unified client instance organizing all platform capabilities into clean, domain-specific functional groups (`sdk.Infer()`, `sdk.Dash()`, `sdk.Ingest()`, `sdk.Tokens()`, `sdk.Relevance()`, `sdk.Apis()`).
+- **Contract Specification (`sdkspecz`)**: Strictly configured via `sdkspecz.SdkConfig` with zero type-aliasing. Built-in environment presets (`sdkspecz.DefaultConfig()`, `sdkspecz.SandboxConfig()`, `sdkspecz.StagingConfig()`).
 - **Pluggable Token Storage**: Pure in-memory caching (`tokenstore.NewMemory()`) and persistent WAL-mode SQLite database storage (`tokenstore.NewSqlite()`).
-- **Zero CGO**: Pure Go implementation with zero external C dependencies.
+- **Zero CGO**: Pure Go implementation using `modernc.org/sqlite` with zero external C dependencies.
 
 ### Test
 ```bash
@@ -206,19 +214,19 @@ import (
 
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapidatasetlist"
 	"github.com/infinity6-ai/i6sdk/sdkgo/client"
-	"github.com/infinity6-ai/i6sdk/sdkgo/config"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
 
 func main() {
 	ctx := context.Background()
 
-	// Initialize client with configuration
-	c, err := client.New(ctx, config.Options{
-		Token: "my_access_token",
-		Urls:  config.SandboxUrlOptions, // Or config.DefaultUrlOptions / config.StagingUrlOptions
-	})
+	// Initialize Sdk container using default configuration presets
+	cfg := sdkspecz.DefaultConfig()
+	cfg.Token = "my_access_token"
+
+	sdk, err := client.New(ctx, cfg)
 	if err != nil {
-		log.Fatalf("failed to create client: %v", err)
+		log.Fatalf("failed to create sdk: %v", err)
 	}
 
 	// Prepare typed request envelope
@@ -229,7 +237,7 @@ func main() {
 	}
 
 	// Dispatch call via SdkApis
-	status, err := c.Apis().DszListDatasets(ctx, api)
+	status, err := sdk.Apis().Dataset().ListDatasets(ctx, api)
 	if err != nil {
 		log.Fatalf("api call failed: %v", err)
 	}
@@ -237,6 +245,8 @@ func main() {
 	fmt.Printf("HTTP Status: %d, Datasets: %d\n", status, len(api.Resp.Payload.Datasets))
 }
 ```
+
+See [sdkgo/README.md](sdkgo/README.md) for detailed capability groups, query options, and token storage.
 
 ---
 
@@ -246,17 +256,21 @@ Lightweight, high-performance Python client SDK for Python $\ge 3.10$ with minim
 
 ### Quickstart
 ```python
-import i6sdk
+from i6sdkpy import Sdk, default_config
 
-client = i6sdk.create_client(
-    serv_urls={"decsuite": "https://decsuite.app.rs.infinity6.ai"},
-)
-resp = client.apis().dsz_list_datasets()
+# Initialize client using default production presets
+sdk = Sdk(default_config())
+
+# Call product workflows
+resp = sdk.relevance.fashion_fbt_v1(req={...})
+
+# Or call low-level API endpoints
+resp = sdk.apis.dataset.list_datasets()
 if resp.ok:
     print("Datasets:", resp.parse())
 ```
 
-See [sdkpy/README.md](sdkpy/README.md) for full installation methods (pre-built wheels, Git, requirements.txt), testing, and architecture.
+See [sdkpy/README.md](sdkpy/README.md) for full installation methods, typed options, and architecture.
 
 ---
 
@@ -268,8 +282,16 @@ Browser-optimized JavaScript/TypeScript SDK served directly via CDN with zero in
 ```html
 <script src="https://sdk.lp.infinity6.ai/release/sdkweb/latest/bundle/i6sdkweb.min.js"></script>
 <script>
-  const sdk = new I6Sdk();
-  // sdk.apis(), sdk.funcs(), sdk.auth(), sdk.tokens(), sdk.ingest(), sdk.infer(), sdk.dash()
+  const sdk = new Sdk();
+  // sdk.relevance, sdk.infer(), sdk.dash(), sdk.ingest(), sdk.tokens(), sdk.apis
+</script>
+```
+
+Or using ES Modules:
+```html
+<script type="module">
+  import { Sdk, defaultConfig } from "https://sdk.lp.infinity6.ai/release/sdkweb/latest/module-min/index.js";
+  const sdk = new Sdk(defaultConfig());
 </script>
 ```
 

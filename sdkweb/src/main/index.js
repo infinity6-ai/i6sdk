@@ -5,6 +5,7 @@
 import { Services, Apis, SdkFuncs } from "./services/services.js";
 import { Resp } from "./invoker/invoker.js";
 import { bitmapz } from "./internal/bitmapz/bitmapz.js";
+import { defaultConfig, sandboxConfig, stagingConfig } from "./sdkapis/sdkapis.js";
 
 /**
  * Pluggable Web Storage interface for token persistence and session data.
@@ -17,7 +18,7 @@ import { bitmapz } from "./internal/bitmapz/bitmapz.js";
 
 /**
  * Configuration options for the i6 SDK.
- * @typedef {Object} I6SdkConfig
+ * @typedef {Object} SdkConfig
  * @property {Record<string, string>} [servUrls] - Base URL of the services, by the `servname` label of the api (e.g. `decsuite`, `tfinfer`). An api whose service is not listed uses `decsuite`.
  * @property {string} [userzUrl] - Direct base URL override for the i6userz authentication service.
  * @property {string} [userExchangeCallbackUrl] - Absolute URL of the application's exchange callback page handling PKCE token exchange.
@@ -30,7 +31,7 @@ import { bitmapz } from "./internal/bitmapz/bitmapz.js";
 
 /**
  * Default configuration for the SDK.
- * @type {I6SdkConfig}
+ * @type {SdkConfig}
  */
 const DEFAULT_CONFIG = {
   app: "default",
@@ -66,20 +67,34 @@ const DEFAULT_CONFIG = {
 /**
  * Main SDK class providing access to i6 services.
  */
-class I6Sdk {
+class Sdk {
 
   /**
    * Constructs an instance of the i6 SDK.
-   * @param {I6SdkConfig} [config] - Configuration options for the SDK.
+   * @param {SdkConfig} [config] - Configuration options for the SDK.
    */
   constructor(config) {
+    let cfg = config || {};
+    if (cfg.urls) {
+      cfg = {
+        ...cfg,
+        servUrls: {
+          decsuite: cfg.urls.decsuite || DEFAULT_CONFIG.servUrls.decsuite,
+          tfinfer: cfg.urls.tfinfer || DEFAULT_CONFIG.servUrls.tfinfer,
+          userz: cfg.urls.userz || DEFAULT_CONFIG.servUrls.userz,
+          ...(cfg.servUrls || {}),
+        },
+        userzUrl: cfg.urls.userz || cfg.userzUrl,
+      };
+    }
+
     /**
      * @private
      * @type {Services}
      */
     this._service = new Services({
       ...DEFAULT_CONFIG,
-      ...config,
+      ...cfg,
     })
 
     const apisFn = () => this._service.apis()
@@ -111,6 +126,10 @@ class I6Sdk {
       get: () => this._service.funcs().relevance,
     })
     this.funcs = funcsFn
+
+    Object.defineProperty(this, 'relevance', {
+      get: () => this._service.funcs().relevance,
+    })
   }
 
   /**
@@ -236,9 +255,10 @@ const Grants = Object.freeze({
   All: 15,
 });
 
-window.I6Sdk = I6Sdk;
-I6Sdk.Resp = Resp;
-I6Sdk.bitmapz = bitmapz;
-I6Sdk.Grants = Grants;
-export { I6Sdk, Resp, bitmapz, Grants };
+window.Sdk = Sdk;
+Sdk.Resp = Resp;
+Sdk.bitmapz = bitmapz;
+Sdk.Grants = Grants;
+
+export { Sdk, Resp, bitmapz, Grants, defaultConfig, sandboxConfig, stagingConfig };
 

@@ -58,6 +58,10 @@ jobs:
           ./build.sh work_init
           ./build.sh update 2>/dev/null || ./build.sh codegen
 
+      - name: Verify SDK Conformance
+        run: |
+          ./build.sh verify
+
       # Python package builds
       - name: Build Python Edge Distribution
         if: github.ref_name == 'next'

@@ -14,6 +14,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
 	"github.com/infinity6-ai/i6sdk/sdkgo/dash"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/spf13/cobra"
 )
 
@@ -128,10 +129,23 @@ executes pre-aggregated analytical named queries (e.g. funnel, coverage, display
 				return err
 			}
 
+			resolvedTable := tableFlag
+			if resolvedTable == "" {
+				for _, fn := range sdkspecz.Funcs() {
+					if fn.SdkFuncSpec().Id == queryName {
+						resolvedTable = fn.SdkFuncSpec().Table
+						break
+					}
+				}
+			}
+			if resolvedTable == "" {
+				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("table is required for query %q; specify --table", queryName))
+			}
+
 			opts := dash.QueryOptions{
 				Dataset:    targetDataset,
 				DashName:   queryName,
-				Table:      tableFlag,
+				Table:      resolvedTable,
 				Partitions: partitionsMap,
 				Params:     queryParams,
 			}

@@ -98,6 +98,7 @@ func TestUnitSqliteNamedQuery(t *testing.T) {
 
 func TestUnitSqliteFileReadOnly(t *testing.T) {
 	ctx := context.Background()
+
 	tmpDir, err := os.MkdirTemp("", "sqlitez-file-test-*")
 	require.NoError(t, err)
 	defer os.RemoveAll(tmpDir)

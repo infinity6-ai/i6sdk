@@ -6,7 +6,7 @@ import threading
 import unittest
 from typing import Any, Dict, List, Tuple
 
-from i6sdkpy import I6Client, I6SdkConfig
+from i6sdkpy import Sdk, SdkConfig
 from i6sdkpy.exceptions import I6ValidationError
 
 
@@ -25,7 +25,7 @@ class TestIngest(unittest.TestCase):
                 })
             return 404, {}, ""
 
-        client = I6Client(I6SdkConfig(
+        client = Sdk(SdkConfig(
             serv_urls={"decsuite": "https://api.i6.test"},
             fetcher=mock_fetcher,
         ))
@@ -61,7 +61,7 @@ class TestIngest(unittest.TestCase):
                 return 200, {}, ""
             return 404, {}, ""
 
-        client = I6Client(I6SdkConfig(
+        client = Sdk(SdkConfig(
             serv_urls={"decsuite": "https://api.i6.test"},
             fetcher=mock_fetcher,
         ))
@@ -89,7 +89,7 @@ class TestIngest(unittest.TestCase):
                 })
             return 200, {}, ""
 
-        client = I6Client(I6SdkConfig(
+        client = Sdk(SdkConfig(
             serv_urls={"decsuite": "https://api.i6.test"},
             fetcher=mock_fetcher,
         ))
@@ -114,7 +114,7 @@ class TestIngest(unittest.TestCase):
         cancel = threading.Event()
         cancel.set()
 
-        client = I6Client(I6SdkConfig())
+        client = Sdk(SdkConfig())
         with self.assertRaises(I6ValidationError):
             client.ingest().upload(
                 dataset="dectest",
@@ -137,7 +137,7 @@ class TestIngest(unittest.TestCase):
                 })
             return 200, {}, ""
 
-        client = I6Client(I6SdkConfig(
+        client = Sdk(SdkConfig(
             serv_urls={"decsuite": "https://api.i6.test"},
             fetcher=mock_fetcher,
         ))
@@ -170,7 +170,7 @@ class TestIngest(unittest.TestCase):
                 })
             return 200, {}, ""
 
-        client = I6Client(I6SdkConfig(
+        client = Sdk(SdkConfig(
             serv_urls={"decsuite": "https://api.i6.test"},
             fetcher=mock_fetcher,
         ))
@@ -211,7 +211,7 @@ class TestIngest(unittest.TestCase):
                 "uploads": ["https://storage.test/p1", "https://storage.test/p2", "https://storage.test/p3"],
             })
 
-        client = I6Client(I6SdkConfig(
+        client = Sdk(SdkConfig(
             serv_urls={"decsuite": "https://api.i6.test"},
             fetcher=mock_fetcher,
         ))
@@ -251,7 +251,7 @@ class TestIngest(unittest.TestCase):
                 })
             return 200, {}, ""
 
-        client = I6Client(I6SdkConfig(
+        client = Sdk(SdkConfig(
             serv_urls={"decsuite": "https://api.i6.test"},
             fetcher=mock_fetcher,
         ))
@@ -301,7 +301,7 @@ class TestIngest(unittest.TestCase):
                 })
             return 200, {}, ""
 
-        client = I6Client(I6SdkConfig(
+        client = Sdk(SdkConfig(
             serv_urls={"decsuite": "https://api.i6.test"},
             fetcher=mock_fetcher,
         ))
@@ -322,7 +322,7 @@ class TestIngest(unittest.TestCase):
         self.assertNotIn("content-type", headers)
 
     def test_upload_validation_errors(self) -> None:
-        client = I6Client(I6SdkConfig())
+        client = Sdk(SdkConfig())
 
         with self.assertRaises(I6ValidationError):
             client.ingest().upload(dataset="", table="t", partitions={}, streams=[b"data"])

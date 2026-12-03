@@ -1,15 +1,15 @@
 package cmdsdkweb
 
 import (
-	"os"
+	"path/filepath"
 
 	"github.com/infinity6-ai/gox/commonz/errorz"
-	"github.com/infinity6-ai/gox/commonz/filez"
 	"github.com/infinity6-ai/gox/commonz/logz"
 	"github.com/infinity6-ai/gox/routez/apispecz"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsbundle"
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsschema"
+	"github.com/infinity6-ai/i6sdk/mold/moldsdk"
 	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
 	"github.com/spf13/cobra"
 )
@@ -38,15 +38,20 @@ func prepareGenerateCmd() *cobra.Command {
 			funcs := sdkspecz.Funcs()
 			parsedSdkFuncs := sdkFuncParser.ParseSdkFuncs(ctx, funcs)
 
-			code := []byte(forgejsbundle.Write(ctx, forgejsbundle.Options{
+			sdkModel, err := moldsdk.New().Parse(ctx)
+			if err != nil {
+				return err
+			}
+
+			outDir := filepath.Dir(out)
+			if err := forgejsbundle.WriteDir(ctx, outDir, forgejsbundle.Options{
 				Apis:     parsedApis.Apis,
 				SdkFuncs: parsedSdkFuncs.SdkFuncs,
-			}))
-
-			errorz.Check(filez.CreateParentDirs(out))
-			err := os.WriteFile(out, []byte(code), os.ModePerm)
-			errorz.Check(err)
-			logger.Info(ctx, "sdkapis generated", map[string]any{"out": out, "len": len(code)})
+				SdkModel: sdkModel,
+			}); err != nil {
+				return err
+			}
+			logger.Info(ctx, "sdkapis granular package generated", map[string]any{"outDir": outDir})
 			return nil
 		},
 	}

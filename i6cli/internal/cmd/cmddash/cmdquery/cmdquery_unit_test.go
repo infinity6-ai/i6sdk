@@ -117,6 +117,7 @@ func TestUnitDashQuery(t *testing.T) {
 		cmd.SetArgs([]string{
 			"custom-summary",
 			"--profile", profile,
+			"--table", "results.relevance-fashion-store-dash",
 			"--partitions", "store_id=1",
 		})
 
@@ -147,6 +148,7 @@ func TestUnitDashQuery(t *testing.T) {
 		cmd.SetArgs([]string{
 			"custom-summary",
 			"--profile", profile,
+			"--table", "results.relevance-fashion-store-dash",
 		})
 
 		err := cmd.ExecuteContext(ctx)
@@ -154,5 +156,28 @@ func TestUnitDashQuery(t *testing.T) {
 
 		out := outBuf.String()
 		require.Contains(t, out, "TOTAL REVENUE")
+	})
+
+	t.Run("Missing table for custom query fails with actionable error", func(t *testing.T) {
+		ctx := cliconfig.WithConfigDir(t.Context(), tmpDir)
+		profile := "dash-missing-table-profile"
+		require.NoError(t, cliconfig.SaveConfig(profile, &cliconfig.Config{
+			DecsuiteUrl:    storageSrv.URL,
+			DefaultDataset: "ds-test",
+		}, ctx))
+
+		cmd := cmdquery.New(ctx)
+		cmd.PersistentFlags().String("profile", profile, "Profile")
+		cmd.PersistentFlags().String("format", "", "Format")
+
+		cmd.SetOut(new(bytes.Buffer))
+		cmd.SetArgs([]string{
+			"custom-unknown-query",
+			"--profile", profile,
+		})
+
+		err := cmd.ExecuteContext(ctx)
+		require.Error(t, err)
+		require.Contains(t, err.Error(), "table is required for query")
 	})
 }

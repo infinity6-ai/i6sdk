@@ -26,6 +26,13 @@ func TestUnitSdkFuncs(t *testing.T) {
 
 	sdkFunc := sdkspecz.SdkFunc("product-relevance-fashion-fbt")
 	require.Equal(t, f, sdkFunc)
+
+	foundFn, ok := sdkspecz.FindFunc("product-relevance-fashion-fbt")
+	require.True(t, ok)
+	require.Equal(t, f, foundFn)
+
+	_, ok = sdkspecz.FindFunc("non-existent-func")
+	require.False(t, ok)
 }
 
 func TestUnitSdkFuncsMethodShadowing(t *testing.T) {

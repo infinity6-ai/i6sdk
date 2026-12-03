@@ -2,14 +2,16 @@ package forgejsbundle
 
 import (
 	"context"
-	"strings"
+	"os"
+	"path/filepath"
 
+	"github.com/infinity6-ai/gox/commonz/filez"
 	"github.com/infinity6-ai/gox/commonz/logz"
 	"github.com/infinity6-ai/gox/routez/apispecz"
 	"github.com/infinity6-ai/gox/schemaz/typeastz"
-	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsapi"
-	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsschema"
+	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsgranular"
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejssdkfunc"
+	"github.com/infinity6-ai/i6sdk/mold/moldsdk"
 	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
 )
 
@@ -20,6 +22,7 @@ var logger = logz.Create(tlogger(true))
 type Options struct {
 	Apis     []*apispecz.Api
 	SdkFuncs []*moldsdkfunc.SdkFunc
+	SdkModel *moldsdk.SdkModel
 }
 
 type jsgenerator struct {
@@ -44,15 +47,30 @@ func (js *jsgenerator) Prepare(ctx context.Context, opts Options) {
 	js.Typedefs.Merge(forgejssdkfunc.ExtractTypedefs(js.SdkFuncs))
 }
 
-func Write(ctx context.Context, opts Options) string {
+// WriteFiles generates a map of relative path to JavaScript file contents for granular output.
+func WriteFiles(ctx context.Context, opts Options) map[string]string {
 	var js jsgenerator
 	js.Prepare(ctx, opts)
-	var code strings.Builder
-	code.WriteString(" //\n // typedefs\n //\n")
-	code.WriteString(forgejsschema.WriteModuleTypedefs(ctx, js.Typedefs))
-	code.WriteString(" //\n // apis\n //\n")
-	code.WriteString(forgejsapi.Write(ctx, js.Apis))
-	code.WriteString(" //\n // sdkfuncs\n //\n")
-	code.WriteString(forgejssdkfunc.Write(ctx, js.SdkFuncs))
-	return code.String()
+	return forgejsgranular.Generate(ctx, js.Apis, js.SdkFuncs, js.Typedefs, opts.SdkModel)
+}
+
+// WriteDir writes all granular JavaScript package files into the target output directory.
+func WriteDir(ctx context.Context, outDir string, opts Options) error {
+	files := WriteFiles(ctx, opts)
+	for relPath, content := range files {
+		fullPath := filepath.Join(outDir, relPath)
+		if err := filez.CreateParentDirs(fullPath); err != nil {
+			return err
+		}
+		if err := os.WriteFile(fullPath, []byte(content), 0644); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// Write returns the consolidated sdkapis.js bundle content for backward-compatibility.
+func Write(ctx context.Context, opts Options) string {
+	files := WriteFiles(ctx, opts)
+	return files["sdkapis.js"]
 }
