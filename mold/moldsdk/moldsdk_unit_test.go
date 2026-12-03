@@ -18,7 +18,7 @@ func TestUnitSdkModelParser(t *testing.T) {
 
 	t.Run("Config and presets are extracted from Go source AST", func(t *testing.T) {
 		cfg := model.Config
-		require.Len(t, cfg.Fields, 4)
+		require.Len(t, cfg.Fields, 5)
 		require.Len(t, cfg.UrlFields, 3)
 
 		// Verify fields extracted from SdkConfig in sdkspecz/sdkspecz/config.go
@@ -27,10 +27,12 @@ func TestUnitSdkModelParser(t *testing.T) {
 			fieldMap[f.Name] = f
 		}
 		require.Contains(t, fieldMap, "Token")
+		require.Contains(t, fieldMap, "App")
 		require.Contains(t, fieldMap, "Urls")
 		require.Contains(t, fieldMap, "CacheUrl")
 		require.Contains(t, fieldMap, "MemoryCache")
 		require.NotEmpty(t, fieldMap["Token"].Doc)
+		require.NotEmpty(t, fieldMap["App"].Doc)
 
 		// Verify presets
 		require.Contains(t, cfg.Presets, "default")

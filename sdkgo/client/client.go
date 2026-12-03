@@ -12,6 +12,7 @@ import (
 	"github.com/infinity6-ai/gox/routez/apiz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/speclabels/speclabeltokentype"
+	"github.com/infinity6-ai/i6sdk/sdkgo/auth"
 	"github.com/infinity6-ai/i6sdk/sdkgo/dash"
 	"github.com/infinity6-ai/i6sdk/sdkgo/infer"
 	"github.com/infinity6-ai/i6sdk/sdkgo/ingest"
@@ -79,6 +80,7 @@ type Sdk struct {
 	apis       *sdkspecz.SdkApis
 	funcs      *sdkspecz.SdkFuncs
 	relevance  *sdkspecz.RelevanceFuncs
+	auth       *auth.Client
 
 	cacheUrl     *urlz.Url
 	memoryCache  bool
@@ -251,6 +253,12 @@ func New(ctx context.Context, cfg sdkspecz.SdkConfig, options ...Option) (*Sdk, 
 		Apis:   sdk.apis,
 		Client: httpzclient.New(ctx, httpzclient.Options{}),
 	})
+	sdk.auth = auth.New(auth.Options{
+		Tokens:       sdk.tokens,
+		Apis:         sdk.apis,
+		App:          cfg.App,
+		UserzBaseUrl: sdk.userzUrl,
+	})
 
 	// 9. Wire product workflow groups directly onto Sdk
 	funcs := sdkspecz.NewFuncs(func(ctx context.Context, fn sdkfuncz.Func) (int, error) {
@@ -334,6 +342,11 @@ func (s *Sdk) Dash() *dash.Client {
 // Ingest returns the streaming ingestion capability group.
 func (s *Sdk) Ingest() *ingest.Client {
 	return s.ingest
+}
+
+// Auth returns the human user authentication client for login, signup, and profile retrieval.
+func (s *Sdk) Auth() *auth.Client {
+	return s.auth
 }
 
 // Tokens returns the authentication and token management capability group.

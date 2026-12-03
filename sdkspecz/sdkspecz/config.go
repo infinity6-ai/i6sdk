@@ -14,6 +14,8 @@ type UrlConfig struct {
 type SdkConfig struct {
 	// Token is an optional static initial bearer token.
 	Token       string    `json:"token,omitempty"`
+	// App is an optional client application identifier.
+	App         string    `json:"app,omitempty"`
 	// Urls specifies the backend service endpoint URLs.
 	Urls        UrlConfig `json:"urls,omitempty"`
 	// CacheUrl is the base storage URL for SQLite models and dashboards cache.

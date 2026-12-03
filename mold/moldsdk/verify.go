@@ -81,6 +81,7 @@ func verifyGoSdk(repoRoot string, model *SdkModel) ConformanceResult {
 	addCheck("Dash() capability", strings.Contains(clientStr, "func (s *Sdk) Dash()"), "Dash() getter on Sdk")
 	addCheck("Ingest() capability", strings.Contains(clientStr, "func (s *Sdk) Ingest()"), "Ingest() getter on Sdk")
 	addCheck("Tokens() capability", strings.Contains(clientStr, "func (s *Sdk) Tokens()"), "Tokens() getter on Sdk")
+	addCheck("Auth() capability", strings.Contains(clientStr, "func (s *Sdk) Auth()"), "Auth() getter on Sdk")
 	addCheck("Relevance() capability", strings.Contains(clientStr, "func (s *Sdk) Relevance()"), "Relevance() getter on Sdk")
 	addCheck("Apis() capability", strings.Contains(clientStr, "func (s *Sdk) Apis()"), "Apis() getter on Sdk")
 	addCheck("Zero I6Client aliases", !strings.Contains(clientStr, "type I6Client = Sdk"), "no deprecated I6Client aliases")

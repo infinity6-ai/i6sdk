@@ -75,6 +75,7 @@ func TestUnitSdkConstruction(t *testing.T) {
 		require.NotNil(t, sdk.Dash())
 		require.NotNil(t, sdk.Ingest())
 		require.NotNil(t, sdk.Tokens())
+		require.NotNil(t, sdk.Auth())
 		require.NotNil(t, sdk.Relevance())
 		require.NotNil(t, sdk.Apis())
 		require.NotNil(t, sdk.TokenStore())
