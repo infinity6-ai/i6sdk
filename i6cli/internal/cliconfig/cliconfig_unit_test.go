@@ -368,3 +368,166 @@ func TestUnitNewClientHttpexecz(t *testing.T) {
 	}
 	require.True(t, hasSh, "expected .sh curl dump script in dumpDir")
 }
+
+func TestUnitDeleteProfile(t *testing.T) {
+	type testScenario struct {
+		profile     string
+		force       bool
+		createFirst bool
+		wantErrMsg  string
+	}
+
+	check := func(t *testing.T, s testScenario) {
+		t.Helper()
+		ctx := cliconfig.WithConfigDir(t.Context(), t.TempDir())
+
+		if s.createFirst {
+			_, err := cliconfig.EnsureProfileDir(s.profile, ctx)
+			require.NoError(t, err)
+		}
+
+		err := cliconfig.DeleteProfile(s.profile, s.force, ctx)
+		if s.wantErrMsg != "" {
+			require.Error(t, err)
+			require.Contains(t, err.Error(), s.wantErrMsg)
+			return
+		}
+		require.NoError(t, err)
+
+		pDir, err := cliconfig.ResolveProfileDir(s.profile, ctx)
+		require.NoError(t, err)
+		_, statErr := os.Stat(pDir)
+		require.True(t, os.IsNotExist(statErr))
+	}
+
+	t.Run("Deletes existing non-default profile successfully", func(t *testing.T) {
+		check(t, testScenario{
+			profile:     "test-profile",
+			createFirst: true,
+		})
+	})
+
+	t.Run("Fails deleting non-existent profile", func(t *testing.T) {
+		check(t, testScenario{
+			profile:     "does-not-exist",
+			createFirst: false,
+			wantErrMsg:  "does not exist",
+		})
+	})
+
+	t.Run("Fails deleting default profile without force", func(t *testing.T) {
+		check(t, testScenario{
+			profile:     "main",
+			force:       false,
+			createFirst: true,
+			wantErrMsg:  "cannot delete default profile \"main\" without -f/--force",
+		})
+	})
+
+	t.Run("Deletes default profile with force", func(t *testing.T) {
+		check(t, testScenario{
+			profile:     "main",
+			force:       true,
+			createFirst: true,
+		})
+	})
+
+	t.Run("Rejects directory traversal in profile name", func(t *testing.T) {
+		check(t, testScenario{
+			profile:     "../escape",
+			force:       true,
+			createFirst: false,
+			wantErrMsg:  "invalid profile name",
+		})
+	})
+}
+
+func TestUnitUnsetConfigKey(t *testing.T) {
+	type testScenario struct {
+		initialCfg  *cliconfig.Config
+		key         string
+		wantErrMsg  string
+		assertCheck func(t *testing.T, cfg *cliconfig.Config)
+	}
+
+	check := func(t *testing.T, s testScenario) {
+		t.Helper()
+		ctx := cliconfig.WithConfigDir(t.Context(), t.TempDir())
+
+		require.NoError(t, cliconfig.SaveConfig("main", s.initialCfg, ctx))
+
+		err := cliconfig.UnsetConfigKey("main", s.key, ctx)
+		if s.wantErrMsg != "" {
+			require.Error(t, err)
+			require.Contains(t, err.Error(), s.wantErrMsg)
+			return
+		}
+		require.NoError(t, err)
+
+		cfg, err := cliconfig.ResolveConfig("main", ctx)
+		require.NoError(t, err)
+		if s.assertCheck != nil {
+			s.assertCheck(t, cfg)
+		}
+	}
+
+	t.Run("Unsets default_dataset", func(t *testing.T) {
+		check(t, testScenario{
+			initialCfg: &cliconfig.Config{DefaultDataset: "my-dataset"},
+			key:        "default_dataset",
+			assertCheck: func(t *testing.T, cfg *cliconfig.Config) {
+				require.Empty(t, cfg.DefaultDataset)
+			},
+		})
+	})
+
+	t.Run("Unsets dataset using alias", func(t *testing.T) {
+		check(t, testScenario{
+			initialCfg: &cliconfig.Config{DefaultDataset: "my-dataset"},
+			key:        "dataset",
+			assertCheck: func(t *testing.T, cfg *cliconfig.Config) {
+				require.Empty(t, cfg.DefaultDataset)
+			},
+		})
+	})
+
+	t.Run("Unsets box clears service URLs", func(t *testing.T) {
+		check(t, testScenario{
+			initialCfg: &cliconfig.Config{
+				UserzUrl:    "https://custom-userz.org",
+				DecsuiteUrl: "https://custom-dec.org",
+				TfinferUrl:  "https://custom-tf.org",
+			},
+			key: "box",
+			assertCheck: func(t *testing.T, cfg *cliconfig.Config) {
+				require.Empty(t, cfg.UserzUrl)
+				require.Empty(t, cfg.DecsuiteUrl)
+				require.Empty(t, cfg.TfinferUrl)
+			},
+		})
+	})
+
+	t.Run("Unsets individual URLs", func(t *testing.T) {
+		check(t, testScenario{
+			initialCfg: &cliconfig.Config{
+				UserzUrl:    "https://custom-userz.org",
+				DecsuiteUrl: "https://custom-dec.org",
+				TfinferUrl:  "https://custom-tf.org",
+			},
+			key: "userz_url",
+			assertCheck: func(t *testing.T, cfg *cliconfig.Config) {
+				require.Empty(t, cfg.UserzUrl)
+				require.Equal(t, "https://custom-dec.org", cfg.DecsuiteUrl)
+				require.Equal(t, "https://custom-tf.org", cfg.TfinferUrl)
+			},
+		})
+	})
+
+	t.Run("Fails for unknown key", func(t *testing.T) {
+		check(t, testScenario{
+			initialCfg: &cliconfig.Config{},
+			key:        "invalid_key",
+			wantErrMsg: "unknown configuration key \"invalid_key\"",
+		})
+	})
+}

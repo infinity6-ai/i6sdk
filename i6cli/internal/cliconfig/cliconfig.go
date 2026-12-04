@@ -338,6 +338,85 @@ func SaveConfig(profile string, cfg *Config, ctx ...context.Context) error {
 	return nil
 }
 
+// DeleteProfile removes the entire directory structure for the specified profile.
+// If profile is DefaultProfile ("main") and force is false, an error is returned.
+func DeleteProfile(profile string, force bool, ctx ...context.Context) error {
+	p := strings.TrimSpace(profile)
+	if p == "" {
+		p = DefaultProfile
+	}
+	if p == DefaultProfile && !force {
+		return exitcode.New(
+			exitcode.Usage,
+			fmt.Sprintf("cannot delete default profile %q without -f/--force", p),
+		)
+	}
+
+	baseDir, err := ResolveBaseConfigDir(ctx...)
+	if err != nil {
+		return fmt.Errorf("failed to resolve base config directory: %w", err)
+	}
+	pDir, err := ResolveProfileDir(p, ctx...)
+	if err != nil {
+		return fmt.Errorf("failed to resolve profile directory: %w", err)
+	}
+	rel, err := filepath.Rel(baseDir, pDir)
+	if err != nil || strings.HasPrefix(rel, "..") || rel == "." {
+		return exitcode.New(
+			exitcode.Usage,
+			fmt.Sprintf("invalid profile name %q", p),
+		)
+	}
+
+	if _, err := os.Stat(pDir); os.IsNotExist(err) {
+		return exitcode.New(
+			exitcode.Usage,
+			fmt.Sprintf("profile %q does not exist at %q", p, pDir),
+		)
+	}
+
+	if err := os.RemoveAll(pDir); err != nil {
+		return fmt.Errorf("failed to delete profile directory %q: %w", pDir, err)
+	}
+	return nil
+}
+
+// UnsetConfigKey clears a configuration setting in config.json.
+// Supported keys: box, default_dataset (dataset), userz_url (userz), decsuite_url (decsuite), tfinfer_url (tfinfer).
+func UnsetConfigKey(profile string, key string, ctx ...context.Context) error {
+	c := getCtx(ctx...)
+	k := strings.ToLower(strings.TrimSpace(key))
+	cfg, err := ResolveConfig(profile, c)
+	if err != nil {
+		return fmt.Errorf("failed to load configuration for profile %q: %w", profile, err)
+	}
+
+	switch k {
+	case "box":
+		cfg.UserzUrl = ""
+		cfg.DecsuiteUrl = ""
+		cfg.TfinferUrl = ""
+	case "default_dataset", "dataset":
+		cfg.DefaultDataset = ""
+	case "userz_url", "userz":
+		cfg.UserzUrl = ""
+	case "decsuite_url", "decsuite":
+		cfg.DecsuiteUrl = ""
+	case "tfinfer_url", "tfinfer":
+		cfg.TfinferUrl = ""
+	default:
+		return exitcode.New(
+			exitcode.Usage,
+			fmt.Sprintf("unknown configuration key %q: expected box, default_dataset, userz_url, decsuite_url, or tfinfer_url", key),
+		)
+	}
+
+	if err := SaveConfig(profile, cfg, c); err != nil {
+		return fmt.Errorf("failed to save configuration: %w", err)
+	}
+	return nil
+}
+
 // ResolveUrls resolves the service UrlConfig, applying profile custom URLs over defaults.
 func ResolveUrls(cfg *Config) sdkspecz.UrlConfig {
 	urls := sdkspecz.DefaultUrls

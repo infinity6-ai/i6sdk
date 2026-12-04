@@ -25,6 +25,8 @@ func TestUnitCmdConfig(t *testing.T) {
 		require.True(t, subcommands["list"])
 		require.True(t, subcommands["show"])
 		require.True(t, subcommands["set"])
+		require.True(t, subcommands["unset"])
+		require.True(t, subcommands["delete"])
 	})
 
 	t.Run("Config help output displays available commands", func(t *testing.T) {
@@ -41,5 +43,7 @@ func TestUnitCmdConfig(t *testing.T) {
 		require.Contains(t, out, "list")
 		require.Contains(t, out, "show")
 		require.Contains(t, out, "set")
+		require.Contains(t, out, "unset")
+		require.Contains(t, out, "delete")
 	})
 }
