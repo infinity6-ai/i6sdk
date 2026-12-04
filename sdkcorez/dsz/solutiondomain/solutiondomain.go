@@ -145,7 +145,9 @@ func ParseStr(out *SolutionDomain) func() *schemaz.Parser[string] {
 	return func() *schemaz.Parser[string] {
 		return &schemaz.Parser[string]{
 			Parse: func(v string) {
-				*out = MustParseString(v)
+				if v != "" {
+					*out = MustParseString(v)
+				}
 			},
 			Format: func() (string, any) {
 				var s string

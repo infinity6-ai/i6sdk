@@ -198,9 +198,6 @@ func newCreateCmd(ctx context.Context) *cobra.Command {
 				}
 				solDomains = append(solDomains, sd)
 			}
-			if len(solDomains) == 0 {
-				solDomains = append(solDomains, solutiondomain.RelevanceFashion)
-			}
 
 			cli, err := cliconfig.NewClient(profile, c)
 			if err != nil {
@@ -238,7 +235,7 @@ func newCreateCmd(ctx context.Context) *cobra.Command {
 	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier")
 	cmd.Flags().StringVar(&idFlag, "id", "", "Unique store ID (required)")
 	cmd.Flags().StringVar(&nameFlag, "name", "", "Human-readable name of the store (defaults to store ID)")
-	cmd.Flags().StringVar(&solutionsFlag, "solutions", "relevance_fashion", "Comma-separated solution domains (e.g. 'relevance_fashion')")
+	cmd.Flags().StringVar(&solutionsFlag, "solutions", "", "Comma-separated solution domains (e.g. 'relevance_fashion')")
 	_ = cmd.MarkFlagRequired("id")
 
 	return cmd

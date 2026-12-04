@@ -35,9 +35,6 @@ func New(ctx context.Context) *cobra.Command {
 
 			modelName := args[0]
 			version := versionFlag
-			if version == "" {
-				version = "v1"
-			}
 
 			profile, _ := cmd.Flags().GetString("profile")
 			cli, err := cliconfig.NewClient(profile, c)
@@ -103,7 +100,7 @@ func New(ctx context.Context) *cobra.Command {
 		},
 	}
 
-	cmd.Flags().StringVar(&versionFlag, "version", "v1", "Model version (default: v1)")
+	cmd.Flags().StringVar(&versionFlag, "version", "", "Model version")
 
 	return cmd
 }

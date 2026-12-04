@@ -79,7 +79,7 @@ func TestUnitCmdStore(t *testing.T) {
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"create", "--id", "store-new", "--profile", profile})
+		cmd.SetArgs([]string{"create", "--id", "store-new", "--solutions", "relevance_fashion", "--profile", profile})
 
 		err := cmd.ExecuteContext(ctx)
 		require.NoError(t, err)
