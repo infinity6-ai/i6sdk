@@ -345,6 +345,12 @@ func (s *Sdk) IngestToken(ctx context.Context, tokenStr string, options ...token
 	return s.tokens.IngestToken(ctx, tokenStr, options...)
 }
 
+// RegisterToken inspects a token string, automatically determines its type,
+// stores it in the token store following mutual exclusivity rules, and returns metadata.
+func (s *Sdk) RegisterToken(ctx context.Context, tokenStr string, options ...tokens.IngestOptions) (*tokens.IngestResult, error) {
+	return s.tokens.Register(ctx, tokenStr, options...)
+}
+
 // Infer returns the ML model inference capability group.
 func (s *Sdk) Infer() *infer.Client {
 	return s.infer

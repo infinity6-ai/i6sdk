@@ -119,6 +119,7 @@ func TestUnitFuncGroup(t *testing.T) {
 	require.Equal(t, "ingest", sdkspecz.FuncGroup("ingest-upload"))
 	require.Equal(t, "tokens", sdkspecz.FuncGroup("tokens-access"))
 	require.Equal(t, "tokens", sdkspecz.FuncGroup("tokens-ingest"))
+	require.Equal(t, "tokens", sdkspecz.FuncGroup("tokens-register"))
 	require.Equal(t, "auth", sdkspecz.FuncGroup("auth-sign-in"))
 	require.Equal(t, "auth", sdkspecz.FuncGroup("auth-sign-out"))
 	require.Equal(t, "auth", sdkspecz.FuncGroup("auth-sign-up"))

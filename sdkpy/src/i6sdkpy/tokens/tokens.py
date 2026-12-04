@@ -382,6 +382,10 @@ class Tokens:
             except Exception:
                 return None
 
+    def register(self, token_str: str, dataset: Optional[str] = None, offline: bool = False) -> Dict[str, Any]:
+        """Registers and activates an authentication token or machine key into the client token store."""
+        return self.ingest_token(token_str, dataset=dataset, offline=offline)
+
     def ingest_token(self, token_str: str, dataset: Optional[str] = None, offline: bool = False) -> Dict[str, Any]:
         """Inspects a token string, automatically determines its type,
         stores it in the token store following mutual exclusivity rules, and returns metadata."""

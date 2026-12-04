@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/infinity6-ai/i6sdk/i6cli/cmdcli"
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/versionz/version"
 	"github.com/spf13/cobra"
@@ -13,8 +14,13 @@ import (
 )
 
 func TestUnitCmdcli(t *testing.T) {
+	ctx := t.Context()
+	rev, err := cliconfig.PropConfigProfile.Set(ctx, "%s", "main")
+	require.NoError(t, err)
+	defer rev.Close()
+
 	t.Run("Prepare constructs root command with version and persistent flags", func(t *testing.T) {
-		cmd := cmdcli.Prepare(t.Context())
+		cmd := cmdcli.Prepare(ctx)
 		require.NotNil(t, cmd)
 		require.Equal(t, "i6", cmd.Use)
 		require.NotEmpty(t, cmd.Version)
@@ -61,12 +67,12 @@ func TestUnitCmdcli(t *testing.T) {
 	})
 
 	t.Run("Config show executes through root command", func(t *testing.T) {
-		cmd := cmdcli.Prepare(t.Context())
+		cmd := cmdcli.Prepare(ctx)
 		buf := new(bytes.Buffer)
 		cmd.SetOut(buf)
 		cmd.SetArgs([]string{"config", "show", "--format", "quiet"})
 
-		code := cmdcli.ExecuteWithCode(t.Context(), cmd)
+		code := cmdcli.ExecuteWithCode(ctx, cmd)
 		require.Equal(t, exitcode.Success, code)
 		require.Equal(t, "main\n", buf.String())
 	})

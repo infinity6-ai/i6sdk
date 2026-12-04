@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Infinity6 SDK Docs</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/sdkdocs/favicon.png">
+  <link rel="stylesheet" href="/sdkdocs/docs.css">
+</head>
+<body>
+  <div class="layout">
+    <nav class="sidebar">
+  <a class="home active" href="/sdkdocs/index.html">Infinity6 SDK</a>
+  <h2>APIs</h2>
+  <h3>dataset</h3>
+  <ul>
+    <li><a href="/sdkdocs/docapis/dataset/dataset-create-customer-portal.html">dataset-create-customer-portal</a></li>
+    <li><a href="/sdkdocs/docapis/dataset/dataset-create-store.html">dataset-create-store</a></li>
+    <li><a href="/sdkdocs/docapis/dataset/dataset-dataset-solutions.html">dataset-dataset-solutions</a></li>
+    <li><a href="/sdkdocs/docapis/dataset/dataset-domain-get.html">dataset-domain-get</a></li>
+    <li><a href="/sdkdocs/docapis/dataset/dataset-get-subscription.html">dataset-get-subscription</a></li>
+    <li><a href="/sdkdocs/docapis/dataset/dataset-list-datasets.html">dataset-list-datasets</a></li>
+    <li><a href="/sdkdocs/docapis/dataset/dataset-list-payments.html">dataset-list-payments</a></li>
+    <li><a href="/sdkdocs/docapis/dataset/dataset-list-plans.html">dataset-list-plans</a></li>
+    <li><a href="/sdkdocs/docapis/dataset/dataset-list-stores.html">dataset-list-stores</a></li>
+    <li><a href="/sdkdocs/docapis/dataset/dataset-model-get.html">dataset-model-get</a></li>
+    <li><a href="/sdkdocs/docapis/dataset/dataset-result-last-batch-summary.html">dataset-result-last-batch-summary</a></li>
+    <li><a href="/sdkdocs/docapis/dataset/dataset-result-relevance-fashion-catalog.html">dataset-result-relevance-fashion-catalog</a></li>
+    <li><a href="/sdkdocs/docapis/dataset/dataset-signed-url.html">dataset-signed-url</a></li>
+    <li><a href="/sdkdocs/docapis/dataset/dataset-store-display-create.html">dataset-store-display-create</a></li>
+    <li><a href="/sdkdocs/docapis/dataset/dataset-store-display-list.html">dataset-store-display-list</a></li>
+    <li><a href="/sdkdocs/docapis/dataset/dataset-stripe-checkout.html">dataset-stripe-checkout</a></li>
+    <li><a href="/sdkdocs/docapis/dataset/dataset-table-get.html">dataset-table-get</a></li>
+    <li><a href="/sdkdocs/docapis/dataset/dataset-table-list.html">dataset-table-list</a></li>
+    <li><a href="/sdkdocs/docapis/dataset/dataset-update-payment-auto-renew.html">dataset-update-payment-auto-renew</a></li>
+    <li><a href="/sdkdocs/docapis/dataset/dataset-update-subscription-plan.html">dataset-update-subscription-plan</a></li>
+    <li><a href="/sdkdocs/docapis/dataset/sample-fraction.html">sample-fraction</a></li>
+  </ul>
+  <h3>ingest</h3>
+  <ul>
+    <li><a href="/sdkdocs/docapis/ingest/ingest-event-relevance-fashion-catalog.html">ingest-event-relevance-fashion-catalog</a></li>
+    <li><a href="/sdkdocs/docapis/ingest/ingest-event-relevance-fashion-event.html">ingest-event-relevance-fashion-event</a></li>
+    <li><a href="/sdkdocs/docapis/ingest/ingest-get-url.html">ingest-get-url</a></li>
+    <li><a href="/sdkdocs/docapis/ingest/ingest-last-batch-summary.html">ingest-last-batch-summary</a></li>
+    <li><a href="/sdkdocs/docapis/ingest/ingest-stream-relevance-fashion-catalog.html">ingest-stream-relevance-fashion-catalog</a></li>
+    <li><a href="/sdkdocs/docapis/ingest/ingest-stream-relevance-fashion-event.html">ingest-stream-relevance-fashion-event</a></li>
+  </ul>
+  <h3>pipe</h3>
+  <ul>
+    <li><a href="/sdkdocs/docapis/pipe/pipe-get.html">pipe-get</a></li>
+    <li><a href="/sdkdocs/docapis/pipe/pipe-list.html">pipe-list</a></li>
+    <li><a href="/sdkdocs/docapis/pipe/pipe-scheduler-activate-relevance-fashion-relevance-fashion-main.html">pipe-scheduler-activate-relevance-fashion-relevance-fashion-main</a></li>
+    <li><a href="/sdkdocs/docapis/pipe/pipe-scheduler-deactivate-relevance-fashion-relevance-fashion-main.html">pipe-scheduler-deactivate-relevance-fashion-relevance-fashion-main</a></li>
+    <li><a href="/sdkdocs/docapis/pipe/pipe-scheduler-list.html">pipe-scheduler-list</a></li>
+    <li><a href="/sdkdocs/docapis/pipe/pipe-start-relevance-fashion-relevance-fashion-batch-ingest.html">pipe-start-relevance-fashion-relevance-fashion-batch-ingest</a></li>
+    <li><a href="/sdkdocs/docapis/pipe/pipe-start-relevance-fashion-relevance-fashion-main.html">pipe-start-relevance-fashion-relevance-fashion-main</a></li>
+  </ul>
+  <h3>tf</h3>
+  <ul>
+    <li><a href="/sdkdocs/docapis/tf/tf-model-metadata.html">tf-model-metadata</a></li>
+    <li><a href="/sdkdocs/docapis/tf/tf-model-predict.html">tf-model-predict</a></li>
+  </ul>
+  <h3>user</h3>
+  <ul>
+    <li><a href="/sdkdocs/docapis/user/user-auth-device-code.html">user-auth-device-code</a></li>
+    <li><a href="/sdkdocs/docapis/user/user-auth-device-token.html">user-auth-device-token</a></li>
+    <li><a href="/sdkdocs/docapis/user/user-auth-exchange.html">user-auth-exchange</a></li>
+    <li><a href="/sdkdocs/docapis/user/user-auth-google.html">user-auth-google</a></li>
+    <li><a href="/sdkdocs/docapis/user/user-auth-logout.html">user-auth-logout</a></li>
+    <li><a href="/sdkdocs/docapis/user/user-auth-me.html">user-auth-me</a></li>
+    <li><a href="/sdkdocs/docapis/user/user-auth-password-reset.html">user-auth-password-reset</a></li>
+    <li><a href="/sdkdocs/docapis/user/user-auth-password-signin.html">user-auth-password-signin</a></li>
+    <li><a href="/sdkdocs/docapis/user/user-auth-password-signup.html">user-auth-password-signup</a></li>
+    <li><a href="/sdkdocs/docapis/user/user-auth-refresh.html">user-auth-refresh</a></li>
+    <li><a href="/sdkdocs/docapis/user/user-conf-settings.html">user-conf-settings</a></li>
+    <li><a href="/sdkdocs/docapis/user/user-dataset-token-access-attenuate.html">user-dataset-token-access-attenuate</a></li>
+    <li><a href="/sdkdocs/docapis/user/user-dataset-token-access-create.html">user-dataset-token-access-create</a></li>
+    <li><a href="/sdkdocs/docapis/user/user-dataset-token-refresh.html">user-dataset-token-refresh</a></li>
+    <li><a href="/sdkdocs/docapis/user/user-dataset-token-refresh-create.html">user-dataset-token-refresh-create</a></li>
+    <li><a href="/sdkdocs/docapis/user/user-dataset-token-refresh-delete.html">user-dataset-token-refresh-delete</a></li>
+    <li><a href="/sdkdocs/docapis/user/user-dataset-token-refresh-list.html">user-dataset-token-refresh-list</a></li>
+    <li><a href="/sdkdocs/docapis/user/user-token-check.html">user-token-check</a></li>
+  </ul>
+  <h2>Functions</h2>
+  <h3>auth</h3>
+  <ul>
+    <li><a href="/sdkdocs/docfuncs/auth/auth-me.html">auth-me</a></li>
+    <li><a href="/sdkdocs/docfuncs/auth/auth-sign-in.html">auth-sign-in</a></li>
+    <li><a href="/sdkdocs/docfuncs/auth/auth-sign-out.html">auth-sign-out</a></li>
+    <li><a href="/sdkdocs/docfuncs/auth/auth-sign-up.html">auth-sign-up</a></li>
+  </ul>
+  <h3>dash</h3>
+  <ul>
+    <li><a href="/sdkdocs/docfuncs/dash/dash-query.html">dash-query</a></li>
+  </ul>
+  <h3>infer</h3>
+  <ul>
+    <li><a href="/sdkdocs/docfuncs/infer/infer-metadata.html">infer-metadata</a></li>
+    <li><a href="/sdkdocs/docfuncs/infer/infer-run.html">infer-run</a></li>
+  </ul>
+  <h3>ingest</h3>
+  <ul>
+    <li><a href="/sdkdocs/docfuncs/ingest/ingest-upload.html">ingest-upload</a></li>
+  </ul>
+  <h3>relevance</h3>
+  <ul>
+    <li><a href="/sdkdocs/docfuncs/relevance/relevance-fashion-dash-attached-revenue.html">relevance-fashion-dash-attached-revenue</a></li>
+    <li><a href="/sdkdocs/docfuncs/relevance/relevance-fashion-dash-coverage.html">relevance-fashion-dash-coverage</a></li>
+    <li><a href="/sdkdocs/docfuncs/relevance/relevance-fashion-dash-display-metrics-status.html">relevance-fashion-dash-display-metrics-status</a></li>
+    <li><a href="/sdkdocs/docfuncs/relevance/relevance-fashion-dash-funnel.html">relevance-fashion-dash-funnel</a></li>
+    <li><a href="/sdkdocs/docfuncs/relevance/relevance-fashion-dash-impacted-metrics-by-showcase-category.html">relevance-fashion-dash-impacted-metrics-by-showcase-category</a></li>
+    <li><a href="/sdkdocs/docfuncs/relevance/relevance-fashion-dash-impacted-metrics-by-sku.html">relevance-fashion-dash-impacted-metrics-by-sku</a></li>
+    <li><a href="/sdkdocs/docfuncs/relevance/relevance-fashion-dash-list-showcase-categories.html">relevance-fashion-dash-list-showcase-categories</a></li>
+    <li><a href="/sdkdocs/docfuncs/relevance/relevance-fashion-fbt.html">relevance-fashion-fbt</a></li>
+  </ul>
+  <h3>tokens</h3>
+  <ul>
+    <li><a href="/sdkdocs/docfuncs/tokens/tokens-access.html">tokens-access</a></li>
+    <li><a href="/sdkdocs/docfuncs/tokens/tokens-ingest.html">tokens-ingest</a></li>
+    <li><a href="/sdkdocs/docfuncs/tokens/tokens-register.html">tokens-register</a></li>
+  </ul>
+</nav>
+    <div class="page">
+      <header>
+        <h1>Infinity6 SDK Documentation</h1>
+        <p>Reference for every SDK API and function.</p>
+      </header>
+
+      <main>
+        <article class="index">
+  <section>
+    <h2>APIs</h2>
+    <h3>dataset</h3>
+    <table class="fields">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href="/sdkdocs/docapis/dataset/dataset-create-customer-portal.html"><code>dataset-create-customer-portal</code></a></td>
+          <td>Creates a customer portal session for managing subscription and billing.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/dataset/dataset-create-store.html"><code>dataset-create-store</code></a></td>
+          <td>Registers a new store in a dataset.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/dataset/dataset-dataset-solutions.html"><code>dataset-dataset-solutions</code></a></td>
+          <td>Lists all active solution domains enabled for a dataset.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/dataset/dataset-domain-get.html"><code>dataset-domain-get</code></a></td>
+          <td>Retrieves the solution domain for a store within a dataset.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/dataset/dataset-get-subscription.html"><code>dataset-get-subscription</code></a></td>
+          <td>Gets the plan and status of the Stripe subscription for a dataset solution.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/dataset/dataset-list-datasets.html"><code>dataset-list-datasets</code></a></td>
+          <td>Lists all datasets available to the user.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/dataset/dataset-list-payments.html"><code>dataset-list-payments</code></a></td>
+          <td>Lists all Stripe payment records for a dataset.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/dataset/dataset-list-plans.html"><code>dataset-list-plans</code></a></td>
+          <td>Lists all available subscription pricing plans for a solution product.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/dataset/dataset-list-stores.html"><code>dataset-list-stores</code></a></td>
+          <td>Lists all stores configured for a dataset.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/dataset/dataset-model-get.html"><code>dataset-model-get</code></a></td>
+          <td>Generates presigned URLs for accessing model files in the specified dataset.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/dataset/dataset-result-last-batch-summary.html"><code>dataset-result-last-batch-summary</code></a></td>
+          <td>Load a table file from the datalake as JSON and return it.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/dataset/dataset-result-relevance-fashion-catalog.html"><code>dataset-result-relevance-fashion-catalog</code></a></td>
+          <td>Load a table file from the datalake as JSON and return it.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/dataset/dataset-signed-url.html"><code>dataset-signed-url</code></a></td>
+          <td>Generates pre-signed storage URLs for dataset lake table paths.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/dataset/dataset-store-display-create.html"><code>dataset-store-display-create</code></a></td>
+          <td>Creates or updates a store display configuration.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/dataset/dataset-store-display-list.html"><code>dataset-store-display-list</code></a></td>
+          <td>Lists displays configured for a store in a dataset.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/dataset/dataset-stripe-checkout.html"><code>dataset-stripe-checkout</code></a></td>
+          <td>Creates a Stripe checkout session for a subscription and returns its ID and URL.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/dataset/dataset-table-get.html"><code>dataset-table-get</code></a></td>
+          <td>Get table file by redirecting to its signed URL.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/dataset/dataset-table-list.html"><code>dataset-table-list</code></a></td>
+          <td>Lists files and tables in the specified dataset.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/dataset/dataset-update-payment-auto-renew.html"><code>dataset-update-payment-auto-renew</code></a></td>
+          <td>Updates the auto-renewal status for a dataset subscription solution.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/dataset/dataset-update-subscription-plan.html"><code>dataset-update-subscription-plan</code></a></td>
+          <td>Updates the plan (price) of the Stripe subscription for a dataset product/solution.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/dataset/sample-fraction.html"><code>sample-fraction</code></a></td>
+          <td>Sample API that performs a fraction operation</td>
+        </tr>
+      </tbody>
+    </table>
+    <h3>ingest</h3>
+    <table class="fields">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href="/sdkdocs/docapis/ingest/ingest-event-relevance-fashion-catalog.html"><code>ingest-event-relevance-fashion-catalog</code></a></td>
+          <td>Ingests catalog item data into the dataset catalog table.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/ingest/ingest-event-relevance-fashion-event.html"><code>ingest-event-relevance-fashion-event</code></a></td>
+          <td>Ingests telemetry event data into the dataset event table.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/ingest/ingest-get-url.html"><code>ingest-get-url</code></a></td>
+          <td>Generates presigned PUT URLs and an ingestion token for uploading files into a target dataset table and partitions.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/ingest/ingest-last-batch-summary.html"><code>ingest-last-batch-summary</code></a></td>
+          <td>Returns the date of ingestion, rows count and distinct and null columns count.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/ingest/ingest-stream-relevance-fashion-catalog.html"><code>ingest-stream-relevance-fashion-catalog</code></a></td>
+          <td>Ingests a batch of catalog items into the dataset catalog table.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/ingest/ingest-stream-relevance-fashion-event.html"><code>ingest-stream-relevance-fashion-event</code></a></td>
+          <td>Ingests a batch of telemetry events into the dataset event table.</td>
+        </tr>
+      </tbody>
+    </table>
+    <h3>pipe</h3>
+    <table class="fields">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href="/sdkdocs/docapis/pipe/pipe-get.html"><code>pipe-get</code></a></td>
+          <td>Gets a pipeline of a dataset by its id.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/pipe/pipe-list.html"><code>pipe-list</code></a></td>
+          <td>Lists the pipelines of a dataset, optionally filtered, with cursor pagination.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/pipe/pipe-scheduler-activate-relevance-fashion-relevance-fashion-main.html"><code>pipe-scheduler-activate-relevance-fashion-relevance-fashion-main</code></a></td>
+          <td>Activates a scheduler for the relevance fashion main pipeline on a dataset.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/pipe/pipe-scheduler-deactivate-relevance-fashion-relevance-fashion-main.html"><code>pipe-scheduler-deactivate-relevance-fashion-relevance-fashion-main</code></a></td>
+          <td>Deactivates a scheduler for the relevance fashion main pipeline on a dataset.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/pipe/pipe-scheduler-list.html"><code>pipe-scheduler-list</code></a></td>
+          <td>Lists all pipeline schedulers configured for a dataset.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/pipe/pipe-start-relevance-fashion-relevance-fashion-batch-ingest.html"><code>pipe-start-relevance-fashion-relevance-fashion-batch-ingest</code></a></td>
+          <td>Starts a batch ingestion pipeline on a dataset with the given params and returns its id.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/pipe/pipe-start-relevance-fashion-relevance-fashion-main.html"><code>pipe-start-relevance-fashion-relevance-fashion-main</code></a></td>
+          <td>Starts the main relevance fashion pipeline on a dataset and returns its id.</td>
+        </tr>
+      </tbody>
+    </table>
+    <h3>tf</h3>
+    <table class="fields">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href="/sdkdocs/docapis/tf/tf-model-metadata.html"><code>tf-model-metadata</code></a></td>
+          <td>Gets the input and output tensors of a model version.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/tf/tf-model-predict.html"><code>tf-model-predict</code></a></td>
+          <td>Runs a prediction of a dataset model version on the inference service (tfinfer), sending the model inputs and the model partitions and returning the model outputs.</td>
+        </tr>
+      </tbody>
+    </table>
+    <h3>user</h3>
+    <table class="fields">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href="/sdkdocs/docapis/user/user-auth-device-code.html"><code>user-auth-device-code</code></a></td>
+          <td>Initiates an RFC 8628 device authorization flow for CLI and remote headless SSH sessions.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/user/user-auth-device-token.html"><code>user-auth-device-token</code></a></td>
+          <td>Polled by CLI clients to check status and exchange an authorized device code for active user tokens.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/user/user-auth-exchange.html"><code>user-auth-exchange</code></a></td>
+          <td>Exchanges an authorization code and PKCE code_verifier for authenticated user tokens.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/user/user-auth-google.html"><code>user-auth-google</code></a></td>
+          <td>Authenticates a user via verified Google ID token / GIS One-Tap credentials.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/user/user-auth-logout.html"><code>user-auth-logout</code></a></td>
+          <td>Revokes an active human user refresh token and terminates session.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/user/user-auth-me.html"><code>user-auth-me</code></a></td>
+          <td>Retrieves current authenticated user identity profile metadata.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/user/user-auth-password-reset.html"><code>user-auth-password-reset</code></a></td>
+          <td>Initiates an out-of-band password reset email delivery.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/user/user-auth-password-signin.html"><code>user-auth-password-signin</code></a></td>
+          <td>Authenticates a user via email and password credentials.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/user/user-auth-password-signup.html"><code>user-auth-password-signup</code></a></td>
+          <td>Registers a new user account with email and password credentials.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/user/user-auth-refresh.html"><code>user-auth-refresh</code></a></td>
+          <td>Exchanges a human user refresh token for fresh access and rotated refresh tokens.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/user/user-conf-settings.html"><code>user-conf-settings</code></a></td>
+          <td>Retrieves public operational policies and token expiration parameters.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/user/user-dataset-token-access-attenuate.html"><code>user-dataset-token-access-attenuate</code></a></td>
+          <td>Derives an in-flight attenuated child access token with dropped privileges from an active access token.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/user/user-dataset-token-access-create.html"><code>user-dataset-token-access-create</code></a></td>
+          <td>Mints a short-lived dataset access token for an authenticated user.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/user/user-dataset-token-refresh.html"><code>user-dataset-token-refresh</code></a></td>
+          <td>Refreshes and attenuates a dataset access token using an Ed25519 signature assertion.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/user/user-dataset-token-refresh-create.html"><code>user-dataset-token-refresh-create</code></a></td>
+          <td>Provisions a long-lived machine dataset refresh token.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/user/user-dataset-token-refresh-delete.html"><code>user-dataset-token-refresh-delete</code></a></td>
+          <td>Instantly revokes a machine dataset refresh token by JTI.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/user/user-dataset-token-refresh-list.html"><code>user-dataset-token-refresh-list</code></a></td>
+          <td>Lists all active machine refresh tokens provisioned for a dataset.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/user/user-token-check.html"><code>user-token-check</code></a></td>
+          <td>Auto-detects, validates, and diagnoses any credential supported by authz.Filter without state side-effects.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+  <section>
+    <h2>Functions</h2>
+    <h3>auth</h3>
+    <table class="fields">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href="/sdkdocs/docfuncs/auth/auth-me.html"><code>auth-me</code></a></td>
+          <td>Retrieves authenticated user profile metadata and identity information.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docfuncs/auth/auth-sign-in.html"><code>auth-sign-in</code></a></td>
+          <td>Authenticates a user with email and password via PKCE and caches credentials.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docfuncs/auth/auth-sign-out.html"><code>auth-sign-out</code></a></td>
+          <td>Revokes active user session on the server and removes stored credentials.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docfuncs/auth/auth-sign-up.html"><code>auth-sign-up</code></a></td>
+          <td>Registers a new user account with email and password credentials.</td>
+        </tr>
+      </tbody>
+    </table>
+    <h3>dash</h3>
+    <table class="fields">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href="/sdkdocs/docfuncs/dash/dash-query.html"><code>dash-query</code></a></td>
+          <td>Executes pre-aggregated analytical SQL queries against local SQLite dashboard bundles.</td>
+        </tr>
+      </tbody>
+    </table>
+    <h3>infer</h3>
+    <table class="fields">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href="/sdkdocs/docfuncs/infer/infer-metadata.html"><code>infer-metadata</code></a></td>
+          <td>Inspects tensor signatures and input/output shapes of registered ML models.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docfuncs/infer/infer-run.html"><code>infer-run</code></a></td>
+          <td>Executes model scoring pipeline against local SQLite models.</td>
+        </tr>
+      </tbody>
+    </table>
+    <h3>ingest</h3>
+    <table class="fields">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href="/sdkdocs/docfuncs/ingest/ingest-upload.html"><code>ingest-upload</code></a></td>
+          <td>Streams records or NDJSON files into the platform data lake.</td>
+        </tr>
+      </tbody>
+    </table>
+    <h3>relevance</h3>
+    <table class="fields">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href="/sdkdocs/docfuncs/relevance/relevance-fashion-dash-attached-revenue.html"><code>relevance-fashion-dash-attached-revenue</code></a></td>
+          <td>Gets the revenue attached to recommendations for a store and period.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docfuncs/relevance/relevance-fashion-dash-coverage.html"><code>relevance-fashion-dash-coverage</code></a></td>
+          <td>Gets the recommendation coverage of the catalog for a store and period.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docfuncs/relevance/relevance-fashion-dash-display-metrics-status.html"><code>relevance-fashion-dash-display-metrics-status</code></a></td>
+          <td>Gets recommendation metrics, revenue, session counts, and uplift status by display for a store and period.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docfuncs/relevance/relevance-fashion-dash-funnel.html"><code>relevance-fashion-dash-funnel</code></a></td>
+          <td>Gets the event counts of the recommendation funnel for a store and period.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docfuncs/relevance/relevance-fashion-dash-impacted-metrics-by-showcase-category.html"><code>relevance-fashion-dash-impacted-metrics-by-showcase-category</code></a></td>
+          <td>Gets the metrics impacted by recommendations by showcase category for a store and period.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docfuncs/relevance/relevance-fashion-dash-impacted-metrics-by-sku.html"><code>relevance-fashion-dash-impacted-metrics-by-sku</code></a></td>
+          <td>Gets the metrics impacted by recommendations by SKU for a store and period.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docfuncs/relevance/relevance-fashion-dash-list-showcase-categories.html"><code>relevance-fashion-dash-list-showcase-categories</code></a></td>
+          <td>Lists the showcase categories of a store.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docfuncs/relevance/relevance-fashion-fbt.html"><code>relevance-fashion-fbt</code></a></td>
+          <td>Infers the SKUs frequently bought together with the given SKUs for a store.</td>
+        </tr>
+      </tbody>
+    </table>
+    <h3>tokens</h3>
+    <table class="fields">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href="/sdkdocs/docfuncs/tokens/tokens-access.html"><code>tokens-access</code></a></td>
+          <td>Retrieves a guaranteed-valid user access token string, silently refreshing if expired.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docfuncs/tokens/tokens-ingest.html"><code>tokens-ingest</code></a></td>
+          <td>Retrieves and caches a signed ingest token for a target dataset.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docfuncs/tokens/tokens-register.html"><code>tokens-register</code></a></td>
+          <td>Registers and activates an authentication token or machine key into the client token store.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</article>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
