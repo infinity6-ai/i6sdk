@@ -109,7 +109,7 @@ func TestUnitRenderPage(t *testing.T) {
 			template: template,
 			group:    "relevance",
 			want: []string{
-				"<title>relevance-fashion-fbt - relevance Function</title>",
+				"<title>Get Bought Together – relevance Function | infinity6 SDK Reference</title>",
 				"<h1>relevance-fashion-fbt (relevance)</h1>",
 				"<p>v=v1 typ=client_infer</p>",
 				"<article class=\"func-doc\">",

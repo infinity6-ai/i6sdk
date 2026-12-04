@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"html"
 	"os"
 	"path/filepath"
 	"strings"
@@ -27,6 +28,8 @@ const DefaultApiTemplate = `<!DOCTYPE html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{title}}</title>
+  <meta name="description" content="{{meta_description}}">
+  <link rel="canonical" href="{{canonical}}">
   <link rel="icon" type="image/png" sizes="32x32" href="/sdkdocs/favicon.png">
   <link rel="stylesheet" href="/sdkdocs/docs.css">
   <script src="/sdkdocs/docs.js" defer></script>
@@ -59,7 +62,8 @@ const DefaultApiTemplate = `<!DOCTYPE html>
           <span>{{group}}</span> /
           <span>{{id}}</span>
         </nav>
-        <h1 class="method-title">{{id}}</h1>
+        <div class="call-path"><code>{{id}}</code></div>
+        <h1 class="method-title">{{name}}</h1>
         <p class="method-summary">{{summary}}</p>
       </div>
 
@@ -150,6 +154,8 @@ const DefaultFuncTemplate = `<!DOCTYPE html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{title}}</title>
+  <meta name="description" content="{{meta_description}}">
+  <link rel="canonical" href="{{canonical}}">
   <link rel="icon" type="image/png" sizes="32x32" href="/sdkdocs/favicon.png">
   <link rel="stylesheet" href="/sdkdocs/docs.css">
   <script src="/sdkdocs/docs.js" defer></script>
@@ -182,7 +188,8 @@ const DefaultFuncTemplate = `<!DOCTYPE html>
           <span>{{group}}</span> /
           <span>{{id}}</span>
         </nav>
-        <h1 class="method-title">{{id}}</h1>
+        <div class="call-path"><code>{{id}}</code></div>
+        <h1 class="method-title">{{name}}</h1>
         <p class="method-summary">{{summary}}</p>
       </div>
 
@@ -273,6 +280,8 @@ const DefaultIndexTemplate = `<!DOCTYPE html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{title}}</title>
+  <meta name="description" content="{{meta_description}}">
+  <link rel="canonical" href="{{canonical}}">
   <link rel="icon" type="image/png" sizes="32x32" href="/sdkdocs/favicon.png">
   <link rel="stylesheet" href="/sdkdocs/docs.css">
   <script src="/sdkdocs/docs.js" defer></script>
@@ -385,6 +394,9 @@ const DefaultIndexTemplate = `<!DOCTYPE html>
 </html>
 `
 
+// IndexDescription is the meta description of the index page.
+const IndexDescription = "Reference for every API and SDK function of the infinity6 platform: fields, request and response samples, and code in JavaScript, Python, curl and HTTP."
+
 // Options holds the parsed model and the templates for one doc generation run.
 type Options struct {
 	Apis         []*apispecz.Api
@@ -447,6 +459,10 @@ func RenderIndexPage(ctx context.Context, templateStr string, nav forgedocnav.Na
 			switch strings.TrimSpace(k) {
 			case "title":
 				return "Infinity6 SDK Reference", true, nil
+			case "meta_description":
+				return html.EscapeString(IndexDescription), true, nil
+			case "canonical":
+				return html.EscapeString(forgedocnav.CanonicalUrl(forgedocnav.IndexHref())), true, nil
 			case "sidebar":
 				return nav.RenderSidebar(forgedocnav.IndexHref()), true, nil
 			case "content":
@@ -552,6 +568,7 @@ func WriteFiles(ctx context.Context, opts Options) (map[string]string, []string,
 		return nil, nil, err
 	}
 	files["search.json"] = search
+	files["sitemap.xml"] = Sitemap(nav)
 
 	var warnings []string
 	seen := make(map[string]bool)

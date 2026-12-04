@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{title}}</title>
+  <meta name="description" content="{{meta_description}}">
+  <link rel="canonical" href="{{canonical}}">
   <link rel="icon" type="image/png" sizes="32x32" href="/sdkdocs/favicon.png">
   <link rel="stylesheet" href="/sdkdocs/docs.css">
   <script src="/sdkdocs/docs.js" defer></script>
@@ -36,7 +38,8 @@
           <span>{{group}}</span> /
           <span>{{id}}</span>
         </nav>
-        <h1 class="method-title">{{id}}</h1>
+        <div class="call-path"><code>{{id}}</code></div>
+        <h1 class="method-title">{{name}}</h1>
         <p class="method-summary">{{summary}}</p>
       </div>
 

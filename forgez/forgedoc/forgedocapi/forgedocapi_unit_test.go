@@ -117,7 +117,7 @@ func TestUnitRenderPage(t *testing.T) {
 			template: template,
 			group:    "dataset",
 			want: []string{
-				"<title>dataset-domain-get - dataset API</title>",
+				"<title>Get Store Solution Domain – dataset API | infinity6 SDK Reference</title>",
 				"<h1>dataset-domain-get (dataset)</h1>",
 				"<p>GET /api/ds/dataset/{dataset}/store/solution-domain</p>",
 				"<article class=\"api-doc\">",

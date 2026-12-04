@@ -11,6 +11,7 @@ import (
 	"github.com/infinity6-ai/gox/schemaz/schemamold"
 	"github.com/infinity6-ai/gox/schemaz/typeastz"
 	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocfields"
+	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocnav"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesample"
 	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
 )
@@ -201,7 +202,12 @@ func RenderContent(ctx context.Context, fn *moldsdkfunc.SdkFunc, group string, c
 // codeSample is the rendered code sample section for {{code_sample}}, also placed inside {{content}}.
 func RenderPage(ctx context.Context, templateStr string, fn *moldsdkfunc.SdkFunc, group string, c *forgedocfields.Collector, sidebar string, codeSample string) (string, error) {
 	summary := schemamold.DescSummary(fn.Spec.Desc)
-	title := fmt.Sprintf("%s - %s Function", fn.Spec.Id, group)
+	name := schemamold.DescName(fn.Spec.Desc)
+	if name == "" {
+		name = fn.Spec.Id
+	}
+	title := fmt.Sprintf("%s – %s Function | %s", name, group, forgedocnav.SiteName)
+	canonical := forgedocnav.CanonicalUrl(forgedocnav.FuncHref(group, fn.Spec.Id))
 
 	res, err := trokerz.Troke(templateStr, trokerz.Options{
 		Ctx:   ctx,
@@ -210,7 +216,13 @@ func RenderPage(ctx context.Context, templateStr string, fn *moldsdkfunc.SdkFunc
 		Get: func(k string) (string, bool, error) {
 			switch strings.TrimSpace(k) {
 			case "title":
-				return title, true, nil
+				return html.EscapeString(title), true, nil
+			case "name":
+				return html.EscapeString(name), true, nil
+			case "meta_description":
+				return html.EscapeString(summary), true, nil
+			case "canonical":
+				return html.EscapeString(canonical), true, nil
 			case "sidebar":
 				return sidebar, true, nil
 			case "id":

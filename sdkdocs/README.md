@@ -30,6 +30,7 @@ The server listens on `127.0.0.1:8044` by default. Set `I6_SDK_DOCS_SERVER_LOCAL
 | `stzfiles/search.js` | Header search over `search.json`; also filters the sidebar (`/` or Ctrl/Cmd+K) |
 | `stzfiles/nav.js` | Header height, mobile drawer, "On this page" |
 | `stzfiles/search.json` | Generated search index (git-ignored): every page and every field of its tables |
+| `stzfiles/sitemap.xml` | Generated sitemap (git-ignored): the index and every page, with their public URLs |
 | `stzfiles/test/*-test.js` | Browser tests, run by `TestWebSdkDocs` |
 | `../forgez/forgedoc/` | The generator: `forgedocbundle` (pages), `forgedocapi` / `forgedocfunc` (sections), `forgedocfields` (field tables), `forgedocnav` (sidebar and index), `forgedocsnippet` (code samples) |
 
@@ -37,6 +38,14 @@ The server listens on `127.0.0.1:8044` by default. Set `I6_SDK_DOCS_SERVER_LOCAL
 
 - **API and function pages:** `{{title}}`, `{{sidebar}}`, `{{id}}`, `{{group}}`, `{{summary}}` and `{{content}}`, plus single sections such as `{{code_sample}}`.
 - **Index:** `{{title}}`, `{{sidebar}}`, `{{setup_sample}}` and `{{content}}`.
+
+## Search engines
+
+- **Page head:** every page has a `<title>` built from the readable name (`Get Store Solution Domain – dataset API | infinity6 SDK Reference`), a `<meta name="description">` from the summary, and a `<link rel="canonical">`.
+- **Heading:** the `<h1>` is the readable name, with the id shown above it.
+- **Sitemap:** `sitemap.xml` lists the index and every page.
+- **Public URL:** canonical links and the sitemap start with the placeholder `__i6_docsbaseurl__`, the public URL of the docs root (what `/sdkdocs/` is served as), with no trailing slash. It is replaced when the site is published (`forgedocnav.PublicBaseUrl`).
+- **`robots.txt`:** not part of this site; the host serves it.
 
 ## Code samples
 

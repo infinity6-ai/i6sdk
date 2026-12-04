@@ -11,6 +11,18 @@ import (
 // Base is the served path of the docs site.
 const Base = "/sdkdocs"
 
+// PublicBaseUrl is a placeholder for the public URL of the docs root (what Base is served as),
+// without a trailing slash. It is replaced when the site is published.
+const PublicBaseUrl = "__i6_docsbaseurl__"
+
+// CanonicalUrl is the public URL of a served path (an href under Base).
+func CanonicalUrl(href string) string {
+	return PublicBaseUrl + strings.TrimPrefix(href, Base)
+}
+
+// SiteName is the name of the docs site, used at the end of page titles.
+const SiteName = "infinity6 SDK Reference"
+
 // Item is one page in the navigation.
 type Item struct {
 	Id      string
