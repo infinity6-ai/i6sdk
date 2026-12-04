@@ -28,6 +28,7 @@ const DefaultApiTemplate = `<!DOCTYPE html>
   <title>{{title}}</title>
   <link rel="icon" type="image/png" sizes="32x32" href="/sdkdocs/favicon.png">
   <link rel="stylesheet" href="/sdkdocs/docs.css">
+  <script src="/sdkdocs/docs.js" defer></script>
 </head>
 <body>
   <div class="layout">
@@ -60,6 +61,7 @@ const DefaultFuncTemplate = `<!DOCTYPE html>
   <title>{{title}}</title>
   <link rel="icon" type="image/png" sizes="32x32" href="/sdkdocs/favicon.png">
   <link rel="stylesheet" href="/sdkdocs/docs.css">
+  <script src="/sdkdocs/docs.js" defer></script>
 </head>
 <body>
   <div class="layout">
@@ -92,6 +94,7 @@ const DefaultIndexTemplate = `<!DOCTYPE html>
   <title>{{title}}</title>
   <link rel="icon" type="image/png" sizes="32x32" href="/sdkdocs/favicon.png">
   <link rel="stylesheet" href="/sdkdocs/docs.css">
+  <script src="/sdkdocs/docs.js" defer></script>
 </head>
 <body>
   <div class="layout">

@@ -20,7 +20,7 @@ This builds on `SDK_DOCS_PLAN.md`. That plan left out call samples and JS on pur
 2. **Language switcher** with Python and JS tabs above the editor. The chosen language is saved in `localStorage` and used again on every page.
 3. **Read-only:** `readOnly: true`, `domReadOnly: true`, no minimap. It has a Copy button.
 4. **Snippets are generated** by `forgez doc` from the model, using the same method names each SDK generator uses. A page never shows a name that the SDK doesn't have.
-5. **No build step.** Monaco is loaded as its prebuilt AMD build (`min/vs/loader.js`), with no bundler and no framework.
+5. **No build step.** Monaco is loaded from the CDN as its prebuilt AMD build (`min/vs/loader.js`), with no bundler and no framework.
 
 ## Design
 
@@ -49,14 +49,16 @@ This builds on `SDK_DOCS_PLAN.md`. That plan left out call samples and JS on pur
 
 ### Monaco loading
 
-- Monaco `min/vs` is vendored into `sdkdocs/stzfiles/vendor/monaco/` at a pinned version, served from `/sdkdocs/vendor/monaco/vs`, and embedded by `staticz` like the other files.
-- Only the files needed for the editor core and the `python`, `javascript` and `json` languages are copied. Other languages and workers are left out, so the embedded size stays small.
-- New tracked file `sdkdocs/stzfiles/docs.js`, loaded with `defer` from the `api.html` and `func.html` templates. It:
-  - Configures `require.config({ paths: { vs: '/sdkdocs/vendor/monaco/vs' } })`.
-  - Creates one editor for the page.
-  - Switches the model language and content when a tab is clicked, and saves the choice in `localStorage` (`sdkdocs.lang`).
-  - Sets the editor height to fit the content (`getContentHeight`), with a maximum height.
-  - Copies the current snippet with `navigator.clipboard`.
+- Monaco loads from jsDelivr, pinned to `monaco-editor@0.58.0`, using its AMD build (`min/vs/loader.js`). That build still ships in 0.58 but is marked deprecated upstream. The pinned URL lives only in `docs.js` (`MONACO_BASE`).
+- New tracked file `sdkdocs/stzfiles/docs.js`, loaded with `defer` from `api.html`, `func.html` and `index.html` (and the default templates in `forgedocbundle`). It:
+  - Does nothing on pages without a `section.code-sample`.
+  - Wires up the tabs and Copy right away, so they work even if Monaco never loads. The tabs show the matching `<pre>`.
+  - Adds the Monaco stylesheet and loader, then `require(["vs/editor/editor.main"])`.
+  - Switches off the JavaScript language features through `monaco.typescript.javascriptDefaults.setModeConfiguration` (falling back to the deprecated `monaco.languages.typescript`), so the TypeScript worker never starts.
+  - Creates one read-only editor per section, with one model per language. A tab click swaps the model on every editor on the page and saves the choice in `localStorage` (`sdkdocs.lang`).
+  - Sizes the editor height to its content (`getContentHeight`, up to 480px).
+  - Adds `monaco-ready` to the section, which hides the `<pre>` blocks. If the CDN fails, they stay as the fallback.
+- Workers: the AMD build creates its own workers from the CDN location. Nothing is configured for them; this gets checked in the browser console in step 7.
 - The theme is `vs` (light), matching `docs.css`.
 
 ### Style
@@ -74,8 +76,8 @@ This builds on `SDK_DOCS_PLAN.md`. That plan left out call samples and JS on pur
   - `RenderSection`, the `codeSample` parameter on `RenderContent`/`RenderPage`, `setupSample` on `RenderIndexPage`, the `{{code_sample}}` / `{{setup_sample}}` placeholders, and the index template.
   - Tests: section markup and escaping, placement after Description, the placeholders, and the whole bundle (code samples, Quickstart, and a gap failing the build).
   - `go generate` in `sdkdocs` builds every page with no gaps.
-4. **Vendor Monaco:** add a pinned copy of the trimmed `min/vs` under `stzfiles/vendor/monaco`, plus a script in `sdkdocs/build.sh` (`cmd_vendor_monaco`) that refreshes it from npm.
-5. **docs.js + CSS:** editor setup, tabs, saving the choice, auto height, copy, and the no-JS fallback.
+4. ✅ **Monaco from the CDN:** pinned `monaco-editor@0.58.0` on jsDelivr. Nothing is vendored.
+5. ✅ **docs.js + CSS:** editor setup, tabs, saving the choice, auto height, Copy, and the no-JS fallback. The `docs.js` script tag is in all templates. The server serves `docs.js`.
 6. **Web test:** extend `TestWebSdkDocs` (qunit) to:
   - Open one API page and one function page.
   - Check that the editor mounts and that it is read-only.
@@ -89,7 +91,7 @@ This builds on `SDK_DOCS_PLAN.md`. That plan left out call samples and JS on pur
 - One editor per page, switched between languages. There are not three editors.
 - The language choice is global across pages, through `localStorage`.
 - Snippets are generated, not written by hand. Missing names fail the build.
-- Monaco is vendored and embedded (no CDN), so the docs work offline and match the binary's version.
+- Monaco loads from the jsDelivr CDN at a pinned version, not vendored. Without network access the `<pre>` fallback shows.
 - The existing JSON request/response `<pre>` blocks stay as they are. They don't move into Monaco.
 - Call-only snippets on item pages; client setup is shown once, on the index page.
 - Python and JS only for now. Go is left out: its method names don't come from the model, so it needs its own approach later.
