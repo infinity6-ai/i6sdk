@@ -100,3 +100,40 @@ func TestUnitSdkDocsServiceListenAndServe(t *testing.T) {
 		t.Fatal("Serve did not unblock after context cancel")
 	}
 }
+
+func TestUnitSdkDocsServiceGeneratedDocs(t *testing.T) {
+	srv := sdkdocsservice.Start(sdkdocsservice.Options{
+		Context:      context.Background(),
+		LocalAddress: "127.0.0.1:0",
+	})
+	defer srv.Stop()
+
+	type testScenario struct {
+		path string
+		want string
+	}
+
+	check := func(t *testing.T, s testScenario) {
+		t.Helper()
+		resp, err := http.Get(srv.Base() + s.path)
+		require.NoError(t, err)
+		defer resp.Body.Close()
+		require.Equal(t, http.StatusOK, resp.StatusCode, s.path)
+		body, err := io.ReadAll(resp.Body)
+		require.NoError(t, err)
+		require.Contains(t, string(body), s.want)
+	}
+
+	t.Run("Serves the stylesheet", func(t *testing.T) {
+		check(t, testScenario{path: "/sdkdocs/docs.css", want: ".sidebar"})
+	})
+
+	t.Run("Index links the stylesheet and lists pages", func(t *testing.T) {
+		check(t, testScenario{path: "/sdkdocs/index.html", want: `<link rel="stylesheet" href="/sdkdocs/docs.css">`})
+		check(t, testScenario{path: "/sdkdocs/index.html", want: `<nav class="sidebar">`})
+	})
+
+	t.Run("Serves a generated function page", func(t *testing.T) {
+		check(t, testScenario{path: "/sdkdocs/docfuncs/relevance/relevance-fashion-fbt.html", want: "skus[].sku_id"})
+	})
+}

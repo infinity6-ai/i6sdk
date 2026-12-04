@@ -24,6 +24,8 @@ const DefaultApiTemplate = `<!DOCTYPE html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{title}}</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/sdkdocs/favicon.png">
+  <link rel="stylesheet" href="/sdkdocs/docs.css">
 </head>
 <body>
   <div class="layout">
@@ -54,6 +56,8 @@ const DefaultFuncTemplate = `<!DOCTYPE html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{title}}</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/sdkdocs/favicon.png">
+  <link rel="stylesheet" href="/sdkdocs/docs.css">
 </head>
 <body>
   <div class="layout">
@@ -84,6 +88,8 @@ const DefaultIndexTemplate = `<!DOCTYPE html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{title}}</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/sdkdocs/favicon.png">
+  <link rel="stylesheet" href="/sdkdocs/docs.css">
 </head>
 <body>
   <div class="layout">

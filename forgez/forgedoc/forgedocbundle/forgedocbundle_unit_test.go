@@ -95,6 +95,7 @@ func TestUnitWriteDir(t *testing.T) {
 	require.Contains(t, string(data), "dataset-domain-get")
 	require.Contains(t, string(data), "<article class=\"api-doc\">")
 	require.Contains(t, string(data), `<nav class="sidebar">`)
+	require.Contains(t, string(data), `<link rel="stylesheet" href="/sdkdocs/docs.css">`)
 	require.Contains(t, string(data), `<a class="active" href="/sdkdocs/docapis/dataset/dataset-domain-get.html">`)
 	require.Contains(t, string(data), `<a href="/sdkdocs/docfuncs/relevance/relevance-fashion-fbt.html">`)
 

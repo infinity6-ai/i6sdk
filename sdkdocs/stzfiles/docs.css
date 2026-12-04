@@ -1,0 +1,225 @@
+:root {
+  --bg: #ffffff;
+  --fg: #0f172a;
+  --muted: #475569;
+  --border: #e2e8f0;
+  --soft: #f8fafc;
+  --accent: #2563eb;
+  --sidebar-width: 280px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--fg);
+  background: var(--bg);
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+code,
+pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+}
+
+/* Layout: fixed sidebar on the left, content on the right. */
+
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  flex: 0 0 var(--sidebar-width);
+  width: var(--sidebar-width);
+  height: 100vh;
+  overflow-y: auto;
+  padding: 1rem;
+  background: var(--soft);
+  border-right: 1px solid var(--border);
+}
+
+.page {
+  flex: 1;
+  min-width: 0;
+  max-width: 960px;
+  padding: 1.5rem 2rem 3rem;
+}
+
+/* Sidebar */
+
+.sidebar .home {
+  display: block;
+  margin-bottom: 1rem;
+  font-weight: 600;
+  font-size: 1.05rem;
+  color: var(--fg);
+}
+
+.sidebar h2 {
+  margin: 1.25rem 0 0.25rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.sidebar h3 {
+  margin: 0.75rem 0 0.25rem;
+  font-size: 0.85rem;
+  color: var(--fg);
+}
+
+.sidebar ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sidebar li a {
+  display: block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.sidebar li a:hover {
+  background: var(--border);
+  text-decoration: none;
+}
+
+.sidebar a.active {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+/* Page header */
+
+.breadcrumb {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+header h1 {
+  margin: 0.5rem 0 0.25rem;
+  font-size: 1.75rem;
+  overflow-wrap: anywhere;
+}
+
+header p {
+  margin: 0 0 1rem;
+  color: var(--muted);
+}
+
+/* Sections */
+
+main section {
+  margin-top: 2rem;
+}
+
+main h2 {
+  margin: 0 0 0.75rem;
+  padding-bottom: 0.25rem;
+  font-size: 1.2rem;
+  border-bottom: 1px solid var(--border);
+}
+
+main h3 {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 1rem;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+  margin: 0;
+}
+
+dt {
+  font-weight: 600;
+  color: var(--muted);
+}
+
+dd {
+  margin: 0;
+}
+
+/* Tables */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.5rem 0 1rem;
+}
+
+th,
+td {
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+  border: 1px solid var(--border);
+}
+
+th {
+  background: var(--soft);
+  font-weight: 600;
+}
+
+tbody tr:nth-child(even) {
+  background: var(--soft);
+}
+
+td code {
+  overflow-wrap: anywhere;
+}
+
+/* Samples */
+
+pre {
+  margin: 0.5rem 0 1rem;
+  padding: 0.75rem 1rem;
+  overflow-x: auto;
+  background: var(--soft);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+/* Small screens: sidebar above content. */
+
+@media (max-width: 800px) {
+  .layout {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    position: static;
+    width: auto;
+    height: auto;
+    max-height: 40vh;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .page {
+    padding: 1rem;
+  }
+}
