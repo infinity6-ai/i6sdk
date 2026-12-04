@@ -10,7 +10,7 @@ function cmd_test_unit() {
 }
 
 function cmd_test_web() {
-    local _timeout="60s"
+    local _timeout="30s"
     go test -v -count=1 -timeout="$_timeout" -run '^TestWeb.*$' ./... "$@" || \
         (echo "Retrying Web tests once due to browser disconnection..." && \
          go test -v -count=1 -timeout="$_timeout" -run '^TestWeb.*$' ./... "$@")
