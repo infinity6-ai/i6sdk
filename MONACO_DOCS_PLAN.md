@@ -95,11 +95,15 @@ This builds on `SDK_DOCS_PLAN.md`. That plan left out call samples and JS on pur
   - `forgedocsnippet/rest.go` writes curl and raw HTTP. `RenderSection` writes only the non-empty tabs. `docs.js` reads the tabs per section and maps `curl` to `shell` and `http` to `plaintext`.
   - Empty path params and header values show as `<name>` placeholders.
   - Tests: fixed expected output for `sample-fraction` and `user-auth-me`, `tf-model-predict` (tfinfer host, dataset token), every API, the path/query/header/token/shell-quoting helpers, the unknown-`servname` gap, and REST tabs only on API pages.
-7. **Web test:** extend `TestWebSdkDocs` (qunit) to:
-  - Open one API page and one function page.
-  - Check that the editor mounts and that it is read-only.
-  - Check that switching tabs changes the language and content.
-  - Check that the choice persists after a reload.
+7. ✅ **Web test:** `stzfiles/test/docs-test.js` (QUnit) loads real pages in an iframe and checks:
+  - the tabs on API pages (JS, Python, curl, HTTP), and on function pages and the index (JS, Python);
+  - tab clicks show the right `<pre>` and save the choice;
+  - the saved choice carries to the next page, falling back to the first tab where the page lacks it;
+  - Monaco mounts read-only with the shown snippet, and the `<pre>` is hidden;
+  - tab switches swap the model (`shell`, `plaintext`, `python`);
+  - the choice survives a reload.
+  
+  `TestWebSdkDocs` now mounts `stzfiles` at `/sdkdocs/*` and runs from an empty temp dir. Otherwise gox `staticzlocal` finds `sdkdocs/stzfiles/stzfiles.txt`, fails the name check for brwjsz's own pack, and the browser controller page 404s. That was an existing failure, and the reason the test never connected. The test timeout is now 60s (90s in `build.sh`), since Monaco comes from the CDN.
 8. **Run it:** `go generate` in `sdkdocs`, start the server, then the pages get checked in the browser.
 
 ## Decisions
