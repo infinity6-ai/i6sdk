@@ -1,4 +1,6 @@
 //go:generate go run -C ../../../mold . schemagen
+
+// Package dummydataz provides dummy and testing table data structures for the Data Lake.
 package dummydataz
 
 import (
@@ -11,17 +13,26 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkcorez/tabledataz"
 )
 
+// Catalog represents a dummy catalog table entry used for testing and validation in the Data Lake.
 type Catalog struct {
 	tabledataz.UnimplementedTableData `json:"-"`
-	Id                                string   `json:"id" bigquery:"id"`
-	Dataset                           *string  `json:"dataset" bigquery:"dataset"`
-	Product                           string   `json:"product" bigquery:"product"`
-	Price                             float64  `json:"price" bigquery:"price"`
-	QtInventory                       int64    `json:"qt_inventory" bigquery:"qt_inventory"`
-	StoreId                           string   `json:"store_id" bigquery:"store_id"`
-	IngestedAt                        string   `json:"ingested_at" bigquery:"ingested_at"`
+	// Id is the unique identifier for the catalog item.
+	Id string `json:"id" bigquery:"id"`
+	// Dataset is the target dataset name populated during ingestion.
+	Dataset *string `json:"dataset" bigquery:"dataset"`
+	// Product is the name or description of the product.
+	Product string `json:"product" bigquery:"product"`
+	// Price is the unit price of the product (must be non-negative).
+	Price float64 `json:"price" bigquery:"price"`
+	// QtInventory is the available inventory quantity (must be non-negative).
+	QtInventory int64 `json:"qt_inventory" bigquery:"qt_inventory"`
+	// StoreId is the identifier of the store owning this catalog item.
+	StoreId string `json:"store_id" bigquery:"store_id"`
+	// IngestedAt is the timestamp when the record was ingested.
+	IngestedAt string `json:"ingested_at" bigquery:"ingested_at"`
 }
 
+// Validate checks that required fields are present and numeric constraints are satisfied.
 func (c *Catalog) Validate() error {
 	if err := validation.StrNotEmpty(c.Id, "id is required"); err != nil {
 		return fmt.Errorf("failed to validate id: %w", err)
@@ -41,19 +52,23 @@ func (c *Catalog) Validate() error {
 	return nil
 }
 
+// GetCreatedAt returns nil as dummy catalog records do not have a created_at timestamp.
 func (c *Catalog) GetCreatedAt() *time.Time {
 	return nil
 }
 
+// Table returns the lake table name ("dummy-catalog").
 func (c *Catalog) Table() laketbnamez.TableName {
 	return laketbnamez.MustParse("dummy-catalog")
 }
 
+// SetDataset sets the dataset field for the catalog record.
 func (c *Catalog) SetDataset(ds lakedsz.Dataset) {
 	val := ds.String()
 	c.Dataset = &val
 }
 
+// SetIngestedAt sets the ingestion timestamp string for the catalog record.
 func (c *Catalog) SetIngestedAt(p string) {
 	c.IngestedAt = p
 }

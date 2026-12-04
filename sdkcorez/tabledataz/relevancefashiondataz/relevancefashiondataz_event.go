@@ -20,23 +20,39 @@ import (
 //   - Dataset and IngestedAt are read-only fields populated by the system during ingestion.
 type Event struct {
 	tabledataz.UnimplementedTableData `json:"-"`
-	ID                                string   `json:"id" bigquery:"id"`
-	Dataset                           *string  `json:"dataset" bigquery:"dataset"`
-	StoreId                           string   `json:"store_id" bigquery:"store_id"`
-	SessionId                         string   `json:"session_id" bigquery:"session_id"`
-	DisplayId                         *string  `json:"display_id" bigquery:"display_id"`
-	UserId                            *string  `json:"user_id" bigquery:"user_id"`
-	Click                             *Click              `json:"click,omitempty" bigquery:"click,nullable"`
-	AddToCart                         *AddToCart          `json:"add_to_cart,omitempty" bigquery:"add_to_cart,nullable"`
-	RemoveFromCart                    *RemoveFromCart     `json:"remove_from_cart,omitempty" bigquery:"remove_from_cart,nullable"`
-	Search                            *Search             `json:"search,omitempty" bigquery:"search,nullable"`
-	Purchase                          *Purchase           `json:"purchase,omitempty" bigquery:"purchase,nullable"`
-	Recraw                            *Recraw             `json:"recraw,omitempty" bigquery:"recraw,nullable"`
-	Recshow                           *Recshow            `json:"recshow,omitempty" bigquery:"recshow,nullable"`
-	CreatedAt                         time.Time           `json:"created_at" bigquery:"created_at"`
-	IngestedAt                        string              `json:"ingested_at" bigquery:"ingested_at"`
+	// ID is the unique identifier for the event.
+	ID string `json:"id" bigquery:"id"`
+	// Dataset is the target dataset name populated during ingestion.
+	Dataset *string `json:"dataset" bigquery:"dataset"`
+	// StoreId is the identifier of the store where the event occurred.
+	StoreId string `json:"store_id" bigquery:"store_id"`
+	// SessionId is the user browsing session identifier.
+	SessionId string `json:"session_id" bigquery:"session_id"`
+	// DisplayId is the optional showcase or display identifier where recommendations were presented.
+	DisplayId *string `json:"display_id" bigquery:"display_id"`
+	// UserId is the optional identifier of the user who performed the action.
+	UserId *string `json:"user_id" bigquery:"user_id"`
+	// Click is the payload for product click events.
+	Click *Click `json:"click,omitempty" bigquery:"click,nullable"`
+	// AddToCart is the payload for add-to-cart events.
+	AddToCart *AddToCart `json:"add_to_cart,omitempty" bigquery:"add_to_cart,nullable"`
+	// RemoveFromCart is the payload for remove-from-cart events.
+	RemoveFromCart *RemoveFromCart `json:"remove_from_cart,omitempty" bigquery:"remove_from_cart,nullable"`
+	// Search is the payload for search query events.
+	Search *Search `json:"search,omitempty" bigquery:"search,nullable"`
+	// Purchase is the payload for purchase or order completion events.
+	Purchase *Purchase `json:"purchase,omitempty" bigquery:"purchase,nullable"`
+	// Recraw is the payload for raw recommendation model output events.
+	Recraw *Recraw `json:"recraw,omitempty" bigquery:"recraw,nullable"`
+	// Recshow is the payload for recommendation display or impression events.
+	Recshow *Recshow `json:"recshow,omitempty" bigquery:"recshow,nullable"`
+	// CreatedAt is the timestamp when the event occurred.
+	CreatedAt time.Time `json:"created_at" bigquery:"created_at"`
+	// IngestedAt is the timestamp when the event was ingested.
+	IngestedAt string `json:"ingested_at" bigquery:"ingested_at"`
 }
 
+// Validate checks that required fields and exactly one event payload are present and valid.
 func (e *Event) Validate() error {
 	if err := validation.StrNotEmpty(e.ID, "id is required"); err != nil {
 		return fmt.Errorf("failed to validate id: %w", err)
@@ -116,27 +132,35 @@ func (e *Event) Validate() error {
 	return nil
 }
 
+// GetCreatedAt returns the event creation timestamp.
 func (c *Event) GetCreatedAt() *time.Time {
 	return &c.CreatedAt
 }
 
+// Table returns the lake table name ("relevance-fashion-event").
 func (e *Event) Table() laketbnamez.TableName {
 	return laketbnamez.MustParse("relevance-fashion-event")
 }
 
+// SetDataset sets the dataset field for the event record.
 func (e *Event) SetDataset(ds lakedsz.Dataset) {
 	e.Dataset = tabledataz.NewBqNullString(ds.Get())
 }
 
+// SetIngestedAt sets the ingestion timestamp string for the event record.
 func (e *Event) SetIngestedAt(p string) {
 	e.IngestedAt = p
 }
 
+// Click represents a product click interaction event.
 type Click struct {
+	// Price is the product/SKU price at the time of the click (must be non-negative).
 	Price float64 `json:"price" bigquery:"price"`
-	SkuId string  `json:"sku_id" bigquery:"sku_id"`
+	// SkuId is the SKU identifier that was clicked.
+	SkuId string `json:"sku_id" bigquery:"sku_id"`
 }
 
+// Validate checks that SkuId is not empty and Price is non-negative.
 func (u *Click) Validate() error {
 	if err := validation.StrNotEmpty(u.SkuId, "sku_id is required"); err != nil {
 		return fmt.Errorf("failed to validate sku_id: %w", err)
@@ -147,11 +171,15 @@ func (u *Click) Validate() error {
 	return nil
 }
 
+// AddToCart represents an add-to-cart interaction event.
 type AddToCart struct {
+	// Price is the SKU price at the time of adding to cart (must be non-negative).
 	Price float64 `json:"price" bigquery:"price"`
-	SkuId string  `json:"sku_id" bigquery:"sku_id"`
+	// SkuId is the SKU identifier added to the cart.
+	SkuId string `json:"sku_id" bigquery:"sku_id"`
 }
 
+// Validate checks that SkuId is not empty and Price is non-negative.
 func (u *AddToCart) Validate() error {
 	if err := validation.StrNotEmpty(u.SkuId, "sku_id is required"); err != nil {
 		return fmt.Errorf("failed to validate sku_id: %w", err)
@@ -162,11 +190,15 @@ func (u *AddToCart) Validate() error {
 	return nil
 }
 
+// RemoveFromCart represents a remove-from-cart interaction event.
 type RemoveFromCart struct {
+	// Price is the SKU price at the time of removal (must be non-negative).
 	Price float64 `json:"price" bigquery:"price"`
-	SkuId string  `json:"sku_id" bigquery:"sku_id"`
+	// SkuId is the SKU identifier removed from the cart.
+	SkuId string `json:"sku_id" bigquery:"sku_id"`
 }
 
+// Validate checks that SkuId is not empty and Price is non-negative.
 func (u *RemoveFromCart) Validate() error {
 	if err := validation.StrNotEmpty(u.SkuId, "sku_id is required"); err != nil {
 		return fmt.Errorf("failed to validate sku_id: %w", err)
@@ -177,10 +209,13 @@ func (u *RemoveFromCart) Validate() error {
 	return nil
 }
 
+// Search represents an on-site search query event.
 type Search struct {
+	// Text is the search query text entered by the user.
 	Text string `json:"text" bigquery:"text"`
 }
 
+// Validate checks that Text is not empty.
 func (u *Search) Validate() error {
 	if err := validation.StrNotEmpty(u.Text, "text is required"); err != nil {
 		return fmt.Errorf("failed to validate text: %w", err)
@@ -188,11 +223,15 @@ func (u *Search) Validate() error {
 	return nil
 }
 
+// Purchase represents a completed order or transaction event.
 type Purchase struct {
-	OrderId string         `json:"order_id" bigquery:"order_id"`
-	Skus    []*PurchaseSku `json:"skus" bigquery:"skus"`
+	// OrderId is the unique identifier for the purchase order.
+	OrderId string `json:"order_id" bigquery:"order_id"`
+	// Skus is the list of purchased SKU items in the order.
+	Skus []*PurchaseSku `json:"skus" bigquery:"skus"`
 }
 
+// Validate checks that OrderId is not empty and all SKUs are valid.
 func (u *Purchase) Validate() error {
 	if err := validation.StrNotEmpty(u.OrderId, "order_id is required"); err != nil {
 		return fmt.Errorf("failed to validate order_id: %w", err)
@@ -211,12 +250,17 @@ func (u *Purchase) Validate() error {
 	return nil
 }
 
+// PurchaseSku represents an individual SKU line item in a purchase.
 type PurchaseSku struct {
-	SkuId     string  `json:"sku_id" bigquery:"sku_id"`
-	Qtty      int64   `json:"qtty" bigquery:"qtty"`
+	// SkuId is the purchased SKU identifier.
+	SkuId string `json:"sku_id" bigquery:"sku_id"`
+	// Qtty is the quantity purchased (must be greater than 0).
+	Qtty int64 `json:"qtty" bigquery:"qtty"`
+	// UnitPrice is the unit price of the SKU (must be non-negative).
 	UnitPrice float64 `json:"unit_price" bigquery:"unit_price"`
 }
 
+// Validate checks that SkuId is not empty, Qtty > 0, and UnitPrice >= 0.
 func (u *PurchaseSku) Validate() error {
 	if err := validation.StrNotEmpty(u.SkuId, "sku_id is required"); err != nil {
 		return fmt.Errorf("failed to validate sku_id: %w", err)
@@ -230,13 +274,19 @@ func (u *PurchaseSku) Validate() error {
 	return nil
 }
 
+// Recraw represents raw recommendation predictions generated by a model.
 type Recraw struct {
-	RecId        string `json:"rec_id" bigquery:"rec_id"`
-	ModelId      string `json:"model_id" bigquery:"model_id"`
+	// RecId is the recommendation generation identifier.
+	RecId string `json:"rec_id" bigquery:"rec_id"`
+	// ModelId is the identifier of the recommendation model.
+	ModelId string `json:"model_id" bigquery:"model_id"`
+	// ModelVersion is the version string of the model.
 	ModelVersion string `json:"model_version" bigquery:"model_version"`
-	Payload      string `json:"payload" bigquery:"payload"`
+	// Payload is the raw model recommendation output data.
+	Payload string `json:"payload" bigquery:"payload"`
 }
 
+// Validate checks that RecId, ModelId, and Payload are not empty.
 func (u *Recraw) Validate() error {
 	if err := validation.StrNotEmpty(u.RecId, "rec_id is required"); err != nil {
 		return fmt.Errorf("failed to validate rec_id: %w", err)
@@ -250,13 +300,19 @@ func (u *Recraw) Validate() error {
 	return nil
 }
 
+// Recshow represents an impression of recommendations displayed to a user.
 type Recshow struct {
-	RecId        string `json:"rec_id" bigquery:"rec_id"`
-	ModelId      string `json:"model_id" bigquery:"model_id"`
+	// RecId is the recommendation generation identifier.
+	RecId string `json:"rec_id" bigquery:"rec_id"`
+	// ModelId is the identifier of the recommendation model.
+	ModelId string `json:"model_id" bigquery:"model_id"`
+	// ModelVersion is the version string of the model.
 	ModelVersion string `json:"model_version" bigquery:"model_version"`
-	Payload      string `json:"payload" bigquery:"payload"`
+	// Payload is the recommendation display payload data.
+	Payload string `json:"payload" bigquery:"payload"`
 }
 
+// Validate checks that RecId and Payload are not empty.
 func (u *Recshow) Validate() error {
 	if err := validation.StrNotEmpty(u.RecId, "rec_id is required"); err != nil {
 		return fmt.Errorf("failed to validate rec_id: %w", err)

@@ -11,27 +11,35 @@ func (s *Catalog) Schema() *schemaz.Schema {
 		s = &Catalog{}
 	}
 	return &schemaz.Schema{
+		Desc: &schemaz.Desc{Summary: "Catalog represents a dummy catalog table entry used for testing and validation in the Data Lake."},
 		Object: func(read bool) map[string]*schemaz.Schema {
 			return map[string]*schemaz.Schema{
 				"id": {
+					Desc:  &schemaz.Desc{Summary: "Id is the unique identifier for the catalog item."},
 					Field: func() any { return &s.Id },
 				},
 				"dataset": {
+					Desc:  &schemaz.Desc{Summary: "Dataset is the target dataset name populated during ingestion."},
 					Field: func() any { return &s.Dataset },
 				},
 				"product": {
+					Desc:  &schemaz.Desc{Summary: "Product is the name or description of the product."},
 					Field: func() any { return &s.Product },
 				},
 				"price": {
+					Desc:  &schemaz.Desc{Summary: "Price is the unit price of the product (must be non-negative)."},
 					Field: func() any { return &s.Price },
 				},
 				"qt_inventory": {
+					Desc:  &schemaz.Desc{Summary: "QtInventory is the available inventory quantity (must be non-negative)."},
 					Field: func() any { return &s.QtInventory },
 				},
 				"store_id": {
+					Desc:  &schemaz.Desc{Summary: "StoreId is the identifier of the store owning this catalog item."},
 					Field: func() any { return &s.StoreId },
 				},
 				"ingested_at": {
+					Desc:  &schemaz.Desc{Summary: "IngestedAt is the timestamp when the record was ingested."},
 					Field: func() any { return &s.IngestedAt },
 				},
 			}

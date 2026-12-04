@@ -15,24 +15,31 @@ func (s *Event) Schema() *schemaz.Schema {
 		Object: func(read bool) map[string]*schemaz.Schema {
 			return map[string]*schemaz.Schema{
 				"id": {
+					Desc:  &schemaz.Desc{Summary: "ID is the unique identifier for the event."},
 					Field: func() any { return &s.ID },
 				},
 				"dataset": {
+					Desc:  &schemaz.Desc{Summary: "Dataset is the target dataset name populated during ingestion."},
 					Field: func() any { return &s.Dataset },
 				},
 				"store_id": {
+					Desc:  &schemaz.Desc{Summary: "StoreId is the identifier of the store where the event occurred."},
 					Field: func() any { return &s.StoreId },
 				},
 				"session_id": {
+					Desc:  &schemaz.Desc{Summary: "SessionId is the user browsing session identifier."},
 					Field: func() any { return &s.SessionId },
 				},
 				"display_id": {
+					Desc:  &schemaz.Desc{Summary: "DisplayId is the optional showcase or display identifier where recommendations were presented."},
 					Field: func() any { return &s.DisplayId },
 				},
 				"user_id": {
+					Desc:  &schemaz.Desc{Summary: "UserId is the optional identifier of the user who performed the action."},
 					Field: func() any { return &s.UserId },
 				},
 				"click": {
+					Desc: &schemaz.Desc{Summary: "Click is the payload for product click events."},
 					Object: func(read bool) map[string]*schemaz.Schema {
 						if read && s.Click == nil {
 							return nil
@@ -42,15 +49,18 @@ func (s *Event) Schema() *schemaz.Schema {
 						}
 						return map[string]*schemaz.Schema{
 							"price": {
+								Desc:  &schemaz.Desc{Summary: "Price is the product/SKU price at the time of the click (must be non-negative)."},
 								Field: func() any { return &s.Click.Price },
 							},
 							"sku_id": {
+								Desc:  &schemaz.Desc{Summary: "SkuId is the SKU identifier that was clicked."},
 								Field: func() any { return &s.Click.SkuId },
 							},
 						}
 					},
 				},
 				"add_to_cart": {
+					Desc: &schemaz.Desc{Summary: "AddToCart is the payload for add-to-cart events."},
 					Object: func(read bool) map[string]*schemaz.Schema {
 						if read && s.AddToCart == nil {
 							return nil
@@ -60,15 +70,18 @@ func (s *Event) Schema() *schemaz.Schema {
 						}
 						return map[string]*schemaz.Schema{
 							"price": {
+								Desc:  &schemaz.Desc{Summary: "Price is the SKU price at the time of adding to cart (must be non-negative)."},
 								Field: func() any { return &s.AddToCart.Price },
 							},
 							"sku_id": {
+								Desc:  &schemaz.Desc{Summary: "SkuId is the SKU identifier added to the cart."},
 								Field: func() any { return &s.AddToCart.SkuId },
 							},
 						}
 					},
 				},
 				"remove_from_cart": {
+					Desc: &schemaz.Desc{Summary: "RemoveFromCart is the payload for remove-from-cart events."},
 					Object: func(read bool) map[string]*schemaz.Schema {
 						if read && s.RemoveFromCart == nil {
 							return nil
@@ -78,15 +91,18 @@ func (s *Event) Schema() *schemaz.Schema {
 						}
 						return map[string]*schemaz.Schema{
 							"price": {
+								Desc:  &schemaz.Desc{Summary: "Price is the SKU price at the time of removal (must be non-negative)."},
 								Field: func() any { return &s.RemoveFromCart.Price },
 							},
 							"sku_id": {
+								Desc:  &schemaz.Desc{Summary: "SkuId is the SKU identifier removed from the cart."},
 								Field: func() any { return &s.RemoveFromCart.SkuId },
 							},
 						}
 					},
 				},
 				"search": {
+					Desc: &schemaz.Desc{Summary: "Search is the payload for search query events."},
 					Object: func(read bool) map[string]*schemaz.Schema {
 						if read && s.Search == nil {
 							return nil
@@ -96,12 +112,14 @@ func (s *Event) Schema() *schemaz.Schema {
 						}
 						return map[string]*schemaz.Schema{
 							"text": {
+								Desc:  &schemaz.Desc{Summary: "Text is the search query text entered by the user."},
 								Field: func() any { return &s.Search.Text },
 							},
 						}
 					},
 				},
 				"purchase": {
+					Desc: &schemaz.Desc{Summary: "Purchase is the payload for purchase or order completion events."},
 					Object: func(read bool) map[string]*schemaz.Schema {
 						if read && s.Purchase == nil {
 							return nil
@@ -111,9 +129,11 @@ func (s *Event) Schema() *schemaz.Schema {
 						}
 						return map[string]*schemaz.Schema{
 							"order_id": {
+								Desc:  &schemaz.Desc{Summary: "OrderId is the unique identifier for the purchase order."},
 								Field: func() any { return &s.Purchase.OrderId },
 							},
 							"skus": {
+								Desc: &schemaz.Desc{Summary: "Skus is the list of purchased SKU items in the order."},
 								Array: schemaz.NewArray(schemaz.ArrayOptions[[]*PurchaseSku, *PurchaseSku]{
 									Slice: func() *[]*PurchaseSku {
 										if s.Purchase.Skus == nil {
@@ -124,15 +144,19 @@ func (s *Event) Schema() *schemaz.Schema {
 									NewElement: func(idx int) *PurchaseSku { return &PurchaseSku{} },
 									Get: func(idx int, element **PurchaseSku) *schemaz.Schema {
 										return &schemaz.Schema{
+											Desc: &schemaz.Desc{Summary: "PurchaseSku represents an individual SKU line item in a purchase."},
 											Object: func(_ bool) map[string]*schemaz.Schema {
 												return map[string]*schemaz.Schema{
 													"sku_id": {
+														Desc:  &schemaz.Desc{Summary: "SkuId is the purchased SKU identifier."},
 														Field: func() any { return &(*element).SkuId },
 													},
 													"qtty": {
+														Desc:  &schemaz.Desc{Summary: "Qtty is the quantity purchased (must be greater than 0)."},
 														Field: func() any { return &(*element).Qtty },
 													},
 													"unit_price": {
+														Desc:  &schemaz.Desc{Summary: "UnitPrice is the unit price of the SKU (must be non-negative)."},
 														Field: func() any { return &(*element).UnitPrice },
 													},
 												}
@@ -145,6 +169,7 @@ func (s *Event) Schema() *schemaz.Schema {
 					},
 				},
 				"recraw": {
+					Desc: &schemaz.Desc{Summary: "Recraw is the payload for raw recommendation model output events."},
 					Object: func(read bool) map[string]*schemaz.Schema {
 						if read && s.Recraw == nil {
 							return nil
@@ -154,21 +179,26 @@ func (s *Event) Schema() *schemaz.Schema {
 						}
 						return map[string]*schemaz.Schema{
 							"rec_id": {
+								Desc:  &schemaz.Desc{Summary: "RecId is the recommendation generation identifier."},
 								Field: func() any { return &s.Recraw.RecId },
 							},
 							"model_id": {
+								Desc:  &schemaz.Desc{Summary: "ModelId is the identifier of the recommendation model."},
 								Field: func() any { return &s.Recraw.ModelId },
 							},
 							"model_version": {
+								Desc:  &schemaz.Desc{Summary: "ModelVersion is the version string of the model."},
 								Field: func() any { return &s.Recraw.ModelVersion },
 							},
 							"payload": {
+								Desc:  &schemaz.Desc{Summary: "Payload is the raw model recommendation output data."},
 								Field: func() any { return &s.Recraw.Payload },
 							},
 						}
 					},
 				},
 				"recshow": {
+					Desc: &schemaz.Desc{Summary: "Recshow is the payload for recommendation display or impression events."},
 					Object: func(read bool) map[string]*schemaz.Schema {
 						if read && s.Recshow == nil {
 							return nil
@@ -178,24 +208,30 @@ func (s *Event) Schema() *schemaz.Schema {
 						}
 						return map[string]*schemaz.Schema{
 							"rec_id": {
+								Desc:  &schemaz.Desc{Summary: "RecId is the recommendation generation identifier."},
 								Field: func() any { return &s.Recshow.RecId },
 							},
 							"model_id": {
+								Desc:  &schemaz.Desc{Summary: "ModelId is the identifier of the recommendation model."},
 								Field: func() any { return &s.Recshow.ModelId },
 							},
 							"model_version": {
+								Desc:  &schemaz.Desc{Summary: "ModelVersion is the version string of the model."},
 								Field: func() any { return &s.Recshow.ModelVersion },
 							},
 							"payload": {
+								Desc:  &schemaz.Desc{Summary: "Payload is the recommendation display payload data."},
 								Field: func() any { return &s.Recshow.Payload },
 							},
 						}
 					},
 				},
 				"created_at": {
+					Desc:  &schemaz.Desc{Summary: "CreatedAt is the timestamp when the event occurred."},
 					Field: func() any { return &s.CreatedAt },
 				},
 				"ingested_at": {
+					Desc:  &schemaz.Desc{Summary: "IngestedAt is the timestamp when the event was ingested."},
 					Field: func() any { return &s.IngestedAt },
 				},
 			}
@@ -208,12 +244,15 @@ func (s *Click) Schema() *schemaz.Schema {
 		s = &Click{}
 	}
 	return &schemaz.Schema{
+		Desc: &schemaz.Desc{Summary: "Click represents a product click interaction event."},
 		Object: func(read bool) map[string]*schemaz.Schema {
 			return map[string]*schemaz.Schema{
 				"price": {
+					Desc:  &schemaz.Desc{Summary: "Price is the product/SKU price at the time of the click (must be non-negative)."},
 					Field: func() any { return &s.Price },
 				},
 				"sku_id": {
+					Desc:  &schemaz.Desc{Summary: "SkuId is the SKU identifier that was clicked."},
 					Field: func() any { return &s.SkuId },
 				},
 			}
@@ -226,12 +265,15 @@ func (s *AddToCart) Schema() *schemaz.Schema {
 		s = &AddToCart{}
 	}
 	return &schemaz.Schema{
+		Desc: &schemaz.Desc{Summary: "AddToCart represents an add-to-cart interaction event."},
 		Object: func(read bool) map[string]*schemaz.Schema {
 			return map[string]*schemaz.Schema{
 				"price": {
+					Desc:  &schemaz.Desc{Summary: "Price is the SKU price at the time of adding to cart (must be non-negative)."},
 					Field: func() any { return &s.Price },
 				},
 				"sku_id": {
+					Desc:  &schemaz.Desc{Summary: "SkuId is the SKU identifier added to the cart."},
 					Field: func() any { return &s.SkuId },
 				},
 			}
@@ -244,12 +286,15 @@ func (s *RemoveFromCart) Schema() *schemaz.Schema {
 		s = &RemoveFromCart{}
 	}
 	return &schemaz.Schema{
+		Desc: &schemaz.Desc{Summary: "RemoveFromCart represents a remove-from-cart interaction event."},
 		Object: func(read bool) map[string]*schemaz.Schema {
 			return map[string]*schemaz.Schema{
 				"price": {
+					Desc:  &schemaz.Desc{Summary: "Price is the SKU price at the time of removal (must be non-negative)."},
 					Field: func() any { return &s.Price },
 				},
 				"sku_id": {
+					Desc:  &schemaz.Desc{Summary: "SkuId is the SKU identifier removed from the cart."},
 					Field: func() any { return &s.SkuId },
 				},
 			}
@@ -262,9 +307,11 @@ func (s *Search) Schema() *schemaz.Schema {
 		s = &Search{}
 	}
 	return &schemaz.Schema{
+		Desc: &schemaz.Desc{Summary: "Search represents an on-site search query event."},
 		Object: func(read bool) map[string]*schemaz.Schema {
 			return map[string]*schemaz.Schema{
 				"text": {
+					Desc:  &schemaz.Desc{Summary: "Text is the search query text entered by the user."},
 					Field: func() any { return &s.Text },
 				},
 			}
@@ -277,12 +324,15 @@ func (s *Purchase) Schema() *schemaz.Schema {
 		s = &Purchase{}
 	}
 	return &schemaz.Schema{
+		Desc: &schemaz.Desc{Summary: "Purchase represents a completed order or transaction event."},
 		Object: func(read bool) map[string]*schemaz.Schema {
 			return map[string]*schemaz.Schema{
 				"order_id": {
+					Desc:  &schemaz.Desc{Summary: "OrderId is the unique identifier for the purchase order."},
 					Field: func() any { return &s.OrderId },
 				},
 				"skus": {
+					Desc: &schemaz.Desc{Summary: "Skus is the list of purchased SKU items in the order."},
 					Array: schemaz.NewArray(schemaz.ArrayOptions[[]*PurchaseSku, *PurchaseSku]{
 						Slice: func() *[]*PurchaseSku {
 							if s.Skus == nil {
@@ -293,15 +343,19 @@ func (s *Purchase) Schema() *schemaz.Schema {
 						NewElement: func(idx int) *PurchaseSku { return &PurchaseSku{} },
 						Get: func(idx int, element **PurchaseSku) *schemaz.Schema {
 							return &schemaz.Schema{
+								Desc: &schemaz.Desc{Summary: "PurchaseSku represents an individual SKU line item in a purchase."},
 								Object: func(_ bool) map[string]*schemaz.Schema {
 									return map[string]*schemaz.Schema{
 										"sku_id": {
+											Desc:  &schemaz.Desc{Summary: "SkuId is the purchased SKU identifier."},
 											Field: func() any { return &(*element).SkuId },
 										},
 										"qtty": {
+											Desc:  &schemaz.Desc{Summary: "Qtty is the quantity purchased (must be greater than 0)."},
 											Field: func() any { return &(*element).Qtty },
 										},
 										"unit_price": {
+											Desc:  &schemaz.Desc{Summary: "UnitPrice is the unit price of the SKU (must be non-negative)."},
 											Field: func() any { return &(*element).UnitPrice },
 										},
 									}
@@ -320,15 +374,19 @@ func (s *PurchaseSku) Schema() *schemaz.Schema {
 		s = &PurchaseSku{}
 	}
 	return &schemaz.Schema{
+		Desc: &schemaz.Desc{Summary: "PurchaseSku represents an individual SKU line item in a purchase."},
 		Object: func(read bool) map[string]*schemaz.Schema {
 			return map[string]*schemaz.Schema{
 				"sku_id": {
+					Desc:  &schemaz.Desc{Summary: "SkuId is the purchased SKU identifier."},
 					Field: func() any { return &s.SkuId },
 				},
 				"qtty": {
+					Desc:  &schemaz.Desc{Summary: "Qtty is the quantity purchased (must be greater than 0)."},
 					Field: func() any { return &s.Qtty },
 				},
 				"unit_price": {
+					Desc:  &schemaz.Desc{Summary: "UnitPrice is the unit price of the SKU (must be non-negative)."},
 					Field: func() any { return &s.UnitPrice },
 				},
 			}
@@ -341,18 +399,23 @@ func (s *Recraw) Schema() *schemaz.Schema {
 		s = &Recraw{}
 	}
 	return &schemaz.Schema{
+		Desc: &schemaz.Desc{Summary: "Recraw represents raw recommendation predictions generated by a model."},
 		Object: func(read bool) map[string]*schemaz.Schema {
 			return map[string]*schemaz.Schema{
 				"rec_id": {
+					Desc:  &schemaz.Desc{Summary: "RecId is the recommendation generation identifier."},
 					Field: func() any { return &s.RecId },
 				},
 				"model_id": {
+					Desc:  &schemaz.Desc{Summary: "ModelId is the identifier of the recommendation model."},
 					Field: func() any { return &s.ModelId },
 				},
 				"model_version": {
+					Desc:  &schemaz.Desc{Summary: "ModelVersion is the version string of the model."},
 					Field: func() any { return &s.ModelVersion },
 				},
 				"payload": {
+					Desc:  &schemaz.Desc{Summary: "Payload is the raw model recommendation output data."},
 					Field: func() any { return &s.Payload },
 				},
 			}
@@ -365,18 +428,23 @@ func (s *Recshow) Schema() *schemaz.Schema {
 		s = &Recshow{}
 	}
 	return &schemaz.Schema{
+		Desc: &schemaz.Desc{Summary: "Recshow represents an impression of recommendations displayed to a user."},
 		Object: func(read bool) map[string]*schemaz.Schema {
 			return map[string]*schemaz.Schema{
 				"rec_id": {
+					Desc:  &schemaz.Desc{Summary: "RecId is the recommendation generation identifier."},
 					Field: func() any { return &s.RecId },
 				},
 				"model_id": {
+					Desc:  &schemaz.Desc{Summary: "ModelId is the identifier of the recommendation model."},
 					Field: func() any { return &s.ModelId },
 				},
 				"model_version": {
+					Desc:  &schemaz.Desc{Summary: "ModelVersion is the version string of the model."},
 					Field: func() any { return &s.ModelVersion },
 				},
 				"payload": {
+					Desc:  &schemaz.Desc{Summary: "Payload is the recommendation display payload data."},
 					Field: func() any { return &s.Payload },
 				},
 			}

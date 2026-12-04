@@ -11,90 +11,119 @@ func (s *ClientEvent) Schema() *schemaz.Schema {
 		s = &ClientEvent{}
 	}
 	return &schemaz.Schema{
+		Desc: &schemaz.Desc{Summary: "ClientEvent represents a client transaction or interaction event in the Targeting Finance domain."},
 		Object: func(read bool) map[string]*schemaz.Schema {
 			return map[string]*schemaz.Schema{
 				"id": {
+					Desc:  &schemaz.Desc{Summary: "ID is the unique identifier for the event record."},
 					Field: func() any { return &s.ID },
 				},
 				"dataset": {
+					Desc:  &schemaz.Desc{Summary: "Dataset is the target dataset name populated during ingestion."},
 					Field: func() any { return &s.Dataset },
 				},
 				"store_id": {
+					Desc:  &schemaz.Desc{Summary: "StoreId is the identifier of the store where the event occurred."},
 					Field: func() any { return &s.StoreId },
 				},
 				"ingested_at": {
+					Desc:  &schemaz.Desc{Summary: "IngestedAt is the timestamp when the record was ingested."},
 					Field: func() any { return &s.IngestedAt },
 				},
 				"created_at": {
+					Desc:  &schemaz.Desc{Summary: "CreatedAt is the timestamp when the event was recorded."},
 					Field: func() any { return &s.CreatedAt },
 				},
 				"user_id": {
+					Desc:  &schemaz.Desc{Summary: "UserId is the unique identifier of the client."},
 					Field: func() any { return &s.UserId },
 				},
 				"user_cd": {
+					Desc:  &schemaz.Desc{Summary: "UserCd is the client code or reference identifier."},
 					Field: func() any { return &s.UserCd },
 				},
 				"user_vl_sal": {
+					Desc:  &schemaz.Desc{Summary: "UserVlSal is the client's current salary value."},
 					Field: func() any { return &s.UserVlSal },
 				},
 				"user_mn_sal": {
+					Desc:  &schemaz.Desc{Summary: "UserMnSal is the client's minimum recorded salary value."},
 					Field: func() any { return &s.UserMnSal },
 				},
 				"user_mx_sal": {
+					Desc:  &schemaz.Desc{Summary: "UserMxSal is the client's maximum recorded salary value."},
 					Field: func() any { return &s.UserMxSal },
 				},
 				"user_sm_rmm": {
+					Desc:  &schemaz.Desc{Summary: "UserSmRmm is the sum of the client's monthly income."},
 					Field: func() any { return &s.UserSmRmm },
 				},
 				"user_md_rmm": {
+					Desc:  &schemaz.Desc{Summary: "UserMdRmm is the median or mean monthly income of the client."},
 					Field: func() any { return &s.UserMdRmm },
 				},
 				"user_risk_score": {
+					Desc:  &schemaz.Desc{Summary: "UserRiskScore is the optional credit risk score of the client."},
 					Field: func() any { return &s.UserRiskScore },
 				},
 				"user_vl_con": {
+					Desc:  &schemaz.Desc{Summary: "UserVlCon is the consumed credit or loan balance."},
 					Field: func() any { return &s.UserVlCon },
 				},
 				"user_vl_lim": {
+					Desc:  &schemaz.Desc{Summary: "UserVlLim is the client's credit limit."},
 					Field: func() any { return &s.UserVlLim },
 				},
 				"user_pc_cut": {
+					Desc:  &schemaz.Desc{Summary: "UserPcCut is the client's credit limit cut percentage."},
 					Field: func() any { return &s.UserPcCut },
 				},
 				"event_tp": {
+					Desc:  &schemaz.Desc{Summary: "EventTp is the event type or interaction category."},
 					Field: func() any { return &s.EventTp },
 				},
 				"event_ch": {
+					Desc:  &schemaz.Desc{Summary: "EventCh is the interaction channel (e.g. mobile, web, branch)."},
 					Field: func() any { return &s.EventCh },
 				},
 				"event_dt": {
+					Desc:  &schemaz.Desc{Summary: "EventDt is the numeric event date or timestamp representation."},
 					Field: func() any { return &s.EventDt },
 				},
 				"event_or": {
+					Desc:  &schemaz.Desc{Summary: "EventOr is the event sequence or order index."},
 					Field: func() any { return &s.EventOr },
 				},
 				"days_since_last_event": {
+					Desc:  &schemaz.Desc{Summary: "DaysSinceLastEvent is the number of days elapsed since the client's previous event."},
 					Field: func() any { return &s.DaysSinceLastEvent },
 				},
 				"days_since_last_same_product": {
+					Desc:  &schemaz.Desc{Summary: "DaysSinceLastSameProduct is the number of days elapsed since the client's previous interaction with the same product."},
 					Field: func() any { return &s.DaysSinceLastSameProduct },
 				},
 				"item_id": {
+					Desc:  &schemaz.Desc{Summary: "ItemId is the product or item identifier associated with the event."},
 					Field: func() any { return &s.ItemId },
 				},
 				"item_pz": {
+					Desc:  &schemaz.Desc{Summary: "ItemPz is the item term or duration (prazo)."},
 					Field: func() any { return &s.ItemPz },
 				},
 				"item_tx": {
+					Desc:  &schemaz.Desc{Summary: "ItemTx is the item interest rate or fee (taxa)."},
 					Field: func() any { return &s.ItemTx },
 				},
 				"item_tp_lin": {
+					Desc:  &schemaz.Desc{Summary: "ItemTpLin is the product line type."},
 					Field: func() any { return &s.ItemTpLin },
 				},
 				"item_tp_sub": {
+					Desc:  &schemaz.Desc{Summary: "ItemTpSub is the optional product sub-line or sub-category type."},
 					Field: func() any { return &s.ItemTpSub },
 				},
 				"item_vl_con": {
+					Desc:  &schemaz.Desc{Summary: "ItemVlCon is the contract or transaction value for the item."},
 					Field: func() any { return &s.ItemVlCon },
 				},
 			}

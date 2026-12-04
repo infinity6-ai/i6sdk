@@ -11,30 +11,39 @@ func (s *Catalog) Schema() *schemaz.Schema {
 		s = &Catalog{}
 	}
 	return &schemaz.Schema{
+		Desc: &schemaz.Desc{Summary: "Catalog represents a product SKU entry in the Relevance Fashion catalog table."},
 		Object: func(read bool) map[string]*schemaz.Schema {
 			return map[string]*schemaz.Schema{
 				"id": {
+					Desc:  &schemaz.Desc{Summary: "ID is the unique identifier for the catalog record."},
 					Field: func() any { return &s.ID },
 				},
 				"dataset": {
+					Desc:  &schemaz.Desc{Summary: "Dataset is the target dataset name populated during ingestion."},
 					Field: func() any { return &s.Dataset },
 				},
 				"store_id": {
+					Desc:  &schemaz.Desc{Summary: "StoreId is the identifier of the store owning this catalog item."},
 					Field: func() any { return &s.StoreId },
 				},
 				"product_id": {
+					Desc:  &schemaz.Desc{Summary: "ProductId is the identifier of the parent product."},
 					Field: func() any { return &s.ProductId },
 				},
 				"sku_id": {
+					Desc:  &schemaz.Desc{Summary: "SkuId is the unique identifier for the specific SKU."},
 					Field: func() any { return &s.SkuId },
 				},
 				"sku_ds": {
+					Desc:  &schemaz.Desc{Summary: "SkuDs is the description or display name of the SKU."},
 					Field: func() any { return &s.SkuDs },
 				},
 				"inactive": {
+					Desc:  &schemaz.Desc{Summary: "Inactive indicates whether the SKU is currently inactive or discontinued."},
 					Field: func() any { return &s.Inactive },
 				},
 				"ingested_at": {
+					Desc:  &schemaz.Desc{Summary: "IngestedAt is the timestamp when the record was ingested."},
 					Field: func() any { return &s.IngestedAt },
 				},
 			}

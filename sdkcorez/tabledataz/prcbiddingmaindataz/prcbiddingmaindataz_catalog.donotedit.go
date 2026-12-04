@@ -11,30 +11,39 @@ func (s *Catalog) Schema() *schemaz.Schema {
 		s = &Catalog{}
 	}
 	return &schemaz.Schema{
+		Desc: &schemaz.Desc{Summary: "Catalog represents a catalog entry in the Price Bidding Main domain."},
 		Object: func(read bool) map[string]*schemaz.Schema {
 			return map[string]*schemaz.Schema{
 				"id": {
+					Desc:  &schemaz.Desc{Summary: "ID is the unique identifier for the catalog item (max 64 characters)."},
 					Field: func() any { return &s.ID },
 				},
 				"store_id": {
+					Desc:  &schemaz.Desc{Summary: "StoreId is the identifier of the store owning this catalog item."},
 					Field: func() any { return &s.StoreId },
 				},
 				"dataset": {
+					Desc:  &schemaz.Desc{Summary: "Dataset is the target dataset name populated during ingestion."},
 					Field: func() any { return &s.Dataset },
 				},
 				"desc": {
+					Desc:  &schemaz.Desc{Summary: "Desc is the product or catalog item description."},
 					Field: func() any { return &s.Desc },
 				},
 				"supplier": {
+					Desc:  &schemaz.Desc{Summary: "Supplier is the name or identifier of the supplier."},
 					Field: func() any { return &s.Supplier },
 				},
 				"status": {
+					Desc:  &schemaz.Desc{Summary: "Status is the operational or availability status of the catalog item."},
 					Field: func() any { return &s.Status },
 				},
 				"exclusive_sale": {
+					Desc:  &schemaz.Desc{Summary: "ExclusiveSale indicates exclusive sales channel or arrangement details."},
 					Field: func() any { return &s.ExclusiveSale },
 				},
 				"hierarchy": {
+					Desc: &schemaz.Desc{Summary: "Hierarchy contains category or classification hierarchy levels."},
 					Array: schemaz.NewArray(schemaz.ArrayOptions[[]GenericStringField, GenericStringField]{
 						Slice: func() *[]GenericStringField {
 							if s.Hierarchy == nil {
@@ -45,12 +54,15 @@ func (s *Catalog) Schema() *schemaz.Schema {
 						NewElement: func(idx int) GenericStringField { return GenericStringField{} },
 						Get: func(idx int, element *GenericStringField) *schemaz.Schema {
 							return &schemaz.Schema{
+								Desc: &schemaz.Desc{Summary: "GenericStringField represents a named string attribute, such as a category hierarchy level."},
 								Object: func(_ bool) map[string]*schemaz.Schema {
 									return map[string]*schemaz.Schema{
 										"name": {
+											Desc:  &schemaz.Desc{Summary: "Name is the attribute or hierarchy level name."},
 											Field: func() any { return &element.Name },
 										},
 										"value": {
+											Desc:  &schemaz.Desc{Summary: "Value is the attribute value."},
 											Field: func() any { return &element.Value },
 										},
 									}
@@ -60,6 +72,7 @@ func (s *Catalog) Schema() *schemaz.Schema {
 					}),
 				},
 				"ingested_at": {
+					Desc:  &schemaz.Desc{Summary: "IngestedAt is the timestamp when the record was ingested."},
 					Field: func() any { return &s.IngestedAt },
 				},
 			}
@@ -72,12 +85,15 @@ func (s *GenericStringField) Schema() *schemaz.Schema {
 		s = &GenericStringField{}
 	}
 	return &schemaz.Schema{
+		Desc: &schemaz.Desc{Summary: "GenericStringField represents a named string attribute, such as a category hierarchy level."},
 		Object: func(read bool) map[string]*schemaz.Schema {
 			return map[string]*schemaz.Schema{
 				"name": {
+					Desc:  &schemaz.Desc{Summary: "Name is the attribute or hierarchy level name."},
 					Field: func() any { return &s.Name },
 				},
 				"value": {
+					Desc:  &schemaz.Desc{Summary: "Value is the attribute value."},
 					Field: func() any { return &s.Value },
 				},
 			}

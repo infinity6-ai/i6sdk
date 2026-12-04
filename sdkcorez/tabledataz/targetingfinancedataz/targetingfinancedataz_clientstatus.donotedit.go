@@ -11,132 +11,175 @@ func (s *ClientStatus) Schema() *schemaz.Schema {
 		s = &ClientStatus{}
 	}
 	return &schemaz.Schema{
+		Desc: &schemaz.Desc{Summary: "ClientStatus represents a snapshot of client financial, credit, and demographic status attributes in the Targeting Finance domain."},
 		Object: func(read bool) map[string]*schemaz.Schema {
 			return map[string]*schemaz.Schema{
 				"id": {
+					Desc:  &schemaz.Desc{Summary: "ID is the unique identifier for the client status record."},
 					Field: func() any { return &s.ID },
 				},
 				"dataset": {
+					Desc:  &schemaz.Desc{Summary: "Dataset is the target dataset name populated during ingestion."},
 					Field: func() any { return &s.Dataset },
 				},
 				"store_id": {
+					Desc:  &schemaz.Desc{Summary: "StoreId is the identifier of the store owning this client record."},
 					Field: func() any { return &s.StoreId },
 				},
 				"ingested_at": {
+					Desc:  &schemaz.Desc{Summary: "IngestedAt is the timestamp when the record was ingested."},
 					Field: func() any { return &s.IngestedAt },
 				},
 				"created_at": {
+					Desc:  &schemaz.Desc{Summary: "CreatedAt is the timestamp when the client status snapshot was recorded."},
 					Field: func() any { return &s.CreatedAt },
 				},
 				"user_id": {
+					Desc:  &schemaz.Desc{Summary: "UserId is the unique identifier of the client."},
 					Field: func() any { return &s.UserId },
 				},
 				"user_cd": {
+					Desc:  &schemaz.Desc{Summary: "UserCd is the client code or reference identifier."},
 					Field: func() any { return &s.UserCd },
 				},
 				"user_vl_sal": {
+					Desc:  &schemaz.Desc{Summary: "UserVlSal is the client's current salary value."},
 					Field: func() any { return &s.UserVlSal },
 				},
 				"user_mn_sal": {
+					Desc:  &schemaz.Desc{Summary: "UserMnSal is the client's minimum recorded salary value."},
 					Field: func() any { return &s.UserMnSal },
 				},
 				"user_mx_sal": {
+					Desc:  &schemaz.Desc{Summary: "UserMxSal is the client's maximum recorded salary value."},
 					Field: func() any { return &s.UserMxSal },
 				},
 				"user_sm_rmm": {
+					Desc:  &schemaz.Desc{Summary: "UserSmRmm is the sum of the client's monthly income."},
 					Field: func() any { return &s.UserSmRmm },
 				},
 				"user_md_rmm": {
+					Desc:  &schemaz.Desc{Summary: "UserMdRmm is the median or mean monthly income of the client."},
 					Field: func() any { return &s.UserMdRmm },
 				},
 				"user_mn_rmm": {
+					Desc:  &schemaz.Desc{Summary: "UserMnRmm is the minimum monthly income of the client."},
 					Field: func() any { return &s.UserMnRmm },
 				},
 				"user_vl_irf": {
+					Desc:  &schemaz.Desc{Summary: "UserVlIrf is the client's income tax withholding amount."},
 					Field: func() any { return &s.UserVlIrf },
 				},
 				"user_vl_emp": {
+					Desc:  &schemaz.Desc{Summary: "UserVlEmp is the client's total loan or financing amount."},
 					Field: func() any { return &s.UserVlEmp },
 				},
 				"user_vl_epg": {
+					Desc:  &schemaz.Desc{Summary: "UserVlEpg is the optional loan amount already paid."},
 					Field: func() any { return &s.UserVlEpg },
 				},
 				"user_nr_dep": {
+					Desc:  &schemaz.Desc{Summary: "UserNrDep is the number of dependents."},
 					Field: func() any { return &s.UserNrDep },
 				},
 				"user_nr_cad": {
+					Desc:  &schemaz.Desc{Summary: "UserNrCad is the optional count of credit cards or registered contracts."},
 					Field: func() any { return &s.UserNrCad },
 				},
 				"user_vl_cad": {
+					Desc:  &schemaz.Desc{Summary: "UserVlCad is the optional total value of registered cards or contracts."},
 					Field: func() any { return &s.UserVlCad },
 				},
 				"user_sg_gen": {
+					Desc:  &schemaz.Desc{Summary: "UserSgGen is the gender abbreviation or code."},
 					Field: func() any { return &s.UserSgGen },
 				},
 				"user_tp_ren": {
+					Desc:  &schemaz.Desc{Summary: "UserTpRen is the income or taxpayer type (\"pf\" for individual, \"pj\" for entity)."},
 					Field: func() any { return &s.UserTpRen },
 				},
 				"user_fl_con": {
+					Desc:  &schemaz.Desc{Summary: "UserFlCon indicates whether the client has active loan agreements (0 or 1)."},
 					Field: func() any { return &s.UserFlCon },
 				},
 				"user_cd_suf": {
+					Desc:  &schemaz.Desc{Summary: "UserCdSuf is the state or federation unit abbreviation code."},
 					Field: func() any { return &s.UserCdSuf },
 				},
 				"user_cd_mun": {
+					Desc:  &schemaz.Desc{Summary: "UserCdMun is the municipality code or name."},
 					Field: func() any { return &s.UserCdMun },
 				},
 				"user_pr_cep": {
+					Desc:  &schemaz.Desc{Summary: "UserPrCep is the optional postal code prefix."},
 					Field: func() any { return &s.UserPrCep },
 				},
 				"user_fl_cco": {
+					Desc:  &schemaz.Desc{Summary: "UserFlCco indicates whether the client has an active checking account (0 or 1)."},
 					Field: func() any { return &s.UserFlCco },
 				},
 				"user_cd_seg": {
+					Desc:  &schemaz.Desc{Summary: "UserCdSeg is the client segment or classification code."},
 					Field: func() any { return &s.UserCdSeg },
 				},
 				"user_ds_acopen": {
+					Desc:  &schemaz.Desc{Summary: "UserDsAcopen is the number of days since account opening."},
 					Field: func() any { return &s.UserDsAcopen },
 				},
 				"user_vl_lim": {
+					Desc:  &schemaz.Desc{Summary: "UserVlLim is the client's credit limit."},
 					Field: func() any { return &s.UserVlLim },
 				},
 				"user_vl_con": {
+					Desc:  &schemaz.Desc{Summary: "UserVlCon is the consumed credit or loan balance."},
 					Field: func() any { return &s.UserVlCon },
 				},
 				"user_fl_car": {
+					Desc:  &schemaz.Desc{Summary: "UserFlCar indicates whether the client has a credit card (0 or 1)."},
 					Field: func() any { return &s.UserFlCar },
 				},
 				"user_vl_car": {
+					Desc:  &schemaz.Desc{Summary: "UserVlCar is the credit card balance or invoice amount."},
 					Field: func() any { return &s.UserVlCar },
 				},
 				"user_vl_cut": {
+					Desc:  &schemaz.Desc{Summary: "UserVlCut is the credit utilization limit or cut value."},
 					Field: func() any { return &s.UserVlCut },
 				},
 				"user_pc_cut": {
+					Desc:  &schemaz.Desc{Summary: "UserPcCut is the optional credit cut percentage string."},
 					Field: func() any { return &s.UserPcCut },
 				},
 				"user_md_tcr": {
+					Desc:  &schemaz.Desc{Summary: "UserMdTcr is the median credit card transaction rate or value."},
 					Field: func() any { return &s.UserMdTcr },
 				},
 				"user_pq_tcr": {
+					Desc:  &schemaz.Desc{Summary: "UserPqTcr is the first quartile credit card transaction rate or value."},
 					Field: func() any { return &s.UserPqTcr },
 				},
 				"user_sq_tcr": {
+					Desc:  &schemaz.Desc{Summary: "UserSqTcr is the second quartile credit card transaction rate or value."},
 					Field: func() any { return &s.UserSqTcr },
 				},
 				"user_tq_tcr": {
+					Desc:  &schemaz.Desc{Summary: "UserTqTcr is the third quartile credit card transaction rate or value."},
 					Field: func() any { return &s.UserTqTcr },
 				},
 				"user_mx_tcr": {
+					Desc:  &schemaz.Desc{Summary: "UserMxTcr is the maximum credit card transaction rate or value."},
 					Field: func() any { return &s.UserMxTcr },
 				},
 				"user_risk_score": {
+					Desc:  &schemaz.Desc{Summary: "UserRiskScore is the optional calculated credit risk score."},
 					Field: func() any { return &s.UserRiskScore },
 				},
 				"user_fl_atr": {
+					Desc:  &schemaz.Desc{Summary: "UserFlAtr indicates whether the client has overdue payments (0 or 1)."},
 					Field: func() any { return &s.UserFlAtr },
 				},
 				"user_vl_atr": {
+					Desc:  &schemaz.Desc{Summary: "UserVlAtr is the overdue or delinquent payment amount."},
 					Field: func() any { return &s.UserVlAtr },
 				},
 			}

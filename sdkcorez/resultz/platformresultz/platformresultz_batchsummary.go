@@ -1,3 +1,4 @@
+// Package platformresultz provides platform-level data lake result models.
 package platformresultz
 
 import (
@@ -13,29 +14,45 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/storeid"
 )
 
+// BatchSummaryReq represents query parameters for retrieving the last batch ingestion summary.
 type BatchSummaryReq struct {
-	Table   laketbnamez.TableName `json:"table"`
-	StoreId storeid.StoreId       `json:"store_id"`
+	// Table is the target lake table name.
+	Table laketbnamez.TableName `json:"table"`
+	// StoreId is the store identifier.
+	StoreId storeid.StoreId `json:"store_id"`
 }
 
+// BatchSummaryData contains row counts, ingestion metadata, and column-level summaries for a loaded batch.
 type BatchSummaryData struct {
-	StoreId         string           `json:"store_id" bigquery:"store_id"`
-	RowCount        int              `json:"row_count,string" bigquery:"row_count"`
-	IngestedAt      string           `json:"ingested_at" bigquery:"ingested_at"`
+	// StoreId is the store identifier.
+	StoreId string `json:"store_id" bigquery:"store_id"`
+	// RowCount is the number of rows ingested in the batch.
+	RowCount int `json:"row_count,string" bigquery:"row_count"`
+	// IngestedAt is the batch ingestion timestamp.
+	IngestedAt string `json:"ingested_at" bigquery:"ingested_at"`
+	// ColumnSummaries contains distinct and null statistics per column.
 	ColumnSummaries []*ColumnSummary `json:"column_summaries" bigquery:"column_summaries"`
 }
 
+// ColumnSummary contains distinct count and null count metrics for a single table column.
 type ColumnSummary struct {
-	ColumnName    string `json:"column_name" bigquery:"column_name"`
-	DistinctCount int    `json:"distinct_count,string" bigquery:"distinct_count"`
-	NullCount     int    `json:"null_count,string" bigquery:"null_count"`
+	// ColumnName is the name of the column.
+	ColumnName string `json:"column_name" bigquery:"column_name"`
+	// DistinctCount is the count of distinct values in the column.
+	DistinctCount int `json:"distinct_count,string" bigquery:"distinct_count"`
+	// NullCount is the count of null values in the column.
+	NullCount int `json:"null_count,string" bigquery:"null_count"`
 }
 
+// BatchSummary wraps the request parameters and response data for a batch summary result.
 type BatchSummary struct {
-	Req  *BatchSummaryReq  `json:"req"`
+	// Req holds the query parameters.
+	Req *BatchSummaryReq `json:"req"`
+	// Resp holds the summary response data.
 	Resp *BatchSummaryData `json:"resp"`
 }
 
+// Download fetches and deserializes the batch summary result from the provided URL.
 func (c *BatchSummary) Download(ctx context.Context, u *urlz.Url) bool {
 	found, _, err := fszjson.Download(ctx, func(item *BatchSummaryData) (bool, error) {
 		c.Resp = item
@@ -45,10 +62,12 @@ func (c *BatchSummary) Download(ctx context.Context, u *urlz.Url) bool {
 	return found
 }
 
+// ResultName returns the canonical result identifier "last-batch-summary".
 func (c *BatchSummary) ResultName() string {
 	return "last-batch-summary"
 }
 
+// QuerySchema returns the query parameters schema for the batch summary.
 func (c *BatchSummary) QuerySchema() *schemaz.Schema {
 	return &schemaz.Schema{
 		Object: func(read bool) map[string]*schemaz.Schema {
@@ -73,10 +92,12 @@ func (c *BatchSummary) QuerySchema() *schemaz.Schema {
 	}
 }
 
+// Path returns the data lake storage path where the batch summary file is stored.
 func (c *BatchSummary) Path() laketbpathz.Path {
 	return laketbpathz.MustParse(fmt.Sprintf("i6tb://results.%s-last-batch/store_id=%s/part.json.gz", c.Req.Table, c.Req.StoreId))
 }
 
+// Schema returns the data schema for the batch summary response.
 func (c *BatchSummary) Schema() *schemaz.Schema {
 	return &schemaz.Schema{
 		Desc: &schemaz.Desc{Summary: "Summary of the batch data loaded into the store datalake."},

@@ -1,3 +1,5 @@
+// Package tabledataz provides the TableData interface, schema definitions,
+// validation helpers, and nullable BigQuery field converters for data lake tables.
 package tabledataz
 
 import (
@@ -9,12 +11,19 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/laketbnamez"
 )
 
+// TableData represents a typed table record in the BigQuery / Data Lake storage layer.
 type TableData interface {
+	// Schema returns the schemaz schema definition for the table data struct.
 	Schema() *schemaz.Schema
+	// Table returns the lake table name associated with this data type.
 	Table() laketbnamez.TableName
+	// SetDataset populates the dataset identifier on the record during ingestion.
 	SetDataset(dataset lakedsz.Dataset)
+	// SetIngestedAt populates the ingestion timestamp on the record.
 	SetIngestedAt(ingestedAt string)
+	// Validate verifies that required fields and constraints on the record are met.
 	Validate() error
+	// GetCreatedAt returns the record creation timestamp, or nil if not applicable.
 	GetCreatedAt() *time.Time
 }
 
@@ -22,14 +31,17 @@ type TableData interface {
 // when generated schema files have not yet been produced.
 type UnimplementedTableData struct{}
 
+// Schema panics indicating that the schema generator has not yet been run.
 func (UnimplementedTableData) Schema() *schemaz.Schema {
 	panic("Schema not implemented: run 'go generate ./...'")
 }
 
+// NewBqNullString returns a pointer to val, suitable for nullable BigQuery string fields.
 func NewBqNullString(val string) *string {
 	return &val
 }
 
+// ParseBqNullString returns a schemaz.Parser factory for nullable BigQuery string fields.
 func ParseBqNullString(out **string) func() *schemaz.Parser[string] {
 	return func() *schemaz.Parser[string] {
 		return &schemaz.Parser[string]{
@@ -50,14 +62,17 @@ func ParseBqNullString(out **string) func() *schemaz.Parser[string] {
 	}
 }
 
+// NewBqNullFloat64 returns a pointer to val, suitable for nullable BigQuery float64 fields.
 func NewBqNullFloat64(val float64) *float64 {
 	return &val
 }
 
+// NewBqNullInt64 returns a pointer to val, suitable for nullable BigQuery int64 fields.
 func NewBqNullInt64(val int64) *int64 {
 	return &val
 }
 
+// ParseBqNullFloat64 returns a schemaz.Parser factory for nullable BigQuery float64 fields.
 func ParseBqNullFloat64(out **float64) func() *schemaz.Parser[string] {
 	return func() *schemaz.Parser[string] {
 		return &schemaz.Parser[string]{
@@ -80,6 +95,7 @@ func ParseBqNullFloat64(out **float64) func() *schemaz.Parser[string] {
 	}
 }
 
+// ParseBqNullInt64 returns a schemaz.Parser factory for nullable BigQuery int64 fields.
 func ParseBqNullInt64(out **int64) func() *schemaz.Parser[string] {
 	return func() *schemaz.Parser[string] {
 		return &schemaz.Parser[string]{
@@ -102,6 +118,7 @@ func ParseBqNullInt64(out **int64) func() *schemaz.Parser[string] {
 	}
 }
 
+// ParseTime returns a schemaz.Parser factory for parsing RFC3339 timestamp strings into time.Time.
 func ParseTime(out *time.Time) func() *schemaz.Parser[string] {
 	return func() *schemaz.Parser[string] {
 		return &schemaz.Parser[string]{

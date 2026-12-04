@@ -1,3 +1,4 @@
+// Package relevancefashionresultz provides result models for the Relevance Fashion domain.
 package relevancefashionresultz
 
 import (
@@ -12,21 +13,31 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/storeid"
 )
 
+// CatalogSimpleReq represents query parameters for retrieving the simplified fashion catalog result.
 type CatalogSimpleReq struct {
+	// StoreId is the store identifier.
 	StoreId storeid.StoreId `json:"store_id"`
 }
 
+// CatalogSimpleData represents a single SKU entry in the simplified fashion catalog result.
 type CatalogSimpleData struct {
+	// StoreId is the store identifier.
 	StoreId storeid.StoreId `json:"store_id" bigquery:"store_id"`
-	SkuId   string          `json:"sku_id" bigquery:"sku_id"`
-	SkuDs   string          `json:"sku_ds" bigquery:"sku_ds"`
+	// SkuId is the SKU identifier.
+	SkuId string `json:"sku_id" bigquery:"sku_id"`
+	// SkuDs is the SKU description.
+	SkuDs string `json:"sku_ds" bigquery:"sku_ds"`
 }
 
+// CatalogSimple wraps the request parameters and response data for a simple catalog result.
 type CatalogSimple struct {
-	Req  CatalogSimpleReq     `json:"req"`
+	// Req holds the query parameters.
+	Req CatalogSimpleReq `json:"req"`
+	// Resp holds the slice of catalog SKU items.
 	Resp []*CatalogSimpleData `json:"resp"`
 }
 
+// Download fetches and deserializes the catalog result slice from the provided URL.
 func (c *CatalogSimple) Download(ctx context.Context, u *urlz.Url) bool {
 	found, _, err := fszjson.DownloadSlice(ctx, &c.Resp, fszjson.DownloadOptions{
 		Url:  u,
@@ -36,10 +47,12 @@ func (c *CatalogSimple) Download(ctx context.Context, u *urlz.Url) bool {
 	return found
 }
 
+// ResultName returns the canonical result identifier "relevance-fashion-catalog".
 func (c *CatalogSimple) ResultName() string {
 	return "relevance-fashion-catalog"
 }
 
+// QuerySchema returns the query parameters schema for the catalog result.
 func (c *CatalogSimple) QuerySchema() *schemaz.Schema {
 	return &schemaz.Schema{
 		Object: func(read bool) map[string]*schemaz.Schema {
@@ -53,10 +66,12 @@ func (c *CatalogSimple) QuerySchema() *schemaz.Schema {
 	}
 }
 
+// Path returns the data lake storage path where the simple catalog result file is stored.
 func (c *CatalogSimple) Path() laketbpathz.Path {
 	return laketbpathz.MustParse(fmt.Sprintf("i6tb://results.relevance-fashion-catalog/store_id=%s/part.json.gz", c.Req.StoreId))
 }
 
+// Schema returns the data schema for the simple catalog response.
 func (c *CatalogSimple) Schema() *schemaz.Schema {
 	return &schemaz.Schema{
 		Desc: &schemaz.Desc{Summary: "Store simple catalog loaded from the datalake file."},

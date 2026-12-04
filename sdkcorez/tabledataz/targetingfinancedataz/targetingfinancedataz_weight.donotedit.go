@@ -11,21 +11,27 @@ func (s *Weight) Schema() *schemaz.Schema {
 		s = &Weight{}
 	}
 	return &schemaz.Schema{
+		Desc: &schemaz.Desc{Summary: "Weight represents an entity sample weight in the Targeting Finance domain, used for model training and scoring."},
 		Object: func(read bool) map[string]*schemaz.Schema {
 			return map[string]*schemaz.Schema{
 				"id": {
+					Desc:  &schemaz.Desc{Summary: "ID is the unique identifier for the weight record."},
 					Field: func() any { return &s.ID },
 				},
 				"dataset": {
+					Desc:  &schemaz.Desc{Summary: "Dataset is the target dataset name populated during ingestion."},
 					Field: func() any { return &s.Dataset },
 				},
 				"store_id": {
+					Desc:  &schemaz.Desc{Summary: "StoreId is the identifier of the store associated with this weight record."},
 					Field: func() any { return &s.StoreId },
 				},
 				"ingested_at": {
+					Desc:  &schemaz.Desc{Summary: "IngestedAt is the timestamp when the record was ingested."},
 					Field: func() any { return &s.IngestedAt },
 				},
 				"weight": {
+					Desc:  &schemaz.Desc{Summary: "Weight is the floating-point sample weight value assigned to the entity."},
 					Field: func() any { return &s.Weight },
 				},
 			}
