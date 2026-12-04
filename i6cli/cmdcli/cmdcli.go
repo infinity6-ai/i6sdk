@@ -9,6 +9,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdapis"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdauth"
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdbeta"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdconfig"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmddash"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmddataset"
@@ -95,6 +96,9 @@ import (
 
 	// Dynamic platform RPC API reflection and execution
 	rootCmd.AddCommand(cmdapis.New(ctx))
+
+	// Next-generation hierarchical command interface (beta)
+	rootCmd.AddCommand(cmdbeta.New(ctx))
 
 	// Self-update command group
 	rootCmd.AddCommand(cmdupdate.New(ctx))

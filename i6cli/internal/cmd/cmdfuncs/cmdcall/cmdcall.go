@@ -92,6 +92,11 @@ func readJsonOrFile(input string) (map[string]any, error) {
 
 // New constructs the 'call' command under 'i6 funcs'.
 func New(ctx context.Context) *cobra.Command {
+	return NewCallCmd(ctx, "")
+}
+
+// NewCallCmd constructs the 'call' command optionally pre-bound to a specific function ID.
+func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 	var (
 		datasetFlag        string
 		partitionsFlags    []string
@@ -100,13 +105,17 @@ func New(ctx context.Context) *cobra.Command {
 		reqJsonFlag        string
 	)
 
+	useStr := "call <func-id>"
+	if defaultFuncId != "" {
+		useStr = "call"
+	}
+
 	cmd := &cobra.Command{
-		Use:   "call <func-id>",
+		Use:   useStr,
 		Short: "Execute a universal SDK function dynamically",
 		Long:  `Runs a registered client_query or client_infer function dynamically, dispatching execution to the correct local cached bundles.`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
-		Args:          cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if reqJsonFlag != "" {
 				if inputFlag != "" || len(partitionsFlags) > 0 || partitionsJsonFlag != "" {
@@ -119,7 +128,14 @@ func New(ctx context.Context) *cobra.Command {
 				c = ctx
 			}
 
-			funcId := args[0]
+			funcId := defaultFuncId
+			if len(args) > 0 {
+				funcId = args[0]
+			}
+			if funcId == "" {
+				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("function id or alias is required (e.g. 'relevance/fashion-fbt', 'infer/run')"))
+			}
+
 			fnTemplate, err := resolveFuncId(funcId)
 			if err != nil {
 				return exitcode.Wrap(exitcode.NotFound, err)

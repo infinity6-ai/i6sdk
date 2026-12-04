@@ -46,15 +46,31 @@ func findFunc(id string) (sdkfuncz.Func, error) {
 
 // New constructs the 'sample' command under 'i6 funcs'.
 func New(ctx context.Context) *cobra.Command {
+	return NewSampleCmd(ctx, "")
+}
+
+// NewSampleCmd constructs the 'sample' command optionally pre-bound to a specific function ID.
+func NewSampleCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
+	useStr := "sample <func-id>"
+	if defaultFuncId != "" {
+		useStr = "sample"
+	}
+
 	cmd := &cobra.Command{
-		Use:   "sample <func-id>",
+		Use:   useStr,
 		Short: "Output a raw JSON sample request for an SDK function",
 		Long:  `Outputs a zero-value JSON request template suitable for piping into function runs.`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
-		Args:          cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			funcId := args[0]
+			funcId := defaultFuncId
+			if len(args) > 0 {
+				funcId = args[0]
+			}
+			if funcId == "" {
+				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("function id is required"))
+			}
+
 			fn, err := findFunc(funcId)
 			if err != nil {
 				return exitcode.Wrap(exitcode.NotFound, err)

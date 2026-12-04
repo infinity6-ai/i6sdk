@@ -107,6 +107,11 @@ func mergeAmpersandPairs(target map[string]any, items []string) {
 
 // New constructs the 'call' command under 'i6 apis'.
 func New(ctx context.Context) *cobra.Command {
+	return NewCallCmd(ctx, "")
+}
+
+// NewCallCmd constructs the 'call' command optionally pre-bound to a specific API ID.
+func NewCallCmd(ctx context.Context, defaultApiId string) *cobra.Command {
 	var (
 		datasetFlag     string
 		paramsFlags     []string
@@ -119,21 +124,32 @@ func New(ctx context.Context) *cobra.Command {
 		reqJsonFlag     string
 	)
 
+	useStr := "call <api-id>"
+	if defaultApiId != "" {
+		useStr = "call"
+	}
+
 	cmd := &cobra.Command{
-		Use:   "call <api-id>",
+		Use:   useStr,
 		Short: "Directly invoke a platform RPC endpoint",
 		Long: `Dynamically dispatches any registered HTTP API endpoint through the SDK invoker,
 automatically resolving target service, path parameters, and authorization tokens.`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
-		Args:          cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c := cmd.Context()
 			if c == nil {
 				c = ctx
 			}
 
-			apiId := args[0]
+			apiId := defaultApiId
+			if len(args) > 0 {
+				apiId = args[0]
+			}
+			if apiId == "" {
+				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("api id is required"))
+			}
+
 			template, err := findApi(apiId)
 			if err != nil {
 				return exitcode.Wrap(exitcode.NotFound, err)

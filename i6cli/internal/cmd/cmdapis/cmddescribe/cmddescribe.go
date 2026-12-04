@@ -61,15 +61,31 @@ func resolveService(path string) string {
 
 // New constructs the 'describe' command under 'i6 apis'.
 func New(ctx context.Context) *cobra.Command {
+	return NewDescribeCmd(ctx, "")
+}
+
+// NewDescribeCmd constructs the 'describe' command optionally pre-bound to a specific API ID.
+func NewDescribeCmd(ctx context.Context, defaultApiId string) *cobra.Command {
+	useStr := "describe <api-id>"
+	if defaultApiId != "" {
+		useStr = "describe"
+	}
+
 	cmd := &cobra.Command{
-		Use:   "describe <api-id>",
+		Use:   useStr,
 		Short: "Describe a platform RPC endpoint and its schemas",
 		Long:  `Inspects HTTP method, path, parameter schema, header expectations, and body payload schema.`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
-		Args:          cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			apiId := args[0]
+			apiId := defaultApiId
+			if len(args) > 0 {
+				apiId = args[0]
+			}
+			if apiId == "" {
+				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("api id is required"))
+			}
+
 			api, err := findApi(apiId)
 			if err != nil {
 				return exitcode.Wrap(exitcode.NotFound, err)

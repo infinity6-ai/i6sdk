@@ -94,7 +94,19 @@ The SDK ecosystem is organized around two complementary, fully symmetric archite
    - **`Auth`**: PKCE OAuth2 authentication, signup, session revocation, and profile metadata (`sdk.Funcs().Auth().SignIn(...)`, `SignOut(...)`, `Me(...)`).
    - **`Relevance`**: Specialized retail recommendation pipelines and dashboard funnels (`sdk.Funcs().Relevance().FashionFbtV1(...)`).
 
-Every function across all groups is introspectable with zero-codegen in the CLI (`i6 funcs list`, `describe`, `sample`, `call`).
+Every function across all groups is introspectable with zero-codegen in the CLI (`i6 funcs list`, `describe`, `sample`, `call`), as well as via the hierarchical `i6 beta` interface:
+
+```bash
+# Hierarchical Next-Generation CLI (i6 beta)
+i6 beta funcs <group> <action> [call|describe|sample]
+i6 beta apis <group> <endpoint> [call|describe|sample]
+
+# Examples:
+i6 beta funcs infer run --format json
+i6 beta funcs auth sign-out
+i6 beta apis user auth-me describe
+i6 beta apis dataset list-datasets sample
+```
 
 ---
 
