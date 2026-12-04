@@ -6,18 +6,23 @@
   <title>{{title}}</title>
 </head>
 <body>
-  <header>
-    <nav>
-      <a href="/sdkdocs/index.html">Docs</a> /
-      <span>{{group}}</span> /
-      <span>{{id}}</span>
-    </nav>
-    <h1>{{id}}</h1>
-    <p>{{summary}}</p>
-  </header>
+  <div class="layout">
+    {{sidebar}}
+    <div class="page">
+      <header>
+        <nav class="breadcrumb">
+          <a href="/sdkdocs/index.html">Docs</a> /
+          <span>{{group}}</span> /
+          <span>{{id}}</span>
+        </nav>
+        <h1>{{id}}</h1>
+        <p>{{summary}}</p>
+      </header>
 
-  <main>
-    {{content}}
-  </main>
+      <main>
+        {{content}}
+      </main>
+    </div>
+  </div>
 </body>
 </html>

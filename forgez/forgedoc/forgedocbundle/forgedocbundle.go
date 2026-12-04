@@ -7,9 +7,11 @@ import (
 	"path/filepath"
 
 	"github.com/infinity6-ai/gox/routez/apispecz"
+	"github.com/infinity6-ai/gox/schemaz/schemamold"
 	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocapi"
 	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocfields"
 	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocfunc"
+	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocnav"
 	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
@@ -22,19 +24,24 @@ const DefaultApiTemplate = `<!DOCTYPE html>
   <title>{{title}}</title>
 </head>
 <body>
-  <header>
-    <nav>
-      <a href="/sdkdocs/index.html">Docs</a> /
-      <span>{{group}}</span> /
-      <span>{{id}}</span>
-    </nav>
-    <h1>{{id}}</h1>
-    <p>{{summary}}</p>
-  </header>
+  <div class="layout">
+    {{sidebar}}
+    <div class="page">
+      <header>
+        <nav class="breadcrumb">
+          <a href="/sdkdocs/index.html">Docs</a> /
+          <span>{{group}}</span> /
+          <span>{{id}}</span>
+        </nav>
+        <h1>{{id}}</h1>
+        <p>{{summary}}</p>
+      </header>
 
-  <main>
-    {{content}}
-  </main>
+      <main>
+        {{content}}
+      </main>
+    </div>
+  </div>
 </body>
 </html>
 `
@@ -47,19 +54,24 @@ const DefaultFuncTemplate = `<!DOCTYPE html>
   <title>{{title}}</title>
 </head>
 <body>
-  <header>
-    <nav>
-      <a href="/sdkdocs/index.html">Docs</a> /
-      <span>{{group}}</span> /
-      <span>{{id}}</span>
-    </nav>
-    <h1>{{id}}</h1>
-    <p>{{summary}}</p>
-  </header>
+  <div class="layout">
+    {{sidebar}}
+    <div class="page">
+      <header>
+        <nav class="breadcrumb">
+          <a href="/sdkdocs/index.html">Docs</a> /
+          <span>{{group}}</span> /
+          <span>{{id}}</span>
+        </nav>
+        <h1>{{id}}</h1>
+        <p>{{summary}}</p>
+      </header>
 
-  <main>
-    {{content}}
-  </main>
+      <main>
+        {{content}}
+      </main>
+    </div>
+  </div>
 </body>
 </html>
 `
@@ -115,16 +127,40 @@ func funcGroup(fn *moldsdkfunc.SdkFunc) string {
 	return grp
 }
 
+// BuildNav lists every API and function page, grouped in the order the options list them.
+func BuildNav(opts Options) forgedocnav.Nav {
+	var nav forgedocnav.Nav
+	for _, api := range opts.Apis {
+		grp := apiGroup(api)
+		nav.Add("APIs", grp, forgedocnav.Item{
+			Id:      api.Spec.Id,
+			Href:    forgedocnav.ApiHref(grp, api.Spec.Id),
+			Summary: schemamold.DescSummary(api.Spec.Desc),
+		})
+	}
+	for _, fn := range opts.SdkFuncs {
+		grp := funcGroup(fn)
+		nav.Add("Functions", grp, forgedocnav.Item{
+			Id:      fn.Spec.Id,
+			Href:    forgedocnav.FuncHref(grp, fn.Spec.Id),
+			Summary: schemamold.DescSummary(fn.Spec.Desc),
+		})
+	}
+	return nav
+}
+
 // WriteFiles renders every page. It fails when the model has gaps, and returns the
 // missing summaries as warnings.
 func WriteFiles(ctx context.Context, opts Options) (map[string]string, []string, error) {
 	apiTpl, funcTpl := resolveTemplates(&opts)
 	files := make(map[string]string)
 	var c forgedocfields.Collector
+	nav := BuildNav(opts)
 
 	for _, api := range opts.Apis {
 		grp := apiGroup(api)
-		htmlContent, err := forgedocapi.RenderPage(ctx, apiTpl, api, grp, &c)
+		sidebar := nav.RenderSidebar(forgedocnav.ApiHref(grp, api.Spec.Id))
+		htmlContent, err := forgedocapi.RenderPage(ctx, apiTpl, api, grp, &c, sidebar)
 		if err != nil {
 			return nil, nil, fmt.Errorf("failed to render api doc for %s: %w", api.Spec.Id, err)
 		}
@@ -134,7 +170,8 @@ func WriteFiles(ctx context.Context, opts Options) (map[string]string, []string,
 
 	for _, fn := range opts.SdkFuncs {
 		grp := funcGroup(fn)
-		htmlContent, err := forgedocfunc.RenderPage(ctx, funcTpl, fn, grp, &c)
+		sidebar := nav.RenderSidebar(forgedocnav.FuncHref(grp, fn.Spec.Id))
+		htmlContent, err := forgedocfunc.RenderPage(ctx, funcTpl, fn, grp, &c, sidebar)
 		if err != nil {
 			return nil, nil, fmt.Errorf("failed to render func doc for %s: %w", fn.Spec.Id, err)
 		}

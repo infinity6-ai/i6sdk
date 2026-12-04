@@ -190,7 +190,8 @@ func RenderContent(ctx context.Context, api *apispecz.Api, group string, c *forg
 	return sb.String()
 }
 
-func RenderPage(ctx context.Context, templateStr string, api *apispecz.Api, group string, c *forgedocfields.Collector) (string, error) {
+// RenderPage fills the page template. sidebar is the rendered navigation for {{sidebar}}.
+func RenderPage(ctx context.Context, templateStr string, api *apispecz.Api, group string, c *forgedocfields.Collector, sidebar string) (string, error) {
 	summary := schemamold.DescSummary(api.Spec.Desc)
 	title := fmt.Sprintf("%s - %s API", api.Spec.Id, group)
 
@@ -202,6 +203,8 @@ func RenderPage(ctx context.Context, templateStr string, api *apispecz.Api, grou
 			switch strings.TrimSpace(k) {
 			case "title":
 				return title, true, nil
+			case "sidebar":
+				return sidebar, true, nil
 			case "id":
 				return api.Spec.Id, true, nil
 			case "group":

@@ -104,7 +104,7 @@ func TestUnitRenderPage(t *testing.T) {
 
 	check := func(t *testing.T, s testScenario) {
 		t.Helper()
-		page, err := forgedocapi.RenderPage(ctx, s.template, api, s.group, &forgedocfields.Collector{})
+		page, err := forgedocapi.RenderPage(ctx, s.template, api, s.group, &forgedocfields.Collector{}, "")
 		require.NoError(t, err)
 		for _, w := range s.want {
 			require.Contains(t, page, w)
@@ -141,7 +141,7 @@ func TestUnitRenderPage(t *testing.T) {
 
 	t.Run("Leaves unknown placeholder untouched", func(t *testing.T) {
 		template := `<div>{{unknown_placeholder}} - {{id}}</div>`
-		page, err := forgedocapi.RenderPage(ctx, template, api, "dataset", &forgedocfields.Collector{})
+		page, err := forgedocapi.RenderPage(ctx, template, api, "dataset", &forgedocfields.Collector{}, "")
 		require.NoError(t, err)
 		require.True(t, strings.Contains(page, "{{unknown_placeholder}}"))
 		require.True(t, strings.Contains(page, "dataset-domain-get"))

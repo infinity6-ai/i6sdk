@@ -182,7 +182,8 @@ func RenderContent(ctx context.Context, fn *moldsdkfunc.SdkFunc, group string, c
 	return sb.String()
 }
 
-func RenderPage(ctx context.Context, templateStr string, fn *moldsdkfunc.SdkFunc, group string, c *forgedocfields.Collector) (string, error) {
+// RenderPage fills the page template. sidebar is the rendered navigation for {{sidebar}}.
+func RenderPage(ctx context.Context, templateStr string, fn *moldsdkfunc.SdkFunc, group string, c *forgedocfields.Collector, sidebar string) (string, error) {
 	summary := schemamold.DescSummary(fn.Spec.Desc)
 	title := fmt.Sprintf("%s - %s Function", fn.Spec.Id, group)
 
@@ -194,6 +195,8 @@ func RenderPage(ctx context.Context, templateStr string, fn *moldsdkfunc.SdkFunc
 			switch strings.TrimSpace(k) {
 			case "title":
 				return title, true, nil
+			case "sidebar":
+				return sidebar, true, nil
 			case "id":
 				return fn.Spec.Id, true, nil
 			case "group":

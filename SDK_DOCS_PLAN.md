@@ -67,7 +67,7 @@ Displayed types use only `string`, `number`, `boolean`, `any`, `time`, `object`,
   - **APIs:** each group, listing the API ids in that group.
   - **Functions:** the same, for function ids.
 - The sidebar link of the current page gets `class="active"`.
-- Order: groups appear in the order `sdkspecz` lists them, and items keep the order within each group.
+- Order: groups appear in the order `sdkspecz` lists them, and items keep the order within each group. Navigation lives in `forgedoc/forgedocnav`, and the index page reuses it.
 - New template `templates/index.html` → generated `stzfiles/index.html`.
   - The index has the sidebar.
   - It also has one table per group with id and summary, each id linking to its page.
@@ -84,7 +84,7 @@ Displayed types use only `string`, `number`, `boolean`, `any`, `time`, `object`,
 
 1. ✅ **Field flattening:** add the flatten function and its unit tests in `forgedoc`, collecting gaps.
 2. ✅ **Field tables:** use flattening in API/function parameter tables. Add field tables for request/response, input/partitions/output. Return gap errors from `WriteFiles`.
-3. **Sidebar:** `{{sidebar}}` placeholder with an active link. Update the `api.html`/`func.html` templates.
+3. ✅ **Sidebar:** `{{sidebar}}` placeholder with an active link. Update the `api.html`/`func.html` templates.
 4. **Index page:** `templates/index.html` → generated `index.html`. Ignore the generated `index.html`/`index.js` in git. Fix the sdkdocs service test.
 5. **Stylesheet:** `docs.css` and template links.
 6. **Run it:** `go generate` in `sdkdocs`, start the server, then check the pages in the browser.
