@@ -109,6 +109,11 @@ func cleanFuncMethodNameJs(group, fullCamel string) string {
 	return fullCamel
 }
 
+// MethodName returns the method name of fn on its group in the JS SDK (sdk.funcs.<group>.<name>).
+func MethodName(fn *moldsdkfunc.SdkFunc) string {
+	return cleanFuncMethodNameJs(sdkspecz.FuncGroup(fn.Spec.Id), funcName(fn.Spec.CamelId, fn.Spec.Version))
+}
+
 type funcGroupInfo struct {
 	id          string
 	className   string

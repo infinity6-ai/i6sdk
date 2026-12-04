@@ -61,6 +61,11 @@ func cleanFuncNameJs(group, fullCamel string) string {
 	return fullCamel
 }
 
+// MethodName returns the method name of api on its group in the JS SDK (sdk.apis.<group>.<name>).
+func MethodName(api *apispecz.Api) string {
+	return cleanFuncNameJs(sdkspecz.ApiGroup(api.Spec.Id), funcName(api.Spec.CamelId))
+}
+
 type groupInfo struct {
 	id          string
 	className   string

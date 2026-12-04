@@ -77,6 +77,11 @@ func cleanFuncName(group, fullSnake string) string {
 	return fullSnake
 }
 
+// MethodName returns the method name of api on its group in the Python SDK.
+func MethodName(api *apispecz.Api) string {
+	return cleanFuncName(sdkspecz.ApiGroup(api.Spec.Id), funcName(api.Spec.CamelId))
+}
+
 type groupInfo struct {
 	id          string
 	className   string

@@ -139,6 +139,11 @@ func cleanFuncMethodName(group, fullSnake string) string {
 	return fullSnake
 }
 
+// MethodName returns the method name of fn on its group in the Python SDK.
+func MethodName(fn *moldsdkfunc.SdkFunc) string {
+	return cleanFuncMethodName(sdkspecz.FuncGroup(fn.Spec.Id), funcName(fn.Spec.CamelId, fn.Spec.Version))
+}
+
 func hasInputParams(fn *moldsdkfunc.SdkFunc) bool {
 	if fn.Req.Input.Head == nil {
 		return false
