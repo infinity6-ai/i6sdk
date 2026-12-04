@@ -104,7 +104,7 @@ This builds on `SDK_DOCS_PLAN.md`. That plan left out call samples and JS on pur
   - the choice survives a reload.
   
   `TestWebSdkDocs` now mounts `stzfiles` at `/sdkdocs/*` and runs from an empty temp dir. Otherwise gox `staticzlocal` finds `sdkdocs/stzfiles/stzfiles.txt`, fails the name check for brwjsz's own pack, and the browser controller page 404s. That was an existing failure, and the reason the test never connected. The test timeout is now 60s (90s in `build.sh`), since Monaco comes from the CDN.
-8. **Run it:** `go generate` in `sdkdocs`, start the server, then the pages get checked in the browser.
+8. ✅ **Run it:** `go generate` in `sdkdocs`, start the server, then the pages get checked in the browser.
 
 ## Decisions
 

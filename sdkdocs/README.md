@@ -78,4 +78,3 @@ The warnings left today all come from types defined in gox, so they need comment
 
 - **Running the web test:** `TestWebSdkDocs` runs from an empty temp dir. From `sdkdocs/`, gox `staticzlocal` finds `stzfiles/stzfiles.txt` (`sdkdocs`), fails the name check for brwjsz's own embedded files, and the browser controller page returns 404.
 - **Monaco tests:** the tests that need Monaco reach jsDelivr, so they need network access.
-- **`index.html` in git:** `stzfiles/index.html` is listed in `.gitignore` but is still tracked, so it shows as modified after each generation.
