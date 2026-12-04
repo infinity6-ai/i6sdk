@@ -8,11 +8,12 @@ import (
 
 	"github.com/infinity6-ai/gox/commonz/logz"
 	"github.com/infinity6-ai/gox/schemaz/schemamold"
-	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
+	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsschema"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
 	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/spf13/cobra"
 )
 
@@ -154,7 +155,7 @@ func NewDescribeCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 				c = ctx
 			}
 
-			parser := moldsdkfunc.New(schemamold.New())
+			parser := moldsdkfunc.New(forgejsschema.NewSdk())
 			parsed := parser.ParseSdkFunc(c, fn)
 
 			var jsdoc strings.Builder

@@ -10,10 +10,11 @@ import (
 	"github.com/infinity6-ai/gox/routez/apispecz"
 	"github.com/infinity6-ai/gox/routez/apiz"
 	"github.com/infinity6-ai/gox/schemaz/schemamold"
-	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
+	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsschema"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/speclabels/speclabeltokentype"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/spf13/cobra"
 )
 
@@ -158,7 +159,7 @@ func NewDescribeCmd(ctx context.Context, defaultApiId string) *cobra.Command {
 				c = ctx
 			}
 
-			parser := apispecz.New(schemamold.New())
+			parser := apispecz.New(forgejsschema.NewSdk())
 			parsed := parser.ParseApi(c, api)
 
 			var jsdoc strings.Builder
