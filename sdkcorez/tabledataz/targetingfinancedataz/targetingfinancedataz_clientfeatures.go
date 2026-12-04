@@ -72,7 +72,7 @@ func (c *ClientFeatures) Table() laketbnamez.TableName {
 
 // SetDataset sets the dataset field for the features record.
 func (c *ClientFeatures) SetDataset(ds lakedsz.Dataset) {
-	c.Dataset = tabledataz.NewBqNullString(ds.Get())
+	c.Dataset = new(ds.Get())
 }
 
 // SetIngestedAt sets the ingestion timestamp string for the features record.

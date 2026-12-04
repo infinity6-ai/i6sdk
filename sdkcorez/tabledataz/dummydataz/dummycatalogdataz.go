@@ -64,8 +64,7 @@ func (c *Catalog) Table() laketbnamez.TableName {
 
 // SetDataset sets the dataset field for the catalog record.
 func (c *Catalog) SetDataset(ds lakedsz.Dataset) {
-	val := ds.String()
-	c.Dataset = &val
+	c.Dataset = new(ds.Get())
 }
 
 // SetIngestedAt sets the ingestion timestamp string for the catalog record.

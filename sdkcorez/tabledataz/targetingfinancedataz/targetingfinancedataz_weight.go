@@ -45,7 +45,7 @@ func (w *Weight) Table() laketbnamez.TableName {
 
 // SetDataset sets the dataset field for the weight record.
 func (w *Weight) SetDataset(ds lakedsz.Dataset) {
-	w.Dataset = tabledataz.NewBqNullString(ds.Get())
+	w.Dataset = new(ds.Get())
 }
 
 // SetIngestedAt sets the ingestion timestamp string for the weight record.

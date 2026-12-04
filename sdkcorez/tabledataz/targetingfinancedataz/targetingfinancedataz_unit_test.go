@@ -59,11 +59,11 @@ func TestUnitClientStatusSerialization(t *testing.T) {
 
 	t.Run("optional fields round trip", func(t *testing.T) {
 		s := validStatus()
-		s.UserVlEpg = tabledataz.NewBqNullFloat64(12.5)
-		s.UserNrCad = tabledataz.NewBqNullInt64(3)
-		s.UserPrCep = tabledataz.NewBqNullString("01310-100")
-		s.UserPcCut = tabledataz.NewBqNullString("0.3")
-		s.UserFlAtr = tabledataz.NewBqNullInt64(0)
+		s.UserVlEpg = new(12.5)
+		s.UserNrCad = new(int64(3))
+		s.UserPrCep = new("01310-100")
+		s.UserPcCut = new("0.3")
+		s.UserFlAtr = new(int64(0))
 
 		b, err := json.Marshal(s)
 		require.NoError(t, err)
@@ -112,7 +112,7 @@ func TestUnitClientStatusValidation(t *testing.T) {
 		check(t, scenario{mutate: func(s *targetingfinancedataz.ClientStatus) { s.UserFlCar = 2 }, errMsg: "failed to validate user_fl_car"})
 	})
 	t.Run("optional flag out of range", func(t *testing.T) {
-		check(t, scenario{mutate: func(s *targetingfinancedataz.ClientStatus) { s.UserFlAtr = tabledataz.NewBqNullInt64(5) }, errMsg: "failed to validate user_fl_atr"})
+		check(t, scenario{mutate: func(s *targetingfinancedataz.ClientStatus) { s.UserFlAtr = new(int64(5)) }, errMsg: "failed to validate user_fl_atr"})
 	})
 	t.Run("optional flag null is valid", func(t *testing.T) {
 		check(t, scenario{mutate: func(s *targetingfinancedataz.ClientStatus) { s.UserFlAtr = nil }})
@@ -126,7 +126,7 @@ func TestUnitClientEventValidation(t *testing.T) {
 	e := validEvent()
 	require.NoError(t, e.Validate())
 
-	e.UserPcCut = tabledataz.NewBqNullFloat64(0.25)
+	e.UserPcCut = new(0.25)
 	require.NoError(t, e.Validate())
 
 	e.ID = ""

@@ -144,7 +144,7 @@ func (e *Event) Table() laketbnamez.TableName {
 
 // SetDataset sets the dataset field for the event record.
 func (e *Event) SetDataset(ds lakedsz.Dataset) {
-	e.Dataset = tabledataz.NewBqNullString(ds.Get())
+	e.Dataset = new(ds.Get())
 }
 
 // SetIngestedAt sets the ingestion timestamp string for the event record.

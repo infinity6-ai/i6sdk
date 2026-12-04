@@ -137,7 +137,7 @@ func (c *ClientStatus) Table() laketbnamez.TableName {
 
 // SetDataset sets the dataset field for the client status record.
 func (c *ClientStatus) SetDataset(ds lakedsz.Dataset) {
-	c.Dataset = tabledataz.NewBqNullString(ds.Get())
+	c.Dataset = new(ds.Get())
 }
 
 // SetIngestedAt sets the ingestion timestamp string for the client status record.
