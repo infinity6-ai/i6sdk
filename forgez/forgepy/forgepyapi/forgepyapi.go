@@ -17,6 +17,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/forgez/forgesample"
 )
 
+// NewSdk returns an API parser that maps schema types to Python types.
 func NewSdk() *apispecz.Parser {
 	return apispecz.New(forgepyschema.NewSdk())
 }
@@ -89,6 +90,8 @@ type groupInfo struct {
 	apis        []*apispecz.Api
 }
 
+// Write returns the generated Python API client: one samples class and one client class per group,
+// plus the aggregating classes.
 func Write(ctx context.Context, apis []*apispecz.Api) string {
 	if len(apis) == 0 {
 		return ""

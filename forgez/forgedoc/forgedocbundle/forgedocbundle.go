@@ -2,6 +2,7 @@ package forgedocbundle
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -14,10 +15,12 @@ import (
 	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocfields"
 	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocfunc"
 	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocnav"
+	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocsnippet"
 	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
 
+// DefaultApiTemplate is the API page template used when templates/api.html is not found.
 const DefaultApiTemplate = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -26,6 +29,7 @@ const DefaultApiTemplate = `<!DOCTYPE html>
   <title>{{title}}</title>
   <link rel="icon" type="image/png" sizes="32x32" href="/sdkdocs/favicon.png">
   <link rel="stylesheet" href="/sdkdocs/docs.css">
+  <script src="/sdkdocs/docs.js" defer></script>
 </head>
 <body>
   <div class="layout">
@@ -50,6 +54,7 @@ const DefaultApiTemplate = `<!DOCTYPE html>
 </html>
 `
 
+// DefaultFuncTemplate is the function page template used when templates/func.html is not found.
 const DefaultFuncTemplate = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -58,6 +63,7 @@ const DefaultFuncTemplate = `<!DOCTYPE html>
   <title>{{title}}</title>
   <link rel="icon" type="image/png" sizes="32x32" href="/sdkdocs/favicon.png">
   <link rel="stylesheet" href="/sdkdocs/docs.css">
+  <script src="/sdkdocs/docs.js" defer></script>
 </head>
 <body>
   <div class="layout">
@@ -82,6 +88,7 @@ const DefaultFuncTemplate = `<!DOCTYPE html>
 </html>
 `
 
+// DefaultIndexTemplate is the index page template used when templates/index.html is not found.
 const DefaultIndexTemplate = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -90,6 +97,7 @@ const DefaultIndexTemplate = `<!DOCTYPE html>
   <title>{{title}}</title>
   <link rel="icon" type="image/png" sizes="32x32" href="/sdkdocs/favicon.png">
   <link rel="stylesheet" href="/sdkdocs/docs.css">
+  <script src="/sdkdocs/docs.js" defer></script>
 </head>
 <body>
   <div class="layout">
@@ -101,6 +109,7 @@ const DefaultIndexTemplate = `<!DOCTYPE html>
       </header>
 
       <main>
+        {{setup_sample}}
         {{content}}
       </main>
     </div>
@@ -109,6 +118,7 @@ const DefaultIndexTemplate = `<!DOCTYPE html>
 </html>
 `
 
+// Options holds the parsed model and the templates for one doc generation run.
 type Options struct {
 	Apis         []*apispecz.Api
 	SdkFuncs     []*moldsdkfunc.SdkFunc
@@ -160,7 +170,8 @@ func resolveIndexTemplate(opts *Options) string {
 }
 
 // RenderIndexPage fills the index template with the sidebar and one table per group.
-func RenderIndexPage(ctx context.Context, templateStr string, nav forgedocnav.Nav) (string, error) {
+// setupSample is the rendered client setup section for {{setup_sample}}.
+func RenderIndexPage(ctx context.Context, templateStr string, nav forgedocnav.Nav, setupSample string) (string, error) {
 	res, err := trokerz.Troke(templateStr, trokerz.Options{
 		Ctx:   ctx,
 		Begin: "{{",
@@ -173,6 +184,8 @@ func RenderIndexPage(ctx context.Context, templateStr string, nav forgedocnav.Na
 				return nav.RenderSidebar(forgedocnav.IndexHref()), true, nil
 			case "content":
 				return nav.RenderIndex(), true, nil
+			case "setup_sample":
+				return setupSample, true, nil
 			default:
 				return "", false, nil
 			}
@@ -228,12 +241,14 @@ func WriteFiles(ctx context.Context, opts Options) (map[string]string, []string,
 	apiTpl, funcTpl := resolveTemplates(&opts)
 	files := make(map[string]string)
 	var c forgedocfields.Collector
+	var sc forgedocsnippet.Collector
 	nav := BuildNav(opts)
 
 	for _, api := range opts.Apis {
 		grp := apiGroup(api)
 		sidebar := nav.RenderSidebar(forgedocnav.ApiHref(grp, api.Spec.Id))
-		htmlContent, err := forgedocapi.RenderPage(ctx, apiTpl, api, grp, &c, sidebar)
+		codeSample := forgedocsnippet.RenderSection("code-sample", "Code Sample", sc.Api(api))
+		htmlContent, err := forgedocapi.RenderPage(ctx, apiTpl, api, grp, &c, sidebar, codeSample)
 		if err != nil {
 			return nil, nil, fmt.Errorf("failed to render api doc for %s: %w", api.Spec.Id, err)
 		}
@@ -244,7 +259,8 @@ func WriteFiles(ctx context.Context, opts Options) (map[string]string, []string,
 	for _, fn := range opts.SdkFuncs {
 		grp := funcGroup(fn)
 		sidebar := nav.RenderSidebar(forgedocnav.FuncHref(grp, fn.Spec.Id))
-		htmlContent, err := forgedocfunc.RenderPage(ctx, funcTpl, fn, grp, &c, sidebar)
+		codeSample := forgedocsnippet.RenderSection("code-sample", "Code Sample", sc.Func(fn))
+		htmlContent, err := forgedocfunc.RenderPage(ctx, funcTpl, fn, grp, &c, sidebar, codeSample)
 		if err != nil {
 			return nil, nil, fmt.Errorf("failed to render func doc for %s: %w", fn.Spec.Id, err)
 		}
@@ -252,11 +268,12 @@ func WriteFiles(ctx context.Context, opts Options) (map[string]string, []string,
 		files[relPath] = htmlContent
 	}
 
-	if err := c.Err(); err != nil {
+	if err := errors.Join(c.Err(), sc.Err()); err != nil {
 		return nil, nil, err
 	}
 
-	indexContent, err := RenderIndexPage(ctx, resolveIndexTemplate(&opts), nav)
+	setupSample := forgedocsnippet.RenderSection("setup-sample", "Quickstart", forgedocsnippet.Setup())
+	indexContent, err := RenderIndexPage(ctx, resolveIndexTemplate(&opts), nav, setupSample)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -273,6 +290,8 @@ func WriteFiles(ctx context.Context, opts Options) (map[string]string, []string,
 	return files, warnings, nil
 }
 
+// WriteDir renders every page with WriteFiles and writes them under targetDir.
+// Missing summaries are printed to stderr as warnings; gaps fail the run.
 func WriteDir(ctx context.Context, targetDir string, opts Options) error {
 	files, warnings, err := WriteFiles(ctx, opts)
 	if err != nil {

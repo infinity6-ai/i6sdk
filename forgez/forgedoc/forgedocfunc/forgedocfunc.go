@@ -15,6 +15,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
 )
 
+// SampleFuncReq returns an indented JSON sample of the request ({input, partitions}), or "" when fn takes none.
 func SampleFuncReq(fn *moldsdkfunc.SdkFunc) string {
 	tdfs := forgesample.IndexTypedefs(&fn.Typedefs)
 	visited := make(map[string]bool)
@@ -36,6 +37,7 @@ func SampleFuncReq(fn *moldsdkfunc.SdkFunc) string {
 	return string(b)
 }
 
+// SampleFuncResp returns an indented JSON sample of the response ({output}), or "" when fn returns none.
 func SampleFuncResp(fn *moldsdkfunc.SdkFunc) string {
 	if fn.Resp.Output.Head == nil {
 		return ""
@@ -52,6 +54,7 @@ func SampleFuncResp(fn *moldsdkfunc.SdkFunc) string {
 	return string(b)
 }
 
+// RenderFuncInfoSection renders the Function Details section: id, group, version, type, event API and table.
 func RenderFuncInfoSection(fn *moldsdkfunc.SdkFunc, group string) string {
 	var sb strings.Builder
 	sb.WriteString("  <section id=\"func-info\">\n")
@@ -78,6 +81,7 @@ func RenderFuncInfoSection(fn *moldsdkfunc.SdkFunc, group string) string {
 	return sb.String()
 }
 
+// RenderDescriptionSection renders the Description section, or "" when fn has no summary.
 func RenderDescriptionSection(fn *moldsdkfunc.SdkFunc) string {
 	summary := schemamold.DescSummary(fn.Spec.Desc)
 	if summary == "" {
@@ -112,18 +116,22 @@ func renderFieldsSection(fn *moldsdkfunc.SdkFunc, c *forgedocfields.Collector, i
 	return sb.String()
 }
 
+// RenderInputSection renders the Input field table.
 func RenderInputSection(fn *moldsdkfunc.SdkFunc, c *forgedocfields.Collector) string {
 	return renderFieldsSection(fn, c, "input", "Input", "input", "No input required.", &fn.Req.Input)
 }
 
+// RenderPartitionsSection renders the Partitions field table.
 func RenderPartitionsSection(fn *moldsdkfunc.SdkFunc, c *forgedocfields.Collector) string {
 	return renderFieldsSection(fn, c, "partitions", "Partitions", "partitions", "No partitions required.", &fn.Req.Partitions)
 }
 
+// RenderOutputSection renders the Output field table.
 func RenderOutputSection(fn *moldsdkfunc.SdkFunc, c *forgedocfields.Collector) string {
 	return renderFieldsSection(fn, c, "output", "Output", "output", "No output returned.", &fn.Resp.Output)
 }
 
+// RenderRequestSampleSection renders the Request Sample section with the JSON request sample.
 func RenderRequestSampleSection(fn *moldsdkfunc.SdkFunc) string {
 	var sb strings.Builder
 	sb.WriteString("  <section id=\"request-sample\">\n")
@@ -138,6 +146,7 @@ func RenderRequestSampleSection(fn *moldsdkfunc.SdkFunc) string {
 	return sb.String()
 }
 
+// RenderResponseSampleSection renders the Response Sample section with the JSON response sample.
 func RenderResponseSampleSection(fn *moldsdkfunc.SdkFunc) string {
 	var sb strings.Builder
 	sb.WriteString("  <section id=\"response-sample\">\n")
@@ -152,7 +161,8 @@ func RenderResponseSampleSection(fn *moldsdkfunc.SdkFunc) string {
 	return sb.String()
 }
 
-func RenderContent(ctx context.Context, fn *moldsdkfunc.SdkFunc, group string, c *forgedocfields.Collector) string {
+// RenderContent renders the page body. codeSample is the rendered code sample section, placed after the description.
+func RenderContent(ctx context.Context, fn *moldsdkfunc.SdkFunc, group string, c *forgedocfields.Collector, codeSample string) string {
 	var sb strings.Builder
 	sb.WriteString("<article class=\"func-doc\">\n")
 	sb.WriteString(RenderFuncInfoSection(fn, group))
@@ -161,6 +171,11 @@ func RenderContent(ctx context.Context, fn *moldsdkfunc.SdkFunc, group string, c
 	if desc != "" {
 		sb.WriteString("\n")
 		sb.WriteString(desc)
+	}
+
+	if codeSample != "" {
+		sb.WriteString("\n")
+		sb.WriteString(codeSample)
 	}
 
 	sb.WriteString("\n")
@@ -182,8 +197,9 @@ func RenderContent(ctx context.Context, fn *moldsdkfunc.SdkFunc, group string, c
 	return sb.String()
 }
 
-// RenderPage fills the page template. sidebar is the rendered navigation for {{sidebar}}.
-func RenderPage(ctx context.Context, templateStr string, fn *moldsdkfunc.SdkFunc, group string, c *forgedocfields.Collector, sidebar string) (string, error) {
+// RenderPage fills the page template. sidebar is the rendered navigation for {{sidebar}};
+// codeSample is the rendered code sample section for {{code_sample}}, also placed inside {{content}}.
+func RenderPage(ctx context.Context, templateStr string, fn *moldsdkfunc.SdkFunc, group string, c *forgedocfields.Collector, sidebar string, codeSample string) (string, error) {
 	summary := schemamold.DescSummary(fn.Spec.Desc)
 	title := fmt.Sprintf("%s - %s Function", fn.Spec.Id, group)
 
@@ -214,7 +230,9 @@ func RenderPage(ctx context.Context, templateStr string, fn *moldsdkfunc.SdkFunc
 			case "description":
 				return summary, true, nil
 			case "content":
-				return RenderContent(ctx, fn, group, c), true, nil
+				return RenderContent(ctx, fn, group, c, codeSample), true, nil
+			case "code_sample":
+				return codeSample, true, nil
 			case "func_info":
 				return RenderFuncInfoSection(fn, group), true, nil
 			case "input":

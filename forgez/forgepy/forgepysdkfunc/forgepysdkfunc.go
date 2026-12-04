@@ -19,6 +19,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
 )
 
+// NewSdk returns an SDK function parser that maps schema types to Python types.
 func NewSdk() *moldsdkfunc.Parser {
 	return moldsdkfunc.New(forgepyschema.NewSdk())
 }
@@ -40,6 +41,8 @@ func indent(s, prefix string) string {
 	return strings.Join(lines, "\n")
 }
 
+// ExtractTypedefs returns the request (<id>Req) and response (<id>Resp) typedefs of every function,
+// plus the enriched and selected typedefs of client inference functions.
 func ExtractTypedefs(sdkFuncs []*moldsdkfunc.SdkFunc) typeastz.Typedefs {
 	tdfs := typeastz.Typedefs{}
 	for _, fn := range sdkFuncs {
@@ -168,6 +171,8 @@ type funcGroupInfo struct {
 	funcs       []*moldsdkfunc.SdkFunc
 }
 
+// Write returns the generated Python SDK function client: one samples class and one client class per group,
+// plus the aggregating classes.
 func Write(ctx context.Context, sdkFuncs []*moldsdkfunc.SdkFunc) string {
 	if len(sdkFuncs) == 0 {
 		return ""

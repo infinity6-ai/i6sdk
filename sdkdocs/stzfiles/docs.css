@@ -203,6 +203,66 @@ pre {
   border-radius: 6px;
 }
 
+/* Code sample: language tabs, Monaco editor, and the <pre> fallback. */
+
+.code-sample .lang-tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.code-sample .lang-tabs button {
+  padding: 0.25rem 0.75rem;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--muted);
+  background: var(--soft);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.code-sample .lang-tabs button:hover {
+  color: var(--fg);
+}
+
+.code-sample .lang-tabs button.active {
+  color: #ffffff;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.code-sample .lang-tabs button.copy {
+  margin-left: auto;
+}
+
+/* Without JS the tabs do nothing, so they are hidden and every <pre> shows. */
+.code-sample:not(.js) .lang-tabs {
+  display: none;
+}
+
+.code-sample .code-editor {
+  display: none;
+}
+
+/* With JS the tabs pick one <pre>. */
+.code-sample.js pre[data-lang]:not(.active) {
+  display: none;
+}
+
+/* Once Monaco is mounted it replaces the <pre> blocks. */
+.code-sample.monaco-ready .code-editor {
+  display: block;
+  margin: 0.5rem 0 1rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.code-sample.monaco-ready pre[data-lang] {
+  display: none;
+}
+
 /* Small screens: sidebar above content. */
 
 @media (max-width: 800px) {

@@ -34,17 +34,24 @@ func findSdkDocsDir(startDir string) string {
 }
 
 func TestWebSdkDocs(t *testing.T) {
-	ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
+	// docs-test.js loads Monaco from the CDN, so the browser needs more than the sample tests.
+	ctx, cancel := context.WithTimeout(t.Context(), 60*time.Second)
 	defer cancel()
 
 	cwd, err := os.Getwd()
 	require.NoError(t, err)
 
 	docsDir := findSdkDocsDir(cwd)
+	// staticz looks for a local stzfiles/stzfiles.txt above the working dir. From sdkdocs it finds the
+	// "sdkdocs" one, fails the name check for brwjsz's own pack, and the browser controller page 404s.
+	// Running from an empty dir makes brwjsz serve its embedded files.
+	t.Chdir(t.TempDir())
 
 	opts := brwjsz.Options{
+		// Served like the real server: stzfiles at /sdkdocs/, so the pages' /sdkdocs/... links resolve.
 		Site: &brwjsz.Site{
-			Disk: pathz.MustParse(docsDir),
+			Disk: pathz.MustParse(filepath.Join(docsDir, "stzfiles")),
+			Path: "/sdkdocs/*",
 		},
 	}
 	opts.Chrome("", true, "")
@@ -65,7 +72,7 @@ func TestWebSdkDocs(t *testing.T) {
 
 	for _, file := range files {
 		fileName := filepath.Base(file)
-		testUrl := "/stzfiles/test/" + fileName
+		testUrl := "/sdkdocs/test/" + fileName
 		t.Run(fileName, func(t *testing.T) {
 			brwqunit.TestWithOptions(t, client, brwqunit.Options{
 				TestUrls: []string{testUrl},
