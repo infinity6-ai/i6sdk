@@ -15,6 +15,7 @@ require (
 	github.com/infinity6-ai/i6sdk/apipipez v0.0.39
 	github.com/infinity6-ai/i6sdk/apitfz v0.0.39
 	github.com/infinity6-ai/i6sdk/apiuserz v0.0.39
+	github.com/infinity6-ai/i6sdk/forgez v0.0.39
 	github.com/infinity6-ai/i6sdk/mold v0.0.39
 	github.com/infinity6-ai/i6sdk/sdkcorez v0.0.39
 	github.com/infinity6-ai/i6sdk/sdkgo v0.0.39

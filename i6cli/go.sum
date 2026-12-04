@@ -94,6 +94,8 @@ github.com/infinity6-ai/i6sdk/apitfz v0.0.39 h1:tGpVRjJJKgyMsj4/eE+7el9WzrPGujRC
 github.com/infinity6-ai/i6sdk/apitfz v0.0.39/go.mod h1:Fio9FL6OgltJEy4pVMBwDM7U4sGxba0e17lvL/T3Wlo=
 github.com/infinity6-ai/i6sdk/apiuserz v0.0.39 h1:fhvwdHw40sPQRVLzo6nPX6r6qx3Lx0euB3eRgSmk57Q=
 github.com/infinity6-ai/i6sdk/apiuserz v0.0.39/go.mod h1:g+airbbIMVvmdy+S6wBAuvBtf66GzsSuWxLHPh+/f+Q=
+github.com/infinity6-ai/i6sdk/forgez v0.0.39 h1:pE+bb4/Ziey/z4Q/fdI6E95phoxAJ4ghSCjUnda42AE=
+github.com/infinity6-ai/i6sdk/forgez v0.0.39/go.mod h1:zE9lvpFOod3XsppTZNhjSdAwOC8yi3aviEQ0MVejTuo=
 github.com/infinity6-ai/i6sdk/mold v0.0.39 h1:3PA6mq1To53T8PVUQRjL/z7wjJsKQnjs3fjw2JMnHPU=
 github.com/infinity6-ai/i6sdk/mold v0.0.39/go.mod h1:xUK63GOUYHfI1DOzVhz3YQEuf17jWSyDmT0s3StP6hE=
 github.com/infinity6-ai/i6sdk/sdkcorez v0.0.39 h1:0Mnk3TYxahZNhLYCfHqPcUyDsUm+wAs9I68Ezqc258I=
