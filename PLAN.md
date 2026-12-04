@@ -62,9 +62,9 @@ sdk.Funcs()    <-- High-level, stateful, client-side managed capabilities
 
 ### Phase 6: CLI Universal Integration & Simplification (`i6cli`)
 - [x] **Step 6.1**: Verify `i6 funcs list`, `describe`, `sample`, and `call` for all new groups (`infer/*`, `dash/*`, `ingest/*`, `auth/*`, `tokens/*`).
-- [ ] **Step 6.2**: Add CLI integration tests in `i6cli/internal/cmd/cmdfuncs/` covering the new groups.
-- [ ] **Step 6.3**: Connect legacy CLI top-level commands (`i6 auth login`, `i6 infer run`, etc.) to delegate through the generic `funcs call` dispatcher.
-- [ ] **Validation Gate 6**: Run `./comp.sh i6cli test`.
+- [x] **Step 6.2**: Add CLI integration tests in `i6cli/internal/cmd/cmdfuncs/` covering the new groups.
+- [x] **Step 6.3**: Connect legacy CLI top-level commands (`i6 auth login`, `i6 infer run`, etc.) to delegate through the generic `funcs call` dispatcher.
+- [x] **Validation Gate 6**: Run `./comp.sh i6cli test`.
 
 ### Phase 7: Full Monorepo Conformance & Documentation
 - [ ] **Step 7.1**: Update `mold verify` conformance gate to assert the unified architecture across Go, Python, and Web.

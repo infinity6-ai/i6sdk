@@ -255,5 +255,30 @@ func TestUnitFuncsCall(t *testing.T) {
 		require.Error(t, err)
 		require.Contains(t, err.Error(), "mutually exclusive")
 	})
+
+	t.Run("Executes auth/sign-out without requiring dataset", func(t *testing.T) {
+		tmpDir := t.TempDir()
+		ctx := cliconfig.WithConfigDir(t.Context(), tmpDir)
+		profile := "auth-funcs-profile"
+		require.NoError(t, cliconfig.SaveConfig(profile, &cliconfig.Config{}, ctx))
+
+		cmd := cmdcall.New(ctx)
+		cmd.PersistentFlags().String("profile", profile, "Profile")
+		cmd.PersistentFlags().String("format", "", "Format")
+
+		outBuf := new(bytes.Buffer)
+		cmd.SetOut(outBuf)
+		cmd.SetArgs([]string{
+			"auth/sign-out",
+			"--profile", profile,
+			"--format", "json",
+		})
+
+		err := cmd.ExecuteContext(ctx)
+		require.NoError(t, err)
+
+		out := outBuf.String()
+		require.Contains(t, out, `"ok": true`)
+	})
 }
 
