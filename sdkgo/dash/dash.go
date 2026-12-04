@@ -136,7 +136,7 @@ func (c *Client) ResolveSqliteUrl(ctx context.Context, opts QueryOptions) (strin
 		},
 	}
 
-	status, err := c.apis.Dataset().SignedUrl(ctx, signApi)
+	status, err := c.apis.Dataset().SignedUrlCreate(ctx, signApi)
 	if err != nil || status < 200 || status >= 300 || signApi.Resp == nil || signApi.Resp.Payload == nil || len(signApi.Resp.Payload.Urls) == 0 {
 		return "", fmt.Errorf("dash: failed to resolve signed url for %s (status %d): %w", pathStr, status, err)
 	}

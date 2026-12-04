@@ -65,24 +65,24 @@ type InvokerFunc func(ctx context.Context, api apiz.Api) (int, error)
 
 // DatasetApis groups all dataset catalog, store, pricing, and table endpoints from apidatasetz.
 type DatasetApis struct {
-	dszapicustomerportalcreate.DatasetCreateCustomerPortalId
-	dszapidatasetlist.DatasetListDatasetsId
-	dszapidatasetsolutions.DatasetDatasetSolutionsId
+	dszapicustomerportalcreate.DatasetCustomerPortalCreateId
+	dszapidatasetlist.DatasetDatasetsListId
+	dszapidatasetsolutions.DatasetSolutionsListId
 	dszapidomainsolutionget.DatasetDomainGetId
-	dszapiloadresultbatchsummary.DatasetResultLastBatchSummaryId
-	dszapiloadresultcatalog.DatasetResultRelevanceFashionCatalogId
+	dszapiloadresultbatchsummary.DatasetResultLastBatchSummaryGetId
+	dszapiloadresultcatalog.DatasetResultRelevanceFashionCatalogGetId
 	dszapimodelget.DatasetModelGetId
-	dszapipaymentautorenewupdate.DatasetUpdatePaymentAutoRenewId
-	dszapipaymentlist.DatasetListPaymentsId
-	dszapiplanlist.DatasetListPlansId
-	dszapisignedurl.DatasetSignedUrlId
-	dszapistorecreate.DatasetCreateStoreId
+	dszapipaymentautorenewupdate.DatasetPaymentAutoRenewUpdateId
+	dszapipaymentlist.DatasetPaymentsListId
+	dszapiplanlist.DatasetPlansListId
+	dszapisignedurl.DatasetSignedUrlCreateId
+	dszapistorecreate.DatasetStoreCreateId
 	dszapistoredisplaycreate.DatasetStoreDisplayCreateId
 	dszapistoredisplaylist.DatasetStoreDisplayListId
-	dszapistorelist.DatasetListStoresId
-	dszapistripecheckout.DatasetStripeCheckoutId
-	dszapisubscriptionget.DatasetGetSubscriptionId
-	dszapisubscriptionplanupdate.DatasetUpdateSubscriptionPlanId
+	dszapistorelist.DatasetStoreListId
+	dszapistripecheckout.DatasetStripeCheckoutCreateId
+	dszapisubscriptionget.DatasetSubscriptionGetId
+	dszapisubscriptionplanupdate.DatasetSubscriptionPlanUpdateId
 	dszapitableget.DatasetTableGetId
 	dszapitablelist.DatasetTableListId
 
@@ -92,8 +92,8 @@ type DatasetApis struct {
 
 // IngestApis groups all ingestion, event telemetry, and streaming endpoints from apiingestz.
 type IngestApis struct {
-	ingestzapibatchsummary.IngestLastBatchSummaryId
-	ingestzapigeturl.IngestGetUrlId
+	ingestzapibatchsummary.IngestLastBatchSummaryGetId
+	ingestzapigeturl.IngestUrlGetId
 	ingestzapistreamcatalog.IngestStreamRelevanceFashionCatalogId
 	ingestzapistreamevent.IngestStreamRelevanceFashionEventId
 
@@ -105,10 +105,10 @@ type IngestApis struct {
 type PipeApis struct {
 	pipezget.PipeGetId
 	pipezlist.PipeListId
-	pipezstartbatchingest.PipeStartRelevanceFashionRelevanceFashionBatchIngestId
-	pipezstartmain.PipeStartRelevanceFashionRelevanceFashionMainId
-	scheduleractivatemain.PipeSchedulerActivateRelevanceFashionRelevanceFashionMainId
-	schedulerdeactivatemain.PipeSchedulerDeactivateRelevanceFashionRelevanceFashionMainId
+	pipezstartbatchingest.PipeRelevanceFashionBatchIngestStartId
+	pipezstartmain.PipeRelevanceFashionMainStartId
+	scheduleractivatemain.PipeSchedulerRelevanceFashionMainActivateId
+	schedulerdeactivatemain.PipeSchedulerRelevanceFashionMainDeactivateId
 	schedulerlist.PipeSchedulerListId
 
 	Invoker InvokerFunc
@@ -117,7 +117,7 @@ type PipeApis struct {
 
 // TfApis groups all model metadata and prediction endpoints from apitfz.
 type TfApis struct {
-	tfzapimodelmetadata.TfModelMetadataId
+	tfzapimodelmetadata.TfModelMetadataGetId
 	tfzapimodelpredict.TfModelPredictId
 
 	Invoker InvokerFunc
@@ -126,17 +126,17 @@ type TfApis struct {
 
 // UserApis groups all authentication, user identity, and token endpoints from apiuserz.
 type UserApis struct {
-	userapiauthdevicecode.UserAuthDeviceCodeId
-	userapiauthdevicetoken.UserAuthDeviceTokenId
+	userapiauthdevicecode.UserAuthDeviceCodeCreateId
+	userapiauthdevicetoken.UserAuthDeviceTokenCreateId
 	userapiauthexchange.UserAuthExchangeId
-	userapiauthgoogle.UserAuthGoogleId
+	userapiauthgoogle.UserAuthGoogleSigninId
 	userapiauthlogout.UserAuthLogoutId
-	userapiauthme.UserAuthMeId
+	userapiauthme.UserAuthMeGetId
 	userapiauthpasswordreset.UserAuthPasswordResetId
 	userapiauthpasswordsignin.UserAuthPasswordSigninId
 	userapiauthpasswordsignup.UserAuthPasswordSignupId
 	userapiauthrefresh.UserAuthRefreshId
-	userapiconfsettings.UserConfSettingsId
+	userapiconfsettings.UserConfSettingsGetId
 	userapidatasettokenaccessattenuate.UserDatasetTokenAccessAttenuateId
 	userapidatasettokenaccesscreate.UserDatasetTokenAccessCreateId
 	userapidatasettokenrefresh.UserDatasetTokenRefreshId

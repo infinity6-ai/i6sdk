@@ -70,8 +70,8 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 	}
 }
 
-type DatasetSignedUrlId struct{}
+type DatasetSignedUrlCreateId struct{}
 
-func (DatasetSignedUrlId) DatasetSignedUrl(ctx context.Context, api *Api) (int, error) {
-	panic("DszSignedUrl not implemented: run 'go generate ./...'")
+func (DatasetSignedUrlCreateId) DatasetSignedUrlCreate(ctx context.Context, api *Api) (int, error) {
+	panic("DszSignedUrlCreate not implemented: run 'go generate ./...'")
 }

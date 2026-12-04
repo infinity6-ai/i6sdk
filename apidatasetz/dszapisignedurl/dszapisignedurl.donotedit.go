@@ -11,7 +11,7 @@ import (
 func (d *Api) ApiSpec() apiz.ApiSpec {
 	spec := d.ApiRoute()
 	if spec.Id == "" {
-		spec.Id = "dataset-signed-url"
+		spec.Id = "dataset-signed-url-create"
 	}
 	origDesc := spec.Desc
 	spec.Desc = func() *schemaz.Desc {

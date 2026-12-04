@@ -46,8 +46,8 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 	}
 }
 
-type UserConfSettingsId struct{}
+type UserConfSettingsGetId struct{}
 
-func (UserConfSettingsId) UserConfSettings(ctx context.Context, api *Api) (int, error) {
-	panic("UserConfSettings not implemented: run 'go generate ./...'")
+func (UserConfSettingsGetId) UserConfSettingsGet(ctx context.Context, api *Api) (int, error) {
+	panic("UserConfSettingsGet not implemented: run 'go generate ./...'")
 }

@@ -181,7 +181,7 @@ class Ingest:
         service_options: Optional[Union[ServiceOptions, Dict[str, Any]]] = None,
     ) -> SignedUrlResult:
         """Requests signed upload URLs from the ingest service."""
-        resp = self._services.apis.ingest.get_url(
+        resp = self._services.apis.ingest.url_get(
             req={
                 "params": {
                     "dataset": dataset,

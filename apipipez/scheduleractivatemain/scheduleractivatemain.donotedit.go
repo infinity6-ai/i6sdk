@@ -12,7 +12,7 @@ import (
 func (d *Api) ApiSpec() apiz.ApiSpec {
 	spec := d.ApiRoute()
 	if spec.Id == "" {
-		spec.Id = "pipe-scheduler-activate-relevance-fashion-relevance-fashion-main"
+		spec.Id = "pipe-scheduler-relevance-fashion-main-activate"
 	}
 	origDesc := spec.Desc
 	spec.Desc = func() *schemaz.Desc {

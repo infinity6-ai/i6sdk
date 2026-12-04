@@ -49,8 +49,8 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 	}
 }
 
-type UserAuthGoogleId struct{}
+type UserAuthGoogleSigninId struct{}
 
-func (UserAuthGoogleId) UserAuthGoogle(ctx context.Context, api *Api) (int, error) {
-	panic("UserAuthGoogle not implemented: run 'go generate ./...'")
+func (UserAuthGoogleSigninId) UserAuthGoogleSignin(ctx context.Context, api *Api) (int, error) {
+	panic("UserAuthGoogleSignin not implemented: run 'go generate ./...'")
 }

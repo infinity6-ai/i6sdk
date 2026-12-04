@@ -32,6 +32,6 @@ func TestUnitUserAuthDeviceTokenApi(t *testing.T) {
 	require.Equal(t, api.Resp.Payload.UserAccessToken, apiCopy.Resp.Payload.UserAccessToken)
 
 	spec := api.ApiSpec()
-	require.Equal(t, "user-auth-device-token", spec.Id)
+	require.Equal(t, "user-auth-device-token-create", spec.Id)
 	require.Equal(t, "Device Token Polling & Exchange", spec.Desc().Name)
 }

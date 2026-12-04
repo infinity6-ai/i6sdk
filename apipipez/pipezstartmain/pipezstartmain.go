@@ -56,10 +56,10 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 	}
 }
 
-type PipeStartRelevanceFashionRelevanceFashionMainId struct{}
+type PipeRelevanceFashionMainStartId struct{}
 
-func (PipeStartRelevanceFashionRelevanceFashionMainId) PipeStartRelevanceFashionRelevanceFashionMain(ctx context.Context, api *Api) (int, error) {
-	panic("PipezStartRelevanceFashionRelevanceFashionMain not implemented: run 'go generate ./...'")
+func (PipeRelevanceFashionMainStartId) PipeRelevanceFashionMainStart(ctx context.Context, api *Api) (int, error) {
+	panic("PipezRelevanceFashionMainStart not implemented: run 'go generate ./...'")
 }
 
 func (d *Api) Dataset() lakedsz.Dataset {

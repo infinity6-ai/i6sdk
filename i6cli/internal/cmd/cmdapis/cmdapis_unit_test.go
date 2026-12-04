@@ -42,10 +42,10 @@ func TestUnitCmdApis(t *testing.T) {
 		for _, c := range datasetCmd.Commands() {
 			endpoints[c.Name()] = true
 		}
-		require.True(t, endpoints["list-datasets"])
-		require.True(t, endpoints["create-store"])
+		require.True(t, endpoints["datasets-list"])
+		require.True(t, endpoints["store-create"])
 
-		listDatasetsCmd, _, err := datasetCmd.Find([]string{"list-datasets"})
+		listDatasetsCmd, _, err := datasetCmd.Find([]string{"datasets-list"})
 		require.NoError(t, err)
 		require.NotNil(t, listDatasetsCmd)
 
@@ -64,13 +64,13 @@ func TestUnitCmdApis(t *testing.T) {
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"dataset", "create-customer-portal", "describe", "--format", "json"})
+		cmd.SetArgs([]string{"dataset", "customer-portal-create", "describe", "--format", "json"})
 
 		err := cmd.ExecuteContext(t.Context())
 		require.NoError(t, err)
 
 		out := outBuf.String()
-		require.Contains(t, out, `"id": "dataset-create-customer-portal"`)
+		require.Contains(t, out, `"id": "dataset-customer-portal-create"`)
 		require.Contains(t, out, `"method": "POST"`)
 	})
 
@@ -79,7 +79,7 @@ func TestUnitCmdApis(t *testing.T) {
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"dataset", "create-customer-portal", "sample"})
+		cmd.SetArgs([]string{"dataset", "customer-portal-create", "sample"})
 
 		err := cmd.ExecuteContext(t.Context())
 		require.NoError(t, err)

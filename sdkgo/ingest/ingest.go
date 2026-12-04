@@ -179,7 +179,7 @@ func (c *Client) GetUrl(
 		},
 	}
 
-	status, err := c.apis.Ingest().GetUrl(ctx, api)
+	status, err := c.apis.Ingest().UrlGet(ctx, api)
 	if err != nil || status < 200 || status >= 300 || api.Resp == nil || api.Resp.Payload == nil {
 		return nil, fmt.Errorf("ingest: failed to get upload URLs (status %d): %w", status, err)
 	}

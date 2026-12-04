@@ -102,7 +102,7 @@ func newStartBatchIngestCmd(ctx context.Context) *cobra.Command {
 				},
 			}
 
-			code, err := cli.Apis().Pipe().StartRelevanceFashionRelevanceFashionBatchIngest(c, api)
+			code, err := cli.Apis().Pipe().RelevanceFashionBatchIngestStart(c, api)
 			if err != nil {
 				return exitcode.Wrap(exitcode.FromHttpStatus(code), fmt.Errorf("failed to start batch ingestion pipeline: %w", err))
 			}
@@ -218,7 +218,7 @@ func newStartMainCmd(ctx context.Context) *cobra.Command {
 				},
 			}
 
-			code, err := cli.Apis().Pipe().StartRelevanceFashionRelevanceFashionMain(c, api)
+			code, err := cli.Apis().Pipe().RelevanceFashionMainStart(c, api)
 			if err != nil {
 				return exitcode.Wrap(exitcode.FromHttpStatus(code), fmt.Errorf("failed to start main pipeline: %w", err))
 			}

@@ -66,8 +66,8 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 	}
 }
 
-type IngestGetUrlId struct{}
+type IngestUrlGetId struct{}
 
-func (IngestGetUrlId) IngestGetUrl(ctx context.Context, api *Api) (int, error) {
-	panic("IngestzGetUrl not implemented: run 'go generate ./...'")
+func (IngestUrlGetId) IngestUrlGet(ctx context.Context, api *Api) (int, error) {
+	panic("IngestzUrlGet not implemented: run 'go generate ./...'")
 }

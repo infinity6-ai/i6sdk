@@ -57,8 +57,8 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 	}
 }
 
-type TfModelMetadataId struct{}
+type TfModelMetadataGetId struct{}
 
-func (TfModelMetadataId) TfModelMetadata(ctx context.Context, api *Api) (int, error) {
-	panic("TfzModelMetadata not implemented: run 'go generate ./...'")
+func (TfModelMetadataGetId) TfModelMetadataGet(ctx context.Context, api *Api) (int, error) {
+	panic("TfzModelMetadataGet not implemented: run 'go generate ./...'")
 }

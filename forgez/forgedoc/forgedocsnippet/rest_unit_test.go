@@ -42,9 +42,9 @@ Content-Type: application/json
 `, got.Http)
 	})
 
-	t.Run("user-auth-me: userz host, authorization header becomes the bearer token", func(t *testing.T) {
+	t.Run("user-auth-me-get: userz host, authorization header becomes the bearer token", func(t *testing.T) {
 		var c forgedocsnippet.Collector
-		got := c.Api(findApi(t, apis, "user-auth-me"))
+		got := c.Api(findApi(t, apis, "user-auth-me-get"))
 		require.NoError(t, c.Err())
 		require.Equal(t, "curl -X GET 'https://userz.app.rs.infinity6.ai/api/userz/auth/me' \\\n  -H \"Authorization: Bearer $I6_TOKEN\"\n", got.Curl)
 		require.Equal(t, "GET /api/userz/auth/me HTTP/1.1\nHost: userz.app.rs.infinity6.ai\nAuthorization: Bearer $I6_TOKEN\n", got.Http)

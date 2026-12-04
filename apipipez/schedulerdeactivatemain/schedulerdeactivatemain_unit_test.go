@@ -24,6 +24,6 @@ func TestUnitSchedulerDeactivateMainApi(t *testing.T) {
 	require.Equal(t, api.Req.Params.Dataset.Get(), apiCopy.Req.Params.Dataset.Get())
 
 	spec := api.ApiSpec()
-	require.Equal(t, "pipe-scheduler-deactivate-relevance-fashion-relevance-fashion-main", spec.Id)
+	require.Equal(t, "pipe-scheduler-relevance-fashion-main-deactivate", spec.Id)
 	require.Equal(t, "/api/pipe/dataset/{dataset}/scheduler/deactivate/relevance-fashion/relevance-fashion-main", spec.Path)
 }

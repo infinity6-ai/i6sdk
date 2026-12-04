@@ -80,8 +80,8 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 	}
 }
 
-type DatasetResultRelevanceFashionCatalogId struct{}
+type DatasetResultRelevanceFashionCatalogGetId struct{}
 
-func (DatasetResultRelevanceFashionCatalogId) DatasetResultRelevanceFashionCatalog(ctx context.Context, api *Api) (int, error) {
-	panic("DszResultRelevanceFashionCatalog not implemented: run 'go generate ./...'")
+func (DatasetResultRelevanceFashionCatalogGetId) DatasetResultRelevanceFashionCatalogGet(ctx context.Context, api *Api) (int, error) {
+	panic("DszResultRelevanceFashionCatalogGet not implemented: run 'go generate ./...'")
 }

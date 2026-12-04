@@ -91,7 +91,7 @@ func New(ctx context.Context) *cobra.Command {
 				},
 			}
 
-			status, err := cli.Apis().Dataset().ResultLastBatchSummary(c, api)
+			status, err := cli.Apis().Dataset().ResultLastBatchSummaryGet(c, api)
 			if err != nil {
 				return exitcode.Wrap(exitcode.General, fmt.Errorf("failed to get batch summary: %w", err))
 			}

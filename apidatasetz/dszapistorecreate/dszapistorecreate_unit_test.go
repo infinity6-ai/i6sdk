@@ -22,7 +22,7 @@ func TestUnitDszCreateStoreApi(t *testing.T) {
 	require.Equal(t, api.Req.Params.Dataset, apiCopy.Req.Params.Dataset)
 
 	spec := api.ApiSpec()
-	require.Equal(t, "dataset-create-store", spec.Id)
+	require.Equal(t, "dataset-store-create", spec.Id)
 
 	t.Run("Parse body JSON into ReqBody", func(t *testing.T) {
 		testApi := &dszapistorecreate.Api{}

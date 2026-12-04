@@ -59,15 +59,11 @@ import (
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapitokencheck"
 )
 
-func (a *DatasetApis) CreateCustomerPortal(ctx context.Context, api *dszapicustomerportalcreate.Api) (int, error) {
+func (a *DatasetApis) CustomerPortalCreate(ctx context.Context, api *dszapicustomerportalcreate.Api) (int, error) {
 	return a.Invoker(ctx, api)
 }
 
-func (a *DatasetApis) CreateStore(ctx context.Context, api *dszapistorecreate.Api) (int, error) {
-	return a.Invoker(ctx, api)
-}
-
-func (a *DatasetApis) DatasetSolutions(ctx context.Context, api *dszapidatasetsolutions.Api) (int, error) {
+func (a *DatasetApis) DatasetsList(ctx context.Context, api *dszapidatasetlist.Api) (int, error) {
 	return a.Invoker(ctx, api)
 }
 
@@ -75,39 +71,39 @@ func (a *DatasetApis) DomainGet(ctx context.Context, api *dszapidomainsolutionge
 	return a.Invoker(ctx, api)
 }
 
-func (a *DatasetApis) GetSubscription(ctx context.Context, api *dszapisubscriptionget.Api) (int, error) {
-	return a.Invoker(ctx, api)
-}
-
-func (a *DatasetApis) ListDatasets(ctx context.Context, api *dszapidatasetlist.Api) (int, error) {
-	return a.Invoker(ctx, api)
-}
-
-func (a *DatasetApis) ListPayments(ctx context.Context, api *dszapipaymentlist.Api) (int, error) {
-	return a.Invoker(ctx, api)
-}
-
-func (a *DatasetApis) ListPlans(ctx context.Context, api *dszapiplanlist.Api) (int, error) {
-	return a.Invoker(ctx, api)
-}
-
-func (a *DatasetApis) ListStores(ctx context.Context, api *dszapistorelist.Api) (int, error) {
-	return a.Invoker(ctx, api)
-}
-
 func (a *DatasetApis) ModelGet(ctx context.Context, api *dszapimodelget.Api) (int, error) {
 	return a.Invoker(ctx, api)
 }
 
-func (a *DatasetApis) ResultLastBatchSummary(ctx context.Context, api *dszapiloadresultbatchsummary.Api) (int, error) {
+func (a *DatasetApis) PaymentAutoRenewUpdate(ctx context.Context, api *dszapipaymentautorenewupdate.Api) (int, error) {
 	return a.Invoker(ctx, api)
 }
 
-func (a *DatasetApis) ResultRelevanceFashionCatalog(ctx context.Context, api *dszapiloadresultcatalog.Api) (int, error) {
+func (a *DatasetApis) PaymentsList(ctx context.Context, api *dszapipaymentlist.Api) (int, error) {
 	return a.Invoker(ctx, api)
 }
 
-func (a *DatasetApis) SignedUrl(ctx context.Context, api *dszapisignedurl.Api) (int, error) {
+func (a *DatasetApis) PlansList(ctx context.Context, api *dszapiplanlist.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *DatasetApis) ResultLastBatchSummaryGet(ctx context.Context, api *dszapiloadresultbatchsummary.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *DatasetApis) ResultRelevanceFashionCatalogGet(ctx context.Context, api *dszapiloadresultcatalog.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *DatasetApis) SignedUrlCreate(ctx context.Context, api *dszapisignedurl.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *DatasetApis) SolutionsList(ctx context.Context, api *dszapidatasetsolutions.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *DatasetApis) StoreCreate(ctx context.Context, api *dszapistorecreate.Api) (int, error) {
 	return a.Invoker(ctx, api)
 }
 
@@ -119,7 +115,19 @@ func (a *DatasetApis) StoreDisplayList(ctx context.Context, api *dszapistoredisp
 	return a.Invoker(ctx, api)
 }
 
-func (a *DatasetApis) StripeCheckout(ctx context.Context, api *dszapistripecheckout.Api) (int, error) {
+func (a *DatasetApis) StoreList(ctx context.Context, api *dszapistorelist.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *DatasetApis) StripeCheckoutCreate(ctx context.Context, api *dszapistripecheckout.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *DatasetApis) SubscriptionGet(ctx context.Context, api *dszapisubscriptionget.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *DatasetApis) SubscriptionPlanUpdate(ctx context.Context, api *dszapisubscriptionplanupdate.Api) (int, error) {
 	return a.Invoker(ctx, api)
 }
 
@@ -131,28 +139,15 @@ func (a *DatasetApis) TableList(ctx context.Context, api *dszapitablelist.Api) (
 	return a.Invoker(ctx, api)
 }
 
-func (a *DatasetApis) UpdatePaymentAutoRenew(ctx context.Context, api *dszapipaymentautorenewupdate.Api) (int, error) {
-	return a.Invoker(ctx, api)
-}
-
-func (a *DatasetApis) UpdateSubscriptionPlan(ctx context.Context, api *dszapisubscriptionplanupdate.Api) (int, error) {
-	return a.Invoker(ctx, api)
-}
-
 type DatasetSamples struct{}
 
-func (s DatasetSamples) CreateCustomerPortal() map[string]any {
+func (s DatasetSamples) CustomerPortalCreate() map[string]any {
 	res, _ := Sample(&dszapicustomerportalcreate.Api{}).(map[string]any)
 	return res
 }
 
-func (s DatasetSamples) CreateStore() map[string]any {
-	res, _ := Sample(&dszapistorecreate.Api{}).(map[string]any)
-	return res
-}
-
-func (s DatasetSamples) DatasetSolutions() map[string]any {
-	res, _ := Sample(&dszapidatasetsolutions.Api{}).(map[string]any)
+func (s DatasetSamples) DatasetsList() map[string]any {
+	res, _ := Sample(&dszapidatasetlist.Api{}).(map[string]any)
 	return res
 }
 
@@ -161,48 +156,48 @@ func (s DatasetSamples) DomainGet() map[string]any {
 	return res
 }
 
-func (s DatasetSamples) GetSubscription() map[string]any {
-	res, _ := Sample(&dszapisubscriptionget.Api{}).(map[string]any)
-	return res
-}
-
-func (s DatasetSamples) ListDatasets() map[string]any {
-	res, _ := Sample(&dszapidatasetlist.Api{}).(map[string]any)
-	return res
-}
-
-func (s DatasetSamples) ListPayments() map[string]any {
-	res, _ := Sample(&dszapipaymentlist.Api{}).(map[string]any)
-	return res
-}
-
-func (s DatasetSamples) ListPlans() map[string]any {
-	res, _ := Sample(&dszapiplanlist.Api{}).(map[string]any)
-	return res
-}
-
-func (s DatasetSamples) ListStores() map[string]any {
-	res, _ := Sample(&dszapistorelist.Api{}).(map[string]any)
-	return res
-}
-
 func (s DatasetSamples) ModelGet() map[string]any {
 	res, _ := Sample(&dszapimodelget.Api{}).(map[string]any)
 	return res
 }
 
-func (s DatasetSamples) ResultLastBatchSummary() map[string]any {
+func (s DatasetSamples) PaymentAutoRenewUpdate() map[string]any {
+	res, _ := Sample(&dszapipaymentautorenewupdate.Api{}).(map[string]any)
+	return res
+}
+
+func (s DatasetSamples) PaymentsList() map[string]any {
+	res, _ := Sample(&dszapipaymentlist.Api{}).(map[string]any)
+	return res
+}
+
+func (s DatasetSamples) PlansList() map[string]any {
+	res, _ := Sample(&dszapiplanlist.Api{}).(map[string]any)
+	return res
+}
+
+func (s DatasetSamples) ResultLastBatchSummaryGet() map[string]any {
 	res, _ := Sample(&dszapiloadresultbatchsummary.Api{}).(map[string]any)
 	return res
 }
 
-func (s DatasetSamples) ResultRelevanceFashionCatalog() map[string]any {
+func (s DatasetSamples) ResultRelevanceFashionCatalogGet() map[string]any {
 	res, _ := Sample(&dszapiloadresultcatalog.Api{}).(map[string]any)
 	return res
 }
 
-func (s DatasetSamples) SignedUrl() map[string]any {
+func (s DatasetSamples) SignedUrlCreate() map[string]any {
 	res, _ := Sample(&dszapisignedurl.Api{}).(map[string]any)
+	return res
+}
+
+func (s DatasetSamples) SolutionsList() map[string]any {
+	res, _ := Sample(&dszapidatasetsolutions.Api{}).(map[string]any)
+	return res
+}
+
+func (s DatasetSamples) StoreCreate() map[string]any {
+	res, _ := Sample(&dszapistorecreate.Api{}).(map[string]any)
 	return res
 }
 
@@ -216,8 +211,23 @@ func (s DatasetSamples) StoreDisplayList() map[string]any {
 	return res
 }
 
-func (s DatasetSamples) StripeCheckout() map[string]any {
+func (s DatasetSamples) StoreList() map[string]any {
+	res, _ := Sample(&dszapistorelist.Api{}).(map[string]any)
+	return res
+}
+
+func (s DatasetSamples) StripeCheckoutCreate() map[string]any {
 	res, _ := Sample(&dszapistripecheckout.Api{}).(map[string]any)
+	return res
+}
+
+func (s DatasetSamples) SubscriptionGet() map[string]any {
+	res, _ := Sample(&dszapisubscriptionget.Api{}).(map[string]any)
+	return res
+}
+
+func (s DatasetSamples) SubscriptionPlanUpdate() map[string]any {
+	res, _ := Sample(&dszapisubscriptionplanupdate.Api{}).(map[string]any)
 	return res
 }
 
@@ -231,16 +241,6 @@ func (s DatasetSamples) TableList() map[string]any {
 	return res
 }
 
-func (s DatasetSamples) UpdatePaymentAutoRenew() map[string]any {
-	res, _ := Sample(&dszapipaymentautorenewupdate.Api{}).(map[string]any)
-	return res
-}
-
-func (s DatasetSamples) UpdateSubscriptionPlan() map[string]any {
-	res, _ := Sample(&dszapisubscriptionplanupdate.Api{}).(map[string]any)
-	return res
-}
-
 func (a *DatasetApis) Samples() DatasetSamples {
 	return a.samples
 }
@@ -248,33 +248,29 @@ func (a *DatasetApis) Samples() DatasetSamples {
 func (a *DatasetApis) Apis() []apiz.Api {
 	return []apiz.Api{
 		&dszapicustomerportalcreate.Api{},
-		&dszapistorecreate.Api{},
-		&dszapidatasetsolutions.Api{},
-		&dszapidomainsolutionget.Api{},
-		&dszapisubscriptionget.Api{},
 		&dszapidatasetlist.Api{},
+		&dszapidomainsolutionget.Api{},
+		&dszapimodelget.Api{},
+		&dszapipaymentautorenewupdate.Api{},
 		&dszapipaymentlist.Api{},
 		&dszapiplanlist.Api{},
-		&dszapistorelist.Api{},
-		&dszapimodelget.Api{},
 		&dszapiloadresultbatchsummary.Api{},
 		&dszapiloadresultcatalog.Api{},
 		&dszapisignedurl.Api{},
+		&dszapidatasetsolutions.Api{},
+		&dszapistorecreate.Api{},
 		&dszapistoredisplaycreate.Api{},
 		&dszapistoredisplaylist.Api{},
+		&dszapistorelist.Api{},
 		&dszapistripecheckout.Api{},
+		&dszapisubscriptionget.Api{},
+		&dszapisubscriptionplanupdate.Api{},
 		&dszapitableget.Api{},
 		&dszapitablelist.Api{},
-		&dszapipaymentautorenewupdate.Api{},
-		&dszapisubscriptionplanupdate.Api{},
 	}
 }
 
-func (a *IngestApis) GetUrl(ctx context.Context, api *ingestzapigeturl.Api) (int, error) {
-	return a.Invoker(ctx, api)
-}
-
-func (a *IngestApis) LastBatchSummary(ctx context.Context, api *ingestzapibatchsummary.Api) (int, error) {
+func (a *IngestApis) LastBatchSummaryGet(ctx context.Context, api *ingestzapibatchsummary.Api) (int, error) {
 	return a.Invoker(ctx, api)
 }
 
@@ -286,14 +282,13 @@ func (a *IngestApis) StreamRelevanceFashionEvent(ctx context.Context, api *inges
 	return a.Invoker(ctx, api)
 }
 
-type IngestSamples struct{}
-
-func (s IngestSamples) GetUrl() map[string]any {
-	res, _ := Sample(&ingestzapigeturl.Api{}).(map[string]any)
-	return res
+func (a *IngestApis) UrlGet(ctx context.Context, api *ingestzapigeturl.Api) (int, error) {
+	return a.Invoker(ctx, api)
 }
 
-func (s IngestSamples) LastBatchSummary() map[string]any {
+type IngestSamples struct{}
+
+func (s IngestSamples) LastBatchSummaryGet() map[string]any {
 	res, _ := Sample(&ingestzapibatchsummary.Api{}).(map[string]any)
 	return res
 }
@@ -308,16 +303,21 @@ func (s IngestSamples) StreamRelevanceFashionEvent() map[string]any {
 	return res
 }
 
+func (s IngestSamples) UrlGet() map[string]any {
+	res, _ := Sample(&ingestzapigeturl.Api{}).(map[string]any)
+	return res
+}
+
 func (a *IngestApis) Samples() IngestSamples {
 	return a.samples
 }
 
 func (a *IngestApis) Apis() []apiz.Api {
 	return []apiz.Api{
-		&ingestzapigeturl.Api{},
 		&ingestzapibatchsummary.Api{},
 		&ingestzapistreamcatalog.Api{},
 		&ingestzapistreamevent.Api{},
+		&ingestzapigeturl.Api{},
 	}
 }
 
@@ -329,11 +329,11 @@ func (a *PipeApis) List(ctx context.Context, api *pipezlist.Api) (int, error) {
 	return a.Invoker(ctx, api)
 }
 
-func (a *PipeApis) SchedulerActivateRelevanceFashionRelevanceFashionMain(ctx context.Context, api *scheduleractivatemain.Api) (int, error) {
+func (a *PipeApis) RelevanceFashionBatchIngestStart(ctx context.Context, api *pipezstartbatchingest.Api) (int, error) {
 	return a.Invoker(ctx, api)
 }
 
-func (a *PipeApis) SchedulerDeactivateRelevanceFashionRelevanceFashionMain(ctx context.Context, api *schedulerdeactivatemain.Api) (int, error) {
+func (a *PipeApis) RelevanceFashionMainStart(ctx context.Context, api *pipezstartmain.Api) (int, error) {
 	return a.Invoker(ctx, api)
 }
 
@@ -341,11 +341,11 @@ func (a *PipeApis) SchedulerList(ctx context.Context, api *schedulerlist.Api) (i
 	return a.Invoker(ctx, api)
 }
 
-func (a *PipeApis) StartRelevanceFashionRelevanceFashionBatchIngest(ctx context.Context, api *pipezstartbatchingest.Api) (int, error) {
+func (a *PipeApis) SchedulerRelevanceFashionMainActivate(ctx context.Context, api *scheduleractivatemain.Api) (int, error) {
 	return a.Invoker(ctx, api)
 }
 
-func (a *PipeApis) StartRelevanceFashionRelevanceFashionMain(ctx context.Context, api *pipezstartmain.Api) (int, error) {
+func (a *PipeApis) SchedulerRelevanceFashionMainDeactivate(ctx context.Context, api *schedulerdeactivatemain.Api) (int, error) {
 	return a.Invoker(ctx, api)
 }
 
@@ -361,13 +361,13 @@ func (s PipeSamples) List() map[string]any {
 	return res
 }
 
-func (s PipeSamples) SchedulerActivateRelevanceFashionRelevanceFashionMain() map[string]any {
-	res, _ := Sample(&scheduleractivatemain.Api{}).(map[string]any)
+func (s PipeSamples) RelevanceFashionBatchIngestStart() map[string]any {
+	res, _ := Sample(&pipezstartbatchingest.Api{}).(map[string]any)
 	return res
 }
 
-func (s PipeSamples) SchedulerDeactivateRelevanceFashionRelevanceFashionMain() map[string]any {
-	res, _ := Sample(&schedulerdeactivatemain.Api{}).(map[string]any)
+func (s PipeSamples) RelevanceFashionMainStart() map[string]any {
+	res, _ := Sample(&pipezstartmain.Api{}).(map[string]any)
 	return res
 }
 
@@ -376,13 +376,13 @@ func (s PipeSamples) SchedulerList() map[string]any {
 	return res
 }
 
-func (s PipeSamples) StartRelevanceFashionRelevanceFashionBatchIngest() map[string]any {
-	res, _ := Sample(&pipezstartbatchingest.Api{}).(map[string]any)
+func (s PipeSamples) SchedulerRelevanceFashionMainActivate() map[string]any {
+	res, _ := Sample(&scheduleractivatemain.Api{}).(map[string]any)
 	return res
 }
 
-func (s PipeSamples) StartRelevanceFashionRelevanceFashionMain() map[string]any {
-	res, _ := Sample(&pipezstartmain.Api{}).(map[string]any)
+func (s PipeSamples) SchedulerRelevanceFashionMainDeactivate() map[string]any {
+	res, _ := Sample(&schedulerdeactivatemain.Api{}).(map[string]any)
 	return res
 }
 
@@ -394,15 +394,15 @@ func (a *PipeApis) Apis() []apiz.Api {
 	return []apiz.Api{
 		&pipezget.Api{},
 		&pipezlist.Api{},
-		&scheduleractivatemain.Api{},
-		&schedulerdeactivatemain.Api{},
-		&schedulerlist.Api{},
 		&pipezstartbatchingest.Api{},
 		&pipezstartmain.Api{},
+		&schedulerlist.Api{},
+		&scheduleractivatemain.Api{},
+		&schedulerdeactivatemain.Api{},
 	}
 }
 
-func (a *TfApis) ModelMetadata(ctx context.Context, api *tfzapimodelmetadata.Api) (int, error) {
+func (a *TfApis) ModelMetadataGet(ctx context.Context, api *tfzapimodelmetadata.Api) (int, error) {
 	return a.Invoker(ctx, api)
 }
 
@@ -412,7 +412,7 @@ func (a *TfApis) ModelPredict(ctx context.Context, api *tfzapimodelpredict.Api) 
 
 type TfSamples struct{}
 
-func (s TfSamples) ModelMetadata() map[string]any {
+func (s TfSamples) ModelMetadataGet() map[string]any {
 	res, _ := Sample(&tfzapimodelmetadata.Api{}).(map[string]any)
 	return res
 }
@@ -433,11 +433,11 @@ func (a *TfApis) Apis() []apiz.Api {
 	}
 }
 
-func (a *UserApis) AuthDeviceCode(ctx context.Context, api *userapiauthdevicecode.Api) (int, error) {
+func (a *UserApis) AuthDeviceCodeCreate(ctx context.Context, api *userapiauthdevicecode.Api) (int, error) {
 	return a.Invoker(ctx, api)
 }
 
-func (a *UserApis) AuthDeviceToken(ctx context.Context, api *userapiauthdevicetoken.Api) (int, error) {
+func (a *UserApis) AuthDeviceTokenCreate(ctx context.Context, api *userapiauthdevicetoken.Api) (int, error) {
 	return a.Invoker(ctx, api)
 }
 
@@ -445,7 +445,7 @@ func (a *UserApis) AuthExchange(ctx context.Context, api *userapiauthexchange.Ap
 	return a.Invoker(ctx, api)
 }
 
-func (a *UserApis) AuthGoogle(ctx context.Context, api *userapiauthgoogle.Api) (int, error) {
+func (a *UserApis) AuthGoogleSignin(ctx context.Context, api *userapiauthgoogle.Api) (int, error) {
 	return a.Invoker(ctx, api)
 }
 
@@ -453,7 +453,7 @@ func (a *UserApis) AuthLogout(ctx context.Context, api *userapiauthlogout.Api) (
 	return a.Invoker(ctx, api)
 }
 
-func (a *UserApis) AuthMe(ctx context.Context, api *userapiauthme.Api) (int, error) {
+func (a *UserApis) AuthMeGet(ctx context.Context, api *userapiauthme.Api) (int, error) {
 	return a.Invoker(ctx, api)
 }
 
@@ -473,7 +473,7 @@ func (a *UserApis) AuthRefresh(ctx context.Context, api *userapiauthrefresh.Api)
 	return a.Invoker(ctx, api)
 }
 
-func (a *UserApis) ConfSettings(ctx context.Context, api *userapiconfsettings.Api) (int, error) {
+func (a *UserApis) ConfSettingsGet(ctx context.Context, api *userapiconfsettings.Api) (int, error) {
 	return a.Invoker(ctx, api)
 }
 
@@ -507,12 +507,12 @@ func (a *UserApis) TokenCheck(ctx context.Context, api *userapitokencheck.Api) (
 
 type UserSamples struct{}
 
-func (s UserSamples) AuthDeviceCode() map[string]any {
+func (s UserSamples) AuthDeviceCodeCreate() map[string]any {
 	res, _ := Sample(&userapiauthdevicecode.Api{}).(map[string]any)
 	return res
 }
 
-func (s UserSamples) AuthDeviceToken() map[string]any {
+func (s UserSamples) AuthDeviceTokenCreate() map[string]any {
 	res, _ := Sample(&userapiauthdevicetoken.Api{}).(map[string]any)
 	return res
 }
@@ -522,7 +522,7 @@ func (s UserSamples) AuthExchange() map[string]any {
 	return res
 }
 
-func (s UserSamples) AuthGoogle() map[string]any {
+func (s UserSamples) AuthGoogleSignin() map[string]any {
 	res, _ := Sample(&userapiauthgoogle.Api{}).(map[string]any)
 	return res
 }
@@ -532,7 +532,7 @@ func (s UserSamples) AuthLogout() map[string]any {
 	return res
 }
 
-func (s UserSamples) AuthMe() map[string]any {
+func (s UserSamples) AuthMeGet() map[string]any {
 	res, _ := Sample(&userapiauthme.Api{}).(map[string]any)
 	return res
 }
@@ -557,7 +557,7 @@ func (s UserSamples) AuthRefresh() map[string]any {
 	return res
 }
 
-func (s UserSamples) ConfSettings() map[string]any {
+func (s UserSamples) ConfSettingsGet() map[string]any {
 	res, _ := Sample(&userapiconfsettings.Api{}).(map[string]any)
 	return res
 }
@@ -706,56 +706,52 @@ func (a *SdkApis) List() []apiz.Api {
 	return list
 }
 
-func (a *SdkApis) DatasetCreateCustomerPortal(ctx context.Context, api *dszapicustomerportalcreate.Api) (int, error) {
-	return a.Dataset().CreateCustomerPortal(ctx, api)
+func (a *SdkApis) DatasetCustomerPortalCreate(ctx context.Context, api *dszapicustomerportalcreate.Api) (int, error) {
+	return a.Dataset().CustomerPortalCreate(ctx, api)
 }
 
-func (a *SdkApis) DatasetCreateStore(ctx context.Context, api *dszapistorecreate.Api) (int, error) {
-	return a.Dataset().CreateStore(ctx, api)
-}
-
-func (a *SdkApis) DatasetDatasetSolutions(ctx context.Context, api *dszapidatasetsolutions.Api) (int, error) {
-	return a.Dataset().DatasetSolutions(ctx, api)
+func (a *SdkApis) DatasetDatasetsList(ctx context.Context, api *dszapidatasetlist.Api) (int, error) {
+	return a.Dataset().DatasetsList(ctx, api)
 }
 
 func (a *SdkApis) DatasetDomainGet(ctx context.Context, api *dszapidomainsolutionget.Api) (int, error) {
 	return a.Dataset().DomainGet(ctx, api)
 }
 
-func (a *SdkApis) DatasetGetSubscription(ctx context.Context, api *dszapisubscriptionget.Api) (int, error) {
-	return a.Dataset().GetSubscription(ctx, api)
-}
-
-func (a *SdkApis) DatasetListDatasets(ctx context.Context, api *dszapidatasetlist.Api) (int, error) {
-	return a.Dataset().ListDatasets(ctx, api)
-}
-
-func (a *SdkApis) DatasetListPayments(ctx context.Context, api *dszapipaymentlist.Api) (int, error) {
-	return a.Dataset().ListPayments(ctx, api)
-}
-
-func (a *SdkApis) DatasetListPlans(ctx context.Context, api *dszapiplanlist.Api) (int, error) {
-	return a.Dataset().ListPlans(ctx, api)
-}
-
-func (a *SdkApis) DatasetListStores(ctx context.Context, api *dszapistorelist.Api) (int, error) {
-	return a.Dataset().ListStores(ctx, api)
-}
-
 func (a *SdkApis) DatasetModelGet(ctx context.Context, api *dszapimodelget.Api) (int, error) {
 	return a.Dataset().ModelGet(ctx, api)
 }
 
-func (a *SdkApis) DatasetResultLastBatchSummary(ctx context.Context, api *dszapiloadresultbatchsummary.Api) (int, error) {
-	return a.Dataset().ResultLastBatchSummary(ctx, api)
+func (a *SdkApis) DatasetPaymentAutoRenewUpdate(ctx context.Context, api *dszapipaymentautorenewupdate.Api) (int, error) {
+	return a.Dataset().PaymentAutoRenewUpdate(ctx, api)
 }
 
-func (a *SdkApis) DatasetResultRelevanceFashionCatalog(ctx context.Context, api *dszapiloadresultcatalog.Api) (int, error) {
-	return a.Dataset().ResultRelevanceFashionCatalog(ctx, api)
+func (a *SdkApis) DatasetPaymentsList(ctx context.Context, api *dszapipaymentlist.Api) (int, error) {
+	return a.Dataset().PaymentsList(ctx, api)
 }
 
-func (a *SdkApis) DatasetSignedUrl(ctx context.Context, api *dszapisignedurl.Api) (int, error) {
-	return a.Dataset().SignedUrl(ctx, api)
+func (a *SdkApis) DatasetPlansList(ctx context.Context, api *dszapiplanlist.Api) (int, error) {
+	return a.Dataset().PlansList(ctx, api)
+}
+
+func (a *SdkApis) DatasetResultLastBatchSummaryGet(ctx context.Context, api *dszapiloadresultbatchsummary.Api) (int, error) {
+	return a.Dataset().ResultLastBatchSummaryGet(ctx, api)
+}
+
+func (a *SdkApis) DatasetResultRelevanceFashionCatalogGet(ctx context.Context, api *dszapiloadresultcatalog.Api) (int, error) {
+	return a.Dataset().ResultRelevanceFashionCatalogGet(ctx, api)
+}
+
+func (a *SdkApis) DatasetSignedUrlCreate(ctx context.Context, api *dszapisignedurl.Api) (int, error) {
+	return a.Dataset().SignedUrlCreate(ctx, api)
+}
+
+func (a *SdkApis) DatasetSolutionsList(ctx context.Context, api *dszapidatasetsolutions.Api) (int, error) {
+	return a.Dataset().SolutionsList(ctx, api)
+}
+
+func (a *SdkApis) DatasetStoreCreate(ctx context.Context, api *dszapistorecreate.Api) (int, error) {
+	return a.Dataset().StoreCreate(ctx, api)
 }
 
 func (a *SdkApis) DatasetStoreDisplayCreate(ctx context.Context, api *dszapistoredisplaycreate.Api) (int, error) {
@@ -766,8 +762,20 @@ func (a *SdkApis) DatasetStoreDisplayList(ctx context.Context, api *dszapistored
 	return a.Dataset().StoreDisplayList(ctx, api)
 }
 
-func (a *SdkApis) DatasetStripeCheckout(ctx context.Context, api *dszapistripecheckout.Api) (int, error) {
-	return a.Dataset().StripeCheckout(ctx, api)
+func (a *SdkApis) DatasetStoreList(ctx context.Context, api *dszapistorelist.Api) (int, error) {
+	return a.Dataset().StoreList(ctx, api)
+}
+
+func (a *SdkApis) DatasetStripeCheckoutCreate(ctx context.Context, api *dszapistripecheckout.Api) (int, error) {
+	return a.Dataset().StripeCheckoutCreate(ctx, api)
+}
+
+func (a *SdkApis) DatasetSubscriptionGet(ctx context.Context, api *dszapisubscriptionget.Api) (int, error) {
+	return a.Dataset().SubscriptionGet(ctx, api)
+}
+
+func (a *SdkApis) DatasetSubscriptionPlanUpdate(ctx context.Context, api *dszapisubscriptionplanupdate.Api) (int, error) {
+	return a.Dataset().SubscriptionPlanUpdate(ctx, api)
 }
 
 func (a *SdkApis) DatasetTableGet(ctx context.Context, api *dszapitableget.Api) (int, error) {
@@ -778,20 +786,8 @@ func (a *SdkApis) DatasetTableList(ctx context.Context, api *dszapitablelist.Api
 	return a.Dataset().TableList(ctx, api)
 }
 
-func (a *SdkApis) DatasetUpdatePaymentAutoRenew(ctx context.Context, api *dszapipaymentautorenewupdate.Api) (int, error) {
-	return a.Dataset().UpdatePaymentAutoRenew(ctx, api)
-}
-
-func (a *SdkApis) DatasetUpdateSubscriptionPlan(ctx context.Context, api *dszapisubscriptionplanupdate.Api) (int, error) {
-	return a.Dataset().UpdateSubscriptionPlan(ctx, api)
-}
-
-func (a *SdkApis) IngestGetUrl(ctx context.Context, api *ingestzapigeturl.Api) (int, error) {
-	return a.Ingest().GetUrl(ctx, api)
-}
-
-func (a *SdkApis) IngestLastBatchSummary(ctx context.Context, api *ingestzapibatchsummary.Api) (int, error) {
-	return a.Ingest().LastBatchSummary(ctx, api)
+func (a *SdkApis) IngestLastBatchSummaryGet(ctx context.Context, api *ingestzapibatchsummary.Api) (int, error) {
+	return a.Ingest().LastBatchSummaryGet(ctx, api)
 }
 
 func (a *SdkApis) IngestStreamRelevanceFashionCatalog(ctx context.Context, api *ingestzapistreamcatalog.Api) (int, error) {
@@ -802,6 +798,10 @@ func (a *SdkApis) IngestStreamRelevanceFashionEvent(ctx context.Context, api *in
 	return a.Ingest().StreamRelevanceFashionEvent(ctx, api)
 }
 
+func (a *SdkApis) IngestUrlGet(ctx context.Context, api *ingestzapigeturl.Api) (int, error) {
+	return a.Ingest().UrlGet(ctx, api)
+}
+
 func (a *SdkApis) PipeGet(ctx context.Context, api *pipezget.Api) (int, error) {
 	return a.Pipe().Get(ctx, api)
 }
@@ -810,56 +810,56 @@ func (a *SdkApis) PipeList(ctx context.Context, api *pipezlist.Api) (int, error)
 	return a.Pipe().List(ctx, api)
 }
 
-func (a *SdkApis) PipeSchedulerActivateRelevanceFashionRelevanceFashionMain(ctx context.Context, api *scheduleractivatemain.Api) (int, error) {
-	return a.Pipe().SchedulerActivateRelevanceFashionRelevanceFashionMain(ctx, api)
+func (a *SdkApis) PipeRelevanceFashionBatchIngestStart(ctx context.Context, api *pipezstartbatchingest.Api) (int, error) {
+	return a.Pipe().RelevanceFashionBatchIngestStart(ctx, api)
 }
 
-func (a *SdkApis) PipeSchedulerDeactivateRelevanceFashionRelevanceFashionMain(ctx context.Context, api *schedulerdeactivatemain.Api) (int, error) {
-	return a.Pipe().SchedulerDeactivateRelevanceFashionRelevanceFashionMain(ctx, api)
+func (a *SdkApis) PipeRelevanceFashionMainStart(ctx context.Context, api *pipezstartmain.Api) (int, error) {
+	return a.Pipe().RelevanceFashionMainStart(ctx, api)
 }
 
 func (a *SdkApis) PipeSchedulerList(ctx context.Context, api *schedulerlist.Api) (int, error) {
 	return a.Pipe().SchedulerList(ctx, api)
 }
 
-func (a *SdkApis) PipeStartRelevanceFashionRelevanceFashionBatchIngest(ctx context.Context, api *pipezstartbatchingest.Api) (int, error) {
-	return a.Pipe().StartRelevanceFashionRelevanceFashionBatchIngest(ctx, api)
+func (a *SdkApis) PipeSchedulerRelevanceFashionMainActivate(ctx context.Context, api *scheduleractivatemain.Api) (int, error) {
+	return a.Pipe().SchedulerRelevanceFashionMainActivate(ctx, api)
 }
 
-func (a *SdkApis) PipeStartRelevanceFashionRelevanceFashionMain(ctx context.Context, api *pipezstartmain.Api) (int, error) {
-	return a.Pipe().StartRelevanceFashionRelevanceFashionMain(ctx, api)
+func (a *SdkApis) PipeSchedulerRelevanceFashionMainDeactivate(ctx context.Context, api *schedulerdeactivatemain.Api) (int, error) {
+	return a.Pipe().SchedulerRelevanceFashionMainDeactivate(ctx, api)
 }
 
-func (a *SdkApis) TfModelMetadata(ctx context.Context, api *tfzapimodelmetadata.Api) (int, error) {
-	return a.Tf().ModelMetadata(ctx, api)
+func (a *SdkApis) TfModelMetadataGet(ctx context.Context, api *tfzapimodelmetadata.Api) (int, error) {
+	return a.Tf().ModelMetadataGet(ctx, api)
 }
 
 func (a *SdkApis) TfModelPredict(ctx context.Context, api *tfzapimodelpredict.Api) (int, error) {
 	return a.Tf().ModelPredict(ctx, api)
 }
 
-func (a *SdkApis) UserAuthDeviceCode(ctx context.Context, api *userapiauthdevicecode.Api) (int, error) {
-	return a.User().AuthDeviceCode(ctx, api)
+func (a *SdkApis) UserAuthDeviceCodeCreate(ctx context.Context, api *userapiauthdevicecode.Api) (int, error) {
+	return a.User().AuthDeviceCodeCreate(ctx, api)
 }
 
-func (a *SdkApis) UserAuthDeviceToken(ctx context.Context, api *userapiauthdevicetoken.Api) (int, error) {
-	return a.User().AuthDeviceToken(ctx, api)
+func (a *SdkApis) UserAuthDeviceTokenCreate(ctx context.Context, api *userapiauthdevicetoken.Api) (int, error) {
+	return a.User().AuthDeviceTokenCreate(ctx, api)
 }
 
 func (a *SdkApis) UserAuthExchange(ctx context.Context, api *userapiauthexchange.Api) (int, error) {
 	return a.User().AuthExchange(ctx, api)
 }
 
-func (a *SdkApis) UserAuthGoogle(ctx context.Context, api *userapiauthgoogle.Api) (int, error) {
-	return a.User().AuthGoogle(ctx, api)
+func (a *SdkApis) UserAuthGoogleSignin(ctx context.Context, api *userapiauthgoogle.Api) (int, error) {
+	return a.User().AuthGoogleSignin(ctx, api)
 }
 
 func (a *SdkApis) UserAuthLogout(ctx context.Context, api *userapiauthlogout.Api) (int, error) {
 	return a.User().AuthLogout(ctx, api)
 }
 
-func (a *SdkApis) UserAuthMe(ctx context.Context, api *userapiauthme.Api) (int, error) {
-	return a.User().AuthMe(ctx, api)
+func (a *SdkApis) UserAuthMeGet(ctx context.Context, api *userapiauthme.Api) (int, error) {
+	return a.User().AuthMeGet(ctx, api)
 }
 
 func (a *SdkApis) UserAuthPasswordReset(ctx context.Context, api *userapiauthpasswordreset.Api) (int, error) {
@@ -878,8 +878,8 @@ func (a *SdkApis) UserAuthRefresh(ctx context.Context, api *userapiauthrefresh.A
 	return a.User().AuthRefresh(ctx, api)
 }
 
-func (a *SdkApis) UserConfSettings(ctx context.Context, api *userapiconfsettings.Api) (int, error) {
-	return a.User().ConfSettings(ctx, api)
+func (a *SdkApis) UserConfSettingsGet(ctx context.Context, api *userapiconfsettings.Api) (int, error) {
+	return a.User().ConfSettingsGet(ctx, api)
 }
 
 func (a *SdkApis) UserDatasetTokenAccessAttenuate(ctx context.Context, api *userapidatasettokenaccessattenuate.Api) (int, error) {
@@ -912,18 +912,13 @@ func (a *SdkApis) UserTokenCheck(ctx context.Context, api *userapitokencheck.Api
 
 type ApiSamples struct{}
 
-func (s ApiSamples) DatasetCreateCustomerPortal() map[string]any {
+func (s ApiSamples) DatasetCustomerPortalCreate() map[string]any {
 	res, _ := Sample(&dszapicustomerportalcreate.Api{}).(map[string]any)
 	return res
 }
 
-func (s ApiSamples) DatasetCreateStore() map[string]any {
-	res, _ := Sample(&dszapistorecreate.Api{}).(map[string]any)
-	return res
-}
-
-func (s ApiSamples) DatasetDatasetSolutions() map[string]any {
-	res, _ := Sample(&dszapidatasetsolutions.Api{}).(map[string]any)
+func (s ApiSamples) DatasetDatasetsList() map[string]any {
+	res, _ := Sample(&dszapidatasetlist.Api{}).(map[string]any)
 	return res
 }
 
@@ -932,48 +927,48 @@ func (s ApiSamples) DatasetDomainGet() map[string]any {
 	return res
 }
 
-func (s ApiSamples) DatasetGetSubscription() map[string]any {
-	res, _ := Sample(&dszapisubscriptionget.Api{}).(map[string]any)
-	return res
-}
-
-func (s ApiSamples) DatasetListDatasets() map[string]any {
-	res, _ := Sample(&dszapidatasetlist.Api{}).(map[string]any)
-	return res
-}
-
-func (s ApiSamples) DatasetListPayments() map[string]any {
-	res, _ := Sample(&dszapipaymentlist.Api{}).(map[string]any)
-	return res
-}
-
-func (s ApiSamples) DatasetListPlans() map[string]any {
-	res, _ := Sample(&dszapiplanlist.Api{}).(map[string]any)
-	return res
-}
-
-func (s ApiSamples) DatasetListStores() map[string]any {
-	res, _ := Sample(&dszapistorelist.Api{}).(map[string]any)
-	return res
-}
-
 func (s ApiSamples) DatasetModelGet() map[string]any {
 	res, _ := Sample(&dszapimodelget.Api{}).(map[string]any)
 	return res
 }
 
-func (s ApiSamples) DatasetResultLastBatchSummary() map[string]any {
+func (s ApiSamples) DatasetPaymentAutoRenewUpdate() map[string]any {
+	res, _ := Sample(&dszapipaymentautorenewupdate.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) DatasetPaymentsList() map[string]any {
+	res, _ := Sample(&dszapipaymentlist.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) DatasetPlansList() map[string]any {
+	res, _ := Sample(&dszapiplanlist.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) DatasetResultLastBatchSummaryGet() map[string]any {
 	res, _ := Sample(&dszapiloadresultbatchsummary.Api{}).(map[string]any)
 	return res
 }
 
-func (s ApiSamples) DatasetResultRelevanceFashionCatalog() map[string]any {
+func (s ApiSamples) DatasetResultRelevanceFashionCatalogGet() map[string]any {
 	res, _ := Sample(&dszapiloadresultcatalog.Api{}).(map[string]any)
 	return res
 }
 
-func (s ApiSamples) DatasetSignedUrl() map[string]any {
+func (s ApiSamples) DatasetSignedUrlCreate() map[string]any {
 	res, _ := Sample(&dszapisignedurl.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) DatasetSolutionsList() map[string]any {
+	res, _ := Sample(&dszapidatasetsolutions.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) DatasetStoreCreate() map[string]any {
+	res, _ := Sample(&dszapistorecreate.Api{}).(map[string]any)
 	return res
 }
 
@@ -987,8 +982,23 @@ func (s ApiSamples) DatasetStoreDisplayList() map[string]any {
 	return res
 }
 
-func (s ApiSamples) DatasetStripeCheckout() map[string]any {
+func (s ApiSamples) DatasetStoreList() map[string]any {
+	res, _ := Sample(&dszapistorelist.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) DatasetStripeCheckoutCreate() map[string]any {
 	res, _ := Sample(&dszapistripecheckout.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) DatasetSubscriptionGet() map[string]any {
+	res, _ := Sample(&dszapisubscriptionget.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) DatasetSubscriptionPlanUpdate() map[string]any {
+	res, _ := Sample(&dszapisubscriptionplanupdate.Api{}).(map[string]any)
 	return res
 }
 
@@ -1002,22 +1012,7 @@ func (s ApiSamples) DatasetTableList() map[string]any {
 	return res
 }
 
-func (s ApiSamples) DatasetUpdatePaymentAutoRenew() map[string]any {
-	res, _ := Sample(&dszapipaymentautorenewupdate.Api{}).(map[string]any)
-	return res
-}
-
-func (s ApiSamples) DatasetUpdateSubscriptionPlan() map[string]any {
-	res, _ := Sample(&dszapisubscriptionplanupdate.Api{}).(map[string]any)
-	return res
-}
-
-func (s ApiSamples) IngestGetUrl() map[string]any {
-	res, _ := Sample(&ingestzapigeturl.Api{}).(map[string]any)
-	return res
-}
-
-func (s ApiSamples) IngestLastBatchSummary() map[string]any {
+func (s ApiSamples) IngestLastBatchSummaryGet() map[string]any {
 	res, _ := Sample(&ingestzapibatchsummary.Api{}).(map[string]any)
 	return res
 }
@@ -1032,6 +1027,11 @@ func (s ApiSamples) IngestStreamRelevanceFashionEvent() map[string]any {
 	return res
 }
 
+func (s ApiSamples) IngestUrlGet() map[string]any {
+	res, _ := Sample(&ingestzapigeturl.Api{}).(map[string]any)
+	return res
+}
+
 func (s ApiSamples) PipeGet() map[string]any {
 	res, _ := Sample(&pipezget.Api{}).(map[string]any)
 	return res
@@ -1042,13 +1042,13 @@ func (s ApiSamples) PipeList() map[string]any {
 	return res
 }
 
-func (s ApiSamples) PipeSchedulerActivateRelevanceFashionRelevanceFashionMain() map[string]any {
-	res, _ := Sample(&scheduleractivatemain.Api{}).(map[string]any)
+func (s ApiSamples) PipeRelevanceFashionBatchIngestStart() map[string]any {
+	res, _ := Sample(&pipezstartbatchingest.Api{}).(map[string]any)
 	return res
 }
 
-func (s ApiSamples) PipeSchedulerDeactivateRelevanceFashionRelevanceFashionMain() map[string]any {
-	res, _ := Sample(&schedulerdeactivatemain.Api{}).(map[string]any)
+func (s ApiSamples) PipeRelevanceFashionMainStart() map[string]any {
+	res, _ := Sample(&pipezstartmain.Api{}).(map[string]any)
 	return res
 }
 
@@ -1057,17 +1057,17 @@ func (s ApiSamples) PipeSchedulerList() map[string]any {
 	return res
 }
 
-func (s ApiSamples) PipeStartRelevanceFashionRelevanceFashionBatchIngest() map[string]any {
-	res, _ := Sample(&pipezstartbatchingest.Api{}).(map[string]any)
+func (s ApiSamples) PipeSchedulerRelevanceFashionMainActivate() map[string]any {
+	res, _ := Sample(&scheduleractivatemain.Api{}).(map[string]any)
 	return res
 }
 
-func (s ApiSamples) PipeStartRelevanceFashionRelevanceFashionMain() map[string]any {
-	res, _ := Sample(&pipezstartmain.Api{}).(map[string]any)
+func (s ApiSamples) PipeSchedulerRelevanceFashionMainDeactivate() map[string]any {
+	res, _ := Sample(&schedulerdeactivatemain.Api{}).(map[string]any)
 	return res
 }
 
-func (s ApiSamples) TfModelMetadata() map[string]any {
+func (s ApiSamples) TfModelMetadataGet() map[string]any {
 	res, _ := Sample(&tfzapimodelmetadata.Api{}).(map[string]any)
 	return res
 }
@@ -1077,12 +1077,12 @@ func (s ApiSamples) TfModelPredict() map[string]any {
 	return res
 }
 
-func (s ApiSamples) UserAuthDeviceCode() map[string]any {
+func (s ApiSamples) UserAuthDeviceCodeCreate() map[string]any {
 	res, _ := Sample(&userapiauthdevicecode.Api{}).(map[string]any)
 	return res
 }
 
-func (s ApiSamples) UserAuthDeviceToken() map[string]any {
+func (s ApiSamples) UserAuthDeviceTokenCreate() map[string]any {
 	res, _ := Sample(&userapiauthdevicetoken.Api{}).(map[string]any)
 	return res
 }
@@ -1092,7 +1092,7 @@ func (s ApiSamples) UserAuthExchange() map[string]any {
 	return res
 }
 
-func (s ApiSamples) UserAuthGoogle() map[string]any {
+func (s ApiSamples) UserAuthGoogleSignin() map[string]any {
 	res, _ := Sample(&userapiauthgoogle.Api{}).(map[string]any)
 	return res
 }
@@ -1102,7 +1102,7 @@ func (s ApiSamples) UserAuthLogout() map[string]any {
 	return res
 }
 
-func (s ApiSamples) UserAuthMe() map[string]any {
+func (s ApiSamples) UserAuthMeGet() map[string]any {
 	res, _ := Sample(&userapiauthme.Api{}).(map[string]any)
 	return res
 }
@@ -1127,7 +1127,7 @@ func (s ApiSamples) UserAuthRefresh() map[string]any {
 	return res
 }
 
-func (s ApiSamples) UserConfSettings() map[string]any {
+func (s ApiSamples) UserConfSettingsGet() map[string]any {
 	res, _ := Sample(&userapiconfsettings.Api{}).(map[string]any)
 	return res
 }

@@ -65,8 +65,8 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 	}
 }
 
-type DatasetStripeCheckoutId struct{}
+type DatasetStripeCheckoutCreateId struct{}
 
-func (DatasetStripeCheckoutId) DatasetStripeCheckout(ctx context.Context, api *Api) (int, error) {
-	panic("DszStripeCheckout not implemented: run 'go generate ./...'")
+func (DatasetStripeCheckoutCreateId) DatasetStripeCheckoutCreate(ctx context.Context, api *Api) (int, error) {
+	panic("DszStripeCheckoutCreate not implemented: run 'go generate ./...'")
 }

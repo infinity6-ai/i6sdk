@@ -11,7 +11,7 @@ import (
 func (d *Api) ApiSpec() apiz.ApiSpec {
 	spec := d.ApiRoute()
 	if spec.Id == "" {
-		spec.Id = "dataset-create-customer-portal"
+		spec.Id = "dataset-customer-portal-create"
 	}
 	origDesc := spec.Desc
 	spec.Desc = func() *schemaz.Desc {

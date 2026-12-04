@@ -9,19 +9,19 @@ import (
 )
 
 func TestUnitApisDescribe(t *testing.T) {
-	t.Run("Describes user-auth-me API endpoint", func(t *testing.T) {
+	t.Run("Describes user-auth-me-get API endpoint", func(t *testing.T) {
 		cmd := cmddescribe.New(t.Context())
 		cmd.PersistentFlags().String("format", "", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"user-auth-me"})
+		cmd.SetArgs([]string{"user-auth-me-get"})
 
 		err := cmd.ExecuteContext(t.Context())
 		require.NoError(t, err)
 
 		out := outBuf.String()
-		require.Contains(t, out, "user-auth-me")
+		require.Contains(t, out, "user-auth-me-get")
 		require.Contains(t, out, "GET")
 		require.Contains(t, out, "/api/userz/auth/me")
 		require.Contains(t, out, "userz")
@@ -34,13 +34,13 @@ func TestUnitApisDescribe(t *testing.T) {
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"dataset-create-customer-portal", "--format", "json"})
+		cmd.SetArgs([]string{"dataset-customer-portal-create", "--format", "json"})
 
 		err := cmd.ExecuteContext(t.Context())
 		require.NoError(t, err)
 
 		out := outBuf.String()
-		require.Contains(t, out, `"id": "dataset-create-customer-portal"`)
+		require.Contains(t, out, `"id": "dataset-customer-portal-create"`)
 		require.Contains(t, out, `"sample"`)
 		require.Contains(t, out, `"return_url": ""`)
 	})
@@ -51,13 +51,13 @@ func TestUnitApisDescribe(t *testing.T) {
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"user/auth-me"})
+		cmd.SetArgs([]string{"user/auth-me-get"})
 
 		err := cmd.ExecuteContext(t.Context())
 		require.NoError(t, err)
 
 		out := outBuf.String()
-		require.Contains(t, out, "user-auth-me")
+		require.Contains(t, out, "user-auth-me-get")
 		require.Contains(t, out, "GET")
 		require.Contains(t, out, "/api/userz/auth/me")
 	})

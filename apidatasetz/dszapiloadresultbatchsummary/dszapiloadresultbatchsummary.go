@@ -87,8 +87,8 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 	}
 }
 
-type DatasetResultLastBatchSummaryId struct{}
+type DatasetResultLastBatchSummaryGetId struct{}
 
-func (DatasetResultLastBatchSummaryId) DatasetResultLastBatchSummary(ctx context.Context, api *Api) (int, error) {
-	panic("DszResultLastBatchSummary not implemented: run 'go generate ./...'")
+func (DatasetResultLastBatchSummaryGetId) DatasetResultLastBatchSummaryGet(ctx context.Context, api *Api) (int, error) {
+	panic("DszResultLastBatchSummaryGet not implemented: run 'go generate ./...'")
 }

@@ -10,7 +10,7 @@ import (
 func (d *Api) ApiSpec() apiz.ApiSpec {
 	spec := d.ApiRoute()
 	if spec.Id == "" {
-		spec.Id = "user-auth-me"
+		spec.Id = "user-auth-me-get"
 	}
 	origDesc := spec.Desc
 	spec.Desc = func() *schemaz.Desc {

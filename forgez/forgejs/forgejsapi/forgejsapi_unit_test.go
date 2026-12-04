@@ -225,7 +225,7 @@ func TestUnitWrite(t *testing.T) {
 	t.Run("with gotyp in request and response payload", func(t *testing.T) {
 		api := &apispecz.Api{
 			Spec: apispecz.ApiSpec{
-				Id:      "dataset-create-customer-portal",
+				Id:      "dataset-customer-portal-create",
 				CamelId: "apiDatasetCreateCustomerPortal",
 				Method:  "POST",
 				Path:    "/api/custom/action",
@@ -305,8 +305,8 @@ func TestUnitStripeCheckoutParseApi(t *testing.T) {
 	ctx := t.Context()
 	parsed := forgejsapi.NewSdk().ParseApi(ctx, &dszapistripecheckout.Api{})
 	require.NotNil(t, parsed)
-	require.Equal(t, "dataset-stripe-checkout", parsed.Spec.Id)
-	require.Equal(t, "apiDatasetStripeCheckout", parsed.Spec.CamelId)
+	require.Equal(t, "dataset-stripe-checkout-create", parsed.Spec.Id)
+	require.Equal(t, "apiDatasetStripeCheckoutCreate", parsed.Spec.CamelId)
 	require.Equal(t, "POST", parsed.Spec.Method)
 	require.Equal(t, "/api/stripe/checkout", parsed.Spec.Path)
 
@@ -325,7 +325,7 @@ func TestUnitStripeCheckoutParseApi(t *testing.T) {
 		return ret
 	}
 
-	req := props("apiDatasetStripeCheckoutReqPayload")
+	req := props("apiDatasetStripeCheckoutCreateReqPayload")
 	for _, name := range []string{"dataset_name", "plan", "success_url", "cancel_url", "campaign_state", "payment_phone", "payment_email", "document"} {
 		require.Contains(t, req, name)
 	}
@@ -338,7 +338,7 @@ func TestUnitStripeCheckoutParseApi(t *testing.T) {
 	}
 	require.Equal(t, "string", req["campaign_state"].Typ)
 
-	resp := props("apiDatasetStripeCheckoutRespPayload")
+	resp := props("apiDatasetStripeCheckoutCreateRespPayload")
 	require.Equal(t, "string", resp["id"].Typ)
 	require.Equal(t, "string", resp["url"].Typ)
 	require.Contains(t, resp, "dataset")

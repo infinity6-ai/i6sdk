@@ -55,7 +55,7 @@ For robot profiles, lists the configured dataset.`,
 					},
 				}
 
-				status, err := cli.Apis().Dataset().ListDatasets(c, api)
+				status, err := cli.Apis().Dataset().DatasetsList(c, api)
 				if err != nil {
 					return exitcode.Wrap(exitcode.General, fmt.Errorf("failed to list datasets: %w", err))
 				}

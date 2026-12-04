@@ -24,6 +24,6 @@ func TestUnitSchedulerActivateMainApi(t *testing.T) {
 	require.Equal(t, api.Req.Params.Dataset.Get(), apiCopy.Req.Params.Dataset.Get())
 
 	spec := api.ApiSpec()
-	require.Equal(t, "pipe-scheduler-activate-relevance-fashion-relevance-fashion-main", spec.Id)
+	require.Equal(t, "pipe-scheduler-relevance-fashion-main-activate", spec.Id)
 	require.Equal(t, "/api/pipe/dataset/{dataset}/scheduler/activate/relevance-fashion/relevance-fashion-main", spec.Path)
 }

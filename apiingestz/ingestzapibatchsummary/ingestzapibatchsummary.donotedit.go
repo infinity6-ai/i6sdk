@@ -13,7 +13,7 @@ import (
 func (d *Api) ApiSpec() apiz.ApiSpec {
 	spec := d.ApiRoute()
 	if spec.Id == "" {
-		spec.Id = "ingest-last-batch-summary"
+		spec.Id = "ingest-last-batch-summary-get"
 	}
 	origDesc := spec.Desc
 	spec.Desc = func() *schemaz.Desc {

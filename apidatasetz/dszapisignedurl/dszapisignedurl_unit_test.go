@@ -32,5 +32,5 @@ func TestUnitDszSignedUrlApi(t *testing.T) {
 	require.Equal(t, api.Req.Params.Dataset, apiCopy.Req.Params.Dataset)
 
 	spec := api.ApiSpec()
-	require.Equal(t, "dataset-signed-url", spec.Id)
+	require.Equal(t, "dataset-signed-url-create", spec.Id)
 }

@@ -29,5 +29,5 @@ func TestUnitDszListPlansApi(t *testing.T) {
 	require.Equal(t, api.Req.Params.Solution, apiCopy.Req.Params.Solution)
 
 	spec := api.ApiSpec()
-	require.Equal(t, "dataset-list-plans", spec.Id)
+	require.Equal(t, "dataset-plans-list", spec.Id)
 }

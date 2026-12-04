@@ -23,7 +23,7 @@ func TestUnitApisCall(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	t.Run("Dynamically calls user-auth-me endpoint", func(t *testing.T) {
+	t.Run("Dynamically calls user-auth-me-get endpoint", func(t *testing.T) {
 		tmpDir := t.TempDir()
 		ctx := cliconfig.WithConfigDir(t.Context(), tmpDir)
 		profile := "call-test-profile"
@@ -38,7 +38,7 @@ func TestUnitApisCall(t *testing.T) {
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
 		cmd.SetArgs([]string{
-			"user-auth-me",
+			"user-auth-me-get",
 			"--profile", profile,
 		})
 
@@ -67,7 +67,7 @@ func TestUnitApisCall(t *testing.T) {
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
 		cmd.SetArgs([]string{
-			"user-auth-me",
+			"user-auth-me-get",
 			"--profile", profile,
 			"--headers", "X-A=1&X-B=2",
 			"--headers", "X-C=3",
@@ -97,7 +97,7 @@ func TestUnitApisCall(t *testing.T) {
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
 		cmd.SetArgs([]string{
-			"user-auth-me",
+			"user-auth-me-get",
 			"--profile", profile,
 			"--req-json", `{"headers": {"authorization": "test"}}`,
 		})
@@ -121,7 +121,7 @@ func TestUnitApisCall(t *testing.T) {
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
 		cmd.SetArgs([]string{
-			"user-auth-me",
+			"user-auth-me-get",
 			"--profile", profile,
 			"--req-json", `{"headers": {}}`,
 			"--body", `{"locale":"en"}`,
