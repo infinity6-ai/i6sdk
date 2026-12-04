@@ -18,5 +18,7 @@ vendor
 node_modules
 apigenz
 sdkapis
+docapis
+docfuncs
 go.work
 go.work.sum
