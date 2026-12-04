@@ -155,8 +155,15 @@ func New(ctx context.Context, cfg sdkspecz.SdkConfig, options ...Option) (*Sdk, 
 			var tokenToInject string
 
 			if ds := extractDatasetFromPath(pathStr); ds != "" && sdk.tokens != nil {
-				if dsTok, err := sdk.tokens.GetValidDatasetAccessToken(ctx, ds); err == nil && dsTok != "" {
+				dsTok, err := sdk.tokens.GetValidDatasetAccessToken(ctx, ds)
+				if err == nil && dsTok != "" {
 					tokenToInject = dsTok
+				} else if sdk.initialToken != "" {
+					tokenToInject = sdk.initialToken
+				} else if err != nil {
+					if ut, _ := sdk.tokens.GetUserToken(ctx); ut != nil && ut.UserAccessToken != "" {
+						return nil, fmt.Errorf("failed to obtain dataset access token for %q: %w", ds, err)
+					}
 				}
 			}
 
