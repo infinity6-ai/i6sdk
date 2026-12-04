@@ -24,4 +24,5 @@ func TestUnitCmdSdkDocsPrepare(t *testing.T) {
 		names[c.Name()] = true
 	}
 	require.True(t, names["version"])
+	require.True(t, names["server"])
 }

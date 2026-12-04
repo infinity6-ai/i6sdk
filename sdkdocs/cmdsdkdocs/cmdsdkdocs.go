@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/infinity6-ai/i6sdk/sdkdocs/internal/cmd/cmdserver"
 	"github.com/infinity6-ai/i6sdk/sdkdocs/version"
 	"github.com/spf13/cobra"
 )
@@ -22,6 +23,8 @@ func Prepare(ctx context.Context) *cobra.Command {
 			fmt.Println(version.Version())
 		},
 	})
+
+	cmdserver.Prepare(rootCmd)
 
 	return rootCmd
 }
