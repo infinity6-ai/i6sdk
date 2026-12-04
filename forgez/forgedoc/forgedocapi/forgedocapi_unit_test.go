@@ -10,6 +10,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapidatasetlist"
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapidomainsolutionget"
 	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocapi"
+	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocfields"
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsschema"
 	"github.com/stretchr/testify/require"
 )
@@ -27,7 +28,9 @@ func TestUnitRenderContent(t *testing.T) {
 
 	check := func(t *testing.T, s testScenario) {
 		t.Helper()
-		html := forgedocapi.RenderContent(ctx, s.api, s.group)
+		var c forgedocfields.Collector
+		html := forgedocapi.RenderContent(ctx, s.api, s.group, &c)
+		require.NoError(t, c.Err())
 		for _, w := range s.wantContains {
 			require.Contains(t, html, w)
 		}
@@ -64,7 +67,13 @@ func TestUnitRenderContent(t *testing.T) {
 			wantContains: []string{
 				"<code>dataset</code>",
 				"<td>Path</td>",
-				"<td>Yes</td>",
+				"<td>Query</td>",
+				"<code>solutions[].domain</code>",
+				"<code>Array&lt;object&gt;</code>",
+			},
+			avoidContains: []string{
+				"<th>Required</th>",
+				"apiDatasetDomainGetRespPayload",
 			},
 		})
 	})
@@ -95,7 +104,7 @@ func TestUnitRenderPage(t *testing.T) {
 
 	check := func(t *testing.T, s testScenario) {
 		t.Helper()
-		page, err := forgedocapi.RenderPage(ctx, s.template, api, s.group)
+		page, err := forgedocapi.RenderPage(ctx, s.template, api, s.group, &forgedocfields.Collector{})
 		require.NoError(t, err)
 		for _, w := range s.want {
 			require.Contains(t, page, w)
@@ -132,7 +141,7 @@ func TestUnitRenderPage(t *testing.T) {
 
 	t.Run("Leaves unknown placeholder untouched", func(t *testing.T) {
 		template := `<div>{{unknown_placeholder}} - {{id}}</div>`
-		page, err := forgedocapi.RenderPage(ctx, template, api, "dataset")
+		page, err := forgedocapi.RenderPage(ctx, template, api, "dataset", &forgedocfields.Collector{})
 		require.NoError(t, err)
 		require.True(t, strings.Contains(page, "{{unknown_placeholder}}"))
 		require.True(t, strings.Contains(page, "dataset-domain-get"))

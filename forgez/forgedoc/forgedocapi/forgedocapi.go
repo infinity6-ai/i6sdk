@@ -11,6 +11,7 @@ import (
 	"github.com/infinity6-ai/gox/routez/apispecz"
 	"github.com/infinity6-ai/gox/schemaz/schemamold"
 	"github.com/infinity6-ai/gox/schemaz/typeastz"
+	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocfields"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesample"
 )
 
@@ -18,7 +19,6 @@ type ParamRow struct {
 	Location    string
 	Name        string
 	Type        string
-	Required    string
 	Description string
 }
 
@@ -29,51 +29,27 @@ func servNameOf(api *apispecz.Api) string {
 	return api.Spec.Desc.Labels["servname"]
 }
 
-func ExtractParamRows(api *apispecz.Api) []ParamRow {
+func ExtractParamRows(api *apispecz.Api, c *forgedocfields.Collector) []ParamRow {
 	var rows []ParamRow
 	tdfs := forgesample.IndexTypedefs(&api.Typedefs)
 
-	if api.Req.Params.Head != nil {
-		if td, ok := tdfs[api.Req.Params.Head.Typ]; ok && td.Properties != nil {
-			for _, p := range td.Properties.All() {
-				rows = append(rows, ParamRow{
-					Location:    "Path",
-					Name:        p.Name,
-					Type:        p.Typ,
-					Required:    "Yes",
-					Description: p.Summary,
-				})
-			}
+	add := func(location string, td typeastz.Typedef) {
+		if td.Head == nil {
+			return
+		}
+		where := fmt.Sprintf("api %s %s", api.Spec.Id, strings.ToLower(location))
+		for _, r := range c.Flatten(where, td.Head.Typ, tdfs) {
+			rows = append(rows, ParamRow{
+				Location:    location,
+				Name:        r.Path,
+				Type:        r.Type,
+				Description: r.Summary,
+			})
 		}
 	}
-
-	if api.Req.Query.Head != nil {
-		if td, ok := tdfs[api.Req.Query.Head.Typ]; ok && td.Properties != nil {
-			for _, p := range td.Properties.All() {
-				rows = append(rows, ParamRow{
-					Location:    "Query",
-					Name:        p.Name,
-					Type:        p.Typ,
-					Required:    "No",
-					Description: p.Summary,
-				})
-			}
-		}
-	}
-
-	if api.Req.Headers.Head != nil {
-		if td, ok := tdfs[api.Req.Headers.Head.Typ]; ok && td.Properties != nil {
-			for _, p := range td.Properties.All() {
-				rows = append(rows, ParamRow{
-					Location:    "Header",
-					Name:        p.Name,
-					Type:        p.Typ,
-					Required:    "No",
-					Description: p.Summary,
-				})
-			}
-		}
-	}
+	add("Path", api.Req.Params)
+	add("Query", api.Req.Query)
+	add("Header", api.Req.Headers)
 
 	return rows
 }
@@ -123,22 +99,21 @@ func RenderDescriptionSection(api *apispecz.Api) string {
 	return sb.String()
 }
 
-func RenderParametersSection(api *apispecz.Api) string {
+func RenderParametersSection(api *apispecz.Api, c *forgedocfields.Collector) string {
 	var sb strings.Builder
 	sb.WriteString("  <section id=\"parameters\">\n")
 	sb.WriteString("    <h2>Parameters</h2>\n")
 
-	rows := ExtractParamRows(api)
+	rows := ExtractParamRows(api, c)
 	if len(rows) == 0 {
 		sb.WriteString("    <p>No parameters required.</p>\n")
 	} else {
-		sb.WriteString("    <table>\n")
+		sb.WriteString("    <table class=\"fields\">\n")
 		sb.WriteString("      <thead>\n")
 		sb.WriteString("        <tr>\n")
 		sb.WriteString("          <th>Location</th>\n")
 		sb.WriteString("          <th>Name</th>\n")
 		sb.WriteString("          <th>Type</th>\n")
-		sb.WriteString("          <th>Required</th>\n")
 		sb.WriteString("          <th>Description</th>\n")
 		sb.WriteString("        </tr>\n")
 		sb.WriteString("      </thead>\n")
@@ -148,7 +123,6 @@ func RenderParametersSection(api *apispecz.Api) string {
 			sb.WriteString(fmt.Sprintf("          <td>%s</td>\n", html.EscapeString(row.Location)))
 			sb.WriteString(fmt.Sprintf("          <td><code>%s</code></td>\n", html.EscapeString(row.Name)))
 			sb.WriteString(fmt.Sprintf("          <td><code>%s</code></td>\n", html.EscapeString(row.Type)))
-			sb.WriteString(fmt.Sprintf("          <td>%s</td>\n", html.EscapeString(row.Required)))
 			sb.WriteString(fmt.Sprintf("          <td>%s</td>\n", html.EscapeString(row.Description)))
 			sb.WriteString("        </tr>\n")
 		}
@@ -159,19 +133,23 @@ func RenderParametersSection(api *apispecz.Api) string {
 	return sb.String()
 }
 
-func RenderRequestBodySection(api *apispecz.Api) string {
+// renderBodySection renders a fields table and a JSON sample for a request or response payload.
+func renderBodySection(api *apispecz.Api, c *forgedocfields.Collector, id, title, side, none string, td *typeastz.Typedef) string {
 	var sb strings.Builder
-	sb.WriteString("  <section id=\"request-body\">\n")
-	sb.WriteString("    <h2>Request Body</h2>\n")
-	if api.Req.Payload.Head == nil {
-		sb.WriteString("    <p>No request body required.</p>\n")
+	sb.WriteString(fmt.Sprintf("  <section id=\"%s\">\n", id))
+	sb.WriteString(fmt.Sprintf("    <h2>%s</h2>\n", title))
+	if td.Head == nil {
+		sb.WriteString(fmt.Sprintf("    <p>%s</p>\n", none))
 	} else {
 		tdfs := forgesample.IndexTypedefs(&api.Typedefs)
-		typName := api.Req.Payload.Head.Typ
-		if typName != "" {
-			sb.WriteString(fmt.Sprintf("    <p>Type: <code>%s</code></p>\n", html.EscapeString(typName)))
+		where := fmt.Sprintf("api %s %s", api.Spec.Id, side)
+		rows := c.Flatten(where, td.Head.Typ, tdfs)
+		if len(rows) == 0 {
+			sb.WriteString(fmt.Sprintf("    <p>Type: <code>%s</code></p>\n", html.EscapeString(c.Type(where, td.Head.Typ, tdfs))))
+		} else {
+			sb.WriteString(forgedocfields.RenderTable(rows))
 		}
-		sampleJson := SampleApiPayload(&api.Req.Payload, tdfs)
+		sampleJson := SampleApiPayload(td, tdfs)
 		if sampleJson != "" {
 			sb.WriteString(fmt.Sprintf("    <pre><code>%s</code></pre>\n", html.EscapeString(sampleJson)))
 		}
@@ -180,28 +158,15 @@ func RenderRequestBodySection(api *apispecz.Api) string {
 	return sb.String()
 }
 
-func RenderResponseBodySection(api *apispecz.Api) string {
-	var sb strings.Builder
-	sb.WriteString("  <section id=\"response-body\">\n")
-	sb.WriteString("    <h2>Response Body</h2>\n")
-	if api.Resp.Payload.Head == nil {
-		sb.WriteString("    <p>No response body returned.</p>\n")
-	} else {
-		tdfs := forgesample.IndexTypedefs(&api.Typedefs)
-		typName := api.Resp.Payload.Head.Typ
-		if typName != "" {
-			sb.WriteString(fmt.Sprintf("    <p>Type: <code>%s</code></p>\n", html.EscapeString(typName)))
-		}
-		sampleJson := SampleApiPayload(&api.Resp.Payload, tdfs)
-		if sampleJson != "" {
-			sb.WriteString(fmt.Sprintf("    <pre><code>%s</code></pre>\n", html.EscapeString(sampleJson)))
-		}
-	}
-	sb.WriteString("  </section>\n")
-	return sb.String()
+func RenderRequestBodySection(api *apispecz.Api, c *forgedocfields.Collector) string {
+	return renderBodySection(api, c, "request-body", "Request Body", "request", "No request body required.", &api.Req.Payload)
 }
 
-func RenderContent(ctx context.Context, api *apispecz.Api, group string) string {
+func RenderResponseBodySection(api *apispecz.Api, c *forgedocfields.Collector) string {
+	return renderBodySection(api, c, "response-body", "Response Body", "response", "No response body returned.", &api.Resp.Payload)
+}
+
+func RenderContent(ctx context.Context, api *apispecz.Api, group string, c *forgedocfields.Collector) string {
 	var sb strings.Builder
 	sb.WriteString("<article class=\"api-doc\">\n")
 	sb.WriteString(RenderEndpointSection(api, group))
@@ -213,19 +178,19 @@ func RenderContent(ctx context.Context, api *apispecz.Api, group string) string 
 	}
 
 	sb.WriteString("\n")
-	sb.WriteString(RenderParametersSection(api))
+	sb.WriteString(RenderParametersSection(api, c))
 
 	sb.WriteString("\n")
-	sb.WriteString(RenderRequestBodySection(api))
+	sb.WriteString(RenderRequestBodySection(api, c))
 
 	sb.WriteString("\n")
-	sb.WriteString(RenderResponseBodySection(api))
+	sb.WriteString(RenderResponseBodySection(api, c))
 
 	sb.WriteString("</article>")
 	return sb.String()
 }
 
-func RenderPage(ctx context.Context, templateStr string, api *apispecz.Api, group string) (string, error) {
+func RenderPage(ctx context.Context, templateStr string, api *apispecz.Api, group string, c *forgedocfields.Collector) (string, error) {
 	summary := schemamold.DescSummary(api.Spec.Desc)
 	title := fmt.Sprintf("%s - %s API", api.Spec.Id, group)
 
@@ -250,15 +215,15 @@ func RenderPage(ctx context.Context, templateStr string, api *apispecz.Api, grou
 			case "description":
 				return summary, true, nil
 			case "content":
-				return RenderContent(ctx, api, group), true, nil
+				return RenderContent(ctx, api, group, c), true, nil
 			case "endpoint":
 				return RenderEndpointSection(api, group), true, nil
 			case "parameters":
-				return RenderParametersSection(api), true, nil
+				return RenderParametersSection(api, c), true, nil
 			case "request_body":
-				return RenderRequestBodySection(api), true, nil
+				return RenderRequestBodySection(api, c), true, nil
 			case "response_body":
-				return RenderResponseBodySection(api), true, nil
+				return RenderResponseBodySection(api, c), true, nil
 			default:
 				return "", false, nil
 			}

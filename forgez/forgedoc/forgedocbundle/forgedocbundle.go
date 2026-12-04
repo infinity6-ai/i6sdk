@@ -8,6 +8,7 @@ import (
 
 	"github.com/infinity6-ai/gox/routez/apispecz"
 	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocapi"
+	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocfields"
 	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocfunc"
 	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
@@ -114,15 +115,18 @@ func funcGroup(fn *moldsdkfunc.SdkFunc) string {
 	return grp
 }
 
-func WriteFiles(ctx context.Context, opts Options) (map[string]string, error) {
+// WriteFiles renders every page. It fails when the model has gaps, and returns the
+// missing summaries as warnings.
+func WriteFiles(ctx context.Context, opts Options) (map[string]string, []string, error) {
 	apiTpl, funcTpl := resolveTemplates(&opts)
 	files := make(map[string]string)
+	var c forgedocfields.Collector
 
 	for _, api := range opts.Apis {
 		grp := apiGroup(api)
-		htmlContent, err := forgedocapi.RenderPage(ctx, apiTpl, api, grp)
+		htmlContent, err := forgedocapi.RenderPage(ctx, apiTpl, api, grp, &c)
 		if err != nil {
-			return nil, fmt.Errorf("failed to render api doc for %s: %w", api.Spec.Id, err)
+			return nil, nil, fmt.Errorf("failed to render api doc for %s: %w", api.Spec.Id, err)
 		}
 		relPath := filepath.Join("docapis", grp, api.Spec.Id+".html")
 		files[relPath] = htmlContent
@@ -130,21 +134,39 @@ func WriteFiles(ctx context.Context, opts Options) (map[string]string, error) {
 
 	for _, fn := range opts.SdkFuncs {
 		grp := funcGroup(fn)
-		htmlContent, err := forgedocfunc.RenderPage(ctx, funcTpl, fn, grp)
+		htmlContent, err := forgedocfunc.RenderPage(ctx, funcTpl, fn, grp, &c)
 		if err != nil {
-			return nil, fmt.Errorf("failed to render func doc for %s: %w", fn.Spec.Id, err)
+			return nil, nil, fmt.Errorf("failed to render func doc for %s: %w", fn.Spec.Id, err)
 		}
 		relPath := filepath.Join("docfuncs", grp, fn.Spec.Id+".html")
 		files[relPath] = htmlContent
 	}
 
-	return files, nil
+	if err := c.Err(); err != nil {
+		return nil, nil, err
+	}
+
+	var warnings []string
+	seen := make(map[string]bool)
+	for _, m := range c.MissingSummaries {
+		if !seen[m] {
+			seen[m] = true
+			warnings = append(warnings, "missing summary: "+m)
+		}
+	}
+	return files, warnings, nil
 }
 
 func WriteDir(ctx context.Context, targetDir string, opts Options) error {
-	files, err := WriteFiles(ctx, opts)
+	files, warnings, err := WriteFiles(ctx, opts)
 	if err != nil {
 		return fmt.Errorf("failed to generate doc files: %w", err)
+	}
+	for _, w := range warnings {
+		fmt.Fprintln(os.Stderr, "warning:", w)
+	}
+	if len(warnings) > 0 {
+		fmt.Fprintf(os.Stderr, "warning: %d missing summaries\n", len(warnings))
 	}
 
 	for relPath, content := range files {

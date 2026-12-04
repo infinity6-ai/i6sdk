@@ -9,49 +9,11 @@ import (
 
 	"github.com/infinity6-ai/gox/commonz/trokerz"
 	"github.com/infinity6-ai/gox/schemaz/schemamold"
+	"github.com/infinity6-ai/gox/schemaz/typeastz"
+	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocfields"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesample"
 	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
 )
-
-type FuncParamRow struct {
-	Category    string
-	Name        string
-	Type        string
-	Description string
-}
-
-func ExtractFuncParamRows(fn *moldsdkfunc.SdkFunc) []FuncParamRow {
-	var rows []FuncParamRow
-	tdfs := forgesample.IndexTypedefs(&fn.Typedefs)
-
-	if fn.Req.Input.Head != nil {
-		if td, ok := tdfs[fn.Req.Input.Head.Typ]; ok && td.Properties != nil {
-			for _, p := range td.Properties.All() {
-				rows = append(rows, FuncParamRow{
-					Category:    "Input",
-					Name:        p.Name,
-					Type:        p.Typ,
-					Description: p.Summary,
-				})
-			}
-		}
-	}
-
-	if fn.Req.Partitions.Head != nil {
-		if td, ok := tdfs[fn.Req.Partitions.Head.Typ]; ok && td.Properties != nil {
-			for _, p := range td.Properties.All() {
-				rows = append(rows, FuncParamRow{
-					Category:    "Partition",
-					Name:        p.Name,
-					Type:        p.Typ,
-					Description: p.Summary,
-				})
-			}
-		}
-	}
-
-	return rows
-}
 
 func SampleFuncReq(fn *moldsdkfunc.SdkFunc) string {
 	tdfs := forgesample.IndexTypedefs(&fn.Typedefs)
@@ -129,38 +91,37 @@ func RenderDescriptionSection(fn *moldsdkfunc.SdkFunc) string {
 	return sb.String()
 }
 
-func RenderParametersSection(fn *moldsdkfunc.SdkFunc) string {
+// renderFieldsSection renders the flattened fields of one part of a function (input, partitions, output).
+func renderFieldsSection(fn *moldsdkfunc.SdkFunc, c *forgedocfields.Collector, id, title, part, none string, td *typeastz.Typedef) string {
 	var sb strings.Builder
-	sb.WriteString("  <section id=\"parameters\">\n")
-	sb.WriteString("    <h2>Parameters</h2>\n")
-
-	rows := ExtractFuncParamRows(fn)
-	if len(rows) == 0 {
-		sb.WriteString("    <p>No parameters required.</p>\n")
+	sb.WriteString(fmt.Sprintf("  <section id=\"%s\">\n", id))
+	sb.WriteString(fmt.Sprintf("    <h2>%s</h2>\n", title))
+	if td.Head == nil {
+		sb.WriteString(fmt.Sprintf("    <p>%s</p>\n", none))
 	} else {
-		sb.WriteString("    <table>\n")
-		sb.WriteString("      <thead>\n")
-		sb.WriteString("        <tr>\n")
-		sb.WriteString("          <th>Category</th>\n")
-		sb.WriteString("          <th>Name</th>\n")
-		sb.WriteString("          <th>Type</th>\n")
-		sb.WriteString("          <th>Description</th>\n")
-		sb.WriteString("        </tr>\n")
-		sb.WriteString("      </thead>\n")
-		sb.WriteString("      <tbody>\n")
-		for _, row := range rows {
-			sb.WriteString("        <tr>\n")
-			sb.WriteString(fmt.Sprintf("          <td>%s</td>\n", html.EscapeString(row.Category)))
-			sb.WriteString(fmt.Sprintf("          <td><code>%s</code></td>\n", html.EscapeString(row.Name)))
-			sb.WriteString(fmt.Sprintf("          <td><code>%s</code></td>\n", html.EscapeString(row.Type)))
-			sb.WriteString(fmt.Sprintf("          <td>%s</td>\n", html.EscapeString(row.Description)))
-			sb.WriteString("        </tr>\n")
+		tdfs := forgesample.IndexTypedefs(&fn.Typedefs)
+		where := fmt.Sprintf("func %s %s", fn.Spec.Id, part)
+		rows := c.Flatten(where, td.Head.Typ, tdfs)
+		if len(rows) == 0 {
+			sb.WriteString(fmt.Sprintf("    <p>Type: <code>%s</code></p>\n", html.EscapeString(c.Type(where, td.Head.Typ, tdfs))))
+		} else {
+			sb.WriteString(forgedocfields.RenderTable(rows))
 		}
-		sb.WriteString("      </tbody>\n")
-		sb.WriteString("    </table>\n")
 	}
 	sb.WriteString("  </section>\n")
 	return sb.String()
+}
+
+func RenderInputSection(fn *moldsdkfunc.SdkFunc, c *forgedocfields.Collector) string {
+	return renderFieldsSection(fn, c, "input", "Input", "input", "No input required.", &fn.Req.Input)
+}
+
+func RenderPartitionsSection(fn *moldsdkfunc.SdkFunc, c *forgedocfields.Collector) string {
+	return renderFieldsSection(fn, c, "partitions", "Partitions", "partitions", "No partitions required.", &fn.Req.Partitions)
+}
+
+func RenderOutputSection(fn *moldsdkfunc.SdkFunc, c *forgedocfields.Collector) string {
+	return renderFieldsSection(fn, c, "output", "Output", "output", "No output returned.", &fn.Resp.Output)
 }
 
 func RenderRequestSampleSection(fn *moldsdkfunc.SdkFunc) string {
@@ -191,7 +152,7 @@ func RenderResponseSampleSection(fn *moldsdkfunc.SdkFunc) string {
 	return sb.String()
 }
 
-func RenderContent(ctx context.Context, fn *moldsdkfunc.SdkFunc, group string) string {
+func RenderContent(ctx context.Context, fn *moldsdkfunc.SdkFunc, group string, c *forgedocfields.Collector) string {
 	var sb strings.Builder
 	sb.WriteString("<article class=\"func-doc\">\n")
 	sb.WriteString(RenderFuncInfoSection(fn, group))
@@ -203,10 +164,16 @@ func RenderContent(ctx context.Context, fn *moldsdkfunc.SdkFunc, group string) s
 	}
 
 	sb.WriteString("\n")
-	sb.WriteString(RenderParametersSection(fn))
+	sb.WriteString(RenderInputSection(fn, c))
+
+	sb.WriteString("\n")
+	sb.WriteString(RenderPartitionsSection(fn, c))
 
 	sb.WriteString("\n")
 	sb.WriteString(RenderRequestSampleSection(fn))
+
+	sb.WriteString("\n")
+	sb.WriteString(RenderOutputSection(fn, c))
 
 	sb.WriteString("\n")
 	sb.WriteString(RenderResponseSampleSection(fn))
@@ -215,7 +182,7 @@ func RenderContent(ctx context.Context, fn *moldsdkfunc.SdkFunc, group string) s
 	return sb.String()
 }
 
-func RenderPage(ctx context.Context, templateStr string, fn *moldsdkfunc.SdkFunc, group string) (string, error) {
+func RenderPage(ctx context.Context, templateStr string, fn *moldsdkfunc.SdkFunc, group string, c *forgedocfields.Collector) (string, error) {
 	summary := schemamold.DescSummary(fn.Spec.Desc)
 	title := fmt.Sprintf("%s - %s Function", fn.Spec.Id, group)
 
@@ -244,11 +211,15 @@ func RenderPage(ctx context.Context, templateStr string, fn *moldsdkfunc.SdkFunc
 			case "description":
 				return summary, true, nil
 			case "content":
-				return RenderContent(ctx, fn, group), true, nil
+				return RenderContent(ctx, fn, group, c), true, nil
 			case "func_info":
 				return RenderFuncInfoSection(fn, group), true, nil
-			case "parameters":
-				return RenderParametersSection(fn), true, nil
+			case "input":
+				return RenderInputSection(fn, c), true, nil
+			case "partitions":
+				return RenderPartitionsSection(fn, c), true, nil
+			case "output":
+				return RenderOutputSection(fn, c), true, nil
 			case "request_sample":
 				return RenderRequestSampleSection(fn), true, nil
 			case "response_sample":

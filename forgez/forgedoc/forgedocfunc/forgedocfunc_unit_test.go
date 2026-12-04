@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocfields"
 	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocfunc"
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsschema"
 	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
@@ -26,7 +27,9 @@ func TestUnitRenderContent(t *testing.T) {
 
 	check := func(t *testing.T, s testScenario) {
 		t.Helper()
-		html := forgedocfunc.RenderContent(ctx, s.fn, s.group)
+		var c forgedocfields.Collector
+		html := forgedocfunc.RenderContent(ctx, s.fn, s.group, &c)
+		require.NoError(t, c.Err())
 		for _, w := range s.wantContains {
 			require.Contains(t, html, w)
 		}
@@ -48,10 +51,17 @@ func TestUnitRenderContent(t *testing.T) {
 				"<dd><code>relevance</code></dd>",
 				"<dt>Version</dt>",
 				"<dd><code>v1</code></dd>",
-				"<section id=\"parameters\">",
+				"<section id=\"input\">",
+				"<section id=\"partitions\">",
+				"<section id=\"output\">",
+				"<code>skus[].sku_id</code>",
+				"<code>results[].skus[].sku_id</code>",
 				"<section id=\"request-sample\">",
 				"<section id=\"response-sample\">",
 				"</article>",
+			},
+			avoidContains: []string{
+				"sdkFuncRelevanceFashionFbt",
 			},
 		})
 	})
@@ -66,7 +76,7 @@ func TestUnitRenderContent(t *testing.T) {
 				"<code>auth-sign-in</code>",
 				"<dt>Group</dt>",
 				"<dd><code>auth</code></dd>",
-				"<section id=\"parameters\">",
+				"<section id=\"input\">",
 				"<code>password</code>",
 			},
 		})
@@ -86,7 +96,7 @@ func TestUnitRenderPage(t *testing.T) {
 
 	check := func(t *testing.T, s testScenario) {
 		t.Helper()
-		page, err := forgedocfunc.RenderPage(ctx, s.template, fn, s.group)
+		page, err := forgedocfunc.RenderPage(ctx, s.template, fn, s.group, &forgedocfields.Collector{})
 		require.NoError(t, err)
 		for _, w := range s.want {
 			require.Contains(t, page, w)
@@ -108,13 +118,15 @@ func TestUnitRenderPage(t *testing.T) {
 	})
 
 	t.Run("Replaces granular placeholders", func(t *testing.T) {
-		template := `<div>{{func_info}}{{parameters}}{{request_sample}}{{response_sample}}</div>`
+		template := `<div>{{func_info}}{{input}}{{partitions}}{{output}}{{request_sample}}{{response_sample}}</div>`
 		check(t, testScenario{
 			template: template,
 			group:    "relevance",
 			want: []string{
 				"<section id=\"func-info\">",
-				"<section id=\"parameters\">",
+				"<section id=\"input\">",
+				"<section id=\"partitions\">",
+				"<section id=\"output\">",
 				"<section id=\"request-sample\">",
 				"<section id=\"response-sample\">",
 			},
@@ -123,7 +135,7 @@ func TestUnitRenderPage(t *testing.T) {
 
 	t.Run("Leaves unknown placeholder untouched", func(t *testing.T) {
 		template := `<div>{{unknown_placeholder}} - {{id}}</div>`
-		page, err := forgedocfunc.RenderPage(ctx, template, fn, "relevance")
+		page, err := forgedocfunc.RenderPage(ctx, template, fn, "relevance", &forgedocfields.Collector{})
 		require.NoError(t, err)
 		require.True(t, strings.Contains(page, "{{unknown_placeholder}}"))
 		require.True(t, strings.Contains(page, "relevance-fashion-fbt"))

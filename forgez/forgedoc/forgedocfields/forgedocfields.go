@@ -10,6 +10,7 @@ package forgedocfields
 import (
 	"errors"
 	"fmt"
+	"html"
 	"strings"
 
 	"github.com/infinity6-ai/gox/schemaz/typeastz"
@@ -34,6 +35,29 @@ func (c *Collector) Flatten(where string, typ string, tdfs map[string]*typeastz.
 	var rows []Row
 	c.expand(&rows, where, "", typ, tdfs, map[string]bool{})
 	return rows
+}
+
+// Type returns the type shown to readers for typ, recording a gap when the model cannot resolve it.
+func (c *Collector) Type(where string, typ string, tdfs map[string]*typeastz.Typedef) string {
+	return c.display(where, "(root)", typ, tdfs, map[string]bool{})
+}
+
+// RenderTable renders rows as a Name / Type / Description table.
+func RenderTable(rows []Row) string {
+	var sb strings.Builder
+	sb.WriteString("    <table class=\"fields\">\n")
+	sb.WriteString("      <thead>\n        <tr>\n          <th>Name</th>\n          <th>Type</th>\n          <th>Description</th>\n        </tr>\n      </thead>\n")
+	sb.WriteString("      <tbody>\n")
+	for _, r := range rows {
+		sb.WriteString("        <tr>\n")
+		sb.WriteString(fmt.Sprintf("          <td><code>%s</code></td>\n", html.EscapeString(r.Path)))
+		sb.WriteString(fmt.Sprintf("          <td><code>%s</code></td>\n", html.EscapeString(r.Type)))
+		sb.WriteString(fmt.Sprintf("          <td>%s</td>\n", html.EscapeString(r.Summary)))
+		sb.WriteString("        </tr>\n")
+	}
+	sb.WriteString("      </tbody>\n")
+	sb.WriteString("    </table>\n")
+	return sb.String()
 }
 
 // Err returns an error listing every gap, or nil when there is none.

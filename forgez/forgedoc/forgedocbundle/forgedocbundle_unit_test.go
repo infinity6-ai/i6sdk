@@ -33,7 +33,7 @@ func TestUnitWriteFiles(t *testing.T) {
 
 	check := func(t *testing.T, s testScenario) {
 		t.Helper()
-		files, err := forgedocbundle.WriteFiles(ctx, s.opts)
+		files, _, err := forgedocbundle.WriteFiles(ctx, s.opts)
 		require.NoError(t, err)
 		require.NotEmpty(t, files)
 
@@ -57,6 +57,15 @@ func TestUnitWriteFiles(t *testing.T) {
 			},
 		})
 	})
+}
+
+func TestUnitWriteFilesWarnings(t *testing.T) {
+	ctx := context.Background()
+	api := apispecz.New(forgejsschema.NewSdk()).ParseApi(ctx, &dszapidomainsolutionget.Api{})
+
+	_, warnings, err := forgedocbundle.WriteFiles(ctx, forgedocbundle.Options{Apis: []*apispecz.Api{api}})
+	require.NoError(t, err)
+	require.Contains(t, warnings, "missing summary: api dataset-domain-get response: solutions[].domain")
 }
 
 func TestUnitWriteDir(t *testing.T) {
