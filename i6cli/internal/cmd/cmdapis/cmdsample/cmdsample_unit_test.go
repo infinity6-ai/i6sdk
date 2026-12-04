@@ -9,7 +9,7 @@ import (
 )
 
 func TestUnitApisSample(t *testing.T) {
-	t.Run("Outputs pretty JSON sample for API by ID", func(t *testing.T) {
+	t.Run("Outputs pretty JSON sample for valid API ID", func(t *testing.T) {
 		cmd := cmdsample.New(t.Context())
 
 		outBuf := new(bytes.Buffer)

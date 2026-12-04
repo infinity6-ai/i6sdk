@@ -165,6 +165,11 @@ automatically resolving target service, path parameters, and authorization token
 				return err
 			}
 
+			cli, err := cliconfig.NewClient(profile, c)
+			if err != nil {
+				return err
+			}
+
 			var pathParams map[string]any
 			var queryParams map[string]any
 			var headersParams map[string]any
@@ -243,6 +248,14 @@ automatically resolving target service, path parameters, and authorization token
 				}
 				pathParams["dataset"] = ds
 			}
+			if (strings.Contains(spec.Path, "{userId}") || strings.Contains(spec.Path, "{user_id}")) &&
+				pathParams["userId"] == nil && pathParams["user_id"] == nil {
+				ut, err := cli.Tokens().GetUserToken(c)
+				if err == nil && ut != nil && ut.UserId != "" {
+					pathParams["userId"] = ut.UserId
+					pathParams["user_id"] = ut.UserId
+				}
+			}
 			if len(pathParams) > 0 && refs.PathParams != nil {
 				paramBytes, err := json.Marshal(pathParams)
 				if err != nil {
@@ -284,11 +297,6 @@ automatically resolving target service, path parameters, and authorization token
 				if _, err := jsonz.Parse([]byte(rawBody), refs.ReqBody); err != nil {
 					return exitcode.Wrap(exitcode.Usage, fmt.Errorf("failed to populate request body: %w", err))
 				}
-			}
-
-			cli, err := cliconfig.NewClient(profile, c)
-			if err != nil {
-				return err
 			}
 
 			code, err := cli.Apis().Invoker(c, api)

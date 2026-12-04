@@ -57,7 +57,7 @@ func ParseAndGenerate(dir string) ([]byte, string, error) {
 
 	docPkg := doc.New(astPkg, "./", doc.AllDecls)
 
-	typeInfo := collectTypeInfo(astPkg, docPkg)
+	typeInfo := collectTypeInfo(astPkg, docPkg, dir)
 
 	apiStruct, okApi := typeInfo.structs["Api"]
 	funcStruct, okFunc := typeInfo.structs["Func"]
@@ -88,6 +88,7 @@ func ParseAndGenerate(dir string) ([]byte, string, error) {
 }
 
 type typeInfo struct {
+	dir             string
 	structs         map[string]*ast.StructType
 	typeDocs        map[string]string
 	rawTypeDocs     map[string]string
@@ -102,8 +103,9 @@ type typeInfo struct {
 	pkgDoc          string
 }
 
-func collectTypeInfo(pkg *ast.Package, docPkg *doc.Package) *typeInfo {
+func collectTypeInfo(pkg *ast.Package, docPkg *doc.Package, dir string) *typeInfo {
 	info := &typeInfo{
+		dir:         dir,
 		structs:     make(map[string]*ast.StructType),
 		typeDocs:    make(map[string]string),
 		rawTypeDocs: make(map[string]string),
@@ -215,6 +217,18 @@ func generateApiDataRefs(pkgName string, apiStruct *ast.StructType, info *typeIn
 		bodyBuf.WriteString("\tspec := d.ApiRoute()\n")
 		if info.apiMethodName != "" {
 			inferredId := camelz.P(info.apiMethodName).QL()
+			if strings.HasPrefix(inferredId, "dataset-") {
+				inferredId = "dsz-" + strings.TrimPrefix(inferredId, "dataset-")
+			}
+			if strings.HasPrefix(inferredId, "ingest-") {
+				inferredId = "ingestz-" + strings.TrimPrefix(inferredId, "ingest-")
+			}
+			if strings.HasPrefix(inferredId, "pipe-") {
+				inferredId = "pipez-" + strings.TrimPrefix(inferredId, "pipe-")
+			}
+			if strings.HasPrefix(inferredId, "tf-") {
+				inferredId = "tfz-" + strings.TrimPrefix(inferredId, "tf-")
+			}
 			bodyBuf.WriteString("\tif spec.Id == \"\" {\n")
 			bodyBuf.WriteString(fmt.Sprintf("\t\tspec.Id = %q\n", inferredId))
 			bodyBuf.WriteString("\t}\n")
@@ -443,6 +457,9 @@ func generateFuncDataRefs(pkgName string, funcStruct *ast.StructType, info *type
 		if info.apiMethodName != "" {
 			baseName := strings.TrimSuffix(info.apiMethodName, "V1")
 			inferredId := camelz.P(baseName).QL()
+			if strings.Contains(info.dir, "/productz/") && !strings.HasPrefix(inferredId, "product-") {
+				inferredId = "product-" + inferredId
+			}
 			bodyBuf.WriteString("\tif spec.Id == \"\" {\n")
 			bodyBuf.WriteString(fmt.Sprintf("\t\tspec.Id = %q\n", inferredId))
 			bodyBuf.WriteString("\t}\n")
