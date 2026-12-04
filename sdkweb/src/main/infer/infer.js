@@ -39,7 +39,7 @@ import { debugLogger } from "../internal/debug/debug.js";
  * @property {*} params - Model input, any JSON (e.g. `{ skus: [...] }`). Bound as `?1` of the input query.
  * @property {string} sessionId - Id of the user session; sent in the recommendation events.
  * @property {string} userId - Id of the user; sent in the recommendation events.
- * @property {string} eventApi - API name to send events to (e.g. "ingestzEventRelevanceFashionEvent" or "none").
+ * @property {string} eventApi - API name to send events to (e.g. "ingestStreamRelevanceFashionEvent" or "none").
  * @property {number} [limit] - Max number of results asked from the output query (its `?2`). Default 20.
  * @property {string} [sqliteUrl] - Tests only: URL of the sqlite (must answer HEAD with an etag). Default: the model API.
  * @property {ServiceOptions} [serviceOptions] - Given to the API calls (the model API and the `recraw` event).
@@ -55,7 +55,7 @@ import { debugLogger } from "../internal/debug/debug.js";
  * @property {string} userId - Id of the user.
  * @property {string} dataset - Dataset of the model.
  * @property {string} modelName - Model name.
- * @property {string} eventApi - API name to send events to (e.g. "ingestzEventRelevanceFashionEvent" or "none").
+ * @property {string} eventApi - API name to send events to (e.g. "ingestStreamRelevanceFashionEvent" or "none").
  * @property {Object<string, string>} [partitions] - Partitions of the model (e.g. `{ version: "v1", store_id: "s1" }`).
  * @property {string} [modelVersion] - Model version (optional if in partitions).
  * @property {string} [storeId] - Store partition (optional if in partitions).
@@ -287,17 +287,19 @@ class Infer {
     await apiFn({
       params: { dataset: opts.dataset },
       payload: {
-        id: crypto.randomUUID(),
-        store_id: storeId,
-        session_id: ids.sessionId,
-        user_id: ids.userId,
-        created_at: new Date().toISOString().split('.')[0] + 'Z',
-        [kind]: {
-          rec_id: recId,
-          model_id: opts.modelName,
-          model_version: modelVersion,
-          payload: JSON.stringify(payload),
-        },
+        data: [{
+          id: crypto.randomUUID(),
+          store_id: storeId,
+          session_id: ids.sessionId,
+          user_id: ids.userId,
+          created_at: new Date().toISOString().split('.')[0] + 'Z',
+          [kind]: {
+            rec_id: recId,
+            model_id: opts.modelName,
+            model_version: modelVersion,
+            payload: JSON.stringify(payload),
+          },
+        }],
       },
     }, opts.serviceOptions)
   }

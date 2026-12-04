@@ -153,7 +153,7 @@ class Infer:
             api_fn(
                 req={
                     "params": {"dataset": dataset},
-                    "payload": event_payload,
+                    "payload": {"data": [event_payload]},
                 },
                 opts=service_options,
             )

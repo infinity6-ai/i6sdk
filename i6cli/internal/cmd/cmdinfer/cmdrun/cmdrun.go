@@ -119,7 +119,7 @@ func New(ctx context.Context) *cobra.Command {
 			eventApi := eventApiFlag
 			if eventApi == "" {
 				if modelName == "relevance-fashion-fbt" {
-					eventApi = "IngestzEventRelevanceFashionEvent"
+					eventApi = "IngestStreamRelevanceFashionEvent"
 				} else {
 					eventApi = "none"
 				}
@@ -167,7 +167,7 @@ func New(ctx context.Context) *cobra.Command {
 	cmd.Flags().StringVar(&paramsFlag, "params", "", "Custom inference parameters JSON or @filepath")
 	cmd.Flags().StringVar(&userIdFlag, "user-id", "", "User identifier for attribution tracking")
 	cmd.Flags().StringVar(&sessionIdFlag, "session-id", "", "Session identifier for attribution tracking")
-	cmd.Flags().StringVar(&eventApiFlag, "event-api", "", "Event API for telemetry tracking (e.g. IngestzEventRelevanceFashionEvent or none)")
+	cmd.Flags().StringVar(&eventApiFlag, "event-api", "", "Event API for telemetry tracking (e.g. IngestStreamRelevanceFashionEvent or none)")
 	cmd.Flags().IntVar(&limitFlag, "limit", 10, "Maximum number of recommendations to return")
 
 	return cmd

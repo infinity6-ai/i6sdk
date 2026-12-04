@@ -65,7 +65,7 @@ class TestInfer(unittest.TestCase):
             "partitions": {"store_id": "1", "version": "v1"},
             "session_id": "sess-1",
             "user_id": "u-1",
-            "event_api": "ingest_event_relevance_fashion_event",
+            "event_api": "ingest_stream_relevance_fashion_event",
             "params": {},
         }
         with self.assertRaises(I6ValidationError):
@@ -96,7 +96,7 @@ class TestInfer(unittest.TestCase):
             "dataset": "dectest",
             "model_name": "m1",
             "partitions": {"store_id": "1"},
-            "event_api": "ingest_event_relevance_fashion_event",
+            "event_api": "ingest_stream_relevance_fashion_event",
             "req": {},
             "results": {"results": []},
             "rec_id": "rec-1",
@@ -157,7 +157,7 @@ class TestInfer(unittest.TestCase):
             "dataset": "dectest",
             "model_name": "relevance-fashion-fbt",
             "partitions": {"store_id": "1", "version": "v1"},
-            "event_api": "ingest_event_relevance_fashion_event",
+            "event_api": "ingest_stream_relevance_fashion_event",
             "req": req,
             "results": results,
             "rec_id": "rec-123",
@@ -170,7 +170,7 @@ class TestInfer(unittest.TestCase):
             {"sku_id": "rec-2", "rating": 0.8},
         ])
         self.assertEqual(len(events), 1)
-        event = events[0]
+        event = events[0]["data"][0]
         self.assertEqual(event["store_id"], "1")
         self.assertEqual(event["session_id"], "sess-abc")
         self.assertEqual(event["user_id"], "user-xyz")
@@ -205,7 +205,7 @@ class TestInfer(unittest.TestCase):
             "dataset": "dectest",
             "model_name": "m1",
             "partitions": {"store_id": "1"},
-            "event_api": "ingest_event_relevance_fashion_event",
+            "event_api": "ingest_stream_relevance_fashion_event",
             "req": {},
             "results": {},
             "rec_id": "rec-1",
@@ -215,7 +215,7 @@ class TestInfer(unittest.TestCase):
         })
         self.assertEqual(res, generic_selected)
         self.assertEqual(len(events), 1)
-        self.assertEqual(json.loads(events[0]["recshow"]["payload"]), generic_selected)
+        self.assertEqual(json.loads(events[0]["data"][0]["recshow"]["payload"]), generic_selected)
 
         # Opt-out telemetry with event_api: "none"
         events.clear()
@@ -279,14 +279,14 @@ class TestInfer(unittest.TestCase):
                 "partitions": {"store_id": "1", "version": "v1"},
                 "session_id": "sess-test",
                 "user_id": "user-test",
-                "event_api": "ingest_event_relevance_fashion_event",
+                "event_api": "ingest_stream_relevance_fashion_event",
                 "params": {"cart": []},
             })
 
             self.assertIn("rec_id", results)
             rec_id = results["rec_id"]
             self.assertEqual(len(events), 1)
-            event = events[0]
+            event = events[0]["data"][0]
             self.assertEqual(event["store_id"], "1")
             self.assertEqual(event["session_id"], "sess-test")
             self.assertEqual(event["user_id"], "user-test")

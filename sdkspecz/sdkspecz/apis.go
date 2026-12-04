@@ -29,8 +29,6 @@ import (
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapitableget"
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapitablelist"
 	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapibatchsummary"
-	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapieventcatalog"
-	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapieventevent"
 	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapigeturl"
 	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapistreamcatalog"
 	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapistreamevent"
@@ -95,8 +93,6 @@ type DatasetApis struct {
 // IngestApis groups all ingestion, event telemetry, and streaming endpoints from apiingestz.
 type IngestApis struct {
 	ingestzapibatchsummary.IngestLastBatchSummaryId
-	ingestzapieventcatalog.IngestEventRelevanceFashionCatalogId
-	ingestzapieventevent.IngestEventRelevanceFashionEventId
 	ingestzapigeturl.IngestGetUrlId
 	ingestzapistreamcatalog.IngestStreamRelevanceFashionCatalogId
 	ingestzapistreamevent.IngestStreamRelevanceFashionEventId

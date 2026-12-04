@@ -53,7 +53,7 @@ func (d *Func) SdkFuncRoute() sdkfuncz.Spec {
 		Id:       "dash-query",
 		Version:  "v1",
 		Typ:      sdkfuncz.TypClientQuery,
-		EventApi: "ingestz-event-relevance-fashion-event",
+		EventApi: "ingest-stream-relevance-fashion-event",
 	}
 }
 

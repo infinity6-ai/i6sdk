@@ -40,7 +40,7 @@ func (d *Func) SdkFuncRoute() sdkfuncz.Spec {
 		Id:       "tokens-access",
 		Version:  "v1",
 		Typ:      sdkfuncz.TypClientTokens,
-		EventApi: "ingestz-event-relevance-fashion-event",
+		EventApi: "ingest-stream-relevance-fashion-event",
 	}
 }
 

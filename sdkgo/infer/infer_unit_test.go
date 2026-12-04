@@ -14,7 +14,7 @@ import (
 	"github.com/infinity6-ai/gox/commonz/urlz"
 	"github.com/infinity6-ai/gox/routez/apiz"
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapimodelget"
-	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapieventevent"
+	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapistreamevent"
 	"github.com/infinity6-ai/i6sdk/apitfz/tfzapimodelpredict"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/inferz/inferzrelevancefashionfbt"
@@ -179,14 +179,16 @@ func TestUnitInfer3StepPipeline(t *testing.T) {
 					},
 				}
 				return 200, nil
-			case *ingestzapieventevent.Api:
-				if typed.Req.Payload.Recraw != nil {
+			case *ingestzapistreamevent.Api:
+				require.NotEmpty(t, typed.Req.Payload.Data)
+				item := typed.Req.Payload.Data[0]
+				if item.Recraw != nil {
 					atomic.AddInt32(&recrawCalls, 1)
-					require.Equal(t, "relevance-fashion-fbt", typed.Req.Payload.Recraw.ModelId)
+					require.Equal(t, "relevance-fashion-fbt", item.Recraw.ModelId)
 				}
-				if typed.Req.Payload.Recshow != nil {
+				if item.Recshow != nil {
 					atomic.AddInt32(&recshowCalls, 1)
-					require.Equal(t, "relevance-fashion-fbt", typed.Req.Payload.Recshow.ModelId)
+					require.Equal(t, "relevance-fashion-fbt", item.Recshow.ModelId)
 				}
 				return 200, nil
 			default:
@@ -210,7 +212,7 @@ func TestUnitInfer3StepPipeline(t *testing.T) {
 			ModelName: "relevance-fashion-fbt",
 			SessionId: "sess-123",
 			UserId:    "user-456",
-			EventApi:  "ingest-event-relevance-fashion-event",
+			EventApi:  "ingest-stream-relevance-fashion-event",
 			Params: map[string]any{
 				"skus": []any{"sku-10"},
 			},
@@ -344,7 +346,7 @@ func TestUnitInfer3StepPipeline(t *testing.T) {
 			ModelName: "relevance-fashion-fbt",
 			SessionId: "sess-123",
 			UserId:    "user-456",
-			EventApi:  "ingest-event-relevance-fashion-event",
+			EventApi:  "ingest-stream-relevance-fashion-event",
 			Params: map[string]any{
 				"skus": []any{"sku-10"},
 			},
@@ -394,7 +396,7 @@ func TestUnitInferExecuteSdkFunc(t *testing.T) {
 					},
 				}
 				return 200, nil
-			case *ingestzapieventevent.Api:
+			case *ingestzapistreamevent.Api:
 				return 200, nil
 			default:
 				return 404, nil

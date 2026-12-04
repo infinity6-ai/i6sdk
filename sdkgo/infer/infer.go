@@ -567,7 +567,9 @@ func (c *Client) sendRecEvent(
 			"params": map[string]any{
 				"dataset": dataset,
 			},
-			"payload": evtMap,
+			"payload": map[string]any{
+				"data": []any{evtMap},
+			},
 		},
 	}
 

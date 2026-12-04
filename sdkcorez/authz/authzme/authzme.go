@@ -44,7 +44,7 @@ func (d *Func) SdkFuncRoute() sdkfuncz.Spec {
 		Id:       "auth-me",
 		Version:  "v1",
 		Typ:      sdkfuncz.TypClientAuth,
-		EventApi: "ingestz-event-relevance-fashion-event",
+		EventApi: "ingest-stream-relevance-fashion-event",
 	}
 }
 

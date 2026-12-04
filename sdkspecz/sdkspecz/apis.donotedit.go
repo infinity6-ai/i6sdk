@@ -27,8 +27,6 @@ import (
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapitableget"
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapitablelist"
 	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapibatchsummary"
-	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapieventcatalog"
-	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapieventevent"
 	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapigeturl"
 	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapistreamcatalog"
 	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapistreamevent"
@@ -272,14 +270,6 @@ func (a *DatasetApis) Apis() []apiz.Api {
 	}
 }
 
-func (a *IngestApis) EventRelevanceFashionCatalog(ctx context.Context, api *ingestzapieventcatalog.Api) (int, error) {
-	return a.Invoker(ctx, api)
-}
-
-func (a *IngestApis) EventRelevanceFashionEvent(ctx context.Context, api *ingestzapieventevent.Api) (int, error) {
-	return a.Invoker(ctx, api)
-}
-
 func (a *IngestApis) GetUrl(ctx context.Context, api *ingestzapigeturl.Api) (int, error) {
 	return a.Invoker(ctx, api)
 }
@@ -297,16 +287,6 @@ func (a *IngestApis) StreamRelevanceFashionEvent(ctx context.Context, api *inges
 }
 
 type IngestSamples struct{}
-
-func (s IngestSamples) EventRelevanceFashionCatalog() map[string]any {
-	res, _ := Sample(&ingestzapieventcatalog.Api{}).(map[string]any)
-	return res
-}
-
-func (s IngestSamples) EventRelevanceFashionEvent() map[string]any {
-	res, _ := Sample(&ingestzapieventevent.Api{}).(map[string]any)
-	return res
-}
 
 func (s IngestSamples) GetUrl() map[string]any {
 	res, _ := Sample(&ingestzapigeturl.Api{}).(map[string]any)
@@ -334,8 +314,6 @@ func (a *IngestApis) Samples() IngestSamples {
 
 func (a *IngestApis) Apis() []apiz.Api {
 	return []apiz.Api{
-		&ingestzapieventcatalog.Api{},
-		&ingestzapieventevent.Api{},
 		&ingestzapigeturl.Api{},
 		&ingestzapibatchsummary.Api{},
 		&ingestzapistreamcatalog.Api{},
@@ -808,14 +786,6 @@ func (a *SdkApis) DatasetUpdateSubscriptionPlan(ctx context.Context, api *dszapi
 	return a.Dataset().UpdateSubscriptionPlan(ctx, api)
 }
 
-func (a *SdkApis) IngestEventRelevanceFashionCatalog(ctx context.Context, api *ingestzapieventcatalog.Api) (int, error) {
-	return a.Ingest().EventRelevanceFashionCatalog(ctx, api)
-}
-
-func (a *SdkApis) IngestEventRelevanceFashionEvent(ctx context.Context, api *ingestzapieventevent.Api) (int, error) {
-	return a.Ingest().EventRelevanceFashionEvent(ctx, api)
-}
-
 func (a *SdkApis) IngestGetUrl(ctx context.Context, api *ingestzapigeturl.Api) (int, error) {
 	return a.Ingest().GetUrl(ctx, api)
 }
@@ -1039,16 +1009,6 @@ func (s ApiSamples) DatasetUpdatePaymentAutoRenew() map[string]any {
 
 func (s ApiSamples) DatasetUpdateSubscriptionPlan() map[string]any {
 	res, _ := Sample(&dszapisubscriptionplanupdate.Api{}).(map[string]any)
-	return res
-}
-
-func (s ApiSamples) IngestEventRelevanceFashionCatalog() map[string]any {
-	res, _ := Sample(&ingestzapieventcatalog.Api{}).(map[string]any)
-	return res
-}
-
-func (s ApiSamples) IngestEventRelevanceFashionEvent() map[string]any {
-	res, _ := Sample(&ingestzapieventevent.Api{}).(map[string]any)
 	return res
 }
 
