@@ -21,7 +21,7 @@ func findSdkDocsDir(startDir string) string {
 			return dir
 		}
 		if _, err := os.Stat(filepath.Join(dir, "go.mod")); err == nil {
-			if _, err := os.Stat(filepath.Join(dir, "stzfiles", "site")); err == nil {
+			if _, err := os.Stat(filepath.Join(dir, "stzfiles")); err == nil {
 				return dir
 			}
 		}
@@ -34,7 +34,7 @@ func findSdkDocsDir(startDir string) string {
 }
 
 func TestWebSdkDocs(t *testing.T) {
-	ctx, cancel := context.WithTimeout(t.Context(), 120*time.Second)
+	ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
 	defer cancel()
 
 	cwd, err := os.Getwd()
