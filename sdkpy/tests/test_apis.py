@@ -184,6 +184,7 @@ class TestApis(unittest.TestCase):
         self.assertIsNotNone(client.apis.ingest)
         self.assertIsNotNone(client.apis.pipe)
         self.assertIsNotNone(client.apis.tf)
+        self.assertIsNotNone(client.apis.dummy)
 
         # 2. Dual syntax: callable client.apis().user() and property client.apis.user
         self.assertTrue(callable(client.apis.user))
@@ -192,6 +193,7 @@ class TestApis(unittest.TestCase):
         self.assertIs(client.apis().ingest(), client.apis.ingest)
         self.assertIs(client.apis().pipe(), client.apis.pipe)
         self.assertIs(client.apis().tf(), client.apis.tf)
+        self.assertIs(client.apis().dummy(), client.apis.dummy)
 
         # 3. Clean method names on groups
         self.assertTrue(hasattr(client.apis.user, "auth_me_get"))
@@ -199,6 +201,7 @@ class TestApis(unittest.TestCase):
         self.assertTrue(hasattr(client.apis.ingest, "url_get"))
         self.assertTrue(hasattr(client.apis.pipe, "get"))
         self.assertTrue(hasattr(client.apis.tf, "model_predict"))
+        self.assertTrue(hasattr(client.apis.dummy, "sample_fraction"))
 
         # 4. Relevance group on client.funcs
         self.assertIsNotNone(client.funcs.relevance)

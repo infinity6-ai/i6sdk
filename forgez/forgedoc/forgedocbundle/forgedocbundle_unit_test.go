@@ -52,7 +52,7 @@ func TestUnitWriteFiles(t *testing.T) {
 			},
 			expectedKeys: []string{
 				filepath.Join("docapis", "dataset", "dataset-domain-get.html"),
-				filepath.Join("docapis", "dataset", "sample-fraction.html"),
+				filepath.Join("docapis", "dummy", "sample-fraction.html"),
 				filepath.Join("docfuncs", "relevance", "relevance-fashion-fbt.html"),
 				"index.html",
 			},

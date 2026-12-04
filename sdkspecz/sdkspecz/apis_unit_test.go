@@ -147,6 +147,7 @@ func TestUnitApiGroup(t *testing.T) {
 	require.Equal(t, "ingest", sdkspecz.ApiGroup("ingest-url-get"))
 	require.Equal(t, "pipe", sdkspecz.ApiGroup("pipe-list"))
 	require.Equal(t, "tf", sdkspecz.ApiGroup("tf-model-predict"))
+	require.Equal(t, "dummy", sdkspecz.ApiGroup("sample-fraction"))
 	require.Equal(t, "", sdkspecz.ApiGroup("non-existent-api"))
 
 	for _, api := range sdkspecz.Apis() {

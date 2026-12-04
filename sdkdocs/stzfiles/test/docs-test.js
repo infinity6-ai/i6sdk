@@ -3,8 +3,8 @@
 ((QUnit) => {
 
     const LANG_KEY = "sdkdocs.lang";
-    const API_PAGE = "/sdkdocs/docapis/dataset/sample-fraction.html";
-    const API_PAGE_2 = "/sdkdocs/docapis/user/user-auth-me.html";
+    const API_PAGE = "/sdkdocs/docapis/dummy/sample-fraction.html";
+    const API_PAGE_2 = "/sdkdocs/docapis/user/user-auth-me-get.html";
     const FUNC_PAGE = "/sdkdocs/docfuncs/auth/auth-me.html";
     const INDEX_PAGE = "/sdkdocs/index.html";
     // Monaco loads from the CDN, so give it time.
@@ -99,12 +99,12 @@
             const win = await load(API_PAGE_2);
             type(win, "sample-fraction");
             const results = win.document.getElementById("search-results");
-            const page = await waitFor(() => !results.hidden && results.querySelector('a.search-result[href$="/sdkdocs/docapis/dataset/sample-fraction.html"]'), 5000, "page result");
+            const page = await waitFor(() => !results.hidden && results.querySelector('a.search-result[href$="/sdkdocs/docapis/dummy/sample-fraction.html"]'), 5000, "page result");
             assert.ok(page, "the API page is a result");
             assert.equal(page.querySelector(".search-result-kind").textContent, "API", "kind is API");
 
             type(win, "smsg.message");
-            const field = await waitFor(() => results.querySelector('a.search-result[href$="/sdkdocs/docapis/dataset/sample-fraction.html#parameters"]'), 5000, "field result");
+            const field = await waitFor(() => results.querySelector('a.search-result[href$="/sdkdocs/docapis/dummy/sample-fraction.html#parameters"]'), 5000, "field result");
             assert.equal(field.querySelector(".search-result-kind").textContent, "Field", "kind is Field");
             assert.equal(field.querySelector(".search-result-context").textContent, "sample-fraction", "context is the page");
         });

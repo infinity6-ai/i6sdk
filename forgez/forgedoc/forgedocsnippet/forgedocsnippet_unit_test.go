@@ -74,7 +74,7 @@ func TestUnitApi(t *testing.T) {
   },
 };
 
-const res = await sdk.apis.dataset.sampleFraction(req);
+const res = await sdk.apis.dummy.sampleFraction(req);
 console.log(res);
 `, got.Js)
 
@@ -102,7 +102,7 @@ console.log(res);
     },
 }
 
-res = client.apis.dataset.sample_fraction(req)
+res = client.apis.dummy.sample_fraction(req)
 print(res)
 `, got.Py)
 }

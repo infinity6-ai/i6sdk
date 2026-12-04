@@ -201,7 +201,7 @@ func (a *SdkApis) initMaps() {
 		if a.User() != nil {
 			indexGroup("user", a.User().Apis())
 		}
-		cachedGroupMap["sample-fraction"] = "dataset"
+		cachedGroupMap["sample-fraction"] = "dummy"
 	})
 }
 

@@ -116,6 +116,9 @@ class Sdk {
     Object.defineProperty(apisFn, 'user', {
       get: () => this._service.apis().user,
     })
+    Object.defineProperty(apisFn, 'dummy', {
+      get: () => this._service.apis().dummy,
+    })
     this.apis = apisFn
 
     const funcsFn = () => this._service.funcs()

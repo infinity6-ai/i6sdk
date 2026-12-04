@@ -153,6 +153,7 @@
             assert.strictEqual(sdk.apis().ingest().urlGet, sdk.apis.ingest.urlGet)
             assert.strictEqual(sdk.apis().pipe().get, sdk.apis.pipe.get)
             assert.strictEqual(sdk.apis().tf().modelPredict, sdk.apis.tf.modelPredict)
+            assert.strictEqual(sdk.apis().dummy().sampleFraction, sdk.apis.dummy.sampleFraction)
 
             // 2. Clean method names on groups
             assert.strictEqual(typeof sdk.apis.user.authMeGet, "function")
@@ -160,6 +161,7 @@
             assert.strictEqual(typeof sdk.apis.ingest.urlGet, "function")
             assert.strictEqual(typeof sdk.apis.pipe.get, "function")
             assert.strictEqual(typeof sdk.apis.tf.modelPredict, "function")
+            assert.strictEqual(typeof sdk.apis.dummy.sampleFraction, "function")
 
             // 3. Relevance group on sdk.funcs
             assert.ok(sdk.funcs().relevance())

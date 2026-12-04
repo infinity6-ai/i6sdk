@@ -51,7 +51,7 @@ func New(ctx context.Context) *cobra.Command {
 		}
 		grp := sdkspecz.ApiGroup(a.ApiSpec().Id)
 		if grp == "" {
-			grp = "dataset"
+			grp = "dummy"
 		}
 		groups[grp] = append(groups[grp], a)
 	}

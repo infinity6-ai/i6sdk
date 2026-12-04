@@ -209,14 +209,14 @@ func TestUnitWrite(t *testing.T) {
 		check(t, testScenario{
 			in: apis,
 			mustContain: []string{
-				"class DatasetApiSamples {",
+				"class DummyApiSamples {",
 				"sampleFraction() {",
-				"class DatasetApis {",
+				"class DummyApis {",
 				"async sampleFraction(req, opts) {",
 				"class ApiSamples {",
-				"this.dataset = _wrapCallable(new DatasetApiSamples());",
+				"this.dummy = _wrapCallable(new DummyApiSamples());",
 				"class Apis {",
-				"this.dataset = _wrapCallable(new DatasetApis(services));",
+				"this.dummy = _wrapCallable(new DummyApis(services));",
 				"export { Apis, ApiSamples, DatasetApis, DatasetApiSamples, IngestApis, IngestApiSamples, PipeApis, PipeApiSamples, TfApis, TfApiSamples, UserApis, UserApiSamples };",
 			},
 		})
