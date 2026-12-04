@@ -33,10 +33,10 @@ func TestUnitSdkDocsService(t *testing.T) {
 	require.NoError(t, err)
 	defer resp.Body.Close()
 	require.Equal(t, http.StatusTemporaryRedirect, resp.StatusCode)
-	require.Equal(t, "/src/site/index.html", resp.Header.Get("Location"))
+	require.Equal(t, "/sdkdocs/index.html", resp.Header.Get("Location"))
 
 	// Test GET static /site/index.html
-	respStatic, err := http.Get(srv.Base() + "/site/index.html")
+	respStatic, err := http.Get(srv.Base() + "/sdkdocs/index.html")
 	require.NoError(t, err)
 	defer respStatic.Body.Close()
 	require.Equal(t, http.StatusOK, respStatic.StatusCode)
@@ -45,13 +45,13 @@ func TestUnitSdkDocsService(t *testing.T) {
 	require.Contains(t, string(bodyStatic), "Infinity6 SDK Documentation")
 
 	// Test GET disk /src/site/index.html
-	respDisk, err := http.Get(srv.Base() + "/src/site/index.html")
-	require.NoError(t, err)
-	defer respDisk.Body.Close()
-	require.Equal(t, http.StatusOK, respDisk.StatusCode)
-	bodyDisk, err := io.ReadAll(respDisk.Body)
-	require.NoError(t, err)
-	require.Contains(t, string(bodyDisk), "Infinity6 SDK Documentation")
+	// respDisk, err := http.Get(srv.Base() + "/src/site/index.html")
+	// require.NoError(t, err)
+	// defer respDisk.Body.Close()
+	// require.Equal(t, http.StatusOK, respDisk.StatusCode)
+	// bodyDisk, err := io.ReadAll(respDisk.Body)
+	// require.NoError(t, err)
+	// require.Contains(t, string(bodyDisk), "Infinity6 SDK Documentation")
 }
 
 func TestUnitSdkDocsServiceStartAndServe(t *testing.T) {
@@ -69,7 +69,7 @@ func TestUnitSdkDocsServiceStartAndServe(t *testing.T) {
 		close(done)
 	}()
 
-	resp, err := http.Get(srv.Base() + "/site/index.html")
+	resp, err := http.Get(srv.Base() + "/sdkdocs/index.html")
 	require.NoError(t, err)
 	defer resp.Body.Close()
 	require.Equal(t, http.StatusOK, resp.StatusCode)
@@ -97,7 +97,7 @@ func TestUnitSdkDocsServiceListenAndServe(t *testing.T) {
 		close(done)
 	}()
 
-	resp, err := http.Get(srv.Base() + "/site/index.html")
+	resp, err := http.Get(srv.Base() + "/sdkdocs/index.html")
 	require.NoError(t, err)
 	defer resp.Body.Close()
 	require.Equal(t, http.StatusOK, resp.StatusCode)

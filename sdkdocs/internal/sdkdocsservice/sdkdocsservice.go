@@ -2,15 +2,11 @@ package sdkdocsservice
 
 import (
 	"context"
-	"os"
-	"path/filepath"
 	"sync"
 
 	"github.com/infinity6-ai/gox/commonz/configz"
-	"github.com/infinity6-ai/gox/commonz/pathz"
 	"github.com/infinity6-ai/gox/httpz/httpzrequest"
 	"github.com/infinity6-ai/gox/httpz/httpzserver"
-	"github.com/infinity6-ai/gox/httpz/httpzserver/httpzserverdisk"
 	"github.com/infinity6-ai/gox/httpz/httpzserver/httpzserverstatic"
 	"github.com/infinity6-ai/i6sdk/sdkdocs/internal/stzfiles"
 )
@@ -29,23 +25,23 @@ type Server struct {
 	closeOnce sync.Once
 }
 
-func findBaseDir() string {
-	dir, err := os.Getwd()
-	if err != nil {
-		return "."
-	}
-	for {
-		if _, err := os.Stat(filepath.Join(dir, "src", "site")); err == nil {
-			return dir
-		}
-		parent := filepath.Dir(dir)
-		if parent == dir {
-			break
-		}
-		dir = parent
-	}
-	return "."
-}
+// func findBaseDir() string {
+// 	dir, err := os.Getwd()
+// 	if err != nil {
+// 		return "."
+// 	}
+// 	for {
+// 		if _, err := os.Stat(filepath.Join(dir, "src", "site")); err == nil {
+// 			return dir
+// 		}
+// 		parent := filepath.Dir(dir)
+// 		if parent == dir {
+// 			break
+// 		}
+// 		dir = parent
+// 	}
+// 	return "."
+// }
 
 func Listen(opts Options) *Server {
 	ctx := opts.Context
@@ -64,19 +60,19 @@ func Listen(opts Options) *Server {
 		LocalAddress: addr,
 	})
 
-	basePath := pathz.MustParse(filepath.Join(findBaseDir(), "src"))
+	// basePath := pathz.MustParse(filepath.Join(findBaseDir(), "src"))
 
-	srv.AddHandler("GET", "/site/*", httpzserverstatic.Handler(stzfiles.Name, httpzserverstatic.Options{
-		Prefix: "/site",
+	srv.AddHandler("GET", "/sdkdocs/*", httpzserverstatic.Handler(stzfiles.Name, httpzserverstatic.Options{
+		Prefix: "/sdkdocs",
 	}))
 
-	srv.AddHandler("GET", "/src/*", httpzserverdisk.Handler(httpzserverdisk.Options{
-		Base:   basePath,
-		Prefix: "/src",
-	}))
+	// srv.AddHandler("GET", "/src/*", httpzserverdisk.Handler(httpzserverdisk.Options{
+	// 	Base:   basePath,
+	// 	Prefix: "/src",
+	// }))
 
 	srv.AddHandler("GET", "/", func(ctx context.Context, resp httpzserver.Resp, req *httpzrequest.Req, params map[string]string) {
-		resp.Redirect(nil, "/site/index.html")
+		resp.Redirect(nil, "/sdkdocs/index.html")
 	})
 
 	srv.Listen()
