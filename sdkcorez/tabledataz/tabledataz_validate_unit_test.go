@@ -47,3 +47,10 @@ func TestUnitValidateHelpers(t *testing.T) {
 		require.ErrorContains(t, tabledataz.NullFlag("f", tabledataz.NewBqNullInt64(2)), "failed to validate f")
 	})
 }
+
+func TestUnitUnimplementedTableData(t *testing.T) {
+	var u tabledataz.UnimplementedTableData
+	require.PanicsWithValue(t, "Schema not implemented: run 'go generate ./...'", func() {
+		u.Schema()
+	})
+}

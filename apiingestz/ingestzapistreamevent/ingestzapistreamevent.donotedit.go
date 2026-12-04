@@ -86,7 +86,7 @@ func (d *Api) ApiDataRefs() *apiz.DataRefs {
 							},
 							NewElement: func(idx int) *relevancefashiondataz.Event { return &relevancefashiondataz.Event{} },
 							Get: func(idx int, element **relevancefashiondataz.Event) *schemaz.Schema {
-								return (*element).SchemaQuery()
+								return (*element).Schema()
 							},
 						}),
 					},

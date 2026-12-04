@@ -242,20 +242,20 @@ func TestUnitParseTableDataSchemas(t *testing.T) {
 	p := forgepyschema.NewSdk()
 
 	t.Run("dummy catalog data", func(t *testing.T) {
-		td, _ := p.ParseSchema(ctx, "DummyCatalogData", (&dummydataz.Catalog{}).SchemaQuery())
+		td, _ := p.ParseSchema(ctx, "DummyCatalogData", (&dummydataz.Catalog{}).Schema())
 		require.NotNil(t, td)
 		require.Equal(t, "DummyCatalogData", td.Head.Name)
 	})
 
 	t.Run("relevance fashion event", func(t *testing.T) {
-		td, tds := p.ParseSchema(ctx, "Event", (&relevancefashiondataz.Event{}).SchemaQuery())
+		td, tds := p.ParseSchema(ctx, "Event", (&relevancefashiondataz.Event{}).Schema())
 		require.NotNil(t, td)
 		require.Equal(t, "Event", td.Head.Name)
 		require.NotNil(t, tds)
 	})
 
 	t.Run("targeting finance client status", func(t *testing.T) {
-		td, _ := p.ParseSchema(ctx, "ClientStatus", (&targetingfinancedataz.ClientStatus{}).SchemaBody())
+		td, _ := p.ParseSchema(ctx, "ClientStatus", (&targetingfinancedataz.ClientStatus{}).Schema())
 		require.NotNil(t, td)
 		require.Equal(t, "ClientStatus", td.Head.Name)
 	})

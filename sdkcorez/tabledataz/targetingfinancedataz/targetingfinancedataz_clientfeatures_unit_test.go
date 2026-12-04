@@ -101,22 +101,13 @@ func TestUnitClientFeaturesSchema(t *testing.T) {
 		require.Contains(t, props, "value")
 	})
 
-	t.Run("ClientFeatures body", func(t *testing.T) {
-		s := (&targetingfinancedataz.ClientFeatures{}).SchemaBody()
+	t.Run("ClientFeatures Schema", func(t *testing.T) {
+		s := (&targetingfinancedataz.ClientFeatures{}).Schema()
 		require.NotNil(t, s)
 		require.NotNil(t, s.Object)
 		props := s.Object(true)
 		require.Contains(t, props, "id")
 		require.Contains(t, props, "created_at")
 		require.Contains(t, props, "features_float")
-	})
-
-	t.Run("ClientFeatures query", func(t *testing.T) {
-		s := (&targetingfinancedataz.ClientFeatures{}).SchemaQuery()
-		require.NotNil(t, s)
-		require.NotNil(t, s.Object)
-		props := s.Object(true)
-		require.Contains(t, props, "id")
-		require.Contains(t, props, "created_at")
 	})
 }

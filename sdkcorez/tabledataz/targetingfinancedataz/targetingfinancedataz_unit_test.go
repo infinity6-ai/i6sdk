@@ -142,27 +142,9 @@ func TestUnitWeightValidation(t *testing.T) {
 	require.ErrorContains(t, w.Validate(), "failed to validate id")
 }
 
-func TestUnitSchemaQueryNullParsers(t *testing.T) {
-	s := targetingfinancedataz.ClientStatus{}
-	obj := s.SchemaQuery().Object(false)
-
-	obj["user_vl_epg"].UrlValue().Parse("12.5")
-	require.Equal(t, tabledataz.NewBqNullFloat64(12.5), s.UserVlEpg)
-	v, _ := obj["user_vl_epg"].UrlValue().Format()
-	require.Equal(t, "12.5", v)
-
-	obj["user_nr_cad"].UrlValue().Parse("3")
-	require.Equal(t, tabledataz.NewBqNullInt64(3), s.UserNrCad)
-
-	obj["user_nr_cad"].UrlValue().Parse("")
-	require.Nil(t, s.UserNrCad)
-	v, _ = obj["user_nr_cad"].UrlValue().Format()
-	require.Equal(t, "", v)
-}
-
 func TestUnitSchemas(t *testing.T) {
-	t.Run("ClientStatus body", func(t *testing.T) {
-		p := (&targetingfinancedataz.ClientStatus{}).SchemaBody().Object(true)
+	t.Run("ClientStatus Schema", func(t *testing.T) {
+		p := (&targetingfinancedataz.ClientStatus{}).Schema().Object(true)
 		require.Contains(t, p, "id")
 		require.Contains(t, p, "created_at")
 		require.Contains(t, p, "user_vl_sal")
@@ -170,24 +152,24 @@ func TestUnitSchemas(t *testing.T) {
 		require.Contains(t, p, "user_nr_cad")
 		require.Contains(t, p, "user_pr_cep")
 		require.Contains(t, p, "user_pc_cut")
+		require.Contains(t, p, "ingested_at")
 		require.NotContains(t, p, "partition")
-		require.NotContains(t, p, "ingested_at")
 	})
 
-	t.Run("ClientEvent body", func(t *testing.T) {
-		p := (&targetingfinancedataz.ClientEvent{}).SchemaBody().Object(true)
+	t.Run("ClientEvent Schema", func(t *testing.T) {
+		p := (&targetingfinancedataz.ClientEvent{}).Schema().Object(true)
 		require.Contains(t, p, "user_pc_cut")
 		require.Contains(t, p, "item_tp_sub")
 		require.NotContains(t, p, "updated_at")
 	})
 
-	t.Run("Query schemas", func(t *testing.T) {
+	t.Run("All TableData schemas", func(t *testing.T) {
 		for _, s := range map[string]tabledataz.TableData{
 			"ClientStatus": &targetingfinancedataz.ClientStatus{},
 			"ClientEvent":  &targetingfinancedataz.ClientEvent{},
 			"Weight":       &targetingfinancedataz.Weight{},
 		} {
-			sq := s.SchemaQuery()
+			sq := s.Schema()
 			require.NotNil(t, sq)
 			require.NotNil(t, sq.Object)
 			require.NotEmpty(t, sq.Object(true))

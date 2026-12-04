@@ -1,3 +1,4 @@
+//go:generate go run -C ../../../mold . schemagen
 package relevancefashiondataz
 
 import (
@@ -5,20 +6,21 @@ import (
 	"time"
 
 	"github.com/infinity6-ai/gox/commonz/validation"
-	"github.com/infinity6-ai/gox/schemaz/schemaz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/laketbnamez"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/tabledataz"
 )
 
 type Catalog struct {
-	ID         string   `json:"id" bigquery:"id"`
-	Dataset    *string  `json:"dataset" bigquery:"dataset"`
-	StoreId    string   `json:"store_id" bigquery:"store_id"`
-	ProductId  string   `json:"product_id" bigquery:"product_id"`
-	SkuId      string   `json:"sku_id" bigquery:"sku_id"`
-	SkuDs      string   `json:"sku_ds" bigquery:"sku_ds"`
-	Inactive   bool     `json:"inactive" bigquery:"inactive"`
-	IngestedAt string   `json:"ingested_at" bigquery:"ingested_at"`
+	tabledataz.UnimplementedTableData `json:"-"`
+	ID                                string   `json:"id" bigquery:"id"`
+	Dataset                           *string  `json:"dataset" bigquery:"dataset"`
+	StoreId                           string   `json:"store_id" bigquery:"store_id"`
+	ProductId                         string   `json:"product_id" bigquery:"product_id"`
+	SkuId                             string   `json:"sku_id" bigquery:"sku_id"`
+	SkuDs                             string   `json:"sku_ds" bigquery:"sku_ds"`
+	Inactive                          bool     `json:"inactive" bigquery:"inactive"`
+	IngestedAt                        string   `json:"ingested_at" bigquery:"ingested_at"`
 }
 
 func (c *Catalog) Validate() error {
@@ -52,76 +54,4 @@ func (c *Catalog) SetDataset(ds lakedsz.Dataset) {
 
 func (c *Catalog) SetIngestedAt(p string) {
 	c.IngestedAt = p
-}
-
-func (c *Catalog) SchemaQuery() *schemaz.Schema {
-	if c == nil {
-		c = &Catalog{}
-	}
-	return &schemaz.Schema{
-		Object: func(read bool) map[string]*schemaz.Schema {
-			return map[string]*schemaz.Schema{
-				"id": {
-					Desc:     &schemaz.Desc{Summary: "Catalog entry id."},
-					UrlValue: schemaz.ParseStr(&c.ID),
-				},
-				"store_id": {
-					Desc:     &schemaz.Desc{Summary: "Store identifier."},
-					UrlValue: schemaz.ParseStr(&c.StoreId),
-				},
-				"product_id": {
-					Desc:     &schemaz.Desc{Summary: "Product identifier."},
-					UrlValue: schemaz.ParseStr(&c.ProductId),
-				},
-				"sku_id": {
-					Desc:     &schemaz.Desc{Summary: "SKU identifier."},
-					UrlValue: schemaz.ParseStr(&c.SkuId),
-				},
-				"sku_ds": {
-					Desc:     &schemaz.Desc{Summary: "SKU description."},
-					UrlValue: schemaz.ParseStr(&c.SkuDs),
-				},
-				"inactive": {
-					Desc:     &schemaz.Desc{Summary: "Whether the SKU is inactive."},
-					UrlValue: schemaz.ParseStrBool(&c.Inactive),
-				},
-			}
-		},
-	}
-}
-
-func (c *Catalog) SchemaBody() *schemaz.Schema {
-	if c == nil {
-		c = &Catalog{}
-	}
-	return &schemaz.Schema{
-		Object: func(read bool) map[string]*schemaz.Schema {
-			return map[string]*schemaz.Schema{
-				"id": {
-					Desc:  &schemaz.Desc{Summary: "Catalog entry id."},
-					Field: func() any { return &c.ID },
-				},
-				"store_id": {
-					Desc:  &schemaz.Desc{Summary: "Store identifier."},
-					Field: func() any { return &c.StoreId },
-				},
-				"product_id": {
-					Desc:  &schemaz.Desc{Summary: "Product identifier."},
-					Field: func() any { return &c.ProductId },
-				},
-				"sku_id": {
-					Desc:  &schemaz.Desc{Summary: "SKU identifier."},
-					Field: func() any { return &c.SkuId },
-				},
-				"sku_ds": {
-					Desc:  &schemaz.Desc{Summary: "SKU description."},
-					Field: func() any { return &c.SkuDs },
-				},
-				"inactive": {
-					Desc:  &schemaz.Desc{Summary: "Whether the SKU is inactive."},
-					Field: func() any { return &c.Inactive },
-				},
-			}
-		},
-	}
 }

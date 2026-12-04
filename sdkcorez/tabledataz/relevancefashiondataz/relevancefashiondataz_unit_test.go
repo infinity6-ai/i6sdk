@@ -340,7 +340,7 @@ func TestUnitEventSchema(t *testing.T) {
 		require.NotEmpty(t, s.Object(true))
 	})
 	t.Run("Event Schema", func(t *testing.T) {
-		s := (&relevancefashiondataz.Event{}).SchemaQuery()
+		s := (&relevancefashiondataz.Event{}).Schema()
 		require.NotNil(t, s)
 		require.NotNil(t, s.Object)
 
@@ -445,7 +445,7 @@ func TestUnitCatalogSerialization(t *testing.T) {
 
 func TestUnitCatalogSchema(t *testing.T) {
 	t.Run("Catalog Schema", func(t *testing.T) {
-		s := (&relevancefashiondataz.Catalog{}).SchemaQuery()
+		s := (&relevancefashiondataz.Catalog{}).Schema()
 		require.NotNil(t, s)
 		require.NotNil(t, s.Object)
 

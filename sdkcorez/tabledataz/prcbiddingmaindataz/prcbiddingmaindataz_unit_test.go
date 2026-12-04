@@ -87,29 +87,14 @@ func TestUnitCatalogSerialization(t *testing.T) {
 }
 
 func TestUnitCatalogSchema(t *testing.T) {
-	t.Run("Catalog Schema Query", func(t *testing.T) {
-		s := (&prcbiddingmaindataz.Catalog{}).SchemaQuery()
-		require.NotNil(t, s)
-		require.NotNil(t, s.Object)
+	s := (&prcbiddingmaindataz.Catalog{}).Schema()
+	require.NotNil(t, s)
+	require.NotNil(t, s.Object)
 
-		props := s.Object(true)
-		require.Contains(t, props, "id")
-		require.Contains(t, props, "desc")
-		require.Contains(t, props, "supplier")
-		require.Contains(t, props, "status")
-		require.Contains(t, props, "exclusive_sale")
-	})
-
-	t.Run("Catalog Schema Body", func(t *testing.T) {
-		s := (&prcbiddingmaindataz.Catalog{}).SchemaBody()
-		require.NotNil(t, s)
-		require.NotNil(t, s.Object)
-
-		props := s.Object(true)
-		require.Contains(t, props, "id")
-		require.Contains(t, props, "desc")
-		require.Contains(t, props, "supplier")
-		require.Contains(t, props, "status")
-		require.Contains(t, props, "exclusive_sale")
-	})
+	props := s.Object(true)
+	require.Contains(t, props, "id")
+	require.Contains(t, props, "desc")
+	require.Contains(t, props, "supplier")
+	require.Contains(t, props, "status")
+	require.Contains(t, props, "exclusive_sale")
 }

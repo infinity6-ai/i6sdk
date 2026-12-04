@@ -1,3 +1,4 @@
+//go:generate go run -C ../../../mold . schemagen
 package targetingfinancedataz
 
 import (
@@ -5,7 +6,6 @@ import (
 	"time"
 
 	"github.com/infinity6-ai/gox/commonz/validation"
-	"github.com/infinity6-ai/gox/schemaz/schemaz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/laketbnamez"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/storeid"
@@ -13,12 +13,13 @@ import (
 )
 
 type ClientFeatures struct {
-	ID            string         `json:"id" bigquery:"id"`
-	Dataset       *string        `json:"dataset" bigquery:"dataset"`
-	StoreId       string         `json:"store_id" bigquery:"store_id"`
-	IngestedAt    string           `json:"ingested_at" bigquery:"ingested_at"`
-	CreatedAt     time.Time        `json:"created_at" bigquery:"created_at"`
-	FeaturesFloat []*FeatureFloat  `json:"features_float" bigquery:"features_float"`
+	tabledataz.UnimplementedTableData `json:"-"`
+	ID                                string          `json:"id" bigquery:"id"`
+	Dataset                           *string         `json:"dataset" bigquery:"dataset"`
+	StoreId                           string          `json:"store_id" bigquery:"store_id"`
+	IngestedAt                        string          `json:"ingested_at" bigquery:"ingested_at"`
+	CreatedAt                         time.Time       `json:"created_at" bigquery:"created_at"`
+	FeaturesFloat                     []*FeatureFloat `json:"features_float" bigquery:"features_float"`
 }
 
 func (c *ClientFeatures) Validate() error {
@@ -72,78 +73,4 @@ type FeatureFloat struct {
 
 func (f *FeatureFloat) Validate() error {
 	return tabledataz.Required("key", f.Key)
-}
-
-func (f *FeatureFloat) Schema() *schemaz.Schema {
-	return &schemaz.Schema{
-		Desc: &schemaz.Desc{
-			Summary: "Generic numeric feature. Key is free-form (required, unique per row).",
-		},
-		Object: func(read bool) map[string]*schemaz.Schema {
-			return map[string]*schemaz.Schema{
-				"key": {
-					Desc:  &schemaz.Desc{Summary: "Feature name, any value (required)."},
-					Field: func() any { return &f.Key },
-				},
-				"value": {
-					Desc:  &schemaz.Desc{Summary: "Feature numeric value."},
-					Field: func() any { return &f.Value },
-				},
-			}
-		},
-	}
-}
-
-func (c *ClientFeatures) SchemaQuery() *schemaz.Schema {
-	if c == nil {
-		c = &ClientFeatures{}
-	}
-	return &schemaz.Schema{
-		Desc: &schemaz.Desc{Summary: "ClientFeatures holds generic key/value columns for a client. The id is provided by the sender."},
-		Object: func(read bool) map[string]*schemaz.Schema {
-			return map[string]*schemaz.Schema{
-				"id": {
-					Desc:     &schemaz.Desc{Summary: "Unique row identifier, provided by the sender (required)."},
-					UrlValue: schemaz.ParseStr(&c.ID),
-				},
-				"created_at": {
-					Desc:     &schemaz.Desc{Summary: "Reference timestamp of the row (required)."},
-					UrlValue: tabledataz.ParseTime(&c.CreatedAt),
-				},
-				"features_float": {
-					Desc:     &schemaz.Desc{Summary: "List of generic numeric features (must not be empty)."},
-					UrlValue: schemaz.ParseJson(&c.FeaturesFloat),
-				},
-			}
-		},
-	}
-}
-
-func (c *ClientFeatures) SchemaBody() *schemaz.Schema {
-	if c == nil {
-		c = &ClientFeatures{}
-	}
-	return &schemaz.Schema{
-		Desc: &schemaz.Desc{Summary: "ClientFeatures holds generic key/value columns for a client. The id is provided by the sender."},
-		Object: func(read bool) map[string]*schemaz.Schema {
-			return map[string]*schemaz.Schema{
-				"id": {
-					Desc:  &schemaz.Desc{Summary: "Unique row identifier, provided by the sender (required)."},
-					Field: func() any { return &c.ID },
-				},
-				"created_at": {
-					Desc:  &schemaz.Desc{Summary: "Reference timestamp of the row (required)."},
-					Field: func() any { return &c.CreatedAt },
-				},
-				"features_float": {
-					Desc: &schemaz.Desc{Summary: "List of generic numeric features (must not be empty)."},
-					Array: schemaz.NewArray(schemaz.ArrayOptions[[]*FeatureFloat, *FeatureFloat]{
-						NewElement: func(idx int) *FeatureFloat { return &FeatureFloat{} },
-						Slice:      func() *[]*FeatureFloat { return &c.FeaturesFloat },
-						Get:        func(idx int, element **FeatureFloat) *schemaz.Schema { return (*element).Schema() },
-					}),
-				},
-			}
-		},
-	}
 }

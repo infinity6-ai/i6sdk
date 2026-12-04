@@ -12,24 +12,82 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"sort"
 	"strings"
 
 	"github.com/infinity6-ai/gox/commonz/stringz/camelz"
 )
 
-// GenerateDir parses Go source files in the specified directory, identifies the Api struct,
-// and writes out <package>.donotedit.go implementing func (d *Api) ApiDataRefs() *apiz.DataRefs.
+// GenerateDir parses Go source files in the specified directory, identifies the Api, Func,
+// or TableData structs, and writes out .donotedit.go files.
 func GenerateDir(dir string) (string, error) {
-	code, pkgName, err := ParseAndGenerate(dir)
+	fset := token.NewFileSet()
+	pkgs, err := parser.ParseDir(fset, dir, func(fi fs.FileInfo) bool {
+		name := fi.Name()
+		return !strings.HasSuffix(name, "_test.go") && !strings.HasSuffix(name, ".gen.go") && !strings.HasSuffix(name, ".donotedit.go")
+	}, parser.ParseComments)
 	if err != nil {
-		return "", fmt.Errorf("failed to generate schema for %s: %w", dir, err)
+		return "", fmt.Errorf("error parsing directory %s: %w", dir, err)
 	}
 
-	outFile := filepath.Join(dir, pkgName+".donotedit.go")
-	if err := os.WriteFile(outFile, code, 0644); err != nil {
-		return "", fmt.Errorf("failed to write %s: %w", outFile, err)
+	if len(pkgs) == 0 {
+		return "", fmt.Errorf("no Go package found in %s", dir)
 	}
-	return outFile, nil
+
+	var astPkg *ast.Package
+	var pkgName string
+	for name, p := range pkgs {
+		astPkg = p
+		pkgName = name
+		break
+	}
+
+	docPkg := doc.New(astPkg, "./", doc.AllDecls)
+	typeInfo := collectTypeInfo(astPkg, docPkg, dir)
+
+	apiStruct, okApi := typeInfo.structs["Api"]
+	funcStruct, okFunc := typeInfo.structs["Func"]
+
+	if okApi {
+		code, err := generateApiDataRefs(pkgName, apiStruct, typeInfo)
+		if err != nil {
+			return "", fmt.Errorf("error generating ApiDataRefs: %w", err)
+		}
+		formatted, err := format.Source(code)
+		if err != nil {
+			return "", fmt.Errorf("error formatting generated source: %w\nSource:\n%s", err, string(code))
+		}
+		outFile := filepath.Join(dir, pkgName+".donotedit.go")
+		if err := os.WriteFile(outFile, formatted, 0644); err != nil {
+			return "", fmt.Errorf("failed to write %s: %w", outFile, err)
+		}
+		return outFile, nil
+	}
+
+	if okFunc {
+		code, err := generateFuncDataRefs(pkgName, funcStruct, typeInfo)
+		if err != nil {
+			return "", fmt.Errorf("error generating SdkFuncDataRefs: %w", err)
+		}
+		formatted, err := format.Source(code)
+		if err != nil {
+			return "", fmt.Errorf("error formatting generated source: %w\nSource:\n%s", err, string(code))
+		}
+		outFile := filepath.Join(dir, pkgName+".donotedit.go")
+		if err := os.WriteFile(outFile, formatted, 0644); err != nil {
+			return "", fmt.Errorf("failed to write %s: %w", outFile, err)
+		}
+		return outFile, nil
+	}
+
+	outFiles, err := generateTableDataFiles(dir, pkgName, astPkg, typeInfo)
+	if err != nil {
+		return "", err
+	}
+	if len(outFiles) == 0 {
+		return "", fmt.Errorf("no 'type Api struct', 'type Func struct', or table structs found in package %s", pkgName)
+	}
+	return strings.Join(outFiles, "\n"), nil
 }
 
 // ParseAndGenerate parses the package in dir and generates the formatted Go source code.
@@ -56,7 +114,6 @@ func ParseAndGenerate(dir string) ([]byte, string, error) {
 	}
 
 	docPkg := doc.New(astPkg, "./", doc.AllDecls)
-
 	typeInfo := collectTypeInfo(astPkg, docPkg, dir)
 
 	apiStruct, okApi := typeInfo.structs["Api"]
@@ -76,7 +133,18 @@ func ParseAndGenerate(dir string) ([]byte, string, error) {
 		}
 		code = c
 	} else {
-		return nil, "", fmt.Errorf("no 'type Api struct' or 'type Func struct' found in package %s", pkgName)
+		outFiles, err := generateTableDataFiles(dir, pkgName, astPkg, typeInfo)
+		if err != nil {
+			return nil, "", err
+		}
+		if len(outFiles) == 0 {
+			return nil, "", fmt.Errorf("no 'type Api struct', 'type Func struct', or table structs found in package %s", pkgName)
+		}
+		content, err := os.ReadFile(outFiles[0])
+		if err != nil {
+			return nil, "", err
+		}
+		return content, pkgName, nil
 	}
 
 	formatted, err := format.Source(code)
@@ -345,11 +413,7 @@ func generateApiDataRefs(pkgName string, apiStruct *ast.StructType, info *typeIn
 	if reqPayloadStruct != nil {
 		writePayloadSlot(&bodyBuf, "ReqBody", "d.Req."+reqPayloadFieldName, reqPayloadFieldName, reqPayloadTypeName, reqPayloadStruct, reqIsPtr, reqPayloadIsPtr, info, neededImports)
 	} else if reqPayloadTypeName != "" {
-		if strings.Contains(reqPayloadTypeName, "pipez") || strings.Contains(reqPayloadTypeName, "BatchIngest") || strings.Contains(reqPayloadTypeName, "Main") {
-			bodyBuf.WriteString("\t\tReqBody: d.Req." + reqPayloadFieldName + ".Schema(),\n")
-		} else {
-			bodyBuf.WriteString("\t\tReqBody: d.Req." + reqPayloadFieldName + ".SchemaBody(),\n")
-		}
+		bodyBuf.WriteString("\t\tReqBody: d.Req." + reqPayloadFieldName + ".Schema(),\n")
 	} else {
 		bodyBuf.WriteString("\t\tReqBody: nil,\n")
 	}
@@ -690,19 +754,11 @@ func writeFieldSchema(b *bytes.Buffer, indent, jsonTag, docStr string, expr ast.
 				rawType := strings.TrimPrefix(elemType, "*")
 				b.WriteString(fmt.Sprintf("%s\t\tNewElement: func(idx int) %s { return &%s{} },\n", indent, elemType, rawType))
 				b.WriteString(fmt.Sprintf("%s\t\tGet: func(idx int, element *%s) *schemaz.Schema {\n", indent, elemType))
-				if strings.HasPrefix(elemTypeStr, "dsz") || strings.HasSuffix(elemTypeStr, "Pipeline") {
-					b.WriteString(fmt.Sprintf("%s\t\t\treturn (*element).Schema()\n", indent))
-				} else {
-					b.WriteString(fmt.Sprintf("%s\t\t\treturn (*element).SchemaQuery()\n", indent))
-				}
+				b.WriteString(fmt.Sprintf("%s\t\t\treturn (*element).Schema()\n", indent))
 			} else {
 				b.WriteString(fmt.Sprintf("%s\t\tNewElement: func(idx int) %s { return %s{} },\n", indent, elemType, elemTypeStr))
 				b.WriteString(fmt.Sprintf("%s\t\tGet: func(idx int, element *%s) *schemaz.Schema {\n", indent, elemType))
-				if strings.HasPrefix(elemTypeStr, "dsz") || strings.HasSuffix(elemTypeStr, "Pipeline") {
-					b.WriteString(fmt.Sprintf("%s\t\t\treturn element.Schema()\n", indent))
-				} else {
-					b.WriteString(fmt.Sprintf("%s\t\t\treturn element.SchemaQuery()\n", indent))
-				}
+				b.WriteString(fmt.Sprintf("%s\t\t\treturn element.Schema()\n", indent))
 			}
 			b.WriteString(fmt.Sprintf("%s\t\t},\n", indent))
 			b.WriteString(fmt.Sprintf("%s\t}),\n", indent))
@@ -923,4 +979,144 @@ func splitDocTitleAndSummary(rawDoc string) (string, string) {
 	title := strings.TrimSuffix(cleanLines[0], ".")
 	summary := strings.Join(cleanLines[1:], " ")
 	return title, summary
+}
+
+func generateTableDataFiles(dir, pkgName string, astPkg *ast.Package, info *typeInfo) ([]string, error) {
+	var outFiles []string
+	var filePaths []string
+	for fp := range astPkg.Files {
+		filePaths = append(filePaths, fp)
+	}
+	sort.Strings(filePaths)
+
+	for _, fp := range filePaths {
+		file := astPkg.Files[fp]
+		baseName := filepath.Base(fp)
+		if strings.HasSuffix(baseName, "_test.go") || strings.HasSuffix(baseName, ".donotedit.go") || strings.HasSuffix(baseName, ".gen.go") {
+			continue
+		}
+
+		var structNames []string
+		for _, decl := range file.Decls {
+			gen, ok := decl.(*ast.GenDecl)
+			if !ok || gen.Tok != token.TYPE {
+				continue
+			}
+			for _, spec := range gen.Specs {
+				ts, ok := spec.(*ast.TypeSpec)
+				if !ok {
+					continue
+				}
+				if _, ok := ts.Type.(*ast.StructType); ok {
+					structNames = append(structNames, ts.Name.Name)
+				}
+			}
+		}
+
+		if len(structNames) == 0 {
+			continue
+		}
+
+		code, err := generateTableFileSchema(pkgName, structNames, info)
+		if err != nil {
+			return nil, fmt.Errorf("error generating schemas for %s: %w", baseName, err)
+		}
+		if len(code) == 0 {
+			continue
+		}
+
+		formatted, err := format.Source(code)
+		if err != nil {
+			return nil, fmt.Errorf("error formatting generated source for %s: %w\nSource:\n%s", baseName, err, string(code))
+		}
+
+		stem := strings.TrimSuffix(baseName, ".go")
+		outPath := filepath.Join(dir, stem+".donotedit.go")
+		if err := os.WriteFile(outPath, formatted, 0644); err != nil {
+			return nil, fmt.Errorf("failed to write %s: %w", outPath, err)
+		}
+		outFiles = append(outFiles, outPath)
+	}
+	return outFiles, nil
+}
+
+func generateTableFileSchema(pkgName string, structNames []string, info *typeInfo) ([]byte, error) {
+	var b bytes.Buffer
+	neededImports := make(map[string]string)
+	neededImports["schemaz"] = "github.com/infinity6-ai/gox/schemaz/schemaz"
+
+	var methodsBuf bytes.Buffer
+
+	hasValidStruct := false
+	for _, sName := range structNames {
+		st, ok := info.structs[sName]
+		if !ok || st.Fields == nil {
+			continue
+		}
+
+		hasJsonFields := false
+		for _, f := range st.Fields.List {
+			tag := extractJsonName(f.Tag)
+			if tag != "" && tag != "-" {
+				hasJsonFields = true
+				break
+			}
+		}
+		if !hasJsonFields {
+			continue
+		}
+		hasValidStruct = true
+
+		docSummary := info.typeDocs[sName]
+
+		methodsBuf.WriteString(fmt.Sprintf("func (s *%s) Schema() *schemaz.Schema {\n", sName))
+		methodsBuf.WriteString(fmt.Sprintf("\tif s == nil {\n\t\ts = &%s{}\n\t}\n", sName))
+		methodsBuf.WriteString("\treturn &schemaz.Schema{\n")
+		if docSummary != "" {
+			methodsBuf.WriteString(fmt.Sprintf("\t\tDesc: &schemaz.Desc{Summary: %q},\n", docSummary))
+		}
+		methodsBuf.WriteString("\t\tObject: func(read bool) map[string]*schemaz.Schema {\n")
+		methodsBuf.WriteString("\t\t\treturn map[string]*schemaz.Schema{\n")
+
+		for _, f := range st.Fields.List {
+			jsonTag := extractJsonName(f.Tag)
+			if jsonTag == "" || jsonTag == "-" || len(f.Names) == 0 {
+				continue
+			}
+			for _, ident := range f.Names {
+				fieldDoc := info.fieldDocs[sName][ident.Name]
+				fieldAccessor := fmt.Sprintf("s.%s", ident.Name)
+				writeFieldSchema(&methodsBuf, "\t\t\t\t", jsonTag, fieldDoc, f.Type, fieldAccessor, info, neededImports)
+			}
+		}
+
+		methodsBuf.WriteString("\t\t\t}\n")
+		methodsBuf.WriteString("\t\t},\n")
+		methodsBuf.WriteString("\t}\n")
+		methodsBuf.WriteString("}\n\n")
+	}
+
+	if !hasValidStruct {
+		return nil, nil
+	}
+
+	b.WriteString("// Code generated by schemagen. DO NOT EDIT.\n\n")
+	b.WriteString(fmt.Sprintf("package %s\n\n", pkgName))
+	b.WriteString("import (\n")
+	var importLines []string
+	for alias, path := range neededImports {
+		if path == "github.com/infinity6-ai/gox/schemaz/schemaz" || alias == filepath.Base(path) || alias == "schemaz" {
+			importLines = append(importLines, fmt.Sprintf("\t%q\n", path))
+		} else {
+			importLines = append(importLines, fmt.Sprintf("\t%s %q\n", alias, path))
+		}
+	}
+	sort.Strings(importLines)
+	for _, l := range importLines {
+		b.WriteString(l)
+	}
+	b.WriteString(")\n\n")
+
+	b.Write(methodsBuf.Bytes())
+	return b.Bytes(), nil
 }

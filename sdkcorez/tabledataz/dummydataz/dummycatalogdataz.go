@@ -1,3 +1,4 @@
+//go:generate go run -C ../../../mold . schemagen
 package dummydataz
 
 import (
@@ -5,19 +6,20 @@ import (
 	"time"
 
 	"github.com/infinity6-ai/gox/commonz/validation"
-	"github.com/infinity6-ai/gox/schemaz/schemaz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/laketbnamez"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/tabledataz"
 )
 
 type Catalog struct {
-	Id          string   `json:"id" bigquery:"id"`
-	Dataset     *string  `json:"dataset" bigquery:"dataset"`
-	Product     string   `json:"product" bigquery:"product"`
-	Price       float64  `json:"price" bigquery:"price"`
-	QtInventory int64    `json:"qt_inventory" bigquery:"qt_inventory"`
-	StoreId     string   `json:"store_id" bigquery:"store_id"`
-	IngestedAt  string   `json:"ingested_at" bigquery:"ingested_at"`
+	tabledataz.UnimplementedTableData `json:"-"`
+	Id                                string   `json:"id" bigquery:"id"`
+	Dataset                           *string  `json:"dataset" bigquery:"dataset"`
+	Product                           string   `json:"product" bigquery:"product"`
+	Price                             float64  `json:"price" bigquery:"price"`
+	QtInventory                       int64    `json:"qt_inventory" bigquery:"qt_inventory"`
+	StoreId                           string   `json:"store_id" bigquery:"store_id"`
+	IngestedAt                        string   `json:"ingested_at" bigquery:"ingested_at"`
 }
 
 func (c *Catalog) Validate() error {
@@ -54,68 +56,4 @@ func (c *Catalog) SetDataset(ds lakedsz.Dataset) {
 
 func (c *Catalog) SetIngestedAt(p string) {
 	c.IngestedAt = p
-}
-
-func (c *Catalog) SchemaQuery() *schemaz.Schema {
-	if c == nil {
-		c = &Catalog{}
-	}
-	return &schemaz.Schema{
-		Object: func(read bool) map[string]*schemaz.Schema {
-			return map[string]*schemaz.Schema{
-				"id": {
-					Desc:     &schemaz.Desc{Summary: "Product id."},
-					UrlValue: schemaz.ParseStr(&c.Id),
-				},
-				"product": {
-					Desc:     &schemaz.Desc{Summary: "Product name."},
-					UrlValue: schemaz.ParseStr(&c.Product),
-				},
-				"price": {
-					Desc:     &schemaz.Desc{Summary: "Product price."},
-					UrlValue: schemaz.ParseStrNumber(&c.Price),
-				},
-				"qt_inventory": {
-					Desc:     &schemaz.Desc{Summary: "Quantity in inventory."},
-					UrlValue: schemaz.ParseStrNumber(&c.QtInventory),
-				},
-				"store_id": {
-					Desc:     &schemaz.Desc{Summary: "Store identifier."},
-					UrlValue: schemaz.ParseStr(&c.StoreId),
-				},
-			}
-		},
-	}
-}
-
-func (c *Catalog) SchemaBody() *schemaz.Schema {
-	if c == nil {
-		c = &Catalog{}
-	}
-	return &schemaz.Schema{
-		Object: func(read bool) map[string]*schemaz.Schema {
-			return map[string]*schemaz.Schema{
-				"id": {
-					Desc:  &schemaz.Desc{Summary: "Product id."},
-					Field: func() any { return &c.Id },
-				},
-				"product": {
-					Desc:  &schemaz.Desc{Summary: "Product name."},
-					Field: func() any { return &c.Product },
-				},
-				"price": {
-					Desc:  &schemaz.Desc{Summary: "Product price."},
-					Field: func() any { return &c.Price },
-				},
-				"qt_inventory": {
-					Desc:  &schemaz.Desc{Summary: "Quantity in inventory."},
-					Field: func() any { return &c.QtInventory },
-				},
-				"store_id": {
-					Desc:  &schemaz.Desc{Summary: "Store identifier."},
-					Field: func() any { return &c.StoreId },
-				},
-			}
-		},
-	}
 }

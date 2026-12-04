@@ -10,13 +10,20 @@ import (
 )
 
 type TableData interface {
-	SchemaQuery() *schemaz.Schema
-	SchemaBody() *schemaz.Schema
+	Schema() *schemaz.Schema
 	Table() laketbnamez.TableName
 	SetDataset(dataset lakedsz.Dataset)
 	SetIngestedAt(ingestedAt string)
 	Validate() error
 	GetCreatedAt() *time.Time
+}
+
+// UnimplementedTableData can be embedded into table structs to satisfy the TableData interface
+// when generated schema files have not yet been produced.
+type UnimplementedTableData struct{}
+
+func (UnimplementedTableData) Schema() *schemaz.Schema {
+	panic("Schema not implemented: run 'go generate ./...'")
 }
 
 func NewBqNullString(val string) *string {

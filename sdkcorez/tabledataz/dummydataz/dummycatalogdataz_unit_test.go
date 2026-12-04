@@ -77,7 +77,7 @@ func TestUnitDummyCatalogDataSerialization(t *testing.T) {
 
 func TestUnitDummyCatalogDataSchema(t *testing.T) {
 	t.Run("DummyCatalogData Schema Check", func(t *testing.T) {
-		s := (&dummydataz.Catalog{}).SchemaQuery()
+		s := (&dummydataz.Catalog{}).Schema()
 		require.NotNil(t, s)
 		require.NotNil(t, s.Object)
 
