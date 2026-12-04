@@ -54,6 +54,7 @@ func TestUnitWriteFiles(t *testing.T) {
 				filepath.Join("docapis", "dataset", "dataset-domain-get.html"),
 				filepath.Join("docapis", "dataset", "sample-fraction.html"),
 				filepath.Join("docfuncs", "relevance", "relevance-fashion-fbt.html"),
+				"index.html",
 			},
 		})
 	})
@@ -96,6 +97,15 @@ func TestUnitWriteDir(t *testing.T) {
 	require.Contains(t, string(data), `<nav class="sidebar">`)
 	require.Contains(t, string(data), `<a class="active" href="/sdkdocs/docapis/dataset/dataset-domain-get.html">`)
 	require.Contains(t, string(data), `<a href="/sdkdocs/docfuncs/relevance/relevance-fashion-fbt.html">`)
+
+	indexFile := filepath.Join(tmpDir, "index.html")
+	require.FileExists(t, indexFile)
+	data, err = os.ReadFile(indexFile)
+	require.NoError(t, err)
+	require.Contains(t, string(data), "Infinity6 SDK Documentation")
+	require.Contains(t, string(data), `<a class="home active" href="/sdkdocs/index.html">`)
+	require.Contains(t, string(data), `<h3>dataset</h3>`)
+	require.Contains(t, string(data), `<a href="/sdkdocs/docapis/dataset/dataset-domain-get.html"><code>dataset-domain-get</code></a>`)
 
 	funcFile := filepath.Join(tmpDir, "docfuncs", "relevance", "relevance-fashion-fbt.html")
 	require.FileExists(t, funcFile)

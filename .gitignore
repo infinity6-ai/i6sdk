@@ -20,5 +20,6 @@ apigenz
 sdkapis
 docapis
 docfuncs
+sdkdocs/stzfiles/index.html
 go.work
 go.work.sum

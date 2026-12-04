@@ -71,7 +71,8 @@ Displayed types use only `string`, `number`, `boolean`, `any`, `time`, `object`,
 - New template `templates/index.html` → generated `stzfiles/index.html`.
   - The index has the sidebar.
   - It also has one table per group with id and summary, each id linking to its page.
-- `stzfiles/index.html` and `stzfiles/index.js` become generated. They are removed from git and added to `.gitignore`, like `docapis`/`docfuncs`.
+- `stzfiles/index.html` becomes generated and is added to `.gitignore`, like `docapis`/`docfuncs`. `stzfiles/index.js` is deleted.
+- `sdkdocs` must be listed in `go.work`: its `go:generate` runs `forgez` from the workspace.
 - Links are absolute (`/sdkdocs/docapis/<group>/<id>.html`), matching the current breadcrumb.
 
 ### Style
@@ -85,7 +86,7 @@ Displayed types use only `string`, `number`, `boolean`, `any`, `time`, `object`,
 1. ✅ **Field flattening:** add the flatten function and its unit tests in `forgedoc`, collecting gaps.
 2. ✅ **Field tables:** use flattening in API/function parameter tables. Add field tables for request/response, input/partitions/output. Return gap errors from `WriteFiles`.
 3. ✅ **Sidebar:** `{{sidebar}}` placeholder with an active link. Update the `api.html`/`func.html` templates.
-4. **Index page:** `templates/index.html` → generated `index.html`. Ignore the generated `index.html`/`index.js` in git. Fix the sdkdocs service test.
+4. ✅ **Index page:** `templates/index.html` → generated `index.html`. Ignore the generated `index.html`/`index.js` in git. Fix the sdkdocs service test.
 5. **Stylesheet:** `docs.css` and template links.
 6. **Run it:** `go generate` in `sdkdocs`, start the server, then check the pages in the browser.
 
@@ -93,6 +94,7 @@ Displayed types use only `string`, `number`, `boolean`, `any`, `time`, `object`,
 
 - No Required column. The model has no required/optional flag.
 - List fields use `[]` in paths: `skus[].sku_id`.
-- `stzfiles/index.html` and `stzfiles/index.js` become generated and are removed from git.
+- `stzfiles/index.html` becomes generated (git-ignored). `stzfiles/index.js` is deleted; no JS is needed.
+- One table per group on the index page.
 - Start fresh; the old `sdkweb/target/docs` site is not reused.
 - No call samples yet.

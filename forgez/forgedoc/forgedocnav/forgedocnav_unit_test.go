@@ -59,7 +59,7 @@ func TestUnitRenderSidebar(t *testing.T) {
 				`<h2>Functions</h2>`,
 				`<a href="/sdkdocs/docfuncs/auth/auth-me.html">auth-me</a>`,
 			},
-			avoid: []string{`class="active"`},
+			avoid: []string{"active"},
 		})
 	})
 
@@ -71,4 +71,34 @@ func TestUnitRenderSidebar(t *testing.T) {
 			want:   []string{`<a class="active" href="/sdkdocs/docfuncs/auth/auth-me.html">auth-me</a>`},
 		})
 	})
+}
+
+func TestUnitRenderSidebarIndexActive(t *testing.T) {
+	var n forgedocnav.Nav
+	n.Add("APIs", "dataset", forgedocnav.Item{Id: "dataset-list", Href: forgedocnav.ApiHref("dataset", "dataset-list")})
+	out := n.RenderSidebar(forgedocnav.IndexHref())
+	require.Contains(t, out, `<a class="home active" href="/sdkdocs/index.html">`)
+	require.Equal(t, 1, strings.Count(out, "active"))
+}
+
+func TestUnitRenderIndex(t *testing.T) {
+	var n forgedocnav.Nav
+	n.Add("APIs", "dataset", forgedocnav.Item{Id: "dataset-list", Href: forgedocnav.ApiHref("dataset", "dataset-list"), Summary: "Lists <datasets>."})
+	n.Add("APIs", "user", forgedocnav.Item{Id: "user-me", Href: forgedocnav.ApiHref("user", "user-me"), Summary: "Current user."})
+	n.Add("Functions", "auth", forgedocnav.Item{Id: "auth-me", Href: forgedocnav.FuncHref("auth", "auth-me"), Summary: "Signed-in user."})
+
+	out := n.RenderIndex()
+	require.Equal(t, 3, strings.Count(out, "<table"), "one table per group")
+	for _, w := range []string{
+		`<article class="index">`,
+		`<h2>APIs</h2>`,
+		`<h3>dataset</h3>`,
+		`<a href="/sdkdocs/docapis/dataset/dataset-list.html"><code>dataset-list</code></a>`,
+		`<td>Lists &lt;datasets&gt;.</td>`,
+		`<h3>user</h3>`,
+		`<h2>Functions</h2>`,
+		`<a href="/sdkdocs/docfuncs/auth/auth-me.html"><code>auth-me</code></a>`,
+	} {
+		require.Contains(t, out, w)
+	}
 }

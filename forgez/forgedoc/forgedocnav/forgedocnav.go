@@ -78,7 +78,11 @@ func IndexHref() string {
 func (n Nav) RenderSidebar(active string) string {
 	var sb strings.Builder
 	sb.WriteString("<nav class=\"sidebar\">\n")
-	sb.WriteString(fmt.Sprintf("  <a class=\"home\" href=\"%s\">Infinity6 SDK</a>\n", html.EscapeString(IndexHref())))
+	homeClass := "home"
+	if active == IndexHref() {
+		homeClass = "home active"
+	}
+	sb.WriteString(fmt.Sprintf("  <a class=\"%s\" href=\"%s\">Infinity6 SDK</a>\n", homeClass, html.EscapeString(IndexHref())))
 	for _, s := range n.Sections {
 		sb.WriteString(fmt.Sprintf("  <h2>%s</h2>\n", html.EscapeString(s.Title)))
 		for _, g := range s.Groups {
@@ -95,5 +99,32 @@ func (n Nav) RenderSidebar(active string) string {
 		}
 	}
 	sb.WriteString("</nav>")
+	return sb.String()
+}
+
+// RenderIndex renders one table per group (id linked to its page, and summary), under a
+// heading per section.
+func (n Nav) RenderIndex() string {
+	var sb strings.Builder
+	sb.WriteString("<article class=\"index\">\n")
+	for _, s := range n.Sections {
+		sb.WriteString(fmt.Sprintf("  <section>\n    <h2>%s</h2>\n", html.EscapeString(s.Title)))
+		for _, g := range s.Groups {
+			sb.WriteString(fmt.Sprintf("    <h3>%s</h3>\n", html.EscapeString(g.Name)))
+			sb.WriteString("    <table class=\"fields\">\n")
+			sb.WriteString("      <thead>\n        <tr>\n          <th>Name</th>\n          <th>Description</th>\n        </tr>\n      </thead>\n")
+			sb.WriteString("      <tbody>\n")
+			for _, it := range g.Items {
+				sb.WriteString("        <tr>\n")
+				sb.WriteString(fmt.Sprintf("          <td><a href=\"%s\"><code>%s</code></a></td>\n", html.EscapeString(it.Href), html.EscapeString(it.Id)))
+				sb.WriteString(fmt.Sprintf("          <td>%s</td>\n", html.EscapeString(it.Summary)))
+				sb.WriteString("        </tr>\n")
+			}
+			sb.WriteString("      </tbody>\n")
+			sb.WriteString("    </table>\n")
+		}
+		sb.WriteString("  </section>\n")
+	}
+	sb.WriteString("</article>")
 	return sb.String()
 }

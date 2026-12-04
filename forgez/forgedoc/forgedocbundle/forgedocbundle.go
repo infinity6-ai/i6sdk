@@ -5,7 +5,9 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
+	"github.com/infinity6-ai/gox/commonz/trokerz"
 	"github.com/infinity6-ai/gox/routez/apispecz"
 	"github.com/infinity6-ai/gox/schemaz/schemamold"
 	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocapi"
@@ -76,12 +78,39 @@ const DefaultFuncTemplate = `<!DOCTYPE html>
 </html>
 `
 
+const DefaultIndexTemplate = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{title}}</title>
+</head>
+<body>
+  <div class="layout">
+    {{sidebar}}
+    <div class="page">
+      <header>
+        <h1>Infinity6 SDK Documentation</h1>
+        <p>Reference for every SDK API and function.</p>
+      </header>
+
+      <main>
+        {{content}}
+      </main>
+    </div>
+  </div>
+</body>
+</html>
+`
+
 type Options struct {
 	Apis         []*apispecz.Api
 	SdkFuncs     []*moldsdkfunc.SdkFunc
 	ApiTemplate  string
 	FuncTemplate string
-	TemplatesDir string
+	// IndexTemplate overrides templates/index.html.
+	IndexTemplate string
+	TemplatesDir  string
 }
 
 func resolveTemplates(opts *Options) (string, string) {
@@ -109,6 +138,44 @@ func resolveTemplates(opts *Options) (string, string) {
 	}
 
 	return apiTpl, funcTpl
+}
+
+func resolveIndexTemplate(opts *Options) string {
+	if opts.IndexTemplate != "" {
+		return opts.IndexTemplate
+	}
+	if opts.TemplatesDir != "" {
+		path := filepath.Join(opts.TemplatesDir, "index.html")
+		if data, err := os.ReadFile(path); err == nil && len(data) > 0 {
+			return string(data)
+		}
+	}
+	return DefaultIndexTemplate
+}
+
+// RenderIndexPage fills the index template with the sidebar and one table per group.
+func RenderIndexPage(ctx context.Context, templateStr string, nav forgedocnav.Nav) (string, error) {
+	res, err := trokerz.Troke(templateStr, trokerz.Options{
+		Ctx:   ctx,
+		Begin: "{{",
+		End:   "}}",
+		Get: func(k string) (string, bool, error) {
+			switch strings.TrimSpace(k) {
+			case "title":
+				return "Infinity6 SDK Docs", true, nil
+			case "sidebar":
+				return nav.RenderSidebar(forgedocnav.IndexHref()), true, nil
+			case "content":
+				return nav.RenderIndex(), true, nil
+			default:
+				return "", false, nil
+			}
+		},
+	})
+	if err != nil {
+		return "", fmt.Errorf("failed to troke index page template: %w", err)
+	}
+	return res, nil
 }
 
 func apiGroup(api *apispecz.Api) string {
@@ -182,6 +249,12 @@ func WriteFiles(ctx context.Context, opts Options) (map[string]string, []string,
 	if err := c.Err(); err != nil {
 		return nil, nil, err
 	}
+
+	indexContent, err := RenderIndexPage(ctx, resolveIndexTemplate(&opts), nav)
+	if err != nil {
+		return nil, nil, err
+	}
+	files["index.html"] = indexContent
 
 	var warnings []string
 	seen := make(map[string]bool)
