@@ -61,7 +61,7 @@ sdk.Funcs()    <-- High-level, stateful, client-side managed capabilities
 - [x] **Validation Gate 5**: All 70 Python unit tests and Web browser tests pass 100%.
 
 ### Phase 6: CLI Universal Integration & Simplification (`i6cli`)
-- [ ] **Step 6.1**: Verify `i6 funcs list`, `describe`, `sample`, and `call` for all new groups (`infer/*`, `dash/*`, `ingest/*`, `auth/*`, `tokens/*`).
+- [x] **Step 6.1**: Verify `i6 funcs list`, `describe`, `sample`, and `call` for all new groups (`infer/*`, `dash/*`, `ingest/*`, `auth/*`, `tokens/*`).
 - [ ] **Step 6.2**: Add CLI integration tests in `i6cli/internal/cmd/cmdfuncs/` covering the new groups.
 - [ ] **Step 6.3**: Connect legacy CLI top-level commands (`i6 auth login`, `i6 infer run`, etc.) to delegate through the generic `funcs call` dispatcher.
 - [ ] **Validation Gate 6**: Run `./comp.sh i6cli test`.

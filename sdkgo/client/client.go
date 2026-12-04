@@ -28,12 +28,16 @@ func isAuthBypassPath(path string) bool {
 	clean := strings.Trim(path, "/")
 	return clean == "api/userz/token/check" ||
 		clean == "api/userz/auth/google" ||
-		clean == "api/userz/auth/password-signin" ||
-		clean == "api/userz/auth/password-signup" ||
-		clean == "api/userz/auth/password-reset" ||
-		clean == "api/userz/auth/device-code" ||
-		clean == "api/userz/auth/device-token" ||
-		clean == "api/userz/auth/refresh"
+		clean == "api/userz/auth/signin/password" ||
+		clean == "api/userz/auth/signup/password" ||
+		clean == "api/userz/auth/password/reset" ||
+		clean == "api/userz/auth/device/code" ||
+		clean == "api/userz/auth/device/token" ||
+		clean == "api/userz/auth/exchange" ||
+		clean == "api/userz/auth/logout" ||
+		clean == "api/userz/refresh-user" ||
+		clean == "api/userz/refresh-dataset" ||
+		clean == "api/userz/conf/settings.json"
 }
 
 func extractDatasetFromPath(path string) string {

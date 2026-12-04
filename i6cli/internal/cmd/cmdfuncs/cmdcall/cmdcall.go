@@ -131,9 +131,17 @@ func New(ctx context.Context) *cobra.Command {
 				return err
 			}
 
-			targetDataset, err := cliconfig.ResolveDataset(datasetFlag, cfg, c)
-			if err != nil && reqJsonFlag == "" {
-				return err
+			var targetDataset string
+			needsDataset := fnTemplate.SdkFuncSpec().Typ != sdkfuncz.TypClientAuth && fnTemplate.SdkFuncSpec().Id != "tokens-access"
+			if needsDataset {
+				ds, err := cliconfig.ResolveDataset(datasetFlag, cfg, c)
+				if err != nil && reqJsonFlag == "" {
+					return err
+				}
+				targetDataset = ds
+			} else if datasetFlag != "" {
+				ds, _ := cliconfig.ResolveDataset(datasetFlag, cfg, c)
+				targetDataset = ds
 			}
 
 			var inputMap map[string]any
@@ -202,7 +210,7 @@ func New(ctx context.Context) *cobra.Command {
 				}
 			}
 
-			if inputMap["dataset"] == nil || inputMap["dataset"] == "" {
+			if (inputMap["dataset"] == nil || inputMap["dataset"] == "") && targetDataset != "" {
 				inputMap["dataset"] = targetDataset
 			}
 
