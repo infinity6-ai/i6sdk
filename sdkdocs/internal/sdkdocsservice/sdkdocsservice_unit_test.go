@@ -5,6 +5,7 @@ import (
 	"io"
 	"net/http"
 	"testing"
+	"time"
 
 	"github.com/infinity6-ai/i6sdk/sdkdocs/internal/sdkdocsservice"
 	"github.com/stretchr/testify/require"
@@ -51,4 +52,60 @@ func TestUnitSdkDocsService(t *testing.T) {
 	bodyDisk, err := io.ReadAll(respDisk.Body)
 	require.NoError(t, err)
 	require.Contains(t, string(bodyDisk), "Infinity6 SDK Documentation")
+}
+
+func TestUnitSdkDocsServiceStartAndServe(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	srv := sdkdocsservice.Start(sdkdocsservice.Options{
+		Context:      ctx,
+		LocalAddress: "127.0.0.1:0",
+	})
+
+	done := make(chan struct{})
+	go func() {
+		srv.Serve()
+		close(done)
+	}()
+
+	resp, err := http.Get(srv.Base() + "/site/index.html")
+	require.NoError(t, err)
+	defer resp.Body.Close()
+	require.Equal(t, http.StatusOK, resp.StatusCode)
+
+	cancel()
+	select {
+	case <-done:
+	case <-time.After(2 * time.Second):
+		t.Fatal("Serve did not unblock after context cancel")
+	}
+}
+
+func TestUnitSdkDocsServiceListenAndServe(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	srv := sdkdocsservice.Listen(sdkdocsservice.Options{
+		Context:      ctx,
+		LocalAddress: "127.0.0.1:0",
+	})
+
+	done := make(chan struct{})
+	go func() {
+		srv.Serve()
+		close(done)
+	}()
+
+	resp, err := http.Get(srv.Base() + "/site/index.html")
+	require.NoError(t, err)
+	defer resp.Body.Close()
+	require.Equal(t, http.StatusOK, resp.StatusCode)
+
+	cancel()
+	select {
+	case <-done:
+	case <-time.After(2 * time.Second):
+		t.Fatal("Serve did not unblock after context cancel")
+	}
 }

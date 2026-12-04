@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"sync"
 
 	"github.com/infinity6-ai/gox/commonz/configz"
 	"github.com/infinity6-ai/gox/commonz/pathz"
@@ -22,7 +23,10 @@ type Options struct {
 }
 
 type Server struct {
-	server *httpzserver.Server
+	server    *httpzserver.Server
+	started   bool
+	done      chan struct{}
+	closeOnce sync.Once
 }
 
 func findBaseDir() string {
@@ -77,15 +81,34 @@ func Listen(opts Options) *Server {
 
 	srv.Listen()
 
-	return &Server{server: srv}
+	s := &Server{
+		server: srv,
+		done:   make(chan struct{}),
+	}
+
+	if ctx.Done() != nil {
+		go func() {
+			<-ctx.Done()
+			s.Stop()
+		}()
+	}
+
+	return s
 }
 
 func (s *Server) Start() {
+	if s.started {
+		return
+	}
+	s.started = true
 	s.server.Start()
 }
 
 func (s *Server) Stop() {
-	s.server.Close()
+	s.closeOnce.Do(func() {
+		_ = s.server.Close()
+		close(s.done)
+	})
 }
 
 func (s *Server) Address() string {
@@ -97,6 +120,12 @@ func (s *Server) Base() string {
 }
 
 func (s *Server) Serve() {
+	if s.started {
+		<-s.done
+		return
+	}
+	s.started = true
+	defer s.Stop()
 	s.server.Serve()
 }
 
