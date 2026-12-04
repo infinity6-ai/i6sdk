@@ -134,8 +134,8 @@ func prepareDocCmd() *cobra.Command {
 			return nil
 		},
 	}
-	cmd.Flags().StringVar(&out, "out", "sdkdocs/src/site", "output directory for generated HTML docs")
-	cmd.Flags().StringVar(&templates, "templates", "sdkdocs/src/site/templates", "directory containing HTML templates")
+	cmd.Flags().StringVar(&out, "out", "sdkdocs/stzfiles/site", "output directory for generated HTML docs")
+	cmd.Flags().StringVar(&templates, "templates", "sdkdocs/stzfiles/site/templates", "directory containing HTML templates")
 	return cmd
 }
 

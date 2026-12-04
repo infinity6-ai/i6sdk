@@ -21,7 +21,7 @@ func findSdkDocsDir(startDir string) string {
 			return dir
 		}
 		if _, err := os.Stat(filepath.Join(dir, "go.mod")); err == nil {
-			if _, err := os.Stat(filepath.Join(dir, "src", "site")); err == nil {
+			if _, err := os.Stat(filepath.Join(dir, "stzfiles", "site")); err == nil {
 				return dir
 			}
 		}

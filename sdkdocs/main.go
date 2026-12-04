@@ -1,4 +1,4 @@
-//go:generate go run github.com/infinity6-ai/gox/commonz@latest staticz generate --dir src/site
+//go:generate go run github.com/infinity6-ai/gox/commonz@latest staticz generate --dir stzfiles/site
 package main
 
 import (
@@ -11,6 +11,7 @@ import (
 )
 
 func main() {
+	os.Args = []string{"x", "server", "start"}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	rootCmd := cmdsdkdocs.Prepare(ctx)
