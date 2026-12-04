@@ -59,7 +59,6 @@ func (d *Func) SdkFuncRoute() sdkfuncz.Spec {
 		Id:       "infer-run",
 		Version:  "v1",
 		Typ:      sdkfuncz.TypClientInfer,
-		EventApi: "ingest-stream-relevance-fashion-event",
 	}
 }
 

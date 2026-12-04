@@ -56,7 +56,6 @@ func (d *Func) SdkFuncRoute() sdkfuncz.Spec {
 		Id:       "ingest-upload",
 		Version:  "v1",
 		Typ:      sdkfuncz.TypClientIngest,
-		EventApi: "ingest-stream-relevance-fashion-event",
 	}
 }
 

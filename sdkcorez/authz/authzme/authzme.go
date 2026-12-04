@@ -41,10 +41,9 @@ type Func struct {
 
 func (d *Func) SdkFuncRoute() sdkfuncz.Spec {
 	return sdkfuncz.Spec{
-		Id:       "auth-me",
-		Version:  "v1",
-		Typ:      sdkfuncz.TypClientAuth,
-		EventApi: "ingest-stream-relevance-fashion-event",
+		Id:      "auth-me",
+		Version: "v1",
+		Typ:     sdkfuncz.TypClientAuth,
 	}
 }
 

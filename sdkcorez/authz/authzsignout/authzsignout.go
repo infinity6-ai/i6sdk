@@ -38,7 +38,6 @@ func (d *Func) SdkFuncRoute() sdkfuncz.Spec {
 		Id:       "auth-sign-out",
 		Version:  "v1",
 		Typ:      sdkfuncz.TypClientAuth,
-		EventApi: "ingest-stream-relevance-fashion-event",
 	}
 }
 
