@@ -34,7 +34,6 @@ func isAuthBypassPath(path string) bool {
 		clean == "api/userz/auth/device/code" ||
 		clean == "api/userz/auth/device/token" ||
 		clean == "api/userz/auth/exchange" ||
-		clean == "api/userz/auth/logout" ||
 		clean == "api/userz/refresh-user" ||
 		clean == "api/userz/refresh-dataset" ||
 		clean == "api/userz/conf/settings.json"

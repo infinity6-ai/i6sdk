@@ -83,6 +83,7 @@ func verifyGoSdk(repoRoot string, model *SdkModel) ConformanceResult {
 	addCheck("Tokens() capability", strings.Contains(clientStr, "func (s *Sdk) Tokens()"), "Tokens() getter on Sdk")
 	addCheck("Auth() capability", strings.Contains(clientStr, "func (s *Sdk) Auth()"), "Auth() getter on Sdk")
 	addCheck("Relevance() capability", strings.Contains(clientStr, "func (s *Sdk) Relevance()"), "Relevance() getter on Sdk")
+	addCheck("Funcs() capability", strings.Contains(clientStr, "func (s *Sdk) Funcs()"), "Funcs() getter on Sdk")
 	addCheck("Apis() capability", strings.Contains(clientStr, "func (s *Sdk) Apis()"), "Apis() getter on Sdk")
 	addCheck("Zero I6Client aliases", !strings.Contains(clientStr, "type I6Client = Sdk"), "no deprecated I6Client aliases")
 
@@ -130,6 +131,8 @@ func verifyPythonSdk(repoRoot string, model *SdkModel) ConformanceResult {
 	addCheck("sdk.dash capability", strings.Contains(servicesStr, "def dash(self)"), "sdk.dash accessor")
 	addCheck("sdk.ingest capability", strings.Contains(servicesStr, "def ingest(self)"), "sdk.ingest accessor")
 	addCheck("sdk.tokens capability", strings.Contains(servicesStr, "def tokens(self)"), "sdk.tokens accessor")
+	addCheck("sdk.auth capability", strings.Contains(servicesStr, "def auth(self)"), "sdk.auth accessor")
+	addCheck("sdk.funcs capability", strings.Contains(servicesStr, "def funcs(self)"), "sdk.funcs accessor")
 	addCheck("sdk.relevance capability", strings.Contains(servicesStr, "def relevance(self)"), "sdk.relevance accessor")
 	addCheck("sdk.apis capability", strings.Contains(servicesStr, "def apis(self)"), "sdk.apis accessor")
 
@@ -186,6 +189,8 @@ func verifyWebSdk(repoRoot string, model *SdkModel) ConformanceResult {
 	indexStr := string(indexBytes)
 
 	addCheck("class Sdk definition", strings.Contains(indexStr, "class Sdk"), "canonical Sdk class")
+	addCheck("sdk.funcs capability", strings.Contains(indexStr, "this.funcs = funcsFn"), "direct funcs getter")
+	addCheck("sdk.auth capability", strings.Contains(indexStr, "auth() {"), "direct auth method")
 	addCheck("sdk.relevance capability", strings.Contains(indexStr, "Object.defineProperty(this, 'relevance'"), "direct relevance getter")
 	addCheck("Sdk exported", strings.Contains(indexStr, "export { Sdk"), "Sdk exported from index.js")
 	addCheck("defaultConfig exported", strings.Contains(indexStr, "defaultConfig"), "defaultConfig exported from index.js")

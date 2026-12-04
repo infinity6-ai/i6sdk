@@ -74,6 +74,30 @@ graph TD
 
 ---
 
+## Two-Pillar Grand Unified Architecture
+
+The SDK ecosystem is organized around two complementary, fully symmetric architectural pillars:
+
+1. **`Apis()` — Stateless HTTP RPC Transport**:
+   Direct, type-safe access to Infinity6 platform backend microservices (`User`, `Dataset`, `Ingest`, `Pipe`, `Tf`).
+   - Go: `sdk.Apis().User().AuthMe(...)`
+   - Python: `sdk.apis.user.auth_me(...)`
+   - Web/JS: `sdk.apis.user.authMe(...)`
+   - CLI: `i6 apis user call auth-me`
+
+2. **`Funcs()` — Universal Stateful Capability Engine**:
+   Introspectable, portable execution contracts combining local caching, SQLite storage, cryptography, and server orchestration:
+   - **`Infer`**: Generic model scoring pipeline and tensor metadata inspection (`sdk.Funcs().Infer().Run(...)`, `Metadata(...)`).
+   - **`Dash`**: Analytical queries against local SQLite dashboard bundles (`sdk.Funcs().Dash().Query(...)`).
+   - **`Ingest`**: Parallel multi-stream file and record streaming into the lake (`sdk.Funcs().Ingest().Upload(...)`).
+   - **`Tokens`**: Silent background token refresh, caching, and attenuation (`sdk.Funcs().Tokens().Access(...)`, `Ingest(...)`).
+   - **`Auth`**: PKCE OAuth2 authentication, signup, session revocation, and profile metadata (`sdk.Funcs().Auth().SignIn(...)`, `SignOut(...)`, `Me(...)`).
+   - **`Relevance`**: Specialized retail recommendation pipelines and dashboard funnels (`sdk.Funcs().Relevance().FashionFbtV1(...)`).
+
+Every function across all groups is introspectable with zero-codegen in the CLI (`i6 funcs list`, `describe`, `sample`, `call`).
+
+---
+
 ## Explicit Envelope Architecture
 
 Every API definition across `apiuserz/`, `apidatasetz/`, `apiingestz/`, `apipipez/`, and `apitfz/` is standardized around explicit request and response envelopes:

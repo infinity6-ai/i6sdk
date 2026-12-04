@@ -125,6 +125,21 @@ class Sdk {
     Object.defineProperty(funcsFn, 'relevance', {
       get: () => this._service.funcs().relevance,
     })
+    Object.defineProperty(funcsFn, 'infer', {
+      get: () => this._service.funcs().infer,
+    })
+    Object.defineProperty(funcsFn, 'dash', {
+      get: () => this._service.funcs().dash,
+    })
+    Object.defineProperty(funcsFn, 'ingest', {
+      get: () => this._service.funcs().ingest,
+    })
+    Object.defineProperty(funcsFn, 'tokens', {
+      get: () => this._service.funcs().tokens,
+    })
+    Object.defineProperty(funcsFn, 'auth', {
+      get: () => this._service.funcs().auth,
+    })
     this.funcs = funcsFn
 
     Object.defineProperty(this, 'relevance', {
