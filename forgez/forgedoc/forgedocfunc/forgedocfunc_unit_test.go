@@ -1,0 +1,131 @@
+package forgedocfunc_test
+
+import (
+	"context"
+	"strings"
+	"testing"
+
+	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocfunc"
+	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsschema"
+	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/authz/authzsignin"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/inferz/inferzrelevancefashionfbt"
+	"github.com/stretchr/testify/require"
+)
+
+func TestUnitRenderContent(t *testing.T) {
+	ctx := context.Background()
+	parser := moldsdkfunc.New(forgejsschema.NewSdk())
+
+	type testScenario struct {
+		fn            *moldsdkfunc.SdkFunc
+		group         string
+		wantContains  []string
+		avoidContains []string
+	}
+
+	check := func(t *testing.T, s testScenario) {
+		t.Helper()
+		html := forgedocfunc.RenderContent(ctx, s.fn, s.group)
+		for _, w := range s.wantContains {
+			require.Contains(t, html, w)
+		}
+		for _, a := range s.avoidContains {
+			require.NotContains(t, html, a)
+		}
+	}
+
+	t.Run("Relevance fashion FBT generates semantic sections", func(t *testing.T) {
+		fn := parser.ParseSdkFunc(ctx, &inferzrelevancefashionfbt.Func{})
+		check(t, testScenario{
+			fn:    fn,
+			group: "relevance",
+			wantContains: []string{
+				"<article class=\"func-doc\">",
+				"<section id=\"func-info\">",
+				"<code>relevance-fashion-fbt</code>",
+				"<dt>Group</dt>",
+				"<dd><code>relevance</code></dd>",
+				"<dt>Version</dt>",
+				"<dd><code>v1</code></dd>",
+				"<section id=\"parameters\">",
+				"<section id=\"request-sample\">",
+				"<section id=\"response-sample\">",
+				"</article>",
+			},
+		})
+	})
+
+	t.Run("Auth signin function generates parameters and info", func(t *testing.T) {
+		fn := parser.ParseSdkFunc(ctx, &authzsignin.Func{})
+		check(t, testScenario{
+			fn:    fn,
+			group: "auth",
+			wantContains: []string{
+				"<article class=\"func-doc\">",
+				"<code>auth-sign-in</code>",
+				"<dt>Group</dt>",
+				"<dd><code>auth</code></dd>",
+				"<section id=\"parameters\">",
+				"<code>password</code>",
+			},
+		})
+	})
+}
+
+func TestUnitRenderPage(t *testing.T) {
+	ctx := context.Background()
+	parser := moldsdkfunc.New(forgejsschema.NewSdk())
+	fn := parser.ParseSdkFunc(ctx, &inferzrelevancefashionfbt.Func{})
+
+	type testScenario struct {
+		template string
+		group    string
+		want     []string
+	}
+
+	check := func(t *testing.T, s testScenario) {
+		t.Helper()
+		page, err := forgedocfunc.RenderPage(ctx, s.template, fn, s.group)
+		require.NoError(t, err)
+		for _, w := range s.want {
+			require.Contains(t, page, w)
+		}
+	}
+
+	t.Run("Replaces title, id, group, version, and content", func(t *testing.T) {
+		template := `<html><head><title>{{title}}</title></head><body><h1>{{id}} ({{group}})</h1><p>v={{version}} typ={{func_type}}</p><main>{{content}}</main></body></html>`
+		check(t, testScenario{
+			template: template,
+			group:    "relevance",
+			want: []string{
+				"<title>relevance-fashion-fbt - relevance Function</title>",
+				"<h1>relevance-fashion-fbt (relevance)</h1>",
+				"<p>v=v1 typ=client_infer</p>",
+				"<article class=\"func-doc\">",
+			},
+		})
+	})
+
+	t.Run("Replaces granular placeholders", func(t *testing.T) {
+		template := `<div>{{func_info}}{{parameters}}{{request_sample}}{{response_sample}}</div>`
+		check(t, testScenario{
+			template: template,
+			group:    "relevance",
+			want: []string{
+				"<section id=\"func-info\">",
+				"<section id=\"parameters\">",
+				"<section id=\"request-sample\">",
+				"<section id=\"response-sample\">",
+			},
+		})
+	})
+
+	t.Run("Leaves unknown placeholder untouched", func(t *testing.T) {
+		template := `<div>{{unknown_placeholder}} - {{id}}</div>`
+		page, err := forgedocfunc.RenderPage(ctx, template, fn, "relevance")
+		require.NoError(t, err)
+		require.True(t, strings.Contains(page, "{{unknown_placeholder}}"))
+		require.True(t, strings.Contains(page, "relevance-fashion-fbt"))
+	})
+}

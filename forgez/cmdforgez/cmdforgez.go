@@ -9,6 +9,8 @@ import (
 	"github.com/infinity6-ai/gox/commonz/errorz"
 	"github.com/infinity6-ai/gox/routez/apispecz"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
+	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocbundle"
+	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsschema"
 	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepybundle"
 	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepyschema"
 	"github.com/infinity6-ai/i6sdk/mold/moldsdk"
@@ -32,6 +34,7 @@ func Prepare(ctx context.Context) *cobra.Command {
 	})
 
 	rootCmd.AddCommand(preparePyCmd())
+	rootCmd.AddCommand(prepareDocCmd())
 
 	return rootCmd
 }
@@ -81,6 +84,58 @@ func preparePyCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&out, "out", "sdkpy/src/i6sdkpy/sdkapis", "output directory for generated python sdkapis")
+	return cmd
+}
+
+func prepareDocCmd() *cobra.Command {
+	var out string
+	var templates string
+	cmd := &cobra.Command{
+		Use:   "doc",
+		Short: "generate 1:1 HTML documentation into sdkdocs",
+		Args:  cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			ctx := cmd.Context()
+			outVal := errorz.Check2(cmd.Flags().GetString("out"))
+			templatesVal := errorz.Check2(cmd.Flags().GetString("templates"))
+
+			schemaParser := forgejsschema.NewSdk()
+			apiParser := apispecz.New(schemaParser)
+			sdkFuncParser := moldsdkfunc.New(schemaParser)
+
+			apis := sdkspecz.Apis()
+			parsedApis := apiParser.ParseApis(ctx, apis)
+
+			funcs := sdkspecz.Funcs()
+			parsedSdkFuncs := sdkFuncParser.ParseSdkFuncs(ctx, funcs)
+
+			repoRoot, err := moldsdk.FindRepoRoot()
+			if err != nil {
+				return fmt.Errorf("failed to find repo root: %w", err)
+			}
+
+			targetDir := outVal
+			if !filepath.IsAbs(targetDir) {
+				targetDir = filepath.Join(repoRoot, outVal)
+			}
+
+			templatesDir := templatesVal
+			if !filepath.IsAbs(templatesDir) {
+				templatesDir = filepath.Join(repoRoot, templatesVal)
+			}
+
+			if err := forgedocbundle.WriteDir(ctx, targetDir, forgedocbundle.Options{
+				Apis:         parsedApis.Apis,
+				SdkFuncs:     parsedSdkFuncs.SdkFuncs,
+				TemplatesDir: templatesDir,
+			}); err != nil {
+				return fmt.Errorf("failed to generate HTML docs: %w", err)
+			}
+			return nil
+		},
+	}
+	cmd.Flags().StringVar(&out, "out", "sdkdocs/src/site", "output directory for generated HTML docs")
+	cmd.Flags().StringVar(&templates, "templates", "sdkdocs/src/site/templates", "directory containing HTML templates")
 	return cmd
 }
 

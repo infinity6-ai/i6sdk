@@ -25,4 +25,5 @@ func TestUnitCmdForgezPrepare(t *testing.T) {
 	}
 	require.True(t, names["version"])
 	require.True(t, names["py"])
+	require.True(t, names["doc"])
 }
