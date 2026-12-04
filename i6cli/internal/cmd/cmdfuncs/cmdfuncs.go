@@ -86,12 +86,13 @@ func New(ctx context.Context) *cobra.Command {
 				}
 			}
 
-			specCmd := cmdcall.NewCallCmd(ctx, fnId)
-			specCmd.Use = actionName
-			specCmd.Short = summary
+			specCmd := &cobra.Command{
+				Use:   actionName,
+				Short: summary,
+			}
+			specCmd.AddCommand(cmdcall.NewCallCmd(ctx, fnId))
 			specCmd.AddCommand(cmddescribe.NewDescribeCmd(ctx, fnId))
 			specCmd.AddCommand(cmdsample.NewSampleCmd(ctx, fnId))
-			specCmd.AddCommand(cmdcall.NewCallCmd(ctx, fnId))
 
 			groupCmd.AddCommand(specCmd)
 		}
