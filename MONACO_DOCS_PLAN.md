@@ -65,7 +65,10 @@ This builds on `SDK_DOCS_PLAN.md`. That plan left out call samples and JS on pur
 ## Steps
 
 1. ✅ **Name wrappers:** `MethodName` in `forgejsapi`, `forgejssdkfunc`, `forgepyapi` and `forgepysdkfunc`. Tests check that every model item's name is on its group class in that generator's output.
-2. **Snippet package:** `forgedocsnippet` for APIs, functions and the setup snippet in Python and JS, with gap collection and fixture tests.
+2. ✅ **Snippet package:** `forgedocsnippet`:
+  - `Collector.Api` / `Collector.Func` / `Setup`, plus a multi-line JS/Python literal writer. JS keys are bare when they are identifiers.
+  - Calls are `sdk.apis|funcs.<group>.<name>(req)` (JS) and `client.apis|funcs.<group>.<name>(req)` (Python).
+  - Tests: fixed expected output for `sample-fraction` and `auth-me`, every model item with no gap, the gap cases, and the literal cases.
 3. **Page section:** `RenderCodeSampleSection` in `forgedocapi` and `forgedocfunc`, the `{{code_sample}}` and `{{setup_sample}}` placeholders, and the template updates.
 4. **Vendor Monaco:** add a pinned copy of the trimmed `min/vs` under `stzfiles/vendor/monaco`, plus a script in `sdkdocs/build.sh` (`cmd_vendor_monaco`) that refreshes it from npm.
 5. **docs.js + CSS:** editor setup, tabs, saving the choice, auto height, copy, and the no-JS fallback.
