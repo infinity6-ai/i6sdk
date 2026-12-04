@@ -24,6 +24,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/dash/relevancefashiondashfunnel"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/inferz/inferzrelevancefashionfbt"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/tokenz/tokenzaccess"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/tokenz/tokenzregister"
 	"github.com/infinity6-ai/i6sdk/sdkgo/client"
 	"github.com/infinity6-ai/i6sdk/sdkgo/ingest"
 	"github.com/infinity6-ai/i6sdk/sdkgo/tokens"
@@ -380,6 +381,31 @@ func TestUnitSdkFuncsRouting(t *testing.T) {
 		require.NotNil(t, fn.Resp)
 		require.NotNil(t, fn.Resp.Output)
 		require.Equal(t, "funcs-user-token", fn.Resp.Output.AccessToken)
+	})
+
+	t.Run("Tokens.Register executes through Sdk.Funcs()", func(t *testing.T) {
+		fn := &tokenzregister.Func{
+			Req: &tokenzregister.Req{
+				Input: &tokenzregister.ReqInput{
+					Token:   "dummy-jwt.eyJzdWIiOiJ1c3JfMTIzIiwiZXhwIjoxODk1MDAwMDAwfQ.sig",
+					Offline: true,
+				},
+			},
+		}
+		status, err := sdk.Funcs().Tokens().Register(ctx, fn)
+		require.NoError(t, err)
+		require.Equal(t, 200, status)
+		require.NotNil(t, fn.Resp)
+		require.NotNil(t, fn.Resp.Output)
+		require.Equal(t, "user_access", fn.Resp.Output.Type)
+		require.Equal(t, "usr_123", fn.Resp.Output.UserId)
+	})
+
+	t.Run("Sdk.RegisterToken convenience method", func(t *testing.T) {
+		res, err := sdk.RegisterToken(ctx, "dummy-jwt.eyJzdWIiOiJ1c3JfNDU2IiwiZXhwIjoxODk1MDAwMDAwfQ.sig", tokens.IngestOptions{Offline: true})
+		require.NoError(t, err)
+		require.Equal(t, tokens.TokenTypeUserAccess, res.Type)
+		require.Equal(t, "usr_456", res.UserId)
 	})
 
 	t.Run("Auth.SignOut executes through Sdk.Funcs()", func(t *testing.T) {

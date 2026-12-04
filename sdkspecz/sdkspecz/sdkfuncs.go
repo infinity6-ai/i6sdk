@@ -24,6 +24,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/tokenz/tokenzaccess"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/tokenz/tokenzingest"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/tokenz/tokenzregister"
 )
 
 type SdkFuncInvokerFunc func(ctx context.Context, fn sdkfuncz.Func) (int, error)
@@ -40,6 +41,7 @@ type IngestFuncs struct {
 type TokensFuncs struct {
 	tokenzaccess.TokensAccessId
 	tokenzingest.TokensIngestId
+	tokenzregister.TokensRegisterId
 
 	Invoker SdkFuncInvokerFunc
 	samples TokensFuncSamples

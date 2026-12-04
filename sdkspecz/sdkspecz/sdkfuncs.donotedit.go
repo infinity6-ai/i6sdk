@@ -23,6 +23,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/tokenz/tokenzaccess"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/tokenz/tokenzingest"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/tokenz/tokenzregister"
 )
 
 func (a *AuthFuncs) Me(ctx context.Context, fn *authzme.Func) (int, error) {
@@ -248,6 +249,10 @@ func (a *TokensFuncs) Ingest(ctx context.Context, fn *tokenzingest.Func) (int, e
 	return a.Invoker(ctx, fn)
 }
 
+func (a *TokensFuncs) Register(ctx context.Context, fn *tokenzregister.Func) (int, error) {
+	return a.Invoker(ctx, fn)
+}
+
 type TokensFuncSamples struct{}
 
 func (s TokensFuncSamples) Access() map[string]any {
@@ -260,6 +265,11 @@ func (s TokensFuncSamples) Ingest() map[string]any {
 	return res
 }
 
+func (s TokensFuncSamples) Register() map[string]any {
+	res, _ := Sample(&tokenzregister.Func{}).(map[string]any)
+	return res
+}
+
 func (a *TokensFuncs) Samples() TokensFuncSamples {
 	return a.samples
 }
@@ -268,6 +278,7 @@ func (a *TokensFuncs) Funcs() []sdkfuncz.Func {
 	return []sdkfuncz.Func{
 		&tokenzaccess.Func{},
 		&tokenzingest.Func{},
+		&tokenzregister.Func{},
 	}
 }
 
@@ -437,6 +448,10 @@ func (a *SdkFuncs) TokensIngest(ctx context.Context, fn *tokenzingest.Func) (int
 	return a.Tokens().Ingest(ctx, fn)
 }
 
+func (a *SdkFuncs) TokensRegister(ctx context.Context, fn *tokenzregister.Func) (int, error) {
+	return a.Tokens().Register(ctx, fn)
+}
+
 type FuncSamples struct{}
 
 func (s FuncSamples) AuthMe() map[string]any {
@@ -526,5 +541,10 @@ func (s FuncSamples) TokensAccess() map[string]any {
 
 func (s FuncSamples) TokensIngest() map[string]any {
 	res, _ := Sample(&tokenzingest.Func{}).(map[string]any)
+	return res
+}
+
+func (s FuncSamples) TokensRegister() map[string]any {
+	res, _ := Sample(&tokenzregister.Func{}).(map[string]any)
 	return res
 }
