@@ -43,15 +43,6 @@ func TestUnitSdkDocsService(t *testing.T) {
 	bodyStatic, err := io.ReadAll(respStatic.Body)
 	require.NoError(t, err)
 	require.Contains(t, string(bodyStatic), "Infinity6 SDK Documentation")
-
-	// Test GET disk /src/site/index.html
-	// respDisk, err := http.Get(srv.Base() + "/src/site/index.html")
-	// require.NoError(t, err)
-	// defer respDisk.Body.Close()
-	// require.Equal(t, http.StatusOK, respDisk.StatusCode)
-	// bodyDisk, err := io.ReadAll(respDisk.Body)
-	// require.NoError(t, err)
-	// require.Contains(t, string(bodyDisk), "Infinity6 SDK Documentation")
 }
 
 func TestUnitSdkDocsServiceStartAndServe(t *testing.T) {
