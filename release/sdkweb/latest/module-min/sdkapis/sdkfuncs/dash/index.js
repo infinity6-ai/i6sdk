@@ -1,0 +1,1 @@
+import*as e from"./dashQueryV1.js";export class DashFuncSamples{dashQueryV1(){return e.sample()}}export class DashFuncs{constructor(s){this._services=s,this.samples=new DashFuncSamples}async dashQueryV1(s,a){return e.call(this._services,s,a)}}

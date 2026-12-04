@@ -1,0 +1,1 @@
+export async function call(t,e,r){const n=e||{};return t.ingest().upload(n.input||{})}export function sample(){return{input:{dataset:"",file:"",records:[""],table:""},partitions:{partitions:{key:""}}}}

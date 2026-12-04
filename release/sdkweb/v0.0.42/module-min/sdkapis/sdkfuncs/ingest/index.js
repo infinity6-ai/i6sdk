@@ -1,0 +1,1 @@
+import*as e from"./ingestUploadV1.js";export class IngestFuncSamples{ingestUploadV1(){return e.sample()}}export class IngestFuncs{constructor(s){this._services=s,this.samples=new IngestFuncSamples}async ingestUploadV1(s,n){return e.call(this._services,s,n)}}

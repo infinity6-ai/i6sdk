@@ -1,0 +1,1 @@
+export async function call(n,e,i){const t=e||{},s=t.input&&t.input.dataset||"",a=t.partitions||{},o=t.input&&t.input.model_name||"";return n.infer().run({dataset:s,modelName:o,partitions:a,params:t.input,service_options:i})}export function sample(){return{input:{dataset:"",limit:0,model_name:"",params:{key:""},session_id:"",user_id:""},partitions:{store_id:"",version:""}}}

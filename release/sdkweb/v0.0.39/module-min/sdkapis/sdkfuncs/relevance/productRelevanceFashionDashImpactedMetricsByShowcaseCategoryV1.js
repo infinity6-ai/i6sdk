@@ -1,0 +1,1 @@
+export async function call(a,e,s){const t=e||{},n=t.input&&t.input.dataset||"",o=t.partitions||{};return a.dash().query({dataset:n,dash_name:"product-relevance-fashion-dash-impacted-metrics-by-showcase-category",partitions:o,service_options:s})}export function sample(){return{input:{dataset:"",params:{max_year_month:"",min_year_month:""}},partitions:{store_id:""}}}

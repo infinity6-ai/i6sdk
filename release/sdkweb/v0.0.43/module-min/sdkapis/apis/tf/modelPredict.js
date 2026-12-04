@@ -1,0 +1,1 @@
+export async function call(a,t,n){const e=t||{};return a.invoke({method:"POST",servname:"tfinfer",path:"api/model/dataset/{dataset}/{model_name}/{version}/predict",query:e.query,headers:e.headers,body:e.payload,opts:n})}export function sample(){return{params:{dataset:"",model_name:"",version:""},payload:{inputs:"",model_partitions:{key:""}}}}

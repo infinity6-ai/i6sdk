@@ -1,0 +1,1 @@
+export async function call(t,a,s){const e=a||{};return t.invoke({method:"GET",servname:"decsuite",path:"api/pipe/dataset/{dataset}/list",query:e.query,headers:e.headers,body:e.payload,opts:s})}export function sample(){return{params:{dataset:""},query:{cursor:"",limit:0,name:"",solution_domain:"",status:""}}}

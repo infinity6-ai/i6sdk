@@ -1,0 +1,1 @@
+export async function call(s,n,e){const t=n||{},i=t.input&&t.input.dataset||"",o=t.partitions||{};return s.infer().run({dataset:i,model_name:"fashion-fbt",partitions:o,params:t.input,service_options:e})}export function sample(){return{input:{dataset:"",session_id:"",skus:[{sku_id:""}],user_id:""},partitions:{store_id:""}}}

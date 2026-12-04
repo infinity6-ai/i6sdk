@@ -1,0 +1,1 @@
+import*as e from"./sampleFraction.js";export class DummyApiSamples{sampleFraction(){return e.sample()}}export class DummyApis{constructor(s){this._services=s,this.samples=new DummyApiSamples}async sampleFraction(s,a){return e.call(this._services.invoker(),s,a)}}

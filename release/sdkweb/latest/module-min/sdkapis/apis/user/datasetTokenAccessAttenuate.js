@@ -1,0 +1,1 @@
+export async function call(a,t,s){const e=t||{};return a.invoke({method:"POST",servname:"userz",path:"api/userz/attenuate",query:e.query,headers:e.headers,body:e.payload,opts:s})}export function sample(){return{headers:{authorization:""},payload:{exp_seconds:0,newlabels:{key:""},subgrants:0,subsolution:""}}}

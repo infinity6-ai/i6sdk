@@ -1,0 +1,1 @@
+export async function call(a,e,n){const t=e||{},s=t.input&&t.input.dataset||"",r=t.partitions||{};return a.dash().query({dataset:s,dashName:"relevance-fashion-dash-attached-revenue",partitions:r,params:t.input,service_options:n})}export function sample(){return{input:{dataset:"",params:{max_year_month:"",min_year_month:""}},partitions:{store_id:""}}}

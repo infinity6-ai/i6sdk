@@ -1,0 +1,1 @@
+export async function call(a,t,r){const e=t||{};return a.invoke({method:"GET",servname:"userz",path:"api/userz/dataset-refresh-token/{dataset}",query:e.query,headers:e.headers,body:e.payload,opts:r})}export function sample(){return{headers:{authorization:""},params:{dataset:""}}}

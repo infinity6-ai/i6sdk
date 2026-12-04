@@ -1,0 +1,1 @@
+export async function call(r,s,a){const e=s||{};return r.invoke({method:"GET",servname:"decsuite",path:"api/ds/user-id/{userId}/datasets",query:e.query,headers:e.headers,body:e.payload,opts:a})}export function sample(){return{params:{userId:""}}}

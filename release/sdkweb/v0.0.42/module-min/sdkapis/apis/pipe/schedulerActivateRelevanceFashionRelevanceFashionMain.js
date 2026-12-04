@@ -1,0 +1,1 @@
+export async function call(a,t,n){const e=t||{};return a.invoke({method:"POST",servname:"decsuite",path:"api/pipe/dataset/{dataset}/scheduler/activate/relevance-fashion/relevance-fashion-main",query:e.query,headers:e.headers,body:e.payload,opts:n})}export function sample(){return{params:{dataset:""}}}

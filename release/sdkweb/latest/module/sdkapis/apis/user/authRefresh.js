@@ -1,0 +1,20 @@
+export async function call(invoker, req, opts) {
+  const request = req || {};
+  const path = "api/userz/refresh-user";
+  return invoker.invoke({
+    method: "POST",
+    servname: "userz",
+    path,
+    query: request.query,
+    headers: request.headers,
+    body: request.payload,
+    opts
+  });
+}
+export function sample() {
+  return {
+    "payload": {
+      "refresh_token": ""
+    }
+  };
+}

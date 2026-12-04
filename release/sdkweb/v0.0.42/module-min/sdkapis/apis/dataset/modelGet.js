@@ -1,0 +1,1 @@
+export async function call(a,t,o){const e=t||{};return a.invoke({method:"POST",servname:"decsuite",path:"api/ds/dataset/{dataset}/model-signed-get/{model_name}",query:e.query,headers:e.headers,body:e.payload,opts:o})}export function sample(){return{params:{dataset:"",model_name:""},payload:{model_partitions:{key:""},model_version:""}}}

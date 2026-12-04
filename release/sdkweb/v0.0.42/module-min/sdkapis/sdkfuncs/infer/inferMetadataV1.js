@@ -1,0 +1,1 @@
+export async function call(n,e,a){const t=e||{},o=t.input&&t.input.model_name||"",i=t.partitions&&t.partitions.version||"v1";return n.infer().metadata(o,i)}export function sample(){return{input:{dataset:"",model_name:""},partitions:{version:""}}}

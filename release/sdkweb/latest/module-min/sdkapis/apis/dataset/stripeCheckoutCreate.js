@@ -1,0 +1,1 @@
+export async function call(a,t,n){const e=t||{};return a.invoke({method:"POST",servname:"decsuite",path:"api/stripe/checkout",query:e.query,headers:e.headers,body:e.payload,opts:n})}export function sample(){return{payload:{campaign_state:"",cancel_url:"",dataset_name:"",document:"",payment_email:"",payment_phone:"",plan:"",success_url:"",user_exchange_callback_url:""}}}

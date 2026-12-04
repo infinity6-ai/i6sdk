@@ -1,0 +1,13 @@
+/**
+ * Get table file by redirecting to its signed URL..
+ * @param {*} invoker - The invoker instance.
+ * @param {*} [req] - Request payload.
+ * @param {*} [opts] - Invocation options.
+ * @returns {Promise<*>}
+ */
+export declare function call(invoker: any, req?: any, opts?: any): Promise<any>;
+/**
+ * Sample request for tableGet.
+ * @returns {Object}
+ */
+export declare function sample(): Object;

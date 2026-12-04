@@ -1,0 +1,1 @@
+export async function call(t,a,r){const e=a||{};return t.invoke({method:"DELETE",servname:"userz",path:"api/userz/dataset-refresh-token/{dataset}/jti/{jti}",query:e.query,headers:e.headers,body:e.payload,opts:r})}export function sample(){return{headers:{authorization:""},params:{dataset:"",jti:""}}}

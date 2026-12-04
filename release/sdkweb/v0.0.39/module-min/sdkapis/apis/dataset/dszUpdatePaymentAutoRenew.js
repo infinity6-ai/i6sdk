@@ -1,0 +1,1 @@
+export async function call(a,t,o){const e=t||{};return a.invoke({method:"POST",servname:"decsuite",path:"api/ds/dataset/{dataset}/solution/{solution}/payment/autorenew",query:e.query,headers:e.headers,body:e.payload,opts:o})}export function sample(){return{params:{dataset:"",solution:""},payload:{auto_renew:!1}}}

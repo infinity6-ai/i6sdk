@@ -1,0 +1,1 @@
+export async function call(r,a,t){const e=a||{};return r.invoke({method:"GET",servname:"userz",path:"api/userz/auth/me",query:e.query,headers:e.headers,body:e.payload,opts:t})}export function sample(){return{headers:{authorization:""}}}

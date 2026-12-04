@@ -1,0 +1,33 @@
+{
+  "version": "v0.0.43",
+  "commit": "08289dc2",
+  "date": "2026-12-04T21:06:36Z",
+  "targets": {
+
+    "linux-amd64": {
+      "archive": "i6-linux-amd64.tar.gz",
+      "base64_file": "i6-linux-amd64.tar.gz.base64.txt",
+      "sha256": "d1c8c283749ecf228548d26799b7cea8f410ac34034a5786677bef8341895612"
+    },
+    "linux-arm64": {
+      "archive": "i6-linux-arm64.tar.gz",
+      "base64_file": "i6-linux-arm64.tar.gz.base64.txt",
+      "sha256": "21e1673589eddf8bd7abbb170356466985b562756cc78c619962a5ca653f5d44"
+    },
+    "darwin-arm64": {
+      "archive": "i6-darwin-arm64.tar.gz",
+      "base64_file": "i6-darwin-arm64.tar.gz.base64.txt",
+      "sha256": "89942b2095a1d5b40542d6a940ba1135433dba96efab3a9f8e47703eb4db8b04"
+    },
+    "darwin-amd64": {
+      "archive": "i6-darwin-amd64.tar.gz",
+      "base64_file": "i6-darwin-amd64.tar.gz.base64.txt",
+      "sha256": "a05f6fa48f95368a6d15487fe94070326eeb6f5aedd62ebbdb41c289900f14bf"
+    },
+    "windows-amd64": {
+      "archive": "i6-windows-amd64.zip",
+      "base64_file": "i6-windows-amd64.zip.base64.txt",
+      "sha256": "80277a6eaa04b708d5992b09d50def782803905178bfacf8ee792b41128e81ff"
+    }
+  }
+}

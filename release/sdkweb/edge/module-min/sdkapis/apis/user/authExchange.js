@@ -1,0 +1,1 @@
+export async function call(r,a,t){const e=a||{};return r.invoke({method:"POST",servname:"userz",path:"api/userz/auth/exchange",query:e.query,headers:e.headers,body:e.payload,opts:t})}export function sample(){return{payload:{code:"",code_verifier:"",ext:""}}}

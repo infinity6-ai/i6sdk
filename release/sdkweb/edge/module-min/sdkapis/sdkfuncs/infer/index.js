@@ -1,0 +1,1 @@
+import*as s from"./inferMetadataV1.js";import*as a from"./inferRunV1.js";export class InferFuncSamples{inferMetadataV1(){return s.sample()}inferRunV1(){return a.sample()}}export class InferFuncs{constructor(e){this._services=e,this.samples=new InferFuncSamples}async inferMetadataV1(e,r){return s.call(this._services,e,r)}async inferRunV1(e,r){return a.call(this._services,e,r)}}

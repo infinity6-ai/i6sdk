@@ -1,0 +1,1 @@
+export async function call(a,n,o){const e=n||{};return a.invoke({method:"GET",servname:"decsuite",path:"api/model/metadata/{model_name}/{version}",query:e.query,headers:e.headers,body:e.payload,opts:o})}export function sample(){return{params:{model_name:"",version:""}}}

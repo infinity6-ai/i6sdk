@@ -1,0 +1,1 @@
+export async function call(n,r,t){const e=r||{};return n.invoke({method:"GET",servname:"userz",path:"api/userz/conf/settings.json",query:e.query,headers:e.headers,body:e.payload,opts:t})}export function sample(){return{}}

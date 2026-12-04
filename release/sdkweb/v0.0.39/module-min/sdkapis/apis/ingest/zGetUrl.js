@@ -1,0 +1,1 @@
+export async function call(t,a,r){const e=a||{};return t.invoke({method:"POST",servname:"decsuite",path:"api/ingest/dataset/{dataset}/get-url",query:e.query,headers:e.headers,body:e.payload,opts:r})}export function sample(){return{params:{dataset:""},payload:{amount:0,partitions:{key:""},table:""}}}

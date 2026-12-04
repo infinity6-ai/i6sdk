@@ -1,0 +1,1 @@
+export async function call(e,t,s){const a=t||{};return e.invoke({method:"POST",servname:"decsuite",path:"api/ingest/dataset/{dataset}/stream/relevance-fashion-catalog",query:a.query,headers:a.headers,body:a.payload,opts:s})}export function sample(){return{params:{dataset:""},payload:{data:[{id:"",inactive:!1,product_id:"",sku_ds:"",sku_id:"",store_id:""}]}}}
