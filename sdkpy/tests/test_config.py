@@ -15,12 +15,22 @@ class TestConfig(unittest.TestCase):
 
         self.assertEqual(i6sdkpy.STAGING_SERV_URLS["decsuite"], "https://decsuite.staging.rs.infinity6.ai")
         self.assertEqual(i6sdkpy.SANDBOX_SERV_URLS["decsuite"], "https://decsuite.sandbox.rs.infinity6.ai")
+        self.assertEqual(i6sdkpy.SANDBOX_SERV_URLS["tfinfer"], "https://tfinfer.sandbox.lb.infinity6.ai")
+        self.assertEqual(i6sdkpy.SANDBOX_SERV_URLS["userz"], "https://userz.sandbox.rs.infinity6.ai")
 
     def test_default_config(self) -> None:
         cfg = i6sdkpy.DEFAULT_CONFIG
-        self.assertEqual(cfg.serv_urls.get("decsuite"), "https://decsuite.sandbox.rs.infinity6.ai")
+        self.assertEqual(cfg.serv_urls, i6sdkpy.PROD_SERV_URLS)
         self.assertEqual(cfg.app, "default")
         self.assertEqual(cfg.timeout, 30.0)
+
+    def test_load_from_env_defaults_to_prod(self) -> None:
+        cleared = {k: v for k, v in os.environ.items() if k not in ("I6_SDK_DECSUITE_URL", "I6_SDK_TFINFER_URL", "I6_SDK_USERZ_URL")}
+        with mock.patch.dict(os.environ, cleared, clear=True):
+            cfg = i6sdkpy.load_config_from_env()
+            self.assertEqual(cfg.serv_urls, i6sdkpy.PROD_SERV_URLS)
+            client = i6sdkpy.create_client()
+            self.assertEqual(client.config().serv_urls, i6sdkpy.PROD_SERV_URLS)
 
     def test_load_from_env(self) -> None:
         env_vars = {

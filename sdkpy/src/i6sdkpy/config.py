@@ -10,9 +10,10 @@ from typing import TYPE_CHECKING, Callable, Dict, Optional, Protocol, Union
 if TYPE_CHECKING:
     from .tokens.storage import TokenStorage
 
-DEFAULT_DECSUITE_URL = "https://decsuite.sandbox.rs.infinity6.ai"
-DEFAULT_TFINFER_URL = "https://tfinfer.sandbox.lb.infinity6.ai"
-DEFAULT_USERZ_URL = "https://userz.sandbox.rs.infinity6.ai"
+# Defaults are the production services, like the web SDK and default_config().
+DEFAULT_DECSUITE_URL = "https://decsuite.app.rs.infinity6.ai"
+DEFAULT_TFINFER_URL = "https://tfinfer.app.lb.infinity6.ai"
+DEFAULT_USERZ_URL = "https://userz.app.rs.infinity6.ai"
 
 PROD_SERV_URLS: Dict[str, str] = {
     "decsuite": "https://decsuite.app.rs.infinity6.ai",
@@ -27,9 +28,9 @@ STAGING_SERV_URLS: Dict[str, str] = {
 }
 
 SANDBOX_SERV_URLS: Dict[str, str] = {
-    "decsuite": DEFAULT_DECSUITE_URL,
-    "tfinfer": DEFAULT_TFINFER_URL,
-    "userz": DEFAULT_USERZ_URL,
+    "decsuite": "https://decsuite.sandbox.rs.infinity6.ai",
+    "tfinfer": "https://tfinfer.sandbox.lb.infinity6.ai",
+    "userz": "https://userz.sandbox.rs.infinity6.ai",
 }
 
 
