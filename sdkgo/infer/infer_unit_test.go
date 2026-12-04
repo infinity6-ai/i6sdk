@@ -210,7 +210,7 @@ func TestUnitInfer3StepPipeline(t *testing.T) {
 			ModelName: "relevance-fashion-fbt",
 			SessionId: "sess-123",
 			UserId:    "user-456",
-			EventApi:  "IngestzEventRelevanceFashionEvent",
+			EventApi:  "ingest-event-relevance-fashion-event",
 			Params: map[string]any{
 				"skus": []any{"sku-10"},
 			},
@@ -344,7 +344,7 @@ func TestUnitInfer3StepPipeline(t *testing.T) {
 			ModelName: "relevance-fashion-fbt",
 			SessionId: "sess-123",
 			UserId:    "user-456",
-			EventApi:  "IngestzEventRelevanceFashionEvent",
+			EventApi:  "ingest-event-relevance-fashion-event",
 			Params: map[string]any{
 				"skus": []any{"sku-10"},
 			},

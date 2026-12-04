@@ -35,10 +35,6 @@ func New(ctx context.Context) *cobra.Command {
 }
 
 func cleanFuncActionName(group, id string) string {
-	prodPrefix := "product-" + group + "-"
-	if strings.HasPrefix(id, prodPrefix) {
-		return strings.TrimPrefix(id, prodPrefix)
-	}
 	grpPrefix := group + "-"
 	if strings.HasPrefix(id, grpPrefix) {
 		return strings.TrimPrefix(id, grpPrefix)

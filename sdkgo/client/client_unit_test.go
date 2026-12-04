@@ -170,7 +170,7 @@ func TestUnitSdkExecutionPipelines(t *testing.T) {
 		require.NoError(t, err)
 		_, err = db.Exec(`
 			INSERT INTO namedqueries (name, query) VALUES 
-			('product-relevance-fashion-dash-funnel', 'SELECT json_object("results", json_object("rows", json_array(json_object("event_type", "view", "qt_events", "999")))) AS ret')
+			('relevance-fashion-dash-funnel', 'SELECT json_object("results", json_object("rows", json_array(json_object("event_type", "view", "qt_events", "999")))) AS ret')
 		`)
 		require.NoError(t, err)
 		db.Close()

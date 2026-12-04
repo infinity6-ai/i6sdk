@@ -20,9 +20,9 @@ func TestUnitFuncsList(t *testing.T) {
 		require.NoError(t, err)
 
 		out := outBuf.String()
-		require.Contains(t, out, "product-relevance-fashion-fbt")
+		require.Contains(t, out, "relevance-fashion-fbt")
 		require.Contains(t, out, "client_infer")
-		require.Contains(t, out, "product-relevance-fashion-dash-funnel")
+		require.Contains(t, out, "relevance-fashion-dash-funnel")
 		require.Contains(t, out, "client_query")
 	})
 
@@ -38,8 +38,8 @@ func TestUnitFuncsList(t *testing.T) {
 		require.NoError(t, err)
 
 		out := outBuf.String()
-		require.Contains(t, out, "product-relevance-fashion-fbt")
-		require.NotContains(t, out, "product-relevance-fashion-dash-funnel")
+		require.Contains(t, out, "relevance-fashion-fbt")
+		require.NotContains(t, out, "relevance-fashion-dash-funnel")
 	})
 
 	t.Run("Filters by group relevance", func(t *testing.T) {
@@ -54,8 +54,8 @@ func TestUnitFuncsList(t *testing.T) {
 		require.NoError(t, err)
 
 		out := outBuf.String()
-		require.Contains(t, out, "product-relevance-fashion-fbt")
-		require.Contains(t, out, "product-relevance-fashion-dash-funnel")
+		require.Contains(t, out, "relevance-fashion-fbt")
+		require.Contains(t, out, "relevance-fashion-dash-funnel")
 	})
 
 	t.Run("Filters by group auth", func(t *testing.T) {
@@ -104,7 +104,7 @@ func TestUnitFuncsList(t *testing.T) {
 		require.NoError(t, err)
 
 		out := outBuf.String()
-		require.Contains(t, out, "product-relevance-fashion-fbt\n")
-		require.Contains(t, out, "product-relevance-fashion-dash-funnel\n")
+		require.Contains(t, out, "relevance-fashion-fbt\n")
+		require.Contains(t, out, "relevance-fashion-dash-funnel\n")
 	})
 }

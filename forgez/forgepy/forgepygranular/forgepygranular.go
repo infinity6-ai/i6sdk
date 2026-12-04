@@ -411,7 +411,7 @@ func writeFuncFile(fn *moldsdkfunc.SdkFunc, methodName string) string {
 			if fn.Spec.Id == "infer-run" {
 				b.WriteString("    model_name = target_req.get(\"input\", {}).get(\"model_name\", \"\")\n")
 			} else {
-				b.WriteString(fmt.Sprintf("    model_name = %q\n", strings.TrimPrefix(fn.Spec.Id, "product-relevance-")))
+				b.WriteString(fmt.Sprintf("    model_name = %q\n", strings.TrimPrefix(strings.TrimPrefix(fn.Spec.Id, "product-relevance-"), "relevance-")))
 			}
 			b.WriteString("    run_opts = {\"dataset\": dataset, \"model_name\": model_name, \"partitions\": parts, \"params\": params}\n")
 			b.WriteString("    res = services.infer().run(run_opts)\n")
@@ -607,32 +607,14 @@ func funcName(camelId string, version string) string {
 }
 
 func cleanApiMethodName(group, fullSnake string) string {
-	var prefixes []string
-	switch group {
-	case "user":
-		prefixes = []string{"user_"}
-	case "dataset":
-		prefixes = []string{"dsz_"}
-	case "ingest":
-		prefixes = []string{"ingestz_"}
-	case "pipe":
-		prefixes = []string{"pipez_"}
-	case "tf":
-		prefixes = []string{"tfz_"}
-	}
-	for _, p := range prefixes {
-		if strings.HasPrefix(fullSnake, p) && len(fullSnake) > len(p) {
-			return fullSnake[len(p):]
-		}
+	grpPrefix := strings.ToLower(group) + "_"
+	if strings.HasPrefix(strings.ToLower(fullSnake), grpPrefix) && len(fullSnake) > len(grpPrefix) {
+		return fullSnake[len(grpPrefix):]
 	}
 	return fullSnake
 }
 
 func cleanFuncMethodName(group, fullSnake string) string {
-	prodPrefix := "product_" + group + "_"
-	if strings.HasPrefix(fullSnake, prodPrefix) && len(fullSnake) > len(prodPrefix) {
-		fullSnake = fullSnake[len(prodPrefix):]
-	}
 	grpPrefix := group + "_"
 	if strings.HasPrefix(fullSnake, grpPrefix) && len(fullSnake) > len(grpPrefix) {
 		fullSnake = fullSnake[len(grpPrefix):]

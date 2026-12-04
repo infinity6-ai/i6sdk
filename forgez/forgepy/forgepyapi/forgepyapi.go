@@ -70,23 +70,9 @@ func funcName(apiId string) string {
 }
 
 func cleanFuncName(group, fullSnake string) string {
-	var prefixes []string
-	switch group {
-	case "user":
-		prefixes = []string{"user_"}
-	case "dataset":
-		prefixes = []string{"dsz_"}
-	case "ingest":
-		prefixes = []string{"ingestz_"}
-	case "pipe":
-		prefixes = []string{"pipez_"}
-	case "tf":
-		prefixes = []string{"tfz_"}
-	}
-	for _, p := range prefixes {
-		if strings.HasPrefix(fullSnake, p) && len(fullSnake) > len(p) {
-			return fullSnake[len(p):]
-		}
+	grpPrefix := strings.ToLower(group) + "_"
+	if strings.HasPrefix(strings.ToLower(fullSnake), grpPrefix) && len(fullSnake) > len(grpPrefix) {
+		return fullSnake[len(grpPrefix):]
 	}
 	return fullSnake
 }

@@ -32,5 +32,5 @@ func TestUnitDszDomainGetApi(t *testing.T) {
 	require.Equal(t, api.Req.Params.Dataset, apiCopy.Req.Params.Dataset)
 
 	spec := api.ApiSpec()
-	require.Equal(t, "dsz-domain-get", spec.Id)
+	require.Equal(t, "dataset-domain-get", spec.Id)
 }

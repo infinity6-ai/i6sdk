@@ -35,7 +35,7 @@ func createTestSqliteDb(t *testing.T, dir string) string {
 	_, err = db.Exec(`
 		INSERT INTO namedqueries (name, query) VALUES 
 		(
-			'product-relevance-fashion-dash-funnel', 
+			'relevance-fashion-dash-funnel', 
 			'SELECT json_object(
 				"results", json_object(
 					"rows", json_array(

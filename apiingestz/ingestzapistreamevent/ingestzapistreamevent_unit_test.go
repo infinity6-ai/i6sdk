@@ -43,6 +43,6 @@ func TestUnitIngestzStreamEventApi(t *testing.T) {
 	require.Equal(t, 1, apiCopy.Resp.Payload.Count)
 
 	spec := api.ApiSpec()
-	require.Equal(t, "ingestz-stream-relevance-fashion-event", spec.Id)
+	require.Equal(t, "ingest-stream-relevance-fashion-event", spec.Id)
 	require.Equal(t, "/api/ingest/dataset/{dataset}/stream/relevance-fashion-event", spec.Path)
 }

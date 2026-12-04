@@ -65,7 +65,7 @@ class TestInfer(unittest.TestCase):
             "partitions": {"store_id": "1", "version": "v1"},
             "session_id": "sess-1",
             "user_id": "u-1",
-            "event_api": "ingestz_event_relevance_fashion_event",
+            "event_api": "ingest_event_relevance_fashion_event",
             "params": {},
         }
         with self.assertRaises(I6ValidationError):
@@ -96,7 +96,7 @@ class TestInfer(unittest.TestCase):
             "dataset": "dectest",
             "model_name": "m1",
             "partitions": {"store_id": "1"},
-            "event_api": "ingestz_event_relevance_fashion_event",
+            "event_api": "ingest_event_relevance_fashion_event",
             "req": {},
             "results": {"results": []},
             "rec_id": "rec-1",
@@ -157,7 +157,7 @@ class TestInfer(unittest.TestCase):
             "dataset": "dectest",
             "model_name": "relevance-fashion-fbt",
             "partitions": {"store_id": "1", "version": "v1"},
-            "event_api": "ingestz_event_relevance_fashion_event",
+            "event_api": "ingest_event_relevance_fashion_event",
             "req": req,
             "results": results,
             "rec_id": "rec-123",
@@ -205,7 +205,7 @@ class TestInfer(unittest.TestCase):
             "dataset": "dectest",
             "model_name": "m1",
             "partitions": {"store_id": "1"},
-            "event_api": "ingestz_event_relevance_fashion_event",
+            "event_api": "ingest_event_relevance_fashion_event",
             "req": {},
             "results": {},
             "rec_id": "rec-1",
@@ -279,7 +279,7 @@ class TestInfer(unittest.TestCase):
                 "partitions": {"store_id": "1", "version": "v1"},
                 "session_id": "sess-test",
                 "user_id": "user-test",
-                "event_api": "ingestz_event_relevance_fashion_event",
+                "event_api": "ingest_event_relevance_fashion_event",
                 "params": {"cart": []},
             })
 

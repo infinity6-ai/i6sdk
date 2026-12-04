@@ -19,9 +19,9 @@ func TestUnitSdkFuncs(t *testing.T) {
 	funcs := sdkspecz.Funcs()
 	require.NotEmpty(t, funcs)
 
-	f := sdkspecz.SdkFunc("product-relevance-fashion-fbt")
+	f := sdkspecz.SdkFunc("relevance-fashion-fbt")
 	require.NotNil(t, f)
-	require.Equal(t, "product-relevance-fashion-fbt", f.SdkFuncSpec().Id)
+	require.Equal(t, "relevance-fashion-fbt", f.SdkFuncSpec().Id)
 	require.Equal(t, "v1", f.SdkFuncSpec().Version)
 	require.Equal(t, sdkfuncz.TypClientInfer, f.SdkFuncSpec().Typ)
 
@@ -29,10 +29,10 @@ func TestUnitSdkFuncs(t *testing.T) {
 	sdkFuncs := sdkspecz.Funcs()
 	require.Equal(t, len(funcs), len(sdkFuncs))
 
-	sdkFunc := sdkspecz.SdkFunc("product-relevance-fashion-fbt")
+	sdkFunc := sdkspecz.SdkFunc("relevance-fashion-fbt")
 	require.Equal(t, f, sdkFunc)
 
-	foundFn, ok := sdkspecz.FindFunc("product-relevance-fashion-fbt")
+	foundFn, ok := sdkspecz.FindFunc("relevance-fashion-fbt")
 	require.True(t, ok)
 	require.Equal(t, f, foundFn)
 
@@ -73,7 +73,7 @@ func TestUnitSdkFuncsGroupAccessors(t *testing.T) {
 	code, err := funcs.Relevance().FashionFbtV1(context.Background(), &inferzrelevancefashionfbt.Func{})
 	require.NoError(t, err)
 	require.Equal(t, 201, code)
-	require.Equal(t, "product-relevance-fashion-fbt", calledId)
+	require.Equal(t, "relevance-fashion-fbt", calledId)
 
 	// Test Infer group cleaned method
 	code, err = funcs.Infer().Run(context.Background(), &inferzrun.Func{})
@@ -111,8 +111,8 @@ func TestUnitSdkFuncsGroupAccessors(t *testing.T) {
 }
 
 func TestUnitFuncGroup(t *testing.T) {
-	require.Equal(t, "relevance", sdkspecz.FuncGroup("product-relevance-fashion-fbt"))
-	require.Equal(t, "relevance", sdkspecz.FuncGroup("product-relevance-fashion-dash-funnel"))
+	require.Equal(t, "relevance", sdkspecz.FuncGroup("relevance-fashion-fbt"))
+	require.Equal(t, "relevance", sdkspecz.FuncGroup("relevance-fashion-dash-funnel"))
 	require.Equal(t, "infer", sdkspecz.FuncGroup("infer-run"))
 	require.Equal(t, "infer", sdkspecz.FuncGroup("infer-metadata"))
 	require.Equal(t, "dash", sdkspecz.FuncGroup("dash-query"))

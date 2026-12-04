@@ -129,10 +129,6 @@ func funcName(funcId string, version string) string {
 }
 
 func cleanFuncMethodName(group, fullSnake string) string {
-	prodPrefix := "product_" + group + "_"
-	if strings.HasPrefix(fullSnake, prodPrefix) && len(fullSnake) > len(prodPrefix) {
-		fullSnake = fullSnake[len(prodPrefix):]
-	}
 	grpPrefix := group + "_"
 	if strings.HasPrefix(fullSnake, grpPrefix) && len(fullSnake) > len(grpPrefix) {
 		fullSnake = fullSnake[len(grpPrefix):]

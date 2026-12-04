@@ -31,5 +31,5 @@ func TestUnitDszGetSubscriptionApi(t *testing.T) {
 	require.Equal(t, api.Resp.Payload.Status, apiCopy.Resp.Payload.Status)
 
 	spec := api.ApiSpec()
-	require.Equal(t, "dsz-get-subscription", spec.Id)
+	require.Equal(t, "dataset-get-subscription", spec.Id)
 }

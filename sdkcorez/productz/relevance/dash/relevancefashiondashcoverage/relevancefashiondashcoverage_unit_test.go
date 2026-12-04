@@ -51,7 +51,7 @@ func TestUnitRelevanceFashionDashCoverage(t *testing.T) {
 func TestUnitRelevanceFashionDashCoverageSpec(t *testing.T) {
 	fn := &relevancefashiondashcoverage.Func{}
 	spec := fn.SdkFuncSpec()
-	require.Equal(t, "product-relevance-fashion-dash-coverage", spec.Id)
+	require.Equal(t, "relevance-fashion-dash-coverage", spec.Id)
 	require.Equal(t, "v1", spec.Version)
 	require.Equal(t, sdkfuncz.TypClientQuery, spec.Typ)
 	require.NotNil(t, spec.Desc)

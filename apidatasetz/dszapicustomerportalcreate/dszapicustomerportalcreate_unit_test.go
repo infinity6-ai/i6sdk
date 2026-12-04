@@ -31,5 +31,5 @@ func TestUnitDszCreateCustomerPortalApi(t *testing.T) {
 	require.Equal(t, api.Resp.Payload.Url, apiCopy.Resp.Payload.Url)
 
 	spec := api.ApiSpec()
-	require.Equal(t, "dsz-create-customer-portal", spec.Id)
+	require.Equal(t, "dataset-create-customer-portal", spec.Id)
 }

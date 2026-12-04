@@ -32,5 +32,5 @@ func TestUnitDszStoreDisplayListApi(t *testing.T) {
 	require.Equal(t, api.Req.Params.Dataset, apiCopy.Req.Params.Dataset)
 
 	spec := api.ApiSpec()
-	require.Equal(t, "dsz-store-display-list", spec.Id)
+	require.Equal(t, "dataset-store-display-list", spec.Id)
 }

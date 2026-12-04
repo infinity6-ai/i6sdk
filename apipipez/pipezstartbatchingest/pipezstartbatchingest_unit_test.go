@@ -44,7 +44,7 @@ func TestUnitPipezStartBatchIngestApi(t *testing.T) {
 		require.Equal(t, api.Resp, apiCopy.Resp)
 
 		spec := api.ApiSpec()
-		require.Equal(t, "pipez-start-relevance-fashion-relevance-fashion-batch-ingest", spec.Id)
+		require.Equal(t, "pipe-start-relevance-fashion-relevance-fashion-batch-ingest", spec.Id)
 		require.Equal(t, "POST", spec.Method)
 		require.Equal(t, "/api/pipe/dataset/{dataset}/start/relevance_fashion/relevance-fashion-batch-ingest", spec.Path)
 		require.NotNil(t, spec.Desc)

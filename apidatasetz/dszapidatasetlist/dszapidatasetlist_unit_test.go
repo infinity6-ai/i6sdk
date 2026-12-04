@@ -45,7 +45,7 @@ func TestUnitDszListDatasetsApi(t *testing.T) {
 		require.Equal(t, api.Resp, apiCopy.Resp)
 
 		spec := api.ApiSpec()
-		require.Equal(t, "dsz-list-datasets", spec.Id)
+		require.Equal(t, "dataset-list-datasets", spec.Id)
 
 		refs := api.ApiDataRefs()
 		require.NotNil(t, refs)

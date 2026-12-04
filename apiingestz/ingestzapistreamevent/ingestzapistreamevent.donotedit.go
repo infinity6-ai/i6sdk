@@ -12,7 +12,7 @@ import (
 func (d *Api) ApiSpec() apiz.ApiSpec {
 	spec := d.ApiRoute()
 	if spec.Id == "" {
-		spec.Id = "ingestz-stream-relevance-fashion-event"
+		spec.Id = "ingest-stream-relevance-fashion-event"
 	}
 	origDesc := spec.Desc
 	spec.Desc = func() *schemaz.Desc {

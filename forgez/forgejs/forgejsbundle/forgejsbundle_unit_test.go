@@ -32,7 +32,8 @@ func TestUnitWriteFiles(t *testing.T) {
 	require.Contains(t, files["sdkapis.js"], "class Apis")
 	require.Contains(t, files["sdkapis.js"], "sampleFraction")
 	require.Contains(t, files["sdkapis.js"], "class SdkFuncs")
-	require.Contains(t, files["sdkapis.js"], "productRelevanceFashionFbtV1")
+	require.Contains(t, files["sdkapis.js"], "relevanceFashionFbtV1")
+	require.Contains(t, files["sdkapis.js"], "fashionFbtV1")
 }
 
 func TestUnitWriteDir(t *testing.T) {

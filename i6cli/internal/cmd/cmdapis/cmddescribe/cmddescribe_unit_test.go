@@ -34,13 +34,13 @@ func TestUnitApisDescribe(t *testing.T) {
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"dsz-create-customer-portal", "--format", "json"})
+		cmd.SetArgs([]string{"dataset-create-customer-portal", "--format", "json"})
 
 		err := cmd.ExecuteContext(t.Context())
 		require.NoError(t, err)
 
 		out := outBuf.String()
-		require.Contains(t, out, `"id": "dsz-create-customer-portal"`)
+		require.Contains(t, out, `"id": "dataset-create-customer-portal"`)
 		require.Contains(t, out, `"sample"`)
 		require.Contains(t, out, `"return_url": ""`)
 	})

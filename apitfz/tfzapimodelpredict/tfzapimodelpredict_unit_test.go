@@ -41,6 +41,6 @@ func TestUnitModelPredictApi(t *testing.T) {
 	require.Equal(t, `{"output":{"c","d"}}`, apiCopy.Resp.Payload.Outputs)
 
 	spec := api.ApiSpec()
-	require.Equal(t, "tfz-model-predict", spec.Id)
+	require.Equal(t, "tf-model-predict", spec.Id)
 	require.Equal(t, "Model Predict", spec.Desc().Name)
 }

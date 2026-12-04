@@ -14,7 +14,7 @@ func TestUnitApisSample(t *testing.T) {
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"dsz-create-customer-portal"})
+		cmd.SetArgs([]string{"dataset-create-customer-portal"})
 
 		err := cmd.ExecuteContext(t.Context())
 		require.NoError(t, err)
@@ -32,7 +32,7 @@ func TestUnitApisSample(t *testing.T) {
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"dsz-create-customer-portal", "-f", "jsonc"})
+		cmd.SetArgs([]string{"dataset-create-customer-portal", "-f", "jsonc"})
 
 		err := cmd.ExecuteContext(t.Context())
 		require.NoError(t, err)

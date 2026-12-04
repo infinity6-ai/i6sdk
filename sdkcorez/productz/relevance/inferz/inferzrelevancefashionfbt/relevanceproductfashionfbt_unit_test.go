@@ -62,7 +62,7 @@ func TestUnitInferzRelevanceFashionFbt(t *testing.T) {
 func TestUnitInferzRelevanceFashionFbtSpec(t *testing.T) {
 	fn := &inferzrelevancefashionfbt.Func{}
 	spec := fn.SdkFuncSpec()
-	require.Equal(t, "product-relevance-fashion-fbt", spec.Id)
+	require.Equal(t, "relevance-fashion-fbt", spec.Id)
 	require.Equal(t, "v1", spec.Version)
 	require.Equal(t, sdkfuncz.TypClientInfer, spec.Typ)
 	require.NotNil(t, spec.Desc)

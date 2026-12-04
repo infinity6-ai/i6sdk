@@ -101,11 +101,6 @@ func funcName(funcId string, version string) string {
 }
 
 func cleanFuncMethodNameJs(group, fullCamel string) string {
-	prefix := "product" + strings.Title(group)
-	if strings.HasPrefix(fullCamel, prefix) && len(fullCamel) > len(prefix) {
-		rest := fullCamel[len(prefix):]
-		return strings.ToLower(rest[0:1]) + rest[1:]
-	}
 	grpPrefix := strings.ToLower(group)
 	if strings.HasPrefix(strings.ToLower(fullCamel), grpPrefix) && len(fullCamel) > len(grpPrefix) {
 		rest := fullCamel[len(grpPrefix):]

@@ -32,6 +32,6 @@ func TestUnitIngestzEventCatalogApi(t *testing.T) {
 	require.Equal(t, "prod_1", apiCopy.Req.Payload.ProductId)
 
 	spec := api.ApiSpec()
-	require.Equal(t, "ingestz-event-relevance-fashion-catalog", spec.Id)
+	require.Equal(t, "ingest-event-relevance-fashion-catalog", spec.Id)
 	require.Equal(t, "/api/ingest/dataset/{dataset}/event/relevance-fashion-catalog/text.txt", spec.Path)
 }

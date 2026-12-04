@@ -217,18 +217,6 @@ func generateApiDataRefs(pkgName string, apiStruct *ast.StructType, info *typeIn
 		bodyBuf.WriteString("\tspec := d.ApiRoute()\n")
 		if info.apiMethodName != "" {
 			inferredId := camelz.P(info.apiMethodName).QL()
-			if strings.HasPrefix(inferredId, "dataset-") {
-				inferredId = "dsz-" + strings.TrimPrefix(inferredId, "dataset-")
-			}
-			if strings.HasPrefix(inferredId, "ingest-") {
-				inferredId = "ingestz-" + strings.TrimPrefix(inferredId, "ingest-")
-			}
-			if strings.HasPrefix(inferredId, "pipe-") {
-				inferredId = "pipez-" + strings.TrimPrefix(inferredId, "pipe-")
-			}
-			if strings.HasPrefix(inferredId, "tf-") {
-				inferredId = "tfz-" + strings.TrimPrefix(inferredId, "tf-")
-			}
 			bodyBuf.WriteString("\tif spec.Id == \"\" {\n")
 			bodyBuf.WriteString(fmt.Sprintf("\t\tspec.Id = %q\n", inferredId))
 			bodyBuf.WriteString("\t}\n")
@@ -457,9 +445,6 @@ func generateFuncDataRefs(pkgName string, funcStruct *ast.StructType, info *type
 		if info.apiMethodName != "" {
 			baseName := strings.TrimSuffix(info.apiMethodName, "V1")
 			inferredId := camelz.P(baseName).QL()
-			if strings.Contains(info.dir, "/productz/") && !strings.HasPrefix(inferredId, "product-") {
-				inferredId = "product-" + inferredId
-			}
 			bodyBuf.WriteString("\tif spec.Id == \"\" {\n")
 			bodyBuf.WriteString(fmt.Sprintf("\t\tspec.Id = %q\n", inferredId))
 			bodyBuf.WriteString("\t}\n")

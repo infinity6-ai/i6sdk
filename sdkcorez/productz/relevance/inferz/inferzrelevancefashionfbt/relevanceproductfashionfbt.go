@@ -62,7 +62,7 @@ func (d *Func) SdkFuncRoute() sdkfuncz.Spec {
 	return sdkfuncz.Spec{
 		Version:  "v1",
 		Typ:      sdkfuncz.TypClientInfer,
-		EventApi: "ingestz-event-relevance-fashion-event",
+		EventApi: "ingest-event-relevance-fashion-event",
 	}
 }
 

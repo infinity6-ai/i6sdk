@@ -33,5 +33,5 @@ func TestUnitDszStripeCheckoutApi(t *testing.T) {
 	require.Equal(t, api.Resp.Payload.Url, apiCopy.Resp.Payload.Url)
 
 	spec := api.ApiSpec()
-	require.Equal(t, "dsz-stripe-checkout", spec.Id)
+	require.Equal(t, "dataset-stripe-checkout", spec.Id)
 }

@@ -138,7 +138,7 @@ func TestUnitSdkModelParser(t *testing.T) {
 				// Verify presence of core relevance funcs like fashion-fbt
 				var foundFashionFbt bool
 				for _, fn := range wf.Funcs {
-					if fn.Spec.Id == "product-relevance-fashion-fbt" {
+					if fn.Spec.Id == "relevance-fashion-fbt" {
 						foundFashionFbt = true
 						require.Equal(t, "v1", fn.Spec.Version)
 					}
