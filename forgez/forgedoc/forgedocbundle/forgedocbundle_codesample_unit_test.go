@@ -31,6 +31,10 @@ func TestUnitWriteFilesCodeSample(t *testing.T) {
 		require.Contains(t, files[filepath.Join("docfuncs", "relevance", "relevance-fashion-fbt.html")], "sdk.funcs.relevance.fashionFbtV1(req)")
 		require.Contains(t, files["index.html"], "<section id=\"setup-sample\" class=\"code-sample\">")
 		require.Contains(t, files["index.html"], "const sdk = new Sdk();")
+		require.Contains(t, files[filepath.Join("docapis", "dataset", "sample-fraction.html")], `data-lang="curl"`)
+		require.Contains(t, files[filepath.Join("docapis", "dataset", "sample-fraction.html")], `data-lang="http"`)
+		require.NotContains(t, files[filepath.Join("docfuncs", "relevance", "relevance-fashion-fbt.html")], `data-lang="curl"`)
+		require.NotContains(t, files["index.html"], `data-lang="curl"`)
 	})
 
 	t.Run("an api without a group fails the build", func(t *testing.T) {

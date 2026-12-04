@@ -30,10 +30,35 @@ import (
 // JsBundleUrl is the classic <script> bundle of the latest JS SDK release, as documented in sdkweb/README.md.
 const JsBundleUrl = "https://sdk.lp.infinity6.ai/release/sdkweb/latest/bundle/i6sdkweb.min.js"
 
-// Snippets holds one snippet per language.
+// Snippets holds one snippet per language. An empty snippet gets no tab.
 type Snippets struct {
 	Js string
 	Py string
+	// Curl and Http are the REST request of an API; empty for SDK functions.
+	Curl string
+	Http string
+}
+
+// tab is one language tab of a code sample section.
+type tab struct {
+	lang  string // data-lang value, read by docs.js
+	label string
+	text  string
+}
+
+func (s Snippets) tabs() []tab {
+	var out []tab
+	for _, t := range []tab{
+		{"javascript", "JavaScript", s.Js},
+		{"python", "Python", s.Py},
+		{"curl", "curl", s.Curl},
+		{"http", "HTTP", s.Http},
+	} {
+		if t.text != "" {
+			out = append(out, t)
+		}
+	}
+	return out
 }
 
 // Collector writes snippets and remembers every gap it meets.
@@ -55,7 +80,8 @@ type field struct {
 	value any
 }
 
-// Api returns the call snippets of api: sdk.apis.<group>.<name>(req) and client.apis.<group>.<name>(req).
+// Api returns the snippets of api: sdk.apis.<group>.<name>(req), client.apis.<group>.<name>(req),
+// and the REST request as curl and raw HTTP.
 func (c *Collector) Api(api *apispecz.Api) Snippets {
 	grp := sdkspecz.ApiGroup(api.Spec.Id)
 	if grp == "" {
@@ -79,10 +105,15 @@ func (c *Collector) Api(api *apispecz.Api) Snippets {
 		req = append(req, field{"payload", forgesample.SampleFromType(api.Req.Payload.Head.Typ, tdfs, visited)})
 	}
 
-	return Snippets{
+	out := Snippets{
 		Js: jsCall("sdk.apis."+grp+"."+forgejsapi.MethodName(api), req),
 		Py: pyCall("client.apis."+grp+"."+forgepyapi.MethodName(api), req),
 	}
+	if r, ok := c.rest(api, req); ok {
+		out.Curl = r.curl()
+		out.Http = r.http()
+	}
+	return out
 }
 
 // Func returns the call snippets of fn: sdk.funcs.<group>.<name>(req) and client.funcs.<group>.<name>(req).
@@ -123,21 +154,24 @@ func Setup() Snippets {
 	}
 }
 
-// RenderSection renders the code sample section: the language tabs, the editor mount point and one
-// <pre data-lang> per language. The <pre> blocks are what a page without JS shows; docs.js reads them
+// RenderSection renders the code sample section: one tab per non-empty snippet, the editor mount point and
+// one <pre data-lang> per tab. The <pre> blocks are what a page without JS shows; docs.js reads them
 // into the editor and hides them.
 func RenderSection(id, title string, s Snippets) string {
 	var sb strings.Builder
 	fmt.Fprintf(&sb, "  <section id=\"%s\" class=\"code-sample\">\n", html.EscapeString(id))
 	fmt.Fprintf(&sb, "    <h2>%s</h2>\n", html.EscapeString(title))
 	sb.WriteString("    <div class=\"lang-tabs\">\n")
-	sb.WriteString("      <button type=\"button\" data-lang=\"javascript\">JavaScript</button>\n")
-	sb.WriteString("      <button type=\"button\" data-lang=\"python\">Python</button>\n")
+	tabs := s.tabs()
+	for _, t := range tabs {
+		fmt.Fprintf(&sb, "      <button type=\"button\" data-lang=\"%s\">%s</button>\n", t.lang, html.EscapeString(t.label))
+	}
 	sb.WriteString("      <button type=\"button\" class=\"copy\">Copy</button>\n")
 	sb.WriteString("    </div>\n")
 	sb.WriteString("    <div class=\"code-editor\"></div>\n")
-	fmt.Fprintf(&sb, "    <pre data-lang=\"javascript\"><code>%s</code></pre>\n", html.EscapeString(s.Js))
-	fmt.Fprintf(&sb, "    <pre data-lang=\"python\"><code>%s</code></pre>\n", html.EscapeString(s.Py))
+	for _, t := range tabs {
+		fmt.Fprintf(&sb, "    <pre data-lang=\"%s\"><code>%s</code></pre>\n", t.lang, html.EscapeString(t.text))
+	}
 	sb.WriteString("  </section>\n")
 	return sb.String()
 }

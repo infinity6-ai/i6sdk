@@ -36,6 +36,19 @@ This builds on `SDK_DOCS_PLAN.md`. That plan left out call samples and JS on pur
 - Gaps fail the build (per the existing rule). An item with no name from one of the SDKs makes `forgez doc` exit with an error that lists every gap.
 - Unit tests compare snippets against fixtures for one API and one function in both languages.
 
+### REST snippets (API pages only)
+
+- API pages get two more tabs: **curl** (Monaco `shell`) and **HTTP** (a raw request, Monaco `plaintext`). Function pages keep JS and Python, because SDK functions are client-side workflows with no single REST call. If the saved tab isn't on a page, the page's first tab shows, and the saved choice stays as it is.
+- Written by `Collector.Api` into new `Snippets.Curl` / `Snippets.Http` fields, from the same model:
+  - **Method and path:** `api.Spec.Method` and `api.Spec.Path`. `{name}` is filled from the `params` sample and escaped as a path segment; `{name...}` keeps its `/`.
+  - **Host:** the `servname` label (missing means `decsuite`, as in the generators) maps to `sdkspecz.DefaultConfig().Urls`. A `servname` that isn't there is a gap.
+  - **Query:** the `query` sample, encoded like the JS invoker: objects as JSON, lists as repeated keys, nulls skipped, keys sorted.
+  - **Headers:** the `headers` sample, with names written the way gox's `Json2HeaderName` does (`x_i6_trace_id` becomes `x-i6-trace-id`). The JS SDK sends the underscore form, which the Go server also accepts.
+  - **Empty values:** an empty path param or header value from the sample shows as `<name>`, so the URL keeps its shape.
+  - **Auth:** when the API has a `token_types` label or an `authorization` header, the snippet has `Authorization: Bearer $I6_<TYPE>_TOKEN` (`$I6_TOKEN` when several types are allowed).
+  - **Body:** the `payload` sample as indented JSON, with `Content-Type: application/json`.
+- The tabs come from the non-empty snippets: `RenderSection` writes only those, and `docs.js` reads the tab list from each section.
+
 ### Page markup
 
 - `forgedocsnippet.RenderSection(id, title, snippets)` renders `<section class="code-sample">`, containing:
@@ -78,12 +91,16 @@ This builds on `SDK_DOCS_PLAN.md`. That plan left out call samples and JS on pur
   - `go generate` in `sdkdocs` builds every page with no gaps.
 4. ✅ **Monaco from the CDN:** pinned `monaco-editor@0.58.0` on jsDelivr. Nothing is vendored.
 5. ✅ **docs.js + CSS:** editor setup, tabs, saving the choice, auto height, Copy, and the no-JS fallback. The `docs.js` script tag is in all templates. The server serves `docs.js`.
-6. **Web test:** extend `TestWebSdkDocs` (qunit) to:
+6. ✅ **REST snippets:**
+  - `forgedocsnippet/rest.go` writes curl and raw HTTP. `RenderSection` writes only the non-empty tabs. `docs.js` reads the tabs per section and maps `curl` to `shell` and `http` to `plaintext`.
+  - Empty path params and header values show as `<name>` placeholders.
+  - Tests: fixed expected output for `sample-fraction` and `user-auth-me`, `tf-model-predict` (tfinfer host, dataset token), every API, the path/query/header/token/shell-quoting helpers, the unknown-`servname` gap, and REST tabs only on API pages.
+7. **Web test:** extend `TestWebSdkDocs` (qunit) to:
   - Open one API page and one function page.
   - Check that the editor mounts and that it is read-only.
   - Check that switching tabs changes the language and content.
   - Check that the choice persists after a reload.
-7. **Run it:** `go generate` in `sdkdocs`, start the server, then the pages get checked in the browser.
+8. **Run it:** `go generate` in `sdkdocs`, start the server, then the pages get checked in the browser.
 
 ## Decisions
 
@@ -100,3 +117,4 @@ This builds on `SDK_DOCS_PLAN.md`. That plan left out call samples and JS on pur
 - The local sdkweb generated sources were stale (no `AuthFuncs`/`TokensFuncs`). They were regenerated with `go run . generate` and `./build.sh bundle`; those files are git-ignored.
 - The index page shows the setup snippet only in Monaco, with the language tabs, and has no `<pre>` copy of it.
 - Editing and autocomplete are not part of this plan.
+- API pages show curl and raw HTTP as well, against the production URLs from `sdkspecz.DefaultConfig()`.

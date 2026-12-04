@@ -1,6 +1,7 @@
-// docs.js turns each code sample section into a read-only Monaco editor with JavaScript/Python tabs.
+// docs.js turns each code sample section into a read-only Monaco editor with language tabs.
 //
-// Each section.code-sample holds one <pre data-lang> per language. Without JS (or if Monaco can't load)
+// Each section.code-sample holds one tab and one <pre data-lang> per language (JavaScript and Python
+// everywhere; curl and HTTP on API pages). Without JS (or if Monaco can't load)
 // those <pre> blocks are what the reader sees. With JS the tabs show one language at a time, and once
 // Monaco loads from the CDN the <pre> blocks are hidden and the editor shows the snippet.
 (function () {
@@ -9,7 +10,14 @@
   // Pinned Monaco release, loaded from jsDelivr (AMD build).
   var MONACO_BASE = "https://cdn.jsdelivr.net/npm/monaco-editor@0.58.0/min";
   var LANG_KEY = "sdkdocs.lang";
-  var LANGS = ["javascript", "python"];
+  var DEFAULT_LANG = "javascript";
+  // Tab id (data-lang) to Monaco language id.
+  var MONACO_LANG = {
+    javascript: "javascript",
+    python: "python",
+    curl: "shell",
+    http: "plaintext"
+  };
   var MAX_HEIGHT = 480;
 
   var sections = Array.prototype.slice.call(document.querySelectorAll("section.code-sample"));
@@ -23,9 +31,9 @@
   function savedLang() {
     try {
       var lang = window.localStorage.getItem(LANG_KEY);
-      return LANGS.indexOf(lang) >= 0 ? lang : LANGS[0];
+      return MONACO_LANG.hasOwnProperty(lang) ? lang : DEFAULT_LANG;
     } catch (e) {
-      return LANGS[0];
+      return DEFAULT_LANG;
     }
   }
 
@@ -45,10 +53,23 @@
     return out;
   }
 
-  // setLang shows lang in every section on the page: tabs, <pre> blocks and editors.
+  function langsOf(section) {
+    return Array.prototype.map.call(section.querySelectorAll(".lang-tabs button[data-lang]"), function (btn) {
+      return btn.getAttribute("data-lang");
+    });
+  }
+
+  // shownLang is the tab a section shows: the chosen one if the section has it, otherwise its first tab.
+  function shownLang(section) {
+    var langs = langsOf(section);
+    return langs.indexOf(current) >= 0 ? current : langs[0];
+  }
+
+  // setLang shows lang in every section on the page that has it: tabs, <pre> blocks and editors.
   function setLang(lang) {
     current = lang;
     sections.forEach(function (section) {
+      var lang = shownLang(section);
       section.querySelectorAll(".lang-tabs button[data-lang]").forEach(function (btn) {
         var on = btn.getAttribute("data-lang") === lang;
         btn.classList.toggle("active", on);
@@ -59,8 +80,9 @@
       });
     });
     editors.forEach(function (e) {
-      if (e.models[lang]) {
-        e.editor.setModel(e.models[lang]);
+      var model = e.models[shownLang(e.section)];
+      if (model) {
+        e.editor.setModel(model);
         fitHeight(e);
       }
     });
@@ -73,7 +95,7 @@
   }
 
   function copy(section, btn) {
-    var text = snippetsOf(section)[current] || "";
+    var text = snippetsOf(section)[shownLang(section)] || "";
     var done = function (label) {
       btn.textContent = label;
       setTimeout(function () {
@@ -140,13 +162,13 @@
       }
       var snippets = snippetsOf(section);
       var models = {};
-      LANGS.forEach(function (lang) {
+      langsOf(section).forEach(function (lang) {
         if (snippets[lang] !== undefined) {
-          models[lang] = monaco.editor.createModel(snippets[lang].replace(/\n$/, ""), lang);
+          models[lang] = monaco.editor.createModel(snippets[lang].replace(/\n$/, ""), MONACO_LANG[lang] || "plaintext");
         }
       });
       var editor = monaco.editor.create(el, {
-        model: models[current] || null,
+        model: models[shownLang(section)] || null,
         readOnly: true,
         domReadOnly: true,
         theme: "vs",
@@ -159,7 +181,7 @@
         overviewRulerLanes: 0,
         scrollbar: { alwaysConsumeMouseWheel: false }
       });
-      var entry = { el: el, editor: editor, models: models };
+      var entry = { section: section, el: el, editor: editor, models: models };
       editor.onDidContentSizeChange(function () { fitHeight(entry); });
       editors.push(entry);
       fitHeight(entry);
