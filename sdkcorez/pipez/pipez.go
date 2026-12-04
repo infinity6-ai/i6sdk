@@ -32,6 +32,7 @@ type Pipeline struct {
 
 func (p *Pipeline) Schema() *schemaz.Schema {
 	return &schemaz.Schema{
+		Desc: &schemaz.Desc{Summary: "Pipeline and its states."},
 		Object: func(read bool) map[string]*schemaz.Schema {
 			return map[string]*schemaz.Schema{
 				"id": {

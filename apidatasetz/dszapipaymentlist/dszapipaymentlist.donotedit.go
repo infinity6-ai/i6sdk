@@ -91,39 +91,51 @@ func (d *Api) ApiDataRefs() *apiz.DataRefs {
 									Object: func(_ bool) map[string]*schemaz.Schema {
 										return map[string]*schemaz.Schema{
 											"id": {
+												Desc:  &schemaz.Desc{Summary: "Stripe invoice identifier."},
 												Field: func() any { return &element.Id },
 											},
 											"number": {
+												Desc:  &schemaz.Desc{Summary: "Invoice number, as shown on the invoice."},
 												Field: func() any { return &element.Number },
 											},
 											"status": {
+												Desc:  &schemaz.Desc{Summary: "Stripe invoice status: draft, open, paid, uncollectible or void."},
 												Field: func() any { return &element.Status },
 											},
 											"currency": {
+												Desc:  &schemaz.Desc{Summary: "Three-letter ISO currency code, in lowercase."},
 												Field: func() any { return &element.Currency },
 											},
 											"amount_due": {
+												Desc:  &schemaz.Desc{Summary: "Amount due, in the minor unit of the currency."},
 												Field: func() any { return &element.AmountDue },
 											},
 											"amount_paid": {
+												Desc:  &schemaz.Desc{Summary: "Amount paid, in the minor unit of the currency."},
 												Field: func() any { return &element.AmountPaid },
 											},
 											"created": {
+												Desc:  &schemaz.Desc{Summary: "When the invoice was created (UTC)."},
 												Field: func() any { return &element.Created },
 											},
 											"period_start": {
+												Desc:  &schemaz.Desc{Summary: "Start of the billing period (UTC)."},
 												Field: func() any { return &element.PeriodStart },
 											},
 											"period_end": {
+												Desc:  &schemaz.Desc{Summary: "End of the billing period (UTC)."},
 												Field: func() any { return &element.PeriodEnd },
 											},
 											"invoice_pdf_url": {
+												Desc:  &schemaz.Desc{Summary: "URL to download the invoice PDF."},
 												Field: func() any { return &element.InvoicePdfUrl },
 											},
 											"receipt_pdf_url": {
+												Desc:  &schemaz.Desc{Summary: "URL to download the receipt PDF."},
 												Field: func() any { return &element.ReceiptPdfUrl },
 											},
 											"lines": {
+												Desc: &schemaz.Desc{Summary: "Invoice line items."},
 												Array: schemaz.NewArray(schemaz.ArrayOptions[[]PaymentLine, PaymentLine]{
 													Slice: func() *[]PaymentLine {
 														if element.Lines == nil {
@@ -137,15 +149,19 @@ func (d *Api) ApiDataRefs() *apiz.DataRefs {
 															Object: func(_ bool) map[string]*schemaz.Schema {
 																return map[string]*schemaz.Schema{
 																	"id": {
+																		Desc:  &schemaz.Desc{Summary: "Stripe invoice line identifier."},
 																		Field: func() any { return &element.Id },
 																	},
 																	"solution": {
+																		Desc:  &schemaz.Desc{Summary: "Solution product the line charges for."},
 																		Field: func() any { return &element.Solution },
 																	},
 																	"amount": {
+																		Desc:  &schemaz.Desc{Summary: "Line amount, in the minor unit of the currency."},
 																		Field: func() any { return &element.Amount },
 																	},
 																	"description": {
+																		Desc:  &schemaz.Desc{Summary: "Line description, as shown on the invoice."},
 																		Field: func() any { return &element.Description },
 																	},
 																}

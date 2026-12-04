@@ -13,11 +13,14 @@ import (
 )
 
 type Path struct {
+	// HTTP method the URL is signed for: GET, PUT or DELETE.
 	Method fszsignmethod.SignMethod `json:"method"`
-	Path   laketbpathz.Path         `json:"path"`
+	// Lake table path to sign.
+	Path laketbpathz.Path `json:"path"`
 }
 
 type Url struct {
+	// Pre-signed storage URL.
 	Url string `json:"url"`
 }
 

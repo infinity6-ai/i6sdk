@@ -89,9 +89,11 @@ func (d *Api) ApiDataRefs() *apiz.DataRefs {
 									Object: func(_ bool) map[string]*schemaz.Schema {
 										return map[string]*schemaz.Schema{
 											"method": {
+												Desc:  &schemaz.Desc{Summary: "HTTP method the URL is signed for: GET, PUT or DELETE."},
 												Field: func() any { return &(*element).Method },
 											},
 											"path": {
+												Desc:  &schemaz.Desc{Summary: "Lake table path to sign."},
 												Field: func() any { return &(*element).Path },
 											},
 										}
@@ -134,6 +136,7 @@ func (d *Api) ApiDataRefs() *apiz.DataRefs {
 									Object: func(_ bool) map[string]*schemaz.Schema {
 										return map[string]*schemaz.Schema{
 											"url": {
+												Desc:  &schemaz.Desc{Summary: "Pre-signed storage URL."},
 												Field: func() any { return &(*element).Url },
 											},
 										}

@@ -66,7 +66,7 @@ func TestUnitWriteFilesWarnings(t *testing.T) {
 
 	_, warnings, err := forgedocbundle.WriteFiles(ctx, forgedocbundle.Options{Apis: []*apispecz.Api{api}})
 	require.NoError(t, err)
-	require.Contains(t, warnings, "missing summary: api dataset-domain-get response: solutions[].domain")
+	require.Empty(t, warnings, "dataset-domain-get documents every field")
 }
 
 func TestUnitWriteDir(t *testing.T) {

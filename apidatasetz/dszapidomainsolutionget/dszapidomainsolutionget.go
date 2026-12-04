@@ -14,8 +14,10 @@ import (
 )
 
 type SolutionDomain struct {
+	// Solution product of the store, such as relevance.
 	Solution solution.Solution `json:"solution"`
-	Domain   domain.Domain     `json:"domain"`
+	// Business domain the solution runs on for the store, such as fashion.
+	Domain domain.Domain `json:"domain"`
 }
 
 type ReqParams struct {

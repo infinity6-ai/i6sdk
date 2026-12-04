@@ -91,39 +91,51 @@ func (d *Api) ApiDataRefs() *apiz.DataRefs {
 									Object: func(_ bool) map[string]*schemaz.Schema {
 										return map[string]*schemaz.Schema{
 											"key": {
+												Desc:  &schemaz.Desc{Summary: "Plan lookup key, in the form {solution}_{tier}_{frequency}_{name}."},
 												Field: func() any { return &element.Key },
 											},
 											"tier": {
+												Desc:  &schemaz.Desc{Summary: "Plan tier, taken from the key."},
 												Field: func() any { return &element.Tier },
 											},
 											"frequency": {
+												Desc:  &schemaz.Desc{Summary: "Billing frequency, taken from the key."},
 												Field: func() any { return &element.Frequency },
 											},
 											"name": {
+												Desc:  &schemaz.Desc{Summary: "Plan name, taken from the key."},
 												Field: func() any { return &element.Name },
 											},
 											"description": {
+												Desc:  &schemaz.Desc{Summary: "Description of the license price, from Stripe."},
 												Field: func() any { return &element.Description },
 											},
 											"currency": {
+												Desc:  &schemaz.Desc{Summary: "Three-letter ISO currency code, in lowercase."},
 												Field: func() any { return &element.Currency },
 											},
 											"amount": {
+												Desc:  &schemaz.Desc{Summary: "License price, in the minor unit of the currency. Kept for compatibility; equals lic_amount."},
 												Field: func() any { return &element.Amount },
 											},
 											"lic_amount": {
+												Desc:  &schemaz.Desc{Summary: "License price, in the minor unit of the currency."},
 												Field: func() any { return &element.LicAmount },
 											},
 											"req_amount": {
+												Desc:  &schemaz.Desc{Summary: "Request price, in the minor unit of the currency."},
 												Field: func() any { return &element.ReqAmount },
 											},
 											"req_amount_decimal": {
+												Desc:  &schemaz.Desc{Summary: "Price per request above the included requests, in cents with decimal places, as Stripe returns it. Empty when Stripe has no such value."},
 												Field: func() any { return &element.ReqAmountDecimal },
 											},
 											"included_requests": {
+												Desc:  &schemaz.Desc{Summary: "Requests included for free each period. Absent when not informed or unlimited."},
 												Field: func() any { return &element.IncludedRequests },
 											},
 											"included_requests_unlimited": {
+												Desc:  &schemaz.Desc{Summary: "Whether requests are free with no limit."},
 												Field: func() any { return &element.IncludedRequestsUnlimited },
 											},
 										}

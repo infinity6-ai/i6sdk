@@ -13,25 +13,41 @@ import (
 )
 
 type PaymentLine struct {
-	Id          string            `json:"id"`
-	Solution    solution.Solution `json:"solution"`
-	Amount      int64             `json:"amount"`
-	Description string            `json:"description"`
+	// Stripe invoice line identifier.
+	Id string `json:"id"`
+	// Solution product the line charges for.
+	Solution solution.Solution `json:"solution"`
+	// Line amount, in the minor unit of the currency.
+	Amount int64 `json:"amount"`
+	// Line description, as shown on the invoice.
+	Description string `json:"description"`
 }
 
 type Payment struct {
-	Id            string        `json:"id"`
-	Number        string        `json:"number"`
-	Status        string        `json:"status"`
-	Currency      string        `json:"currency"`
-	AmountDue     int64         `json:"amount_due"`
-	AmountPaid    int64         `json:"amount_paid"`
-	Created       time.Time     `json:"created"`
-	PeriodStart   time.Time     `json:"period_start"`
-	PeriodEnd     time.Time     `json:"period_end"`
-	InvoicePdfUrl string        `json:"invoice_pdf_url"`
-	ReceiptPdfUrl string        `json:"receipt_pdf_url"`
-	Lines         []PaymentLine `json:"lines"`
+	// Stripe invoice identifier.
+	Id string `json:"id"`
+	// Invoice number, as shown on the invoice.
+	Number string `json:"number"`
+	// Stripe invoice status: draft, open, paid, uncollectible or void.
+	Status string `json:"status"`
+	// Three-letter ISO currency code, in lowercase.
+	Currency string `json:"currency"`
+	// Amount due, in the minor unit of the currency.
+	AmountDue int64 `json:"amount_due"`
+	// Amount paid, in the minor unit of the currency.
+	AmountPaid int64 `json:"amount_paid"`
+	// When the invoice was created (UTC).
+	Created time.Time `json:"created"`
+	// Start of the billing period (UTC).
+	PeriodStart time.Time `json:"period_start"`
+	// End of the billing period (UTC).
+	PeriodEnd time.Time `json:"period_end"`
+	// URL to download the invoice PDF.
+	InvoicePdfUrl string `json:"invoice_pdf_url"`
+	// URL to download the receipt PDF.
+	ReceiptPdfUrl string `json:"receipt_pdf_url"`
+	// Invoice line items.
+	Lines []PaymentLine `json:"lines"`
 }
 
 type ReqParams struct {

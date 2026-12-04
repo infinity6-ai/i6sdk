@@ -126,9 +126,11 @@ func (d *Api) ApiDataRefs() *apiz.DataRefs {
 									Object: func(_ bool) map[string]*schemaz.Schema {
 										return map[string]*schemaz.Schema{
 											"solution": {
+												Desc:  &schemaz.Desc{Summary: "Solution product of the store, such as relevance."},
 												Field: func() any { return &element.Solution },
 											},
 											"domain": {
+												Desc:  &schemaz.Desc{Summary: "Business domain the solution runs on for the store, such as fashion."},
 												Field: func() any { return &element.Domain },
 											},
 										}
