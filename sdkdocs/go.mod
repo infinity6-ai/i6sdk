@@ -6,7 +6,7 @@ require (
 	github.com/infinity6-ai/gox/brwjsz v0.0.90
 	github.com/infinity6-ai/gox/commonz v0.0.90
 	github.com/infinity6-ai/gox/httpz v0.0.90
-	github.com/infinity6-ai/i6sdk/versionz v0.0.42
+	github.com/infinity6-ai/i6sdk/versionz v0.0.43-0.20261204180829-45179def1ef2
 	github.com/spf13/cobra v1.10.2
 	github.com/stretchr/testify v1.12.1
 )

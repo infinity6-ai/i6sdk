@@ -10,17 +10,17 @@ require (
 	github.com/infinity6-ai/gox/httpz v0.0.90
 	github.com/infinity6-ai/gox/routez v0.0.90
 	github.com/infinity6-ai/gox/schemaz v0.0.90
-	github.com/infinity6-ai/i6sdk/apidatasetz v0.0.42
-	github.com/infinity6-ai/i6sdk/apiingestz v0.0.42
-	github.com/infinity6-ai/i6sdk/apipipez v0.0.42
-	github.com/infinity6-ai/i6sdk/apitfz v0.0.42
-	github.com/infinity6-ai/i6sdk/apiuserz v0.0.42
-	github.com/infinity6-ai/i6sdk/forgez v0.0.42
-	github.com/infinity6-ai/i6sdk/mold v0.0.42
-	github.com/infinity6-ai/i6sdk/sdkcorez v0.0.42
-	github.com/infinity6-ai/i6sdk/sdkgo v0.0.42
-	github.com/infinity6-ai/i6sdk/sdkspecz v0.0.42
-	github.com/infinity6-ai/i6sdk/versionz v0.0.42
+	github.com/infinity6-ai/i6sdk/apidatasetz v0.0.43-0.20261204180829-45179def1ef2
+	github.com/infinity6-ai/i6sdk/apiingestz v0.0.43-0.20261204180829-45179def1ef2
+	github.com/infinity6-ai/i6sdk/apipipez v0.0.43-0.20261204180829-45179def1ef2
+	github.com/infinity6-ai/i6sdk/apitfz v0.0.43-0.20261204180829-45179def1ef2
+	github.com/infinity6-ai/i6sdk/apiuserz v0.0.43-0.20261204180908-43d7cd3bde21
+	github.com/infinity6-ai/i6sdk/forgez v0.0.43-0.20261204181147-758e0e7366b3
+	github.com/infinity6-ai/i6sdk/mold v0.0.43-0.20261204181147-758e0e7366b3
+	github.com/infinity6-ai/i6sdk/sdkcorez v0.0.43-0.20261204180829-45179def1ef2
+	github.com/infinity6-ai/i6sdk/sdkgo v0.0.43-0.20261204181147-758e0e7366b3
+	github.com/infinity6-ai/i6sdk/sdkspecz v0.0.43-0.20261204180908-43d7cd3bde21
+	github.com/infinity6-ai/i6sdk/versionz v0.0.43-0.20261204180829-45179def1ef2
 	github.com/spf13/cobra v1.10.2
 	github.com/stretchr/testify v1.12.1
 	golang.org/x/term v0.48.0
