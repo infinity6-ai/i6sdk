@@ -152,7 +152,8 @@ func RenderResponseSampleSection(fn *moldsdkfunc.SdkFunc) string {
 	return sb.String()
 }
 
-func RenderContent(ctx context.Context, fn *moldsdkfunc.SdkFunc, group string, c *forgedocfields.Collector) string {
+// RenderContent renders the page body. codeSample is the rendered code sample section, placed after the description.
+func RenderContent(ctx context.Context, fn *moldsdkfunc.SdkFunc, group string, c *forgedocfields.Collector, codeSample string) string {
 	var sb strings.Builder
 	sb.WriteString("<article class=\"func-doc\">\n")
 	sb.WriteString(RenderFuncInfoSection(fn, group))
@@ -161,6 +162,11 @@ func RenderContent(ctx context.Context, fn *moldsdkfunc.SdkFunc, group string, c
 	if desc != "" {
 		sb.WriteString("\n")
 		sb.WriteString(desc)
+	}
+
+	if codeSample != "" {
+		sb.WriteString("\n")
+		sb.WriteString(codeSample)
 	}
 
 	sb.WriteString("\n")
@@ -182,8 +188,9 @@ func RenderContent(ctx context.Context, fn *moldsdkfunc.SdkFunc, group string, c
 	return sb.String()
 }
 
-// RenderPage fills the page template. sidebar is the rendered navigation for {{sidebar}}.
-func RenderPage(ctx context.Context, templateStr string, fn *moldsdkfunc.SdkFunc, group string, c *forgedocfields.Collector, sidebar string) (string, error) {
+// RenderPage fills the page template. sidebar is the rendered navigation for {{sidebar}};
+// codeSample is the rendered code sample section for {{code_sample}}, also placed inside {{content}}.
+func RenderPage(ctx context.Context, templateStr string, fn *moldsdkfunc.SdkFunc, group string, c *forgedocfields.Collector, sidebar string, codeSample string) (string, error) {
 	summary := schemamold.DescSummary(fn.Spec.Desc)
 	title := fmt.Sprintf("%s - %s Function", fn.Spec.Id, group)
 
@@ -214,7 +221,9 @@ func RenderPage(ctx context.Context, templateStr string, fn *moldsdkfunc.SdkFunc
 			case "description":
 				return summary, true, nil
 			case "content":
-				return RenderContent(ctx, fn, group, c), true, nil
+				return RenderContent(ctx, fn, group, c, codeSample), true, nil
+			case "code_sample":
+				return codeSample, true, nil
 			case "func_info":
 				return RenderFuncInfoSection(fn, group), true, nil
 			case "input":

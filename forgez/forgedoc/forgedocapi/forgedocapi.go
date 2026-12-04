@@ -166,7 +166,8 @@ func RenderResponseBodySection(api *apispecz.Api, c *forgedocfields.Collector) s
 	return renderBodySection(api, c, "response-body", "Response Body", "response", "No response body returned.", &api.Resp.Payload)
 }
 
-func RenderContent(ctx context.Context, api *apispecz.Api, group string, c *forgedocfields.Collector) string {
+// RenderContent renders the page body. codeSample is the rendered code sample section, placed after the description.
+func RenderContent(ctx context.Context, api *apispecz.Api, group string, c *forgedocfields.Collector, codeSample string) string {
 	var sb strings.Builder
 	sb.WriteString("<article class=\"api-doc\">\n")
 	sb.WriteString(RenderEndpointSection(api, group))
@@ -175,6 +176,11 @@ func RenderContent(ctx context.Context, api *apispecz.Api, group string, c *forg
 	if desc != "" {
 		sb.WriteString("\n")
 		sb.WriteString(desc)
+	}
+
+	if codeSample != "" {
+		sb.WriteString("\n")
+		sb.WriteString(codeSample)
 	}
 
 	sb.WriteString("\n")
@@ -190,8 +196,9 @@ func RenderContent(ctx context.Context, api *apispecz.Api, group string, c *forg
 	return sb.String()
 }
 
-// RenderPage fills the page template. sidebar is the rendered navigation for {{sidebar}}.
-func RenderPage(ctx context.Context, templateStr string, api *apispecz.Api, group string, c *forgedocfields.Collector, sidebar string) (string, error) {
+// RenderPage fills the page template. sidebar is the rendered navigation for {{sidebar}};
+// codeSample is the rendered code sample section for {{code_sample}}, also placed inside {{content}}.
+func RenderPage(ctx context.Context, templateStr string, api *apispecz.Api, group string, c *forgedocfields.Collector, sidebar string, codeSample string) (string, error) {
 	summary := schemamold.DescSummary(api.Spec.Desc)
 	title := fmt.Sprintf("%s - %s API", api.Spec.Id, group)
 
@@ -218,7 +225,9 @@ func RenderPage(ctx context.Context, templateStr string, api *apispecz.Api, grou
 			case "description":
 				return summary, true, nil
 			case "content":
-				return RenderContent(ctx, api, group, c), true, nil
+				return RenderContent(ctx, api, group, c, codeSample), true, nil
+			case "code_sample":
+				return codeSample, true, nil
 			case "endpoint":
 				return RenderEndpointSection(api, group), true, nil
 			case "parameters":

@@ -38,13 +38,14 @@ This builds on `SDK_DOCS_PLAN.md`. That plan left out call samples and JS on pur
 
 ### Page markup
 
-- New section `<section id="code-sample">` placed after Description on both page kinds. It contains:
-  - `<div class="lang-tabs">` with two buttons (`data-lang="python|javascript"`) and a Copy button.
-  - `<div class="code-editor"></div>` as the Monaco mount point.
-  - Two `<script type="text/plain" data-lang="...">` blocks holding the HTML-escaped snippets. These keep the page readable without JS and let the page work offline.
-- Without JS, the section falls back to showing the snippets as `<pre>` blocks, using a `noscript`-safe CSS default.
-- New template placeholder `{{code_sample}}`. `{{content}}` includes it.
-- `templates/index.html` gets a `{{setup_sample}}` placeholder with the same markup, holding the setup snippet.
+- `forgedocsnippet.RenderSection(id, title, snippets)` renders `<section class="code-sample">`, containing:
+  - `<div class="lang-tabs">` with two buttons (`data-lang="javascript|python"`) and a Copy button;
+  - `<div class="code-editor"></div>` as the Monaco mount point;
+  - one `<pre data-lang="..."><code>` per language, with the HTML-escaped snippet.
+- The `<pre>` blocks are both the data source for `docs.js` and the no-JS fallback. `docs.js` hides them once the editor mounts, so with JS the snippets show only in Monaco. (`<script type="text/plain">` was dropped: its text isn't HTML-decoded, so escaped snippets would show literally.)
+- API and function pages: `id="code-sample"`, title "Code Sample", placed after Description inside `{{content}}`, and also available as `{{code_sample}}`. It reaches `RenderPage` and `RenderContent` as a rendered string, like `sidebar`.
+- Index page: `id="setup-sample"`, title "Quickstart", through the `{{setup_sample}}` placeholder (in `templates/index.html` and the default index template).
+- Snippet gaps are joined with field gaps in `WriteFiles`, so `forgez doc` fails on either.
 
 ### Monaco loading
 
@@ -69,7 +70,10 @@ This builds on `SDK_DOCS_PLAN.md`. That plan left out call samples and JS on pur
   - `Collector.Api` / `Collector.Func` / `Setup`, plus a multi-line JS/Python literal writer. JS keys are bare when they are identifiers.
   - Calls are `sdk.apis|funcs.<group>.<name>(req)` (JS) and `client.apis|funcs.<group>.<name>(req)` (Python).
   - Tests: fixed expected output for `sample-fraction` and `auth-me`, every model item with no gap, the gap cases, and the literal cases.
-3. **Page section:** `RenderCodeSampleSection` in `forgedocapi` and `forgedocfunc`, the `{{code_sample}}` and `{{setup_sample}}` placeholders, and the template updates.
+3. ✅ **Page section:**
+  - `RenderSection`, the `codeSample` parameter on `RenderContent`/`RenderPage`, `setupSample` on `RenderIndexPage`, the `{{code_sample}}` / `{{setup_sample}}` placeholders, and the index template.
+  - Tests: section markup and escaping, placement after Description, the placeholders, and the whole bundle (code samples, Quickstart, and a gap failing the build).
+  - `go generate` in `sdkdocs` builds every page with no gaps.
 4. **Vendor Monaco:** add a pinned copy of the trimmed `min/vs` under `stzfiles/vendor/monaco`, plus a script in `sdkdocs/build.sh` (`cmd_vendor_monaco`) that refreshes it from npm.
 5. **docs.js + CSS:** editor setup, tabs, saving the choice, auto height, copy, and the no-JS fallback.
 6. **Web test:** extend `TestWebSdkDocs` (qunit) to:
@@ -89,6 +93,8 @@ This builds on `SDK_DOCS_PLAN.md`. That plan left out call samples and JS on pur
 - The existing JSON request/response `<pre>` blocks stay as they are. They don't move into Monaco.
 - Call-only snippets on item pages; client setup is shown once, on the index page.
 - Python and JS only for now. Go is left out: its method names don't come from the model, so it needs its own approach later.
-- JS snippets use the classic `<script>` bundle (`new Sdk()`).
+- JS snippets use the classic `<script>` bundle (`new Sdk()`). The setup comment shows the published bundle URL from `sdkweb/README.md`.
+- JS snippets use `await` as is, written as if inside an async function, with no wrapper.
+- The local sdkweb generated sources were stale (no `AuthFuncs`/`TokensFuncs`). They were regenerated with `go run . generate` and `./build.sh bundle`; those files are git-ignored.
 - The index page shows the setup snippet only in Monaco, with the language tabs, and has no `<pre>` copy of it.
 - Editing and autocomplete are not part of this plan.

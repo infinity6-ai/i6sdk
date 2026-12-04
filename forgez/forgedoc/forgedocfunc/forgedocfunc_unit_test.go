@@ -28,7 +28,7 @@ func TestUnitRenderContent(t *testing.T) {
 	check := func(t *testing.T, s testScenario) {
 		t.Helper()
 		var c forgedocfields.Collector
-		html := forgedocfunc.RenderContent(ctx, s.fn, s.group, &c)
+		html := forgedocfunc.RenderContent(ctx, s.fn, s.group, &c, "")
 		require.NoError(t, c.Err())
 		for _, w := range s.wantContains {
 			require.Contains(t, html, w)
@@ -96,7 +96,7 @@ func TestUnitRenderPage(t *testing.T) {
 
 	check := func(t *testing.T, s testScenario) {
 		t.Helper()
-		page, err := forgedocfunc.RenderPage(ctx, s.template, fn, s.group, &forgedocfields.Collector{}, "")
+		page, err := forgedocfunc.RenderPage(ctx, s.template, fn, s.group, &forgedocfields.Collector{}, "", "")
 		require.NoError(t, err)
 		for _, w := range s.want {
 			require.Contains(t, page, w)
@@ -135,7 +135,7 @@ func TestUnitRenderPage(t *testing.T) {
 
 	t.Run("Leaves unknown placeholder untouched", func(t *testing.T) {
 		template := `<div>{{unknown_placeholder}} - {{id}}</div>`
-		page, err := forgedocfunc.RenderPage(ctx, template, fn, "relevance", &forgedocfields.Collector{}, "")
+		page, err := forgedocfunc.RenderPage(ctx, template, fn, "relevance", &forgedocfields.Collector{}, "", "")
 		require.NoError(t, err)
 		require.True(t, strings.Contains(page, "{{unknown_placeholder}}"))
 		require.True(t, strings.Contains(page, "relevance-fashion-fbt"))

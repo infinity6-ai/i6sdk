@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"html"
 	"maps"
 	"regexp"
 	"slices"
@@ -120,6 +121,25 @@ func Setup() Snippets {
 			"\n" +
 			"client = i6sdkpy.create_client()\n",
 	}
+}
+
+// RenderSection renders the code sample section: the language tabs, the editor mount point and one
+// <pre data-lang> per language. The <pre> blocks are what a page without JS shows; docs.js reads them
+// into the editor and hides them.
+func RenderSection(id, title string, s Snippets) string {
+	var sb strings.Builder
+	fmt.Fprintf(&sb, "  <section id=\"%s\" class=\"code-sample\">\n", html.EscapeString(id))
+	fmt.Fprintf(&sb, "    <h2>%s</h2>\n", html.EscapeString(title))
+	sb.WriteString("    <div class=\"lang-tabs\">\n")
+	sb.WriteString("      <button type=\"button\" data-lang=\"javascript\">JavaScript</button>\n")
+	sb.WriteString("      <button type=\"button\" data-lang=\"python\">Python</button>\n")
+	sb.WriteString("      <button type=\"button\" class=\"copy\">Copy</button>\n")
+	sb.WriteString("    </div>\n")
+	sb.WriteString("    <div class=\"code-editor\"></div>\n")
+	fmt.Fprintf(&sb, "    <pre data-lang=\"javascript\"><code>%s</code></pre>\n", html.EscapeString(s.Js))
+	fmt.Fprintf(&sb, "    <pre data-lang=\"python\"><code>%s</code></pre>\n", html.EscapeString(s.Py))
+	sb.WriteString("  </section>\n")
+	return sb.String()
 }
 
 func jsCall(target string, req []field) string {
