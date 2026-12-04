@@ -51,7 +51,7 @@ func New(ctx context.Context) *cobra.Command {
 				},
 			}
 
-			code, err := cli.Apis().Tf().ModelMetadata(c, api)
+			code, err := cli.Apis().Tf().ModelMetadataGet(c, api)
 			if err != nil {
 				return exitcode.Wrap(exitcode.FromHttpStatus(code), fmt.Errorf("failed to get model metadata for %s/%s: %w", modelName, version, err))
 			}

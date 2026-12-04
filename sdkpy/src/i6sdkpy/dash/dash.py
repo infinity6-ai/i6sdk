@@ -50,7 +50,7 @@ class Dash:
         partitions = opts.get("partitions") or {}
         store_id = str(partitions.get("store_id", "1"))
 
-        resp = self._services.apis.dataset.signed_url(
+        resp = self._services.apis.dataset.signed_url_create(
             req={
                 "params": {"dataset": dataset},
                 "payload": {

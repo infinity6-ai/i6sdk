@@ -20,10 +20,10 @@ func TestUnitApisList(t *testing.T) {
 		require.NoError(t, err)
 
 		out := outBuf.String()
-		require.Contains(t, out, "user-auth-me")
-		require.Contains(t, out, "dataset-list-datasets")
+		require.Contains(t, out, "user-auth-me-get")
+		require.Contains(t, out, "dataset-datasets-list")
 		require.Contains(t, out, "pipe-list")
-		require.Contains(t, out, "tf-model-metadata")
+		require.Contains(t, out, "tf-model-metadata-get")
 		require.Contains(t, out, "userz")
 		require.Contains(t, out, "decsuite")
 		require.Contains(t, out, "tfinfer")
@@ -41,8 +41,8 @@ func TestUnitApisList(t *testing.T) {
 		require.NoError(t, err)
 
 		out := outBuf.String()
-		require.Contains(t, out, "user-auth-me")
-		require.NotContains(t, out, "dataset-list-datasets")
+		require.Contains(t, out, "user-auth-me-get")
+		require.NotContains(t, out, "dataset-datasets-list")
 		})
 
 		t.Run("Filters APIs by group", func(t *testing.T) {
@@ -57,8 +57,8 @@ func TestUnitApisList(t *testing.T) {
 		require.NoError(t, err)
 
 		out := outBuf.String()
-		require.Contains(t, out, "dataset-list-datasets")
-		require.NotContains(t, out, "user-auth-me")
+		require.Contains(t, out, "dataset-datasets-list")
+		require.NotContains(t, out, "user-auth-me-get")
 		})
 
 		t.Run("Emits raw IDs in quiet format", func(t *testing.T) {
@@ -73,7 +73,7 @@ func TestUnitApisList(t *testing.T) {
 		require.NoError(t, err)
 
 		out := outBuf.String()
-		require.Contains(t, out, "user-auth-me\n")
-		require.Contains(t, out, "dataset-list-datasets\n")
+		require.Contains(t, out, "user-auth-me-get\n")
+		require.Contains(t, out, "dataset-datasets-list\n")
 	})
 }

@@ -10,7 +10,7 @@ import (
 func (d *Api) ApiSpec() apiz.ApiSpec {
 	spec := d.ApiRoute()
 	if spec.Id == "" {
-		spec.Id = "tf-model-metadata"
+		spec.Id = "tf-model-metadata-get"
 	}
 	origDesc := spec.Desc
 	spec.Desc = func() *schemaz.Desc {

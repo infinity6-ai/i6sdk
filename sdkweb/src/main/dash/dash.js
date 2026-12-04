@@ -96,8 +96,8 @@ class Dash {
       : `i6tb://${table}/sqlite.bin`
 
     const signedUrlFn = typeof apis.dataset === 'function'
-      ? (req, opts) => apis.dataset().signedUrl(req, opts)
-      : (req, opts) => apis.dszSignedUrl(req, opts)
+      ? (req, opts) => apis.dataset().signedUrlCreate(req, opts)
+      : (req, opts) => (apis.datasetSignedUrlCreate || apis.dszSignedUrl)(req, opts)
 
     const resp = await signedUrlFn({
       params: { dataset: dataset },

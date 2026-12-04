@@ -91,8 +91,8 @@ class Ingest {
   async #getUrl({ dataset, table, partitions, serviceOptions }) {
     const apis = this._services.apis()
     const getUrlFn = typeof apis.ingest === 'function'
-      ? (req, o) => apis.ingest().getUrl(req, o)
-      : (req, o) => apis.ingestzGetUrl(req, o)
+      ? (req, o) => apis.ingest().urlGet(req, o)
+      : (req, o) => (apis.ingestUrlGet || apis.ingestzGetUrl)(req, o)
     const resp = await getUrlFn({
       params: { dataset },
       payload: { table, partitions, amount: 1 },

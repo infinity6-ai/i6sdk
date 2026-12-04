@@ -177,7 +177,7 @@ func TestUnitSdkEndToEndCohesiveFlow(t *testing.T) {
 
 	t.Run("Step 2: Dispatch authenticated HTTP API via Sdk.Apis()", func(t *testing.T) {
 		api := &userapiauthme.Api{}
-		status, err := sdk.Apis().User().AuthMe(ctx, api)
+		status, err := sdk.Apis().User().AuthMeGet(ctx, api)
 		require.NoError(t, err)
 		require.Equal(t, http.StatusOK, status)
 		require.Equal(t, int32(1), atomic.LoadInt32(&apiAuthChecks))

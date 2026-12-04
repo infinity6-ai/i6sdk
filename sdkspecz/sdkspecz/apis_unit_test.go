@@ -20,18 +20,18 @@ func TestUnitApis(t *testing.T) {
 
 	expectedIds := []string{
 		"dataset-domain-get",
-		"tf-model-metadata",
-		"user-auth-device-code",
-		"user-auth-device-token",
+		"tf-model-metadata-get",
+		"user-auth-device-code-create",
+		"user-auth-device-token-create",
 		"user-auth-exchange",
-		"user-auth-google",
+		"user-auth-google-signin",
 		"user-auth-logout",
-		"user-auth-me",
+		"user-auth-me-get",
 		"user-auth-password-reset",
 		"user-auth-password-signin",
 		"user-auth-password-signup",
 		"user-auth-refresh",
-		"user-conf-settings",
+		"user-conf-settings-get",
 		"user-dataset-token-access-attenuate",
 		"user-dataset-token-access-create",
 		"user-dataset-token-refresh",
@@ -71,7 +71,7 @@ func TestUnitApiNotFound(t *testing.T) {
 	require.False(t, ok)
 	require.Nil(t, api)
 
-	api, ok = sdkspecz.FindApi("user-auth-me")
+	api, ok = sdkspecz.FindApi("user-auth-me-get")
 	require.True(t, ok)
 	require.NotNil(t, api)
 }
@@ -85,7 +85,7 @@ func TestUnitSdkApisMethodShadowing(t *testing.T) {
 		},
 	}
 
-	code, err := apis.DatasetListDatasets(context.Background(), &dszapidatasetlist.Api{})
+	code, err := apis.DatasetDatasetsList(context.Background(), &dszapidatasetlist.Api{})
 	require.NoError(t, err)
 	require.Equal(t, 200, code)
 	require.True(t, called)
@@ -105,20 +105,20 @@ func TestUnitSdkApisGroupAccessors(t *testing.T) {
 	require.NotNil(t, apis.Tf())
 
 	// Test User group
-	code, err := apis.User().AuthMe(context.Background(), &userapiauthme.Api{})
+	code, err := apis.User().AuthMeGet(context.Background(), &userapiauthme.Api{})
 	require.NoError(t, err)
 	require.Equal(t, 201, code)
 	require.Equal(t, "/api/userz/auth/me", calledPath)
 	require.NotEmpty(t, apis.User().Apis())
 
 	// Test Dataset group
-	code, err = apis.Dataset().ListDatasets(context.Background(), &dszapidatasetlist.Api{})
+	code, err = apis.Dataset().DatasetsList(context.Background(), &dszapidatasetlist.Api{})
 	require.NoError(t, err)
 	require.Equal(t, 201, code)
 	require.NotEmpty(t, apis.Dataset().Apis())
 
 	// Test Ingest group
-	code, err = apis.Ingest().GetUrl(context.Background(), &ingestzapigeturl.Api{})
+	code, err = apis.Ingest().UrlGet(context.Background(), &ingestzapigeturl.Api{})
 	require.NoError(t, err)
 	require.Equal(t, 201, code)
 	require.NotEmpty(t, apis.Ingest().Apis())
@@ -142,9 +142,9 @@ func TestUnitSdkApisGroupAccessors(t *testing.T) {
 }
 
 func TestUnitApiGroup(t *testing.T) {
-	require.Equal(t, "user", sdkspecz.ApiGroup("user-auth-me"))
-	require.Equal(t, "dataset", sdkspecz.ApiGroup("dataset-list-datasets"))
-	require.Equal(t, "ingest", sdkspecz.ApiGroup("ingest-get-url"))
+	require.Equal(t, "user", sdkspecz.ApiGroup("user-auth-me-get"))
+	require.Equal(t, "dataset", sdkspecz.ApiGroup("dataset-datasets-list"))
+	require.Equal(t, "ingest", sdkspecz.ApiGroup("ingest-url-get"))
 	require.Equal(t, "pipe", sdkspecz.ApiGroup("pipe-list"))
 	require.Equal(t, "tf", sdkspecz.ApiGroup("tf-model-predict"))
 	require.Equal(t, "", sdkspecz.ApiGroup("non-existent-api"))

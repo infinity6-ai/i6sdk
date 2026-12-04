@@ -81,8 +81,8 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 	}
 }
 
-type DatasetGetSubscriptionId struct{}
+type DatasetSubscriptionGetId struct{}
 
-func (DatasetGetSubscriptionId) DatasetGetSubscription(ctx context.Context, api *Api) (int, error) {
-	panic("DszGetSubscription not implemented: run 'go generate ./...'")
+func (DatasetSubscriptionGetId) DatasetSubscriptionGet(ctx context.Context, api *Api) (int, error) {
+	panic("DszSubscriptionGet not implemented: run 'go generate ./...'")
 }

@@ -77,8 +77,8 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 	}
 }
 
-type IngestLastBatchSummaryId struct{}
+type IngestLastBatchSummaryGetId struct{}
 
-func (IngestLastBatchSummaryId) IngestLastBatchSummary(ctx context.Context, api *Api) (int, error) {
-	panic("IngestzLastBatchSummary not implemented: run 'go generate ./...'")
+func (IngestLastBatchSummaryGetId) IngestLastBatchSummaryGet(ctx context.Context, api *Api) (int, error) {
+	panic("IngestzLastBatchSummaryGet not implemented: run 'go generate ./...'")
 }

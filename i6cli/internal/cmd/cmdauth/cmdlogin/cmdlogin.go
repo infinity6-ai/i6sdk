@@ -69,7 +69,7 @@ login fails to prevent identity and privilege ambiguity.`,
 				},
 			}
 
-			if _, err := cli.Apis().UserAuthDeviceCode(c, devApi); err != nil {
+			if _, err := cli.Apis().UserAuthDeviceCodeCreate(c, devApi); err != nil {
 				return fmt.Errorf("failed to initiate device authorization: %w", err)
 			}
 			if devApi.Resp == nil || devApi.Resp.Payload == nil {
@@ -118,7 +118,7 @@ login fails to prevent identity and privilege ambiguity.`,
 					},
 				}
 
-				if _, err := cli.Apis().UserAuthDeviceToken(c, pollApi); err != nil {
+				if _, err := cli.Apis().UserAuthDeviceTokenCreate(c, pollApi); err != nil {
 					logger.Debug(c, "device-token-poll-error", map[string]any{"err": err.Error()})
 					continue
 				}

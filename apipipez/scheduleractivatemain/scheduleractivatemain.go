@@ -57,8 +57,8 @@ func (d *Api) Pipe() pipez.Pipe {
 	return d.Req.Payload
 }
 
-type PipeSchedulerActivateRelevanceFashionRelevanceFashionMainId struct{}
+type PipeSchedulerRelevanceFashionMainActivateId struct{}
 
-func (PipeSchedulerActivateRelevanceFashionRelevanceFashionMainId) PipeSchedulerActivateRelevanceFashionRelevanceFashionMain(ctx context.Context, api *Api) (int, error) {
-	panic("PipezSchedulerActivateRelevanceFashionRelevanceFashionMain not implemented: run 'go generate ./...'")
+func (PipeSchedulerRelevanceFashionMainActivateId) PipeSchedulerRelevanceFashionMainActivate(ctx context.Context, api *Api) (int, error) {
+	panic("PipezSchedulerRelevanceFashionMainActivate not implemented: run 'go generate ./...'")
 }

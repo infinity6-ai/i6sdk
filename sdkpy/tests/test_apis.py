@@ -35,7 +35,7 @@ class TestApis(unittest.TestCase):
         client.tokens().set_user_token({"user_access_token": "bearer-token-xyz"})
 
         # Call generated method
-        resp = client.apis().dataset_list_datasets(req={"params": {"userId": "user_42"}})
+        resp = client.apis().dataset_datasets_list(req={"params": {"userId": "user_42"}})
         self.assertTrue(resp.ok)
         data = resp.parse()
         payload = data.get("payload") or {}
@@ -65,7 +65,7 @@ class TestApis(unittest.TestCase):
         )
         client = Sdk(config)
 
-        resp = client.apis().pipe_start_relevance_fashion_relevance_fashion_batch_ingest(
+        resp = client.apis().pipe_relevance_fashion_batch_ingest_start(
             req={
                 "params": {"dataset": "my-fashion-dataset"},
                 "payload": {"ingest_id": "ingest_456", "table": "catalog"},
@@ -96,7 +96,7 @@ class TestApis(unittest.TestCase):
         )
         client = Sdk(config)
 
-        resp = client.apis().pipe_start_relevance_fashion_relevance_fashion_main(
+        resp = client.apis().pipe_relevance_fashion_main_start(
             req={
                 "params": {"dataset": "my-fashion-dataset"},
             }
@@ -151,11 +151,11 @@ class TestApis(unittest.TestCase):
         client = Sdk(SdkConfig())
 
         # 1. Test client.apis.samples.<endpoint>()
-        portal_sample = client.apis.samples.dataset_create_customer_portal()
+        portal_sample = client.apis.samples.dataset_customer_portal_create()
         self.assertEqual(portal_sample, {"params": {"dataset": ""}, "payload": {"locale": "", "return_url": ""}})
 
         # 2. Test client.apis().samples.<endpoint>() callable compatibility
-        self.assertEqual(client.apis().samples.dataset_create_customer_portal(), portal_sample)
+        self.assertEqual(client.apis().samples.dataset_customer_portal_create(), portal_sample)
 
         # 3. Test client.funcs.samples.<workflow>()
         fbt_sample = client.funcs.samples.relevance_fashion_fbt_v1()
@@ -194,9 +194,9 @@ class TestApis(unittest.TestCase):
         self.assertIs(client.apis().tf(), client.apis.tf)
 
         # 3. Clean method names on groups
-        self.assertTrue(hasattr(client.apis.user, "auth_me"))
-        self.assertTrue(hasattr(client.apis.dataset, "list_datasets"))
-        self.assertTrue(hasattr(client.apis.ingest, "get_url"))
+        self.assertTrue(hasattr(client.apis.user, "auth_me_get"))
+        self.assertTrue(hasattr(client.apis.dataset, "datasets_list"))
+        self.assertTrue(hasattr(client.apis.ingest, "url_get"))
         self.assertTrue(hasattr(client.apis.pipe, "get"))
         self.assertTrue(hasattr(client.apis.tf, "model_predict"))
 
@@ -211,13 +211,13 @@ class TestApis(unittest.TestCase):
         client = Sdk(SdkConfig())
 
         # 1. Group samples via property and method call
-        user_sample = client.apis.user.samples.auth_me()
+        user_sample = client.apis.user.samples.auth_me_get()
         self.assertIsInstance(user_sample, dict)
-        self.assertEqual(client.apis().user().samples().auth_me(), user_sample)
+        self.assertEqual(client.apis().user().samples().auth_me_get(), user_sample)
 
-        ds_sample = client.apis.dataset.samples.create_customer_portal()
+        ds_sample = client.apis.dataset.samples.customer_portal_create()
         self.assertEqual(ds_sample, {"params": {"dataset": ""}, "payload": {"locale": "", "return_url": ""}})
-        self.assertEqual(client.apis().dataset().samples().create_customer_portal(), ds_sample)
+        self.assertEqual(client.apis().dataset().samples().customer_portal_create(), ds_sample)
 
         # 2. Func samples via property and method call
         fbt_sample = client.funcs.relevance.samples.fashion_fbt_v1()

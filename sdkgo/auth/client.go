@@ -71,7 +71,7 @@ func (c *Client) Me(ctx context.Context) (*userapiauthme.RespPayload, error) {
 		},
 	}
 
-	status, err := c.apis.User().AuthMe(ctx, api)
+	status, err := c.apis.User().AuthMeGet(ctx, api)
 	if err != nil {
 		if status == 401 {
 			return nil, nil

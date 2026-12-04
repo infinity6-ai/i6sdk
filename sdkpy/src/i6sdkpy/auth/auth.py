@@ -12,11 +12,11 @@ if TYPE_CHECKING:
     from ..services import Sdk
 
 from ..exceptions import I6AuthError
-from ..sdkapis.types import apiUserAuthDeviceCodeRespPayload, apiUserAuthMeRespPayload
+from ..sdkapis.types import apiUserAuthDeviceCodeCreateRespPayload, apiUserAuthMeGetRespPayload
 from ..tokens.tokens import UserToken
 
-AuthPayload = apiUserAuthMeRespPayload
-DeviceCodeFlow = apiUserAuthDeviceCodeRespPayload
+AuthPayload = apiUserAuthMeGetRespPayload
+DeviceCodeFlow = apiUserAuthDeviceCodeCreateRespPayload
 
 
 def generate_code_verifier(length: int = 64) -> str:
@@ -55,7 +55,7 @@ class Auth:
         if not self.get_valid_access_token():
             return None
 
-        resp = self._services.apis.user.auth_me()
+        resp = self._services.apis.user.auth_me_get()
         if not resp.ok:
             if resp.status == 401:
                 return None
@@ -167,7 +167,7 @@ class Auth:
     def device_code_start(self, client_id: Optional[str] = None) -> DeviceCodeFlow:
         """Initiates an OAuth device authorization flow."""
         app_name = client_id or self._services.config().app
-        resp = self._services.apis.user.auth_device_code(
+        resp = self._services.apis.user.auth_device_code_create(
             req={
                 "payload": {
                     "app": app_name,
@@ -188,7 +188,7 @@ class Auth:
         """Polls for completion of the device authorization flow."""
         start_time = time.time()
         while time.time() - start_time < timeout:
-            resp = self._services.apis.user.auth_device_token(
+            resp = self._services.apis.user.auth_device_token_create(
                 req={
                     "payload": {
                         "device_code": device_code,

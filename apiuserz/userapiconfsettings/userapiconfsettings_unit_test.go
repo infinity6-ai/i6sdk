@@ -26,6 +26,6 @@ func TestUnitUserConfSettingsApi(t *testing.T) {
 	require.Equal(t, api.Resp.Payload.RefreshTokenMaxIdleSeconds, apiCopy.Resp.Payload.RefreshTokenMaxIdleSeconds)
 
 	spec := api.ApiSpec()
-	require.Equal(t, "user-conf-settings", spec.Id)
+	require.Equal(t, "user-conf-settings-get", spec.Id)
 	require.Equal(t, "Public Settings Discovery", spec.Desc().Name)
 }

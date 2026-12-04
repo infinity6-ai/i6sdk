@@ -29,6 +29,6 @@ func TestUnitUserAuthMeApi(t *testing.T) {
 	require.Equal(t, api.Req.Headers.Authorization, apiCopy.Req.Headers.Authorization)
 
 	spec := api.ApiSpec()
-	require.Equal(t, "user-auth-me", spec.Id)
+	require.Equal(t, "user-auth-me-get", spec.Id)
 	require.Equal(t, "Current User Profile", spec.Desc().Name)
 }

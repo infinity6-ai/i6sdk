@@ -28,6 +28,6 @@ func TestUnitUserAuthGoogleApi(t *testing.T) {
 	require.Equal(t, api.Req.Payload.IdToken, apiCopy.Req.Payload.IdToken)
 
 	spec := api.ApiSpec()
-	require.Equal(t, "user-auth-google", spec.Id)
+	require.Equal(t, "user-auth-google-signin", spec.Id)
 	require.Equal(t, "Google One-Tap / ID Token Sign-In", spec.Desc().Name)
 }

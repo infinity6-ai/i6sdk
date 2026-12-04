@@ -41,7 +41,7 @@
                 expires_at: Date.now() + 1000000,
             })
 
-            const resp = await sdk.apis().datasetListDatasets({ params: { userId: 'u_100' } })
+            const resp = await sdk.apis().datasetDatasetsList({ params: { userId: 'u_100' } })
 
             const getHeader = (name) => {
                 const h = lastRequest.init.headers
@@ -57,7 +57,7 @@
             assert.strictEqual(getHeader("Authorization"), "Bearer mock-user-token-123")
         })
 
-        QUnit.test("pipeStartRelevanceFashionRelevanceFashionBatchIngest sends payload and parses id", async function (assert) {
+        QUnit.test("pipeRelevanceFashionBatchIngestStart sends payload and parses id", async function (assert) {
             mockFetch({ payload: { id: "run_batch_999" } })
 
             const sdk = new Sdk({ servUrls: { decsuite: 'https://api.i6.test' } })
@@ -68,7 +68,7 @@
                 expires_at: Date.now() + 1000000,
             })
 
-            const resp = await sdk.apis().pipeStartRelevanceFashionRelevanceFashionBatchIngest({
+            const resp = await sdk.apis().pipeRelevanceFashionBatchIngestStart({
                 params: { dataset: 'fashion-ds' },
                 payload: { ingest_id: 'ing_55', table: 'catalog' }
             })
@@ -87,7 +87,7 @@
             assert.deepEqual(body, { ingest_id: 'ing_55', table: 'catalog' })
         })
 
-        QUnit.test("pipeStartRelevanceFashionRelevanceFashionMain interpolates dataset in path", async function (assert) {
+        QUnit.test("pipeRelevanceFashionMainStart interpolates dataset in path", async function (assert) {
             mockFetch({ payload: { id: "run_main_111" } })
 
             const sdk = new Sdk({ servUrls: { decsuite: 'https://api.i6.test' } })
@@ -98,7 +98,7 @@
                 expires_at: Date.now() + 1000000,
             })
 
-            const resp = await sdk.apis().pipeStartRelevanceFashionRelevanceFashionMain({
+            const resp = await sdk.apis().pipeRelevanceFashionMainStart({
                 params: { dataset: 'fashion-ds' }
             })
 
@@ -118,14 +118,14 @@
             const sdk = new Sdk()
 
             // 1. Property access: sdk.apis.samples.<endpoint>()
-            const portalSample = sdk.apis.samples.datasetCreateCustomerPortal()
+            const portalSample = sdk.apis.samples.datasetCustomerPortalCreate()
             assert.deepEqual(portalSample, {
                 params: { dataset: "" },
                 payload: { locale: "", return_url: "" }
             })
 
             // 2. Method access: sdk.apis().samples.<endpoint>()
-            assert.deepEqual(sdk.apis().samples.datasetCreateCustomerPortal(), portalSample)
+            assert.deepEqual(sdk.apis().samples.datasetCustomerPortalCreate(), portalSample)
 
             // 3. Funcs property access: sdk.funcs.samples.<func>()
             const fbtSample = sdk.funcs.samples.relevanceFashionFbtV1()
@@ -148,16 +148,16 @@
 
             // 1. Groups exist on sdk.apis via both method and property
             assert.ok(sdk.apis().user())
-            assert.strictEqual(sdk.apis().user().authMe, sdk.apis.user.authMe)
-            assert.strictEqual(sdk.apis().dataset().listDatasets, sdk.apis.dataset.listDatasets)
-            assert.strictEqual(sdk.apis().ingest().getUrl, sdk.apis.ingest.getUrl)
+            assert.strictEqual(sdk.apis().user().authMeGet, sdk.apis.user.authMeGet)
+            assert.strictEqual(sdk.apis().dataset().datasetsList, sdk.apis.dataset.datasetsList)
+            assert.strictEqual(sdk.apis().ingest().urlGet, sdk.apis.ingest.urlGet)
             assert.strictEqual(sdk.apis().pipe().get, sdk.apis.pipe.get)
             assert.strictEqual(sdk.apis().tf().modelPredict, sdk.apis.tf.modelPredict)
 
             // 2. Clean method names on groups
-            assert.strictEqual(typeof sdk.apis.user.authMe, "function")
-            assert.strictEqual(typeof sdk.apis.dataset.listDatasets, "function")
-            assert.strictEqual(typeof sdk.apis.ingest.getUrl, "function")
+            assert.strictEqual(typeof sdk.apis.user.authMeGet, "function")
+            assert.strictEqual(typeof sdk.apis.dataset.datasetsList, "function")
+            assert.strictEqual(typeof sdk.apis.ingest.urlGet, "function")
             assert.strictEqual(typeof sdk.apis.pipe.get, "function")
             assert.strictEqual(typeof sdk.apis.tf.modelPredict, "function")
 
@@ -172,12 +172,12 @@
             const sdk = new Sdk()
 
             // 1. Grouped API samples via property and method
-            const portalSample = sdk.apis.dataset.samples.createCustomerPortal()
+            const portalSample = sdk.apis.dataset.samples.customerPortalCreate()
             assert.deepEqual(portalSample, {
                 params: { dataset: "" },
                 payload: { locale: "", return_url: "" }
             })
-            assert.deepEqual(sdk.apis().dataset().samples.createCustomerPortal(), portalSample)
+            assert.deepEqual(sdk.apis().dataset().samples.customerPortalCreate(), portalSample)
 
             // 2. Grouped Func samples via property and method
             const fbtSample = sdk.funcs.relevance.samples.fashionFbtV1()

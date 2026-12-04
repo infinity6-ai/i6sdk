@@ -53,8 +53,8 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 	}
 }
 
-type DatasetDatasetSolutionsId struct{}
+type DatasetSolutionsListId struct{}
 
-func (DatasetDatasetSolutionsId) DatasetDatasetSolutions(ctx context.Context, api *Api) (int, error) {
-	panic("DszDatasetSolutions not implemented: run 'go generate ./...'")
+func (DatasetSolutionsListId) DatasetSolutionsList(ctx context.Context, api *Api) (int, error) {
+	panic("DszSolutionsList not implemented: run 'go generate ./...'")
 }

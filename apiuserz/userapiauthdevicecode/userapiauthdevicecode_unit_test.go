@@ -32,6 +32,6 @@ func TestUnitUserAuthDeviceCodeApi(t *testing.T) {
 	require.Equal(t, api.Resp.Payload.DeviceCode, apiCopy.Resp.Payload.DeviceCode)
 
 	spec := api.ApiSpec()
-	require.Equal(t, "user-auth-device-code", spec.Id)
+	require.Equal(t, "user-auth-device-code-create", spec.Id)
 	require.Equal(t, "Device Authorization Code Initiation", spec.Desc().Name)
 }

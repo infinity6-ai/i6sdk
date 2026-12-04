@@ -51,8 +51,8 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 	}
 }
 
-type UserAuthMeId struct{}
+type UserAuthMeGetId struct{}
 
-func (UserAuthMeId) UserAuthMe(ctx context.Context, api *Api) (int, error) {
-	panic("UserAuthMe not implemented: run 'go generate ./...'")
+func (UserAuthMeGetId) UserAuthMeGet(ctx context.Context, api *Api) (int, error) {
+	panic("UserAuthMeGet not implemented: run 'go generate ./...'")
 }

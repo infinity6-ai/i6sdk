@@ -49,8 +49,8 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 	}
 }
 
-type DatasetUpdateSubscriptionPlanId struct{}
+type DatasetSubscriptionPlanUpdateId struct{}
 
-func (DatasetUpdateSubscriptionPlanId) DatasetUpdateSubscriptionPlan(ctx context.Context, api *Api) (int, error) {
-	panic("DszUpdateSubscriptionPlan not implemented: run 'go generate ./...'")
+func (DatasetSubscriptionPlanUpdateId) DatasetSubscriptionPlanUpdate(ctx context.Context, api *Api) (int, error) {
+	panic("DszSubscriptionPlanUpdate not implemented: run 'go generate ./...'")
 }

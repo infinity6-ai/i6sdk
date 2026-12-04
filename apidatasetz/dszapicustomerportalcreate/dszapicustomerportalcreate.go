@@ -58,8 +58,8 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 	}
 }
 
-type DatasetCreateCustomerPortalId struct{}
+type DatasetCustomerPortalCreateId struct{}
 
-func (DatasetCreateCustomerPortalId) DatasetCreateCustomerPortal(ctx context.Context, api *Api) (int, error) {
-	panic("DszCreateCustomerPortal not implemented: run 'go generate ./...'")
+func (DatasetCustomerPortalCreateId) DatasetCustomerPortalCreate(ctx context.Context, api *Api) (int, error) {
+	panic("DszCustomerPortalCreate not implemented: run 'go generate ./...'")
 }

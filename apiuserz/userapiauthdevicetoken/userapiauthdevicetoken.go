@@ -55,8 +55,8 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 	}
 }
 
-type UserAuthDeviceTokenId struct{}
+type UserAuthDeviceTokenCreateId struct{}
 
-func (UserAuthDeviceTokenId) UserAuthDeviceToken(ctx context.Context, api *Api) (int, error) {
-	panic("UserAuthDeviceToken not implemented: run 'go generate ./...'")
+func (UserAuthDeviceTokenCreateId) UserAuthDeviceTokenCreate(ctx context.Context, api *Api) (int, error) {
+	panic("UserAuthDeviceTokenCreate not implemented: run 'go generate ./...'")
 }

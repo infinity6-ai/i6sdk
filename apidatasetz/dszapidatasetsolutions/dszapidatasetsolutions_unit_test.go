@@ -32,5 +32,5 @@ func TestUnitDszDatasetSolutionsApi(t *testing.T) {
 	require.Len(t, apiCopy.Resp.Payload.Solutions, 1)
 
 	spec := api.ApiSpec()
-	require.Equal(t, "dataset-dataset-solutions", spec.Id)
+	require.Equal(t, "dataset-solutions-list", spec.Id)
 }

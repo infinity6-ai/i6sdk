@@ -48,6 +48,6 @@ func TestUnitModelMetadataApi(t *testing.T) {
 	require.Equal(t, []int{1, 256}, apiCopy.Resp.Payload.Inputs[0].Shape)
 
 	spec := api.ApiSpec()
-	require.Equal(t, "tf-model-metadata", spec.Id)
+	require.Equal(t, "tf-model-metadata-get", spec.Id)
 	require.Equal(t, "Get Model Metadata", spec.Desc().Name)
 }

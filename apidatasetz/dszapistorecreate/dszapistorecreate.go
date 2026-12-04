@@ -47,8 +47,8 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 	}
 }
 
-type DatasetCreateStoreId struct{}
+type DatasetStoreCreateId struct{}
 
-func (DatasetCreateStoreId) DatasetCreateStore(ctx context.Context, api *Api) (int, error) {
-	panic("DszCreateStore not implemented: run 'go generate ./...'")
+func (DatasetStoreCreateId) DatasetStoreCreate(ctx context.Context, api *Api) (int, error) {
+	panic("DszStoreCreate not implemented: run 'go generate ./...'")
 }

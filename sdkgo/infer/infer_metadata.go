@@ -24,7 +24,7 @@ func (c *Client) executeMetadata(ctx context.Context, f *inferzmetadata.Func) (i
 			},
 		},
 	}
-	status, err := c.apis.Tf().ModelMetadata(ctx, metaApi)
+	status, err := c.apis.Tf().ModelMetadataGet(ctx, metaApi)
 	if err != nil {
 		return status, err
 	}

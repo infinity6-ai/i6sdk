@@ -49,8 +49,8 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 	}
 }
 
-type DatasetUpdatePaymentAutoRenewId struct{}
+type DatasetPaymentAutoRenewUpdateId struct{}
 
-func (DatasetUpdatePaymentAutoRenewId) DatasetUpdatePaymentAutoRenew(ctx context.Context, api *Api) (int, error) {
-	panic("DszUpdatePaymentAutoRenew not implemented: run 'go generate ./...'")
+func (DatasetPaymentAutoRenewUpdateId) DatasetPaymentAutoRenewUpdate(ctx context.Context, api *Api) (int, error) {
+	panic("DszPaymentAutoRenewUpdate not implemented: run 'go generate ./...'")
 }
