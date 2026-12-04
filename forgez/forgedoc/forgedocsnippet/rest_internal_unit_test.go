@@ -40,7 +40,7 @@ func TestUnitHeaderName(t *testing.T) {
 
 func TestUnitShellQuote(t *testing.T) {
 	require.Equal(t, `'it'\''s'`, shellQuote("it's"))
-	require.Equal(t, `"a \"b\" \\ \` + "`" + `c\` + "`" + ` $X"`, shellDoubleQuote("a \"b\" \\ `c` $X"))
+	require.Equal(t, `"a \"b\" \\ \`+"`"+`c\`+"`"+` $X"`, shellDoubleQuote("a \"b\" \\ `c` $X"))
 }
 
 func TestUnitRestUnknownService(t *testing.T) {

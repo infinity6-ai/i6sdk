@@ -20,6 +20,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
 
+// DefaultApiTemplate is the API page template used when templates/api.html is not found.
 const DefaultApiTemplate = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -53,6 +54,7 @@ const DefaultApiTemplate = `<!DOCTYPE html>
 </html>
 `
 
+// DefaultFuncTemplate is the function page template used when templates/func.html is not found.
 const DefaultFuncTemplate = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -86,6 +88,7 @@ const DefaultFuncTemplate = `<!DOCTYPE html>
 </html>
 `
 
+// DefaultIndexTemplate is the index page template used when templates/index.html is not found.
 const DefaultIndexTemplate = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -115,6 +118,7 @@ const DefaultIndexTemplate = `<!DOCTYPE html>
 </html>
 `
 
+// Options holds the parsed model and the templates for one doc generation run.
 type Options struct {
 	Apis         []*apispecz.Api
 	SdkFuncs     []*moldsdkfunc.SdkFunc
@@ -166,7 +170,7 @@ func resolveIndexTemplate(opts *Options) string {
 }
 
 // RenderIndexPage fills the index template with the sidebar and one table per group.
-// RenderIndexPage fills the index template. setupSample is the rendered client setup section for {{setup_sample}}.
+// setupSample is the rendered client setup section for {{setup_sample}}.
 func RenderIndexPage(ctx context.Context, templateStr string, nav forgedocnav.Nav, setupSample string) (string, error) {
 	res, err := trokerz.Troke(templateStr, trokerz.Options{
 		Ctx:   ctx,
@@ -286,6 +290,8 @@ func WriteFiles(ctx context.Context, opts Options) (map[string]string, []string,
 	return files, warnings, nil
 }
 
+// WriteDir renders every page with WriteFiles and writes them under targetDir.
+// Missing summaries are printed to stderr as warnings; gaps fail the run.
 func WriteDir(ctx context.Context, targetDir string, opts Options) error {
 	files, warnings, err := WriteFiles(ctx, opts)
 	if err != nil {

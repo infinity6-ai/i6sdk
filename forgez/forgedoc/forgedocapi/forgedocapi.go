@@ -15,6 +15,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/forgez/forgesample"
 )
 
+// ParamRow is one row of the Parameters table: a path, query or header field, flattened.
 type ParamRow struct {
 	Location    string
 	Name        string
@@ -29,6 +30,8 @@ func servNameOf(api *apispecz.Api) string {
 	return api.Spec.Desc.Labels["servname"]
 }
 
+// ExtractParamRows flattens the path, query and header params of api into table rows, in that order.
+// Unknown types are recorded as gaps in c.
 func ExtractParamRows(api *apispecz.Api, c *forgedocfields.Collector) []ParamRow {
 	var rows []ParamRow
 	tdfs := forgesample.IndexTypedefs(&api.Typedefs)
@@ -54,6 +57,7 @@ func ExtractParamRows(api *apispecz.Api, c *forgedocfields.Collector) []ParamRow
 	return rows
 }
 
+// SampleApiPayload returns an indented JSON sample of td, or "" when td is empty.
 func SampleApiPayload(td *typeastz.Typedef, tdfs map[string]*typeastz.Typedef) string {
 	if td == nil || td.Head == nil {
 		return ""
@@ -67,6 +71,7 @@ func SampleApiPayload(td *typeastz.Typedef, tdfs map[string]*typeastz.Typedef) s
 	return string(b)
 }
 
+// RenderEndpointSection renders the Endpoint section: method, path, service and group.
 func RenderEndpointSection(api *apispecz.Api, group string) string {
 	var sb strings.Builder
 	sb.WriteString("  <section id=\"endpoint\">\n")
@@ -86,6 +91,7 @@ func RenderEndpointSection(api *apispecz.Api, group string) string {
 	return sb.String()
 }
 
+// RenderDescriptionSection renders the Description section, or "" when api has no summary.
 func RenderDescriptionSection(api *apispecz.Api) string {
 	summary := schemamold.DescSummary(api.Spec.Desc)
 	if summary == "" {
@@ -99,6 +105,7 @@ func RenderDescriptionSection(api *apispecz.Api) string {
 	return sb.String()
 }
 
+// RenderParametersSection renders the Parameters table (path, query and header fields).
 func RenderParametersSection(api *apispecz.Api, c *forgedocfields.Collector) string {
 	var sb strings.Builder
 	sb.WriteString("  <section id=\"parameters\">\n")
@@ -158,10 +165,12 @@ func renderBodySection(api *apispecz.Api, c *forgedocfields.Collector, id, title
 	return sb.String()
 }
 
+// RenderRequestBodySection renders the Request Body section: the field table and a JSON sample.
 func RenderRequestBodySection(api *apispecz.Api, c *forgedocfields.Collector) string {
 	return renderBodySection(api, c, "request-body", "Request Body", "request", "No request body required.", &api.Req.Payload)
 }
 
+// RenderResponseBodySection renders the Response Body section: the field table and a JSON sample.
 func RenderResponseBodySection(api *apispecz.Api, c *forgedocfields.Collector) string {
 	return renderBodySection(api, c, "response-body", "Response Body", "response", "No response body returned.", &api.Resp.Payload)
 }

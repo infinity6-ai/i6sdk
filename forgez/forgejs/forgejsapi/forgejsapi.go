@@ -17,6 +17,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/forgez/forgesample"
 )
 
+// NewSdk returns an API parser that maps schema types to JS types.
 func NewSdk() *apispecz.Parser {
 	return apispecz.New(forgejsschema.NewSdk())
 }
@@ -73,10 +74,13 @@ type groupInfo struct {
 	apis        []*apispecz.Api
 }
 
+// Write returns the generated JS API client classes for apis. It is WriteV2.
 func Write(ctx context.Context, apis []*apispecz.Api) string {
 	return WriteV2(ctx, apis)
 }
 
+// WriteV2 returns the generated JS API client: one samples class and one client class per group,
+// plus the aggregating ApiSamples and Apis classes.
 func WriteV2(ctx context.Context, apis []*apispecz.Api) string {
 	if len(apis) == 0 {
 		return ""
