@@ -1,4 +1,4 @@
-//go:generate go run ../../mold schemagen .
+//go:generate go run -C ../../mold . schemagen
 package dszapiloadresultcatalog
 
 import (
@@ -80,8 +80,8 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 	}
 }
 
-type DszResultRelevanceFashionCatalogId struct{}
+type DatasetResultRelevanceFashionCatalogId struct{}
 
-func (DszResultRelevanceFashionCatalogId) DszResultRelevanceFashionCatalog(ctx context.Context, api *Api) (int, error) {
+func (DatasetResultRelevanceFashionCatalogId) DatasetResultRelevanceFashionCatalog(ctx context.Context, api *Api) (int, error) {
 	panic("DszResultRelevanceFashionCatalog not implemented: run 'go generate ./...'")
 }

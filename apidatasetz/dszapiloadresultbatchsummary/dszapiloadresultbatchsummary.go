@@ -1,4 +1,4 @@
-//go:generate go run ../../mold schemagen .
+//go:generate go run -C ../../mold . schemagen
 package dszapiloadresultbatchsummary
 
 import (
@@ -87,8 +87,8 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 	}
 }
 
-type DszResultLastBatchSummaryId struct{}
+type DatasetResultLastBatchSummaryId struct{}
 
-func (DszResultLastBatchSummaryId) DszResultLastBatchSummary(ctx context.Context, api *Api) (int, error) {
+func (DatasetResultLastBatchSummaryId) DatasetResultLastBatchSummary(ctx context.Context, api *Api) (int, error) {
 	panic("DszResultLastBatchSummary not implemented: run 'go generate ./...'")
 }

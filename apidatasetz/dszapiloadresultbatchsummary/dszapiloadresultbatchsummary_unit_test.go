@@ -48,6 +48,6 @@ func TestUnitDszResultLastBatchSummaryApi(t *testing.T) {
 	require.Equal(t, store, apiCopy.Req.Query.StoreId)
 
 	spec := api.ApiSpec()
-	require.Equal(t, "dsz-result-last-batch-summary", spec.Id)
+	require.Equal(t, "dataset-result-last-batch-summary", spec.Id)
 	require.Equal(t, "/api/ds/dataset/{dataset}/results/last-batch-summary", spec.Path)
 }

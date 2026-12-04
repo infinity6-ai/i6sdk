@@ -1,4 +1,4 @@
-//go:generate go run ../../mold schemagen .
+//go:generate go run -C ../../mold . schemagen
 package ingestzapistreamevent
 
 import (
@@ -86,8 +86,8 @@ func (d *Api) SetRespCount(count int) {
 	d.Resp.Payload.Count = count
 }
 
-type IngestzStreamRelevanceFashionEventId struct{}
+type IngestStreamRelevanceFashionEventId struct{}
 
-func (IngestzStreamRelevanceFashionEventId) IngestzStreamRelevanceFashionEvent(ctx context.Context, api *Api) (int, error) {
+func (IngestStreamRelevanceFashionEventId) IngestStreamRelevanceFashionEvent(ctx context.Context, api *Api) (int, error) {
 	panic("IngestzStreamRelevanceFashionEvent not implemented: run 'go generate ./...'")
 }

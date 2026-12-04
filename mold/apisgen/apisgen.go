@@ -26,37 +26,14 @@ type groupDef struct {
 	accessorName string
 	fieldName    string
 	samplesName  string
-	prefixes     []string
 	entries      []apiEntry
 }
 
-func getGroupPrefixes(structName string) []string {
-	switch structName {
-	case "UserApis":
-		return []string{"User"}
-	case "DatasetApis":
-		return []string{"Dsz", "Datasetz", "Dataset"}
-	case "IngestApis":
-		return []string{"Ingestz", "Ingest"}
-	case "PipeApis":
-		return []string{"Pipez", "Pipe"}
-	case "TfApis":
-		return []string{"Tfz", "Tf"}
-	case "RelevanceFuncs":
-		return []string{"ProductRelevance", "Relevance"}
-	default:
-		base := strings.TrimSuffix(strings.TrimSuffix(structName, "Apis"), "Funcs")
-		return []string{"Product" + base, base + "z", base}
-	}
-}
-
-func cleanMethodName(prefixes []string, fullMethodName string) string {
-	for _, p := range prefixes {
-		if strings.HasPrefix(fullMethodName, p) && len(fullMethodName) > len(p) {
-			rest := fullMethodName[len(p):]
-			if unicode.IsUpper(rune(rest[0])) {
-				return rest
-			}
+func cleanMethodName(groupName, fullMethodName string) string {
+	if strings.HasPrefix(fullMethodName, groupName) && len(fullMethodName) > len(groupName) {
+		rest := fullMethodName[len(groupName):]
+		if unicode.IsUpper(rune(rest[0])) {
+			return rest
 		}
 	}
 	return fullMethodName
@@ -146,9 +123,9 @@ func GenerateDir(dir string) (string, error) {
 				continue
 			}
 
-			prefixes := getGroupPrefixes(structName)
+			accessor := strings.TrimSuffix(structName, "Apis")
 			for i := range entries {
-				entries[i].cleanName = cleanMethodName(prefixes, entries[i].methodName)
+				entries[i].cleanName = cleanMethodName(accessor, entries[i].methodName)
 			}
 
 			sort.Slice(entries, func(i, j int) bool {
@@ -159,13 +136,11 @@ func GenerateDir(dir string) (string, error) {
 				// Legacy flat SdkApis
 				allEntries = append(allEntries, entries...)
 			} else {
-				accessor := strings.TrimSuffix(structName, "Apis")
 				group := &groupDef{
 					structName:   structName,
 					accessorName: accessor,
 					fieldName:    lowerFirst(accessor),
 					samplesName:  accessor + "Samples",
-					prefixes:     prefixes,
 					entries:      entries,
 				}
 				groups = append(groups, group)
@@ -406,9 +381,9 @@ func generateSdkFuncs(dir string) (string, error) {
 				continue
 			}
 
-			prefixes := getGroupPrefixes(structName)
+			accessor := strings.TrimSuffix(structName, "Funcs")
 			for i := range entries {
-				entries[i].cleanName = cleanMethodName(prefixes, entries[i].methodName)
+				entries[i].cleanName = cleanMethodName(accessor, entries[i].methodName)
 			}
 
 			sort.Slice(entries, func(i, j int) bool {
@@ -418,13 +393,11 @@ func generateSdkFuncs(dir string) (string, error) {
 			if structName == "SdkFuncs" {
 				allEntries = append(allEntries, entries...)
 			} else {
-				accessor := strings.TrimSuffix(structName, "Funcs")
 				group := &groupDef{
 					structName:   structName,
 					accessorName: accessor,
 					fieldName:    lowerFirst(accessor),
 					samplesName:  accessor + "FuncSamples",
-					prefixes:     prefixes,
 					entries:      entries,
 				}
 				groups = append(groups, group)

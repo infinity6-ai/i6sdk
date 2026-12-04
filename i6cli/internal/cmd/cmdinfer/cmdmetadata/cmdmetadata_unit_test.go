@@ -55,7 +55,7 @@ func TestUnitInferMetadata(t *testing.T) {
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"--profile", profile, "relevance-fashion-fbt"})
+		cmd.SetArgs([]string{"--profile", profile, "--version", "v1", "relevance-fashion-fbt"})
 
 		err := cmd.ExecuteContext(ctx)
 		require.NoError(t, err)
@@ -66,5 +66,26 @@ func TestUnitInferMetadata(t *testing.T) {
 		require.Contains(t, out, "OUTPUT")
 		require.Contains(t, out, "scores")
 		require.Contains(t, out, "DT_FLOAT")
+	})
+
+	t.Run("Fails when version is omitted", func(t *testing.T) {
+		tmpDir := t.TempDir()
+		ctx := cliconfig.WithConfigDir(t.Context(), tmpDir)
+		profile := "meta-test-profile"
+		require.NoError(t, cliconfig.SaveConfig(profile, &cliconfig.Config{
+			TfinferUrl: srv.URL,
+		}, ctx))
+
+		cmd := cmdmetadata.New(ctx)
+		cmd.PersistentFlags().String("profile", profile, "Profile")
+		cmd.PersistentFlags().String("format", "", "Format")
+
+		outBuf := new(bytes.Buffer)
+		cmd.SetOut(outBuf)
+		cmd.SetArgs([]string{"--profile", profile, "relevance-fashion-fbt"})
+
+		err := cmd.ExecuteContext(ctx)
+		require.Error(t, err)
+		require.Contains(t, err.Error(), "version")
 	})
 }

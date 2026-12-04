@@ -7,8 +7,11 @@ import (
 type Typ string
 
 const (
-	TypClientInfer Typ = "client_infer"
-	TypClientQuery Typ = "client_query"
+	TypClientInfer  Typ = "client_infer"
+	TypClientQuery  Typ = "client_query"
+	TypClientIngest Typ = "client_ingest"
+	TypClientAuth   Typ = "client_auth"
+	TypClientTokens Typ = "client_tokens"
 )
 
 type DataRefs struct {

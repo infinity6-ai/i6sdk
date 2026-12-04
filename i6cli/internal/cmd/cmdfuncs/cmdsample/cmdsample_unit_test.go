@@ -14,7 +14,7 @@ func TestUnitFuncsSample(t *testing.T) {
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"product-relevance-fashion-fbt"})
+		cmd.SetArgs([]string{"relevance-fashion-fbt"})
 
 		err := cmd.ExecuteContext(t.Context())
 		require.NoError(t, err)
@@ -32,7 +32,7 @@ func TestUnitFuncsSample(t *testing.T) {
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"product-relevance-fashion-fbt", "-f", "jsonc"})
+		cmd.SetArgs([]string{"relevance-fashion-fbt", "-f", "jsonc"})
 
 		err := cmd.ExecuteContext(t.Context())
 		require.NoError(t, err)

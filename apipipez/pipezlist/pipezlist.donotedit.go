@@ -13,7 +13,7 @@ import (
 func (d *Api) ApiSpec() apiz.ApiSpec {
 	spec := d.ApiRoute()
 	if spec.Id == "" {
-		spec.Id = "pipez-list"
+		spec.Id = "pipe-list"
 	}
 	origDesc := spec.Desc
 	spec.Desc = func() *schemaz.Desc {

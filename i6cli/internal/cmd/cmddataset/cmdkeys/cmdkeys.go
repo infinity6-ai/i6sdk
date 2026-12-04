@@ -213,9 +213,6 @@ Store it securely or pass --save to automatically persist it to the active profi
 				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("invalid dataset %q: %w", dsName, err))
 			}
 
-			if solFlag == "" {
-				solFlag = "relevance"
-			}
 			var sol solution.Solution
 			if err := checked.Set(&sol, solFlag); err != nil {
 				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("invalid solution %q: %w", solFlag, err))
@@ -318,7 +315,7 @@ Store it securely or pass --save to automatically persist it to the active profi
 	}
 
 	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or default_dataset)")
-	cmd.Flags().StringVar(&solFlag, "solution", "relevance", "Solution domain restriction")
+	cmd.Flags().StringVar(&solFlag, "solution", "", "Solution domain restriction")
 	cmd.Flags().StringVar(&grantsFlag, "grants", "", "Grants bitmask (e.g. 'admin,write,read' or '0x0E')")
 	cmd.Flags().Int64Var(&expSeconds, "exp", 0, "Expiration in seconds (0 = 100 years)")
 	cmd.Flags().StringVar(&annotation, "annotation", "", "Description note for this key")

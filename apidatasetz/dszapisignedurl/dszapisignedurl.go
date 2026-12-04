@@ -1,4 +1,4 @@
-//go:generate go run ../../mold schemagen .
+//go:generate go run -C ../../mold . schemagen
 package dszapisignedurl
 
 import (
@@ -67,8 +67,8 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 	}
 }
 
-type DszSignedUrlId struct{}
+type DatasetSignedUrlId struct{}
 
-func (DszSignedUrlId) DszSignedUrl(ctx context.Context, api *Api) (int, error) {
+func (DatasetSignedUrlId) DatasetSignedUrl(ctx context.Context, api *Api) (int, error) {
 	panic("DszSignedUrl not implemented: run 'go generate ./...'")
 }

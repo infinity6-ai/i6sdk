@@ -304,17 +304,56 @@ func writeFuncFile(fn *moldsdkfunc.SdkFunc, methodName string) string {
 	case "client_query":
 		b.WriteString("  const dataset = (request.input && request.input.dataset) || \"\";\n")
 		b.WriteString("  const partitions = request.partitions || {};\n")
-		b.WriteString(fmt.Sprintf("  const dashName = %q;\n", fn.Spec.Id))
+		if fn.Spec.Id == "dash-query" {
+			b.WriteString("  const dashName = (request.input && request.input.dash_name) || \"dash-query\";\n")
+		} else {
+			b.WriteString(fmt.Sprintf("  const dashName = %q;\n", fn.Spec.Id))
+		}
 		b.WriteString("  return services.dash().query({\n")
-		b.WriteString("    dataset,\n    dash_name: dashName,\n    partitions,\n    service_options: opts,\n")
+		b.WriteString("    dataset,\n    dashName,\n    partitions,\n    params: request.input,\n    service_options: opts,\n")
 		b.WriteString("  });\n")
+	case "client_infer":
+		if fn.Spec.Id == "infer-metadata" {
+			b.WriteString("  const modelName = (request.input && request.input.model_name) || \"\";\n")
+			b.WriteString("  const version = (request.partitions && request.partitions.version) || \"v1\";\n")
+			b.WriteString("  return services.infer().metadata(modelName, version);\n")
+		} else {
+			b.WriteString("  const dataset = (request.input && request.input.dataset) || \"\";\n")
+			b.WriteString("  const partitions = request.partitions || {};\n")
+			if fn.Spec.Id == "infer-run" {
+				b.WriteString("  const modelName = (request.input && request.input.model_name) || \"\";\n")
+			} else {
+				b.WriteString(fmt.Sprintf("  const modelName = %q;\n", strings.TrimPrefix(strings.TrimPrefix(fn.Spec.Id, "product-relevance-"), "relevance-")))
+			}
+			b.WriteString("  return services.infer().run({\n")
+			b.WriteString("    dataset,\n    modelName,\n    partitions,\n    params: request.input,\n    service_options: opts,\n")
+			b.WriteString("  });\n")
+		}
+	case "client_ingest":
+		b.WriteString("  return services.ingest().upload(request.input || {});\n")
+	case "client_tokens":
+		if fn.Spec.Id == "tokens-access" {
+			b.WriteString("  const token = await services.tokens().getValidAccessToken();\n")
+			b.WriteString("  return { access_token: token };\n")
+		} else {
+			b.WriteString("  const token = await services.tokens().getValidDatasetAccessToken((request.input && request.input.dataset) || \"\");\n")
+			b.WriteString("  return { ingest_token: token, dataset: (request.input && request.input.dataset) || \"\" };\n")
+		}
+	case "client_auth":
+		switch fn.Spec.Id {
+		case "auth-sign-in":
+			b.WriteString("  return services.auth().signIn((request.input && request.input.email) || \"\", (request.input && request.input.password) || \"\");\n")
+		case "auth-sign-out":
+			b.WriteString("  return services.auth().signOut();\n")
+		case "auth-sign-up":
+			b.WriteString("  return services.auth().signUp((request.input && request.input.email) || \"\", (request.input && request.input.password) || \"\");\n")
+		case "auth-me":
+			b.WriteString("  return services.auth().me();\n")
+		default:
+			b.WriteString("  return {};\n")
+		}
 	default:
-		b.WriteString("  const dataset = (request.input && request.input.dataset) || \"\";\n")
-		b.WriteString("  const partitions = request.partitions || {};\n")
-		b.WriteString(fmt.Sprintf("  const modelName = %q;\n", strings.TrimPrefix(fn.Spec.Id, "product-relevance-")))
-		b.WriteString("  return services.infer().run({\n")
-		b.WriteString("    dataset,\n    model_name: modelName,\n    partitions,\n    params: request.input,\n    service_options: opts,\n")
-		b.WriteString("  });\n")
+		b.WriteString("  return {};\n")
 	}
 	b.WriteString("}\n\n")
 
@@ -416,10 +455,10 @@ func cleanApiMethodName(group, fullCamel string) string {
 }
 
 func cleanFuncMethodName(group, fullCamel, version string) string {
-	prefix := "Product" + strings.Title(group)
-	if strings.HasPrefix(fullCamel, prefix) && len(fullCamel) > len(prefix) {
-		res := lowercaseFirst(fullCamel[len(prefix):])
-		if version != "" && !strings.HasSuffix(strings.ToLower(res), strings.ToLower(version)) {
+	grpPrefix := strings.Title(group)
+	if strings.HasPrefix(fullCamel, grpPrefix) && len(fullCamel) > len(grpPrefix) {
+		res := lowercaseFirst(fullCamel[len(grpPrefix):])
+		if group == "relevance" && version != "" && !strings.HasSuffix(strings.ToLower(res), strings.ToLower(version)) {
 			res += strings.Title(version)
 		}
 		return res

@@ -1,4 +1,4 @@
-//go:generate go run ../../mold schemagen .
+//go:generate go run -C ../../mold . schemagen
 package pipezget
 
 import (
@@ -54,8 +54,8 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 	}
 }
 
-type PipezGetId struct{}
+type PipeGetId struct{}
 
-func (PipezGetId) PipezGet(ctx context.Context, api *Api) (int, error) {
+func (PipeGetId) PipeGet(ctx context.Context, api *Api) (int, error) {
 	panic("PipezGet not implemented: run 'go generate ./...'")
 }

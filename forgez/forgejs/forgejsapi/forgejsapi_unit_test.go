@@ -225,8 +225,8 @@ func TestUnitWrite(t *testing.T) {
 	t.Run("with gotyp in request and response payload", func(t *testing.T) {
 		api := &apispecz.Api{
 			Spec: apispecz.ApiSpec{
-				Id:      "dsz-create-customer-portal",
-				CamelId: "apiDszCreateCustomerPortal",
+				Id:      "dataset-create-customer-portal",
+				CamelId: "apiDatasetCreateCustomerPortal",
 				Method:  "POST",
 				Path:    "/api/custom/action",
 			},
@@ -247,7 +247,7 @@ func TestUnitWrite(t *testing.T) {
 		require.Len(t, allTds, 2)
 		var reqTd *typeastz.Typedef
 		for _, td := range allTds {
-			if td.Head.Name == "apiDszCreateCustomerPortalReq" {
+			if td.Head.Name == "apiDatasetCreateCustomerPortalReq" {
 				reqTd = td
 				break
 			}
@@ -274,8 +274,8 @@ func TestUnitWrite(t *testing.T) {
 	t.Run("servname label uses the service url", func(t *testing.T) {
 		api := &apispecz.Api{
 			Spec: apispecz.ApiSpec{
-				Id:      "tfz-model-predict",
-				CamelId: "apiTfzModelPredict",
+				Id:      "tf-model-predict",
+				CamelId: "apiTfModelPredict",
 				Method:  "POST",
 				Path:    "/api/custom/{id}",
 				Desc:    &schemaz.Desc{Name: "Custom", Summary: "Custom action", Labels: map[string]string{"servname": "tfinfer"}},
@@ -305,8 +305,8 @@ func TestUnitStripeCheckoutParseApi(t *testing.T) {
 	ctx := t.Context()
 	parsed := forgejsapi.NewSdk().ParseApi(ctx, &dszapistripecheckout.Api{})
 	require.NotNil(t, parsed)
-	require.Equal(t, "dsz-stripe-checkout", parsed.Spec.Id)
-	require.Equal(t, "apiDszStripeCheckout", parsed.Spec.CamelId)
+	require.Equal(t, "dataset-stripe-checkout", parsed.Spec.Id)
+	require.Equal(t, "apiDatasetStripeCheckout", parsed.Spec.CamelId)
 	require.Equal(t, "POST", parsed.Spec.Method)
 	require.Equal(t, "/api/stripe/checkout", parsed.Spec.Path)
 
@@ -325,7 +325,7 @@ func TestUnitStripeCheckoutParseApi(t *testing.T) {
 		return ret
 	}
 
-	req := props("apiDszStripeCheckoutReqPayload")
+	req := props("apiDatasetStripeCheckoutReqPayload")
 	for _, name := range []string{"dataset_name", "plan", "success_url", "cancel_url", "campaign_state", "payment_phone", "payment_email", "document"} {
 		require.Contains(t, req, name)
 	}
@@ -338,7 +338,7 @@ func TestUnitStripeCheckoutParseApi(t *testing.T) {
 	}
 	require.Equal(t, "string", req["campaign_state"].Typ)
 
-	resp := props("apiDszStripeCheckoutRespPayload")
+	resp := props("apiDatasetStripeCheckoutRespPayload")
 	require.Equal(t, "string", resp["id"].Typ)
 	require.Equal(t, "string", resp["url"].Typ)
 	require.Contains(t, resp, "dataset")
@@ -349,16 +349,16 @@ func TestUnitModelzApiSignedGetParseApi(t *testing.T) {
 	api := &dszapimodelget.Api{}
 	parsed := forgejsapi.NewSdk().ParseApi(ctx, api)
 	require.NotNil(t, parsed)
-	require.Equal(t, "dsz-model-get", parsed.Spec.Id)
-	require.Equal(t, "apiDszModelGet", parsed.Spec.CamelId)
+	require.Equal(t, "dataset-model-get", parsed.Spec.Id)
+	require.Equal(t, "apiDatasetModelGet", parsed.Spec.CamelId)
 	require.Equal(t, "POST", parsed.Spec.Method)
 	require.Equal(t, "/api/ds/dataset/{dataset}/model-signed-get/{model_name}", parsed.Spec.Path)
 
-	require.Equal(t, "apiDszModelGetParams", parsed.Req.Params.Head.Typ)
+	require.Equal(t, "apiDatasetModelGetParams", parsed.Req.Params.Head.Typ)
 	require.Equal(t, "params", parsed.Req.Params.Head.Name)
-	require.Equal(t, "apiDszModelGetReqPayload", parsed.Req.Payload.Head.Typ)
+	require.Equal(t, "apiDatasetModelGetReqPayload", parsed.Req.Payload.Head.Typ)
 	require.Equal(t, "reqPayload", parsed.Req.Payload.Head.Name)
-	require.Equal(t, "apiDszModelGetRespPayload", parsed.Resp.Payload.Head.Typ)
+	require.Equal(t, "apiDatasetModelGetRespPayload", parsed.Resp.Payload.Head.Typ)
 	require.Equal(t, "respPayload", parsed.Resp.Payload.Head.Name)
 
 	tdfMap := make(map[string]*typeastz.Typedef)
@@ -366,7 +366,7 @@ func TestUnitModelzApiSignedGetParseApi(t *testing.T) {
 		tdfMap[tdf.Head.Name] = tdf
 	}
 
-	reqPayloadTdf, ok := tdfMap["apiDszModelGetReqPayload"]
+	reqPayloadTdf, ok := tdfMap["apiDatasetModelGetReqPayload"]
 	require.True(t, ok)
 	require.NotNil(t, reqPayloadTdf)
 	require.NotNil(t, reqPayloadTdf.Properties)
@@ -378,9 +378,9 @@ func TestUnitModelzApiSignedGetParseApi(t *testing.T) {
 	require.Contains(t, propMap, "model_version")
 	require.Equal(t, "string", propMap["model_version"].Typ)
 	require.Contains(t, propMap, "model_partitions")
-	require.Equal(t, "Record<apiDszModelGetReqPayloadModelPartitionsKey, apiDszModelGetReqPayloadModelPartitionsValue>", propMap["model_partitions"].Typ)
+	require.Equal(t, "Record<apiDatasetModelGetReqPayloadModelPartitionsKey, apiDatasetModelGetReqPayloadModelPartitionsValue>", propMap["model_partitions"].Typ)
 
-	respPayloadTdf, ok := tdfMap["apiDszModelGetRespPayload"]
+	respPayloadTdf, ok := tdfMap["apiDatasetModelGetRespPayload"]
 	require.True(t, ok)
 	require.NotNil(t, respPayloadTdf)
 	require.NotNil(t, respPayloadTdf.Properties)

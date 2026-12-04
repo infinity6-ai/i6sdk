@@ -1,4 +1,4 @@
-//go:generate go run ../../mold schemagen .
+//go:generate go run -C ../../mold . schemagen
 package ingestzapibatchsummary
 
 import (
@@ -77,8 +77,8 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 	}
 }
 
-type IngestzLastBatchSummaryId struct{}
+type IngestLastBatchSummaryId struct{}
 
-func (IngestzLastBatchSummaryId) IngestzLastBatchSummary(ctx context.Context, api *Api) (int, error) {
+func (IngestLastBatchSummaryId) IngestLastBatchSummary(ctx context.Context, api *Api) (int, error) {
 	panic("IngestzLastBatchSummary not implemented: run 'go generate ./...'")
 }

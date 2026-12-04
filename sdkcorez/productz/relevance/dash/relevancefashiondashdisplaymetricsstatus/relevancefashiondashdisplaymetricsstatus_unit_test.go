@@ -52,7 +52,7 @@ func TestUnitRelevanceFashionDashDisplayMetricsStatus(t *testing.T) {
 func TestUnitRelevanceFashionDashDisplayMetricsStatusSpec(t *testing.T) {
 	fn := &relevancefashiondashdisplaymetricsstatus.Func{}
 	spec := fn.SdkFuncSpec()
-	require.Equal(t, "product-relevance-fashion-dash-display-metrics-status", spec.Id)
+	require.Equal(t, "relevance-fashion-dash-display-metrics-status", spec.Id)
 	require.Equal(t, "v1", spec.Version)
 	require.Equal(t, sdkfuncz.TypClientQuery, spec.Typ)
 	require.NotNil(t, spec.Desc)

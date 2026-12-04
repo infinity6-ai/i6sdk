@@ -53,6 +53,6 @@ func TestUnitPipezGetApi(t *testing.T) {
 	require.Equal(t, api.Resp.Payload.Pipeline.States[0].Status, api2.Resp.Payload.Pipeline.States[0].Status)
 
 	spec := api.ApiSpec()
-	require.Equal(t, "pipez-get", spec.Id)
+	require.Equal(t, "pipe-get", spec.Id)
 	require.Equal(t, "Get Pipeline", spec.Desc().Name)
 }

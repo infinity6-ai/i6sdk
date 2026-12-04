@@ -110,7 +110,7 @@ jobs:
       - name: Build CLI Tagged Distribution
         if: startsWith(github.ref_name, 'v') && !contains(github.ref_name, '/')
         run: |
-          (cd i6cli && ./build.sh release)
+          (cd i6cli && ./build.sh bundle)
 
       - name: Upload Release Artifacts
         uses: actions/upload-artifact@v4

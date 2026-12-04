@@ -15,6 +15,8 @@ import (
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapimodelget"
 	"github.com/infinity6-ai/i6sdk/apitfz/tfzapimodelpredict"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/inferz/inferzmetadata"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/inferz/inferzrun"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkgo/dash"
 	"github.com/infinity6-ai/i6sdk/sdkgo/internal/fszcache"
@@ -364,12 +366,21 @@ func (c *Client) SelectResults(ctx context.Context, opts SelectOptions) (any, er
 
 // Execute runs an inference workflow function through the 3-step pipeline.
 func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
+	switch f := fn.(type) {
+	case *inferzmetadata.Func:
+		return c.executeMetadata(ctx, f)
+	case *inferzrun.Func:
+		return c.executeRun(ctx, f)
+	default:
+		return c.executeGeneric(ctx, fn)
+	}
+}
+
+func (c *Client) executeGeneric(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 	spec := fn.SdkFuncSpec()
 	if spec.Id == "" {
 		return 400, fmt.Errorf("infer: sdkfunc spec id is empty")
 	}
-
-	modelName := strings.TrimPrefix(spec.Id, "product-")
 
 	rawFn, err := json.Marshal(fn)
 	if err != nil {
@@ -386,6 +397,16 @@ func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 		return 400, fmt.Errorf("infer: failed to parse sdkfunc request envelope: %w", err)
 	}
 
+	partitions := envelope.Req.Partitions
+	if partitions == nil {
+		partitions = make(map[string]string)
+	}
+	if partitions["version"] == "" && spec.Version != "" {
+		partitions["version"] = spec.Version
+	}
+
+	modelName := strings.TrimPrefix(spec.Id, "product-")
+
 	dataset, _ := envelope.Req.Input["dataset"].(string)
 	sessionId, _ := envelope.Req.Input["session_id"].(string)
 	userId, _ := envelope.Req.Input["user_id"].(string)
@@ -393,14 +414,6 @@ func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 	var params any = envelope.Req.Input["params"]
 	if params == nil {
 		params = envelope.Req.Input
-	}
-
-	partitions := envelope.Req.Partitions
-	if partitions == nil {
-		partitions = make(map[string]string)
-	}
-	if partitions["version"] == "" && spec.Version != "" {
-		partitions["version"] = spec.Version
 	}
 
 	eventApi := spec.EventApi

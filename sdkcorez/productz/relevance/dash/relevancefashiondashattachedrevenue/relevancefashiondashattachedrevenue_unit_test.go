@@ -54,7 +54,7 @@ func TestUnitRelevanceFashionDashAttachedRevenue(t *testing.T) {
 func TestUnitRelevanceFashionDashAttachedRevenueSpec(t *testing.T) {
 	fn := &relevancefashiondashattachedrevenue.Func{}
 	spec := fn.SdkFuncSpec()
-	require.Equal(t, "product-relevance-fashion-dash-attached-revenue", spec.Id)
+	require.Equal(t, "relevance-fashion-dash-attached-revenue", spec.Id)
 	require.Equal(t, "v1", spec.Version)
 	require.Equal(t, sdkfuncz.TypClientQuery, spec.Typ)
 	require.NotNil(t, spec.Desc)

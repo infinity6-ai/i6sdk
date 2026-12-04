@@ -12,6 +12,7 @@ import (
 	"github.com/infinity6-ai/gox/routez/apiz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/speclabels/speclabeltokentype"
+	"github.com/infinity6-ai/i6sdk/sdkgo/auth"
 	"github.com/infinity6-ai/i6sdk/sdkgo/dash"
 	"github.com/infinity6-ai/i6sdk/sdkgo/infer"
 	"github.com/infinity6-ai/i6sdk/sdkgo/ingest"
@@ -27,12 +28,15 @@ func isAuthBypassPath(path string) bool {
 	clean := strings.Trim(path, "/")
 	return clean == "api/userz/token/check" ||
 		clean == "api/userz/auth/google" ||
-		clean == "api/userz/auth/password-signin" ||
-		clean == "api/userz/auth/password-signup" ||
-		clean == "api/userz/auth/password-reset" ||
-		clean == "api/userz/auth/device-code" ||
-		clean == "api/userz/auth/device-token" ||
-		clean == "api/userz/auth/refresh"
+		clean == "api/userz/auth/signin/password" ||
+		clean == "api/userz/auth/signup/password" ||
+		clean == "api/userz/auth/password/reset" ||
+		clean == "api/userz/auth/device/code" ||
+		clean == "api/userz/auth/device/token" ||
+		clean == "api/userz/auth/exchange" ||
+		clean == "api/userz/refresh-user" ||
+		clean == "api/userz/refresh-dataset" ||
+		clean == "api/userz/conf/settings.json"
 }
 
 func extractDatasetFromPath(path string) string {
@@ -79,6 +83,7 @@ type Sdk struct {
 	apis       *sdkspecz.SdkApis
 	funcs      *sdkspecz.SdkFuncs
 	relevance  *sdkspecz.RelevanceFuncs
+	auth       *auth.Client
 
 	cacheUrl     *urlz.Url
 	memoryCache  bool
@@ -150,8 +155,15 @@ func New(ctx context.Context, cfg sdkspecz.SdkConfig, options ...Option) (*Sdk, 
 			var tokenToInject string
 
 			if ds := extractDatasetFromPath(pathStr); ds != "" && sdk.tokens != nil {
-				if dsTok, err := sdk.tokens.GetValidDatasetAccessToken(ctx, ds); err == nil && dsTok != "" {
+				dsTok, err := sdk.tokens.GetValidDatasetAccessToken(ctx, ds)
+				if err == nil && dsTok != "" {
 					tokenToInject = dsTok
+				} else if sdk.initialToken != "" {
+					tokenToInject = sdk.initialToken
+				} else if err != nil {
+					if ut, _ := sdk.tokens.GetUserToken(ctx); ut != nil && ut.UserAccessToken != "" {
+						return nil, fmt.Errorf("failed to obtain dataset access token for %q: %w", ds, err)
+					}
 				}
 			}
 
@@ -251,6 +263,12 @@ func New(ctx context.Context, cfg sdkspecz.SdkConfig, options ...Option) (*Sdk, 
 		Apis:   sdk.apis,
 		Client: httpzclient.New(ctx, httpzclient.Options{}),
 	})
+	sdk.auth = auth.New(auth.Options{
+		Tokens:       sdk.tokens,
+		Apis:         sdk.apis,
+		App:          cfg.App,
+		UserzBaseUrl: sdk.userzUrl,
+	})
 
 	// 9. Wire product workflow groups directly onto Sdk
 	funcs := sdkspecz.NewFuncs(func(ctx context.Context, fn sdkfuncz.Func) (int, error) {
@@ -260,6 +278,12 @@ func New(ctx context.Context, cfg sdkspecz.SdkConfig, options ...Option) (*Sdk, 
 			return sdk.dash.Execute(ctx, fn)
 		case sdkfuncz.TypClientInfer:
 			return sdk.infer.Execute(ctx, fn)
+		case sdkfuncz.TypClientIngest:
+			return sdk.ingest.Execute(ctx, fn)
+		case sdkfuncz.TypClientTokens:
+			return sdk.tokens.Execute(ctx, fn)
+		case sdkfuncz.TypClientAuth:
+			return sdk.auth.Execute(ctx, fn)
 		default:
 			return 501, fmt.Errorf("sdkfunc typ %q not yet implemented", spec.Typ)
 		}
@@ -334,6 +358,11 @@ func (s *Sdk) Dash() *dash.Client {
 // Ingest returns the streaming ingestion capability group.
 func (s *Sdk) Ingest() *ingest.Client {
 	return s.ingest
+}
+
+// Auth returns the human user authentication client for login, signup, and profile retrieval.
+func (s *Sdk) Auth() *auth.Client {
+	return s.auth
 }
 
 // Tokens returns the authentication and token management capability group.

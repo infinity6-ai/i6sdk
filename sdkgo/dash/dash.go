@@ -9,6 +9,7 @@ import (
 
 	"github.com/infinity6-ai/gox/fsz/fsz/fszsignmethod"
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapisignedurl"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/dashz/dashzquery"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/laketbpathz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
@@ -213,6 +214,13 @@ func (c *Client) QueryInto(ctx context.Context, target any, opts QueryOptions) e
 
 // Execute runs an analytical sdkfuncz.Func workflow function through the Dash SQLite execution pipeline.
 func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
+	if q, ok := fn.(*dashzquery.Func); ok {
+		return c.executeQuery(ctx, q)
+	}
+	return c.executeGeneric(ctx, fn)
+}
+
+func (c *Client) executeGeneric(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 	spec := fn.SdkFuncSpec()
 	if spec.Id == "" {
 		return 400, fmt.Errorf("dash: sdkfunc spec id is empty")
@@ -226,8 +234,9 @@ func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 	var envelope struct {
 		Req struct {
 			Input struct {
-				Dataset string `json:"dataset"`
-				Params  any    `json:"params"`
+				Dataset  string `json:"dataset"`
+				DashName string `json:"dash_name"`
+				Params   any    `json:"params"`
 			} `json:"input"`
 			Partitions map[string]string `json:"partitions"`
 		} `json:"req"`
@@ -244,9 +253,14 @@ func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 		partitions["version"] = spec.Version
 	}
 
+	dashName := spec.Id
+	if spec.Id == "dash-query" && envelope.Req.Input.DashName != "" {
+		dashName = envelope.Req.Input.DashName
+	}
+
 	opts := QueryOptions{
 		Dataset:    envelope.Req.Input.Dataset,
-		DashName:   spec.Id,
+		DashName:   dashName,
 		Table:      spec.Table,
 		Partitions: partitions,
 		Params:     envelope.Req.Input.Params,

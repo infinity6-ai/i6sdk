@@ -65,7 +65,7 @@ func New(ctx context.Context) *cobra.Command {
 				return err
 			}
 
-			sd := solutiondomain.RelevanceFashion
+			var sd solutiondomain.SolutionDomain
 			if solDomainFlag != "" {
 				sd, err = solutiondomain.ParseString(solDomainFlag)
 				if err != nil {
@@ -90,7 +90,7 @@ func New(ctx context.Context) *cobra.Command {
 				Req: req,
 			}
 
-			code, err := cli.Apis().PipezList(c, api)
+			code, err := cli.Apis().Pipe().List(c, api)
 			if err != nil {
 				return exitcode.Wrap(exitcode.FromHttpStatus(code), fmt.Errorf("failed to list pipelines: %w", err))
 			}
@@ -156,7 +156,7 @@ func New(ctx context.Context) *cobra.Command {
 	}
 
 	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or default_dataset)")
-	cmd.Flags().StringVar(&solDomainFlag, "solution-domain", "relevance_fashion", "Solution domain filter (default: relevance_fashion)")
+	cmd.Flags().StringVar(&solDomainFlag, "solution-domain", "", "Solution domain filter (e.g. relevance_fashion)")
 	cmd.Flags().StringVar(&statusFlag, "status", "", "Filter by pipeline status")
 	cmd.Flags().StringVar(&nameFlag, "name", "", "Filter by pipeline name")
 	cmd.Flags().IntVar(&limitFlag, "limit", 50, "Maximum number of results")

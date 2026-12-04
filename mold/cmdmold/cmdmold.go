@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/infinity6-ai/i6sdk/mold/apisgen"
 	"github.com/infinity6-ai/i6sdk/mold/moldsdk"
@@ -35,6 +36,23 @@ func Prepare(ctx context.Context) *cobra.Command {
 	return rootCmd
 }
 
+func resolveTargetDir(flagDir string, args []string) string {
+	targetDir := ""
+	if len(args) > 0 {
+		targetDir = args[0]
+	} else if flagDir != "" && flagDir != "." {
+		targetDir = flagDir
+	}
+	targetDir = strings.Trim(targetDir, "\"'")
+	if targetDir == "" || targetDir == "." || targetDir == "$(pwd)" || targetDir == "`pwd`" || targetDir == "$PWD" {
+		if pwd := os.Getenv("PWD"); pwd != "" {
+			return pwd
+		}
+		return "."
+	}
+	return targetDir
+}
+
 func prepareApisgenCmd() *cobra.Command {
 	var dir string
 	cmd := &cobra.Command{
@@ -42,13 +60,7 @@ func prepareApisgenCmd() *cobra.Command {
 		Short: "generate SdkApis method delegations for sdkspecz",
 		Args:  cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			targetDir := dir
-			if len(args) > 0 {
-				targetDir = args[0]
-			}
-			if targetDir == "" {
-				targetDir = "."
-			}
+			targetDir := resolveTargetDir(dir, args)
 			outFile, err := apisgen.GenerateDir(targetDir)
 			if err != nil {
 				return err
@@ -68,13 +80,7 @@ func prepareSchemagenCmd() *cobra.Command {
 		Short: "generate ApiDataRefs schema code for Go API packages",
 		Args:  cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			targetDir := dir
-			if len(args) > 0 {
-				targetDir = args[0]
-			}
-			if targetDir == "" {
-				targetDir = "."
-			}
+			targetDir := resolveTargetDir(dir, args)
 			outFile, err := schemagen.GenerateDir(targetDir)
 			if err != nil {
 				return err

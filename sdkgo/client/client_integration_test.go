@@ -37,7 +37,7 @@ func createComprehensiveTestDb(t *testing.T, dir string) (string, string) {
 	require.NoError(t, err)
 	_, err = dDb.Exec(`
 		INSERT INTO namedqueries (name, query) VALUES 
-		('product-relevance-fashion-dash-funnel', 'SELECT json_object("results", json_object("rows", json_array(json_object("event_type", "view", "qt_events", "100")))) AS ret'),
+		('relevance-fashion-dash-funnel', 'SELECT json_object("results", json_object("rows", json_array(json_object("event_type", "view", "qt_events", "100")))) AS ret'),
 		('dash-sales-summary', 'SELECT json_object("total_sales", 1500) AS ret')
 	`)
 	require.NoError(t, err)

@@ -105,7 +105,7 @@ func TestUnitCmdKeys(t *testing.T) {
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"create", "--profile", profile, "--annotation", "Production Worker"})
+		cmd.SetArgs([]string{"create", "--profile", profile, "--solution", "relevance", "--annotation", "Production Worker"})
 
 		err := cmd.ExecuteContext(ctx)
 		require.NoError(t, err)
@@ -113,6 +113,24 @@ func TestUnitCmdKeys(t *testing.T) {
 		out := outBuf.String()
 		require.Contains(t, out, "jti_new_456")
 		require.Contains(t, out, "MC4CAQAwBQYDK2VwBCIEIP-fake-priv-key")
+	})
+
+	t.Run("Create fails when solution is omitted", func(t *testing.T) {
+		ctx := cliconfig.WithConfigDir(t.Context(), t.TempDir())
+		profile := "keys-create-nosol"
+		require.NoError(t, cliconfig.SaveConfig(profile, &cliconfig.Config{
+			DefaultDataset: "ds-keys-test",
+		}, ctx))
+
+		cmd := cmdkeys.New(ctx)
+		cmd.PersistentFlags().String("profile", profile, "Profile")
+		cmd.PersistentFlags().String("format", "", "Format")
+
+		cmd.SetArgs([]string{"create", "--profile", profile})
+
+		err := cmd.ExecuteContext(ctx)
+		require.Error(t, err)
+		require.Contains(t, err.Error(), "invalid solution")
 	})
 
 	t.Run("Create with --save enforces mutual exclusivity on user session", func(t *testing.T) {
@@ -135,7 +153,7 @@ func TestUnitCmdKeys(t *testing.T) {
 		cmd.PersistentFlags().String("profile", profile, "Profile")
 		cmd.PersistentFlags().String("format", "", "Format")
 
-		cmd.SetArgs([]string{"create", "--profile", profile, "--save"})
+		cmd.SetArgs([]string{"create", "--profile", profile, "--solution", "relevance", "--save"})
 
 		err = cmd.ExecuteContext(ctx)
 		require.Error(t, err)

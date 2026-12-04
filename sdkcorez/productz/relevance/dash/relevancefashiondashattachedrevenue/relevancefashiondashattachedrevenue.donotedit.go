@@ -10,7 +10,7 @@ import (
 func (d *Func) SdkFuncSpec() sdkfuncz.Spec {
 	spec := d.SdkFuncRoute()
 	if spec.Id == "" {
-		spec.Id = "product-relevance-fashion-dash-attached-revenue"
+		spec.Id = "relevance-fashion-dash-attached-revenue"
 	}
 	if spec.Version == "" {
 		spec.Version = "v1"

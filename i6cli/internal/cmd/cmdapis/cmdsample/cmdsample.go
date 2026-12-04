@@ -42,15 +42,31 @@ func findApi(id string) (apiz.Api, error) {
 
 // New constructs the 'sample' command under 'i6 apis'.
 func New(ctx context.Context) *cobra.Command {
+	return NewSampleCmd(ctx, "")
+}
+
+// NewSampleCmd constructs the 'sample' command optionally pre-bound to a specific API ID.
+func NewSampleCmd(ctx context.Context, defaultApiId string) *cobra.Command {
+	useStr := "sample <api-id>"
+	if defaultApiId != "" {
+		useStr = "sample"
+	}
+
 	cmd := &cobra.Command{
-		Use:   "sample <api-id>",
+		Use:   useStr,
 		Short: "Output a raw JSON sample request for an API endpoint",
 		Long:  `Outputs a zero-value JSON request template suitable for piping into calls or inspecting parameters.`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
-		Args:          cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			apiId := args[0]
+			apiId := defaultApiId
+			if len(args) > 0 {
+				apiId = args[0]
+			}
+			if apiId == "" {
+				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("api id is required"))
+			}
+
 			api, err := findApi(apiId)
 			if err != nil {
 				return exitcode.Wrap(exitcode.NotFound, err)

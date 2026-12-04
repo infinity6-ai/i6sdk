@@ -46,6 +46,6 @@ func TestUnitDszResultRelevanceFashionCatalogApi(t *testing.T) {
 	require.Equal(t, store, apiCopy.Req.Query.StoreId)
 
 	spec := api.ApiSpec()
-	require.Equal(t, "dsz-result-relevance-fashion-catalog", spec.Id)
+	require.Equal(t, "dataset-result-relevance-fashion-catalog", spec.Id)
 	require.Equal(t, "/api/ds/dataset/{dataset}/results/relevance-fashion-catalog", spec.Path)
 }

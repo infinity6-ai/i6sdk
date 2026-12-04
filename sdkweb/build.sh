@@ -31,6 +31,18 @@ function cmd_release() {
     cmd_bundle
 }
 
+function cmd_test() {
+    # 1. Run unit tests
+    [ ! -f cmd_unit_test.sh ] || ./cmd_unit_test.sh all
+    go test -run '^TestUnit.*$' ./... "$@"
+
+    # 2. Run web browser tests with -v, count=1, timeout, and a retry
+    local _timeout="60s"
+    go test -v -count=1 -timeout="$_timeout" -run '^TestWeb.*$' ./... "$@" || \
+        (echo "Retrying Web tests once due to browser disconnection..." && \
+         go test -v -count=1 -timeout="$_timeout" -run '^TestWeb.*$' ./... "$@")
+}
+
 function cmd_test_visual() {
     BRWJSZ_DISABLE_HEADLESS=true go test -run '^TestWeb.*$' ./... "$@"
 }

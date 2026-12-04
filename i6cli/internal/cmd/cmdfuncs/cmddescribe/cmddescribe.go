@@ -8,11 +8,12 @@ import (
 
 	"github.com/infinity6-ai/gox/commonz/logz"
 	"github.com/infinity6-ai/gox/schemaz/schemamold"
-	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
+	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsschema"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
 	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/spf13/cobra"
 )
 
@@ -69,15 +70,31 @@ func resolveFuncId(query string) (sdkfuncz.Func, error) {
 
 // New constructs the 'describe' command under 'i6 funcs'.
 func New(ctx context.Context) *cobra.Command {
+	return NewDescribeCmd(ctx, "")
+}
+
+// NewDescribeCmd constructs the 'describe' command optionally pre-bound to a specific function ID.
+func NewDescribeCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
+	useStr := "describe <func-id>"
+	if defaultFuncId != "" {
+		useStr = "describe"
+	}
+
 	cmd := &cobra.Command{
-		Use:   "describe <func-id>",
+		Use:   useStr,
 		Short: "Describe a universal SDK function and its schemas",
 		Long:  `Introspects the parameters, partition schemas, and output definitions of a registered SDK function.`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
-		Args:          cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			funcId := args[0]
+			funcId := defaultFuncId
+			if len(args) > 0 {
+				funcId = args[0]
+			}
+			if funcId == "" {
+				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("function id is required"))
+			}
+
 			fn, err := resolveFuncId(funcId)
 			if err != nil {
 				return exitcode.Wrap(exitcode.NotFound, err)
@@ -138,7 +155,7 @@ func New(ctx context.Context) *cobra.Command {
 				c = ctx
 			}
 
-			parser := moldsdkfunc.New(schemamold.New())
+			parser := moldsdkfunc.New(forgejsschema.NewSdk())
 			parsed := parser.ParseSdkFunc(c, fn)
 
 			var jsdoc strings.Builder

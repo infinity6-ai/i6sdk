@@ -11,7 +11,7 @@ import (
 func (d *Api) ApiSpec() apiz.ApiSpec {
 	spec := d.ApiRoute()
 	if spec.Id == "" {
-		spec.Id = "pipez-start-relevance-fashion-relevance-fashion-main"
+		spec.Id = "pipe-start-relevance-fashion-relevance-fashion-main"
 	}
 	origDesc := spec.Desc
 	spec.Desc = func() *schemaz.Desc {

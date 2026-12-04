@@ -1,4 +1,4 @@
-//go:generate go run ../../../../../mold schemagen .
+//go:generate go run -C ../../../../../mold . schemagen
 package relevancefashiondashimpactedmetricsbysku
 
 import (
@@ -87,8 +87,8 @@ func (d *Func) SdkFuncRoute() sdkfuncz.Spec {
 	}
 }
 
-type ProductRelevanceFashionDashImpactedMetricsBySkuV1Id struct{}
+type RelevanceFashionDashImpactedMetricsBySkuV1Id struct{}
 
-func (ProductRelevanceFashionDashImpactedMetricsBySkuV1Id) ProductRelevanceFashionDashImpactedMetricsBySkuV1(ctx context.Context, fn *Func) (int, error) {
-	panic("ProductRelevanceFashionDashImpactedMetricsBySkuV1 not implemented: run 'go generate ./...'")
+func (RelevanceFashionDashImpactedMetricsBySkuV1Id) RelevanceFashionDashImpactedMetricsBySkuV1(ctx context.Context, fn *Func) (int, error) {
+	panic("RelevanceFashionDashImpactedMetricsBySkuV1 not implemented: run 'go generate ./...'")
 }

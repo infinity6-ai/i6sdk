@@ -21,15 +21,15 @@ func TestUnitApisList(t *testing.T) {
 
 		out := outBuf.String()
 		require.Contains(t, out, "user-auth-me")
-		require.Contains(t, out, "dsz-list-datasets")
-		require.Contains(t, out, "pipez-list")
-		require.Contains(t, out, "tfz-model-metadata")
+		require.Contains(t, out, "dataset-list-datasets")
+		require.Contains(t, out, "pipe-list")
+		require.Contains(t, out, "tf-model-metadata")
 		require.Contains(t, out, "userz")
 		require.Contains(t, out, "decsuite")
 		require.Contains(t, out, "tfinfer")
-	})
+		})
 
-	t.Run("Filters APIs by service", func(t *testing.T) {
+		t.Run("Filters APIs by service", func(t *testing.T) {
 		cmd := cmdlist.New(t.Context())
 		cmd.PersistentFlags().String("format", "", "Format")
 
@@ -42,27 +42,26 @@ func TestUnitApisList(t *testing.T) {
 
 		out := outBuf.String()
 		require.Contains(t, out, "user-auth-me")
-		require.NotContains(t, out, "tfz-model-metadata")
-	})
+		require.NotContains(t, out, "dataset-list-datasets")
+		})
 
-	t.Run("Filters APIs by group", func(t *testing.T) {
+		t.Run("Filters APIs by group", func(t *testing.T) {
 		cmd := cmdlist.New(t.Context())
 		cmd.PersistentFlags().String("format", "", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"--group", "user"})
+		cmd.SetArgs([]string{"--group", "dataset"})
 
 		err := cmd.ExecuteContext(t.Context())
 		require.NoError(t, err)
 
 		out := outBuf.String()
-		require.Contains(t, out, "user-auth-me")
-		require.NotContains(t, out, "dsz-list-datasets")
-		require.NotContains(t, out, "tfz-model-metadata")
-	})
+		require.Contains(t, out, "dataset-list-datasets")
+		require.NotContains(t, out, "user-auth-me")
+		})
 
-	t.Run("Emits raw IDs in quiet format", func(t *testing.T) {
+		t.Run("Emits raw IDs in quiet format", func(t *testing.T) {
 		cmd := cmdlist.New(t.Context())
 		cmd.PersistentFlags().String("format", "", "Format")
 
@@ -75,6 +74,6 @@ func TestUnitApisList(t *testing.T) {
 
 		out := outBuf.String()
 		require.Contains(t, out, "user-auth-me\n")
-		require.Contains(t, out, "dsz-list-datasets\n")
+		require.Contains(t, out, "dataset-list-datasets\n")
 	})
 }

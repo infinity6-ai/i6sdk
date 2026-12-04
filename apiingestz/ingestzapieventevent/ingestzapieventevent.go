@@ -1,4 +1,4 @@
-//go:generate go run ../../mold schemagen .
+//go:generate go run -C ../../mold . schemagen
 package ingestzapieventevent
 
 import (
@@ -58,8 +58,8 @@ func (d *Api) PayloadData() tabledataz.TableData {
 	return d.Req.Payload
 }
 
-type IngestzEventRelevanceFashionEventId struct{}
+type IngestEventRelevanceFashionEventId struct{}
 
-func (IngestzEventRelevanceFashionEventId) IngestzEventRelevanceFashionEvent(ctx context.Context, api *Api) (int, error) {
+func (IngestEventRelevanceFashionEventId) IngestEventRelevanceFashionEvent(ctx context.Context, api *Api) (int, error) {
 	panic("IngestzEventRelevanceFashionEvent not implemented: run 'go generate ./...'")
 }

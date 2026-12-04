@@ -35,7 +35,7 @@ class TestApis(unittest.TestCase):
         client.tokens().set_user_token({"user_access_token": "bearer-token-xyz"})
 
         # Call generated method
-        resp = client.apis().dsz_list_datasets(req={"params": {"userId": "user_42"}})
+        resp = client.apis().dataset_list_datasets(req={"params": {"userId": "user_42"}})
         self.assertTrue(resp.ok)
         data = resp.parse()
         payload = data.get("payload") or {}
@@ -47,7 +47,7 @@ class TestApis(unittest.TestCase):
         self.assertIn("/api/ds/user-id/user_42/datasets", last_request["url"])
         self.assertIn("bearer-token-xyz", last_request["headers"]["Authorization"])
 
-    def test_generated_pipez_start_batch_ingest_envelope(self) -> None:
+    def test_generated_pipe_start_batch_ingest_envelope(self) -> None:
         last_request = {}
 
         def mock_fetcher(
@@ -65,7 +65,7 @@ class TestApis(unittest.TestCase):
         )
         client = Sdk(config)
 
-        resp = client.apis().pipez_start_relevance_fashion_relevance_fashion_batch_ingest(
+        resp = client.apis().pipe_start_relevance_fashion_relevance_fashion_batch_ingest(
             req={
                 "params": {"dataset": "my-fashion-dataset"},
                 "payload": {"ingest_id": "ingest_456", "table": "catalog"},
@@ -79,7 +79,7 @@ class TestApis(unittest.TestCase):
         parsed_body = json.loads(raw_body.decode("utf-8") if isinstance(raw_body, bytes) else raw_body)
         self.assertEqual(parsed_body, {"ingest_id": "ingest_456", "table": "catalog"})
 
-    def test_generated_pipez_start_main_envelope(self) -> None:
+    def test_generated_pipe_start_main_envelope(self) -> None:
         last_request = {}
 
         def mock_fetcher(
@@ -96,7 +96,7 @@ class TestApis(unittest.TestCase):
         )
         client = Sdk(config)
 
-        resp = client.apis().pipez_start_relevance_fashion_relevance_fashion_main(
+        resp = client.apis().pipe_start_relevance_fashion_relevance_fashion_main(
             req={
                 "params": {"dataset": "my-fashion-dataset"},
             }
@@ -151,14 +151,14 @@ class TestApis(unittest.TestCase):
         client = Sdk(SdkConfig())
 
         # 1. Test client.apis.samples.<endpoint>()
-        portal_sample = client.apis.samples.dsz_create_customer_portal()
+        portal_sample = client.apis.samples.dataset_create_customer_portal()
         self.assertEqual(portal_sample, {"params": {"dataset": ""}, "payload": {"locale": "", "return_url": ""}})
 
         # 2. Test client.apis().samples.<endpoint>() callable compatibility
-        self.assertEqual(client.apis().samples.dsz_create_customer_portal(), portal_sample)
+        self.assertEqual(client.apis().samples.dataset_create_customer_portal(), portal_sample)
 
         # 3. Test client.funcs.samples.<workflow>()
-        fbt_sample = client.funcs.samples.product_relevance_fashion_fbt_v1()
+        fbt_sample = client.funcs.samples.relevance_fashion_fbt_v1()
         self.assertEqual(
             fbt_sample,
             {
@@ -173,7 +173,7 @@ class TestApis(unittest.TestCase):
         )
 
         # 4. Test client.funcs().samples.<workflow>() callable compatibility
-        self.assertEqual(client.funcs().samples.product_relevance_fashion_fbt_v1(), fbt_sample)
+        self.assertEqual(client.funcs().samples.relevance_fashion_fbt_v1(), fbt_sample)
 
     def test_grouped_apis_and_funcs(self) -> None:
         client = Sdk(SdkConfig())

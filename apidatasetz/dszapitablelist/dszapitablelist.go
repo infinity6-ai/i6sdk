@@ -1,4 +1,4 @@
-//go:generate go run ../../mold schemagen .
+//go:generate go run -C ../../mold . schemagen
 package dszapitablelist
 
 import (
@@ -80,8 +80,8 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 	}
 }
 
-type DszTableListId struct{}
+type DatasetTableListId struct{}
 
-func (DszTableListId) DszTableList(ctx context.Context, api *Api) (int, error) {
+func (DatasetTableListId) DatasetTableList(ctx context.Context, api *Api) (int, error) {
 	panic("DszTableList not implemented: run 'go generate ./...'")
 }

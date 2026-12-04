@@ -26,7 +26,7 @@
             }
         }
 
-        QUnit.test("dszListDatasets sends params and parses response", async function (assert) {
+        QUnit.test("datasetListDatasets sends params and parses response", async function (assert) {
             mockFetch({
                 payload: {
                     datasets: [
@@ -41,7 +41,7 @@
                 expires_at: Date.now() + 1000000,
             })
 
-            const resp = await sdk.apis().dszListDatasets({ params: { userId: 'u_100' } })
+            const resp = await sdk.apis().datasetListDatasets({ params: { userId: 'u_100' } })
 
             const getHeader = (name) => {
                 const h = lastRequest.init.headers
@@ -57,7 +57,7 @@
             assert.strictEqual(getHeader("Authorization"), "Bearer mock-user-token-123")
         })
 
-        QUnit.test("pipezStartRelevanceFashionRelevanceFashionBatchIngest sends payload and parses id", async function (assert) {
+        QUnit.test("pipeStartRelevanceFashionRelevanceFashionBatchIngest sends payload and parses id", async function (assert) {
             mockFetch({ payload: { id: "run_batch_999" } })
 
             const sdk = new Sdk({ servUrls: { decsuite: 'https://api.i6.test' } })
@@ -68,7 +68,7 @@
                 expires_at: Date.now() + 1000000,
             })
 
-            const resp = await sdk.apis().pipezStartRelevanceFashionRelevanceFashionBatchIngest({
+            const resp = await sdk.apis().pipeStartRelevanceFashionRelevanceFashionBatchIngest({
                 params: { dataset: 'fashion-ds' },
                 payload: { ingest_id: 'ing_55', table: 'catalog' }
             })
@@ -87,7 +87,7 @@
             assert.deepEqual(body, { ingest_id: 'ing_55', table: 'catalog' })
         })
 
-        QUnit.test("pipezStartRelevanceFashionRelevanceFashionMain interpolates dataset in path", async function (assert) {
+        QUnit.test("pipeStartRelevanceFashionRelevanceFashionMain interpolates dataset in path", async function (assert) {
             mockFetch({ payload: { id: "run_main_111" } })
 
             const sdk = new Sdk({ servUrls: { decsuite: 'https://api.i6.test' } })
@@ -98,7 +98,7 @@
                 expires_at: Date.now() + 1000000,
             })
 
-            const resp = await sdk.apis().pipezStartRelevanceFashionRelevanceFashionMain({
+            const resp = await sdk.apis().pipeStartRelevanceFashionRelevanceFashionMain({
                 params: { dataset: 'fashion-ds' }
             })
 
@@ -118,17 +118,17 @@
             const sdk = new Sdk()
 
             // 1. Property access: sdk.apis.samples.<endpoint>()
-            const portalSample = sdk.apis.samples.dszCreateCustomerPortal()
+            const portalSample = sdk.apis.samples.datasetCreateCustomerPortal()
             assert.deepEqual(portalSample, {
                 params: { dataset: "" },
                 payload: { locale: "", return_url: "" }
             })
 
             // 2. Method access: sdk.apis().samples.<endpoint>()
-            assert.deepEqual(sdk.apis().samples.dszCreateCustomerPortal(), portalSample)
+            assert.deepEqual(sdk.apis().samples.datasetCreateCustomerPortal(), portalSample)
 
             // 3. Funcs property access: sdk.funcs.samples.<func>()
-            const fbtSample = sdk.funcs.samples.productRelevanceFashionFbtV1()
+            const fbtSample = sdk.funcs.samples.relevanceFashionFbtV1()
             assert.deepEqual(fbtSample, {
                 input: {
                     dataset: "",
@@ -140,7 +140,7 @@
             })
 
             // 4. Funcs method access: sdk.funcs().samples.<func>()
-            assert.deepEqual(sdk.funcs().samples.productRelevanceFashionFbtV1(), fbtSample)
+            assert.deepEqual(sdk.funcs().samples.relevanceFashionFbtV1(), fbtSample)
         })
 
         QUnit.test("grouped apis and funcs provide clean method names and dual syntax", async function (assert) {

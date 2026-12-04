@@ -1,4 +1,4 @@
-//go:generate go run ../../mold schemagen .
+//go:generate go run -C ../../mold . schemagen
 package dszapisubscriptionplanupdate
 
 import (
@@ -49,8 +49,8 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 	}
 }
 
-type DszUpdateSubscriptionPlanId struct{}
+type DatasetUpdateSubscriptionPlanId struct{}
 
-func (DszUpdateSubscriptionPlanId) DszUpdateSubscriptionPlan(ctx context.Context, api *Api) (int, error) {
+func (DatasetUpdateSubscriptionPlanId) DatasetUpdateSubscriptionPlan(ctx context.Context, api *Api) (int, error) {
 	panic("DszUpdateSubscriptionPlan not implemented: run 'go generate ./...'")
 }

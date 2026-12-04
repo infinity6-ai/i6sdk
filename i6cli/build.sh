@@ -121,10 +121,6 @@ function cmd_release_prepare() {
     true
 }
 
-function cmd_release() {
-    cmd_bundle
-}
-
 function cmd_run() {
     go run . "$@"
 }

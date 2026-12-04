@@ -12,7 +12,7 @@ import (
 func (d *Api) ApiSpec() apiz.ApiSpec {
 	spec := d.ApiRoute()
 	if spec.Id == "" {
-		spec.Id = "dsz-update-payment-auto-renew"
+		spec.Id = "dataset-update-payment-auto-renew"
 	}
 	origDesc := spec.Desc
 	spec.Desc = func() *schemaz.Desc {

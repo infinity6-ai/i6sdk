@@ -35,9 +35,6 @@ func New(ctx context.Context) *cobra.Command {
 
 			modelName := args[0]
 			version := versionFlag
-			if version == "" {
-				version = "v1"
-			}
 
 			profile, _ := cmd.Flags().GetString("profile")
 			cli, err := cliconfig.NewClient(profile, c)
@@ -54,7 +51,7 @@ func New(ctx context.Context) *cobra.Command {
 				},
 			}
 
-			code, err := cli.Apis().TfzModelMetadata(c, api)
+			code, err := cli.Apis().Tf().ModelMetadata(c, api)
 			if err != nil {
 				return exitcode.Wrap(exitcode.FromHttpStatus(code), fmt.Errorf("failed to get model metadata for %s/%s: %w", modelName, version, err))
 			}
@@ -103,7 +100,7 @@ func New(ctx context.Context) *cobra.Command {
 		},
 	}
 
-	cmd.Flags().StringVar(&versionFlag, "version", "v1", "Model version (default: v1)")
+	cmd.Flags().StringVar(&versionFlag, "version", "", "Model version")
 
 	return cmd
 }

@@ -27,5 +27,5 @@ func TestUnitDszUpdateSubscriptionPlanApi(t *testing.T) {
 	require.Equal(t, api.Req.Params.Dataset, apiCopy.Req.Params.Dataset)
 
 	spec := api.ApiSpec()
-	require.Equal(t, "dsz-update-subscription-plan", spec.Id)
+	require.Equal(t, "dataset-update-subscription-plan", spec.Id)
 }

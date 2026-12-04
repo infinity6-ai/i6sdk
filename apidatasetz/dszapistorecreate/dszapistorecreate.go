@@ -1,4 +1,4 @@
-//go:generate go run ../../mold schemagen .
+//go:generate go run -C ../../mold . schemagen
 package dszapistorecreate
 
 import (
@@ -47,8 +47,8 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 	}
 }
 
-type DszCreateStoreId struct{}
+type DatasetCreateStoreId struct{}
 
-func (DszCreateStoreId) DszCreateStore(ctx context.Context, api *Api) (int, error) {
+func (DatasetCreateStoreId) DatasetCreateStore(ctx context.Context, api *Api) (int, error) {
 	panic("DszCreateStore not implemented: run 'go generate ./...'")
 }

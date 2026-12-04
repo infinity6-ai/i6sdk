@@ -12,7 +12,7 @@ import (
 func (d *Api) ApiSpec() apiz.ApiSpec {
 	spec := d.ApiRoute()
 	if spec.Id == "" {
-		spec.Id = "dsz-list-stores"
+		spec.Id = "dataset-list-stores"
 	}
 	origDesc := spec.Desc
 	spec.Desc = func() *schemaz.Desc {

@@ -51,10 +51,10 @@ func TestUnitWrite(t *testing.T) {
 			in: []*moldsdkfunc.SdkFunc{parsed},
 			mustContain: []string{
 				"class SdkFuncs:",
-				"def product_relevance_fashion_fbt_v1(",
-				"req: sdkFuncProductRelevanceFashionFbtReq,",
-				"select_results: Optional[Callable[[sdkFuncProductRelevanceFashionFbtReq, sdkFuncProductRelevanceFashionFbtOutput], sdkFuncProductRelevanceFashionFbtSelected]] = None,",
-				") -> sdkFuncProductRelevanceFashionFbtSelected:",
+				"def relevance_fashion_fbt_v1(",
+				"req: sdkFuncRelevanceFashionFbtReq,",
+				"select_results: Optional[Callable[[sdkFuncRelevanceFashionFbtReq, sdkFuncRelevanceFashionFbtOutput], sdkFuncRelevanceFashionFbtSelected]] = None,",
+				") -> sdkFuncRelevanceFashionFbtSelected:",
 				"Get Bought Together",
 				"\"model_name\": \"relevance-fashion-fbt\",",
 				"partitions[\"version\"] = \"v1\"",
@@ -69,11 +69,11 @@ func TestUnitWrite(t *testing.T) {
 			in: []*moldsdkfunc.SdkFunc{parsed},
 			mustContain: []string{
 				"class SdkFuncs:",
-				"def product_relevance_fashion_dash_funnel_v1(",
-				"req: sdkFuncProductRelevanceFashionDashFunnelReq,",
-				") -> sdkFuncProductRelevanceFashionDashFunnelOutput:",
+				"def relevance_fashion_dash_funnel_v1(",
+				"req: sdkFuncRelevanceFashionDashFunnelReq,",
+				") -> sdkFuncRelevanceFashionDashFunnelOutput:",
 				"dash = self._services.dash()",
-				"\"dash_name\": \"product-relevance-fashion-dash-funnel\",",
+				"\"dash_name\": \"relevance-fashion-dash-funnel\",",
 			},
 		})
 	})
@@ -88,16 +88,16 @@ func TestUnitExtractTypedefs(t *testing.T) {
 
 	var hasReq, hasResp, hasSelected, hasEnriched bool
 	for _, td := range allTds {
-		if td.Head.Name == "sdkFuncProductRelevanceFashionFbtReq" {
+		if td.Head.Name == "sdkFuncRelevanceFashionFbtReq" {
 			hasReq = true
 		}
-		if td.Head.Name == "sdkFuncProductRelevanceFashionFbtResp" {
+		if td.Head.Name == "sdkFuncRelevanceFashionFbtResp" {
 			hasResp = true
 		}
-		if td.Head.Name == "sdkFuncProductRelevanceFashionFbtSelected" {
+		if td.Head.Name == "sdkFuncRelevanceFashionFbtSelected" {
 			hasSelected = true
 		}
-		if td.Head.Name == "sdkFuncProductRelevanceFashionFbtOutputResultsElementSkusElementEnriched" {
+		if td.Head.Name == "sdkFuncRelevanceFashionFbtOutputResultsElementSkusElementEnriched" {
 			hasEnriched = true
 		}
 	}

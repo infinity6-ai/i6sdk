@@ -21,6 +21,9 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/solution"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/grants"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/reqsign"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/tokenz/tokenzaccess"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/tokenz/tokenzingest"
 	"github.com/infinity6-ai/i6sdk/sdkgo/tokenstore"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
@@ -941,4 +944,16 @@ func parseEd25519PrivateKey(keyInput string) (ed25519.PrivateKey, error) {
 
 	return nil, fmt.Errorf("invalid ed25519 private key length: expected %d (seed) or %d bytes, got %d",
 		ed25519.SeedSize, ed25519.PrivateKeySize, len(rawBytes))
+}
+
+// Execute runs a tokens workflow function.
+func (m *Manager) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
+	switch f := fn.(type) {
+	case *tokenzaccess.Func:
+		return m.executeTokensAccess(ctx, f)
+	case *tokenzingest.Func:
+		return m.executeTokensIngest(ctx, f)
+	default:
+		return 400, fmt.Errorf("tokens: unsupported sdkfunc type %T (id %q)", fn, fn.SdkFuncSpec().Id)
+	}
 }

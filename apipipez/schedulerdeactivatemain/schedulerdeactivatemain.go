@@ -1,4 +1,4 @@
-//go:generate go run ../../mold schemagen .
+//go:generate go run -C ../../mold . schemagen
 package schedulerdeactivatemain
 
 import (
@@ -57,8 +57,8 @@ func (d *Api) Pipe() pipez.Pipe {
 	return d.Req.Payload
 }
 
-type PipezSchedulerDeactivateRelevanceFashionRelevanceFashionMainId struct{}
+type PipeSchedulerDeactivateRelevanceFashionRelevanceFashionMainId struct{}
 
-func (PipezSchedulerDeactivateRelevanceFashionRelevanceFashionMainId) PipezSchedulerDeactivateRelevanceFashionRelevanceFashionMain(ctx context.Context, api *Api) (int, error) {
+func (PipeSchedulerDeactivateRelevanceFashionRelevanceFashionMainId) PipeSchedulerDeactivateRelevanceFashionRelevanceFashionMain(ctx context.Context, api *Api) (int, error) {
 	panic("PipezSchedulerDeactivateRelevanceFashionRelevanceFashionMain not implemented: run 'go generate ./...'")
 }

@@ -74,6 +74,42 @@ graph TD
 
 ---
 
+## Two-Pillar Grand Unified Architecture
+
+The SDK ecosystem is organized around two complementary, fully symmetric architectural pillars:
+
+1. **`Apis()` — Stateless HTTP RPC Transport**:
+   Direct, type-safe access to Infinity6 platform backend microservices (`User`, `Dataset`, `Ingest`, `Pipe`, `Tf`).
+   - Go: `sdk.Apis().User().AuthMe(...)`
+   - Python: `sdk.apis.user.auth_me(...)`
+   - Web/JS: `sdk.apis.user.authMe(...)`
+   - CLI: `i6 apis user call auth-me`
+
+2. **`Funcs()` — Universal Stateful Capability Engine**:
+   Introspectable, portable execution contracts combining local caching, SQLite storage, cryptography, and server orchestration:
+   - **`Infer`**: Generic model scoring pipeline and tensor metadata inspection (`sdk.Funcs().Infer().Run(...)`, `Metadata(...)`).
+   - **`Dash`**: Analytical queries against local SQLite dashboard bundles (`sdk.Funcs().Dash().Query(...)`).
+   - **`Ingest`**: Parallel multi-stream file and record streaming into the lake (`sdk.Funcs().Ingest().Upload(...)`).
+   - **`Tokens`**: Silent background token refresh, caching, and attenuation (`sdk.Funcs().Tokens().Access(...)`, `Ingest(...)`).
+   - **`Auth`**: PKCE OAuth2 authentication, signup, session revocation, and profile metadata (`sdk.Funcs().Auth().SignIn(...)`, `SignOut(...)`, `Me(...)`).
+   - **`Relevance`**: Specialized retail recommendation pipelines and dashboard funnels (`sdk.Funcs().Relevance().FashionFbtV1(...)`).
+
+Every function across all groups is introspectable with zero-codegen in the CLI (`i6 funcs list`, `describe`, `sample`, `call`), as well as via the hierarchical `i6 beta` interface:
+
+```bash
+# Hierarchical Next-Generation CLI (i6 beta)
+i6 beta funcs <group> <action> [call|describe|sample]
+i6 beta apis <group> <endpoint> [call|describe|sample]
+
+# Examples:
+i6 beta funcs infer run --format json
+i6 beta funcs auth sign-out
+i6 beta apis user auth-me describe
+i6 beta apis dataset list-datasets sample
+```
+
+---
+
 ## Explicit Envelope Architecture
 
 Every API definition across `apiuserz/`, `apidatasetz/`, `apiingestz/`, `apipipez/`, and `apitfz/` is standardized around explicit request and response envelopes:

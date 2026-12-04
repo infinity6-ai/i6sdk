@@ -1,4 +1,4 @@
-//go:generate go run ../../mold schemagen .
+//go:generate go run -C ../../mold . schemagen
 package ingestzapigeturl
 
 import (
@@ -66,8 +66,8 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 	}
 }
 
-type IngestzGetUrlId struct{}
+type IngestGetUrlId struct{}
 
-func (IngestzGetUrlId) IngestzGetUrl(ctx context.Context, api *Api) (int, error) {
+func (IngestGetUrlId) IngestGetUrl(ctx context.Context, api *Api) (int, error) {
 	panic("IngestzGetUrl not implemented: run 'go generate ./...'")
 }

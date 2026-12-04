@@ -1,4 +1,4 @@
-//go:generate go run ../../mold schemagen .
+//go:generate go run -C ../../mold . schemagen
 package pipezstartmain
 
 import (
@@ -56,9 +56,9 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 	}
 }
 
-type PipezStartRelevanceFashionRelevanceFashionMainId struct{}
+type PipeStartRelevanceFashionRelevanceFashionMainId struct{}
 
-func (PipezStartRelevanceFashionRelevanceFashionMainId) PipezStartRelevanceFashionRelevanceFashionMain(ctx context.Context, api *Api) (int, error) {
+func (PipeStartRelevanceFashionRelevanceFashionMainId) PipeStartRelevanceFashionRelevanceFashionMain(ctx context.Context, api *Api) (int, error) {
 	panic("PipezStartRelevanceFashionRelevanceFashionMain not implemented: run 'go generate ./...'")
 }
 

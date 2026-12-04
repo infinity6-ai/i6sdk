@@ -107,6 +107,11 @@ func mergeAmpersandPairs(target map[string]any, items []string) {
 
 // New constructs the 'call' command under 'i6 apis'.
 func New(ctx context.Context) *cobra.Command {
+	return NewCallCmd(ctx, "")
+}
+
+// NewCallCmd constructs the 'call' command optionally pre-bound to a specific API ID.
+func NewCallCmd(ctx context.Context, defaultApiId string) *cobra.Command {
 	var (
 		datasetFlag     string
 		paramsFlags     []string
@@ -119,21 +124,32 @@ func New(ctx context.Context) *cobra.Command {
 		reqJsonFlag     string
 	)
 
+	useStr := "call <api-id>"
+	if defaultApiId != "" {
+		useStr = "call"
+	}
+
 	cmd := &cobra.Command{
-		Use:   "call <api-id>",
+		Use:   useStr,
 		Short: "Directly invoke a platform RPC endpoint",
 		Long: `Dynamically dispatches any registered HTTP API endpoint through the SDK invoker,
 automatically resolving target service, path parameters, and authorization tokens.`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
-		Args:          cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c := cmd.Context()
 			if c == nil {
 				c = ctx
 			}
 
-			apiId := args[0]
+			apiId := defaultApiId
+			if len(args) > 0 {
+				apiId = args[0]
+			}
+			if apiId == "" {
+				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("api id is required"))
+			}
+
 			template, err := findApi(apiId)
 			if err != nil {
 				return exitcode.Wrap(exitcode.NotFound, err)
@@ -145,6 +161,11 @@ automatically resolving target service, path parameters, and authorization token
 
 			profile, _ := cmd.Flags().GetString("profile")
 			cfg, err := cliconfig.ResolveConfig(profile, c)
+			if err != nil {
+				return err
+			}
+
+			cli, err := cliconfig.NewClient(profile, c)
 			if err != nil {
 				return err
 			}
@@ -227,6 +248,14 @@ automatically resolving target service, path parameters, and authorization token
 				}
 				pathParams["dataset"] = ds
 			}
+			if (strings.Contains(spec.Path, "{userId}") || strings.Contains(spec.Path, "{user_id}")) &&
+				pathParams["userId"] == nil && pathParams["user_id"] == nil {
+				ut, err := cli.Tokens().GetUserToken(c)
+				if err == nil && ut != nil && ut.UserId != "" {
+					pathParams["userId"] = ut.UserId
+					pathParams["user_id"] = ut.UserId
+				}
+			}
 			if len(pathParams) > 0 && refs.PathParams != nil {
 				paramBytes, err := json.Marshal(pathParams)
 				if err != nil {
@@ -268,11 +297,6 @@ automatically resolving target service, path parameters, and authorization token
 				if _, err := jsonz.Parse([]byte(rawBody), refs.ReqBody); err != nil {
 					return exitcode.Wrap(exitcode.Usage, fmt.Errorf("failed to populate request body: %w", err))
 				}
-			}
-
-			cli, err := cliconfig.NewClient(profile, c)
-			if err != nil {
-				return err
 			}
 
 			code, err := cli.Apis().Invoker(c, api)

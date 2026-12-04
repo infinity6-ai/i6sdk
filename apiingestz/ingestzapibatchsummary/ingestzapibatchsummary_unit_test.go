@@ -60,6 +60,6 @@ func TestUnitIngestzBatchSummaryApi(t *testing.T) {
 	require.Equal(t, api.Resp.Payload.ColumnSummaries[0].NullCount, api2.Resp.Payload.ColumnSummaries[0].NullCount)
 
 	spec := api.ApiSpec()
-	require.Equal(t, "ingestz-last-batch-summary", spec.Id)
+	require.Equal(t, "ingest-last-batch-summary", spec.Id)
 	require.Equal(t, "Get Last Successful Ingestion Data Summary", spec.Desc().Name)
 }

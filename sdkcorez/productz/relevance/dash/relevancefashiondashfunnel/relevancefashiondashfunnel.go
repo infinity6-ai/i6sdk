@@ -1,4 +1,4 @@
-//go:generate go run ../../../../../mold schemagen .
+//go:generate go run -C ../../../../../mold . schemagen
 package relevancefashiondashfunnel
 
 import (
@@ -71,8 +71,8 @@ func (d *Func) SdkFuncRoute() sdkfuncz.Spec {
 	}
 }
 
-type ProductRelevanceFashionDashFunnelV1Id struct{}
+type RelevanceFashionDashFunnelV1Id struct{}
 
-func (ProductRelevanceFashionDashFunnelV1Id) ProductRelevanceFashionDashFunnelV1(ctx context.Context, fn *Func) (int, error) {
-	panic("ProductRelevanceFashionDashFunnelV1 not implemented: run 'go generate ./...'")
+func (RelevanceFashionDashFunnelV1Id) RelevanceFashionDashFunnelV1(ctx context.Context, fn *Func) (int, error) {
+	panic("RelevanceFashionDashFunnelV1 not implemented: run 'go generate ./...'")
 }

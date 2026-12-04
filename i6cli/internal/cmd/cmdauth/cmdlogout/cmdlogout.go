@@ -5,7 +5,6 @@ import (
 	"fmt"
 
 	"github.com/infinity6-ai/gox/commonz/logz"
-	"github.com/infinity6-ai/i6sdk/apiuserz/userapiauthlogout"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
 	"github.com/spf13/cobra"
 )
@@ -37,19 +36,9 @@ and clears all cached tokens and credentials from the active profile's tokens.db
 				return err
 			}
 
-			// If active human session exists, notify server to revoke refresh token
-			ut, _ := cli.Tokens().GetUserToken(c)
-			if ut != nil && ut.UserRefreshToken != "" {
-				logoutApi := &userapiauthlogout.Api{
-					Req: &userapiauthlogout.Req{
-						Payload: &userapiauthlogout.ReqPayload{
-							RefreshToken: ut.UserRefreshToken,
-						},
-					},
-				}
-				if _, err := cli.Apis().UserAuthLogout(c, logoutApi); err != nil {
-					logger.Debug(c, "logout-server-error", map[string]any{"err": err.Error()})
-				}
+			// Revoke session on server and remove stored credentials via Auth client
+			if err := cli.Auth().SignOut(c); err != nil {
+				logger.Debug(c, "logout-server-error", map[string]any{"err": err.Error()})
 			}
 
 			// Clear all tokens from the local store

@@ -1,4 +1,4 @@
-//go:generate go run ../../mold schemagen .
+//go:generate go run -C ../../mold . schemagen
 package pipezstartbatchingest
 
 import (
@@ -66,9 +66,9 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 	}
 }
 
-type PipezStartRelevanceFashionRelevanceFashionBatchIngestId struct{}
+type PipeStartRelevanceFashionRelevanceFashionBatchIngestId struct{}
 
-func (PipezStartRelevanceFashionRelevanceFashionBatchIngestId) PipezStartRelevanceFashionRelevanceFashionBatchIngest(ctx context.Context, api *Api) (int, error) {
+func (PipeStartRelevanceFashionRelevanceFashionBatchIngestId) PipeStartRelevanceFashionRelevanceFashionBatchIngest(ctx context.Context, api *Api) (int, error) {
 	panic("PipezStartRelevanceFashionRelevanceFashionBatchIngest not implemented: run 'go generate ./...'")
 }
 

@@ -1,4 +1,4 @@
-//go:generate go run ../../mold schemagen .
+//go:generate go run -C ../../mold . schemagen
 package dszapistoredisplaylist
 
 import (
@@ -62,8 +62,8 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 	}
 }
 
-type DszStoreDisplayListId struct{}
+type DatasetStoreDisplayListId struct{}
 
-func (DszStoreDisplayListId) DszStoreDisplayList(ctx context.Context, api *Api) (int, error) {
+func (DatasetStoreDisplayListId) DatasetStoreDisplayList(ctx context.Context, api *Api) (int, error) {
 	panic("DszStoreDisplayList not implemented: run 'go generate ./...'")
 }

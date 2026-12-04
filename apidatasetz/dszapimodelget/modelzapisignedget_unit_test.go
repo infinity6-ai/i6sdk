@@ -37,5 +37,5 @@ func TestUnitDszModelGetApi(t *testing.T) {
 	require.Equal(t, api.Req.Params.ModelName, apiCopy.Req.Params.ModelName)
 
 	spec := api.ApiSpec()
-	require.Equal(t, "dsz-model-get", spec.Id)
+	require.Equal(t, "dataset-model-get", spec.Id)
 }

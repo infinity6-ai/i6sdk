@@ -10,10 +10,11 @@ import (
 	"github.com/infinity6-ai/gox/routez/apispecz"
 	"github.com/infinity6-ai/gox/routez/apiz"
 	"github.com/infinity6-ai/gox/schemaz/schemamold"
-	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
+	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsschema"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/speclabels/speclabeltokentype"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/spf13/cobra"
 )
 
@@ -61,15 +62,31 @@ func resolveService(path string) string {
 
 // New constructs the 'describe' command under 'i6 apis'.
 func New(ctx context.Context) *cobra.Command {
+	return NewDescribeCmd(ctx, "")
+}
+
+// NewDescribeCmd constructs the 'describe' command optionally pre-bound to a specific API ID.
+func NewDescribeCmd(ctx context.Context, defaultApiId string) *cobra.Command {
+	useStr := "describe <api-id>"
+	if defaultApiId != "" {
+		useStr = "describe"
+	}
+
 	cmd := &cobra.Command{
-		Use:   "describe <api-id>",
+		Use:   useStr,
 		Short: "Describe a platform RPC endpoint and its schemas",
 		Long:  `Inspects HTTP method, path, parameter schema, header expectations, and body payload schema.`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
-		Args:          cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			apiId := args[0]
+			apiId := defaultApiId
+			if len(args) > 0 {
+				apiId = args[0]
+			}
+			if apiId == "" {
+				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("api id is required"))
+			}
+
 			api, err := findApi(apiId)
 			if err != nil {
 				return exitcode.Wrap(exitcode.NotFound, err)
@@ -142,7 +159,7 @@ func New(ctx context.Context) *cobra.Command {
 				c = ctx
 			}
 
-			parser := apispecz.New(schemamold.New())
+			parser := apispecz.New(forgejsschema.NewSdk())
 			parsed := parser.ParseApi(c, api)
 
 			var jsdoc strings.Builder

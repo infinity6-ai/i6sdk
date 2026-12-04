@@ -53,24 +53,10 @@ func funcName(apiId string) string {
 }
 
 func cleanFuncNameJs(group, fullCamel string) string {
-	var prefixes []string
-	switch group {
-	case "user":
-		prefixes = []string{"user"}
-	case "dataset":
-		prefixes = []string{"dsz"}
-	case "ingest":
-		prefixes = []string{"ingestz"}
-	case "pipe":
-		prefixes = []string{"pipez"}
-	case "tf":
-		prefixes = []string{"tfz"}
-	}
-	for _, p := range prefixes {
-		if strings.HasPrefix(fullCamel, p) && len(fullCamel) > len(p) {
-			rest := fullCamel[len(p):]
-			return strings.ToLower(rest[0:1]) + rest[1:]
-		}
+	grpPrefix := strings.ToLower(group)
+	if strings.HasPrefix(strings.ToLower(fullCamel), grpPrefix) && len(fullCamel) > len(grpPrefix) {
+		rest := fullCamel[len(grpPrefix):]
+		return strings.ToLower(rest[0:1]) + rest[1:]
 	}
 	return fullCamel
 }

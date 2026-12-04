@@ -1,4 +1,4 @@
-//go:generate go run ../../mold schemagen .
+//go:generate go run -C ../../mold . schemagen
 package tfzapimodelmetadata
 
 import (
@@ -57,8 +57,8 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 	}
 }
 
-type TfzModelMetadataId struct{}
+type TfModelMetadataId struct{}
 
-func (TfzModelMetadataId) TfzModelMetadata(ctx context.Context, api *Api) (int, error) {
+func (TfModelMetadataId) TfModelMetadata(ctx context.Context, api *Api) (int, error) {
 	panic("TfzModelMetadata not implemented: run 'go generate ./...'")
 }

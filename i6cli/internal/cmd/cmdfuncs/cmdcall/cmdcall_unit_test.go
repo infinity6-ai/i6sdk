@@ -30,7 +30,7 @@ func createTestSqliteDb(t *testing.T, dir string) string {
 	_, err = db.Exec(`
 		INSERT INTO namedqueries (name, query) VALUES 
 		(
-			'product-relevance-fashion-dash-funnel', 
+			'relevance-fashion-dash-funnel', 
 			'SELECT json_object("results", json_object("rows", json_array())) AS ret'
 		),
 		('model-relevance-fashion-fbt-input', 'SELECT json_object("tensors", json_array()) AS ret'),
@@ -79,7 +79,7 @@ func TestUnitFuncsCall(t *testing.T) {
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
 		cmd.SetArgs([]string{
-			"product-relevance-fashion-dash-funnel",
+			"relevance-fashion-dash-funnel",
 			"--profile", profile,
 			"--partitions", "store_id=1",
 			"--format", "json",
@@ -159,7 +159,7 @@ func TestUnitFuncsCall(t *testing.T) {
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
 		cmd.SetArgs([]string{
-			"product-relevance-fashion-fbt",
+			"relevance-fashion-fbt",
 			"--profile", profile,
 			"--partitions", "store_id=1",
 			"--input", `{"skus": []}`,
@@ -225,7 +225,7 @@ func TestUnitFuncsCall(t *testing.T) {
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
 		cmd.SetArgs([]string{
-			"product-relevance-fashion-fbt",
+			"relevance-fashion-fbt",
 			"--profile", profile,
 			"--req-json", `{"input": {"dataset": "ds-test", "skus": []}, "partitions": {"store_id": "1"}}`,
 			"--format", "json",
@@ -246,7 +246,7 @@ func TestUnitFuncsCall(t *testing.T) {
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
 		cmd.SetArgs([]string{
-			"product-relevance-fashion-fbt",
+			"relevance-fashion-fbt",
 			"--req-json", `{"input": {}}`,
 			"--input", `{"skus": []}`,
 		})
@@ -254,6 +254,31 @@ func TestUnitFuncsCall(t *testing.T) {
 		err := cmd.ExecuteContext(t.Context())
 		require.Error(t, err)
 		require.Contains(t, err.Error(), "mutually exclusive")
+	})
+
+	t.Run("Executes auth/sign-out without requiring dataset", func(t *testing.T) {
+		tmpDir := t.TempDir()
+		ctx := cliconfig.WithConfigDir(t.Context(), tmpDir)
+		profile := "auth-funcs-profile"
+		require.NoError(t, cliconfig.SaveConfig(profile, &cliconfig.Config{}, ctx))
+
+		cmd := cmdcall.New(ctx)
+		cmd.PersistentFlags().String("profile", profile, "Profile")
+		cmd.PersistentFlags().String("format", "", "Format")
+
+		outBuf := new(bytes.Buffer)
+		cmd.SetOut(outBuf)
+		cmd.SetArgs([]string{
+			"auth/sign-out",
+			"--profile", profile,
+			"--format", "json",
+		})
+
+		err := cmd.ExecuteContext(ctx)
+		require.NoError(t, err)
+
+		out := outBuf.String()
+		require.Contains(t, out, `"ok": true`)
 	})
 }
 

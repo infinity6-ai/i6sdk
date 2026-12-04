@@ -60,10 +60,10 @@ func TestUnitWrite(t *testing.T) {
 				"async fashionFbtV1(req, selectResults, opts) {",
 				"class FuncSamples {",
 				"this.relevance = _wrapCallable(new RelevanceFuncSamples());",
-				"productRelevanceFashionFbtV1() {",
+				"relevanceFashionFbtV1() {",
 				"class SdkFuncs {",
 				"this.relevance = _wrapCallable(new RelevanceFuncs(services));",
-				"async productRelevanceFashionFbtV1(req, selectResults, opts) {",
+				"async relevanceFashionFbtV1(req, selectResults, opts) {",
 				"export { SdkFuncs, FuncSamples, RelevanceFuncs, RelevanceFuncSamples };",
 			},
 		})
@@ -72,22 +72,22 @@ func TestUnitWrite(t *testing.T) {
 	t.Run("with gotyp in input and output", func(t *testing.T) {
 		fn := &moldsdkfunc.SdkFunc{
 			Spec: moldsdkfunc.SdkFuncSpec{
-				Id:      "product-relevance-fashion-fbt",
-				CamelId: "sdkFuncProductRelevanceFashionFbt",
+				Id:      "relevance-fashion-fbt",
+				CamelId: "sdkFuncRelevanceFashionFbt",
 				Version: "v1",
 				Typ:     sdkfuncz.TypClientInfer,
 			},
 			Req: moldsdkfunc.Req{
 				Input: typeastz.Typedef{
-					Head: &typeastz.Tuple{Typ: "sdkFuncProductRelevanceFashionFbtInput", GoTyp: "models.CustomInput", Name: "input"},
+					Head: &typeastz.Tuple{Typ: "sdkFuncRelevanceFashionFbtInput", GoTyp: "models.CustomInput", Name: "input"},
 				},
 				Partitions: typeastz.Typedef{
-					Head: &typeastz.Tuple{Typ: "sdkFuncProductRelevanceFashionFbtPartitions", GoTyp: "models.CustomPartitions", Name: "partitions"},
+					Head: &typeastz.Tuple{Typ: "sdkFuncRelevanceFashionFbtPartitions", GoTyp: "models.CustomPartitions", Name: "partitions"},
 				},
 			},
 			Resp: moldsdkfunc.Resp{
 				Output: typeastz.Typedef{
-					Head: &typeastz.Tuple{Typ: "sdkFuncProductRelevanceFashionFbtOutput", GoTyp: "models.CustomOutput", Name: "output"},
+					Head: &typeastz.Tuple{Typ: "sdkFuncRelevanceFashionFbtOutput", GoTyp: "models.CustomOutput", Name: "output"},
 				},
 			},
 		}
@@ -97,7 +97,7 @@ func TestUnitWrite(t *testing.T) {
 		require.Len(t, allTds, 4) // req, resp, enriched, selected
 		var reqTd *typeastz.Typedef
 		for _, td := range allTds {
-			if td.Head.Name == "sdkFuncProductRelevanceFashionFbtReq" {
+			if td.Head.Name == "sdkFuncRelevanceFashionFbtReq" {
 				reqTd = td
 				break
 			}
@@ -117,7 +117,7 @@ func TestUnitWrite(t *testing.T) {
 				"class RelevanceFuncs {",
 				"async fashionFbtV1(req, selectResults, opts) {",
 				"class SdkFuncs {",
-				"async productRelevanceFashionFbtV1(req, selectResults, opts) {",
+				"async relevanceFashionFbtV1(req, selectResults, opts) {",
 			},
 		})
 	})
@@ -146,7 +146,7 @@ func TestUnitWrite(t *testing.T) {
 				"class RelevanceFuncs {",
 				"async fashionDashFunnelV1(req, opts) {",
 				"class SdkFuncs {",
-				"async productRelevanceFashionDashFunnelV1(req, opts) {",
+				"async relevanceFashionDashFunnelV1(req, opts) {",
 			},
 		})
 	})
@@ -161,7 +161,7 @@ func TestUnitWrite(t *testing.T) {
 				"class RelevanceFuncs {",
 				"async fashionDashListShowcaseCategoriesV1(req, opts) {",
 				"class SdkFuncs {",
-				"async productRelevanceFashionDashListShowcaseCategoriesV1(req, opts) {",
+				"async relevanceFashionDashListShowcaseCategoriesV1(req, opts) {",
 			},
 		})
 	})

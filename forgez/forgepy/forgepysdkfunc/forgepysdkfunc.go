@@ -129,9 +129,12 @@ func funcName(funcId string, version string) string {
 }
 
 func cleanFuncMethodName(group, fullSnake string) string {
-	prefix := "product_" + group + "_"
-	if strings.HasPrefix(fullSnake, prefix) && len(fullSnake) > len(prefix) {
-		return fullSnake[len(prefix):]
+	grpPrefix := group + "_"
+	if strings.HasPrefix(fullSnake, grpPrefix) && len(fullSnake) > len(grpPrefix) {
+		fullSnake = fullSnake[len(grpPrefix):]
+		if group != "relevance" {
+			fullSnake = strings.TrimSuffix(fullSnake, "_v1")
+		}
 	}
 	return fullSnake
 }
@@ -372,44 +375,58 @@ func writeFuncDeclWithName(b *strings.Builder, fn *moldsdkfunc.SdkFunc, methodNa
 		writeln(&decl, "    \"\"\"%s\"\"\"", strings.Join(docLines, "\n\n    "))
 	}
 
-	modelName, ok := strings.CutPrefix(fn.Spec.Id, "product-")
-	checker.True(ok, "id does not start with 'product-': %s", fn.Spec.Id)
+	modelName := strings.TrimPrefix(fn.Spec.Id, "product-")
 
 	switch fn.Spec.Typ {
 	case sdkfuncz.TypClientInfer:
-		eventApi := "none"
-		if fn.Spec.EventApi != "" {
-			eventApi = toSnakeCase(camelz.P(fn.Spec.EventApi).P())
+		if fn.Spec.Id == "infer-metadata" {
+			writeln(&decl, "    infer = self._services.infer()")
+			writeln(&decl, "    req_input = req.get(\"input\") or {}")
+			writeln(&decl, "    partitions = dict(req.get(\"partitions\") or {})")
+			writeln(&decl, "    return infer.metadata(req_input.get(\"model_name\"), partitions.get(\"version\", \"v1\"))")
+		} else {
+			eventApi := "none"
+			if fn.Spec.EventApi != "" {
+				eventApi = toSnakeCase(camelz.P(fn.Spec.EventApi).P())
+			}
+			writeln(&decl, "    infer = self._services.infer()")
+			writeln(&decl, "    req_input = req.get(\"input\") or {}")
+			writeln(&decl, "    partitions = dict(req.get(\"partitions\") or {})")
+			if fn.Spec.Version != "" {
+				writeln(&decl, "    partitions[\"version\"] = %q", fn.Spec.Version)
+			}
+			modelLiteral := fmt.Sprintf("%q", modelName)
+			if fn.Spec.Id == "infer-run" {
+				modelLiteral = fmt.Sprintf("req_input.get(\"model_name\", %q)", modelName)
+			}
+			writeln(&decl, "    results = infer.run({")
+			writeln(&decl, "        \"dataset\": req_input.get(\"dataset\"),")
+			writeln(&decl, "        \"model_name\": %s,", modelLiteral)
+			writeln(&decl, "        \"params\": req_input.get(\"params\", req_input),")
+			writeln(&decl, "        \"partitions\": partitions,")
+			writeln(&decl, "        \"session_id\": req_input.get(\"session_id\"),")
+			writeln(&decl, "        \"user_id\": req_input.get(\"user_id\"),")
+			writeln(&decl, "        \"event_api\": %q,", eventApi)
+			writeln(&decl, "        \"service_options\": opts,")
+			writeln(&decl, "    })")
+			if fn.Spec.Id == "infer-run" {
+				writeln(&decl, "    return results")
+			} else {
+				writeln(&decl, "    return infer.select_results({")
+				writeln(&decl, "        \"dataset\": req_input.get(\"dataset\"),")
+				writeln(&decl, "        \"model_name\": %s,", modelLiteral)
+				writeln(&decl, "        \"partitions\": partitions,")
+				writeln(&decl, "        \"req\": req,")
+				writeln(&decl, "        \"results\": results,")
+				writeln(&decl, "        \"rec_id\": results.get(\"rec_id\") if isinstance(results, dict) else getattr(results, \"rec_id\", None),")
+				writeln(&decl, "        \"session_id\": req_input.get(\"session_id\"),")
+				writeln(&decl, "        \"user_id\": req_input.get(\"user_id\"),")
+				writeln(&decl, "        \"event_api\": %q,", eventApi)
+				writeln(&decl, "        \"select_results\": select_results,")
+				writeln(&decl, "        \"service_options\": opts,")
+				writeln(&decl, "    })")
+			}
 		}
-		writeln(&decl, "    infer = self._services.infer()")
-		writeln(&decl, "    req_input = req.get(\"input\") or {}")
-		writeln(&decl, "    partitions = dict(req.get(\"partitions\") or {})")
-		if fn.Spec.Version != "" {
-			writeln(&decl, "    partitions[\"version\"] = %q", fn.Spec.Version)
-		}
-		writeln(&decl, "    results = infer.run({")
-		writeln(&decl, "        \"dataset\": req_input.get(\"dataset\"),")
-		writeln(&decl, "        \"model_name\": %q,", modelName)
-		writeln(&decl, "        \"params\": req_input,")
-		writeln(&decl, "        \"partitions\": partitions,")
-		writeln(&decl, "        \"session_id\": req_input.get(\"session_id\"),")
-		writeln(&decl, "        \"user_id\": req_input.get(\"user_id\"),")
-		writeln(&decl, "        \"event_api\": %q,", eventApi)
-		writeln(&decl, "        \"service_options\": opts,")
-		writeln(&decl, "    })")
-		writeln(&decl, "    return infer.select_results({")
-		writeln(&decl, "        \"dataset\": req_input.get(\"dataset\"),")
-		writeln(&decl, "        \"model_name\": %q,", modelName)
-		writeln(&decl, "        \"partitions\": partitions,")
-		writeln(&decl, "        \"req\": req,")
-		writeln(&decl, "        \"results\": results,")
-		writeln(&decl, "        \"rec_id\": results.get(\"rec_id\") if isinstance(results, dict) else getattr(results, \"rec_id\", None),")
-		writeln(&decl, "        \"session_id\": req_input.get(\"session_id\"),")
-		writeln(&decl, "        \"user_id\": req_input.get(\"user_id\"),")
-		writeln(&decl, "        \"event_api\": %q,", eventApi)
-		writeln(&decl, "        \"select_results\": select_results,")
-		writeln(&decl, "        \"service_options\": opts,")
-		writeln(&decl, "    })")
 	case sdkfuncz.TypClientQuery:
 		writeln(&decl, "    dash = self._services.dash()")
 		writeln(&decl, "    req_input = req.get(\"input\") or {}")
@@ -417,19 +434,63 @@ func writeFuncDeclWithName(b *strings.Builder, fn *moldsdkfunc.SdkFunc, methodNa
 		if fn.Spec.Version != "" {
 			writeln(&decl, "    partitions[\"version\"] = %q", fn.Spec.Version)
 		}
+		dashLiteral := fmt.Sprintf("%q", fn.Spec.Id)
+		if fn.Spec.Id == "dash-query" {
+			dashLiteral = fmt.Sprintf("req_input.get(\"dash_name\", %q)", fn.Spec.Id)
+		}
 		writeln(&decl, "    query_opts: Dict[str, Any] = {")
 		writeln(&decl, "        \"dataset\": req_input.get(\"dataset\"),")
-		writeln(&decl, "        \"dash_name\": %q,", fn.Spec.Id)
+		writeln(&decl, "        \"dash_name\": %s,", dashLiteral)
 		if fn.Spec.Table != "" {
 			writeln(&decl, "        \"table\": %q,", fn.Spec.Table)
 		}
 		writeln(&decl, "        \"partitions\": partitions,")
 		writeln(&decl, "        \"service_options\": opts,")
 		writeln(&decl, "    }")
-		if hasInputParams(fn) {
-			writeln(&decl, "    query_opts[\"params\"] = req_input")
+		if hasInputParams(fn) || fn.Spec.Id == "dash-query" {
+			writeln(&decl, "    query_opts[\"params\"] = req_input.get(\"params\", req_input)")
 		}
 		writeln(&decl, "    return dash.query(query_opts)")
+	case sdkfuncz.TypClientIngest:
+		writeln(&decl, "    ingest = self._services.ingest()")
+		writeln(&decl, "    req_input = req.get(\"input\") or {}")
+		writeln(&decl, "    partitions = dict(req.get(\"partitions\") or {})")
+		writeln(&decl, "    return ingest.upload({")
+		writeln(&decl, "        \"dataset\": req_input.get(\"dataset\"),")
+		writeln(&decl, "        \"table\": req_input.get(\"table\"),")
+		writeln(&decl, "        \"file\": req_input.get(\"file\"),")
+		writeln(&decl, "        \"records\": req_input.get(\"records\"),")
+		writeln(&decl, "        \"partitions\": partitions,")
+		writeln(&decl, "    })")
+	case sdkfuncz.TypClientTokens:
+		writeln(&decl, "    tokens = self._services.tokens()")
+		writeln(&decl, "    req_input = req.get(\"input\") or {}")
+		if fn.Spec.Id == "tokens-access" {
+			writeln(&decl, "    tok = tokens.get_valid_access_token(skew_seconds=req_input.get(\"skew_seconds\", 0.0))")
+			writeln(&decl, "    return {\"access_token\": tok}")
+		} else {
+			writeln(&decl, "    tok = tokens.get_valid_dataset_access_token(req_input.get(\"dataset\"))")
+			writeln(&decl, "    return {\"ingest_token\": tok, \"dataset\": req_input.get(\"dataset\")}")
+		}
+	case sdkfuncz.TypClientAuth:
+		writeln(&decl, "    auth = self._services.auth()")
+		writeln(&decl, "    req_input = req.get(\"input\") or {}")
+		switch fn.Spec.Id {
+		case "auth-sign-in":
+			writeln(&decl, "    tok = auth.sign_in(req_input.get(\"email\"), req_input.get(\"password\"))")
+			writeln(&decl, "    return tok.to_dict() if hasattr(tok, \"to_dict\") else {\"user_access_token\": getattr(tok, \"user_access_token\", \"\")}")
+		case "auth-sign-out":
+			writeln(&decl, "    ok = auth.sign_out()")
+			writeln(&decl, "    return {\"ok\": ok}")
+		case "auth-sign-up":
+			writeln(&decl, "    res = auth.sign_up(req_input.get(\"email\"), req_input.get(\"password\"))")
+			writeln(&decl, "    return res if isinstance(res, dict) else {\"status\": getattr(res, \"status\", \"ok\")}")
+		case "auth-me":
+			writeln(&decl, "    me = auth.me()")
+			writeln(&decl, "    return me.to_dict() if hasattr(me, \"to_dict\") else (me or {})")
+		default:
+			writeln(&decl, "    return {}")
+		}
 	default:
 		writeln(&decl, "    return {}")
 	}

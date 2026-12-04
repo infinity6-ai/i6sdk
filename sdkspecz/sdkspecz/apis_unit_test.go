@@ -19,8 +19,8 @@ func TestUnitApis(t *testing.T) {
 	require.NotEmpty(t, apis)
 
 	expectedIds := []string{
-		"dsz-domain-get",
-		"tfz-model-metadata",
+		"dataset-domain-get",
+		"tf-model-metadata",
 		"user-auth-device-code",
 		"user-auth-device-token",
 		"user-auth-exchange",
@@ -85,7 +85,7 @@ func TestUnitSdkApisMethodShadowing(t *testing.T) {
 		},
 	}
 
-	code, err := apis.DszListDatasets(context.Background(), &dszapidatasetlist.Api{})
+	code, err := apis.DatasetListDatasets(context.Background(), &dszapidatasetlist.Api{})
 	require.NoError(t, err)
 	require.Equal(t, 200, code)
 	require.True(t, called)
@@ -143,10 +143,10 @@ func TestUnitSdkApisGroupAccessors(t *testing.T) {
 
 func TestUnitApiGroup(t *testing.T) {
 	require.Equal(t, "user", sdkspecz.ApiGroup("user-auth-me"))
-	require.Equal(t, "dataset", sdkspecz.ApiGroup("dsz-list-datasets"))
-	require.Equal(t, "ingest", sdkspecz.ApiGroup("ingestz-get-url"))
-	require.Equal(t, "pipe", sdkspecz.ApiGroup("pipez-list"))
-	require.Equal(t, "tf", sdkspecz.ApiGroup("tfz-model-predict"))
+	require.Equal(t, "dataset", sdkspecz.ApiGroup("dataset-list-datasets"))
+	require.Equal(t, "ingest", sdkspecz.ApiGroup("ingest-get-url"))
+	require.Equal(t, "pipe", sdkspecz.ApiGroup("pipe-list"))
+	require.Equal(t, "tf", sdkspecz.ApiGroup("tf-model-predict"))
 	require.Equal(t, "", sdkspecz.ApiGroup("non-existent-api"))
 
 	for _, api := range sdkspecz.Apis() {

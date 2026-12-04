@@ -24,13 +24,13 @@ var logger = logz.Create(tlogger(true))
 
 // KnownQueryAliases maps short user-friendly names to canonical query IDs.
 var KnownQueryAliases = map[string]string{
-	"attached-revenue":                      "product-relevance-fashion-dash-attached-revenue",
-	"coverage":                              "product-relevance-fashion-dash-coverage",
-	"display-metrics-status":                "product-relevance-fashion-dash-display-metrics-status",
-	"funnel":                                "product-relevance-fashion-dash-funnel",
-	"impacted-metrics-by-showcase-category": "product-relevance-fashion-dash-impacted-metrics-by-showcase-category",
-	"impacted-metrics-by-sku":               "product-relevance-fashion-dash-impacted-metrics-by-sku",
-	"list-showcase-categories":              "product-relevance-fashion-dash-list-showcase-categories",
+	"attached-revenue":                      "relevance-fashion-dash-attached-revenue",
+	"coverage":                              "relevance-fashion-dash-coverage",
+	"display-metrics-status":                "relevance-fashion-dash-display-metrics-status",
+	"funnel":                                "relevance-fashion-dash-funnel",
+	"impacted-metrics-by-showcase-category": "relevance-fashion-dash-impacted-metrics-by-showcase-category",
+	"impacted-metrics-by-sku":               "relevance-fashion-dash-impacted-metrics-by-sku",
+	"list-showcase-categories":              "relevance-fashion-dash-list-showcase-categories",
 }
 
 // CanonicalQueryName resolves a query alias or returns the normalized name.
@@ -39,8 +39,8 @@ func CanonicalQueryName(name string) string {
 	if canonical, ok := KnownQueryAliases[lower]; ok {
 		return canonical
 	}
-	if !strings.HasPrefix(lower, "product-relevance-fashion-dash-") {
-		candidate := "product-relevance-fashion-dash-" + lower
+	if !strings.HasPrefix(lower, "relevance-fashion-dash-") {
+		candidate := "relevance-fashion-dash-" + lower
 		for _, v := range KnownQueryAliases {
 			if v == candidate {
 				return candidate

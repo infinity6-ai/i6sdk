@@ -62,6 +62,6 @@ func TestUnitPipezListApi(t *testing.T) {
 	require.Equal(t, api.Resp.Payload.Cursor, api2.Resp.Payload.Cursor)
 
 	spec := api.ApiSpec()
-	require.Equal(t, "pipez-list", spec.Id)
+	require.Equal(t, "pipe-list", spec.Id)
 	require.Equal(t, "List Pipelines", spec.Desc().Name)
 }

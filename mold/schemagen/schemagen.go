@@ -57,7 +57,7 @@ func ParseAndGenerate(dir string) ([]byte, string, error) {
 
 	docPkg := doc.New(astPkg, "./", doc.AllDecls)
 
-	typeInfo := collectTypeInfo(astPkg, docPkg)
+	typeInfo := collectTypeInfo(astPkg, docPkg, dir)
 
 	apiStruct, okApi := typeInfo.structs["Api"]
 	funcStruct, okFunc := typeInfo.structs["Func"]
@@ -88,6 +88,7 @@ func ParseAndGenerate(dir string) ([]byte, string, error) {
 }
 
 type typeInfo struct {
+	dir             string
 	structs         map[string]*ast.StructType
 	typeDocs        map[string]string
 	rawTypeDocs     map[string]string
@@ -102,8 +103,9 @@ type typeInfo struct {
 	pkgDoc          string
 }
 
-func collectTypeInfo(pkg *ast.Package, docPkg *doc.Package) *typeInfo {
+func collectTypeInfo(pkg *ast.Package, docPkg *doc.Package, dir string) *typeInfo {
 	info := &typeInfo{
+		dir:         dir,
 		structs:     make(map[string]*ast.StructType),
 		typeDocs:    make(map[string]string),
 		rawTypeDocs: make(map[string]string),

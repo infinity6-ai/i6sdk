@@ -17,6 +17,8 @@ import (
 	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapigeturl"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/laketbnamez"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/ingestz/ingestzupload"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
 
@@ -378,4 +380,14 @@ func (p *progressReader) Read(buf []byte) (int, error) {
 		p.onRead(n)
 	}
 	return n, err
+}
+
+// Execute runs an ingest workflow function through the lake upload pipeline.
+func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
+	switch f := fn.(type) {
+	case *ingestzupload.Func:
+		return c.executeUpload(ctx, f)
+	default:
+		return 400, fmt.Errorf("ingest: unsupported sdkfunc type %T (id %q)", fn, fn.SdkFuncSpec().Id)
+	}
 }

@@ -1,4 +1,4 @@
-//go:generate go run ../../mold schemagen .
+//go:generate go run -C ../../mold . schemagen
 package dszapistripecheckout
 
 import (
@@ -65,8 +65,8 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 	}
 }
 
-type DszStripeCheckoutId struct{}
+type DatasetStripeCheckoutId struct{}
 
-func (DszStripeCheckoutId) DszStripeCheckout(ctx context.Context, api *Api) (int, error) {
+func (DatasetStripeCheckoutId) DatasetStripeCheckout(ctx context.Context, api *Api) (int, error) {
 	panic("DszStripeCheckout not implemented: run 'go generate ./...'")
 }

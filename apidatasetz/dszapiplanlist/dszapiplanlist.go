@@ -1,4 +1,4 @@
-//go:generate go run github.com/infinity6-ai/i6sdk/mold@latest schemagen .
+//go:generate go run -C ../../mold . schemagen
 package dszapiplanlist
 
 import (
@@ -65,8 +65,8 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 	}
 }
 
-type DszListPlansId struct{}
+type DatasetListPlansId struct{}
 
-func (DszListPlansId) DszListPlans(ctx context.Context, api *Api) (int, error) {
+func (DatasetListPlansId) DatasetListPlans(ctx context.Context, api *Api) (int, error) {
 	panic("DszListPlans not implemented: run 'go generate ./...'")
 }

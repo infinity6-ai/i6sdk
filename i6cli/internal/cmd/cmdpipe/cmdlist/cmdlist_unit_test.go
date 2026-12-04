@@ -108,4 +108,41 @@ func TestUnitPipeList(t *testing.T) {
 		out := outBuf.String()
 		require.Equal(t, "pipe-101\npipe-102\n", out)
 	})
+
+	t.Run("Passes solution-domain when provided", func(t *testing.T) {
+		receivedSolutionDomain := ""
+		querySrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.URL.Path == "/api/pipe/dataset/ds-test/list" {
+				receivedSolutionDomain = r.URL.Query().Get("solution_domain")
+				w.Header().Set("Content-Type", "application/json")
+				_ = json.NewEncoder(w).Encode(map[string]any{
+					"pipelines": []*pipez.Pipeline{},
+				})
+				return
+			}
+			http.NotFound(w, r)
+		}))
+		defer querySrv.Close()
+
+		tmpDir := t.TempDir()
+		ctx := cliconfig.WithConfigDir(t.Context(), tmpDir)
+		profile := "pipe-soldomain-profile"
+		require.NoError(t, cliconfig.SaveConfig(profile, &cliconfig.Config{
+			UserzUrl:       querySrv.URL,
+			DecsuiteUrl:    querySrv.URL,
+			DefaultDataset: "ds-test",
+		}, ctx))
+
+		cmd := cmdlist.New(ctx)
+		cmd.PersistentFlags().String("profile", profile, "Profile")
+		cmd.PersistentFlags().String("format", "", "Format")
+
+		outBuf := new(bytes.Buffer)
+		cmd.SetOut(outBuf)
+		cmd.SetArgs([]string{"--profile", profile, "--solution-domain", "relevance_fashion"})
+
+		err := cmd.ExecuteContext(ctx)
+		require.NoError(t, err)
+		require.Equal(t, "relevance_fashion", receivedSolutionDomain)
+	})
 }

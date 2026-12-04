@@ -20,9 +20,9 @@ func TestUnitFuncsList(t *testing.T) {
 		require.NoError(t, err)
 
 		out := outBuf.String()
-		require.Contains(t, out, "product-relevance-fashion-fbt")
+		require.Contains(t, out, "relevance-fashion-fbt")
 		require.Contains(t, out, "client_infer")
-		require.Contains(t, out, "product-relevance-fashion-dash-funnel")
+		require.Contains(t, out, "relevance-fashion-dash-funnel")
 		require.Contains(t, out, "client_query")
 	})
 
@@ -38,8 +38,8 @@ func TestUnitFuncsList(t *testing.T) {
 		require.NoError(t, err)
 
 		out := outBuf.String()
-		require.Contains(t, out, "product-relevance-fashion-fbt")
-		require.NotContains(t, out, "product-relevance-fashion-dash-funnel")
+		require.Contains(t, out, "relevance-fashion-fbt")
+		require.NotContains(t, out, "relevance-fashion-dash-funnel")
 	})
 
 	t.Run("Filters by group relevance", func(t *testing.T) {
@@ -54,8 +54,42 @@ func TestUnitFuncsList(t *testing.T) {
 		require.NoError(t, err)
 
 		out := outBuf.String()
-		require.Contains(t, out, "product-relevance-fashion-fbt")
-		require.Contains(t, out, "product-relevance-fashion-dash-funnel")
+		require.Contains(t, out, "relevance-fashion-fbt")
+		require.Contains(t, out, "relevance-fashion-dash-funnel")
+	})
+
+	t.Run("Filters by group auth", func(t *testing.T) {
+		cmd := cmdlist.New(t.Context())
+		cmd.PersistentFlags().String("format", "", "Format")
+
+		outBuf := new(bytes.Buffer)
+		cmd.SetOut(outBuf)
+		cmd.SetArgs([]string{"--group", "auth"})
+
+		err := cmd.ExecuteContext(t.Context())
+		require.NoError(t, err)
+
+		out := outBuf.String()
+		require.Contains(t, out, "auth-sign-in")
+		require.Contains(t, out, "auth-sign-out")
+		require.NotContains(t, out, "product-relevance-fashion-fbt")
+	})
+
+	t.Run("Filters by group infer", func(t *testing.T) {
+		cmd := cmdlist.New(t.Context())
+		cmd.PersistentFlags().String("format", "", "Format")
+
+		outBuf := new(bytes.Buffer)
+		cmd.SetOut(outBuf)
+		cmd.SetArgs([]string{"--group", "infer"})
+
+		err := cmd.ExecuteContext(t.Context())
+		require.NoError(t, err)
+
+		out := outBuf.String()
+		require.Contains(t, out, "infer-run")
+		require.Contains(t, out, "infer-metadata")
+		require.NotContains(t, out, "auth-sign-in")
 	})
 
 	t.Run("Emits raw IDs in quiet format", func(t *testing.T) {
@@ -70,7 +104,7 @@ func TestUnitFuncsList(t *testing.T) {
 		require.NoError(t, err)
 
 		out := outBuf.String()
-		require.Contains(t, out, "product-relevance-fashion-fbt\n")
-		require.Contains(t, out, "product-relevance-fashion-dash-funnel\n")
+		require.Contains(t, out, "relevance-fashion-fbt\n")
+		require.Contains(t, out, "relevance-fashion-dash-funnel\n")
 	})
 }

@@ -20,15 +20,15 @@ import (
 func expectedFashionFbtSdkFunc() *moldsdkfunc.SdkFunc {
 	return &moldsdkfunc.SdkFunc{
 		Spec: moldsdkfunc.SdkFuncSpec{
-			Id:      "product-relevance-fashion-fbt",
-			CamelId: "sdkFuncProductRelevanceFashionFbt",
+			Id:      "relevance-fashion-fbt",
+			CamelId: "sdkFuncRelevanceFashionFbt",
 			Version: "v1",
 			Desc: &schemaz.Desc{
 				Name:    "Get Bought Together",
 				Summary: "Infers the SKUs frequently bought together with the given SKUs for a store.",
 			},
 			Typ:      sdkfuncz.TypClientInfer,
-			EventApi: "ingestz-event-relevance-fashion-event",
+			EventApi: "ingest-event-relevance-fashion-event",
 		},
 		Typedefs: typeastz.NewTypedefs([]*typeastz.Typedef{
 			{
@@ -47,41 +47,41 @@ func expectedFashionFbtSdkFunc() *moldsdkfunc.SdkFunc {
 				}),
 			},
 			{
-				Head: &typeastz.Tuple{Typ: "object", JsonTyp: "object", Name: "sdkFuncProductRelevanceFashionFbtInput", Summary: "sdkFuncProductRelevanceFashionFbt input"},
+				Head: &typeastz.Tuple{Typ: "object", JsonTyp: "object", Name: "sdkFuncRelevanceFashionFbtInput", Summary: "sdkFuncRelevanceFashionFbt input"},
 				Properties: typeastz.NewTuples([]typeastz.Tuple{
 					{Typ: "string", JsonTyp: "string", GoTyp: "lakedsz.Dataset", Name: "dataset", Summary: "Dataset identifier."},
 					{Typ: "string", JsonTyp: "string", GoTyp: "string", Name: "session_id", Summary: "Session identifier."},
-					{Typ: "Array<sdkFuncProductRelevanceFashionFbtInputSkusElement>", JsonTyp: "array", Name: "skus", Summary: "SKUs to find matches for."},
+					{Typ: "Array<sdkFuncRelevanceFashionFbtInputSkusElement>", JsonTyp: "array", Name: "skus", Summary: "SKUs to find matches for."},
 					{Typ: "string", JsonTyp: "string", GoTyp: "string", Name: "user_id", Summary: "User identifier."},
 				}),
 			},
 			{
-				Head: &typeastz.Tuple{Typ: "object", JsonTyp: "object", Name: "sdkFuncProductRelevanceFashionFbtInputSkusElement"},
+				Head: &typeastz.Tuple{Typ: "object", JsonTyp: "object", Name: "sdkFuncRelevanceFashionFbtInputSkusElement"},
 				Properties: typeastz.NewTuples([]typeastz.Tuple{
 					{Typ: "string", JsonTyp: "string", GoTyp: "string", Name: "sku_id", Summary: "SKU identifier."},
 				}),
 			},
 			{
-				Head: &typeastz.Tuple{Typ: "object", JsonTyp: "object", Name: "sdkFuncProductRelevanceFashionFbtPartitions", Summary: "sdkFuncProductRelevanceFashionFbt partitions"},
+				Head: &typeastz.Tuple{Typ: "object", JsonTyp: "object", Name: "sdkFuncRelevanceFashionFbtPartitions", Summary: "sdkFuncRelevanceFashionFbt partitions"},
 				Properties: typeastz.NewTuples([]typeastz.Tuple{
 					{Typ: "string", JsonTyp: "string", GoTyp: "string", Name: "store_id", Summary: "Store identifier."},
 				}),
 			},
 			{
-				Head: &typeastz.Tuple{Typ: "object", JsonTyp: "object", Name: "sdkFuncProductRelevanceFashionFbtOutput", Summary: "sdkFuncProductRelevanceFashionFbt output"},
+				Head: &typeastz.Tuple{Typ: "object", JsonTyp: "object", Name: "sdkFuncRelevanceFashionFbtOutput", Summary: "sdkFuncRelevanceFashionFbt output"},
 				Properties: typeastz.NewTuples([]typeastz.Tuple{
-					{Typ: "Array<sdkFuncProductRelevanceFashionFbtOutputResultsElement>", JsonTyp: "array", Name: "results", Summary: "Inference results."},
+					{Typ: "Array<sdkFuncRelevanceFashionFbtOutputResultsElement>", JsonTyp: "array", Name: "results", Summary: "Inference results."},
 				}),
 			},
 			{
-				Head: &typeastz.Tuple{Typ: "object", JsonTyp: "object", Name: "sdkFuncProductRelevanceFashionFbtOutputResultsElement"},
+				Head: &typeastz.Tuple{Typ: "object", JsonTyp: "object", Name: "sdkFuncRelevanceFashionFbtOutputResultsElement"},
 				Properties: typeastz.NewTuples([]typeastz.Tuple{
 					{Typ: "number", JsonTyp: "number", GoTyp: "float64", Name: "rating", Summary: "Result rating."},
-					{Typ: "Array<sdkFuncProductRelevanceFashionFbtOutputResultsElementSkusElement>", JsonTyp: "array", Name: "skus", Summary: "Matching SKUs."},
+					{Typ: "Array<sdkFuncRelevanceFashionFbtOutputResultsElementSkusElement>", JsonTyp: "array", Name: "skus", Summary: "Matching SKUs."},
 				}),
 			},
 			{
-				Head: &typeastz.Tuple{Typ: "object", JsonTyp: "object", Name: "sdkFuncProductRelevanceFashionFbtOutputResultsElementSkusElement"},
+				Head: &typeastz.Tuple{Typ: "object", JsonTyp: "object", Name: "sdkFuncRelevanceFashionFbtOutputResultsElementSkusElement"},
 				Properties: typeastz.NewTuples([]typeastz.Tuple{
 					{Typ: "string", JsonTyp: "string", GoTyp: "string", Name: "sku_id", Summary: "SKU identifier."},
 				}),
@@ -89,17 +89,17 @@ func expectedFashionFbtSdkFunc() *moldsdkfunc.SdkFunc {
 		}),
 		Req: moldsdkfunc.Req{
 			Input: typeastz.Typedef{
-				Head:       &typeastz.Tuple{Typ: "sdkFuncProductRelevanceFashionFbtInput", JsonTyp: "object", Name: "input"},
+				Head:       &typeastz.Tuple{Typ: "sdkFuncRelevanceFashionFbtInput", JsonTyp: "object", Name: "input"},
 				Properties: typeastz.NewTuples(nil),
 			},
 			Partitions: typeastz.Typedef{
-				Head:       &typeastz.Tuple{Typ: "sdkFuncProductRelevanceFashionFbtPartitions", JsonTyp: "object", Name: "partitions"},
+				Head:       &typeastz.Tuple{Typ: "sdkFuncRelevanceFashionFbtPartitions", JsonTyp: "object", Name: "partitions"},
 				Properties: typeastz.NewTuples(nil),
 			},
 		},
 		Resp: moldsdkfunc.Resp{
 			Output: typeastz.Typedef{
-				Head:       &typeastz.Tuple{Typ: "sdkFuncProductRelevanceFashionFbtOutput", JsonTyp: "object", Name: "output"},
+				Head:       &typeastz.Tuple{Typ: "sdkFuncRelevanceFashionFbtOutput", JsonTyp: "object", Name: "output"},
 				Properties: typeastz.NewTuples(nil),
 			},
 		},
