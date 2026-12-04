@@ -17,6 +17,7 @@ function cmd_comps_list() {
   echo "i6cli"
   echo "sdkweb"
   echo "sdkpy"
+  echo "sdkdocs"
 }
 
 function cmd_comps_exec() {
