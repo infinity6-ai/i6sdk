@@ -1,3 +1,4 @@
+//go:generate go run github.com/infinity6-ai/i6sdk/forgez doc
 //go:generate go run github.com/infinity6-ai/gox/commonz@latest staticz generate --dir stzfiles
 package main
 
