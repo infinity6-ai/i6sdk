@@ -76,7 +76,7 @@ func Listen(opts Options) *Server {
 	}))
 
 	srv.AddHandler("GET", "/", func(ctx context.Context, resp httpzserver.Resp, req *httpzrequest.Req, params map[string]string) {
-		resp.Redirect(nil, "/src/site/index.html")
+		resp.Redirect(nil, "/site/index.html")
 	})
 
 	srv.Listen()
