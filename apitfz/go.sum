@@ -7,10 +7,10 @@ github.com/infinity6-ai/gox/routez v0.0.90 h1:6mUTZGbuZ7YFh3IKGpJme2NCFDSBipVhXH
 github.com/infinity6-ai/gox/routez v0.0.90/go.mod h1:5ihMj7Eby19Pc6zYUUKTORI9iFWsfy4gaNEVM5s7M+Y=
 github.com/infinity6-ai/gox/schemaz v0.0.90 h1:Lza7GcYKXqyTRwSPDB0T5SU7XxSlocO4xcBbBJsvaOw=
 github.com/infinity6-ai/gox/schemaz v0.0.90/go.mod h1:5bdagHyVxL0INTgZjvmnx9EjIuGwtYcm61P5Fy8PQE0=
-github.com/infinity6-ai/i6sdk/sdkcorez v0.0.43-0.20261204180829-45179def1ef2 h1:zAJLKmitUzEXGljiaWi/IMlrHtJIOQc+yflD3BZqJ3E=
-github.com/infinity6-ai/i6sdk/sdkcorez v0.0.43-0.20261204180829-45179def1ef2/go.mod h1:gPiF4OnkeFQCdywXrcFS/xqPx2vaMf9QBORDTC1kAAY=
-github.com/infinity6-ai/i6sdk/versionz v0.0.43-0.20261204180829-45179def1ef2 h1:HMgQ1gSOLUU4Vob5w9CHH35AQLxbolPG9PRoWK9RFPI=
-github.com/infinity6-ai/i6sdk/versionz v0.0.43-0.20261204180829-45179def1ef2/go.mod h1:q8lqe8YsY3zForQBJArOKzMl2aAa6ScQYNLwsikc3pM=
+github.com/infinity6-ai/i6sdk/sdkcorez v0.0.43 h1:kBDYNMyjEvvFzStOO/2re0xWLwHCIlxfdjzp8vx7Ssg=
+github.com/infinity6-ai/i6sdk/sdkcorez v0.0.43/go.mod h1:7YKcV0OaslO/migZ2iC0IdhFgXHsmAPeuymwjMrYU64=
+github.com/infinity6-ai/i6sdk/versionz v0.0.43 h1:iPDfge+iSBWu2JXhvlvZNBC+V8oMtKGdCC5fmLghtmA=
+github.com/infinity6-ai/i6sdk/versionz v0.0.43/go.mod h1:q8lqe8YsY3zForQBJArOKzMl2aAa6ScQYNLwsikc3pM=
 github.com/russross/blackfriday/v2 v2.1.0/go.mod h1:+Rmxgy9KzJVeS9/2gXHxylqXiyQDYRxCVz55jmeOWTM=
 github.com/spf13/cobra v1.10.2 h1:DMTTonx5m65Ic0GOoRY2c16WCbHxOOw6xxezuLaBpcU=
 github.com/spf13/cobra v1.10.2/go.mod h1:7C1pvHqHw5A4vrJfjNwvOdzYu0Gml16OCs2GRiTUUS4=
