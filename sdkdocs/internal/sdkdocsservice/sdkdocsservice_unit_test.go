@@ -42,7 +42,7 @@ func TestUnitSdkDocsService(t *testing.T) {
 	require.Equal(t, http.StatusOK, respStatic.StatusCode)
 	bodyStatic, err := io.ReadAll(respStatic.Body)
 	require.NoError(t, err)
-	require.Contains(t, string(bodyStatic), "Infinity6 SDK Documentation")
+	require.Contains(t, string(bodyStatic), "Infinity6 SDK Reference")
 }
 
 func TestUnitSdkDocsServiceStartAndServe(t *testing.T) {
@@ -125,12 +125,15 @@ func TestUnitSdkDocsServiceGeneratedDocs(t *testing.T) {
 	}
 
 	t.Run("Serves the stylesheet", func(t *testing.T) {
-		check(t, testScenario{path: "/sdkdocs/docs.css", want: ".sidebar"})
+		check(t, testScenario{path: "/sdkdocs/docs.css", want: "#sidebar"})
 	})
 
 	t.Run("Index links the stylesheet and lists pages", func(t *testing.T) {
 		check(t, testScenario{path: "/sdkdocs/index.html", want: `<link rel="stylesheet" href="/sdkdocs/docs.css">`})
-		check(t, testScenario{path: "/sdkdocs/index.html", want: `<nav class="sidebar">`})
+		check(t, testScenario{path: "/sdkdocs/index.html", want: `<nav id="sidebar" aria-label="Documentation">`})
+		check(t, testScenario{path: "/sdkdocs/search.json", want: `"k":"API"`})
+		check(t, testScenario{path: "/sdkdocs/search.js", want: "search.json"})
+		check(t, testScenario{path: "/sdkdocs/nav.js", want: "nav-toggle"})
 	})
 
 	t.Run("Serves a generated function page", func(t *testing.T) {

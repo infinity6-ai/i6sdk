@@ -154,24 +154,26 @@ func Setup() Snippets {
 	}
 }
 
-// RenderSection renders the code sample section: one tab per non-empty snippet, the editor mount point and
-// one <pre data-lang> per tab. The <pre> blocks are what a page without JS shows; docs.js reads them
+// RenderSection renders the code sample section as a dark code box: one tab per non-empty snippet in
+// its header, the editor mount point and one <pre data-lang> per tab. The <pre> blocks are what a page without JS shows; docs.js reads them
 // into the editor and hides them.
 func RenderSection(id, title string, s Snippets) string {
 	var sb strings.Builder
 	fmt.Fprintf(&sb, "  <section id=\"%s\" class=\"code-sample\">\n", html.EscapeString(id))
 	fmt.Fprintf(&sb, "    <h2>%s</h2>\n", html.EscapeString(title))
-	sb.WriteString("    <div class=\"lang-tabs\">\n")
+	sb.WriteString("    <div class=\"code-box-wrapper\">\n")
+	sb.WriteString("      <div class=\"code-box-header lang-tabs\">\n")
 	tabs := s.tabs()
 	for _, t := range tabs {
-		fmt.Fprintf(&sb, "      <button type=\"button\" data-lang=\"%s\">%s</button>\n", t.lang, html.EscapeString(t.label))
+		fmt.Fprintf(&sb, "        <button type=\"button\" data-lang=\"%s\">%s</button>\n", t.lang, html.EscapeString(t.label))
 	}
-	sb.WriteString("      <button type=\"button\" class=\"copy\">Copy</button>\n")
-	sb.WriteString("    </div>\n")
-	sb.WriteString("    <div class=\"code-editor\"></div>\n")
+	sb.WriteString("        <button type=\"button\" class=\"copy\">Copy</button>\n")
+	sb.WriteString("      </div>\n")
+	sb.WriteString("      <div class=\"code-editor\"></div>\n")
 	for _, t := range tabs {
-		fmt.Fprintf(&sb, "    <pre data-lang=\"%s\"><code>%s</code></pre>\n", t.lang, html.EscapeString(t.text))
+		fmt.Fprintf(&sb, "      <pre data-lang=\"%s\"><code>%s</code></pre>\n", t.lang, html.EscapeString(t.text))
 	}
+	sb.WriteString("    </div>\n")
 	sb.WriteString("  </section>\n")
 	return sb.String()
 }

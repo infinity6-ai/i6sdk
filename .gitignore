@@ -21,5 +21,6 @@ sdkapis
 docapis
 docfuncs
 sdkdocs/stzfiles/index.html
+sdkdocs/stzfiles/search.json
 go.work
 go.work.sum

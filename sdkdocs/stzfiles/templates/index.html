@@ -9,19 +9,108 @@
   <script src="/sdkdocs/docs.js" defer></script>
 </head>
 <body>
-  <div class="layout">
-    {{sidebar}}
-    <div class="page">
-      <header>
-        <h1>Infinity6 SDK Documentation</h1>
-        <p>Reference for every SDK API and function.</p>
-      </header>
+  <header id="top-bar">
+    <div class="shell header-row">
+      <button id="nav-toggle" class="icon-btn" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false"><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg></button>
+      <a href="/sdkdocs/index.html" class="logo" aria-label="infinity6 SDK reference">
+        <img src="/sdkdocs/i6creation-stack-logo.png" alt="i6Creation Stack" class="logo-img">
+        <span class="logo-divider" aria-hidden="true"></span>
+        <span class="logo-product">Reference</span>
+      </a>
+      <div class="search-box">
+        <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+        <input type="search" id="search-input" placeholder="Search APIs, functions &amp; fields" aria-label="Search APIs, functions &amp; fields" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="search-results">
+        <div id="search-results" class="search-results" role="listbox" hidden></div>
+      </div>
+    </div>
+  </header>
 
-      <main>
+  <div id="container" class="shell">
+    {{sidebar}}
+    <div id="nav-backdrop" hidden></div>
+
+    <main id="content">
+      <div class="method-header">
+        <h1 class="method-title">Infinity6 SDK Reference</h1>
+        <p class="method-summary">Reference for every SDK API and function.</p>
+      </div>
+
+      <div class="doc-body">
         {{setup_sample}}
         {{content}}
-      </main>
-    </div>
+      </div>
+
+      <div class="support-inline">
+        <section class="support-box" aria-label="Implementation support">
+          <p class="section-kicker">Support</p>
+          <h2 class="support-title">Implementation support</h2>
+          <p class="support-lead">Official channels for questions during integration.</p>
+          <ul class="support-list">
+            <li>
+              <div class="support-channel">
+                <span class="support-icon"><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg></span>
+                <div>
+                  <span class="support-name">Email</span>
+                  <p class="support-note">Response within 1 business day</p>
+                </div>
+              </div>
+              <a class="support-btn" href="mailto:suporte@infinity6.ai">Send email</a>
+            </li>
+            <li>
+              <div class="support-channel">
+                <span class="support-icon"><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></svg></span>
+                <div>
+                  <span class="support-name">WhatsApp</span>
+                  <p class="support-note">Response according to the support queue</p>
+                </div>
+              </div>
+              <a class="support-btn" href="https://wa.me/5519971272931" target="_blank" rel="noopener">Open WhatsApp</a>
+            </li>
+          </ul>
+        </section>
+      </div>
+      <footer class="site-footer">
+        <span>© infinity6</span>
+        <span>i6 SDK reference</span>
+      </footer>
+    </main>
+
+    <aside id="page-rail">
+      <p class="toc-title" hidden>On this page</p>
+      <nav id="toc" aria-label="On this page"></nav>
+      <div class="rail-support">
+        <section class="support-box" aria-label="Implementation support">
+          <p class="section-kicker">Support</p>
+          <h2 class="support-title">Implementation support</h2>
+          <p class="support-lead">Official channels for questions during integration.</p>
+          <ul class="support-list">
+            <li>
+              <div class="support-channel">
+                <span class="support-icon"><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg></span>
+                <div>
+                  <span class="support-name">Email</span>
+                  <p class="support-note">Response within 1 business day</p>
+                </div>
+              </div>
+              <a class="support-btn" href="mailto:suporte@infinity6.ai">Send email</a>
+            </li>
+            <li>
+              <div class="support-channel">
+                <span class="support-icon"><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></svg></span>
+                <div>
+                  <span class="support-name">WhatsApp</span>
+                  <p class="support-note">Response according to the support queue</p>
+                </div>
+              </div>
+              <a class="support-btn" href="https://wa.me/5519971272931" target="_blank" rel="noopener">Open WhatsApp</a>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </aside>
   </div>
+
+  <script src="/sdkdocs/search.js"></script>
+  <script src="/sdkdocs/nav.js"></script>
 </body>
 </html>

@@ -153,8 +153,24 @@
     });
   }
 
+  // The docs show code in dark boxes (docs.css --code): vs-dark on the same background.
+  function defineTheme(monaco) {
+    monaco.editor.defineTheme("i6-dark", {
+      base: "vs-dark",
+      inherit: true,
+      rules: [],
+      colors: {
+        "editor.background": "#0c141f",
+        "editor.foreground": "#e3e8ee",
+        "editorLineNumber.foreground": "#5d6b7a",
+        "editorLineNumber.activeForeground": "#8d9aa8"
+      }
+    });
+  }
+
   function mount(monaco) {
     quietJavaScript(monaco);
+    defineTheme(monaco);
     sections.forEach(function (section) {
       var el = section.querySelector(".code-editor");
       if (!el) {
@@ -171,7 +187,7 @@
         model: models[shownLang(section)] || null,
         readOnly: true,
         domReadOnly: true,
-        theme: "vs",
+        theme: "i6-dark",
         fontSize: 13,
         minimap: { enabled: false },
         scrollBeyondLastLine: false,

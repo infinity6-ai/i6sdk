@@ -28,8 +28,10 @@ func TestUnitNavAdd(t *testing.T) {
 
 func TestUnitRenderSidebar(t *testing.T) {
 	var n forgedocnav.Nav
-	n.Add("APIs", "dataset", forgedocnav.Item{Id: "dataset-list", Href: forgedocnav.ApiHref("dataset", "dataset-list")})
+	n.Add("APIs", "dataset", forgedocnav.Item{Id: "dataset-list", Href: forgedocnav.ApiHref("dataset", "dataset-list"), Method: "get"})
+	n.Add("APIs", "dataset", forgedocnav.Item{Id: "dataset-create", Href: forgedocnav.ApiHref("dataset", "dataset-create"), Method: "POST"})
 	n.Add("Functions", "auth", forgedocnav.Item{Id: "auth-me", Href: forgedocnav.FuncHref("auth", "auth-me")})
+	n.Add("Functions", "custom", forgedocnav.Item{Id: "x", Href: forgedocnav.FuncHref("custom", "x")})
 
 	type testScenario struct {
 		active string
@@ -48,27 +50,36 @@ func TestUnitRenderSidebar(t *testing.T) {
 		}
 	}
 
-	t.Run("Lists sections, groups and links", func(t *testing.T) {
+	t.Run("lists sections, groups with icon and count, and links with badges", func(t *testing.T) {
 		check(t, testScenario{
 			want: []string{
-				`<nav class="sidebar">`,
-				`<a class="home" href="/sdkdocs/index.html">`,
-				`<h2>APIs</h2>`,
-				`<h3>dataset</h3>`,
-				`<a href="/sdkdocs/docapis/dataset/dataset-list.html">dataset-list</a>`,
-				`<h2>Functions</h2>`,
-				`<a href="/sdkdocs/docfuncs/auth/auth-me.html">auth-me</a>`,
+				`<nav id="sidebar" aria-label="Documentation">`,
+				`<a class="nav-group-btn" href="/sdkdocs/index.html">`,
+				`<span class="nav-group-label">Overview</span>`,
+				`<p class="nav-title">APIs</p>`,
+				`<details class="nav-group">`,
+				`<ellipse cx="12" cy="5" rx="9" ry="3"/>`, // database icon on dataset
+				`<span class="nav-group-label">dataset</span><span class="nav-count">2</span>`,
+				`<a class="nav-sublink" href="/sdkdocs/docapis/dataset/dataset-list.html" title="dataset-list"><span class="badge badge-get">GET</span><span class="nav-label">dataset-<wbr>list</span></a>`,
+				`<span class="badge badge-post">POST</span>`,
+				`<p class="nav-title">Functions</p>`,
+				`<a class="nav-sublink" href="/sdkdocs/docfuncs/auth/auth-me.html" title="auth-me"><span class="nav-label">auth-<wbr>me</span></a>`,
+				`<span class="nav-group-label">custom</span><span class="nav-count">1</span>`,
 			},
-			avoid: []string{"active"},
+			avoid: []string{"active", " open"},
 		})
 	})
 
-	t.Run("Marks only the active link", func(t *testing.T) {
+	t.Run("marks the active link and opens its group", func(t *testing.T) {
 		out := n.RenderSidebar(forgedocnav.FuncHref("auth", "auth-me"))
-		require.Equal(t, 1, strings.Count(out, `class="active"`))
+		require.Equal(t, 1, strings.Count(out, "nav-sublink active"))
+		require.Equal(t, 1, strings.Count(out, "<details class=\"nav-group\" open>"))
 		check(t, testScenario{
 			active: forgedocnav.FuncHref("auth", "auth-me"),
-			want:   []string{`<a class="active" href="/sdkdocs/docfuncs/auth/auth-me.html">auth-me</a>`},
+			want: []string{
+				`<summary class="nav-group-btn active">`,
+				`<a class="nav-sublink active" href="/sdkdocs/docfuncs/auth/auth-me.html"`,
+			},
 		})
 	})
 }
@@ -77,7 +88,7 @@ func TestUnitRenderSidebarIndexActive(t *testing.T) {
 	var n forgedocnav.Nav
 	n.Add("APIs", "dataset", forgedocnav.Item{Id: "dataset-list", Href: forgedocnav.ApiHref("dataset", "dataset-list")})
 	out := n.RenderSidebar(forgedocnav.IndexHref())
-	require.Contains(t, out, `<a class="home active" href="/sdkdocs/index.html">`)
+	require.Contains(t, out, `<a class="nav-group-btn active" href="/sdkdocs/index.html">`)
 	require.Equal(t, 1, strings.Count(out, "active"))
 }
 
@@ -91,11 +102,13 @@ func TestUnitRenderIndex(t *testing.T) {
 	require.Equal(t, 3, strings.Count(out, "<table"), "one table per group")
 	for _, w := range []string{
 		`<article class="index">`,
+		`<section id="index-apis">`,
 		`<h2>APIs</h2>`,
 		`<h3>dataset</h3>`,
 		`<a href="/sdkdocs/docapis/dataset/dataset-list.html"><code>dataset-list</code></a>`,
 		`<td>Lists &lt;datasets&gt;.</td>`,
 		`<h3>user</h3>`,
+		`<section id="index-functions">`,
 		`<h2>Functions</h2>`,
 		`<a href="/sdkdocs/docfuncs/auth/auth-me.html"><code>auth-me</code></a>`,
 	} {

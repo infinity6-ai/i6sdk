@@ -10,12 +10,12 @@
     // Monaco loads from the CDN, so give it time.
     const MONACO_TIMEOUT = 15000;
 
-    function load(url) {
+    function load(url, width = 1000) {
         return new Promise((resolve, reject) => {
             const fixture = document.getElementById("qunit-fixture");
             fixture.innerHTML = "";
             const frame = document.createElement("iframe");
-            frame.style.width = "1000px";
+            frame.style.width = width + "px";
             frame.style.height = "800px";
             frame.onload = () => resolve(frame.contentWindow);
             frame.onerror = reject;
@@ -77,6 +77,92 @@
         const editors = win.monaco.editor.getEditors();
         return editors[0];
     }
+
+    function visible(win, el) {
+        return !!el && win.getComputedStyle(el).display !== "none" && el.getClientRects().length > 0;
+    }
+
+    function type(win, text) {
+        const input = win.document.getElementById("search-input");
+        input.value = text;
+        input.dispatchEvent(new win.Event("input"));
+        return input;
+    }
+
+    QUnit.module("docs design", function (hooks) {
+
+        hooks.afterEach(function () {
+            document.getElementById("qunit-fixture").innerHTML = "";
+        });
+
+        QUnit.test("search finds a page and a field", async function (assert) {
+            const win = await load(API_PAGE_2);
+            type(win, "sample-fraction");
+            const results = win.document.getElementById("search-results");
+            const page = await waitFor(() => !results.hidden && results.querySelector('a.search-result[href$="/sdkdocs/docapis/dataset/sample-fraction.html"]'), 5000, "page result");
+            assert.ok(page, "the API page is a result");
+            assert.equal(page.querySelector(".search-result-kind").textContent, "API", "kind is API");
+
+            type(win, "smsg.message");
+            const field = await waitFor(() => results.querySelector('a.search-result[href$="/sdkdocs/docapis/dataset/sample-fraction.html#parameters"]'), 5000, "field result");
+            assert.equal(field.querySelector(".search-result-kind").textContent, "Field", "kind is Field");
+            assert.equal(field.querySelector(".search-result-context").textContent, "sample-fraction", "context is the page");
+        });
+
+        QUnit.test("search filters the sidebar", async function (assert) {
+            const win = await load(API_PAGE_2);
+            const sidebar = win.document.getElementById("sidebar");
+            const link = (href) => sidebar.querySelector(`a.nav-sublink[href="${href}"]`);
+            type(win, "sample-fraction");
+            assert.true(visible(win, link(API_PAGE)), "the matching link is shown and its group opened");
+            assert.equal(link(API_PAGE_2).style.display, "none", "other links are hidden");
+
+            type(win, "");
+            assert.notEqual(link(API_PAGE_2).style.display, "none", "clearing the search shows every link again");
+        });
+
+        QUnit.test("sidebar shows icons, counts and method badges, with the current page open", async function (assert) {
+            const win = await load(API_PAGE);
+            const sidebar = win.document.getElementById("sidebar");
+            const active = sidebar.querySelector("a.nav-sublink.active");
+            assert.equal(active.getAttribute("href"), API_PAGE, "current page is active");
+            assert.true(active.closest("details").open, "its group is open");
+            assert.equal(active.querySelector(".badge").textContent, "POST", "method badge");
+            assert.ok(sidebar.querySelector(".nav-group-btn svg.icon"), "group icon");
+            assert.ok(Number(sidebar.querySelector(".nav-count").textContent) > 0, "group count");
+        });
+
+        QUnit.test("support box is shown under the content, and in the rail on wide screens", async function (assert) {
+            let win = await load(API_PAGE, 1000);
+            assert.true(visible(win, win.document.querySelector(".support-inline .support-box")), "inline support on a narrower page");
+            assert.false(visible(win, win.document.getElementById("page-rail")), "no rail");
+            assert.ok(win.document.querySelector('.support-inline a[href="mailto:suporte@infinity6.ai"]'), "email link");
+            assert.ok(win.document.querySelector('.support-inline a[href="https://wa.me/5519971272931"]'), "WhatsApp link");
+
+            win = await load(API_PAGE, 1400);
+            assert.true(visible(win, win.document.querySelector(".rail-support .support-box")), "rail support on a wide page");
+            assert.false(visible(win, win.document.querySelector(".support-inline")), "no inline support");
+        });
+
+        QUnit.test("On this page lists the page sections", async function (assert) {
+            const win = await load(API_PAGE, 1400);
+            const links = Array.from(win.document.querySelectorAll("#toc a"));
+            assert.ok(links.length > 0, "toc has links");
+            assert.equal(links[0].getAttribute("href"), "#endpoint", "first link is the endpoint section");
+            assert.ok(links.some((a) => a.getAttribute("href") === "#code-sample"), "code sample is listed");
+        });
+
+        QUnit.test("the menu button opens the sidebar on small screens", async function (assert) {
+            const win = await load(API_PAGE, 700);
+            const toggle = win.document.getElementById("nav-toggle");
+            assert.true(visible(win, toggle), "menu button is shown");
+            toggle.click();
+            assert.true(win.document.body.classList.contains("nav-open"), "sidebar opened");
+            win.document.getElementById("nav-backdrop").click();
+            assert.false(win.document.body.classList.contains("nav-open"), "backdrop closes it");
+        });
+
+    });
 
     QUnit.module("docs code sample", function (hooks) {
 

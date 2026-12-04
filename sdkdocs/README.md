@@ -25,8 +25,11 @@ The server listens on `127.0.0.1:8044` by default. Set `I6_SDK_DOCS_SERVER_LOCAL
 |---|---|
 | `stzfiles/templates/{api,func,index}.html` | Page templates, filled by `forgez doc` |
 | `stzfiles/docapis/`, `stzfiles/docfuncs/`, `stzfiles/index.html` | Generated pages (git-ignored) |
-| `stzfiles/docs.css` | The only stylesheet |
+| `stzfiles/docs.css` | The only stylesheet, in the stack.infinity6.ai design (from the `feat/superdoc` docs) |
 | `stzfiles/docs.js` | Code sample tabs and the Monaco editor |
+| `stzfiles/search.js` | Header search over `search.json`; also filters the sidebar (`/` or Ctrl/Cmd+K) |
+| `stzfiles/nav.js` | Header height, mobile drawer, "On this page" |
+| `stzfiles/search.json` | Generated search index (git-ignored): every page and every field of its tables |
 | `stzfiles/test/*-test.js` | Browser tests, run by `TestWebSdkDocs` |
 | `../forgez/forgedoc/` | The generator: `forgedocbundle` (pages), `forgedocapi` / `forgedocfunc` (sections), `forgedocfields` (field tables), `forgedocnav` (sidebar and index), `forgedocsnippet` (code samples) |
 
@@ -57,7 +60,7 @@ Each snippet is also in the page as a `<pre data-lang>` block:
 - **With JS:** the tabs pick one block. Once Monaco loads, the read-only editor replaces the blocks.
 - **Saved choice:** the chosen tab is saved in `localStorage` (`sdkdocs.lang`) and used on every page that has that tab.
 
-Monaco is loaded from jsDelivr, pinned to `monaco-editor@0.58.0`, by `docs.js` (`MONACO_BASE`). Without network access the `<pre>` blocks stay.
+Monaco is loaded from jsDelivr, pinned to `monaco-editor@0.58.0`, by `docs.js` (`MONACO_BASE`), with a dark theme (`i6-dark`) on the code box background. Without network access the `<pre>` blocks stay.
 
 ## Gaps and warnings
 

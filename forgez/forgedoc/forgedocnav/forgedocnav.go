@@ -8,26 +8,91 @@ import (
 	"strings"
 )
 
+// Base is the served path of the docs site.
 const Base = "/sdkdocs"
 
+// Item is one page in the navigation.
 type Item struct {
 	Id      string
 	Href    string
 	Summary string
+	// Method is the HTTP method of an API page, shown as a badge; empty for function pages.
+	Method string
 }
 
+// Group is a product group of a section (dataset, relevance, ...).
 type Group struct {
 	Name  string
 	Items []Item
 }
 
+// Section is a kind of page: APIs or Functions.
 type Section struct {
 	Title  string
 	Groups []Group
 }
 
+// Nav is the whole navigation, in first-seen order.
 type Nav struct {
 	Sections []Section
+}
+
+// lucideIcons are the Lucide icons (ISC license) the sidebar uses, as the inner SVG of a
+// 24x24 stroke icon. They are the icons of the feat/superdoc docs (stack.infinity6.ai).
+var lucideIcons = map[string]string{
+	"braces":           `<path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1"/><path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/>`,
+	"chevron-down":     `<path d="m6 9 6 6 6-6"/>`,
+	"file-code-corner": `<path d="M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="m5 16-3 3 3 3"/><path d="m9 22 3-3-3-3"/>`,
+	"upload":           `<path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>`,
+	"sparkles":         `<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/>`,
+	"chart-line":       `<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/>`,
+	"tags":             `<path d="M13.172 2a2 2 0 0 1 1.414.586l6.71 6.71a2.4 2.4 0 0 1 0 3.408l-4.592 4.592a2.4 2.4 0 0 1-3.408 0l-6.71-6.71A2 2 0 0 1 6 9.172V3a1 1 0 0 1 1-1z"/><path d="M2 7v6.172a2 2 0 0 0 .586 1.414l6.71 6.71a2.4 2.4 0 0 0 3.191.193"/><circle cx="10.5" cy="6.5" r=".5" fill="currentColor"/>`,
+	"database":         `<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/>`,
+	"workflow":         `<rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/>`,
+	"box":              `<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>`,
+	"user":             `<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>`,
+	"target":           `<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>`,
+}
+
+// groupIcons are the sidebar icons of the API and function groups. A group not listed gets braces.
+var groupIcons = map[string]string{
+	"dataset":   "database",
+	"ingest":    "upload",
+	"pipe":      "workflow",
+	"tf":        "box",
+	"user":      "user",
+	"auth":      "file-code-corner",
+	"dash":      "chart-line",
+	"infer":     "sparkles",
+	"relevance": "target",
+	"tokens":    "tags",
+}
+
+// icon renders a Lucide icon; an unknown name renders nothing.
+func icon(name string) string {
+	paths, ok := lucideIcons[name]
+	if !ok {
+		return ""
+	}
+	return `<svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">` + paths + `</svg>`
+}
+
+// groupIcon renders the sidebar icon of a group.
+func groupIcon(group string) string {
+	if name, ok := groupIcons[group]; ok {
+		return icon(name)
+	}
+	return icon("braces")
+}
+
+// wordBreaks escapes an id and lets it wrap after its hyphens.
+func wordBreaks(id string) string {
+	return strings.ReplaceAll(html.EscapeString(id), "-", "-<wbr>")
+}
+
+// sectionId is the element id of a section on the index page (APIs -> index-apis).
+func sectionId(title string) string {
+	return "index-" + strings.ToLower(strings.ReplaceAll(title, " ", "-"))
 }
 
 // Add appends an item to the group of a section, creating both in first-seen order.
@@ -75,28 +140,53 @@ func IndexHref() string {
 }
 
 // RenderSidebar renders the sidebar, marking the link to active (an href) as current.
+// Each section lists its groups as collapsible <details>, open when they hold the active page,
+// with the group icon, the item count and one link per item (with its HTTP method badge on APIs).
 func (n Nav) RenderSidebar(active string) string {
 	var sb strings.Builder
-	sb.WriteString("<nav class=\"sidebar\">\n")
-	homeClass := "home"
+	sb.WriteString("<nav id=\"sidebar\" aria-label=\"Documentation\">\n")
+	homeClass := "nav-group-btn"
 	if active == IndexHref() {
-		homeClass = "home active"
+		homeClass += " active"
 	}
-	sb.WriteString(fmt.Sprintf("  <a class=\"%s\" href=\"%s\">Infinity6 SDK</a>\n", homeClass, html.EscapeString(IndexHref())))
+	sb.WriteString("  <div class=\"nav-section nav-home\">\n")
+	fmt.Fprintf(&sb, "    <a class=\"%s\" href=\"%s\">%s<span class=\"nav-group-label\">Overview</span></a>\n", homeClass, html.EscapeString(IndexHref()), icon("braces"))
+	sb.WriteString("  </div>\n")
 	for _, s := range n.Sections {
-		sb.WriteString(fmt.Sprintf("  <h2>%s</h2>\n", html.EscapeString(s.Title)))
+		sb.WriteString("  <div class=\"nav-section\">\n")
+		fmt.Fprintf(&sb, "    <p class=\"nav-title\">%s</p>\n", html.EscapeString(s.Title))
 		for _, g := range s.Groups {
-			sb.WriteString(fmt.Sprintf("  <h3>%s</h3>\n", html.EscapeString(g.Name)))
-			sb.WriteString("  <ul>\n")
+			current := false
 			for _, it := range g.Items {
-				class := ""
 				if it.Href == active {
-					class = " class=\"active\""
+					current = true
 				}
-				sb.WriteString(fmt.Sprintf("    <li><a%s href=\"%s\">%s</a></li>\n", class, html.EscapeString(it.Href), html.EscapeString(it.Id)))
 			}
-			sb.WriteString("  </ul>\n")
+			open, btnClass := "", "nav-group-btn"
+			if current {
+				open, btnClass = " open", "nav-group-btn active"
+			}
+			fmt.Fprintf(&sb, "    <details class=\"nav-group\"%s>\n", open)
+			fmt.Fprintf(&sb, "      <summary class=\"%s\">%s<span class=\"nav-group-label\">%s</span><span class=\"nav-count\">%d</span>%s</summary>\n",
+				btnClass, groupIcon(g.Name), html.EscapeString(g.Name), len(g.Items), icon("chevron-down"))
+			sb.WriteString("      <div class=\"nav-sublist\">\n")
+			for _, it := range g.Items {
+				class := "nav-sublink"
+				if it.Href == active {
+					class += " active"
+				}
+				badge := ""
+				if it.Method != "" {
+					m := strings.ToUpper(it.Method)
+					badge = fmt.Sprintf("<span class=\"badge badge-%s\">%s</span>", html.EscapeString(strings.ToLower(m)), html.EscapeString(m))
+				}
+				fmt.Fprintf(&sb, "        <a class=\"%s\" href=\"%s\" title=\"%s\">%s<span class=\"nav-label\">%s</span></a>\n",
+					class, html.EscapeString(it.Href), html.EscapeString(it.Id), badge, wordBreaks(it.Id))
+			}
+			sb.WriteString("      </div>\n")
+			sb.WriteString("    </details>\n")
 		}
+		sb.WriteString("  </div>\n")
 	}
 	sb.WriteString("</nav>")
 	return sb.String()
@@ -108,7 +198,7 @@ func (n Nav) RenderIndex() string {
 	var sb strings.Builder
 	sb.WriteString("<article class=\"index\">\n")
 	for _, s := range n.Sections {
-		sb.WriteString(fmt.Sprintf("  <section>\n    <h2>%s</h2>\n", html.EscapeString(s.Title)))
+		sb.WriteString(fmt.Sprintf("  <section id=\"%s\">\n    <h2>%s</h2>\n", html.EscapeString(sectionId(s.Title)), html.EscapeString(s.Title)))
 		for _, g := range s.Groups {
 			sb.WriteString(fmt.Sprintf("    <h3>%s</h3>\n", html.EscapeString(g.Name)))
 			sb.WriteString("    <table class=\"fields\">\n")
