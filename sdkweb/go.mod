@@ -3,10 +3,10 @@ module github.com/infinity6-ai/i6sdk/sdkweb
 go 1.26.1
 
 require (
-	github.com/infinity6-ai/gox/brwjsz v0.0.90
-	github.com/infinity6-ai/gox/commonz v0.0.90
-	github.com/infinity6-ai/gox/httpz v0.0.90
-	github.com/infinity6-ai/gox/routez v0.0.90
+	github.com/infinity6-ai/gox/brwjsz v0.0.91
+	github.com/infinity6-ai/gox/commonz v0.0.91
+	github.com/infinity6-ai/gox/httpz v0.0.91
+	github.com/infinity6-ai/gox/routez v0.0.91
 	github.com/infinity6-ai/i6sdk/forgez v0.0.43-0.20261204181147-758e0e7366b3
 	github.com/infinity6-ai/i6sdk/mold v0.0.43-0.20261204180908-43d7cd3bde21
 	github.com/infinity6-ai/i6sdk/sdkspecz v0.0.43-0.20261204180908-43d7cd3bde21
@@ -40,8 +40,8 @@ require (
 	github.com/googleapis/enterprise-certificate-proxy v0.3.25 // indirect
 	github.com/googleapis/gax-go/v2 v2.27.0 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
-	github.com/infinity6-ai/gox/fsz v0.0.90 // indirect
-	github.com/infinity6-ai/gox/schemaz v0.0.90 // indirect
+	github.com/infinity6-ai/gox/fsz v0.0.91 // indirect
+	github.com/infinity6-ai/gox/schemaz v0.0.91 // indirect
 	github.com/infinity6-ai/i6sdk/apidatasetz v0.0.43-0.20261204180829-45179def1ef2 // indirect
 	github.com/infinity6-ai/i6sdk/apiingestz v0.0.43-0.20261204180829-45179def1ef2 // indirect
 	github.com/infinity6-ai/i6sdk/apipipez v0.0.43-0.20261204180829-45179def1ef2 // indirect
