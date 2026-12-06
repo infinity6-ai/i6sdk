@@ -195,6 +195,40 @@
             assert.deepEqual(sdk.funcs().relevance().samples.fashionFbtV1(), fbtSample)
         })
 
+        QUnit.test("fashionDashAttachedRevenueV1 passes input as params to dash.query", async function (assert) {
+            const sdk = new Sdk()
+            let capturedOpts = null
+            sdk._service.dash = () => ({
+                query: async (opts) => {
+                    capturedOpts = opts
+                    return { rows: [] }
+                }
+            })
+
+            const req = {
+                input: {
+                    dataset: "fashion_ds",
+                    params: {
+                        min_year_month: "2026-07",
+                        max_year_month: "2026-11",
+                    }
+                },
+                partitions: {
+                    store_id: "store_123"
+                }
+            }
+
+            const res = await sdk.funcs().relevance().fashionDashAttachedRevenueV1(req)
+            assert.deepEqual(res, { rows: [] })
+            assert.ok(capturedOpts, "dash.query was called")
+            assert.strictEqual(capturedOpts.dataset, "fashion_ds")
+            assert.strictEqual(capturedOpts.dashName, "relevance-fashion-dash-attached-revenue")
+            assert.strictEqual(capturedOpts.table, "results.relevance-fashion-store-dash")
+            assert.deepEqual(capturedOpts.params, req.input, "req.input passed as params to dash.query")
+            assert.strictEqual(capturedOpts.partitions.version, "v1")
+            assert.strictEqual(capturedOpts.partitions.store_id, "store_123")
+        })
+
     })
 
 })(QUnit)

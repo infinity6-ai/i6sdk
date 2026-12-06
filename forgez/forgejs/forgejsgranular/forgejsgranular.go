@@ -310,7 +310,7 @@ func writeFuncFile(fn *moldsdkfunc.SdkFunc, methodName string) string {
 			b.WriteString(fmt.Sprintf("  const dashName = %q;\n", fn.Spec.Id))
 		}
 		b.WriteString("  return services.dash().query({\n")
-		b.WriteString("    dataset,\n    dashName,\n    partitions,\n    params: request.input,\n    service_options: opts,\n")
+		b.WriteString("    dataset,\n    dashName,\n    partitions,\n    params: request.input,\n    serviceOptions: opts,\n")
 		b.WriteString("  });\n")
 	case "client_infer":
 		if fn.Spec.Id == "infer-metadata" {
@@ -326,7 +326,7 @@ func writeFuncFile(fn *moldsdkfunc.SdkFunc, methodName string) string {
 				b.WriteString(fmt.Sprintf("  const modelName = %q;\n", strings.TrimPrefix(strings.TrimPrefix(fn.Spec.Id, "product-relevance-"), "relevance-")))
 			}
 			b.WriteString("  return services.infer().run({\n")
-			b.WriteString("    dataset,\n    modelName,\n    partitions,\n    params: request.input,\n    service_options: opts,\n")
+			b.WriteString("    dataset,\n    modelName,\n    partitions,\n    params: request.input,\n    serviceOptions: opts,\n")
 			b.WriteString("  });\n")
 		}
 	case "client_ingest":

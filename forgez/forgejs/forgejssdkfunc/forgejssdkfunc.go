@@ -417,6 +417,7 @@ func writeFuncDeclWithName(b *strings.Builder, fn *moldsdkfunc.SdkFunc, methodNa
 		}
 		writeln(&decl, "      ...(req?.partitions || {})")
 		writeln(&decl, "    },")
+		writeln(&decl, "    params: req?.input,")
 		writeln(&decl, "    serviceOptions: opts,")
 		writeln(&decl, "  });")
 	case sdkfuncz.TypClientIngest:

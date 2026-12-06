@@ -145,6 +145,7 @@ func TestUnitWrite(t *testing.T) {
 				"fashionDashFunnelV1() {",
 				"class RelevanceFuncs {",
 				"async fashionDashFunnelV1(req, opts) {",
+				"params: req?.input,",
 				"class SdkFuncs {",
 				"async relevanceFashionDashFunnelV1(req, opts) {",
 			},
