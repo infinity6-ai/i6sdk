@@ -273,10 +273,13 @@ const Grants = Object.freeze({
   All: 15,
 });
 
-window.I6Sdk = Sdk;
 Sdk.Resp = Resp;
 Sdk.bitmapz = bitmapz;
 Sdk.Grants = Grants;
+
+if (typeof window !== "undefined") {
+  window.I6Sdk = Sdk;
+}
 
 export { Sdk, Sdk as I6Sdk, Resp, bitmapz, Grants, defaultConfig, sandboxConfig, stagingConfig };
 
