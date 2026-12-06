@@ -66,6 +66,16 @@
             assert.strictEqual(cfg.servUrls.userz, "https://custom-user.test")
             assert.strictEqual(cfg.userzUrl, "https://custom-user.test")
         })
+
+        QUnit.test("window.I6Sdk is exposed globally and window.Sdk is not polluted", async function (assert) {
+            const { I6Sdk } = await import('../main/index.js')
+            assert.strictEqual(I6Sdk, Sdk, "I6Sdk alias exported from index.js")
+            assert.strictEqual(window.I6Sdk, Sdk, "window.I6Sdk exposes Sdk")
+            assert.ok(window.I6Sdk.Resp, "window.I6Sdk.Resp is attached")
+            assert.ok(window.I6Sdk.bitmapz, "window.I6Sdk.bitmapz is attached")
+            assert.ok(window.I6Sdk.Grants, "window.I6Sdk.Grants is attached")
+            assert.strictEqual(window.Sdk, undefined, "window.Sdk is undefined to avoid global scope pollution")
+        })
     })
 
 })(window.QUnit)
