@@ -72,7 +72,7 @@ Displayed types use only `string`, `number`, `boolean`, `any`, `time`, `object`,
   - The index has the sidebar.
   - It also has one table per group with id and summary, each id linking to its page.
 - `stzfiles/index.html` becomes generated and is added to `.gitignore`, like `docapis`/`docfuncs`. `stzfiles/index.js` is deleted.
-- `sdkdocs` must be listed in `go.work`: its `go:generate` runs `forgez` from the workspace.
+- `sdkdocs` `go:generate` runs `forgez` using a relative path (`-C ../forgez`).
 - Links are absolute (`/sdkdocs/docapis/<group>/<id>.html`), matching the current breadcrumb.
 
 ### Style
