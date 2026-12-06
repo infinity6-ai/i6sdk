@@ -229,6 +229,43 @@
             assert.strictEqual(capturedOpts.partitions.store_id, "store_123")
         })
 
+        QUnit.test("fashionFbtV1 passes valid camelCase eventApi to infer", async function (assert) {
+            const sdk = new Sdk()
+            assert.strictEqual(typeof sdk.apis().ingestStreamRelevanceFashionEvent, "function")
+
+            let capturedRunOpts = null
+            let capturedSelectOpts = null
+            sdk._service.infer = () => ({
+                run: async (opts) => {
+                    capturedRunOpts = opts
+                    return { rec_id: "rec_123", rating: 0.9, skus: [] }
+                },
+                selectResults: async (opts) => {
+                    capturedSelectOpts = opts
+                    return { enriched: [], selected: [] }
+                }
+            })
+
+            const req = {
+                input: {
+                    dataset: "fashion_ds",
+                    session_id: "sess_1",
+                    user_id: "usr_1",
+                    skus: [{ sku_id: "sku_10" }],
+                },
+                partitions: {
+                    store_id: "store_123"
+                }
+            }
+
+            const res = await sdk.funcs().relevance().fashionFbtV1(req)
+            assert.deepEqual(res, { enriched: [], selected: [] })
+            assert.ok(capturedRunOpts, "infer.run called")
+            assert.strictEqual(capturedRunOpts.eventApi, "ingestStreamRelevanceFashionEvent")
+            assert.ok(capturedSelectOpts, "infer.selectResults called")
+            assert.strictEqual(capturedSelectOpts.eventApi, "ingestStreamRelevanceFashionEvent")
+        })
+
     })
 
 })(QUnit)

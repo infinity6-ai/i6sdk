@@ -358,7 +358,7 @@ func writeFuncDeclWithName(b *strings.Builder, fn *moldsdkfunc.SdkFunc, methodNa
 		} else {
 			eventApi := "none"
 			if fn.Spec.EventApi != "" {
-				eventApi = camelz.P(fn.Spec.EventApi).P()
+				eventApi = camelz.P(fn.Spec.EventApi).C()
 			}
 			writeln(&decl, "  const infer = this._services.infer();")
 			writeln(&decl, "  const partitions = {")

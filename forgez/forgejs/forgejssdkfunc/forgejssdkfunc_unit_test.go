@@ -58,6 +58,7 @@ func TestUnitWrite(t *testing.T) {
 				"fashionFbtV1() {",
 				"class RelevanceFuncs {",
 				"async fashionFbtV1(req, selectResults, opts) {",
+				`eventApi: "ingestStreamRelevanceFashionEvent",`,
 				"class FuncSamples {",
 				"this.relevance = _wrapCallable(new RelevanceFuncSamples());",
 				"relevanceFashionFbtV1() {",
