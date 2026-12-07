@@ -55,6 +55,6 @@ func prepareGenerateCmd() *cobra.Command {
 			return nil
 		},
 	}
-	cmd.Flags().StringVar(&out, "out", "src/main/sdkapis/sdkapis.js", "output path for generated sdkapis.js")
+	cmd.Flags().StringVar(&out, "out", "src/main/sdkapis/index.js", "output path for the generated entry file; its folder receives the generated package")
 	return cmd
 }

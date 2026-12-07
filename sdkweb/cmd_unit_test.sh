@@ -1,3 +1,3 @@
 #!/bin/bash -e
 
-[ -f src/main/sdkapis/sdkapis.js ] || go run . generate
+[ -f src/main/sdkapis/index.js ] || go run . generate

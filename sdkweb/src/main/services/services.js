@@ -6,7 +6,7 @@ import { Invoker } from "../invoker/invoker.js";
 import { Auth } from "../auth/auth.js";
 import { Tokens } from "../tokens/tokens.js";
 import { Ingest } from "../ingest/ingest.js";
-import { Apis, SdkFuncs } from "../sdkapis/sdkapis.js";
+import { Apis, SdkFuncs } from "../sdkapis/index.js";
 import { Infer } from "../infer/infer.js";
 import { Dash } from "../dash/dash.js";
 

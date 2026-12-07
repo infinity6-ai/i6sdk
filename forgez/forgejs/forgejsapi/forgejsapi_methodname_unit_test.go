@@ -9,15 +9,17 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// TestUnitMethodName checks that MethodName gives, for every API, a method that Write emits on the API's group class.
+// TestUnitMethodName checks that MethodName gives, for every API, its file and a method on the API's group class.
 func TestUnitMethodName(t *testing.T) {
 	ctx := t.Context()
 	apis := forgejsapi.NewSdk().ParseApis(ctx, sdkspecz.Apis()).Apis
 	require.NotEmpty(t, apis)
-	out := forgejsapi.Write(ctx, apis)
+	files := forgejsapi.WriteFiles(ctx, apis)
 
 	for _, api := range apis {
 		grp := sdkspecz.ApiGroup(api.Spec.Id)
+		require.Contains(t, files, "apis/"+grp+"/"+forgejsapi.MethodName(api)+".js")
+		out := files["apis/"+grp+"/index.js"]
 		start := strings.Index(out, "class "+strings.Title(grp)+"Apis {")
 		require.GreaterOrEqual(t, start, 0, "group class for %s", api.Spec.Id)
 		block := out[start:]

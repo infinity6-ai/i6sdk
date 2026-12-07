@@ -14,14 +14,16 @@ func NewSdk() *schemamold.Parser {
 		AddKnownType(fsz.FileStat{}, typeastz.TypFileStat)
 }
 
-func WriteModuleTypedefs(ctx context.Context, typedefs typeastz.Typedefs) string {
+// WriteModuleTypedefs returns the JSDoc typedefs of typedefs, with Services and ServiceOptions
+// imported from main, the relative path to src/main (for example "../").
+func WriteModuleTypedefs(ctx context.Context, typedefs typeastz.Typedefs, main string) string {
 	var b strings.Builder
 	b.WriteString("/**\n")
-	b.WriteString(" * @typedef {import(\"../services/services.js\").Services} Services\n")
+	b.WriteString(" * @typedef {import(\"" + main + "services/services.js\").Services} Services\n")
 	b.WriteString(" */\n")
 	b.WriteString("\n")
 	b.WriteString("/**\n")
-	b.WriteString(" * @typedef {import(\"../invoker/invoker.js\").ServiceOptions} ServiceOptions\n")
+	b.WriteString(" * @typedef {import(\"" + main + "invoker/invoker.js\").ServiceOptions} ServiceOptions\n")
 	b.WriteString(" */\n")
 	b.WriteString("\n")
 	b.WriteString("/**\n")
@@ -39,5 +41,5 @@ func WriteModuleTypedefs(ctx context.Context, typedefs typeastz.Typedefs) string
 }
 
 func WriteTypedefs(ctx context.Context, typedefs typeastz.Typedefs) string {
-	return WriteModuleTypedefs(ctx, typedefs)
+	return WriteModuleTypedefs(ctx, typedefs, "../")
 }

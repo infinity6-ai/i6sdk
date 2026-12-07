@@ -1,6 +1,8 @@
 package forgejssdkfunc_test
 
 import (
+	"sort"
+	"strings"
 	"testing"
 
 	"github.com/infinity6-ai/gox/schemaz/typeastz"
@@ -14,7 +16,21 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestUnitWrite(t *testing.T) {
+// joinFiles returns the content of every file, prefixed by its path, in path order.
+func joinFiles(files map[string]string) string {
+	var paths []string
+	for p := range files {
+		paths = append(paths, p)
+	}
+	sort.Strings(paths)
+	var b strings.Builder
+	for _, p := range paths {
+		b.WriteString("// file: " + p + "\n" + files[p] + "\n")
+	}
+	return b.String()
+}
+
+func TestUnitWriteFiles(t *testing.T) {
 	ctx := t.Context()
 
 	type testScenario struct {
@@ -25,7 +41,7 @@ func TestUnitWrite(t *testing.T) {
 
 	check := func(t *testing.T, s testScenario) {
 		t.Helper()
-		got := forgejssdkfunc.Write(ctx, s.in)
+		got := joinFiles(forgejssdkfunc.WriteFiles(ctx, s.in))
 		if s.wantEmpty {
 			require.Empty(t, got)
 			return
@@ -54,20 +70,36 @@ func TestUnitWrite(t *testing.T) {
 		check(t, testScenario{
 			in: []*moldsdkfunc.SdkFunc{parsed},
 			mustContain: []string{
-				"class RelevanceFuncSamples {",
-				"fashionFbtV1() {",
-				"class RelevanceFuncs {",
-				"async fashionFbtV1(req, selectResults, opts) {",
+				"// file: sdkfuncs/relevance/fashionFbtV1.js",
+				"import \"../../types/index.js\";",
+				"export async function call(services, req, selectResults, opts) {",
+				"const infer = services.infer();",
 				`eventApi: "ingestStreamRelevanceFashionEvent",`,
-				"class FuncSamples {",
+				"// file: sdkfuncs/relevance/index.js",
+				"export class RelevanceFuncSamples {",
+				"fashionFbtV1() {",
+				"export class RelevanceFuncs {",
+				"async fashionFbtV1(req, selectResults, opts) {",
+				"return fashionFbtV1Module.call(this._services, req, selectResults, opts);",
+				"// file: sdkfuncs/index.js",
+				"export class FuncSamples {",
 				"this.relevance = _wrapCallable(new RelevanceFuncSamples());",
 				"relevanceFashionFbtV1() {",
-				"class SdkFuncs {",
+				"export class SdkFuncs {",
 				"this.relevance = _wrapCallable(new RelevanceFuncs(services));",
 				"async relevanceFashionFbtV1(req, selectResults, opts) {",
-				"export { SdkFuncs, FuncSamples, RelevanceFuncs, RelevanceFuncSamples };",
+				"export { RelevanceFuncs, RelevanceFuncSamples };",
 			},
 		})
+	})
+
+	t.Run("function file: call before sample", func(t *testing.T) {
+		parsed := forgejssdkfunc.NewSdk().ParseSdkFunc(ctx, &inferzrelevancefashionfbt.Func{})
+		got := forgejssdkfunc.WriteFiles(ctx, []*moldsdkfunc.SdkFunc{parsed})["sdkfuncs/relevance/fashionFbtV1.js"]
+		callAt := strings.Index(got, "export async function call(")
+		sampleAt := strings.Index(got, "export function sample(")
+		require.GreaterOrEqual(t, callAt, 0)
+		require.Greater(t, sampleAt, callAt)
 	})
 
 	t.Run("with gotyp in input and output", func(t *testing.T) {
@@ -113,11 +145,11 @@ func TestUnitWrite(t *testing.T) {
 		check(t, testScenario{
 			in: []*moldsdkfunc.SdkFunc{fn},
 			mustContain: []string{
-				"class RelevanceFuncSamples {",
+				"export class RelevanceFuncSamples {",
 				"fashionFbtV1() {",
-				"class RelevanceFuncs {",
+				"export class RelevanceFuncs {",
 				"async fashionFbtV1(req, selectResults, opts) {",
-				"class SdkFuncs {",
+				"export class SdkFuncs {",
 				"async relevanceFashionFbtV1(req, selectResults, opts) {",
 			},
 		})
@@ -133,7 +165,7 @@ func TestUnitWrite(t *testing.T) {
 			},
 		}
 		require.Panics(t, func() {
-			forgejssdkfunc.Write(ctx, []*moldsdkfunc.SdkFunc{fn})
+			forgejssdkfunc.WriteFiles(ctx, []*moldsdkfunc.SdkFunc{fn})
 		})
 	})
 
@@ -142,12 +174,12 @@ func TestUnitWrite(t *testing.T) {
 		check(t, testScenario{
 			in: []*moldsdkfunc.SdkFunc{parsed},
 			mustContain: []string{
-				"class RelevanceFuncSamples {",
+				"export class RelevanceFuncSamples {",
 				"fashionDashFunnelV1() {",
-				"class RelevanceFuncs {",
+				"export class RelevanceFuncs {",
 				"async fashionDashFunnelV1(req, opts) {",
 				"params: req?.input,",
-				"class SdkFuncs {",
+				"export class SdkFuncs {",
 				"async relevanceFashionDashFunnelV1(req, opts) {",
 			},
 		})
@@ -158,11 +190,11 @@ func TestUnitWrite(t *testing.T) {
 		check(t, testScenario{
 			in: []*moldsdkfunc.SdkFunc{parsed},
 			mustContain: []string{
-				"class RelevanceFuncSamples {",
+				"export class RelevanceFuncSamples {",
 				"fashionDashListShowcaseCategoriesV1() {",
-				"class RelevanceFuncs {",
+				"export class RelevanceFuncs {",
 				"async fashionDashListShowcaseCategoriesV1(req, opts) {",
-				"class SdkFuncs {",
+				"export class SdkFuncs {",
 				"async relevanceFashionDashListShowcaseCategoriesV1(req, opts) {",
 			},
 		})

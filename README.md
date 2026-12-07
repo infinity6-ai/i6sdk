@@ -203,7 +203,7 @@ Running `./build.sh codegen` executes the complete generation pipeline across al
 2. **Catalog & Stubs Generation (`mold apisgen`)**: Emits `apis.donotedit.go` and `sdkfuncs.donotedit.go` in `sdkspecz`, shadowing compile-time stubs with runtime delegating methods.
 3. **Unified SdkModel (`mold sdkmodel`)**: Extracts all Go AST schemas, engine options, methods, and doc comments into a language-agnostic `SdkModel`.
 4. **Multi-Language SDK Bundles (`forgez`)**:
-   - **Web JS/TS SDK**: Generates `sdkweb/src/main/sdkapis/sdkapis.js` (via `forgejs`).
+   - **Web JS/TS SDK**: Generates `sdkweb/src/main/sdkapis/` (via `forgejs`).
    - **Python SDK**: Generates `sdkpy/src/i6sdkpy/sdkapis/` (via `forgepy`).
    - **Static Assets**: Generates `sdkweb/internal/stzfiles/stzfiles.blob.go`.
 

@@ -2,6 +2,8 @@ package forgejsapi_test
 
 import (
 	"os"
+	"sort"
+	"strings"
 	"testing"
 
 	"github.com/infinity6-ai/gox/commonz/errorz"
@@ -166,7 +168,21 @@ func TestUnitAllApis(t *testing.T) {
 	}
 }
 
-func TestUnitWrite(t *testing.T) {
+// joinFiles returns the content of every file, prefixed by its path, in path order.
+func joinFiles(files map[string]string) string {
+	var paths []string
+	for p := range files {
+		paths = append(paths, p)
+	}
+	sort.Strings(paths)
+	var b strings.Builder
+	for _, p := range paths {
+		b.WriteString("// file: " + p + "\n" + files[p] + "\n")
+	}
+	return b.String()
+}
+
+func TestUnitWriteFiles(t *testing.T) {
 	ctx := t.Context()
 	type testScenario struct {
 		in          *apispecz.Apis
@@ -180,7 +196,7 @@ func TestUnitWrite(t *testing.T) {
 		if s.in != nil {
 			apisList = s.in.Apis
 		}
-		got := forgejsapi.Write(ctx, apisList)
+		got := joinFiles(forgejsapi.WriteFiles(ctx, apisList))
 		if s.wantEmpty {
 			require.Empty(t, got)
 			return
@@ -209,17 +225,36 @@ func TestUnitWrite(t *testing.T) {
 		check(t, testScenario{
 			in: apis,
 			mustContain: []string{
-				"class DummyApiSamples {",
+				"// file: apis/dummy/sampleFraction.js",
+				"import \"../../types/index.js\";",
+				"export async function call(services, req, opts) {",
+				"export function sample() {",
+				"${encodeURIComponent(String(req.params.numerator))}",
+				"// file: apis/dummy/index.js",
+				"import * as sampleFractionModule from \"./sampleFraction.js\";",
+				"export class DummyApiSamples {",
 				"sampleFraction() {",
-				"class DummyApis {",
+				"return sampleFractionModule.sample();",
+				"export class DummyApis {",
 				"async sampleFraction(req, opts) {",
-				"class ApiSamples {",
+				"return sampleFractionModule.call(this._services, req, opts);",
+				"// file: apis/index.js",
+				"export class ApiSamples {",
 				"this.dummy = _wrapCallable(new DummyApiSamples());",
-				"class Apis {",
+				"export class Apis {",
 				"this.dummy = _wrapCallable(new DummyApis(services));",
-				"export { Apis, ApiSamples, DatasetApis, DatasetApiSamples, IngestApis, IngestApiSamples, PipeApis, PipeApiSamples, TfApis, TfApiSamples, UserApis, UserApiSamples };",
+				"export { DummyApis, DummyApiSamples };",
 			},
 		})
+	})
+
+	t.Run("endpoint file: call before sample", func(t *testing.T) {
+		apis := forgejsapi.NewSdk().ParseApis(ctx, []apiz.Api{routezsamplefraction.NewService().Api()})
+		got := forgejsapi.WriteFiles(ctx, apis.Apis)["apis/dummy/sampleFraction.js"]
+		callAt := strings.Index(got, "export async function call(")
+		sampleAt := strings.Index(got, "export function sample(")
+		require.GreaterOrEqual(t, callAt, 0)
+		require.Greater(t, sampleAt, callAt)
 	})
 
 	t.Run("with gotyp in request and response payload", func(t *testing.T) {
@@ -262,11 +297,13 @@ func TestUnitWrite(t *testing.T) {
 		check(t, testScenario{
 			in: apis,
 			mustContain: []string{
-				"class DatasetApiSamples {",
+				"// file: apis/dataset/createCustomerPortal.js",
+				"export class DatasetApiSamples {",
 				"createCustomerPortal() {",
-				"class DatasetApis {",
+				"export class DatasetApis {",
 				"async createCustomerPortal(req, opts) {",
-				"class Apis {",
+				"@param {apiDatasetCreateCustomerPortalReq} req - [Go: models.CustomReq]",
+				"export class Apis {",
 			},
 		})
 	})
@@ -281,8 +318,8 @@ func TestUnitWrite(t *testing.T) {
 				Desc:    &schemaz.Desc{Name: "Custom", Summary: "Custom action", Labels: map[string]string{"servname": "tfinfer"}},
 			},
 		}
-		got := forgejsapi.Write(ctx, []*apispecz.Api{api})
-		require.Contains(t, got, "url: `${this._services.config().servUrls?.[\"tfinfer\"] || \"\"}/api/custom/{id}`,")
+		got := joinFiles(forgejsapi.WriteFiles(ctx, []*apispecz.Api{api}))
+		require.Contains(t, got, "url: `${services.config().servUrls?.[\"tfinfer\"] || \"\"}/api/custom/{id}`,")
 		require.NotContains(t, got, "path:")
 	})
 
@@ -296,7 +333,7 @@ func TestUnitWrite(t *testing.T) {
 			},
 		}
 		require.Panics(t, func() {
-			forgejsapi.Write(ctx, []*apispecz.Api{api})
+			forgejsapi.WriteFiles(ctx, []*apispecz.Api{api})
 		})
 	})
 }

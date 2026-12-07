@@ -55,8 +55,15 @@ func WriteFiles(ctx context.Context, opts Options) map[string]string {
 }
 
 // WriteDir writes all granular JavaScript package files into the target output directory.
+// It first removes the files and folders a previous generate wrote there (forgejsgranular.Files),
+// so files of renamed or removed APIs do not stay behind.
 func WriteDir(ctx context.Context, outDir string, opts Options) error {
 	files := WriteFiles(ctx, opts)
+	for _, name := range forgejsgranular.Files {
+		if err := os.RemoveAll(filepath.Join(outDir, name)); err != nil {
+			return err
+		}
+	}
 	for relPath, content := range files {
 		fullPath := filepath.Join(outDir, relPath)
 		if err := filez.CreateParentDirs(fullPath); err != nil {
@@ -69,8 +76,8 @@ func WriteDir(ctx context.Context, outDir string, opts Options) error {
 	return nil
 }
 
-// Write returns the consolidated sdkapis.js bundle content for backward-compatibility.
+// Write returns the content of index.js, the entry file of the generated package.
 func Write(ctx context.Context, opts Options) string {
 	files := WriteFiles(ctx, opts)
-	return files["sdkapis.js"]
+	return files["index.js"]
 }
