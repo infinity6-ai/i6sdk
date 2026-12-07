@@ -107,6 +107,15 @@ func sectionId(title string) string {
 	return "index-" + strings.ToLower(strings.ReplaceAll(title, " ", "-"))
 }
 
+// capitalize upper-cases the first letter of a group name for display ("dataset" -> "Dataset").
+func capitalize(name string) string {
+	r := []rune(name)
+	if len(r) == 0 {
+		return name
+	}
+	return strings.ToUpper(string(r[0])) + string(r[1:])
+}
+
 // Add appends an item to the group of a section, creating both in first-seen order.
 func (n *Nav) Add(section, group string, item Item) {
 	si := -1
@@ -180,7 +189,7 @@ func (n Nav) RenderSidebar(active string) string {
 			}
 			fmt.Fprintf(&sb, "    <details class=\"nav-group\"%s>\n", open)
 			fmt.Fprintf(&sb, "      <summary class=\"%s\">%s<span class=\"nav-group-label\">%s</span><span class=\"nav-count\">%d</span>%s</summary>\n",
-				btnClass, groupIcon(g.Name), html.EscapeString(g.Name), len(g.Items), icon("chevron-down"))
+				btnClass, groupIcon(g.Name), html.EscapeString(capitalize(g.Name)), len(g.Items), icon("chevron-down"))
 			sb.WriteString("      <div class=\"nav-sublist\">\n")
 			for _, it := range g.Items {
 				class := "nav-sublink"

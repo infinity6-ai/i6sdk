@@ -59,12 +59,12 @@ func TestUnitRenderSidebar(t *testing.T) {
 				`<p class="nav-title">APIs</p>`,
 				`<details class="nav-group">`,
 				`<ellipse cx="12" cy="5" rx="9" ry="3"/>`, // database icon on dataset
-				`<span class="nav-group-label">dataset</span><span class="nav-count">2</span>`,
+				`<span class="nav-group-label">Dataset</span><span class="nav-count">2</span>`,
 				`<a class="nav-sublink" href="/sdkdocs/docapis/dataset/dataset-list.html" title="dataset-list"><span class="badge badge-get">GET</span><span class="nav-label">dataset-<wbr>list</span></a>`,
 				`<span class="badge badge-post">POST</span>`,
 				`<p class="nav-title">Functions</p>`,
 				`<a class="nav-sublink" href="/sdkdocs/docfuncs/auth/auth-me.html" title="auth-me"><span class="nav-label">auth-<wbr>me</span></a>`,
-				`<span class="nav-group-label">custom</span><span class="nav-count">1</span>`,
+				`<span class="nav-group-label">Custom</span><span class="nav-count">1</span>`,
 			},
 			avoid: []string{"active", " open"},
 		})
