@@ -669,6 +669,9 @@ pre code { padding: 0; font-size: inherit; color: inherit; background: none; }
   overflow: hidden;
 }
 
+/* The JSON sample under a body table. */
+:is(.field-table, table.fields) + pre { margin-top: 1rem; }
+
 :is(.field-table, table.fields) th {
   padding: .65rem .9rem;
   text-align: left;
