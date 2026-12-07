@@ -3,9 +3,9 @@ module github.com/infinity6-ai/i6sdk/sdkdocs
 go 1.26.1
 
 require (
-	github.com/infinity6-ai/gox/brwjsz v0.0.91
-	github.com/infinity6-ai/gox/commonz v0.0.91
-	github.com/infinity6-ai/gox/httpz v0.0.91
+	github.com/infinity6-ai/gox/brwjsz v0.0.92
+	github.com/infinity6-ai/gox/commonz v0.0.92
+	github.com/infinity6-ai/gox/httpz v0.0.92
 	github.com/infinity6-ai/i6sdk/versionz v0.0.45
 	github.com/spf13/cobra v1.10.2
 	github.com/stretchr/testify v1.12.1
@@ -17,6 +17,7 @@ require (
 	github.com/go-logr/stdr v1.2.2 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
+	github.com/infinity6-ai/execllel v0.0.2 // indirect
 	github.com/spf13/pflag v1.1.0 // indirect
 	go.opentelemetry.io/auto/sdk v1.2.1 // indirect
 	go.opentelemetry.io/otel v1.43.0 // indirect
