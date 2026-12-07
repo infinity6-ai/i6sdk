@@ -325,14 +325,11 @@ body.nav-open #sidebar { transform: none; }
     border-left: 1px solid var(--border);
     scrollbar-width: thin;
   }
-  .support-inline { display: none; }
 
-  /* Collapsed side panel: a thin strip with only its toggle; the content takes the room
-     and Support shows under the content again. */
+  /* Collapsed side panel: a thin strip with only its toggle; the content takes the room. */
   body.rail-collapsed #container { grid-template-columns: 15rem minmax(0, 1fr) 3.25rem; }
   body.rail-collapsed #page-rail { padding-inline: .5rem; overflow: hidden; }
   body.rail-collapsed #page-rail > :not(.rail-toggle) { display: none; }
-  body.rail-collapsed .support-inline { display: block; }
 }
 
 /* Side panel toggle, at the top of the panel. */
@@ -535,7 +532,6 @@ pre::-webkit-scrollbar-thumb { background-color: oklch(100% 0 0 / .22); }
 
 .rail-support { margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }
 
-.support-inline { max-width: 28rem; margin-top: 4rem; }
 
 .support-box {
   padding: .875rem;
