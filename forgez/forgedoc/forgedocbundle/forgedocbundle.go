@@ -30,7 +30,7 @@ const DefaultApiTemplate = `<!DOCTYPE html>
   <title>{{title}}</title>
   <meta name="description" content="{{meta_description}}">
   <link rel="canonical" href="{{canonical}}">
-  <link rel="icon" type="image/png" sizes="32x32" href="/sdkdocs/favicon.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="/sdkdocs/favicon.png">
   <link rel="stylesheet" href="/sdkdocs/docs.css">
   <script src="/sdkdocs/docs.js" defer></script>
 </head>
@@ -141,8 +141,8 @@ const DefaultApiTemplate = `<!DOCTYPE html>
     </aside>
   </div>
 
-  <script src="/sdkdocs/search.js"></script>
-  <script src="/sdkdocs/nav.js"></script>
+  <script src="/sdkdocs/search.js" defer></script>
+  <script src="/sdkdocs/nav.js" defer></script>
 </body>
 </html>
 `
@@ -156,7 +156,7 @@ const DefaultFuncTemplate = `<!DOCTYPE html>
   <title>{{title}}</title>
   <meta name="description" content="{{meta_description}}">
   <link rel="canonical" href="{{canonical}}">
-  <link rel="icon" type="image/png" sizes="32x32" href="/sdkdocs/favicon.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="/sdkdocs/favicon.png">
   <link rel="stylesheet" href="/sdkdocs/docs.css">
   <script src="/sdkdocs/docs.js" defer></script>
 </head>
@@ -267,8 +267,8 @@ const DefaultFuncTemplate = `<!DOCTYPE html>
     </aside>
   </div>
 
-  <script src="/sdkdocs/search.js"></script>
-  <script src="/sdkdocs/nav.js"></script>
+  <script src="/sdkdocs/search.js" defer></script>
+  <script src="/sdkdocs/nav.js" defer></script>
 </body>
 </html>
 `
@@ -282,7 +282,7 @@ const DefaultIndexTemplate = `<!DOCTYPE html>
   <title>{{title}}</title>
   <meta name="description" content="{{meta_description}}">
   <link rel="canonical" href="{{canonical}}">
-  <link rel="icon" type="image/png" sizes="32x32" href="/sdkdocs/favicon.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="/sdkdocs/favicon.png">
   <link rel="stylesheet" href="/sdkdocs/docs.css">
   <script src="/sdkdocs/docs.js" defer></script>
 </head>
@@ -388,8 +388,8 @@ const DefaultIndexTemplate = `<!DOCTYPE html>
     </aside>
   </div>
 
-  <script src="/sdkdocs/search.js"></script>
-  <script src="/sdkdocs/nav.js"></script>
+  <script src="/sdkdocs/search.js" defer></script>
+  <script src="/sdkdocs/nav.js" defer></script>
 </body>
 </html>
 `

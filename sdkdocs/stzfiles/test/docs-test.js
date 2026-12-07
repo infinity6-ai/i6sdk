@@ -17,10 +17,19 @@
             const frame = document.createElement("iframe");
             frame.style.width = width + "px";
             frame.style.height = "800px";
-            frame.onload = () => resolve(frame.contentWindow);
+            frame.onload = () => {
+                const win = frame.contentWindow;
+                const sample = win.document.querySelector("section.code-sample");
+                if (sample) win.scrollTo(0, sample.getBoundingClientRect().top + win.scrollY);
+                resolve(win);
+            };
             frame.onerror = reject;
             frame.src = url;
             fixture.appendChild(frame);
+            // docs.js loads Monaco only when a code sample is near the viewport, and QUnit keeps its
+            // fixture at -10000px: pin the page to the window and scroll to the sample (above),
+            // as a reader would see it.
+            Object.assign(frame.style, { position: "fixed", top: "0", left: "0" });
         });
     }
 

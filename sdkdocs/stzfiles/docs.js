@@ -223,5 +223,16 @@
     document.head.appendChild(loader);
   }
 
-  loadMonaco();
+  // Monaco is several MB: load it only once a code sample comes near the viewport.
+  if (!("IntersectionObserver" in window)) {
+    loadMonaco();
+  } else {
+    var observer = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) {
+        observer.disconnect();
+        loadMonaco();
+      }
+    }, { rootMargin: "400px 0px" });
+    sections.forEach(function (s) { observer.observe(s); });
+  }
 })();

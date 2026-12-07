@@ -69,7 +69,7 @@ Each snippet is also in the page as a `<pre data-lang>` block:
 - **With JS:** the tabs pick one block. Once Monaco loads, the read-only editor replaces the blocks.
 - **Saved choice:** the chosen tab is saved in `localStorage` (`sdkdocs.lang`) and used on every page that has that tab.
 
-Monaco is loaded from jsDelivr, pinned to `monaco-editor@0.58.0`, by `docs.js` (`MONACO_BASE`), with a dark theme (`i6-dark`) on the code box background. Without network access the `<pre>` blocks stay.
+Monaco is loaded from jsDelivr only once a code sample comes within 400px of the viewport, pinned to `monaco-editor@0.58.0`, by `docs.js` (`MONACO_BASE`), with a dark theme (`i6-dark`) on the code box background. Without network access the `<pre>` blocks stay.
 
 ## Gaps and warnings
 
