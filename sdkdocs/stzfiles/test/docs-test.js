@@ -153,6 +153,36 @@
             assert.false(visible(win, win.document.querySelector(".support-inline")), "no inline support");
         });
 
+        QUnit.test("the side panel collapses, widens the content, and remembers it", async function (assert) {
+            const RAIL_KEY = "sdkdocs.railCollapsed";
+            window.localStorage.removeItem(RAIL_KEY);
+            try {
+                let win = await load(API_PAGE, 1400);
+                const rail = () => win.document.getElementById("page-rail");
+                const toggle = () => win.document.getElementById("rail-toggle");
+                const contentWidth = () => win.document.getElementById("content").getBoundingClientRect().width;
+                const openWidth = contentWidth();
+                assert.equal(toggle().getAttribute("aria-expanded"), "true", "open by default");
+
+                toggle().click();
+                assert.true(win.document.body.classList.contains("rail-collapsed"), "collapsed");
+                assert.equal(toggle().getAttribute("aria-expanded"), "false", "toggle says collapsed");
+                assert.false(visible(win, win.document.getElementById("toc")), "panel contents hidden");
+                assert.true(visible(win, toggle()), "toggle still shown");
+                assert.true(rail().getBoundingClientRect().width < 80, "panel is a thin strip");
+                assert.true(contentWidth() > openWidth, "content is wider");
+                assert.true(visible(win, win.document.querySelector(".support-inline .support-box")), "support moves under the content");
+
+                win = await load(API_PAGE, 1400);
+                assert.true(win.document.body.classList.contains("rail-collapsed"), "stays collapsed after reload");
+                toggle().click();
+                assert.false(win.document.body.classList.contains("rail-collapsed"), "opens again");
+                assert.equal(window.localStorage.getItem(RAIL_KEY), "false", "open choice saved");
+            } finally {
+                window.localStorage.removeItem(RAIL_KEY);
+            }
+        });
+
         QUnit.test("On this page lists the page sections", async function (assert) {
             const win = await load(API_PAGE, 1400);
             const links = Array.from(win.document.querySelectorAll("#toc a"));

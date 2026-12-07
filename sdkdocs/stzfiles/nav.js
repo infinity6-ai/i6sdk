@@ -36,6 +36,31 @@
   const active = sidebar && sidebar.querySelector(".nav-sublink.active");
   if (active) sidebar.scrollTop = active.offsetTop - sidebar.clientHeight / 2;
 
+  // The right side panel collapses to a thin strip; the choice is remembered across pages.
+  const railToggle = document.getElementById("rail-toggle");
+  if (railToggle) {
+    const RAIL_KEY = "sdkdocs.railCollapsed";
+    const setCollapsed = (collapsed) => {
+      document.body.classList.toggle("rail-collapsed", collapsed);
+      railToggle.setAttribute("aria-expanded", String(!collapsed));
+      railToggle.setAttribute("aria-label", collapsed ? "Show side panel" : "Hide side panel");
+    };
+    try {
+      setCollapsed(localStorage.getItem(RAIL_KEY) === "true");
+    } catch (e) {
+      // Storage may be blocked; the panel then starts open.
+    }
+    railToggle.addEventListener("click", () => {
+      const collapsed = !document.body.classList.contains("rail-collapsed");
+      setCollapsed(collapsed);
+      try {
+        localStorage.setItem(RAIL_KEY, String(collapsed));
+      } catch (e) {
+        // Storage may be blocked; the choice then lasts only for this page.
+      }
+    });
+  }
+
   // "On this page": one link per section heading of the page.
   const toc = document.getElementById("toc");
   const headings = [...document.querySelectorAll(".doc-body section[id] > h2")];
