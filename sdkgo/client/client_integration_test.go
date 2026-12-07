@@ -50,8 +50,8 @@ func createComprehensiveTestDb(t *testing.T, dir string) (string, string) {
 	require.NoError(t, err)
 	_, err = mDb.Exec(`
 		INSERT INTO namedqueries (name, query) VALUES 
-		('model-relevance-fashion-fbt-input', 'SELECT json_object("tensors", ?1) AS ret'),
-		('model-relevance-fashion-fbt-output', 'SELECT json_object("results", json_array(json_object("rating", 0.98, "skus", json_array(json_object("sku_id", "rec-sku-alpha"))))) AS ret')
+		('relevance-fashion-fbt-input', 'SELECT json_object("tensors", ?1) AS ret'),
+		('relevance-fashion-fbt-output', 'SELECT json_object("results", json_array(json_object("rating", 0.98, "skus", json_array(json_object("sku_id", "rec-sku-alpha"))))) AS ret')
 	`)
 	require.NoError(t, err)
 	mDb.Close()

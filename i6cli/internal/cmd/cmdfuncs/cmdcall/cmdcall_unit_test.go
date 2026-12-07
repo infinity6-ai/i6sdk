@@ -33,8 +33,8 @@ func createTestSqliteDb(t *testing.T, dir string) string {
 			'relevance-fashion-dash-funnel', 
 			'SELECT json_object("results", json_object("rows", json_array())) AS ret'
 		),
-		('model-relevance-fashion-fbt-input', 'SELECT json_object("tensors", json_array()) AS ret'),
-		('model-relevance-fashion-fbt-output', 'SELECT json_object("results", json_array(json_object("rating", 0.99, "skus", json_array(json_object("sku_id", "dynamic-sku"))))) AS ret')
+		('relevance-fashion-fbt-input', 'SELECT json_object("tensors", json_array()) AS ret'),
+		('relevance-fashion-fbt-output', 'SELECT json_object("results", json_array(json_object("rating", 0.99, "skus", json_array(json_object("sku_id", "dynamic-sku"))))) AS ret')
 	`)
 	require.NoError(t, err)
 	return dbPath
@@ -105,8 +105,8 @@ func TestUnitFuncsCall(t *testing.T) {
 		require.NoError(t, err)
 		_, err = db.Exec(`
 			INSERT INTO namedqueries (name, query) VALUES 
-			('model-relevance-fashion-fbt-input', 'SELECT json_object("tensors", json_array()) AS ret'),
-			('model-relevance-fashion-fbt-output', 'SELECT json_object("results", json_array(json_object("rating", 0.99, "skus", json_array(json_object("sku_id", "dynamic-sku"))))) AS ret')
+			('relevance-fashion-fbt-input', 'SELECT json_object("tensors", json_array()) AS ret'),
+			('relevance-fashion-fbt-output', 'SELECT json_object("results", json_array(json_object("rating", 0.99, "skus", json_array(json_object("sku_id", "dynamic-sku"))))) AS ret')
 		`)
 		require.NoError(t, err)
 		db.Close()

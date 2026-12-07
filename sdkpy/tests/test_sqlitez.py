@@ -22,7 +22,7 @@ class TestSqlitez(unittest.TestCase):
                 "INSERT INTO namedqueries (name, query) VALUES ('get_user', 'SELECT name FROM users WHERE id = ?1')"
             )
             cur.execute(
-                "INSERT INTO namedqueries (name, query) VALUES ('model-test-output', 'SELECT json_object(\"result\", \"ok\", \"sku\", json(?1)) as ret')"
+                "INSERT INTO namedqueries (name, query) VALUES ('test-output', 'SELECT json_object(\"result\", \"ok\", \"sku\", json(?1)) as ret')"
             )
             conn_init.commit()
             conn_init.close()
@@ -33,7 +33,7 @@ class TestSqlitez(unittest.TestCase):
                 self.assertEqual(rows[0]["name"], "Alice")
 
                 # Test named_json_query
-                json_res = conn.named_json_query("model-test-output", params=["SKU123"])
+                json_res = conn.named_json_query("test-output", params=["SKU123"])
                 self.assertEqual(json_res, {"result": "ok", "sku": "SKU123"})
 
 
