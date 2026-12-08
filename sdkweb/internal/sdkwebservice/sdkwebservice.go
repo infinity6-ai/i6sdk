@@ -48,7 +48,8 @@ func Listen(opts Options) *Server {
 			root = "sdkweb"
 		}
 	}
-	basePath := pathz.MustParse(root)
+	// "/src" is stripped from the URL before the file is looked up, so serve from <root>/src.
+	basePath := pathz.MustParse(root + "/src")
 
 	srv.AddHandler("GET", "/site/*", httpzserverstatic.Handler(stzfiles.Name, httpzserverstatic.Options{
 		Prefix: "/site",

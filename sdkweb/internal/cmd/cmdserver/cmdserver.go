@@ -9,7 +9,7 @@ func prepareServerStart(parent *cobra.Command) {
 	cmd := &cobra.Command{
 		Use: "start",
 		Run: func(cmd *cobra.Command, args []string) {
-			s := sdkwebservice.Start(sdkwebservice.Options{
+			s := sdkwebservice.Listen(sdkwebservice.Options{
 				Context: cmd.Context(),
 			})
 			s.Serve()
