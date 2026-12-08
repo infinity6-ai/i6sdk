@@ -141,16 +141,15 @@
             assert.ok(Number(sidebar.querySelector(".nav-count").textContent) > 0, "group count");
         });
 
-        QUnit.test("support box is shown under the content, and in the rail on wide screens", async function (assert) {
+        QUnit.test("support box is shown only in the rail, never under the content", async function (assert) {
             let win = await load(API_PAGE, 1000);
-            assert.true(visible(win, win.document.querySelector(".support-inline .support-box")), "inline support on a narrower page");
+            assert.notOk(win.document.querySelector(".support-inline"), "no support under the content");
             assert.false(visible(win, win.document.getElementById("page-rail")), "no rail");
-            assert.ok(win.document.querySelector('.support-inline a[href="mailto:suporte@infinity6.ai"]'), "email link");
-            assert.ok(win.document.querySelector('.support-inline a[href="https://wa.me/5519971272931"]'), "WhatsApp link");
 
             win = await load(API_PAGE, 1400);
             assert.true(visible(win, win.document.querySelector(".rail-support .support-box")), "rail support on a wide page");
-            assert.false(visible(win, win.document.querySelector(".support-inline")), "no inline support");
+            assert.ok(win.document.querySelector('.rail-support a[href="mailto:suporte@infinity6.ai"]'), "email link");
+            assert.ok(win.document.querySelector('.rail-support a[href="https://wa.me/5519971272931"]'), "WhatsApp link");
         });
 
         QUnit.test("the side panel collapses, widens the content, and remembers it", async function (assert) {
@@ -171,7 +170,6 @@
                 assert.true(visible(win, toggle()), "toggle still shown");
                 assert.true(rail().getBoundingClientRect().width < 80, "panel is a thin strip");
                 assert.true(contentWidth() > openWidth, "content is wider");
-                assert.true(visible(win, win.document.querySelector(".support-inline .support-box")), "support moves under the content");
 
                 win = await load(API_PAGE, 1400);
                 assert.true(win.document.body.classList.contains("rail-collapsed"), "stays collapsed after reload");

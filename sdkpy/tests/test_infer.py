@@ -244,10 +244,10 @@ class TestInfer(unittest.TestCase):
             cur = conn.cursor()
             cur.execute("CREATE TABLE namedqueries (name TEXT PRIMARY KEY, query TEXT)")
             cur.execute(
-                "INSERT INTO namedqueries (name, query) VALUES ('model-relevance-fashion-fbt-input', 'SELECT json_object(\"inputs\", ?1) as ret')"
+                "INSERT INTO namedqueries (name, query) VALUES ('relevance-fashion-fbt-input', 'SELECT json_object(\"inputs\", ?1) as ret')"
             )
             cur.execute(
-                "INSERT INTO namedqueries (name, query) VALUES ('model-relevance-fashion-fbt-output', 'SELECT json_object(\"results\", json_array(json_object(\"sku_id\", \"sku-100\", \"rating\", 0.95))) as ret WHERE ?1 IS NOT NULL AND ?2 > 0')"
+                "INSERT INTO namedqueries (name, query) VALUES ('relevance-fashion-fbt-output', 'SELECT json_object(\"results\", json_array(json_object(\"sku_id\", \"sku-100\", \"rating\", 0.95))) as ret WHERE ?1 IS NOT NULL AND ?2 > 0')"
             )
             conn.commit()
             conn.close()

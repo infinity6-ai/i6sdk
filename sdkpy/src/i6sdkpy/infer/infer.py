@@ -253,8 +253,8 @@ class Infer:
         sqlite_path = self.update(opts)
 
         # 2. Run input query to format model inputs
-        query_input = f"model-{model_name}-input"
-        query_output = f"model-{model_name}-output"
+        query_input = f"{model_name}-input"
+        query_output = f"{model_name}-output"
 
         with sqlitez.open(sqlite_path) as conn:
             inputs_str = conn.named_string_query(name=query_input, params=[params])

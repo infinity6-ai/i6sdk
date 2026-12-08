@@ -167,9 +167,9 @@ func (c *Client) Update(ctx context.Context, opts QueryOptions) (string, error) 
 }
 
 // Run executes the 3-step inference pipeline:
-// Step 1: Local SQLite query 'model-{name}-input' generates candidate tensors.
+// Step 1: Local SQLite query '{name}-input' generates candidate tensors.
 // Step 2: Server-side TfzModelPredict evaluates candidates.
-// Step 3: Local SQLite query 'model-{name}-output' hydrates and ranks results.
+// Step 3: Local SQLite query '{name}-output' hydrates and ranks results.
 func (c *Client) Run(ctx context.Context, opts QueryOptions) (map[string]any, error) {
 	if opts.ModelName == "" {
 		return nil, fmt.Errorf("infer: model_name is required")
@@ -205,7 +205,7 @@ func (c *Client) Run(ctx context.Context, opts QueryOptions) (map[string]any, er
 	defer conn.Close()
 
 	// 2. Run Step 1: Input query
-	queryInput := fmt.Sprintf("model-%s-input", opts.ModelName)
+	queryInput := fmt.Sprintf("%s-input", opts.ModelName)
 	inputsStr, err := conn.NamedStringQuery(ctx, queryInput, opts.Params)
 	if err != nil || inputsStr == nil || *inputsStr == "" {
 		return nil, fmt.Errorf("infer: input query %q returned no inputs: %w", queryInput, err)
@@ -273,7 +273,7 @@ func (c *Client) Run(ctx context.Context, opts QueryOptions) (map[string]any, er
 	}
 
 	// 4. Run Step 3: Output query
-	queryOutput := fmt.Sprintf("model-%s-output", opts.ModelName)
+	queryOutput := fmt.Sprintf("%s-output", opts.ModelName)
 	rawResult, err := conn.NamedJsonQuery(ctx, queryOutput, modelOutputs, limit)
 	if err != nil {
 		return nil, fmt.Errorf("infer: output query %q failed: %w", queryOutput, err)

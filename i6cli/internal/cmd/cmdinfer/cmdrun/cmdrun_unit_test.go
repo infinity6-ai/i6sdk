@@ -29,11 +29,11 @@ func createTestModelSqliteDb(t *testing.T, dir string) string {
 	_, err = db.Exec(`
 		INSERT INTO namedqueries (name, query) VALUES 
 		(
-			'model-relevance-fashion-fbt-input',
+			'relevance-fashion-fbt-input',
 			'SELECT json_object("tensors", ?1) AS ret'
 		),
 		(
-			'model-relevance-fashion-fbt-output',
+			'relevance-fashion-fbt-output',
 			'SELECT json_object(
 				"results", json_array(
 					json_object("sku_id", "sku-rec-1", "rating", 0.95),

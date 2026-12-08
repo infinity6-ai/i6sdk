@@ -20,7 +20,7 @@ Only two things are added besides the look: the **Support** box and the **search
 | Second header bar (config / account / help panels) | no | features |
 | Sidebar: section titles, collapsible groups with icon, count and chevron, sub-links with HTTP method badges, active mark | yes | Our sections (APIs, Functions) and groups; link text stays the item id |
 | Mobile drawer (menu button, backdrop) | yes | `nav.js` |
-| Page rail on the right with Support | yes | Support also shown under the content on narrower screens, as on the branch |
+| Page rail on the right with Support | yes | Support only in the rail; not shown under the content |
 | "On this page" in the rail | yes | `nav.js` |
 | Content: page header, section headings, field tables, `pre` blocks | yes | Restyled through CSS on our current markup, with small class additions |
 | Dark code blocks (`--code`) | yes | Monaco uses `vs-dark` |
@@ -39,7 +39,7 @@ Only two things are added besides the look: the **Support** box and the **search
 ### Templates (`templates/{api,func,index}.html` and the defaults in `forgedocbundle`)
 
 - **Header:** logo, product name, and the search box (with its results list).
-- **Body:** `#container` holds `{{sidebar}}`, `<main id="content">` (page header, content, the support box under it, footer), and `<aside id="page-rail">` with the support box.
+- **Body:** `#container` holds `{{sidebar}}`, `<main id="content">` (page header, content, footer), and `<aside id="page-rail">` with the support box.
 - The support box is a fixed HTML block, the same as on the branch: email `suporte@infinity6.ai` and WhatsApp `https://wa.me/5519971272931`.
 - **Icons:** inline SVG, from the branch's Lucide set.
 
@@ -76,7 +76,7 @@ Only two things are added besides the look: the **Support** box and the **search
 3. ✅ **Sidebar:** new `RenderSidebar` markup, `Item.Method`, group icons, and ids on the index sections (for "On this page"). The tables already had `class="fields"`, which the CSS styles as field tables. `forgedocnav` and bundle tests updated.
 4. ✅ **Search index:** `forgedocbundle/search.go` (`SearchIndex`), `search.json` in `WriteFiles`, `.gitignore`, and tests.
 5. ✅ **Code sample look:** `RenderSection` writes a `code-box-wrapper` with the tabs in its header. Monaco uses an `i6-dark` theme (`vs-dark` on the `--code` background).
-6. ✅ **Web test:** `docs-test.js` checks that the search finds a page and a field, the sidebar filter, the sidebar icons/counts/badges, support inline and in the rail, "On this page", and the mobile drawer.
+6. ✅ **Web test:** `docs-test.js` checks that the search finds a page and a field, the sidebar filter, the sidebar icons/counts/badges, support only in the rail, "On this page", and the mobile drawer.
 7. **Run it:** `go generate`, start the server, then check the pages in the browser.
 
 ## Decisions

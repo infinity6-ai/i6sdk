@@ -2,8 +2,8 @@
  * @fileoverview Runs an i6 model (e.g. "relevance-fashion-fbt") and returns the result.
  *
  * Flow: get the model's sqlite (URLs from the model signed-get API, or from the caller in tests),
- * run the named query `model-${modelName}-input` (its result is the model inputs, `{name: {data, shape}}`),
- * call the model on the server, and run the named query `model-${modelName}-output` with the model outputs.
+ * run the named query `${modelName}-input` (its result is the model inputs, `{name: {data, shape}}`),
+ * call the model on the server, and run the named query `${modelName}-output` with the model outputs.
  * Its result is returned as is. Nothing here is model specific.
  *
  * Set `window.I6_SDK_DEBUG = true` to see what happens in the console.
@@ -153,7 +153,7 @@ class Infer {
     const elapsed = () => `[${((performance.now() - startedAt) / 1000).toFixed(2)}s]`
     const { modelName, params, sessionId, userId } = opts
     const ids = { sessionId, userId }
-    const queryName = (kind) => `model-${modelName}-${kind}`
+    const queryName = (kind) => `${modelName}-${kind}`
 
     // 1. Locate and download the model file (cached by etag)
     const cacheName = `infer-${modelName}-${partitionsKey(opts.partitions)}-sqlite`
