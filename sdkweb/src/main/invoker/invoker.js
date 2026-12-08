@@ -210,14 +210,16 @@ class Resp {
 class Invoker {
 
     /**
+     * @private
+     * @type {Services}
+     */
+    _services;
+
+    /**
      * Constructs an Invoker instance.
      * @param {Services} services - The services manager instance.
      */
     constructor(services) {
-        /**
-         * @private
-         * @type {Services}
-         */
         this._services = services;
     }
 

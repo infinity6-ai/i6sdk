@@ -81,9 +81,18 @@ sdkapis/
 - `i6sdkweb.d.ts` no longer declares the group classes twice (the old dead files did).
 - forgez unit tests, `mold` verify test, `sdkweb ./build.sh test` (with `TestWebSdk`) and `./build.sh bundle` pass.
 
-## Open item: concatenated `i6sdkweb.d.ts`
+## Published types (`package.json` `types`)
 
-`build.sh` builds the published types file by `cat`-ing every `.d.ts`. That file already had errors before this change (139 unresolved relative imports, duplicate identifiers). With per-endpoint files it has more of them, because every endpoint `.d.ts` exports `call` and `sample` and the side-effect typedef imports cannot be resolved in one flat file. The types users see are unchanged: group methods, flat methods and SDK functions resolve to the same request/response types as before. A proper fix is to build that file with `dts-bundle-generator`, which is already in `devDependencies`, instead of `cat`.
+`build.sh` builds `bundle/i6sdkweb.d.ts` by `cat`-ing every `.d.ts`. That file never worked, before or after the split: the relative imports inside it cannot be resolved in one flat file, so everything under `sdk.apis()` and `sdk.funcs()` is `any`. Only `Sdk` itself is typed. `tsc` reports 84 errors on it on main and 501 after the split, with the same result for users.
+
+`dts-bundle-generator` cannot replace the `cat`: sdkweb uses TypeScript 7 (the native compiler), which has no JS API for it to load.
+
+Done:
+- `package.json` `types` points at `dist/types/index.d.ts`. The per-file declarations resolve: flat API methods and SDK functions keep their request/response types, and wrong arguments or unknown methods are errors.
+- `README.md` describes `types/` as the typed entry and says that `bundle/i6sdkweb.d.ts` resolves `apis()` / `funcs()` to `any`.
+- `bundle/i6sdkweb.d.ts` is still built and published.
+
+Group calls (`sdk.apis().dataset().x()`) stay `any`, as before: the group properties are typed through `_wrapCallable`. Not changed.
 
 ## Python parity
 
@@ -113,18 +122,26 @@ Problems on the Python side (JS does not copy them):
 ### Steps
 
 1. Done. JS: rename `sdkapis.js` to `index.js`, move the config to `config.js`, rename `types/typedefs.js` to `types/index.js`, and write `call` before `sample`. Update `src/main/index.js`, `services/services.js`, `cmd_unit_test.sh`, the `generate --out` default, the `verify.go` web checks, `README.md` and `FEATURES_TABLE.md`. The equivalence harness, the `.d.ts` probes, the forgez unit tests, the `mold` verify test, `./build.sh test` and `./build.sh bundle` give the same results as before.
-2. Python: the root `apis/__init__.py` and `sdkfuncs/__init__.py` import the group packages and delegate, as JS does now. Check the behaviour stays the same with a Python harness like the JS one.
-3. Python: clean the output folder before writing, write the typedefs once, and stop writing `apis.py`, `sdkfuncs.py` and `types.py`.
+2. Not in this branch (JS only). Python: the root `apis/__init__.py` and `sdkfuncs/__init__.py` import the group packages and delegate, as JS does now. Check the behaviour stays the same with a Python harness like the JS one.
+3. Not in this branch (JS only). Python: clean the output folder before writing, write the typedefs once, and stop writing `apis.py`, `sdkfuncs.py` and `types.py`.
 
 ## Not in scope
 
-- Python SDK fixes (stale files after renames, `types.py` written three times, unreachable `apis.py` / `sdkfuncs.py` / `types.py` next to packages with the same name).
+- Anything in the Python SDK, including Python parity steps 2 and 3. This branch is only for JS.
 
-## Found while testing (not changed)
+## Found while testing
 
-- `apis/index.js` references `apiUserConfSettingsGetReq`, which no typedef defines, so that type is unresolved in the `.d.ts`. The old generator had the same error.
-- `src/main/index.js` uses `I6SdkConfig`, which is not defined (hand-written code).
-- `config.js` declares `DashQueryOptions` twice, because `forgejssdk.WriteConfig` writes the options typedef once per engine method, and two dash methods share `DashQueryOptions`. The old `sdkapis.js` had the same duplicate.
+Fixed:
+- `apiUserConfSettingsGetReq` was used but never defined. `writeSampleDoc` (`forgejsapi`) wrote `@returns {<Api>Req}` for APIs with no request fields, which get no Req typedef. It now writes `@returns {{}}` for them.
+- `src/main/index.js` used `I6SdkConfig`, which is not defined. `config()` and `setConfig()` now use `SdkConfig`, and the README too.
+- `config.js` declared `DashQueryOptions` twice. `forgejssdk.WriteConfig` now writes each engine options typedef once.
+
+- 25 class fields were implicit `any` in the `.d.ts`. TypeScript 7 drops `@private` and `@type` from a JSDoc on a constructor assignment (`this._services = services`), but keeps them on a class field. The `@private` / `@type` JSDoc now sits on a class field declared above the constructor, and the constructor only assigns it. The generators write it with `writeServicesField` (`forgejsapi`, `forgejssdkfunc`); the hand-written classes are `Sdk`, `Auth`, `Dash`, `Infer`, `Ingest`, `Invoker`, `Services` and `Tokens`. The `.d.ts` now has `private _services;`, so the fields stay hidden from users.
+- 3 `#private` methods (`Infer.#sendRecEvent`, `Ingest.#getUrl`, `Ingest.#put`) also had `@private` in their JSDoc, which TypeScript 7 emits as the invalid `private #x`. The redundant `@private` line is removed.
+
+`tsc` on `dist/types/index.d.ts` now reports no errors.
+
+Unit tests: `forgejsapi` checks the sample type with and without request fields and the `_services` class field; `forgejssdkfunc` checks the `_services` class field; the new `forgejssdk_unit_test.go` checks that a shared options type is written once. Each test fails on the generator code from before the fix.
 
 ## Open decisions
 

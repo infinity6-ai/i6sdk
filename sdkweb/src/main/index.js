@@ -70,6 +70,12 @@ const DEFAULT_CONFIG = {
 class Sdk {
 
   /**
+   * @private
+   * @type {Services}
+   */
+  _service;
+
+  /**
    * Constructs an instance of the i6 SDK.
    * @param {SdkConfig} [config] - Configuration options for the SDK.
    */
@@ -88,10 +94,6 @@ class Sdk {
       };
     }
 
-    /**
-     * @private
-     * @type {Services}
-     */
     this._service = new Services({
       ...DEFAULT_CONFIG,
       ...cfg,
@@ -152,7 +154,7 @@ class Sdk {
 
   /**
    * Returns a copy of the configuration the SDK is running with.
-   * @returns {I6SdkConfig} The current configuration.
+   * @returns {SdkConfig} The current configuration.
    */
   config() {
     return { ...this._service.config() }
@@ -161,7 +163,7 @@ class Sdk {
   /**
    * Overwrites the given keys of the configuration; the other keys are kept.
    * Can be called at any time, the next call of the SDK uses the new values.
-   * @param {Partial<I6SdkConfig>} config - The keys to overwrite.
+   * @param {Partial<SdkConfig>} config - The keys to overwrite.
    * @returns {void}
    */
   setConfig(config) {

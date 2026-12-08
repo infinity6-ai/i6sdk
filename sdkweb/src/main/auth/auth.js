@@ -39,14 +39,16 @@ const AUTH_STATE_KEY = "i6_auth_state";
  */
 class Auth {
   /**
+   * @private
+   * @type {Services}
+   */
+  _services;
+
+  /**
    * Constructs an Auth client instance.
    * @param {Services} services - The services manager instance.
    */
   constructor(services) {
-    /**
-     * @private
-     * @type {Services}
-     */
     this._services = services;
   }
 

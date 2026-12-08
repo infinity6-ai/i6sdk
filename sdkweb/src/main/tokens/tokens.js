@@ -81,28 +81,34 @@ const ALL_GRANTS = 15;
  */
 class Tokens {
   /**
+   * @private
+   * @type {Services}
+   */
+  _services;
+
+  /**
+   * In-flight user refresh promise to prevent duplicate refresh calls during concurrent operations.
+   * @private
+   * @type {Promise<UserToken|null>|null}
+   */
+  _refreshPromise;
+
+  /**
+   * In-flight dataset token request promises by dataset ID to deduplicate concurrent requests.
+   * @private
+   * @type {Map<string, Promise<DatasetToken|null>>}
+   */
+  _datasetTokenPromises;
+
+  /**
    * Constructs a Tokens client instance.
    * @param {Services} services - The services manager instance.
    */
   constructor(services) {
-    /**
-     * @private
-     * @type {Services}
-     */
     this._services = services;
 
-    /**
-     * In-flight user refresh promise to prevent duplicate refresh calls during concurrent operations.
-     * @private
-     * @type {Promise<UserToken|null>|null}
-     */
     this._refreshPromise = null;
 
-    /**
-     * In-flight dataset token request promises by dataset ID to deduplicate concurrent requests.
-     * @private
-     * @type {Map<string, Promise<DatasetToken|null>>}
-     */
     this._datasetTokenPromises = new Map();
   }
 

@@ -80,20 +80,24 @@ const debug = debugLogger("infer")
  */
 class Infer {
   /**
+   * @private
+   * @type {Services}
+   */
+  _services;
+
+  /**
+   * In-flight preload/update promises by cache name.
+   * @private
+   * @type {Map<string, Promise<FileRef>>}
+   */
+  _preloads;
+
+  /**
    * Constructs an Infer client instance.
    * @param {Services} services - The services manager instance.
    */
   constructor(services) {
-    /**
-     * @private
-     * @type {Services}
-     */
     this._services = services;
-    /**
-     * In-flight preload/update promises by cache name.
-     * @private
-     * @type {Map<string, Promise<FileRef>>}
-     */
     this._preloads = new Map();
   }
 
@@ -265,7 +269,6 @@ class Infer {
 
   /**
    * Sends one recommendation event.
-   * @private
    * @param {SelectResultsOptions|InferOptions} opts - Event options.
    * @param {{sessionId: string, userId: string}} ids - Session and user of the sdk.
    * @param {string} recId - Id of the recommendation, the same in the recraw and recshow events.

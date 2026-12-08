@@ -21,16 +21,18 @@ import { Dash } from "../dash/dash.js";
  */
 class Services {
     /**
+     * @private
+     * @type {SdkConfig}
+     */
+    _config;
+
+    /**
      * Constructs a Services instance.
      * @param {SdkConfig} config - Configuration object for the SDK services.
      */
     constructor(config) {
         this._dispatcher = new EventTarget()
 
-        /**
-         * @private
-         * @type {SdkConfig}
-         */
         this._config = config;
 
         const origApis = this.apis.bind(this);

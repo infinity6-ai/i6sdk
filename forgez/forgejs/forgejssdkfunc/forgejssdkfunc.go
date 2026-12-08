@@ -246,15 +246,12 @@ func writeGroupFile(gi *funcGroupInfo) string {
 	writeln(&b, "")
 
 	writeln(&b, "export class %s {", gi.className)
+	writeServicesField(&b)
 	writeln(&b, "  /**")
 	writeln(&b, "   * Constructs a %s client instance.", gi.className)
 	writeln(&b, "   * @param {Services} services - The services manager instance.")
 	writeln(&b, "   */")
 	writeln(&b, "  constructor(services) {")
-	writeln(&b, "    /**")
-	writeln(&b, "     * @private")
-	writeln(&b, "     * @type {Services}")
-	writeln(&b, "     */")
 	writeln(&b, "    this._services = services;")
 	writeln(&b, "    this.samples = _wrapCallable(new %s());", gi.samplesName)
 	writeln(&b, "  }")
@@ -311,15 +308,12 @@ func writeRootFile(sdkFuncs []*moldsdkfunc.SdkFunc, groups []*funcGroupInfo) str
 	// Global SdkFuncs class (aggregates groups and has flat backward-compatible methods)
 	writeln(&b, "export class SdkFuncs {")
 	writeln(&b, "")
+	writeServicesField(&b)
 	writeln(&b, "  /**")
 	writeln(&b, "   * Constructs an SdkFuncs instance.")
 	writeln(&b, "   * @param {Services} services - The services manager instance.")
 	writeln(&b, "   */")
 	writeln(&b, "  constructor(services) {")
-	writeln(&b, "    /**")
-	writeln(&b, "     * @private")
-	writeln(&b, "     * @type {Services}")
-	writeln(&b, "     */")
 	writeln(&b, "    this._services = services;")
 	writeln(&b, "    this.samples = _wrapCallable(new FuncSamples());")
 	for _, gi := range groups {
@@ -357,6 +351,17 @@ func sampleJson(fn *moldsdkfunc.SdkFunc) string {
 
 	jsBytes, _ := json.Marshal(out)
 	return string(jsBytes)
+}
+
+// writeServicesField writes the _services class field. tsc keeps @private and @type on a class
+// field in the .d.ts; on a constructor assignment it drops both and the field becomes an implicit any.
+func writeServicesField(b *strings.Builder) {
+	writeln(b, "  /**")
+	writeln(b, "   * @private")
+	writeln(b, "   * @type {Services}")
+	writeln(b, "   */")
+	writeln(b, "  _services;")
+	writeln(b, "")
 }
 
 func writeSampleDoc(b *strings.Builder, fn *moldsdkfunc.SdkFunc, methodName string) {

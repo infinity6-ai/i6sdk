@@ -60,11 +60,13 @@ func WriteConfig(model *moldsdk.SdkModel) string {
 
 	// 4. Engine Options JSDoc
 	b.WriteString(" //\n // Engine Options\n //\n\n")
+	written := map[string]bool{} // methods can share an options type; write each typedef once
 	for _, engine := range model.Engines {
 		for _, m := range engine.Methods {
-			if m.Options == nil {
+			if m.Options == nil || written[m.Options.Name] {
 				continue
 			}
+			written[m.Options.Name] = true
 			opts := m.Options
 			b.WriteString("/**\n")
 			if opts.Doc != "" {

@@ -323,6 +323,46 @@ func TestUnitWriteFiles(t *testing.T) {
 		require.NotContains(t, got, "path:")
 	})
 
+	t.Run("sample type: Req typedef when the api has request fields", func(t *testing.T) {
+		apis := forgejsapi.NewSdk().ParseApis(ctx, []apiz.Api{routezsamplefraction.NewService().Api()})
+		files := forgejsapi.WriteFiles(ctx, apis.Apis)
+		require.Contains(t, files["apis/dummy/sampleFraction.js"], " * @returns {apiSampleFractionReq}\n")
+		require.Contains(t, files["apis/dummy/index.js"], " * @returns {apiSampleFractionReq}\n")
+	})
+
+	t.Run("sample type: empty object when the api has no request fields", func(t *testing.T) {
+		// No request fields means no Req typedef, so the sample must not refer to one.
+		api := &apispecz.Api{
+			Spec: apispecz.ApiSpec{
+				Id:      "tf-model-predict",
+				CamelId: "apiTfModelPredict",
+				Method:  "GET",
+				Path:    "/api/custom",
+			},
+		}
+		files := forgejsapi.WriteFiles(ctx, []*apispecz.Api{api})
+		for _, name := range []string{"apis/tf/modelPredict.js", "apis/tf/index.js"} {
+			got := files[name]
+			require.NotEmpty(t, got, name)
+			require.Contains(t, got, " * @returns {{}}\n", name)
+			require.NotContains(t, got, "apiTfModelPredictReq", name)
+		}
+	})
+
+	t.Run("_services is a private class field, not a constructor assignment", func(t *testing.T) {
+		// tsc keeps @private and @type in the .d.ts only on a class field.
+		apis := forgejsapi.NewSdk().ParseApis(ctx, []apiz.Api{routezsamplefraction.NewService().Api()})
+		files := forgejsapi.WriteFiles(ctx, apis.Apis)
+		field := "  /**\n   * @private\n   * @type {Services}\n   */\n  _services;\n"
+		for _, name := range []string{"apis/dummy/index.js", "apis/index.js"} {
+			got := files[name]
+			require.Equal(t, 1, strings.Count(got, field), name)
+			require.Less(t, strings.Index(got, field), strings.Index(got, "constructor(services) {"), name)
+			require.NotContains(t, got, "     * @private", name)
+			require.Contains(t, got, "    this._services = services;\n", name)
+		}
+	})
+
 	t.Run("panics when api is not registered in sdkspecz", func(t *testing.T) {
 		api := &apispecz.Api{
 			Spec: apispecz.ApiSpec{

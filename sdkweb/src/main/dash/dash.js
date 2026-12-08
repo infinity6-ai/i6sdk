@@ -44,14 +44,16 @@ function partitionPath(partitions) {
  */
 class Dash {
   /**
+   * @private
+   * @type {Services}
+   */
+  _services;
+
+  /**
    * Constructs a Dash client instance.
    * @param {Services} services - The services manager instance.
    */
   constructor(services) {
-    /**
-     * @private
-     * @type {Services}
-     */
     this._services = services;
   }
 

@@ -53,14 +53,16 @@
  */
 class Ingest {
   /**
+   * @private
+   * @type {Services}
+   */
+  _services;
+
+  /**
    * Constructs an Ingest client instance.
    * @param {Services} services - The services manager instance.
    */
   constructor(services) {
-    /**
-     * @private
-     * @type {Services}
-     */
     this._services = services;
   }
 
@@ -84,7 +86,6 @@ class Ingest {
 
   /**
    * Gets one signed PUT URL from the ingestz-get-url API.
-   * @private
    * @param {GetUrlParams} params - Parameters for requesting the upload URL.
    * @returns {Promise<{ingestId: string, url: string}>} The ingest id and the signed PUT URL.
    */
@@ -111,7 +112,6 @@ class Ingest {
 
   /**
    * Uploads a file to a signed PUT URL using XMLHttpRequest (fetch has no upload progress).
-   * @private
    * @param {string} signedPutUrl - The signed URL to PUT the file to.
    * @param {File} file - The file to upload.
    * @param {Pick<UploadParams, "onProgress"|"signal"|"contentType">} opts

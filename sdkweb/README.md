@@ -56,18 +56,14 @@ Each channel hosts the complete build directory:
 |---|---|---|
 | `bundle/i6sdkweb.min.js` | UMD / Global | Minified all-in-one browser bundle (recommended for `<script>`) |
 | `bundle/i6sdkweb.js` | UMD / Global | Unminified bundle with source maps for debugging |
-| `bundle/i6sdkweb.d.ts` | TypeScript | All type definitions stitched into a single file for IDEs |
+| `bundle/i6sdkweb.d.ts` | TypeScript | All declaration files joined into one file. Types under `apis()` / `funcs()` resolve to `any` here; use `types/` |
 | `module-min/` | ES Module | Minified individual ES modules, dynamically imported by the browser |
 | `module/` | ES Module | Unminified individual ES modules for reading and inspection |
-| `types/` | TypeScript | Granular TypeScript declaration files per module |
+| `types/` | TypeScript | TypeScript declaration files per module; the entry is `types/index.d.ts` (the package `types` field) |
 
 ### Downloading TypeScript Definitions
 
-To get IDE autocompletion in your project without an npm package:
-
-```bash
-curl -L -o i6sdkweb.d.ts https://sdk.lp.infinity6.ai/release/sdkweb/latest/bundle/i6sdkweb.d.ts
-```
+The typed entry is `types/index.d.ts`. It imports the other files in `types/` by relative path, so copy the whole folder (it mirrors `module/`), for example from a local `./build.sh bundle` into `dist/types/`, and point your project at `types/index.d.ts`.
 
 ---
 
@@ -86,4 +82,4 @@ npm install
 
 ## Configuration
 
-By default, the SDK connects to the Infinity6 sandbox environment. Pass an explicit config object to `new I6Sdk({...})` to change endpoints (see `I6SdkConfig` in `i6sdkweb.d.ts`).
+By default, the SDK connects to the Infinity6 sandbox environment. Pass an explicit config object to `new I6Sdk({...})` to change endpoints (see `SdkConfig` in `types/index.d.ts`).

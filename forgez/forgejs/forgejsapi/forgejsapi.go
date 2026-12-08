@@ -186,15 +186,12 @@ func writeGroupFile(gi *groupInfo) string {
 	writeln(&b, "")
 
 	writeln(&b, "export class %s {", gi.className)
+	writeServicesField(&b)
 	writeln(&b, "  /**")
 	writeln(&b, "   * Constructs a %s client instance.", gi.id)
 	writeln(&b, "   * @param {Services} services - The services manager instance.")
 	writeln(&b, "   */")
 	writeln(&b, "  constructor(services) {")
-	writeln(&b, "    /**")
-	writeln(&b, "     * @private")
-	writeln(&b, "     * @type {Services}")
-	writeln(&b, "     */")
 	writeln(&b, "    this._services = services;")
 	writeln(&b, "    this.samples = _wrapCallable(new %s());", gi.samplesName)
 	writeln(&b, "  }")
@@ -252,15 +249,12 @@ func writeRootFile(apis []*apispecz.Api, groups []*groupInfo) string {
 	// Global Apis class (aggregates groups and has flat backward-compatible methods)
 	writeln(&b, "export class Apis {")
 	writeln(&b, "")
+	writeServicesField(&b)
 	writeln(&b, "  /**")
 	writeln(&b, "   * Constructs an Apis client instance.")
 	writeln(&b, "   * @param {Services} services - The services manager instance.")
 	writeln(&b, "   */")
 	writeln(&b, "  constructor(services) {")
-	writeln(&b, "    /**")
-	writeln(&b, "     * @private")
-	writeln(&b, "     * @type {Services}")
-	writeln(&b, "     */")
 	writeln(&b, "    this._services = services;")
 	writeln(&b, "    this.samples = _wrapCallable(new ApiSamples());")
 	for _, gi := range groups {
@@ -306,10 +300,26 @@ func sampleJson(api *apispecz.Api) string {
 	return string(jsBytes)
 }
 
+// writeServicesField writes the _services class field. tsc keeps @private and @type on a class
+// field in the .d.ts; on a constructor assignment it drops both and the field becomes an implicit any.
+func writeServicesField(b *strings.Builder) {
+	writeln(b, "  /**")
+	writeln(b, "   * @private")
+	writeln(b, "   * @type {Services}")
+	writeln(b, "   */")
+	writeln(b, "  _services;")
+	writeln(b, "")
+}
+
 func writeSampleDoc(b *strings.Builder, api *apispecz.Api, methodName string) {
 	writeln(b, "/**")
 	writeln(b, " * Sample request for %s", methodName)
-	writeln(b, " * @returns {%sReq}", api.Spec.CamelId)
+	if hasReq(api) {
+		writeln(b, " * @returns {%sReq}", api.Spec.CamelId)
+	} else {
+		// No request fields, so no Req typedef is written.
+		writeln(b, " * @returns {{}}")
+	}
 	writeln(b, " */")
 }
 

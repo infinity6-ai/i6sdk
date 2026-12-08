@@ -102,6 +102,20 @@ func TestUnitWriteFiles(t *testing.T) {
 		require.Greater(t, sampleAt, callAt)
 	})
 
+	t.Run("_services is a private class field, not a constructor assignment", func(t *testing.T) {
+		// tsc keeps @private and @type in the .d.ts only on a class field.
+		parsed := forgejssdkfunc.NewSdk().ParseSdkFunc(ctx, &inferzrelevancefashionfbt.Func{})
+		files := forgejssdkfunc.WriteFiles(ctx, []*moldsdkfunc.SdkFunc{parsed})
+		field := "  /**\n   * @private\n   * @type {Services}\n   */\n  _services;\n"
+		for _, name := range []string{"sdkfuncs/relevance/index.js", "sdkfuncs/index.js"} {
+			got := files[name]
+			require.Equal(t, 1, strings.Count(got, field), name)
+			require.Less(t, strings.Index(got, field), strings.Index(got, "constructor(services) {"), name)
+			require.NotContains(t, got, "     * @private", name)
+			require.Contains(t, got, "    this._services = services;\n", name)
+		}
+	})
+
 	t.Run("with gotyp in input and output", func(t *testing.T) {
 		fn := &moldsdkfunc.SdkFunc{
 			Spec: moldsdkfunc.SdkFuncSpec{
