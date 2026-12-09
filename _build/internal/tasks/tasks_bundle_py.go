@@ -53,14 +53,14 @@ func BundleSdkPy(r *execllel.Runner, repoDir string, version string, isEdge bool
 	stageDir := must.Must1(os.MkdirTemp("", "i6sdkpy-build-*"))
 	defer os.RemoveAll(stageDir)
 
-	// Verify python3 -m build is available
-	checkBuild := execz.Cmd("python3", "-m", "build", "--version").Capture().Run()
+	// Verify python -m build is available
+	checkBuild := execz.Cmd("python", "-m", "build", "--version").Capture().Run()
 	if !checkBuild.IsSuccess() {
-		panic(fmt.Errorf("python3 module 'build' is required for bundling sdkpy. Please install with: pip install build (or apt install python3-build)"))
+		panic(fmt.Errorf("python module 'build' is required for bundling sdkpy. Please install with: pip install build"))
 	}
 
 	// Build wheel and sdist into stageDir
-	r.Push(r.Command("id:bundle-sdkpy", "python3", "-m", "build", "sdkpy", "-o", stageDir).WithDir(repoDir)).MustWait()
+	r.Push(r.Command("id:bundle-sdkpy", "python", "-m", "build", "sdkpy", "-o", stageDir).WithDir(repoDir)).MustWait()
 
 	// Stage into sdkpy/dist
 	sdkpyDist := filepath.Join(repoDir, "sdkpy", "dist")

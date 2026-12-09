@@ -636,8 +636,8 @@ version = "0.0.1"
 		_ = r.Close()
 	}()
 
-	if !execz.Cmd("python3", "-m", "build", "--version").Capture().Run().IsSuccess() {
-		t.Skip("skipping python bundling test: python3 -m build is not available in environment")
+	if !execz.Cmd("python", "-m", "build", "--version").Capture().Run().IsSuccess() {
+		t.Skip("skipping python bundling test: python -m build is not available in environment")
 	}
 
 	t.Run("BundleSdkPy tagged channel", func(t *testing.T) {
@@ -871,8 +871,8 @@ version = "0.0.1"
 		_ = r.Close()
 	}()
 
-	if !execz.Cmd("python3", "-m", "build", "--version").Capture().Run().IsSuccess() {
-		t.Skip("skipping bundle dist test: python3 -m build is not available in environment")
+	if !execz.Cmd("python", "-m", "build", "--version").Capture().Run().IsSuccess() {
+		t.Skip("skipping bundle dist test: python -m build is not available in environment")
 	}
 
 	require.NotPanics(t, func() {
