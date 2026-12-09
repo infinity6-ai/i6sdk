@@ -208,10 +208,9 @@ func ReleasePush(r *execllel.Runner, repoDir string, version string) error {
 	}
 
 	// 1. Push HEAD
-	pushHead := execz.Cmd("git", "push", "origin", "HEAD").Dir(repoDir).Capture().Run()
-	if !pushHead.IsSuccess() {
-		return fmt.Errorf("failed to git push origin HEAD: %w (output: %s)", pushHead.Err, pushHead.StdoutString()+" "+pushHead.StderrString())
-	}
+	r.Push(r.Command("id:release:push-head", "git", "push", "origin", "HEAD").
+		WithDir(repoDir).
+		WithEnv("GIT_SSH_COMMAND=ssh")).MustWait()
 
 	// 2. Push all 16 tags in a single push
 	var tags []string
@@ -220,11 +219,10 @@ func ReleasePush(r *execllel.Runner, repoDir string, version string) error {
 	}
 	tags = append(tags, version)
 
-	pushArgs := append([]string{"push", "origin"}, tags...)
-	pushTags := execz.Cmd("git", pushArgs...).Dir(repoDir).Capture().Run()
-	if !pushTags.IsSuccess() {
-		return fmt.Errorf("failed to git push tags: %w (output: %s)", pushTags.Err, pushTags.StdoutString()+" "+pushTags.StderrString())
-	}
+	pushArgs := append([]string{"git", "push", "origin"}, tags...)
+	r.Push(r.Command("id:release:push-tags", pushArgs...).
+		WithDir(repoDir).
+		WithEnv("GIT_SSH_COMMAND=ssh")).MustWait()
 
 	return nil
 }

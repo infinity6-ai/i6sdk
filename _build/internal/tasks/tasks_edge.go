@@ -97,10 +97,9 @@ func ReleaseEdge(r *execllel.Runner, repoDir string) error {
 		execz.Cmd("git", "branch", "-f", "next", "main").Dir(repoDir).Run()
 	}
 
-	pushNext := execz.Cmd("git", "push", "origin", "main:next").Dir(repoDir).Capture().Run()
-	if !pushNext.IsSuccess() {
-		return fmt.Errorf("failed pushing main:next to origin: %w (output: %s)", pushNext.Err, pushNext.StdoutString()+" "+pushNext.StderrString())
-	}
+	r.Push(r.Command("id:edge:push-next", "git", "push", "origin", "main:next").
+		WithDir(repoDir).
+		WithEnv("GIT_SSH_COMMAND=ssh")).MustWait()
 
 	return nil
 }
