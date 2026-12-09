@@ -988,6 +988,10 @@ func TestUnitTasksPrivateDepsCheck(t *testing.T) {
 }
 
 func TestUnitTasksReleaseExists(t *testing.T) {
+	ctx := context.Background()
+	r := execllel.New(ctx, execllel.Options{SuppressLifecycleLog: true})
+	defer func() { _ = r.Close() }()
+
 	tmpDir := t.TempDir()
 
 	runGit := func(args ...string) {
@@ -1004,35 +1008,53 @@ func TestUnitTasksReleaseExists(t *testing.T) {
 	runGit("tag", "v1.2.3")
 
 	type testScenario struct {
-		tag    string
-		exists bool
+		tag       string
+		notFlag   bool
+		shouldErr bool
 	}
 
 	check := func(t *testing.T, s testScenario) {
 		t.Helper()
-		got := ReleaseExists(tmpDir, s.tag)
-		require.Equal(t, s.exists, got)
-
-		err := ReleaseNotExists(tmpDir, s.tag)
-		if s.exists {
-			require.Error(t, err)
-			require.Contains(t, err.Error(), "release already exists")
-		} else {
-			require.NoError(t, err)
+		if s.shouldErr {
+			require.Panics(t, func() {
+				ReleaseExists(r, tmpDir, s.tag, s.notFlag)
+			})
+			return
 		}
+		require.NotPanics(t, func() {
+			ReleaseExists(r, tmpDir, s.tag, s.notFlag)
+		})
 	}
 
-	t.Run("Existing tag returns true", func(t *testing.T) {
+	t.Run("Existing tag passes when checking exists", func(t *testing.T) {
 		check(t, testScenario{
-			tag:    "v1.2.3",
-			exists: true,
+			tag:       "v1.2.3",
+			notFlag:   false,
+			shouldErr: false,
 		})
 	})
 
-	t.Run("Non-existing tag returns false", func(t *testing.T) {
+	t.Run("Existing tag panics when checking not-exists", func(t *testing.T) {
 		check(t, testScenario{
-			tag:    "v9.9.9",
-			exists: false,
+			tag:       "v1.2.3",
+			notFlag:   true,
+			shouldErr: true,
+		})
+	})
+
+	t.Run("Non-existing tag panics when checking exists", func(t *testing.T) {
+		check(t, testScenario{
+			tag:       "v9.9.9",
+			notFlag:   false,
+			shouldErr: true,
+		})
+	})
+
+	t.Run("Non-existing tag passes when checking not-exists", func(t *testing.T) {
+		check(t, testScenario{
+			tag:       "v9.9.9",
+			notFlag:   true,
+			shouldErr: false,
 		})
 	})
 }

@@ -8,6 +8,7 @@ import (
 
 	"github.com/infinity6-ai/execllel/execllel"
 	"github.com/infinity6-ai/execllel/execz"
+	"github.com/infinity6-ai/execllel/shs/shsgit"
 	"github.com/infinity6-ai/gox/godev/shgodev"
 	"github.com/infinity6-ai/i6sdk/_build/internal/comps"
 	"github.com/infinity6-ai/i6sdk/_build/internal/ghpages"
@@ -49,57 +50,31 @@ func checkNoPrivateDeps(repoDir string) error {
 	return nil
 }
 
-// checkUpstreamSynced checks whether the local branch has unpushed commits relative to its upstream.
-func checkUpstreamSynced(repoDir string) error {
-	if !execz.Cmd("git", "rev-parse", "--verify", "@{u}").Dir(repoDir).Run().IsSuccess() {
-		return nil
-	}
-	res := execz.Cmd("git", "rev-list", "--count", "@{u}..HEAD").Dir(repoDir).CaptureStdoutOnly().Run().Success()
-	if strings.TrimSpace(res.StdoutString()) != "0" {
-		return fmt.Errorf("branch has unpushed commits relative to upstream")
-	}
-	return nil
+// tagExistsLocally checks if a git tag exists in the local repository.
+func tagExistsLocally(repoDir, tag string) bool {
+	res := execz.Cmd("git", "rev-parse", "-q", "--verify", "refs/tags/"+tag+"^{commit}").Dir(repoDir).Capture().Run()
+	return res.IsSuccess()
 }
 
-// ReleaseExists checks if the given git tag exists locally or on remote origin.
-func ReleaseExists(repoDir string, tag string) bool {
+// ReleaseExists checks whether a Git release tag exists locally or on remote origin via execllel shsgit.
+// If notFlag is true, it verifies that the tag does NOT exist.
+func ReleaseExists(r *execllel.Runner, repoDir string, version string, notFlag bool) {
 	if repoDir == "" {
 		repoDir = "."
 	}
-
-	// 1. Check local rev-parse
-	if execz.Cmd("git", "rev-parse", "-q", "--verify", "refs/tags/"+tag+"^{commit}").Dir(repoDir).Capture().Run().IsSuccess() {
-		return true
+	if version == "" {
+		version = versioninc.MustCurrentVersion(repoDir)
 	}
 
-	// 2. Check local tag list
-	tagRes := execz.Cmd("git", "tag", "-l").Dir(repoDir).CaptureStdoutOnly().Run()
-	if tagRes.IsSuccess() {
-		for _, line := range strings.Split(tagRes.StdoutString(), "\n") {
-			if strings.TrimSpace(line) == tag {
-				return true
-			}
-		}
+	var args []string
+	if notFlag {
+		args = append(args, "--not")
 	}
+	args = append(args, version)
 
-	// 3. Check remote tags only if an 'origin' remote is actually configured
-	remoteURLRes := execz.Cmd("git", "remote", "get-url", "origin").Dir(repoDir).Capture().Run()
-	if remoteURLRes.IsSuccess() && len(strings.TrimSpace(remoteURLRes.StdoutString())) > 0 {
-		lsRes := execz.Cmd("git", "ls-remote", "--tags", "origin", "refs/tags/"+tag).Dir(repoDir).Capture().Run()
-		if lsRes.IsSuccess() && len(strings.TrimSpace(lsRes.StdoutString())) > 0 {
-			return true
-		}
-	}
-
-	return false
-}
-
-// ReleaseNotExists returns an error if the tag already exists locally or remotely.
-func ReleaseNotExists(repoDir string, tag string) error {
-	if ReleaseExists(repoDir, tag) {
-		return fmt.Errorf("release already exists: %s", tag)
-	}
-	return nil
+	r.Push(shsgit.TagExists.Command(append([]string{"id:check-tag"}, args...)...).
+		WithDir(repoDir).
+		WithEnv("GIT_SSH_COMMAND=ssh")).MustWait()
 }
 
 // ReleaseCheck runs all pre-flight release validations: clean working tree, synced upstream,
@@ -115,13 +90,9 @@ func ReleaseCheck(r *execllel.Runner, repoDir string, version string) error {
 	if err := checkNoPrivateDeps(repoDir); err != nil {
 		return err
 	}
-	CodeIsClean(r, repoDir)
-	if err := checkUpstreamSynced(repoDir); err != nil {
-		return err
-	}
-	if err := ReleaseNotExists(repoDir, version); err != nil {
-		return err
-	}
+	shsgit.PorcelainCheck.Cmd(r, "id:check-clean", "-C", repoDir).MustWait()
+	shsgit.UpstreamCheck.Cmd(r, "id:check-upstream", "-C", repoDir).MustWait()
+	ReleaseExists(r, repoDir, version, true)
 	return nil
 }
 
@@ -141,7 +112,7 @@ func LocalReleaseComp(r *execllel.Runner, repoDir string, comp string, version s
 	}
 
 	tag := fmt.Sprintf("%s/%s", comp, version)
-	if ReleaseExists(repoDir, tag) {
+	if tagExistsLocally(repoDir, tag) {
 		return nil
 	}
 
@@ -198,7 +169,7 @@ func LocalReleaseRoot(r *execllel.Runner, repoDir string, version string, dryRun
 	if repoDir == "" {
 		repoDir = "."
 	}
-	if ReleaseExists(repoDir, version) {
+	if tagExistsLocally(repoDir, version) {
 		return nil
 	}
 

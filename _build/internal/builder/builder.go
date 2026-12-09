@@ -308,11 +308,7 @@ func Register(hub *pipellel.Hub, repoDirOpt ...string) {
 		if len(releaseExistsArgs) > 0 && releaseExistsArgs[0] != "" {
 			ver = releaseExistsArgs[0]
 		}
-		if tasks.ReleaseExists(repoDir, ver) {
-			fmt.Printf("tag %s exists\n", ver)
-		} else {
-			fmt.Printf("tag %s does not exist\n", ver)
-		}
+		tasks.ReleaseExists(r, repoDir, ver, false)
 	}).WithArgs(&releaseExistsArgs).
 		WithGroup(releaseGroup).
 		WithCmd("exists").
@@ -324,10 +320,7 @@ func Register(hub *pipellel.Hub, repoDirOpt ...string) {
 		if len(releaseNotExistsArgs) > 0 && releaseNotExistsArgs[0] != "" {
 			ver = releaseNotExistsArgs[0]
 		}
-		if err := tasks.ReleaseNotExists(repoDir, ver); err != nil {
-			panic(err)
-		}
-		fmt.Printf("tag %s does not exist\n", ver)
+		tasks.ReleaseExists(r, repoDir, ver, true)
 	}).WithArgs(&releaseNotExistsArgs).
 		WithGroup(releaseGroup).
 		WithCmd("not-exists").

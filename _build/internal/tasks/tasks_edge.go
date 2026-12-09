@@ -10,6 +10,7 @@ import (
 
 	"github.com/infinity6-ai/execllel/execllel"
 	"github.com/infinity6-ai/execllel/execz"
+	"github.com/infinity6-ai/execllel/shs/shsgit"
 	"github.com/infinity6-ai/i6sdk/_build/internal/ghpages"
 	"github.com/infinity6-ai/i6sdk/_build/internal/versioninc"
 )
@@ -67,9 +68,7 @@ func ReleaseEdge(r *execllel.Runner, repoDir string) error {
 		return err
 	}
 	CodeIsClean(r, repoDir)
-	if err := checkUpstreamSynced(repoDir); err != nil {
-		return err
-	}
+	shsgit.UpstreamCheck.Cmd(r, "id:check-upstream", "-C", repoDir).MustWait()
 
 	currentVersion := versioninc.MustCurrentVersion(repoDir)
 	if err := checkRemoteEdgeVersion(currentVersion); err != nil {
