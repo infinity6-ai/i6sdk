@@ -4,9 +4,10 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
+
+	"github.com/infinity6-ai/execllel/execz"
 )
 
 // Options holds parameters for publishing releases to the orphaned gh-pages branch.
@@ -91,28 +92,23 @@ func Publish(opts Options) error {
 
 	remoteURL := opts.RemoteURL
 	if remoteURL == "" {
-		cmd := exec.Command("git", "-C", opts.RootDir, "config", "--get", "remote.origin.url")
-		out, err := cmd.Output()
-		if err == nil {
-			remoteURL = strings.TrimSpace(string(out))
+		res := execz.Cmd("git", "-C", opts.RootDir, "config", "--get", "remote.origin.url").CaptureStdoutOnly().Run()
+		if res.IsSuccess() {
+			remoteURL = strings.TrimSpace(res.StdoutString())
 		}
 	}
 	if remoteURL == "" {
 		return fmt.Errorf("no git remote.origin.url configured in repository at %s", opts.RootDir)
 	}
 
-	userNameCmd := exec.Command("git", "-C", opts.RootDir, "config", "user.name")
-	userNameBytes, _ := userNameCmd.Output()
-	userName := strings.TrimSpace(string(userNameBytes))
-	if userName == "" {
-		userName = "i6sdk-release"
+	userName := "i6sdk-release"
+	if res := execz.Cmd("git", "-C", opts.RootDir, "config", "user.name").CaptureStdoutOnly().Run(); res.IsSuccess() && len(strings.TrimSpace(res.StdoutString())) > 0 {
+		userName = strings.TrimSpace(res.StdoutString())
 	}
 
-	userEmailCmd := exec.Command("git", "-C", opts.RootDir, "config", "user.email")
-	userEmailBytes, _ := userEmailCmd.Output()
-	userEmail := strings.TrimSpace(string(userEmailBytes))
-	if userEmail == "" {
-		userEmail = "release@infinity6.ai"
+	userEmail := "release@infinity6.ai"
+	if res := execz.Cmd("git", "-C", opts.RootDir, "config", "user.email").CaptureStdoutOnly().Run(); res.IsSuccess() && len(strings.TrimSpace(res.StdoutString())) > 0 {
+		userEmail = strings.TrimSpace(res.StdoutString())
 	}
 
 	tmpDir, err := os.MkdirTemp("", "i6sdk-ghpages-*")
@@ -122,12 +118,9 @@ func Publish(opts Options) error {
 	defer os.RemoveAll(tmpDir)
 
 	runGit := func(args ...string) error {
-		c := exec.Command("git", args...)
-		c.Dir = tmpDir
-		c.Env = append(os.Environ(), "GIT_SSH_COMMAND=ssh")
-		out, err := c.CombinedOutput()
-		if err != nil {
-			return fmt.Errorf("git %s failed: %w (output: %s)", strings.Join(args, " "), err, string(out))
+		res := execz.Cmd("git", args...).Dir(tmpDir).Env("GIT_SSH_COMMAND", "ssh").Capture().Run()
+		if !res.IsSuccess() {
+			return fmt.Errorf("git %s failed: %w (output: %s)", strings.Join(args, " "), res.Err, res.StdoutString()+" "+res.StderrString())
 		}
 		return nil
 	}
@@ -196,10 +189,8 @@ func Publish(opts Options) error {
 		return err
 	}
 
-	statusCmd := exec.Command("git", "status", "-s")
-	statusCmd.Dir = tmpDir
-	statusOut, _ := statusCmd.Output()
-	if len(strings.TrimSpace(string(statusOut))) == 0 {
+	statusRes := execz.Cmd("git", "status", "-s").Dir(tmpDir).CaptureStdoutOnly().Run()
+	if len(strings.TrimSpace(statusRes.StdoutString())) == 0 {
 		// No changes to push
 		return nil
 	}

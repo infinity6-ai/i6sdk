@@ -9,12 +9,12 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/infinity6-ai/execllel/execllel"
+	"github.com/infinity6-ai/execllel/execz"
 	"github.com/infinity6-ai/execllel/shs"
 	"github.com/infinity6-ai/gox/godev/shgodev"
 	"github.com/infinity6-ai/i6sdk/_build/internal/comps"
@@ -107,10 +107,8 @@ func TestUnitTasksGitCodeIsClean(t *testing.T) {
 	tmpDir := t.TempDir()
 
 	runGit := func(args ...string) {
-		cmd := exec.Command("git", args...)
-		cmd.Dir = tmpDir
-		out, err := cmd.CombinedOutput()
-		require.NoError(t, err, string(out))
+		res := execz.Cmd("git", args...).Dir(tmpDir).Run()
+		require.True(t, res.IsSuccess(), res.StderrString())
 	}
 	runGit("init")
 	runGit("config", "user.name", "Test User")
@@ -985,9 +983,8 @@ func TestUnitTasksReleaseExists(t *testing.T) {
 	tmpDir := t.TempDir()
 
 	runGit := func(args ...string) {
-		cmd := exec.Command("git", args...)
-		cmd.Dir = tmpDir
-		require.NoError(t, cmd.Run())
+		res := execz.Cmd("git", args...).Dir(tmpDir).Run()
+		require.True(t, res.IsSuccess(), res.StderrString())
 	}
 
 	runGit("init", "-q")
@@ -1036,9 +1033,8 @@ func TestUnitTasksEdgeBranchCheck(t *testing.T) {
 	tmpDir := t.TempDir()
 
 	runGit := func(args ...string) {
-		cmd := exec.Command("git", args...)
-		cmd.Dir = tmpDir
-		require.NoError(t, cmd.Run())
+		res := execz.Cmd("git", args...).Dir(tmpDir).Run()
+		require.True(t, res.IsSuccess(), res.StderrString())
 	}
 
 	runGit("init", "-q", "-b", "feature-xyz")

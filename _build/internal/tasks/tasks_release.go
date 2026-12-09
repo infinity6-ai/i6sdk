@@ -3,11 +3,11 @@ package tasks
 import (
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 
 	"github.com/infinity6-ai/execllel/execllel"
+	"github.com/infinity6-ai/execllel/execz"
 	"github.com/infinity6-ai/gox/godev/shgodev"
 	"github.com/infinity6-ai/i6sdk/_build/internal/comps"
 	"github.com/infinity6-ai/i6sdk/_build/internal/ghpages"
@@ -51,18 +51,11 @@ func checkNoPrivateDeps(repoDir string) error {
 
 // checkUpstreamSynced checks whether the local branch has unpushed commits relative to its upstream.
 func checkUpstreamSynced(repoDir string) error {
-	cmd := exec.Command("git", "rev-parse", "--verify", "@{u}")
-	cmd.Dir = repoDir
-	if err := cmd.Run(); err != nil {
+	if !execz.Cmd("git", "rev-parse", "--verify", "@{u}").Dir(repoDir).Run().IsSuccess() {
 		return nil
 	}
-	countCmd := exec.Command("git", "rev-list", "--count", "@{u}..HEAD")
-	countCmd.Dir = repoDir
-	out, err := countCmd.Output()
-	if err != nil {
-		return fmt.Errorf("failed to check upstream status: %w", err)
-	}
-	if strings.TrimSpace(string(out)) != "0" {
+	res := execz.Cmd("git", "rev-list", "--count", "@{u}..HEAD").Dir(repoDir).CaptureStdoutOnly().Run().Success()
+	if strings.TrimSpace(res.StdoutString()) != "0" {
 		return fmt.Errorf("branch has unpushed commits relative to upstream")
 	}
 	return nil
@@ -74,22 +67,17 @@ func ReleaseExists(repoDir string, tag string) bool {
 		repoDir = "."
 	}
 	// Best-effort tag fetch
-	fetchCmd := exec.Command("git", "fetch", "--tags", "origin")
-	fetchCmd.Dir = repoDir
-	_ = fetchCmd.Run()
+	execz.Cmd("git", "fetch", "--tags", "origin").Dir(repoDir).Run()
 
 	// 1. Check local rev-parse
-	revCmd := exec.Command("git", "rev-parse", "-q", "--verify", "refs/tags/"+tag+"^{commit}")
-	revCmd.Dir = repoDir
-	if err := revCmd.Run(); err == nil {
+	if execz.Cmd("git", "rev-parse", "-q", "--verify", "refs/tags/"+tag+"^{commit}").Dir(repoDir).Run().IsSuccess() {
 		return true
 	}
 
 	// 2. Check local tag list
-	tagCmd := exec.Command("git", "tag", "-l")
-	tagCmd.Dir = repoDir
-	if out, err := tagCmd.Output(); err == nil {
-		for _, line := range strings.Split(string(out), "\n") {
+	tagRes := execz.Cmd("git", "tag", "-l").Dir(repoDir).CaptureStdoutOnly().Run()
+	if tagRes.IsSuccess() {
+		for _, line := range strings.Split(tagRes.StdoutString(), "\n") {
 			if strings.TrimSpace(line) == tag {
 				return true
 			}
@@ -97,13 +85,8 @@ func ReleaseExists(repoDir string, tag string) bool {
 	}
 
 	// 3. Check remote tags
-	lsCmd := exec.Command("git", "ls-remote", "--tags", "origin", "refs/tags/"+tag)
-	lsCmd.Dir = repoDir
-	if out, err := lsCmd.Output(); err == nil && len(strings.TrimSpace(string(out))) > 0 {
-		return true
-	}
-
-	return false
+	lsRes := execz.Cmd("git", "ls-remote", "--tags", "origin", "refs/tags/"+tag).Dir(repoDir).CaptureStdoutOnly().Run()
+	return lsRes.IsSuccess() && len(strings.TrimSpace(lsRes.StdoutString())) > 0
 }
 
 // ReleaseNotExists returns an error if the tag already exists locally or remotely.
@@ -191,32 +174,17 @@ func LocalReleaseComp(r *execllel.Runner, repoDir string, comp string, version s
 	}
 
 	// Check if changes exist in component
-	statusCmd := exec.Command("git", "status", "-s", comp)
-	statusCmd.Dir = repoDir
-	statusOut, _ := statusCmd.Output()
-	if len(strings.TrimSpace(string(statusOut))) > 0 {
-		addCmd := exec.Command("git", "add", comp)
-		addCmd.Dir = repoDir
-		if err := addCmd.Run(); err != nil {
-			return fmt.Errorf("failed to git add %s: %w", comp, err)
-		}
-
-		commitCmd := exec.Command("git", "commit", "-m", fmt.Sprintf("release: %s", tag))
-		commitCmd.Dir = repoDir
-		if err := commitCmd.Run(); err != nil {
-			return fmt.Errorf("failed to git commit %s: %w", comp, err)
-		}
+	statusRes := execz.Cmd("git", "status", "-s", comp).Dir(repoDir).CaptureStdoutOnly().Run()
+	if len(strings.TrimSpace(statusRes.StdoutString())) > 0 {
+		execz.Cmd("git", "add", comp).Dir(repoDir).Run().Success()
+		execz.Cmd("git", "commit", "-m", fmt.Sprintf("release: %s", tag)).Dir(repoDir).Run().Success()
 	}
 
 	// Tag component
-	tagCmd := exec.Command("git", "tag", tag)
-	tagCmd.Dir = repoDir
-	if err := tagCmd.Run(); err != nil {
-		return fmt.Errorf("failed to git tag %s: %w", tag, err)
-	}
+	execz.Cmd("git", "tag", tag).Dir(repoDir).Run().Success()
 
 	// Warm local Go module cache
-	_ = exec.Command("go", "mod", "download", fmt.Sprintf("github.com/infinity6-ai/i6sdk/%s@%s", comp, version)).Run()
+	execz.Cmd("go", "mod", "download", fmt.Sprintf("github.com/infinity6-ai/i6sdk/%s@%s", comp, version)).Run()
 	return nil
 }
 
@@ -247,27 +215,13 @@ func LocalReleaseRoot(r *execllel.Runner, repoDir string, version string, dryRun
 		return nil
 	}
 
-	statusCmd := exec.Command("git", "status", "-s", "go.mod", "go.sum")
-	statusCmd.Dir = repoDir
-	statusOut, _ := statusCmd.Output()
-	if len(strings.TrimSpace(string(statusOut))) > 0 {
-		addCmd := exec.Command("git", "add", "go.mod", "go.sum")
-		addCmd.Dir = repoDir
-		_ = addCmd.Run()
-
-		commitCmd := exec.Command("git", "commit", "-m", fmt.Sprintf("release: %s", version))
-		commitCmd.Dir = repoDir
-		if err := commitCmd.Run(); err != nil {
-			return fmt.Errorf("failed to git commit root release: %w", err)
-		}
+	statusRes := execz.Cmd("git", "status", "-s", "go.mod", "go.sum").Dir(repoDir).CaptureStdoutOnly().Run()
+	if len(strings.TrimSpace(statusRes.StdoutString())) > 0 {
+		execz.Cmd("git", "add", "go.mod", "go.sum").Dir(repoDir).Run().Success()
+		execz.Cmd("git", "commit", "-m", fmt.Sprintf("release: %s", version)).Dir(repoDir).Run().Success()
 	}
 
-	tagCmd := exec.Command("git", "tag", version)
-	tagCmd.Dir = repoDir
-	if err := tagCmd.Run(); err != nil {
-		return fmt.Errorf("failed to git tag root %s: %w", version, err)
-	}
-
+	execz.Cmd("git", "tag", version).Dir(repoDir).Run().Success()
 	return nil
 }
 
@@ -278,10 +232,9 @@ func ReleasePush(r *execllel.Runner, repoDir string, version string) error {
 	}
 
 	// 1. Push HEAD
-	pushHead := exec.Command("git", "push", "origin", "HEAD")
-	pushHead.Dir = repoDir
-	if out, err := pushHead.CombinedOutput(); err != nil {
-		return fmt.Errorf("failed to git push origin HEAD: %w (output: %s)", err, string(out))
+	pushHead := execz.Cmd("git", "push", "origin", "HEAD").Dir(repoDir).Capture().Run()
+	if !pushHead.IsSuccess() {
+		return fmt.Errorf("failed to git push origin HEAD: %w (output: %s)", pushHead.Err, pushHead.StdoutString()+" "+pushHead.StderrString())
 	}
 
 	// 2. Push all 16 tags in a single push
@@ -292,10 +245,9 @@ func ReleasePush(r *execllel.Runner, repoDir string, version string) error {
 	tags = append(tags, version)
 
 	pushArgs := append([]string{"push", "origin"}, tags...)
-	pushTags := exec.Command("git", pushArgs...)
-	pushTags.Dir = repoDir
-	if out, err := pushTags.CombinedOutput(); err != nil {
-		return fmt.Errorf("failed to git push tags: %w (output: %s)", err, string(out))
+	pushTags := execz.Cmd("git", pushArgs...).Dir(repoDir).Capture().Run()
+	if !pushTags.IsSuccess() {
+		return fmt.Errorf("failed to git push tags: %w (output: %s)", pushTags.Err, pushTags.StdoutString()+" "+pushTags.StderrString())
 	}
 
 	return nil
@@ -368,16 +320,14 @@ func ReleaseDrop(r *execllel.Runner, repoDir string, version string) error {
 	}
 
 	// 1. Clean gh-pages branch
-	remoteURLCmd := exec.Command("git", "remote", "get-url", "origin")
-	remoteURLCmd.Dir = repoDir
-	if out, err := remoteURLCmd.Output(); err == nil && len(strings.TrimSpace(string(out))) > 0 {
-		remoteURL := strings.TrimSpace(string(out))
+	remoteURLRes := execz.Cmd("git", "remote", "get-url", "origin").Dir(repoDir).CaptureStdoutOnly().Run()
+	if remoteURLRes.IsSuccess() && len(strings.TrimSpace(remoteURLRes.StdoutString())) > 0 {
+		remoteURL := strings.TrimSpace(remoteURLRes.StdoutString())
 		tmpClone, err := os.MkdirTemp("", "i6sdk-ghpages-drop-*")
 		if err == nil {
 			defer os.RemoveAll(tmpClone)
-			cloneCmd := exec.Command("git", "clone", "--depth", "1", "-b", "gh-pages", remoteURL, tmpClone)
-			cloneCmd.Env = append(os.Environ(), "GIT_SSH_COMMAND=ssh")
-			if err := cloneCmd.Run(); err == nil {
+			cloneRes := execz.Cmd("git", "clone", "--depth", "1", "-b", "gh-pages", remoteURL, tmpClone).Env("GIT_SSH_COMMAND", "ssh").Run()
+			if cloneRes.IsSuccess() {
 				changed := false
 				verNoV := strings.TrimPrefix(version, "v")
 
@@ -398,15 +348,9 @@ func ReleaseDrop(r *execllel.Runner, repoDir string, version string) error {
 
 				if changed {
 					_ = ghpages.GenerateIndexes(tmpClone, repoDir)
-					gitExec := func(args ...string) error {
-						cmd := exec.Command("git", args...)
-						cmd.Dir = tmpClone
-						cmd.Env = append(os.Environ(), "GIT_SSH_COMMAND=ssh")
-						return cmd.Run()
-					}
-					_ = gitExec("add", "-A")
-					_ = gitExec("commit", "-m", fmt.Sprintf("drop release: %s", version))
-					_ = gitExec("push", "origin", "gh-pages")
+					execz.Cmd("git", "add", "-A").Dir(tmpClone).Env("GIT_SSH_COMMAND", "ssh").Run()
+					execz.Cmd("git", "commit", "-m", fmt.Sprintf("drop release: %s", version)).Dir(tmpClone).Env("GIT_SSH_COMMAND", "ssh").Run()
+					execz.Cmd("git", "push", "origin", "gh-pages").Dir(tmpClone).Env("GIT_SSH_COMMAND", "ssh").Run()
 				}
 			}
 		}
@@ -414,16 +358,15 @@ func ReleaseDrop(r *execllel.Runner, repoDir string, version string) error {
 
 	// 2. Delete local git tags
 	for _, comp := range comps.Names() {
-		_ = exec.Command("git", "-C", repoDir, "tag", "-d", fmt.Sprintf("%s/%s", comp, version)).Run()
+		execz.Cmd("git", "-C", repoDir, "tag", "-d", fmt.Sprintf("%s/%s", comp, version)).Run()
 	}
-	_ = exec.Command("git", "-C", repoDir, "tag", "-d", version).Run()
+	execz.Cmd("git", "-C", repoDir, "tag", "-d", version).Run()
 
 	// 3. Delete remote tags on origin
-	lsRemote := exec.Command("git", "-C", repoDir, "ls-remote", "--tags", "origin", "*"+version)
-	lsRemote.Env = append(os.Environ(), "GIT_SSH_COMMAND=ssh")
-	if out, err := lsRemote.Output(); err == nil {
+	lsRes := execz.Cmd("git", "-C", repoDir, "ls-remote", "--tags", "origin", "*"+version).Env("GIT_SSH_COMMAND", "ssh").CaptureStdoutOnly().Run()
+	if lsRes.IsSuccess() {
 		var remoteTags []string
-		for _, line := range strings.Split(string(out), "\n") {
+		for _, line := range strings.Split(lsRes.StdoutString(), "\n") {
 			parts := strings.Fields(line)
 			if len(parts) == 2 {
 				ref := strings.TrimPrefix(parts[1], "refs/tags/")
@@ -434,9 +377,7 @@ func ReleaseDrop(r *execllel.Runner, repoDir string, version string) error {
 		}
 		if len(remoteTags) > 0 {
 			delArgs := append([]string{"-C", repoDir, "push", "origin", "--delete"}, remoteTags...)
-			delCmd := exec.Command("git", delArgs...)
-			delCmd.Env = append(os.Environ(), "GIT_SSH_COMMAND=ssh")
-			_ = delCmd.Run()
+			execz.Cmd("git", delArgs...).Env("GIT_SSH_COMMAND", "ssh").Run()
 		}
 	}
 

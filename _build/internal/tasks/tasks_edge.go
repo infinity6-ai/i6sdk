@@ -4,25 +4,23 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"time"
 
 	"github.com/infinity6-ai/execllel/execllel"
+	"github.com/infinity6-ai/execllel/execz"
 	"github.com/infinity6-ai/i6sdk/_build/internal/ghpages"
 	"github.com/infinity6-ai/i6sdk/_build/internal/versioninc"
 )
 
 // getGitBranch returns the current active branch name.
 func getGitBranch(repoDir string) (string, error) {
-	cmd := exec.Command("git", "rev-parse", "--abbrev-ref", "HEAD")
-	cmd.Dir = repoDir
-	out, err := cmd.Output()
-	if err != nil {
-		return "", fmt.Errorf("failed to get current git branch: %w", err)
+	res := execz.Cmd("git", "rev-parse", "--abbrev-ref", "HEAD").Dir(repoDir).CaptureStdoutOnly().Run()
+	if !res.IsSuccess() {
+		return "", fmt.Errorf("failed to get current git branch: %w", res.Err)
 	}
-	return strings.TrimSpace(string(out)), nil
+	return strings.TrimSpace(res.StdoutString()), nil
 }
 
 // checkRemoteEdgeVersion checks if currentVersion has already been released to the edge channel.
@@ -96,18 +94,13 @@ func ReleaseEdge(r *execllel.Runner, repoDir string) error {
 	}
 
 	// 6. Fast-forward local and remote 'next' branch to match 'main'
-	checkNextCmd := exec.Command("git", "show-ref", "--verify", "--quiet", "refs/heads/next")
-	checkNextCmd.Dir = repoDir
-	if err := checkNextCmd.Run(); err == nil {
-		branchFwdCmd := exec.Command("git", "branch", "-f", "next", "main")
-		branchFwdCmd.Dir = repoDir
-		_ = branchFwdCmd.Run()
+	if execz.Cmd("git", "show-ref", "--verify", "--quiet", "refs/heads/next").Dir(repoDir).Run().IsSuccess() {
+		execz.Cmd("git", "branch", "-f", "next", "main").Dir(repoDir).Run()
 	}
 
-	pushNextCmd := exec.Command("git", "push", "origin", "main:next")
-	pushNextCmd.Dir = repoDir
-	if out, err := pushNextCmd.CombinedOutput(); err != nil {
-		return fmt.Errorf("failed pushing main:next to origin: %w (output: %s)", err, string(out))
+	pushNext := execz.Cmd("git", "push", "origin", "main:next").Dir(repoDir).Capture().Run()
+	if !pushNext.IsSuccess() {
+		return fmt.Errorf("failed pushing main:next to origin: %w (output: %s)", pushNext.Err, pushNext.StdoutString()+" "+pushNext.StderrString())
 	}
 
 	return nil

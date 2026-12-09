@@ -7,9 +7,10 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
+
+	"github.com/infinity6-ai/execllel/execz"
 )
 
 // copyFile copies a single file from src to dst.
@@ -70,13 +71,11 @@ func copyDirAll(src, dst string) error {
 
 // getGitCommit retrieves the short git commit hash or "unknown".
 func getGitCommit(repoDir string) string {
-	cmd := exec.Command("git", "rev-parse", "--short", "HEAD")
-	cmd.Dir = repoDir
-	out, err := cmd.Output()
-	if err != nil {
+	res := execz.Cmd("git", "rev-parse", "--short", "HEAD").Dir(repoDir).CaptureStdoutOnly().Run()
+	if !res.IsSuccess() {
 		return "unknown"
 	}
-	return strings.TrimSpace(string(out))
+	return strings.TrimSpace(res.StdoutString())
 }
 
 // sha256Checksum computes the hex-encoded SHA-256 checksum of a file.

@@ -3,12 +3,11 @@ package tasks
 import (
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 
 	"github.com/infinity6-ai/execllel/execllel"
-	"github.com/infinity6-ai/execllel/must"
+	"github.com/infinity6-ai/execllel/execz"
 	"github.com/infinity6-ai/execllel/shs/shsgit"
 )
 
@@ -41,12 +40,8 @@ func CodeIsClean(r *execllel.Runner, repoDir string, paths ...string) {
 	}
 
 	args := append([]string{"status", "-s"}, paths...)
-	cmd := exec.Command("git", args...)
-	cmd.Dir = repoDir
-	out, err := cmd.CombinedOutput()
-	must.Must(err)
-
-	status := strings.TrimSpace(string(out))
+	res := execz.Cmd("git", args...).Dir(repoDir).Capture().Run().Success()
+	status := strings.TrimSpace(res.StdoutString())
 	if status != "" {
 		fmt.Fprintln(os.Stderr, "error: working tree is dirty:")
 		fmt.Fprintln(os.Stderr, status)
