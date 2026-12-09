@@ -5,11 +5,11 @@ go 1.26.1
 require (
 	github.com/dustin/go-humanize v1.1.0
 	github.com/google/uuid v1.6.0
-	github.com/infinity6-ai/gox/commonz v0.0.94
-	github.com/infinity6-ai/gox/fsz v0.0.94
-	github.com/infinity6-ai/gox/httpz v0.0.94
-	github.com/infinity6-ai/gox/routez v0.0.94
-	github.com/infinity6-ai/gox/schemaz v0.0.94
+	github.com/infinity6-ai/gox/commonz v0.0.98
+	github.com/infinity6-ai/gox/fsz v0.0.98
+	github.com/infinity6-ai/gox/httpz v0.0.98
+	github.com/infinity6-ai/gox/routez v0.0.98
+	github.com/infinity6-ai/gox/schemaz v0.0.98
 	github.com/infinity6-ai/i6sdk/apidatasetz v0.0.48
 	github.com/infinity6-ai/i6sdk/apiingestz v0.0.48
 	github.com/infinity6-ai/i6sdk/apipipez v0.0.48
@@ -51,7 +51,7 @@ require (
 	github.com/googleapis/enterprise-certificate-proxy v0.3.25 // indirect
 	github.com/googleapis/gax-go/v2 v2.27.0 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
-	github.com/infinity6-ai/gox/cryptz v0.0.94 // indirect
+	github.com/infinity6-ai/gox/cryptz v0.0.98 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect
 	github.com/ncruces/go-strftime v1.1.0 // indirect
 	github.com/planetscale/vtprotobuf v0.6.1-0.20240319094008-0393e58bdf10 // indirect
