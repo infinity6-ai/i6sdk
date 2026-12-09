@@ -20,7 +20,7 @@ Only two things are added besides the look: the **Support** box and the **search
 | Second header bar (config / account / help panels) | no | features |
 | Sidebar: section titles, collapsible groups with icon, count and chevron, sub-links with HTTP method badges, active mark | yes | Our sections (APIs, Functions) and groups; link text stays the item id |
 | Mobile drawer (menu button, backdrop) | yes | `nav.js` |
-| Page rail on the right with Support | yes | Support only in the rail; not shown under the content |
+| Page rail on the right with Support | yes | Support also shown under the content on narrower screens, as on the branch |
 | "On this page" in the rail | yes | `nav.js` |
 | Content: page header, section headings, field tables, `pre` blocks | yes | Restyled through CSS on our current markup, with small class additions |
 | Dark code blocks (`--code`) | yes | Monaco uses `vs-dark` |
