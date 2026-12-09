@@ -28,7 +28,7 @@ func TestUnitBuilderRegistration(t *testing.T) {
 		"clean", "tidy", "lint", "fmt", "codegen",
 		"update", "local-release", "work-init", "version", "version-inc",
 		"test", "test-source", "test-unit", "test-web", "test-remote",
-		"dispatch", "bundle", "verify", "infer-demo",
+		"dispatch", "bundle", "verify",
 		"tidy-root", "lint-root", "fmt-root", "test-root",
 	}
 
@@ -202,7 +202,6 @@ func TestUnitBuilderCobraMount(t *testing.T) {
 	require.Contains(t, subCmdNames, "dep")
 	require.Contains(t, subCmdNames, "bundle")
 	require.Contains(t, subCmdNames, "verify")
-	require.Contains(t, subCmdNames, "infer-demo")
 
 	// Find "code is-clean" subcommand
 	codeIsCleanCmd, _, err := cmd.Find([]string{"code", "is-clean"})

@@ -141,7 +141,6 @@ The new build system will reside in `_build/` at repository root, controlled via
             ├── tasks_work.go     # go.work generator across all 15 components + root
             ├── tasks_version.go  # Version query & patch increment
             ├── tasks_dispatch.go # DAG-aware command dispatch across components
-            ├── tasks_demo.go     # Python infer-demo launcher
             └── tasks_unit_test.go
 ```
 
@@ -347,7 +346,6 @@ Adapts `../execllel/_build/internal/ghpages/`:
 | GitHub Actions `build-sdks` | `./buildv2.sh bundle` | Builds distribution artifacts for `sdkpy`, `sdkweb`, and `i6cli` into `dist/` |
 | `./build.sh version` | `./buildv2.sh version` | Prints current monorepo version |
 | `./build.sh version-inc`| `./buildv2.sh version-inc`| Increments patch version in `versionz/version/version.go` |
-| `./build.sh infer-demo` | `./buildv2.sh infer-demo` | Launches Python inference demo server |
 | `./build.sh comps_exec ...` | `./buildv2.sh dispatch -- ...` | Runs command across all components in DAG order |
 
 ### Component-Level Commands (`./buildv2.sh comp <name> <cmd>`)
@@ -454,7 +452,6 @@ In accordance with workspace conventions (`GEMINI.md`), testing for the `_build`
 - [x] Implement `tasks_release.go` (`LocalReleaseComp`, `LocalReleaseRoot`, `ReleaseDrop`, `ReleasePush`, `ReleaseDo`, `ReleaseExists`).
 - [x] Implement `tasks_edge.go` (`ReleaseEdge`).
 - [x] Implement `tasks_dispatch.go` (`Dispatch`).
-- [x] Implement `tasks_demo.go` (`InferDemo`).
 - [x] Implement `tasks_unit_test.go`.
 
 ### Phase 4: Builder Assembly & Entrypoint

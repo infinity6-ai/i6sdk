@@ -298,13 +298,6 @@ func Register(hub *pipellel.Hub, repoDirOpt ...string) {
 	}).WithArgs(&bundleArgs).
 		WithDesc("Build distribution artifacts for sdkpy, sdkweb, and i6cli into dist/")
 
-	// root infer-demo
-	var inferDemoExtraArgs []string
-	hub.PipeV("infer-demo", func(ctx context.Context, r *execllel.Runner) {
-		tasks.InferDemo(r, repoDir, inferDemoExtraArgs)
-	}).WithExtraArgs(&inferDemoExtraArgs).
-		WithDesc("Launch Python inference demo server")
-
 	// release group
 	releaseGroup := pipellel.NewGroup("release", "Release management operations")
 
