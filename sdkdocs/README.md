@@ -4,7 +4,15 @@ Reference docs for every SDK API and SDK function, served as static pages.
 
 The pages are generated from the SDK model (`sdkspecz`) by `forgez doc`, embedded with `staticz`, and served by the `sdkdocs` binary under `/sdkdocs/`.
 
-## Commands
+## Public Reference (CDN)
+
+The interactive reference documentation is hosted live on GitHub Pages:
+
+- **Online Docs**: [https://sdk.lp.infinity6.ai/sdkdocs/index.html](https://sdk.lp.infinity6.ai/sdkdocs/index.html)
+- **API Reference**: `https://sdk.lp.infinity6.ai/sdkdocs/docapis/<group>/<id>.html`
+- **Function Reference**: `https://sdk.lp.infinity6.ai/sdkdocs/docfuncs/<group>/<id>.html`
+
+## Local Development & Commands
 
 ```bash
 ./build.sh codegen     # forgez doc + staticz generate (go generate ./...)

@@ -15,7 +15,7 @@ https://sdk.lp.infinity6.ai/release/sdkweb/<channel>/<path>
 
 | Channel | Description | Recommended For |
 |---|---|---|
-| `vX.Y.Z` (e.g. `v0.0.8`) | Immutable, pinned version release | Production |
+| `vX.Y.Z` (e.g. `v0.0.48`) | Immutable, pinned version release (all released versions remain accessible) | Production |
 | `latest` | Automatically updated with each tagged release | Demos & latest stable features |
 | `edge` | Continuously updated from the `next` branch | Development & preview builds |
 
@@ -28,7 +28,12 @@ https://sdk.lp.infinity6.ai/release/sdkweb/<channel>/<path>
 Loads the entire SDK in a single minified bundle and exposes `window.I6Sdk`:
 
 ```html
+<!-- Latest stable release -->
 <script src="https://sdk.lp.infinity6.ai/release/sdkweb/latest/bundle/i6sdkweb.min.js"></script>
+
+<!-- Or pin to an immutable release for production: -->
+<!-- <script src="https://sdk.lp.infinity6.ai/release/sdkweb/v0.0.48/bundle/i6sdkweb.min.js"></script> -->
+
 <script>
   const sdk = new I6Sdk();
   // sdk.apis, sdk.funcs, sdk.relevance, sdk.tokens(), sdk.ingest(), sdk.infer(), sdk.dash()

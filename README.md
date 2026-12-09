@@ -290,6 +290,18 @@ See [sdkgo/README.md](sdkgo/README.md) for detailed capability groups, query opt
 
 Lightweight, high-performance Python client SDK for Python $\ge 3.10$ with minimal runtime dependencies (`cryptography`).
 
+### Installation
+```bash
+# Latest official release
+pip install --upgrade "https://sdk.lp.infinity6.ai/release/sdkpy/latest/i6sdkpy-latest-py3-none-any.whl"
+
+# Or pin to an immutable release (all historical versions remain available)
+pip install "https://sdk.lp.infinity6.ai/release/sdkpy/v0.0.48/i6sdkpy-0.0.48-py3-none-any.whl"
+
+# Edge preview channel (continuous from 'next' branch)
+pip install --upgrade "https://sdk.lp.infinity6.ai/release/sdkpy/edge/i6sdkpy-edge-py3-none-any.whl"
+```
+
 ### Quickstart
 ```python
 from i6sdkpy import Sdk, default_config
@@ -316,7 +328,12 @@ Browser-optimized JavaScript/TypeScript SDK served directly via CDN with zero in
 
 ### Quickstart
 ```html
+<!-- Single all-in-one browser bundle (latest stable) -->
 <script src="https://sdk.lp.infinity6.ai/release/sdkweb/latest/bundle/i6sdkweb.min.js"></script>
+
+<!-- Or pin to an immutable release for production -->
+<!-- <script src="https://sdk.lp.infinity6.ai/release/sdkweb/v0.0.48/bundle/i6sdkweb.min.js"></script> -->
+
 <script>
   const sdk = new Sdk();
   // sdk.relevance, sdk.infer(), sdk.dash(), sdk.ingest(), sdk.tokens(), sdk.apis
@@ -332,4 +349,29 @@ Or using ES Modules:
 ```
 
 See [sdkweb/README.md](sdkweb/README.md) for channels (`latest`, `edge`, `vX.Y.Z`), ES module usage, and distribution layout.
+
+---
+
+## CLI (`i6cli`)
+
+Official standalone command-line client for Infinity6 platform services and ML workflows.
+
+### Installation
+```bash
+# One-line installer (Linux & macOS)
+curl -fsSL https://sdk.lp.infinity6.ai/install.sh | sh
+```
+
+See [i6cli/README.md](i6cli/README.md) for manual binary downloads across platforms, shell completion, and profile configuration.
+
+---
+
+## SDK Documentation (`sdkdocs`)
+
+Interactive reference documentation for all SDK APIs and functions is hosted directly on GitHub Pages:
+
+- **Live Documentation**: [https://sdk.lp.infinity6.ai/sdkdocs/index.html](https://sdk.lp.infinity6.ai/sdkdocs/index.html)
+
+See [sdkdocs/README.md](sdkdocs/README.md) for local server execution and test details.
+
 
