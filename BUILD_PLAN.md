@@ -438,8 +438,8 @@ In accordance with workspace conventions (`GEMINI.md`), testing for the `_build`
 - [x] Implement `_build/internal/ghpages/` (`ghpages.go`, `ghpages_index.go`, and unit tests).
 
 ### Phase 3: Task Implementations
-- [ ] Implement `tasks_code.go` (`Tidy`, `Lint`, `Fmt`, `Codegen`).
-- [ ] Implement `tasks_check.go` (`CheckUnit`, `CheckWeb`, `CheckScript`, `CheckConformance`, `CheckRemote`).
+- [x] Implement `tasks_code.go` (`Tidy`, `Lint`, `Fmt`, `Codegen`).
+- [x] Implement `tasks_check.go` (`CheckUnit`, `CheckWeb`, `CheckScript`, `CheckConformance`, `CheckRemote`).
 - [ ] Implement `tasks_bundle.go` (`BundleSdkPy`, `BundleSdkWeb`, `BundleCli`, `BundleDist`).
 - [x] Implement `tasks_git.go` (`LocalGitEnv`, `CodeIsClean`).
 - [x] Implement `tasks_work.go` (`WorkInit`).
