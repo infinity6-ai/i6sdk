@@ -36,6 +36,7 @@ func repoRoot(t *testing.T) string {
 }
 
 func TestUnitTasksLocalGitEnv(t *testing.T) {
+	t.Parallel()
 	type testScenario struct {
 		repoDir   string
 		wantKey   string
@@ -103,6 +104,7 @@ func TestUnitTasksLocalGitEnv(t *testing.T) {
 }
 
 func TestUnitTasksGitCodeIsClean(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	tmpDir := t.TempDir()
 
@@ -170,6 +172,7 @@ func TestUnitTasksGitCodeIsClean(t *testing.T) {
 }
 
 func TestUnitTasksVersion(t *testing.T) {
+	t.Parallel()
 	tmpDir := t.TempDir()
 	verDir := filepath.Join(tmpDir, "versionz", "version")
 	require.NoError(t, os.MkdirAll(verDir, 0o755))
@@ -209,6 +212,7 @@ func Version() string {
 }
 
 func TestUnitTasksWorkInit(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	tmpDir := t.TempDir()
 
@@ -255,6 +259,7 @@ func TestUnitTasksWorkInit(t *testing.T) {
 }
 
 func TestUnitTasksShgodev(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	tmpDir := t.TempDir()
 
@@ -321,6 +326,7 @@ require (
 }
 
 func TestUnitTasksCodeOperations(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	root := repoRoot(t)
 
@@ -382,6 +388,7 @@ func TestUnitTasksCodeOperations(t *testing.T) {
 }
 
 func TestUnitTasksClean(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	tmpDir := t.TempDir()
 
@@ -411,6 +418,7 @@ func TestUnitTasksClean(t *testing.T) {
 }
 
 func TestUnitTasksFailurePanics(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	r := execllel.New(ctx, execllel.Options{
 		SuppressLifecycleLog: true,
@@ -426,6 +434,7 @@ func TestUnitTasksFailurePanics(t *testing.T) {
 }
 
 func TestUnitTasksBundleCliArchiveHelpers(t *testing.T) {
+	t.Parallel()
 	tmpDir := t.TempDir()
 
 	type testScenario struct {
@@ -517,6 +526,7 @@ func TestUnitTasksBundleCliArchiveHelpers(t *testing.T) {
 }
 
 func TestUnitTasksBundleCliPipeline(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	tmpDir := t.TempDir()
 
@@ -566,6 +576,7 @@ func main() {
 }
 
 func TestUnitTasksSetPyprojectVersion(t *testing.T) {
+	t.Parallel()
 	tmpDir := t.TempDir()
 	tomlPath := filepath.Join(tmpDir, "pyproject.toml")
 
@@ -611,15 +622,21 @@ description = "Test"
 }
 
 func TestUnitTasksBundleSdkPyPipeline(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
-	tmpDir := t.TempDir()
 
-	sdkpyDir := filepath.Join(tmpDir, "sdkpy")
-	pkgDir := filepath.Join(sdkpyDir, "src", "mypkg")
-	require.NoError(t, os.MkdirAll(pkgDir, 0o755))
-	require.NoError(t, os.WriteFile(filepath.Join(pkgDir, "__init__.py"), []byte("__version__ = '0.0.1'\n"), 0o644))
+	if !execz.Cmd("python", "-m", "build", "--version").Capture().Run().IsSuccess() {
+		t.Skip("skipping python bundling test: python -m build is not available in environment")
+	}
 
-	pyprojectContent := `[build-system]
+	setupMockSdkPy := func(t *testing.T) string {
+		tmpDir := t.TempDir()
+		sdkpyDir := filepath.Join(tmpDir, "sdkpy")
+		pkgDir := filepath.Join(sdkpyDir, "src", "mypkg")
+		require.NoError(t, os.MkdirAll(pkgDir, 0o755))
+		require.NoError(t, os.WriteFile(filepath.Join(pkgDir, "__init__.py"), []byte("__version__ = '0.0.1'\n"), 0o644))
+
+		pyprojectContent := `[build-system]
 requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
@@ -627,20 +644,16 @@ build-backend = "setuptools.build_meta"
 name = "mypkg"
 version = "0.0.1"
 `
-	require.NoError(t, os.WriteFile(filepath.Join(sdkpyDir, "pyproject.toml"), []byte(pyprojectContent), 0o644))
-
-	r := execllel.New(ctx, execllel.Options{
-		SuppressLifecycleLog: true,
-	})
-	defer func() {
-		_ = r.Close()
-	}()
-
-	if !execz.Cmd("python", "-m", "build", "--version").Capture().Run().IsSuccess() {
-		t.Skip("skipping python bundling test: python -m build is not available in environment")
+		require.NoError(t, os.WriteFile(filepath.Join(sdkpyDir, "pyproject.toml"), []byte(pyprojectContent), 0o644))
+		return tmpDir
 	}
 
 	t.Run("BundleSdkPy tagged channel", func(t *testing.T) {
+		t.Parallel()
+		tmpDir := setupMockSdkPy(t)
+		r := execllel.New(ctx, execllel.Options{SuppressLifecycleLog: true})
+		defer func() { _ = r.Close() }()
+
 		require.NotPanics(t, func() {
 			BundleSdkPy(r, tmpDir, "v0.5.0", false)
 		})
@@ -659,6 +672,11 @@ version = "0.0.1"
 	})
 
 	t.Run("BundleSdkPy edge channel", func(t *testing.T) {
+		t.Parallel()
+		tmpDir := setupMockSdkPy(t)
+		r := execllel.New(ctx, execllel.Options{SuppressLifecycleLog: true})
+		defer func() { _ = r.Close() }()
+
 		require.NotPanics(t, func() {
 			BundleSdkPy(r, tmpDir, "v0.5.0", true)
 		})
@@ -670,6 +688,7 @@ version = "0.0.1"
 }
 
 func TestUnitTasksSetPackageJsonVersion(t *testing.T) {
+	t.Parallel()
 	tmpDir := t.TempDir()
 	pkgPath := filepath.Join(tmpDir, "package.json")
 
@@ -716,6 +735,7 @@ func TestUnitTasksSetPackageJsonVersion(t *testing.T) {
 }
 
 func TestUnitTasksArchiveDirTarGz(t *testing.T) {
+	t.Parallel()
 	tmpDir := t.TempDir()
 	srcDir := filepath.Join(tmpDir, "src")
 	subDir := filepath.Join(srcDir, "subdir")
@@ -751,6 +771,7 @@ func TestUnitTasksArchiveDirTarGz(t *testing.T) {
 }
 
 func TestUnitTasksCopyDirAll(t *testing.T) {
+	t.Parallel()
 	tmpDir := t.TempDir()
 	srcDir := filepath.Join(tmpDir, "src")
 	subDir := filepath.Join(srcDir, "subdir")
@@ -766,6 +787,7 @@ func TestUnitTasksCopyDirAll(t *testing.T) {
 }
 
 func TestUnitTasksBundleSdkWeb(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	root := repoRoot(t)
 	tmpDir := t.TempDir()
@@ -827,6 +849,7 @@ func TestUnitTasksBundleSdkWeb(t *testing.T) {
 }
 
 func TestUnitTasksBundleDist(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	root := repoRoot(t)
 	tmpDir := t.TempDir()
@@ -891,6 +914,7 @@ version = "0.0.1"
 }
 
 func TestUnitTasksDispatch(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	r := execllel.New(ctx, execllel.Options{SuppressLifecycleLog: true})
 	defer func() { _ = r.Close() }()
@@ -932,6 +956,7 @@ func TestUnitTasksDispatch(t *testing.T) {
 }
 
 func TestUnitTasksPrivateDepsCheck(t *testing.T) {
+	t.Parallel()
 	type testScenario struct {
 		files   map[string]string
 		wantErr bool
@@ -988,6 +1013,7 @@ func TestUnitTasksPrivateDepsCheck(t *testing.T) {
 }
 
 func TestUnitTasksReleaseExists(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	r := execllel.New(ctx, execllel.Options{SuppressLifecycleLog: true})
 	defer func() { _ = r.Close() }()
@@ -1060,6 +1086,7 @@ func TestUnitTasksReleaseExists(t *testing.T) {
 }
 
 func TestUnitTasksEdgeBranchCheck(t *testing.T) {
+	t.Parallel()
 	tmpDir := t.TempDir()
 
 	runGit := func(args ...string) {
