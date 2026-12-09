@@ -3,7 +3,7 @@ module github.com/infinity6-ai/i6sdk
 go 1.26.1
 
 require (
-	github.com/infinity6-ai/execllel v0.0.18-0.20261209143344-bc4b00f4856c
+	github.com/infinity6-ai/execllel v0.0.18
 	github.com/infinity6-ai/gox/godev v0.0.100-0.20261209162650-3e6d4fe52cc5
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.1.0
