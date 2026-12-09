@@ -447,7 +447,7 @@ In accordance with workspace conventions (`GEMINI.md`), testing for the `_build`
 - [x] Implement `tasks_bundle_py.go` (`BundleSdkPy`).
 - [x] Implement `tasks_bundle_web.go` (`BundleSdkWeb`).
 - [x] Implement `tasks_bundle_common.go` (shared archiving, checksums, copying).
-- [ ] Implement `tasks_bundle_dist.go` (`BundleDist`).
+- [x] Implement `tasks_bundle_dist.go` (`BundleDist`).
 - [x] Implement `tasks_git.go` (`LocalGitEnv`, `CodeIsClean`).
 - [x] Implement `tasks_work.go` (`WorkInit`).
 - [x] Implement `tasks_version.go` (`VersionInc`, `CurrentVersion`).
