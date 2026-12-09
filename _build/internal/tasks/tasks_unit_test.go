@@ -1109,3 +1109,58 @@ func TestUnitTasksEdgeBranchCheck(t *testing.T) {
 	require.Error(t, err)
 	require.Contains(t, err.Error(), "edge-release must be run from the 'main' branch")
 }
+
+func TestUnitTasksReleaseCodegenClean(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	r := execllel.New(ctx, execllel.Options{SuppressLifecycleLog: true})
+	defer func() { _ = r.Close() }()
+
+	type testScenario struct {
+		dirty  bool
+		errMsg string
+	}
+
+	check := func(t *testing.T, s testScenario) {
+		t.Helper()
+		tmpDir := t.TempDir()
+
+		runGit := func(args ...string) {
+			res := execz.Cmd("git", args...).Dir(tmpDir).Run()
+			require.True(t, res.IsSuccess(), res.StderrString())
+		}
+
+		runGit("init", "-q")
+		runGit("config", "user.name", "Test")
+		runGit("config", "user.email", "test@test.local")
+		require.NoError(t, os.WriteFile(filepath.Join(tmpDir, "README.md"), []byte("# test\n"), 0o644))
+		runGit("add", "README.md")
+		runGit("commit", "-m", "init")
+
+		if s.dirty {
+			require.NoError(t, os.WriteFile(filepath.Join(tmpDir, "uncommitted.txt"), []byte("dirty"), 0o644))
+		}
+
+		err := ReleaseCodegenClean(r, tmpDir)
+		if s.errMsg != "" {
+			require.Error(t, err)
+			require.Contains(t, err.Error(), s.errMsg)
+			return
+		}
+		require.NoError(t, err)
+	}
+
+	t.Run("Clean repository passes", func(t *testing.T) {
+		check(t, testScenario{
+			dirty:  false,
+			errMsg: "",
+		})
+	})
+
+	t.Run("Dirty repository with uncommitted changes fails fast", func(t *testing.T) {
+		check(t, testScenario{
+			dirty:  true,
+			errMsg: "codegen produced uncommitted changes",
+		})
+	})
+}

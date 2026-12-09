@@ -354,7 +354,9 @@ func Register(hub *pipellel.Hub, repoDirOpt ...string) {
 		if len(releaseDoArgs) > 0 && releaseDoArgs[0] != "" {
 			ver = releaseDoArgs[0]
 		}
-		_ = tasks.ReleaseDo(r, repoDir, ver)
+		if err := tasks.ReleaseDoFinish(r, repoDir, ver); err != nil {
+			panic(err)
+		}
 	}).WithArgs(&releaseDoArgs).
 		DependsOn(rootLocalRelease).
 		WithGroup(releaseGroup).
@@ -373,10 +375,9 @@ func Register(hub *pipellel.Hub, repoDirOpt ...string) {
 		if len(releaseLocalArgs) > 0 && releaseLocalArgs[0] != "" {
 			ver = releaseLocalArgs[0]
 		}
-		for _, comp := range comps.Names() {
-			_ = tasks.LocalReleaseComp(r, repoDir, comp, ver, false)
+		if err := tasks.ReleaseLocal(r, repoDir, ver, false); err != nil {
+			panic(err)
 		}
-		_ = tasks.LocalReleaseRoot(r, repoDir, ver, false)
 	}).WithArgs(&releaseLocalArgs).
 		WithGroup(releaseGroup).
 		WithCmd("local").
@@ -398,8 +399,16 @@ func Register(hub *pipellel.Hub, repoDirOpt ...string) {
 		WithCmd("check").
 		WithDesc("Pre-flight release gate: verify clean tree, synced upstream, and tag does not exist")
 
+	releaseCodegenClean := hub.PipeV("release-codegen-clean", func(ctx context.Context, r *execllel.Runner) {
+		if err := tasks.ReleaseCodegenClean(r, repoDir); err != nil {
+			panic(err)
+		}
+	}).DependsOn(releaseCheck).
+		WithDesc("Run topological codegen and verify working tree remains clean")
+
 	if verLr, ok := localReleasePipes["versionz"]; ok {
 		verLr.DependsOn(releaseCheck)
+		verLr.DependsOn(releaseCodegenClean)
 	}
 
 	// code group

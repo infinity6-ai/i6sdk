@@ -138,9 +138,15 @@ func TestUnitBuilderDAGDependencies(t *testing.T) {
 	require.True(t, ok)
 	require.NotNil(t, releaseCheck)
 
+	releaseCodegenClean, ok := hub.Get("release-codegen-clean")
+	require.True(t, ok)
+	require.NotNil(t, releaseCodegenClean)
+	require.Contains(t, releaseCodegenClean.Deps, "release-check", "release-codegen-clean must depend on release-check")
+
 	versionzLocalRelease, ok := hub.Get("comp-versionz-local-release")
 	require.True(t, ok)
 	require.Contains(t, versionzLocalRelease.Deps, "release-check", "versionz local release must require release-check preflight")
+	require.Contains(t, versionzLocalRelease.Deps, "release-codegen-clean", "versionz local release must require codegen and cleanliness verification")
 
 	// Release do depends on local-release
 	releaseDo, ok := hub.Get("release-do")

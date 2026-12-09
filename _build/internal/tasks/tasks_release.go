@@ -227,10 +227,31 @@ func ReleasePush(r *execllel.Runner, repoDir string, version string) error {
 	return nil
 }
 
-// ReleaseDo executes a full atomic monorepo release end-to-end:
-// Pre-flight checks, topological local release across all 15 components + root,
-// conformance gate, atomic git push, multi-language bundling, and deployment to GitHub Pages.
-func ReleaseDo(r *execllel.Runner, repoDir string, version string) error {
+// ReleaseCodegenClean runs topological code generation across all components and asserts
+// that the Git working copy remains completely clean (zero uncommitted/untracked changes).
+func ReleaseCodegenClean(r *execllel.Runner, repoDir string) error {
+	if repoDir == "" {
+		repoDir = "."
+	}
+	Codegen(r, ".", repoDir)
+
+	statusRes := execz.Cmd("git", "status", "--porcelain").Dir(repoDir).CaptureStdoutOnly().Run()
+	if statusRes.Err != nil {
+		return fmt.Errorf("failed checking git status after codegen: %w", statusRes.Err)
+	}
+	if out := strings.TrimSpace(statusRes.StdoutString()); len(out) > 0 {
+		return fmt.Errorf("release halted: codegen produced uncommitted changes:\n%s\nAll generated code must be reviewed, tested, and committed before running release", out)
+	}
+	return nil
+}
+
+// ReleaseLocal executes the complete local release lifecycle offline:
+// 1. Pre-flight check (clean working tree, synced upstream, tag check, no private deps).
+// 2. Topological Codegen across all 15 components.
+// 3. Post-codegen cleanliness gate (asserts working tree did not change).
+// 4. Topological local release across all 15 components (updates go.mod deps, tests, commits, and tags).
+// 5. Root release (updates root go.mod, tidies under LocalGitEnv, commits, and tags root).
+func ReleaseLocal(r *execllel.Runner, repoDir string, version string, dryRun bool) error {
 	if repoDir == "" {
 		repoDir = "."
 	}
@@ -243,33 +264,49 @@ func ReleaseDo(r *execllel.Runner, repoDir string, version string) error {
 		return fmt.Errorf("release pre-flight check failed: %w", err)
 	}
 
-	// 2. Codegen across all components
-	Codegen(r, repoDir)
+	// 2 & 3. Topological Codegen + post-codegen cleanliness gate
+	if err := ReleaseCodegenClean(r, repoDir); err != nil {
+		return err
+	}
 
-	// 3. Topological release across all components
+	// 4. Topological release across all components
 	for _, comp := range comps.Names() {
-		if err := LocalReleaseComp(r, repoDir, comp, version, false); err != nil {
+		if err := LocalReleaseComp(r, repoDir, comp, version, dryRun); err != nil {
 			return fmt.Errorf("failed releasing component %s: %w", comp, err)
 		}
 	}
 
-	// 4. Root release
-	if err := LocalReleaseRoot(r, repoDir, version, false); err != nil {
+	// 5. Root release
+	if err := LocalReleaseRoot(r, repoDir, version, dryRun); err != nil {
 		return fmt.Errorf("failed releasing root: %w", err)
 	}
 
-	// 5. Conformance gate
+	return nil
+}
+
+// ReleaseDoFinish completes the atomic release publication after local release succeeds:
+// runs the conformance gate, atomically pushes HEAD and all 16 tags to origin,
+// builds multi-platform distribution packages, and publishes to GitHub Pages.
+func ReleaseDoFinish(r *execllel.Runner, repoDir string, version string) error {
+	if repoDir == "" {
+		repoDir = "."
+	}
+	if version == "" {
+		version = versioninc.MustCurrentVersion(repoDir)
+	}
+
+	// 1. Conformance gate
 	CheckConformance(r, repoDir)
 
-	// 6. Atomic Git Push
+	// 2. Atomic Git Push
 	if err := ReleasePush(r, repoDir, version); err != nil {
 		return fmt.Errorf("failed pushing release to origin: %w", err)
 	}
 
-	// 7. Multi-language bundling
+	// 3. Multi-language bundling
 	BundleDist(r, repoDir, version, false)
 
-	// 8. Deploy to GitHub Pages
+	// 4. Deploy to GitHub Pages
 	opts := ghpages.Options{
 		RootDir:  repoDir,
 		Version:  version,
@@ -280,6 +317,27 @@ func ReleaseDo(r *execllel.Runner, repoDir string, version string) error {
 	}
 
 	return nil
+}
+
+// ReleaseDo executes a full atomic monorepo release end-to-end:
+// Hardened local release (pre-flight checks, codegen, post-codegen cleanliness gate,
+// component & root tagging), conformance gate, atomic git push, multi-language bundling,
+// and deployment to GitHub Pages.
+func ReleaseDo(r *execllel.Runner, repoDir string, version string) error {
+	if repoDir == "" {
+		repoDir = "."
+	}
+	if version == "" {
+		version = versioninc.MustCurrentVersion(repoDir)
+	}
+
+	// 1. Hardened local release
+	if err := ReleaseLocal(r, repoDir, version, false); err != nil {
+		return err
+	}
+
+	// 2. Finish publication
+	return ReleaseDoFinish(r, repoDir, version)
 }
 
 // ReleaseDrop removes all artifacts for the given version:

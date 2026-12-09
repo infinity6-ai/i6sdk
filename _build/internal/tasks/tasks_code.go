@@ -1,6 +1,7 @@
 package tasks
 
 import (
+	"os"
 	"path/filepath"
 
 	"github.com/infinity6-ai/execllel/execllel"
@@ -69,7 +70,9 @@ func Codegen(r *execllel.Runner, comp string, repoDirOpt ...string) {
 	if comp == "." || comp == "" {
 		for _, c := range comps.Names() {
 			compDir := filepath.Join(repoDir, c)
-			r.Cmd("id:codegen:"+c, "go", "-C", compDir, "generate", "./...").MustWait()
+			if _, err := os.Stat(compDir); err == nil {
+				r.Cmd("id:codegen:"+c, "go", "-C", compDir, "generate", "./...").MustWait()
+			}
 		}
 		return
 	}
