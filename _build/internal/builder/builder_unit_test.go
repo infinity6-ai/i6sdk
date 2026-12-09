@@ -121,6 +121,11 @@ func TestUnitBuilderDAGDependencies(t *testing.T) {
 	require.True(t, ok)
 	require.Contains(t, rootTest.Deps, "update")
 
+	// Root verify depends on root update (must not run before all SDK codegen finishes)
+	verifyPipe, ok := hub.Get("verify")
+	require.True(t, ok)
+	require.Contains(t, verifyPipe.Deps, "update", "verify must depend on root update")
+
 	// Root local-release depends on component local-releases
 	rootLocalRelease, ok := hub.Get("local-release")
 	require.True(t, ok)
