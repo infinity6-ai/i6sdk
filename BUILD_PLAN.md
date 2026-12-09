@@ -430,10 +430,10 @@ In accordance with workspace conventions (`GEMINI.md`), testing for the `_build`
 ## 8. Implementation Roadmap
 
 ### Phase 1: Environment & Module Setup
-- [ ] Add `tools.go` to monorepo root.
-- [ ] Add dependencies (`execllel`, `cobra`, `pflag`, `testify`) to root `go.mod`.
-- [ ] Run `go mod tidy` in root.
-- [ ] Create executable wrapper `buildv2.sh`.
+- [x] Add `tools.go` to monorepo root.
+- [x] Add dependencies (`execllel`, `cobra`, `pflag`, `testify`) to root `go.mod`.
+- [x] Run `go mod tidy` in root.
+- [x] Create executable wrapper `buildv2.sh`.
 
 ### Phase 2: Core Data Structures & Helpers
 - [ ] Implement `_build/internal/comps/comps.go` (15 components DAG, `sdkdocs` -> `forgez`).
