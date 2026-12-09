@@ -1,6 +1,7 @@
 package ghpages
 
 import (
+	_ "embed"
 	"fmt"
 	"html"
 	"os"
@@ -8,6 +9,9 @@ import (
 	"sort"
 	"strings"
 )
+
+//go:embed landing.html
+var defaultLandingHTML string
 
 // FormatSize formats a file size into bytes, KB, or MB.
 func FormatSize(sizeBytes int64) string {
@@ -20,11 +24,11 @@ func FormatSize(sizeBytes int64) string {
 	return fmt.Sprintf("%d B", sizeBytes)
 }
 
-// GetLandingHTML returns the content of .github/landing.html, or a fallback redirect.
+// GetLandingHTML returns the content of landing.html, or embedded default landing page.
 func GetLandingHTML(rootDir string) string {
 	candidates := []string{
-		filepath.Join(rootDir, ".github", "landing.html"),
 		filepath.Join(rootDir, "landing.html"),
+		filepath.Join(rootDir, ".github", "landing.html"),
 	}
 	for _, c := range candidates {
 		data, err := os.ReadFile(c)
@@ -33,17 +37,7 @@ func GetLandingHTML(rootDir string) string {
 		}
 	}
 
-	return `<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <meta http-equiv="refresh" content="0; url=release/">
-  <title>Redirecting to release/</title>
-</head>
-<body>
-  <p>Redirecting to <a href="release/">release/</a>...</p>
-</body>
-</html>`
+	return defaultLandingHTML
 }
 
 // GenerateIndexes recursively builds static index.html directory listings under stagingDir/release
