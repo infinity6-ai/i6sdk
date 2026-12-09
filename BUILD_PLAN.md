@@ -129,10 +129,13 @@ The new build system will reside in `_build/` at repository root, controlled via
         │   ├── ghpages_index.go  # Static directory listing and breadcrumb index generator
         │   └── ghpages_unit_test.go
         └── tasks/
-            ├── tasks_check.go    # Test runners: unit, web (with retry), script, remote, conformance
-            ├── tasks_code.go     # Code operations: tidy, lint, fmt, topological codegen
-            ├── tasks_bundle.go   # Multi-language bundlers: sdkpy (wheel), sdkweb (esbuild), i6cli (cross-compile)
-            ├── tasks_release.go  # Atomic release: LocalReleaseComp, LocalReleaseRoot, tag push, gh-pages deploy
+            ├── tasks_check.go         # Test runners: unit, web (with retry), script, remote, conformance
+            ├── tasks_code.go          # Code operations: tidy, lint, fmt, topological codegen
+            ├── tasks_bundle_cli.go    # CLI multi-platform cross-compilation & packaging
+            ├── tasks_bundle_py.go     # Python SDK wheel & sdist packaging
+            ├── tasks_bundle_web.go    # Web SDK esbuild & declaration packaging
+            ├── tasks_bundle_common.go # Shared archiving, checksums, and staging helpers
+            ├── tasks_release.go       # Atomic release: LocalReleaseComp, LocalReleaseRoot, tag push, gh-pages deploy
             ├── tasks_edge.go     # Local edge release: pre-flight, edge packaging, gh-pages edge deploy, push next
             ├── tasks_git.go      # LocalGitEnv redirection & porcelain checks
             ├── tasks_work.go     # go.work generator across all 15 components + root
@@ -440,7 +443,11 @@ In accordance with workspace conventions (`GEMINI.md`), testing for the `_build`
 ### Phase 3: Task Implementations
 - [x] Implement `tasks_code.go` (`Tidy`, `Lint`, `Fmt`, `Codegen`).
 - [x] Implement `tasks_check.go` (`CheckUnit`, `CheckWeb`, `CheckScript`, `CheckConformance`, `CheckRemote`).
-- [ ] Implement `tasks_bundle.go` (`BundleSdkPy`, `BundleSdkWeb`, `BundleCli`, `BundleDist`).
+- [x] Implement `tasks_bundle_cli.go` (`BundleCli`).
+- [x] Implement `tasks_bundle_py.go` (`BundleSdkPy`).
+- [x] Implement `tasks_bundle_web.go` (`BundleSdkWeb`).
+- [x] Implement `tasks_bundle_common.go` (shared archiving, checksums, copying).
+- [ ] Implement `tasks_bundle_dist.go` (`BundleDist`).
 - [x] Implement `tasks_git.go` (`LocalGitEnv`, `CodeIsClean`).
 - [x] Implement `tasks_work.go` (`WorkInit`).
 - [x] Implement `tasks_version.go` (`VersionInc`, `CurrentVersion`).
