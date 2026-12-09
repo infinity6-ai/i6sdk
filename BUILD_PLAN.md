@@ -121,9 +121,6 @@ The new build system will reside in `_build/` at repository root, controlled via
         ├── comps/
         │   ├── comps.go          # 15-component registry, DAG validation, capability probes
         │   └── comps_unit_test.go
-        ├── modedit/
-        │   ├── modedit.go        # Type-safe go.mod parser/rewriter for dependency versions
-        │   └── modedit_unit_test.go
         ├── versioninc/
         │   ├── versioninc.go     # Semantic version reader/incrementer for versionz
         │   └── versioninc_unit_test.go
@@ -190,11 +187,12 @@ In root `go.mod`: Add requirements for `github.com/infinity6-ai/execllel v0.0.17
   - `HasBundle(comp)`: Returns true for distributable SDKs (`sdkpy`, `sdkweb`, `i6cli`).
   - `HasWebTest(comp)`: Returns true for browser tests (`sdkweb`, `sdkdocs`).
 
-### 5.5 Module Dependency Editor (`_build/internal/modedit/`)
-Replaces fragile `sed -i` expressions from `comp.sh` with a pure Go utility:
-- `SetDependencyVersion(goModPath string, modulePrefix string, newVersion string) error`:
-  Updates all direct and indirect requirements matching `modulePrefix` (e.g. `github.com/infinity6-ai/i6sdk/` or `github.com/infinity6-ai/gox/`) to `newVersion`.
-- Preserves module formatting, comments, and indirect flags.
+### 5.5 Module & Work Dependency Management via `gox/godev/shgodev`
+Replaces fragile `sed -i` expressions from `comp.sh` and custom parsers by importing `github.com/infinity6-ai/gox/godev/shgodev` as an `execllel` virtual proc:
+- `shgodev.Godev.Cmd(r, "gomod", "dep", "set-version", "--prefix", prefix, "--target-version", version, "-i", goModPath)`:
+  Updates all direct and indirect requirements matching prefix to target version with zero subprocess overhead.
+- Preserves formatting, comments, and indirect flags.
+- Also powers automated integrity checks (`gomod check cyclic-imports`, `gomod check no-replaces`, `gowork check cyclic`, `gowork check gomod-no-replaces`).
 
 ### 5.6 Version Manager (`_build/internal/versioninc/`)
 - Reads canonical version from `versionz/version/version.go` (`return "v0.0.X"`).
@@ -253,7 +251,7 @@ Replaces legacy release and GitHub Actions with a complete local workflow:
    - Verify no private repository imports (`go.code.infinity6.ai`).
 2. **Topological Local Release (`LocalReleaseComp`)**:
    For each of the 15 components in DAG order:
-   - Update sibling dependency versions using `modedit`.
+   - Update sibling dependency versions using `shgodev.Godev.Cmd(...)`.
    - `go mod tidy` executed under `LocalGitEnv`.
    - Run unit, web, and script tests under `LocalGitEnv`.
    - If `go.mod` or `go.sum` changed, create local git commit: `release: <comp>/<version>`.
@@ -403,24 +401,21 @@ In accordance with workspace conventions (`GEMINI.md`), testing for the `_build`
    - Graph validation: No cycles, no duplicate names, all dependency names exist in registry.
    - Filesystem verification: All 15 directories exist on disk with valid `go.mod` files.
    - Capability flags: Accurate detection of `HasTestScript`, `HasBundle`, and `HasWebTest`.
-2. **`modedit_unit_test.go`**:
-   - Correctly updates direct and indirect `require` lines matching given prefix.
-   - Preserves indirect flags, comments, and Go version header.
-   - Handles multi-line require blocks and single-line requires.
-3. **`versioninc_unit_test.go`**:
+2. **`versioninc_unit_test.go`**:
    - `Next`: Correctly increments patch numbers (`v0.0.49` -> `v0.0.50`, `v0.0.9` -> `v0.0.10`).
    - `IncrementFile`: Accurately parses and rewrites `version.go` in a temporary test directory.
-4. **`ghpages_unit_test.go`**:
+3. **`ghpages_unit_test.go`**:
    - Directory index generation: Validates breadcrumbs, file size formatting, and escaping.
    - Landing page integration: Verifies `index.html` matches `.github/landing.html`.
-5. **`builder_unit_test.go`**:
+4. **`builder_unit_test.go`**:
    - Root target presence: Ensures all root commands (`clean`, `tidy`, `update`, `test`, `verify`, `bundle`, etc.) are registered on Hub.
    - Component pipe registration: Ensures all 15 components have their respective pipes.
    - DAG dependency verification: Verifies `codegen`, `update`, and `local-release` pipes follow topological dependencies.
    - Strict remote test isolation: Guarantees `test` does NOT depend on `test-remote` for root or any component.
    - Cobra CLI tree mounting: Verifies all subcommands (`comp`, `release`, `code`, `dep`) are mounted.
-6. **`tasks_unit_test.go`**:
+5. **`tasks_unit_test.go`**:
    - Fast runs: Verifies `Fmt`, `Lint`, and `CheckUnit` succeed on `versionz`.
+   - `shgodev`: Verifies `gomod dep set-version` and `gomod check no-replaces` execute via virtual proc.
    - `WorkInit`: Validates generation of valid `go.work` in a temporary directory.
    - Git operations: Tests `CodeIsClean`, `ReleaseExists`, and `ReleasePush` against temporary mock Git repositories.
    - Error handling: Ensures command failures panic cleanly with actionable errors via `execllel`.
@@ -431,7 +426,7 @@ In accordance with workspace conventions (`GEMINI.md`), testing for the `_build`
 
 ### Phase 1: Environment & Module Setup
 - [x] Add `tools.go` to monorepo root.
-- [x] Add dependencies (`execllel`, `cobra`, `pflag`, `testify`) to root `go.mod`.
+- [x] Add dependencies (`execllel`, `cobra`, `pflag`, `testify`, `shgodev`) to root `go.mod`.
 - [x] Run `go mod tidy` in root.
 - [x] Create executable wrapper `buildv2.sh`.
 
@@ -439,7 +434,7 @@ In accordance with workspace conventions (`GEMINI.md`), testing for the `_build`
 - [x] Implement `_build/internal/comps/comps.go` (15 components DAG, `sdkdocs` -> `forgez`).
 - [x] Implement `_build/internal/comps/comps_unit_test.go`.
 - [x] Implement `_build/internal/versioninc/versioninc.go` & unit tests.
-- [x] Implement `_build/internal/modedit/modedit.go` & unit tests.
+- [x] Integrate `github.com/infinity6-ai/gox/godev/shgodev` virtual proc (superseding `modedit`).
 - [x] Implement `_build/internal/ghpages/` (`ghpages.go`, `ghpages_index.go`, and unit tests).
 
 ### Phase 3: Task Implementations

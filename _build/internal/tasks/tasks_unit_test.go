@@ -10,6 +10,7 @@ import (
 
 	"github.com/infinity6-ai/execllel/execllel"
 	"github.com/infinity6-ai/execllel/shs"
+	"github.com/infinity6-ai/gox/godev/shgodev"
 	"github.com/stretchr/testify/require"
 )
 
@@ -247,3 +248,70 @@ func TestUnitTasksWorkInit(t *testing.T) {
 		})
 	})
 }
+
+func TestUnitTasksShgodev(t *testing.T) {
+	ctx := context.Background()
+	tmpDir := t.TempDir()
+
+	testGoMod := filepath.Join(tmpDir, "go.mod")
+	initialMod := `module test.com/myapp
+
+go 1.26.1
+
+require (
+	github.com/infinity6-ai/i6sdk/sdkcorez v0.0.1
+	github.com/infinity6-ai/i6sdk/versionz v0.0.1
+)
+`
+	require.NoError(t, os.WriteFile(testGoMod, []byte(initialMod), 0o644))
+
+	type testScenario struct {
+		args        []string
+		checkOutput func(t *testing.T)
+	}
+
+	check := func(t *testing.T, s testScenario) {
+		t.Helper()
+		r := execllel.New(ctx, execllel.Options{
+			SuppressLifecycleLog: true,
+		})
+		defer func() {
+			_ = r.Close()
+		}()
+
+		cmd := shgodev.Godev.Cmd(r, s.args...)
+		require.NoError(t, cmd.Wait())
+
+		if s.checkOutput != nil {
+			s.checkOutput(t)
+		}
+	}
+
+	t.Run("Updates dependency version using shgodev virtual proc", func(t *testing.T) {
+		check(t, testScenario{
+			args: []string{
+				"gomod", "dep", "set-version",
+				"--prefix", "github.com/infinity6-ai/i6sdk",
+				"--target-version", "v0.0.50",
+				"-i", testGoMod,
+			},
+			checkOutput: func(t *testing.T) {
+				data, err := os.ReadFile(testGoMod)
+				require.NoError(t, err)
+				modStr := string(data)
+				require.Contains(t, modStr, "github.com/infinity6-ai/i6sdk/sdkcorez v0.0.50")
+				require.Contains(t, modStr, "github.com/infinity6-ai/i6sdk/versionz v0.0.50")
+			},
+		})
+	})
+
+	t.Run("Checks no-replaces successfully on clean go.mod", func(t *testing.T) {
+		check(t, testScenario{
+			args: []string{
+				"gomod", "check", "no-replaces",
+				testGoMod,
+			},
+		})
+	})
+}
+
