@@ -1,0 +1,219 @@
+package ghpages
+
+import (
+	"fmt"
+	"io"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+)
+
+// Options holds parameters for publishing releases to the orphaned gh-pages branch.
+type Options struct {
+	RootDir   string
+	DistDir   string
+	RemoteURL string
+	Version   string
+	Channels  []string
+	DryRun    bool
+}
+
+// CopyDir recursively copies a directory from src to dst.
+func CopyDir(src, dst string) error {
+	srcInfo, err := os.Stat(src)
+	if err != nil {
+		return fmt.Errorf("failed to stat source dir %s: %w", src, err)
+	}
+
+	if err := os.MkdirAll(dst, srcInfo.Mode()); err != nil {
+		return fmt.Errorf("failed to create destination dir %s: %w", dst, err)
+	}
+
+	entries, err := os.ReadDir(src)
+	if err != nil {
+		return fmt.Errorf("failed to read source dir %s: %w", src, err)
+	}
+
+	for _, entry := range entries {
+		srcPath := filepath.Join(src, entry.Name())
+		dstPath := filepath.Join(dst, entry.Name())
+
+		if entry.IsDir() {
+			if err := CopyDir(srcPath, dstPath); err != nil {
+				return err
+			}
+		} else {
+			if err := CopyFile(srcPath, dstPath); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// CopyFile copies a single file from src to dst.
+func CopyFile(src, dst string) error {
+	in, err := os.Open(src)
+	if err != nil {
+		return fmt.Errorf("failed to open source file %s: %w", src, err)
+	}
+	defer in.Close()
+
+	if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
+		return fmt.Errorf("failed to create parent dir for %s: %w", dst, err)
+	}
+
+	out, err := os.Create(dst)
+	if err != nil {
+		return fmt.Errorf("failed to create destination file %s: %w", dst, err)
+	}
+	defer out.Close()
+
+	if _, err := io.Copy(out, in); err != nil {
+		return fmt.Errorf("failed to copy data from %s to %s: %w", src, dst, err)
+	}
+	return nil
+}
+
+// Publish stages dist artifacts, generates directory indexes, and pushes updates to the gh-pages branch.
+func Publish(opts Options) error {
+	if opts.RootDir == "" {
+		cwd, err := os.Getwd()
+		if err != nil {
+			return fmt.Errorf("failed to get current working directory: %w", err)
+		}
+		opts.RootDir = cwd
+	}
+	if opts.DistDir == "" {
+		opts.DistDir = filepath.Join(opts.RootDir, "dist")
+	}
+
+	remoteURL := opts.RemoteURL
+	if remoteURL == "" {
+		cmd := exec.Command("git", "-C", opts.RootDir, "config", "--get", "remote.origin.url")
+		out, err := cmd.Output()
+		if err == nil {
+			remoteURL = strings.TrimSpace(string(out))
+		}
+	}
+	if remoteURL == "" {
+		return fmt.Errorf("no git remote.origin.url configured in repository at %s", opts.RootDir)
+	}
+
+	userNameCmd := exec.Command("git", "-C", opts.RootDir, "config", "user.name")
+	userNameBytes, _ := userNameCmd.Output()
+	userName := strings.TrimSpace(string(userNameBytes))
+	if userName == "" {
+		userName = "i6sdk-release"
+	}
+
+	userEmailCmd := exec.Command("git", "-C", opts.RootDir, "config", "user.email")
+	userEmailBytes, _ := userEmailCmd.Output()
+	userEmail := strings.TrimSpace(string(userEmailBytes))
+	if userEmail == "" {
+		userEmail = "release@infinity6.ai"
+	}
+
+	tmpDir, err := os.MkdirTemp("", "i6sdk-ghpages-*")
+	if err != nil {
+		return fmt.Errorf("failed to create temporary staging directory: %w", err)
+	}
+	defer os.RemoveAll(tmpDir)
+
+	runGit := func(args ...string) error {
+		c := exec.Command("git", args...)
+		c.Dir = tmpDir
+		c.Env = append(os.Environ(), "GIT_SSH_COMMAND=ssh")
+		out, err := c.CombinedOutput()
+		if err != nil {
+			return fmt.Errorf("git %s failed: %w (output: %s)", strings.Join(args, " "), err, string(out))
+		}
+		return nil
+	}
+
+	if err := runGit("init", "-q"); err != nil {
+		return err
+	}
+	if err := runGit("config", "user.name", userName); err != nil {
+		return err
+	}
+	if err := runGit("config", "user.email", userEmail); err != nil {
+		return err
+	}
+	if err := runGit("remote", "add", "origin", remoteURL); err != nil {
+		return err
+	}
+
+	fetchErr := runGit("fetch", "--depth", "1", "origin", "gh-pages:refs/heads/gh-pages")
+	if fetchErr == nil {
+		if err := runGit("checkout", "-q", "gh-pages"); err != nil {
+			return err
+		}
+	} else {
+		if err := runGit("checkout", "-q", "--orphan", "gh-pages"); err != nil {
+			return err
+		}
+	}
+
+	// 1. Write CNAME and .nojekyll
+	cnamePath := filepath.Join(tmpDir, "CNAME")
+	if err := os.WriteFile(cnamePath, []byte("sdk.lp.infinity6.ai\n"), 0o644); err != nil {
+		return fmt.Errorf("failed to write CNAME: %w", err)
+	}
+	noJekyllPath := filepath.Join(tmpDir, ".nojekyll")
+	if err := os.WriteFile(noJekyllPath, []byte(""), 0o644); err != nil {
+		return fmt.Errorf("failed to write .nojekyll: %w", err)
+	}
+
+	// 2. Copy install.sh to root if available
+	installCandidates := []string{
+		filepath.Join(opts.RootDir, "i6cli", "install.sh"),
+		filepath.Join(opts.RootDir, "install.sh"),
+	}
+	for _, ic := range installCandidates {
+		if _, err := os.Stat(ic); err == nil {
+			_ = CopyFile(ic, filepath.Join(tmpDir, "install.sh"))
+			break
+		}
+	}
+
+	// 3. Stage distribution artifacts into release/
+	if _, err := os.Stat(opts.DistDir); err == nil {
+		targetReleaseDir := filepath.Join(tmpDir, "release")
+		if err := CopyDir(opts.DistDir, targetReleaseDir); err != nil {
+			return fmt.Errorf("failed staging dist artifacts into release/: %w", err)
+		}
+	}
+
+	// 4. Generate directory indexes across release/
+	if err := GenerateIndexes(tmpDir, opts.RootDir); err != nil {
+		return fmt.Errorf("failed generating directory indexes: %w", err)
+	}
+
+	// 5. Commit & Push
+	if err := runGit("add", "-A"); err != nil {
+		return err
+	}
+
+	statusCmd := exec.Command("git", "status", "-s")
+	statusCmd.Dir = tmpDir
+	statusOut, _ := statusCmd.Output()
+	if len(strings.TrimSpace(string(statusOut))) == 0 {
+		// No changes to push
+		return nil
+	}
+
+	commitMsg := fmt.Sprintf("publish release assets: %s %s", opts.Version, strings.Join(opts.Channels, " "))
+	if err := runGit("commit", "-m", strings.TrimSpace(commitMsg)); err != nil {
+		return err
+	}
+
+	if !opts.DryRun {
+		if err := runGit("push", "origin", "gh-pages"); err != nil {
+			return fmt.Errorf("failed to push to origin gh-pages: %w", err)
+		}
+	}
+
+	return nil
+}
