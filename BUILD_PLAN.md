@@ -446,9 +446,9 @@ In accordance with workspace conventions (`GEMINI.md`), testing for the `_build`
 - [ ] Implement `tasks_code.go` (`Tidy`, `Lint`, `Fmt`, `Codegen`).
 - [ ] Implement `tasks_check.go` (`CheckUnit`, `CheckWeb`, `CheckScript`, `CheckConformance`, `CheckRemote`).
 - [ ] Implement `tasks_bundle.go` (`BundleSdkPy`, `BundleSdkWeb`, `BundleCli`, `BundleDist`).
-- [ ] Implement `tasks_git.go` (`LocalGitEnv`, `CodeIsClean`).
-- [ ] Implement `tasks_work.go` (`WorkInit`).
-- [ ] Implement `tasks_version.go` (`VersionInc`, `CurrentVersion`).
+- [x] Implement `tasks_git.go` (`LocalGitEnv`, `CodeIsClean`).
+- [x] Implement `tasks_work.go` (`WorkInit`).
+- [x] Implement `tasks_version.go` (`VersionInc`, `CurrentVersion`).
 - [ ] Implement `tasks_release.go` (`LocalReleaseComp`, `LocalReleaseRoot`, `ReleaseDrop`, `ReleasePush`, `ReleaseDo`, `ReleaseExists`).
 - [ ] Implement `tasks_edge.go` (`ReleaseEdge`).
 - [ ] Implement `tasks_dispatch.go` (`Dispatch`).
