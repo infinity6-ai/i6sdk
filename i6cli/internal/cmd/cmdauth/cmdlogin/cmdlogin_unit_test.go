@@ -53,11 +53,11 @@ func TestUnitCmdLogin(t *testing.T) {
 				_ = json.NewEncoder(w).Encode(resp)
 			case "/api/userz/auth/device/token":
 				resp := &userapiauthdevicetoken.RespPayload{
-					Status:                 "authorized",
-					UserAccessToken:        "jwt.access.mock",
-					UserRefreshToken:       "jwt.refresh.mock",
-					UserId:                 "user_12345",
-					ExpiresAt:              1800000000000,
+					Status:                "authorized",
+					UserAccessToken:       "jwt.access.mock",
+					UserRefreshToken:      "jwt.refresh.mock",
+					UserId:                "user_12345",
+					ExpiresAt:             1800000000000,
 					RefreshTokenExpiresAt: 1900000000000,
 				}
 				_ = json.NewEncoder(w).Encode(resp)

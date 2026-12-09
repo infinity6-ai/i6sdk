@@ -21,14 +21,14 @@ import (
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/versionz/version"
 	"github.com/spf13/cobra"
-	)
+)
 
-	type tlogger logz.Type
+type tlogger logz.Type
 
-	var logger = logz.Create(tlogger(true))
+var logger = logz.Create(tlogger(true))
 
-	// Prepare constructs the root command tree with context and persistent flags configured.
-	func Prepare(ctx context.Context) *cobra.Command {
+// Prepare constructs the root command tree with context and persistent flags configured.
+func Prepare(ctx context.Context) *cobra.Command {
 	rootCmd := &cobra.Command{
 		Version: version.Version(),
 		Use:     "i6",
@@ -44,15 +44,15 @@ import (
 	  I6_CLI_HTTP_EXEC         Executable binary for external HTTP execution (defaults to "curl")
 	  I6_LOGZ_NO_COLOR         Disable ANSI terminal colors in logs (true|false, auto-detected)
 	  I6_LOGZ_STRUCTURED       Output structured JSON logs to stderr (true|false)`,
-			SilenceUsage:  true,
-			SilenceErrors: true,
-		}
+		SilenceUsage:  true,
+		SilenceErrors: true,
+	}
 
-		// Persistent root flags
-		defaultProfile := cliconfig.ResolveProfile("", ctx)
-		rootCmd.PersistentFlags().StringP("profile", "p", defaultProfile, "Configuration profile name (or I6_CLI_CONFIG_PROFILE)")
-		rootCmd.PersistentFlags().String("format", "", "Output format (table|tsv|json|jsonc|quiet|raw)")
-		rootCmd.PersistentFlags().String("progress", "", "Progress display mode (bar|log|none, default: auto-detected)")
+	// Persistent root flags
+	defaultProfile := cliconfig.ResolveProfile("", ctx)
+	rootCmd.PersistentFlags().StringP("profile", "p", defaultProfile, "Configuration profile name (or I6_CLI_CONFIG_PROFILE)")
+	rootCmd.PersistentFlags().String("format", "", "Output format (table|tsv|json|jsonc|quiet|raw)")
+	rootCmd.PersistentFlags().String("progress", "", "Progress display mode (bar|log|none, default: auto-detected)")
 
 	// Version command
 	rootCmd.AddCommand(&cobra.Command{
@@ -100,7 +100,7 @@ import (
 	rootCmd.AddCommand(cmdupdate.New(ctx))
 
 	return rootCmd
-	}
+}
 
 // ExecuteWithCode runs the command and returns the deterministic exit code without calling os.Exit.
 func ExecuteWithCode(ctx context.Context, rootCmd *cobra.Command) int {

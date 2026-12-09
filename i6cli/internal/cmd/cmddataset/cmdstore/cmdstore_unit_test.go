@@ -20,8 +20,8 @@ func TestUnitCmdStore(t *testing.T) {
 			resp := map[string]any{
 				"stores": []map[string]any{
 					{
-						"id":   "store-123",
-						"name": "Primary Store",
+						"id":               "store-123",
+						"name":             "Primary Store",
 						"solution_domains": []string{"relevance_fashion"},
 					},
 				},

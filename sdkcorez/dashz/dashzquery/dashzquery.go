@@ -50,9 +50,9 @@ type Func struct {
 
 func (d *Func) SdkFuncRoute() sdkfuncz.Spec {
 	return sdkfuncz.Spec{
-		Id:       "dash-query",
-		Version:  "v1",
-		Typ:      sdkfuncz.TypClientQuery,
+		Id:      "dash-query",
+		Version: "v1",
+		Typ:     sdkfuncz.TypClientQuery,
 	}
 }
 

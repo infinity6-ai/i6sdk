@@ -54,8 +54,8 @@ func newGetCmd(ctx context.Context) *cobra.Command {
 	var datasetStr string
 
 	cmd := &cobra.Command{
-		Use:   "get [--dataset <dataset>]",
-		Short: "Display robot key metadata (safely omits the private key)",
+		Use:           "get [--dataset <dataset>]",
+		Short:         "Display robot key metadata (safely omits the private key)",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -119,10 +119,10 @@ func newGetCmd(ctx context.Context) *cobra.Command {
 				},
 				QuietId: []string{targetDs},
 				JSON: map[string]any{
-					"profile":  profile,
-					"dataset":  targetDs,
-					"type":     "dataset_refresh",
-					"status":   "configured",
+					"profile": profile,
+					"dataset": targetDs,
+					"type":    "dataset_refresh",
+					"status":  "configured",
 				},
 			}
 
@@ -138,8 +138,8 @@ func newExportCmd(ctx context.Context) *cobra.Command {
 	var datasetStr string
 
 	cmd := &cobra.Command{
-		Use:   "export [--dataset <dataset>]",
-		Short: "Print the active Ed25519 dataset refresh key to stdout",
+		Use:           "export [--dataset <dataset>]",
+		Short:         "Print the active Ed25519 dataset refresh key to stdout",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -199,8 +199,8 @@ func newSetCmd(ctx context.Context) *cobra.Command {
 	var datasetStr string
 
 	cmd := &cobra.Command{
-		Use:   "set <key|-> [--dataset <dataset>]",
-		Short: "Set or replace the robot refresh key for this profile",
+		Use:           "set <key|-> [--dataset <dataset>]",
+		Short:         "Set or replace the robot refresh key for this profile",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		Args:          cobra.ExactArgs(1),
@@ -279,8 +279,8 @@ func newAttenuationCmd(ctx context.Context) *cobra.Command {
 	)
 
 	cmd := &cobra.Command{
-		Use:   "attenuation [--dataset <dataset>]",
-		Short: "Derive an in-flight attenuated access token using the stored robot key",
+		Use:           "attenuation [--dataset <dataset>]",
+		Short:         "Derive an in-flight attenuated access token using the stored robot key",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -367,8 +367,8 @@ func newDeleteCmd(ctx context.Context) *cobra.Command {
 	var datasetStr string
 
 	cmd := &cobra.Command{
-		Use:   "delete [--dataset <dataset>]",
-		Short: "Remove robot refresh key from profile",
+		Use:           "delete [--dataset <dataset>]",
+		Short:         "Remove robot refresh key from profile",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -440,8 +440,8 @@ func newBoundedCmd(ctx context.Context) *cobra.Command {
 	)
 
 	signCmd := &cobra.Command{
-		Use:   "sign-request --method <METHOD> --path <PATH> [--body <str|->]",
-		Short: "Generate X-I6-Signature header using the stored robot key and bound token",
+		Use:           "sign-request --method <METHOD> --path <PATH> [--body <str|->]",
+		Short:         "Generate X-I6-Signature header using the stored robot key and bound token",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {

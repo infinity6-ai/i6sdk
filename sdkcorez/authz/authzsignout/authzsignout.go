@@ -35,9 +35,9 @@ type Func struct {
 
 func (d *Func) SdkFuncRoute() sdkfuncz.Spec {
 	return sdkfuncz.Spec{
-		Id:       "auth-sign-out",
-		Version:  "v1",
-		Typ:      sdkfuncz.TypClientAuth,
+		Id:      "auth-sign-out",
+		Version: "v1",
+		Typ:     sdkfuncz.TypClientAuth,
 	}
 }
 

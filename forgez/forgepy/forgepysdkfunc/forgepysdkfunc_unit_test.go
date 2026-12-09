@@ -3,11 +3,11 @@ package forgepysdkfunc_test
 import (
 	"testing"
 
-	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepysdkfunc"
 	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/dash/relevancefashiondashfunnel"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/inferz/inferzrelevancefashionfbt"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/stretchr/testify/require"
 )
 

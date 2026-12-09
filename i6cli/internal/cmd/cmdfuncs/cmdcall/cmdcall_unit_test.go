@@ -95,7 +95,7 @@ func TestUnitFuncsCall(t *testing.T) {
 
 	t.Run("Executes client_infer dynamically", func(t *testing.T) {
 		tmpDir := t.TempDir()
-		
+
 		// For client_infer, we mock the tfinfer predict endpoint.
 		// Wait, client_infer also requires downloading the SQLite bundle for candidates and hydration!
 		dbPath := filepath.Join(tmpDir, "model.bin")
@@ -281,4 +281,3 @@ func TestUnitFuncsCall(t *testing.T) {
 		require.Contains(t, out, `"ok": true`)
 	})
 }
-

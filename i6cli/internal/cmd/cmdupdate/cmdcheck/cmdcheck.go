@@ -21,9 +21,9 @@ func New(ctx context.Context) *cobra.Command {
 	var targetVersionFlag string
 
 	cmd := &cobra.Command{
-		Use:   "check",
-		Short: "Check for available i6 CLI updates without modifying files",
-		Long:  `Queries the release CDN manifest to determine if a newer version of the CLI is available.`,
+		Use:           "check",
+		Short:         "Check for available i6 CLI updates without modifying files",
+		Long:          `Queries the release CDN manifest to determine if a newer version of the CLI is available.`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {

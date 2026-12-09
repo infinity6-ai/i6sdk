@@ -53,9 +53,9 @@ type Func struct {
 
 func (d *Func) SdkFuncRoute() sdkfuncz.Spec {
 	return sdkfuncz.Spec{
-		Id:       "ingest-upload",
-		Version:  "v1",
-		Typ:      sdkfuncz.TypClientIngest,
+		Id:      "ingest-upload",
+		Version: "v1",
+		Typ:     sdkfuncz.TypClientIngest,
 	}
 }
 

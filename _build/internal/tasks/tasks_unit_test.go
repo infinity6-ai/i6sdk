@@ -1052,10 +1052,3 @@ func TestUnitTasksEdgeBranchCheck(t *testing.T) {
 	require.Error(t, err)
 	require.Contains(t, err.Error(), "edge-release must be run from the 'main' branch")
 }
-
-
-
-
-
-
-

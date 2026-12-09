@@ -81,9 +81,9 @@ func NewDescribeCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 	}
 
 	cmd := &cobra.Command{
-		Use:   useStr,
-		Short: "Describe a universal SDK function and its schemas",
-		Long:  `Introspects the parameters, partition schemas, and output definitions of a registered SDK function.`,
+		Use:           useStr,
+		Short:         "Describe a universal SDK function and its schemas",
+		Long:          `Introspects the parameters, partition schemas, and output definitions of a registered SDK function.`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {

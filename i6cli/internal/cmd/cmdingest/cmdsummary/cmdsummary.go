@@ -30,9 +30,9 @@ func New(ctx context.Context) *cobra.Command {
 	)
 
 	cmd := &cobra.Command{
-		Use:   "summary <table>",
-		Short: "View last successful batch ingestion validation summary",
-		Long:  `Queries the ingestion service to display validation stats, row count, and column summaries for the last ingested batch.`,
+		Use:           "summary <table>",
+		Short:         "View last successful batch ingestion validation summary",
+		Long:          `Queries the ingestion service to display validation stats, row count, and column summaries for the last ingested batch.`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		Args:          cobra.ExactArgs(1),

@@ -108,4 +108,3 @@ func TestUnitCmdToken(t *testing.T) {
 		require.Contains(t, err.Error(), "accepts 1 arg(s), received 0")
 	})
 }
-

@@ -61,9 +61,9 @@ var QueryCatalog = []QueryInfo{
 // New constructs the 'list' command under 'i6 dash'.
 func New(ctx context.Context) *cobra.Command {
 	cmd := &cobra.Command{
-		Use:   "list",
-		Short: "List supported analytical named queries",
-		Long:  `Lists all pre-aggregated analytical named queries supported by the dashboard SQLite bundle.`,
+		Use:           "list",
+		Short:         "List supported analytical named queries",
+		Long:          `Lists all pre-aggregated analytical named queries supported by the dashboard SQLite bundle.`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {

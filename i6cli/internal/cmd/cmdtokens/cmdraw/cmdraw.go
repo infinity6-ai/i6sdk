@@ -55,8 +55,8 @@ func newCheckCmd(ctx context.Context) *cobra.Command {
 	var datasetStr string
 
 	cmd := &cobra.Command{
-		Use:   "check <token-string | -> [--dataset <dataset>]",
-		Short: "Statelessly inspect and validate an arbitrary token string",
+		Use:           "check <token-string | -> [--dataset <dataset>]",
+		Short:         "Statelessly inspect and validate an arbitrary token string",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		Args:          cobra.ExactArgs(1),
@@ -381,8 +381,8 @@ func newDatasetBearerCmd(ctx context.Context) *cobra.Command {
 	)
 
 	cmd := &cobra.Command{
-		Use:   "dataset-bearer --refresh-token <key|-> --dataset <dataset>",
-		Short: "Statelessly exchange an Ed25519 robot key for a short-lived Bearer token",
+		Use:           "dataset-bearer --refresh-token <key|-> --dataset <dataset>",
+		Short:         "Statelessly exchange an Ed25519 robot key for a short-lived Bearer token",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -479,8 +479,8 @@ func newAttenuationCmd(ctx context.Context) *cobra.Command {
 	)
 
 	cmd := &cobra.Command{
-		Use:   "attenuation [<token|->]",
-		Short: "Statelessly derive an attenuated child token from a parent access token",
+		Use:           "attenuation [<token|->]",
+		Short:         "Statelessly derive an attenuated child token from a parent access token",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		Args:          cobra.MaximumNArgs(1),
@@ -573,8 +573,8 @@ func newSignRequestCmd(ctx context.Context) *cobra.Command {
 	)
 
 	cmd := &cobra.Command{
-		Use:   "sign-request --key <key|-> --token <token|-> --method <METHOD> --path <PATH> [--body <str|->]",
-		Short: "Statelessly generate X-I6-Signature header for a request",
+		Use:           "sign-request --key <key|-> --token <token|-> --method <METHOD> --path <PATH> [--body <str|->]",
+		Short:         "Statelessly generate X-I6-Signature header for a request",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {

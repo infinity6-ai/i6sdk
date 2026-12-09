@@ -21,9 +21,9 @@ func New(ctx context.Context) *cobra.Command {
 	var versionFlag string
 
 	cmd := &cobra.Command{
-		Use:   "metadata <model-name>",
-		Short: "Fetch input and output tensor metadata for a model",
-		Long:  `Retrieves tensor names, indices, data types, and dimensional shapes for a model version.`,
+		Use:           "metadata <model-name>",
+		Short:         "Fetch input and output tensor metadata for a model",
+		Long:          `Retrieves tensor names, indices, data types, and dimensional shapes for a model version.`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		Args:          cobra.ExactArgs(1),

@@ -25,9 +25,9 @@ func New(ctx context.Context) *cobra.Command {
 	)
 
 	cmd := &cobra.Command{
-		Use:   "get-url [<dataset>] <table>",
-		Short: "Generate signed PUT upload URLs for lake tables",
-		Long:  `Requests presigned PUT upload URLs from the ingestion service for uploading batch files.`,
+		Use:           "get-url [<dataset>] <table>",
+		Short:         "Generate signed PUT upload URLs for lake tables",
+		Long:          `Requests presigned PUT upload URLs from the ingestion service for uploading batch files.`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		Args:          cobra.RangeArgs(1, 2),

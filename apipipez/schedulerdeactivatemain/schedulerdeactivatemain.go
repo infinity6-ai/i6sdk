@@ -18,7 +18,7 @@ type ReqParams struct {
 }
 
 type Req struct {
-	Params  *ReqParams                   `json:"params,omitempty"`
+	Params  *ReqParams                  `json:"params,omitempty"`
 	Payload *relevancefashionpipez.Main `json:"payload,omitempty"`
 }
 

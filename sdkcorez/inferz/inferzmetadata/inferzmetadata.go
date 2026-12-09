@@ -58,9 +58,9 @@ type Func struct {
 
 func (d *Func) SdkFuncRoute() sdkfuncz.Spec {
 	return sdkfuncz.Spec{
-		Id:       "infer-metadata",
-		Version:  "v1",
-		Typ:      sdkfuncz.TypClientInfer,
+		Id:      "infer-metadata",
+		Version: "v1",
+		Typ:     sdkfuncz.TypClientInfer,
 	}
 }
 

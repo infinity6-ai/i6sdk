@@ -42,8 +42,8 @@ A profile can cache tokens across multiple datasets concurrently.`,
 
 func newListCmd(ctx context.Context) *cobra.Command {
 	return &cobra.Command{
-		Use:   "list",
-		Short: "List all cached dataset access tokens in profile",
+		Use:           "list",
+		Short:         "List all cached dataset access tokens in profile",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -123,8 +123,8 @@ func newGetCmd(ctx context.Context) *cobra.Command {
 	)
 
 	cmd := &cobra.Command{
-		Use:   "get [--dataset <dataset>]",
-		Short: "Display dataset access token metadata (safely omits secret token)",
+		Use:           "get [--dataset <dataset>]",
+		Short:         "Display dataset access token metadata (safely omits secret token)",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -224,8 +224,8 @@ func newExposeCmd(ctx context.Context) *cobra.Command {
 	)
 
 	cmd := &cobra.Command{
-		Use:   "expose [--dataset <dataset>]",
-		Short: "Print the raw Bearer JWT access token to stdout",
+		Use:           "expose [--dataset <dataset>]",
+		Short:         "Print the raw Bearer JWT access token to stdout",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -288,8 +288,8 @@ func newAttenuationCmd(ctx context.Context) *cobra.Command {
 	)
 
 	cmd := &cobra.Command{
-		Use:   "attenuation [--dataset <dataset>]",
-		Short: "Derive an in-flight child access token with reduced permissions from cached token",
+		Use:           "attenuation [--dataset <dataset>]",
+		Short:         "Derive an in-flight child access token with reduced permissions from cached token",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -379,8 +379,8 @@ func newCheckCmd(ctx context.Context) *cobra.Command {
 	)
 
 	cmd := &cobra.Command{
-		Use:   "check [--dataset <dataset>]",
-		Short: "Cryptographically validate cached token against /api/userz/token/check",
+		Use:           "check [--dataset <dataset>]",
+		Short:         "Cryptographically validate cached token against /api/userz/token/check",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -487,8 +487,8 @@ func newDeleteCmd(ctx context.Context) *cobra.Command {
 	var datasetStr string
 
 	cmd := &cobra.Command{
-		Use:   "delete [--dataset <dataset>]",
-		Short: "Evict the cached bearer access token for target dataset from profile",
+		Use:           "delete [--dataset <dataset>]",
+		Short:         "Evict the cached bearer access token for target dataset from profile",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {

@@ -45,9 +45,9 @@ func newStartBatchIngestCmd(ctx context.Context) *cobra.Command {
 	)
 
 	cmd := &cobra.Command{
-		Use:   "batch-ingest",
-		Short: "Start batch ingestion processing pipeline",
-		Long:  `Triggers execution of the batch ingestion pipeline for a given table and ingest ID.`,
+		Use:           "batch-ingest",
+		Short:         "Start batch ingestion processing pipeline",
+		Long:          `Triggers execution of the batch ingestion pipeline for a given table and ingest ID.`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		Args:          cobra.NoArgs,
@@ -177,9 +177,9 @@ func newStartMainCmd(ctx context.Context) *cobra.Command {
 	)
 
 	cmd := &cobra.Command{
-		Use:   "main",
-		Short: "Start main pipeline execution",
-		Long:  `Triggers execution of the main analytical and ML training pipeline.`,
+		Use:           "main",
+		Short:         "Start main pipeline execution",
+		Long:          `Triggers execution of the main analytical and ML training pipeline.`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		Args:          cobra.NoArgs,

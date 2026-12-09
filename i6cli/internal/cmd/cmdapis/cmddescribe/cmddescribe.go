@@ -73,9 +73,9 @@ func NewDescribeCmd(ctx context.Context, defaultApiId string) *cobra.Command {
 	}
 
 	cmd := &cobra.Command{
-		Use:   useStr,
-		Short: "Describe a platform RPC endpoint and its schemas",
-		Long:  `Inspects HTTP method, path, parameter schema, header expectations, and body payload schema.`,
+		Use:           useStr,
+		Short:         "Describe a platform RPC endpoint and its schemas",
+		Long:          `Inspects HTTP method, path, parameter schema, header expectations, and body payload schema.`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {

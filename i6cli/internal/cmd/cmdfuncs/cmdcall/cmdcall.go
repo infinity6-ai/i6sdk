@@ -10,12 +10,12 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/infinity6-ai/gox/commonz/logz"
-	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/clipartitions"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/spf13/cobra"
 )
 
@@ -111,9 +111,9 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 	}
 
 	cmd := &cobra.Command{
-		Use:   useStr,
-		Short: "Execute a universal SDK function dynamically",
-		Long:  `Runs a registered client_query or client_infer function dynamically, dispatching execution to the correct local cached bundles.`,
+		Use:           useStr,
+		Short:         "Execute a universal SDK function dynamically",
+		Long:          `Runs a registered client_query or client_infer function dynamically, dispatching execution to the correct local cached bundles.`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {

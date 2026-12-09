@@ -460,14 +460,14 @@ In accordance with workspace conventions (`GEMINI.md`), testing for the `_build`
 - [x] Implement `_build/main.go` (anti-recursion, Cobra CLI, error formatting).
 
 ### Phase 5: Verification & Parity Testing
-- [ ] Run `./buildv2.sh test-root` to ensure all internal `_build` unit tests pass.
-- [ ] Run `./buildv2.sh fmt` and `./buildv2.sh lint`.
-- [ ] Run `./buildv2.sh work-init` and verify generated `go.work`.
-- [ ] Run `./buildv2.sh codegen` and verify outputs match legacy `./build.sh codegen`.
-- [ ] Run `./buildv2.sh verify` and verify SDK conformance passes.
-- [ ] Run `./buildv2.sh test-unit` and verify all component tests pass.
-- [ ] Run `./buildv2.sh bundle` and verify all 3 SDK targets (`sdkpy`, `sdkweb`, `i6cli`) build cleanly into `dist/`.
-- [ ] Compare execution speed and output clarity between `build.sh` and `buildv2.sh`.
+- [x] Run `./buildv2.sh test-root` to ensure all internal `_build` unit tests pass.
+- [x] Run `./buildv2.sh fmt` and `./buildv2.sh lint`.
+- [x] Run `./buildv2.sh work-init` and verify generated `go.work`.
+- [x] Run `./buildv2.sh codegen` and verify outputs match legacy `./build.sh codegen`.
+- [x] Run `./buildv2.sh verify` and verify SDK conformance passes.
+- [x] Run `./buildv2.sh test-unit` and verify all component tests pass.
+- [x] Run `./buildv2.sh bundle` and verify all 3 SDK targets (`sdkpy`, `sdkweb`, `i6cli`) build cleanly into `dist/`.
+- [x] Compare execution speed and output clarity between `build.sh` and `buildv2.sh`.
 
 ### Phase 6: Migration & GitHub Actions Retirement
 - [ ] Update documentation references (`README.md`, `GEMINI.md`).

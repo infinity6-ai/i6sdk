@@ -23,9 +23,9 @@ func New(ctx context.Context) *cobra.Command {
 	var datasetFlag string
 
 	cmd := &cobra.Command{
-		Use:   "get <pipeline-id>",
-		Short: "Get details, execution timings, and states of a pipeline",
-		Long:  `Retrieves detailed state history and parameters for a specific pipeline execution.`,
+		Use:           "get <pipeline-id>",
+		Short:         "Get details, execution timings, and states of a pipeline",
+		Long:          `Retrieves detailed state history and parameters for a specific pipeline execution.`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		Args:          cobra.ExactArgs(1),

@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/spf13/cobra"
 )
 
@@ -57,9 +57,9 @@ func NewSampleCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 	}
 
 	cmd := &cobra.Command{
-		Use:   useStr,
-		Short: "Output a raw JSON sample request for an SDK function",
-		Long:  `Outputs a zero-value JSON request template suitable for piping into function runs.`,
+		Use:           useStr,
+		Short:         "Output a raw JSON sample request for an SDK function",
+		Long:          `Outputs a zero-value JSON request template suitable for piping into function runs.`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {

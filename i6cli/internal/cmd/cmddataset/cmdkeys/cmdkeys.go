@@ -56,9 +56,9 @@ func newListCmd(ctx context.Context) *cobra.Command {
 	var datasetFlag string
 
 	cmd := &cobra.Command{
-		Use:   "list",
-		Short: "List all registered machine robot keys for a dataset",
-		Long:  `Queries the server to list all registered machine robot keys (JTIs, solutions, grants, expirations) provisioned for the dataset.`,
+		Use:           "list",
+		Short:         "List all registered machine robot keys for a dataset",
+		Long:          `Queries the server to list all registered machine robot keys (JTIs, solutions, grants, expirations) provisioned for the dataset.`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -491,10 +491,10 @@ func newDeleteCmd(ctx context.Context) *cobra.Command {
 	var datasetFlag string
 
 	cmd := &cobra.Command{
-		Use:   "delete <jti>",
-		Short: "Revoke a machine robot key on the server by JTI",
-		Long:  `Instantly and permanently revokes a machine robot key from the server registry by its JTI public key identifier.`,
-		Args:  cobra.ExactArgs(1),
+		Use:           "delete <jti>",
+		Short:         "Revoke a machine robot key on the server by JTI",
+		Long:          `Instantly and permanently revokes a machine robot key from the server registry by its JTI public key identifier.`,
+		Args:          cobra.ExactArgs(1),
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {

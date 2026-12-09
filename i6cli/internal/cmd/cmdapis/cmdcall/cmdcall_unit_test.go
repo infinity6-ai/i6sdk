@@ -132,4 +132,3 @@ func TestUnitApisCall(t *testing.T) {
 		require.Contains(t, err.Error(), "mutually exclusive")
 	})
 }
-

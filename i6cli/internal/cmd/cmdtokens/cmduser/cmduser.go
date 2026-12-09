@@ -7,8 +7,8 @@ import (
 	"time"
 
 	"github.com/infinity6-ai/gox/commonz/logz"
-	"github.com/infinity6-ai/i6sdk/apiuserz/userapidatasettokenaccessattenuate"
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapiauthlogout"
+	"github.com/infinity6-ai/i6sdk/apiuserz/userapidatasettokenaccessattenuate"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
@@ -40,8 +40,8 @@ func New(ctx context.Context) *cobra.Command {
 
 func newGetCmd(ctx context.Context) *cobra.Command {
 	return &cobra.Command{
-		Use:   "get",
-		Short: "Display user session metadata (safely omits secret tokens)",
+		Use:           "get",
+		Short:         "Display user session metadata (safely omits secret tokens)",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -104,12 +104,12 @@ func newGetCmd(ctx context.Context) *cobra.Command {
 				},
 				QuietId: []string{ut.UserId},
 				JSON: map[string]any{
-					"profile":               profile,
-					"user_id":               ut.UserId,
-					"status":                status,
-					"access_token_expiry":   accessExp,
-					"refresh_token_expiry":  refreshExp,
-					"refreshable":           ut.UserRefreshToken != "",
+					"profile":              profile,
+					"user_id":              ut.UserId,
+					"status":               status,
+					"access_token_expiry":  accessExp,
+					"refresh_token_expiry": refreshExp,
+					"refreshable":          ut.UserRefreshToken != "",
 				},
 			}
 
@@ -122,8 +122,8 @@ func newExposeCmd(ctx context.Context) *cobra.Command {
 	var refreshed bool
 
 	cmd := &cobra.Command{
-		Use:   "expose",
-		Short: "Print the raw active JWT access token to stdout",
+		Use:           "expose",
+		Short:         "Print the raw active JWT access token to stdout",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -168,8 +168,8 @@ func newExposeCmd(ctx context.Context) *cobra.Command {
 
 func newExportCmd(ctx context.Context) *cobra.Command {
 	return &cobra.Command{
-		Use:   "export",
-		Short: "Print the active user refresh token to stdout",
+		Use:           "export",
+		Short:         "Print the active user refresh token to stdout",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -209,8 +209,8 @@ func newAttenuationCmd(ctx context.Context) *cobra.Command {
 	)
 
 	cmd := &cobra.Command{
-		Use:   "attenuation --dataset <dataset>",
-		Short: "Mint an in-flight attenuated child access token for target dataset",
+		Use:           "attenuation --dataset <dataset>",
+		Short:         "Mint an in-flight attenuated child access token for target dataset",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -297,8 +297,8 @@ func newAttenuationCmd(ctx context.Context) *cobra.Command {
 
 func newDeleteCmd(ctx context.Context) *cobra.Command {
 	return &cobra.Command{
-		Use:   "delete",
-		Short: "Revoke session on server and delete user credentials from profile",
+		Use:           "delete",
+		Short:         "Revoke session on server and delete user credentials from profile",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {

@@ -32,9 +32,9 @@ func New(ctx context.Context) *cobra.Command {
 	)
 
 	cmd := &cobra.Command{
-		Use:   "list",
-		Short: "List pipeline executions for a dataset",
-		Long:  `Lists pipeline runs, their current state, and execution history.`,
+		Use:           "list",
+		Short:         "List pipeline executions for a dataset",
+		Long:          `Lists pipeline runs, their current state, and execution history.`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		Args:          cobra.NoArgs,

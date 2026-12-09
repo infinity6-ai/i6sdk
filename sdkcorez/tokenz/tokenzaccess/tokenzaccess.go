@@ -37,9 +37,9 @@ type Func struct {
 
 func (d *Func) SdkFuncRoute() sdkfuncz.Spec {
 	return sdkfuncz.Spec{
-		Id:       "tokens-access",
-		Version:  "v1",
-		Typ:      sdkfuncz.TypClientTokens,
+		Id:      "tokens-access",
+		Version: "v1",
+		Typ:     sdkfuncz.TypClientTokens,
 	}
 }
 

@@ -13,9 +13,9 @@ import (
 
 	"github.com/infinity6-ai/gox/commonz/urlz"
 	"github.com/infinity6-ai/gox/commonz/validation/checked"
+	"github.com/infinity6-ai/i6sdk/apiuserz/userapiauthrefresh"
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapidatasettokenaccesscreate"
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapidatasettokenrefresh"
-	"github.com/infinity6-ai/i6sdk/apiuserz/userapiauthrefresh"
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapitokencheck"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/solution"
@@ -56,7 +56,7 @@ type UserToken struct {
 	UserAccessToken       string `json:"user_access_token"`
 	UserRefreshToken      string `json:"user_refresh_token,omitempty"`
 	UserId                string `json:"user_id,omitempty"`
-	ExpiresAt             int64  `json:"expires_at,omitempty"`                // epoch milliseconds
+	ExpiresAt             int64  `json:"expires_at,omitempty"`               // epoch milliseconds
 	RefreshTokenExpiresAt *int64 `json:"refresh_token_expires_at,omitempty"` // epoch milliseconds
 }
 
@@ -816,7 +816,7 @@ func (m *Manager) IngestToken(ctx context.Context, tokenStr string, options ...I
 	parts := strings.Split(tokenStr, ".")
 	if len(parts) == 3 {
 		payloadB64 := parts[1]
-		if rem := len(payloadB64)%4; rem != 0 {
+		if rem := len(payloadB64) % 4; rem != 0 {
 			payloadB64 += strings.Repeat("=", 4-rem)
 		}
 		rawBytes, err := base64.URLEncoding.DecodeString(payloadB64)

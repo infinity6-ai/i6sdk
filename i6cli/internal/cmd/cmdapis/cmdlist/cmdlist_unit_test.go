@@ -27,9 +27,9 @@ func TestUnitApisList(t *testing.T) {
 		require.Contains(t, out, "userz")
 		require.Contains(t, out, "decsuite")
 		require.Contains(t, out, "tfinfer")
-		})
+	})
 
-		t.Run("Filters APIs by service", func(t *testing.T) {
+	t.Run("Filters APIs by service", func(t *testing.T) {
 		cmd := cmdlist.New(t.Context())
 		cmd.PersistentFlags().String("format", "", "Format")
 
@@ -43,9 +43,9 @@ func TestUnitApisList(t *testing.T) {
 		out := outBuf.String()
 		require.Contains(t, out, "user-auth-me-get")
 		require.NotContains(t, out, "dataset-datasets-list")
-		})
+	})
 
-		t.Run("Filters APIs by group", func(t *testing.T) {
+	t.Run("Filters APIs by group", func(t *testing.T) {
 		cmd := cmdlist.New(t.Context())
 		cmd.PersistentFlags().String("format", "", "Format")
 
@@ -59,9 +59,9 @@ func TestUnitApisList(t *testing.T) {
 		out := outBuf.String()
 		require.Contains(t, out, "dataset-datasets-list")
 		require.NotContains(t, out, "user-auth-me-get")
-		})
+	})
 
-		t.Run("Emits raw IDs in quiet format", func(t *testing.T) {
+	t.Run("Emits raw IDs in quiet format", func(t *testing.T) {
 		cmd := cmdlist.New(t.Context())
 		cmd.PersistentFlags().String("format", "", "Format")
 

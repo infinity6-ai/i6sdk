@@ -170,10 +170,10 @@ func newGetCmd(ctx context.Context) *cobra.Command {
 	var datasetFlag string
 
 	cmd := &cobra.Command{
-		Use:   "get <path>",
-		Short: "Get presigned URL for a table file",
-		Long:  `Generates a presigned GET URL for a specific table file.`,
-		Args:  cobra.ExactArgs(1),
+		Use:           "get <path>",
+		Short:         "Get presigned URL for a table file",
+		Long:          `Generates a presigned GET URL for a specific table file.`,
+		Args:          cobra.ExactArgs(1),
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {

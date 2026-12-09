@@ -6,9 +6,9 @@ import (
 	"strings"
 
 	"github.com/infinity6-ai/gox/commonz/logz"
-	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/speclabels/speclabeltokentype"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/spf13/cobra"
 )
 
@@ -45,9 +45,9 @@ func New(ctx context.Context) *cobra.Command {
 	)
 
 	cmd := &cobra.Command{
-		Use:   "list",
-		Short: "List all registered platform RPC endpoints",
-		Long:  `Lists all 40+ HTTP endpoints registered in the SDK catalog across user, dataset, ingest, pipe, and tf groups.`,
+		Use:           "list",
+		Short:         "List all registered platform RPC endpoints",
+		Long:          `Lists all 40+ HTTP endpoints registered in the SDK catalog across user, dataset, ingest, pipe, and tf groups.`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {

@@ -41,8 +41,8 @@ func newListCmd(ctx context.Context) *cobra.Command {
 	var datasetFlag string
 
 	cmd := &cobra.Command{
-		Use:   "list",
-		Short: "List connected stores in a dataset",
+		Use:           "list",
+		Short:         "List connected stores in a dataset",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -147,8 +147,8 @@ func newCreateCmd(ctx context.Context) *cobra.Command {
 	)
 
 	cmd := &cobra.Command{
-		Use:   "create --id <id> [--name <name>] [--solutions <solution_domain,...>]",
-		Short: "Register a new cloud store in a dataset",
+		Use:           "create --id <id> [--name <name>] [--solutions <solution_domain,...>]",
+		Short:         "Register a new cloud store in a dataset",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {

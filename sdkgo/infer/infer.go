@@ -129,7 +129,7 @@ func (c *Client) ResolveSqliteUrl(ctx context.Context, opts QueryOptions) (strin
 				ModelName: opts.ModelName,
 			},
 			Payload: &dszapimodelget.ReqPayload{
-				ModelVersion:   modelVer,
+				ModelVersion:    modelVer,
 				ModelPartitions: opts.Partitions,
 			},
 		},
