@@ -470,6 +470,6 @@ In accordance with workspace conventions (`GEMINI.md`), testing for the `_build`
 - [x] Compare execution speed and output clarity between `build.sh` and `buildv2.sh`.
 
 ### Phase 6: Migration & GitHub Actions Retirement
-- [ ] Update documentation references (`README.md`, `GEMINI.md`).
-- [ ] Remove GitHub Actions release workflow: `rm .github/workflows/release.yml`.
-- [ ] Retire legacy scripts `build.sh` and `comp.sh` (or replace with wrappers delegating to `./buildv2.sh`).
+- [x] Update documentation references (`README.md`, `GEMINI.md`).
+- [x] Remove GitHub Actions release workflow: `rm .github/workflows/release.yml`.
+- [x] Retire legacy scripts `build.sh` and `comp.sh` (or replace with wrappers delegating to `./buildv2.sh`).

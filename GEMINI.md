@@ -104,16 +104,30 @@ Use:
 errorz.Check(err)
 ```
 
-### Running Tests
+### Monorepo Build Tool (`./build.sh`)
 
-To run tests across all components in the mono-repo:
+The monorepo build tool is powered by `execllel` and Go (`_build/`):
 
-```bash
-./build.sh test
-```
+- **Testing**:
+  ```bash
+  ./build.sh test          # Run all standard tests across all components and root
+  ./build.sh test-unit     # Pure unit tests in parallel
+  ./build.sh test-web      # Web browser tests
+  ./build.sh test-root     # Unit tests for _build tool
+  ./build.sh comp <name> test  # Tests for a specific component
+  ```
+- **Code Maintenance**:
+  ```bash
+  ./build.sh fmt           # Format code across all components and root
+  ./build.sh lint          # Run go vet across all components and root
+  ./build.sh codegen       # Run DAG-ordered code generation
+  ./build.sh tidy          # Run go mod tidy across all components
+  ./build.sh work-init     # Rebuild go.work linking all 15 components
+  ```
+- **Packaging & Releases**:
+  ```bash
+  ./build.sh verify        # Validate SDK schema conformance (mold verify)
+  ./build.sh bundle        # Package CLI cross-compilations, Python wheels, and Web bundles
+  ./build.sh release do    # Full atomic release and GitHub Pages deploy
+  ```
 
-Or for a specific component:
-
-```bash
-./comp.sh <component> test
-```

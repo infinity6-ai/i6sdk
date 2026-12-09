@@ -173,7 +173,7 @@ func TestUnitBuilderCobraMount(t *testing.T) {
 	Register(hub, root)
 
 	cmd := pipellelcmd.New(hub, pipellelcmd.Options{
-		Use:   "buildv2",
+		Use:   "build",
 		Short: "Infinity6 SDK monorepo build tool",
 	})
 	require.NotNil(t, cmd)

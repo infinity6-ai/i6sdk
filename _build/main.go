@@ -45,7 +45,7 @@ func main() {
 
 	// 3. Generate Cobra CLI
 	cmd := pipellelcmd.New(hub, pipellelcmd.Options{
-		Use:   "buildv2",
+		Use:   "build",
 		Short: "Infinity6 SDK monorepo build tool and task orchestrator",
 	})
 	cmd.SilenceUsage = true
