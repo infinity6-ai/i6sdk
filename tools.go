@@ -7,4 +7,5 @@ import (
 	_ "github.com/spf13/cobra"
 	_ "github.com/spf13/pflag"
 	_ "github.com/stretchr/testify"
+	_ "golang.org/x/mod/modfile"
 )

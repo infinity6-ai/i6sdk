@@ -436,11 +436,11 @@ In accordance with workspace conventions (`GEMINI.md`), testing for the `_build`
 - [x] Create executable wrapper `buildv2.sh`.
 
 ### Phase 2: Core Data Structures & Helpers
-- [ ] Implement `_build/internal/comps/comps.go` (15 components DAG, `sdkdocs` -> `forgez`).
-- [ ] Implement `_build/internal/comps/comps_unit_test.go`.
-- [ ] Implement `_build/internal/versioninc/versioninc.go` & unit tests.
-- [ ] Implement `_build/internal/modedit/modedit.go` & unit tests.
-- [ ] Implement `_build/internal/ghpages/` (`ghpages.go`, `ghpages_index.go`, and unit tests).
+- [x] Implement `_build/internal/comps/comps.go` (15 components DAG, `sdkdocs` -> `forgez`).
+- [x] Implement `_build/internal/comps/comps_unit_test.go`.
+- [x] Implement `_build/internal/versioninc/versioninc.go` & unit tests.
+- [x] Implement `_build/internal/modedit/modedit.go` & unit tests.
+- [x] Implement `_build/internal/ghpages/` (`ghpages.go`, `ghpages_index.go`, and unit tests).
 
 ### Phase 3: Task Implementations
 - [ ] Implement `tasks_code.go` (`Tidy`, `Lint`, `Fmt`, `Codegen`).
