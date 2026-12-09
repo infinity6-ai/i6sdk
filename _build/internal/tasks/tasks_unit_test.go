@@ -17,6 +17,7 @@ import (
 	"github.com/infinity6-ai/execllel/execllel"
 	"github.com/infinity6-ai/execllel/shs"
 	"github.com/infinity6-ai/gox/godev/shgodev"
+	"github.com/infinity6-ai/i6sdk/_build/internal/comps"
 	"github.com/stretchr/testify/require"
 )
 
@@ -882,6 +883,180 @@ version = "0.0.1"
 	require.FileExists(t, filepath.Join(tmpDir, "dist", "sdkweb", "v0.9.9", "i6sdkweb-0.9.9.tar.gz"))
 	require.FileExists(t, filepath.Join(tmpDir, "dist", "sdkweb", "latest", "i6sdkweb-latest.tar.gz"))
 }
+
+func TestUnitTasksDispatch(t *testing.T) {
+	ctx := context.Background()
+	r := execllel.New(ctx, execllel.Options{SuppressLifecycleLog: true})
+	defer func() { _ = r.Close() }()
+
+	tmpDir := t.TempDir()
+	for _, comp := range comps.Names() {
+		require.NoError(t, os.MkdirAll(filepath.Join(tmpDir, comp), 0o755))
+	}
+
+	type testScenario struct {
+		args    []string
+		wantErr bool
+	}
+
+	check := func(t *testing.T, s testScenario) {
+		t.Helper()
+		if s.wantErr {
+			require.Panics(t, func() {
+				Dispatch(r, tmpDir, s.args)
+			})
+			return
+		}
+		require.NotPanics(t, func() {
+			Dispatch(r, tmpDir, s.args)
+		})
+	}
+
+	t.Run("Dispatches pwd successfully across all components", func(t *testing.T) {
+		check(t, testScenario{
+			args: []string{"pwd"},
+		})
+	})
+
+	t.Run("Empty args returns without error", func(t *testing.T) {
+		check(t, testScenario{
+			args: []string{},
+		})
+	})
+}
+
+func TestUnitTasksPrivateDepsCheck(t *testing.T) {
+	type testScenario struct {
+		files   map[string]string
+		wantErr bool
+		errMsg  string
+	}
+
+	check := func(t *testing.T, s testScenario) {
+		t.Helper()
+		tmpDir := t.TempDir()
+		for path, content := range s.files {
+			fullPath := filepath.Join(tmpDir, path)
+			require.NoError(t, os.MkdirAll(filepath.Dir(fullPath), 0o755))
+			require.NoError(t, os.WriteFile(fullPath, []byte(content), 0o644))
+		}
+
+		err := checkNoPrivateDeps(tmpDir)
+		if s.wantErr {
+			require.Error(t, err)
+			require.Contains(t, err.Error(), s.errMsg)
+			return
+		}
+		require.NoError(t, err)
+	}
+
+	t.Run("Clean workspace with public dependencies passes", func(t *testing.T) {
+		check(t, testScenario{
+			files: map[string]string{
+				"main.go": "package main\nimport \"github.com/infinity6-ai/i6sdk\"\n",
+				"go.mod":  "module test\nrequire github.com/infinity6-ai/i6sdk v0.0.1\n",
+			},
+			wantErr: false,
+		})
+	})
+
+	t.Run("Private import in .go file fails check", func(t *testing.T) {
+		check(t, testScenario{
+			files: map[string]string{
+				"bad.go": "package main\nimport \"go.code.infinity6.ai/private/pkg\"\n",
+			},
+			wantErr: true,
+			errMsg:  "i6sdk cannot use private deps",
+		})
+	})
+
+	t.Run("Private import in go.mod fails check", func(t *testing.T) {
+		check(t, testScenario{
+			files: map[string]string{
+				"go.mod": "module test\nrequire go.code.infinity6.ai/private/pkg v0.0.1\n",
+			},
+			wantErr: true,
+			errMsg:  "i6sdk cannot use private deps",
+		})
+	})
+}
+
+func TestUnitTasksReleaseExists(t *testing.T) {
+	tmpDir := t.TempDir()
+
+	runGit := func(args ...string) {
+		cmd := exec.Command("git", args...)
+		cmd.Dir = tmpDir
+		require.NoError(t, cmd.Run())
+	}
+
+	runGit("init", "-q")
+	runGit("config", "user.name", "Test")
+	runGit("config", "user.email", "test@test.local")
+	require.NoError(t, os.WriteFile(filepath.Join(tmpDir, "README.md"), []byte("# test\n"), 0o644))
+	runGit("add", "README.md")
+	runGit("commit", "-m", "init")
+	runGit("tag", "v1.2.3")
+
+	type testScenario struct {
+		tag    string
+		exists bool
+	}
+
+	check := func(t *testing.T, s testScenario) {
+		t.Helper()
+		got := ReleaseExists(tmpDir, s.tag)
+		require.Equal(t, s.exists, got)
+
+		err := ReleaseNotExists(tmpDir, s.tag)
+		if s.exists {
+			require.Error(t, err)
+			require.Contains(t, err.Error(), "release already exists")
+		} else {
+			require.NoError(t, err)
+		}
+	}
+
+	t.Run("Existing tag returns true", func(t *testing.T) {
+		check(t, testScenario{
+			tag:    "v1.2.3",
+			exists: true,
+		})
+	})
+
+	t.Run("Non-existing tag returns false", func(t *testing.T) {
+		check(t, testScenario{
+			tag:    "v9.9.9",
+			exists: false,
+		})
+	})
+}
+
+func TestUnitTasksEdgeBranchCheck(t *testing.T) {
+	tmpDir := t.TempDir()
+
+	runGit := func(args ...string) {
+		cmd := exec.Command("git", args...)
+		cmd.Dir = tmpDir
+		require.NoError(t, cmd.Run())
+	}
+
+	runGit("init", "-q", "-b", "feature-xyz")
+	runGit("config", "user.name", "Test")
+	runGit("config", "user.email", "test@test.local")
+	require.NoError(t, os.WriteFile(filepath.Join(tmpDir, "README.md"), []byte("# test\n"), 0o644))
+	runGit("add", "README.md")
+	runGit("commit", "-m", "init")
+
+	ctx := context.Background()
+	r := execllel.New(ctx, execllel.Options{SuppressLifecycleLog: true})
+	defer func() { _ = r.Close() }()
+
+	err := ReleaseEdge(r, tmpDir)
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "edge-release must be run from the 'main' branch")
+}
+
 
 
 

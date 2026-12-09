@@ -451,11 +451,11 @@ In accordance with workspace conventions (`GEMINI.md`), testing for the `_build`
 - [x] Implement `tasks_git.go` (`LocalGitEnv`, `CodeIsClean`).
 - [x] Implement `tasks_work.go` (`WorkInit`).
 - [x] Implement `tasks_version.go` (`VersionInc`, `CurrentVersion`).
-- [ ] Implement `tasks_release.go` (`LocalReleaseComp`, `LocalReleaseRoot`, `ReleaseDrop`, `ReleasePush`, `ReleaseDo`, `ReleaseExists`).
-- [ ] Implement `tasks_edge.go` (`ReleaseEdge`).
-- [ ] Implement `tasks_dispatch.go` (`Dispatch`).
-- [ ] Implement `tasks_demo.go` (`InferDemo`).
-- [ ] Implement `tasks_unit_test.go`.
+- [x] Implement `tasks_release.go` (`LocalReleaseComp`, `LocalReleaseRoot`, `ReleaseDrop`, `ReleasePush`, `ReleaseDo`, `ReleaseExists`).
+- [x] Implement `tasks_edge.go` (`ReleaseEdge`).
+- [x] Implement `tasks_dispatch.go` (`Dispatch`).
+- [x] Implement `tasks_demo.go` (`InferDemo`).
+- [x] Implement `tasks_unit_test.go`.
 
 ### Phase 4: Builder Assembly & Entrypoint
 - [ ] Implement `_build/internal/builder/builder.go` (Hub pipes & DAG wiring).
