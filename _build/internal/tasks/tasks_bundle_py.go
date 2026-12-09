@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/infinity6-ai/execllel/execllel"
+	"github.com/infinity6-ai/execllel/execz"
 	"github.com/infinity6-ai/execllel/must"
 	"github.com/infinity6-ai/i6sdk/_build/internal/versioninc"
 )
@@ -51,6 +52,12 @@ func BundleSdkPy(r *execllel.Runner, repoDir string, version string, isEdge bool
 
 	stageDir := must.Must1(os.MkdirTemp("", "i6sdkpy-build-*"))
 	defer os.RemoveAll(stageDir)
+
+	// Verify python3 -m build is available
+	checkBuild := execz.Cmd("python3", "-m", "build", "--version").Capture().Run()
+	if !checkBuild.IsSuccess() {
+		panic(fmt.Errorf("python3 module 'build' is required for bundling sdkpy. Please install with: pip install build (or apt install python3-build)"))
+	}
 
 	// Build wheel and sdist into stageDir
 	r.Push(r.Command("id:bundle-sdkpy", "python3", "-m", "build", "sdkpy", "-o", stageDir).WithDir(repoDir)).MustWait()

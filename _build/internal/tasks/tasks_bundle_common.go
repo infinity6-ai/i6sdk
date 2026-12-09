@@ -71,7 +71,7 @@ func copyDirAll(src, dst string) error {
 
 // getGitCommit retrieves the short git commit hash or "unknown".
 func getGitCommit(repoDir string) string {
-	res := execz.Cmd("git", "rev-parse", "--short", "HEAD").Dir(repoDir).CaptureStdoutOnly().Run()
+	res := execz.Cmd("git", "rev-parse", "--short", "HEAD").Dir(repoDir).Capture().Run()
 	if !res.IsSuccess() {
 		return "unknown"
 	}

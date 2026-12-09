@@ -66,11 +66,9 @@ func ReleaseExists(repoDir string, tag string) bool {
 	if repoDir == "" {
 		repoDir = "."
 	}
-	// Best-effort tag fetch
-	execz.Cmd("git", "fetch", "--tags", "origin").Dir(repoDir).Run()
 
 	// 1. Check local rev-parse
-	if execz.Cmd("git", "rev-parse", "-q", "--verify", "refs/tags/"+tag+"^{commit}").Dir(repoDir).Run().IsSuccess() {
+	if execz.Cmd("git", "rev-parse", "-q", "--verify", "refs/tags/"+tag+"^{commit}").Dir(repoDir).Capture().Run().IsSuccess() {
 		return true
 	}
 
@@ -84,9 +82,16 @@ func ReleaseExists(repoDir string, tag string) bool {
 		}
 	}
 
-	// 3. Check remote tags
-	lsRes := execz.Cmd("git", "ls-remote", "--tags", "origin", "refs/tags/"+tag).Dir(repoDir).CaptureStdoutOnly().Run()
-	return lsRes.IsSuccess() && len(strings.TrimSpace(lsRes.StdoutString())) > 0
+	// 3. Check remote tags only if an 'origin' remote is actually configured
+	remoteURLRes := execz.Cmd("git", "remote", "get-url", "origin").Dir(repoDir).Capture().Run()
+	if remoteURLRes.IsSuccess() && len(strings.TrimSpace(remoteURLRes.StdoutString())) > 0 {
+		lsRes := execz.Cmd("git", "ls-remote", "--tags", "origin", "refs/tags/"+tag).Dir(repoDir).Capture().Run()
+		if lsRes.IsSuccess() && len(strings.TrimSpace(lsRes.StdoutString())) > 0 {
+			return true
+		}
+	}
+
+	return false
 }
 
 // ReleaseNotExists returns an error if the tag already exists locally or remotely.
