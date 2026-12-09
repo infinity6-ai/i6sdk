@@ -458,9 +458,9 @@ In accordance with workspace conventions (`GEMINI.md`), testing for the `_build`
 - [x] Implement `tasks_unit_test.go`.
 
 ### Phase 4: Builder Assembly & Entrypoint
-- [ ] Implement `_build/internal/builder/builder.go` (Hub pipes & DAG wiring).
-- [ ] Implement `_build/internal/builder/builder_unit_test.go`.
-- [ ] Implement `_build/main.go` (anti-recursion, Cobra CLI, error formatting).
+- [x] Implement `_build/internal/builder/builder.go` (Hub pipes & DAG wiring).
+- [x] Implement `_build/internal/builder/builder_unit_test.go`.
+- [x] Implement `_build/main.go` (anti-recursion, Cobra CLI, error formatting).
 
 ### Phase 5: Verification & Parity Testing
 - [ ] Run `./buildv2.sh test-root` to ensure all internal `_build` unit tests pass.

@@ -5,6 +5,7 @@ import (
 
 	"github.com/infinity6-ai/execllel/execllel"
 	"github.com/infinity6-ai/execllel/shs/shsos"
+	"github.com/infinity6-ai/i6sdk/_build/internal/comps"
 )
 
 // Clean removes target and dist build artifacts for a component (or root).
@@ -59,7 +60,19 @@ func Fmt(r *execllel.Runner, comp string, repoDirOpt ...string) {
 	r.Cmd("id:fmt:"+comp, "go", "-C", comp, "fmt", "./...").MustWait()
 }
 
-// Codegen runs `go generate ./...` inside the component directory.
-func Codegen(r *execllel.Runner, comp string) {
-	r.Cmd("id:codegen:"+comp, "go", "-C", comp, "generate", "./...").MustWait()
+// Codegen runs `go generate ./...` inside the component directory (or all components in topological order if comp is "." or "").
+func Codegen(r *execllel.Runner, comp string, repoDirOpt ...string) {
+	repoDir := "."
+	if len(repoDirOpt) > 0 && repoDirOpt[0] != "" {
+		repoDir = repoDirOpt[0]
+	}
+	if comp == "." || comp == "" {
+		for _, c := range comps.Names() {
+			compDir := filepath.Join(repoDir, c)
+			r.Cmd("id:codegen:"+c, "go", "-C", compDir, "generate", "./...").MustWait()
+		}
+		return
+	}
+	compDir := filepath.Join(repoDir, comp)
+	r.Cmd("id:codegen:"+comp, "go", "-C", compDir, "generate", "./...").MustWait()
 }
