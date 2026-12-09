@@ -23,7 +23,7 @@ func checkNoPrivateDeps(repoDir string) error {
 		}
 		if info.IsDir() {
 			name := info.Name()
-			if name == ".git" || name == "node_modules" || name == "dist" || name == ".gemini" {
+			if name == ".git" || name == "node_modules" || name == "dist" || name == ".gemini" || name == "_build" {
 				return filepath.SkipDir
 			}
 			return nil
