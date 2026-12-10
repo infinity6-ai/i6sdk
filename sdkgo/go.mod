@@ -4,10 +4,10 @@ go 1.26.1
 
 require (
 	github.com/google/uuid v1.6.0
-	github.com/infinity6-ai/gox/commonz v0.0.98
-	github.com/infinity6-ai/gox/fsz v0.0.98
-	github.com/infinity6-ai/gox/httpz v0.0.98
-	github.com/infinity6-ai/gox/routez v0.0.98
+	github.com/infinity6-ai/gox/commonz v0.0.100
+	github.com/infinity6-ai/gox/fsz v0.0.100
+	github.com/infinity6-ai/gox/httpz v0.0.100
+	github.com/infinity6-ai/gox/routez v0.0.100
 	github.com/infinity6-ai/i6sdk/apidatasetz v0.0.48
 	github.com/infinity6-ai/i6sdk/apiingestz v0.0.48
 	github.com/infinity6-ai/i6sdk/apitfz v0.0.48
@@ -45,8 +45,8 @@ require (
 	github.com/googleapis/enterprise-certificate-proxy v0.3.25 // indirect
 	github.com/googleapis/gax-go/v2 v2.27.0 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
-	github.com/infinity6-ai/gox/cryptz v0.0.98 // indirect
-	github.com/infinity6-ai/gox/schemaz v0.0.98 // indirect
+	github.com/infinity6-ai/gox/cryptz v0.0.100 // indirect
+	github.com/infinity6-ai/gox/schemaz v0.0.100 // indirect
 	github.com/infinity6-ai/i6sdk/apipipez v0.0.48 // indirect
 	github.com/mattn/go-isatty v0.0.20 // indirect
 	github.com/ncruces/go-strftime v0.1.9 // indirect
