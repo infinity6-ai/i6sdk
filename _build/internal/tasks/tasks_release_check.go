@@ -88,7 +88,9 @@ func ReleaseCheck(r *execllel.Runner, repoDir string, version string) error {
 		return err
 	}
 	shsgit.PorcelainCheck.Cmd(r, "id:check-clean", "-C", repoDir).MustWait()
-	shsgit.UpstreamCheck.Cmd(r, "id:check-upstream", "-C", repoDir).MustWait()
+	if !tagExistsLocally(repoDir, "versionz/"+version) {
+		shsgit.UpstreamCheck.Cmd(r, "id:check-upstream", "-C", repoDir).MustWait()
+	}
 	ReleaseExists(r, repoDir, version, true)
 	return nil
 }
