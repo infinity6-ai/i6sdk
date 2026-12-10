@@ -3768,8 +3768,11 @@
       "apiUserTokenCheckRespPayloadDiagnosticsCryptoCheck",
       "apiUserTokenCheckRespPayloadDiagnosticsEmbeddedToken",
       "apiUserTokenCheckRespPayloadDiagnosticsEnvelope",
+      "dataset",
       "dszTime",
-      "quote",
+      "dummy",
+      "ingest",
+      "pipe",
       "sdkFuncAuthMeInput",
       "sdkFuncAuthMeOutput",
       "sdkFuncAuthMeOutputProvidersElement",
@@ -3901,7 +3904,9 @@
       "sdkFuncTokensRegisterInput",
       "sdkFuncTokensRegisterOutput",
       "sdkFuncTokensRegisterReq",
-      "sdkFuncTokensRegisterResp"
+      "sdkFuncTokensRegisterResp",
+      "tf",
+      "user"
     ],
     "sdkapis.sdkfuncs": [
       "Any",

@@ -141,7 +141,7 @@ Every step must pass the complete verification gate (**GATE**) before moving to 
 
 ### Phase 2: Granular API Endpoints (`apis/`)
 
-- [ ] **Step 4: Shared API Request Writer & Granular Endpoint Modules**
+- [x] **Step 4: Shared API Request Writer & Granular Endpoint Modules**
   - In `forgez/forgepy/forgepyapi/forgepyapi.go`:
     - Extract `writeApiCallBody(api, servicesVar, optsVar)` helper containing URL formatting (`quote(..., safe='/')`), base URL resolution (`config().serv_urls`), auth labels, and kwargs.
     - Add `WriteEndpointFile(ctx, api)` producing `call(services, req=None, opts=None)` and `sample()`.
@@ -149,7 +149,7 @@ Every step must pass the complete verification gate (**GATE**) before moving to 
   - Add Go unit tests in `forgepyapi_unit_test.go`.
   - Run **GATE**.
 
-- [ ] **Step 5: API Group Packages Delegating to Endpoint Modules**
+- [x] **Step 5: API Group Packages Delegating to Endpoint Modules**
   - In `forgez/forgepy/forgepyapi/forgepyapi.go`:
     - Add `WriteGroupPackage(ctx, groupName, apis)` emitting `<Group>Apis` and `<Group>ApiSamples`.
     - Each method delegates directly to `<method>.call(self._services, req=req, opts=opts)` and `<method>.sample()`.
@@ -158,7 +158,7 @@ Every step must pass the complete verification gate (**GATE**) before moving to 
   - Add Go unit tests in `forgepyapi_unit_test.go`.
   - Run **GATE**.
 
-- [ ] **Step 6: Thin API Root Aggregator (`apis/__init__.py`)**
+- [x] **Step 6: Thin API Root Aggregator (`apis/__init__.py`)**
   - In `forgez/forgepy/forgepyapi/forgepyapi.go`:
     - Add `WriteRootAggregator(ctx, apis)` generating thin `apis/__init__.py`:
       - Imports group packages dynamically.

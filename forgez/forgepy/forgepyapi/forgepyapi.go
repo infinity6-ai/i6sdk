@@ -219,11 +219,7 @@ func Write(ctx context.Context, apis []*apispecz.Api) string {
 	return b.String()
 }
 
-func writeApiSampleDecl(b *strings.Builder, api *apispecz.Api) {
-	writeApiSampleDeclWithName(b, api, funcName(api.Spec.CamelId))
-}
-
-func writeApiSampleDeclWithName(b *strings.Builder, api *apispecz.Api, methodName string) {
+func sampleLiteral(api *apispecz.Api) string {
 	tdfs := forgesample.IndexTypedefs(&api.Typedefs)
 	visited := make(map[string]bool)
 
@@ -241,41 +237,18 @@ func writeApiSampleDeclWithName(b *strings.Builder, api *apispecz.Api, methodNam
 		out["payload"] = forgesample.SampleFromType(api.Req.Payload.Head.Typ, tdfs, visited)
 	}
 
-	pyLiteral := forgesample.ToPythonLiteral(out)
-
-	writeln(b, "def %s(self) -> Dict[str, Any]:", methodName)
-	writeln(b, "    \"\"\"Sample request for %s.\"\"\"", methodName)
-	writeln(b, "    return %s", pyLiteral)
+	return forgesample.ToPythonLiteral(out)
 }
 
-func writeApiDecl(b *strings.Builder, api *apispecz.Api) {
-	writeApiDeclWithName(b, api, funcName(api.Spec.CamelId))
+func groupClassName(grp string) string {
+	return strings.Title(grp) + "Apis"
 }
 
-func writeApiDeclWithName(b *strings.Builder, api *apispecz.Api, methodName string) {
-	apiId := api.Spec.CamelId
+func groupSamplesName(grp string) string {
+	return strings.Title(grp) + "ApiSamples"
+}
 
-	hasParams := api.Req.Params.Head != nil
-	hasQuery := api.Req.Query.Head != nil
-	hasReqHeaders := api.Req.Headers.Head != nil
-	hasPayload := api.Req.Payload.Head != nil
-	hasReq := hasParams || hasQuery || hasReqHeaders || hasPayload
-
-	reqType := apiId + "Req"
-	respType := apiId + "Resp"
-	if api.Resp.Payload.Head != nil && api.Resp.Payload.Head.Typ != "" {
-		respType = api.Resp.Payload.Head.Typ
-	}
-
-	writeln(b, "def %s(", methodName)
-	writeln(b, "    self,")
-	if hasReq {
-		writeln(b, "    req: Optional[Union[%s, Dict[str, Any]]] = None,", reqType)
-	}
-	writeln(b, "    opts: Optional[Union[ServiceOptions, Dict[str, Any]]] = None,")
-	writeln(b, ") -> Resp[%s]:", respType)
-
-	// Docstring
+func writeApiDocstring(b *strings.Builder, api *apispecz.Api, hasReq bool, reqType, respType, indentPrefix string) {
 	var docLines []string
 	if name := schemamold.DescName(api.Spec.Desc); name != "" {
 		docLines = append(docLines, name)
@@ -289,7 +262,15 @@ func writeApiDeclWithName(b *strings.Builder, api *apispecz.Api, methodName stri
 	docLines = append(docLines, ":param opts: Optional per-request execution overrides.")
 	docLines = append(docLines, fmt.Sprintf(":return: Resp containing parsed %s.", respType))
 
-	writeln(b, "    \"\"\"%s\"\"\"", strings.Join(docLines, "\n\n    "))
+	writeln(b, "%s\"\"\"%s\"\"\"", indentPrefix, strings.Join(docLines, "\n\n"+indentPrefix))
+}
+
+func writeApiCallBody(b *strings.Builder, api *apispecz.Api, servicesVar string) {
+	hasParams := api.Req.Params.Head != nil
+	hasQuery := api.Req.Query.Head != nil
+	hasReqHeaders := api.Req.Headers.Head != nil
+	hasPayload := api.Req.Payload.Head != nil
+	hasReq := hasParams || hasQuery || hasReqHeaders || hasPayload
 
 	if hasReq {
 		writeln(b, "    req = req or {}")
@@ -335,7 +316,7 @@ func writeApiDeclWithName(b *strings.Builder, api *apispecz.Api, methodName stri
 	if servName == "" {
 		servName = "decsuite"
 	}
-	writeln(b, "        \"url\": f\"{((self._services.config().serv_urls or {}).get('%s') or '')}/{path}\",", servName)
+	writeln(b, "        \"url\": f\"{((%s.config().serv_urls or {}).get('%s') or '')}/{path}\",", servicesVar, servName)
 
 	if hasQuery {
 		writeln(b, "        \"query\": req.get(\"query\"),")
@@ -358,5 +339,323 @@ func writeApiDeclWithName(b *strings.Builder, api *apispecz.Api, methodName stri
 	}
 
 	writeln(b, "    }")
-	writeln(b, "    return self._services.invoker().invoke_result(**invoke_kwargs)")
+	writeln(b, "    return %s.invoker().invoke_result(**invoke_kwargs)", servicesVar)
+}
+
+func writeApiSampleDecl(b *strings.Builder, api *apispecz.Api) {
+	writeApiSampleDeclWithName(b, api, funcName(api.Spec.CamelId))
+}
+
+func writeApiSampleDeclWithName(b *strings.Builder, api *apispecz.Api, methodName string) {
+	pyLiteral := sampleLiteral(api)
+
+	writeln(b, "def %s(self) -> Dict[str, Any]:", methodName)
+	writeln(b, "    \"\"\"Sample request for %s.\"\"\"", methodName)
+	writeln(b, "    return %s", pyLiteral)
+}
+
+func writeApiDecl(b *strings.Builder, api *apispecz.Api) {
+	writeApiDeclWithName(b, api, funcName(api.Spec.CamelId))
+}
+
+func writeApiDeclWithName(b *strings.Builder, api *apispecz.Api, methodName string) {
+	apiId := api.Spec.CamelId
+
+	hasParams := api.Req.Params.Head != nil
+	hasQuery := api.Req.Query.Head != nil
+	hasReqHeaders := api.Req.Headers.Head != nil
+	hasPayload := api.Req.Payload.Head != nil
+	hasReq := hasParams || hasQuery || hasReqHeaders || hasPayload
+
+	reqType := apiId + "Req"
+	respType := apiId + "Resp"
+	if api.Resp.Payload.Head != nil && api.Resp.Payload.Head.Typ != "" {
+		respType = api.Resp.Payload.Head.Typ
+	}
+
+	writeln(b, "def %s(", methodName)
+	writeln(b, "    self,")
+	if hasReq {
+		writeln(b, "    req: Optional[Union[%s, Dict[str, Any]]] = None,", reqType)
+	}
+	writeln(b, "    opts: Optional[Union[ServiceOptions, Dict[str, Any]]] = None,")
+	writeln(b, ") -> Resp[%s]:", respType)
+
+	writeApiDocstring(b, api, hasReq, reqType, respType, "    ")
+	writeApiCallBody(b, api, "self._services")
+}
+
+// WriteEndpointFile generates the Python code for a single API endpoint module.
+func WriteEndpointFile(ctx context.Context, api *apispecz.Api) string {
+	var b strings.Builder
+	writeln(&b, "# Code generated by mold/forgez. DO NOT EDIT.")
+
+	summary := schemamold.DescSummary(api.Spec.Desc)
+	if summary == "" {
+		summary = schemamold.DescName(api.Spec.Desc)
+	}
+	if summary != "" {
+		writeln(&b, "\"\"\"%s\"\"\"", summary)
+		writeln(&b, "")
+	}
+
+	writeln(&b, "from __future__ import annotations")
+	writeln(&b, "")
+	writeln(&b, "from typing import Any, Dict, List, Optional, Union")
+	writeln(&b, "from urllib.parse import quote")
+	writeln(&b, "")
+	writeln(&b, "from ....invoker import Resp, ServiceOptions")
+	writeln(&b, "from ...types import *")
+	writeln(&b, "")
+	writeln(&b, "")
+
+	apiId := api.Spec.CamelId
+	hasParams := api.Req.Params.Head != nil
+	hasQuery := api.Req.Query.Head != nil
+	hasReqHeaders := api.Req.Headers.Head != nil
+	hasPayload := api.Req.Payload.Head != nil
+	hasReq := hasParams || hasQuery || hasReqHeaders || hasPayload
+
+	reqType := apiId + "Req"
+	respType := apiId + "Resp"
+	if api.Resp.Payload.Head != nil && api.Resp.Payload.Head.Typ != "" {
+		respType = api.Resp.Payload.Head.Typ
+	}
+
+	writeln(&b, "def call(")
+	writeln(&b, "    services: Any,")
+	if hasReq {
+		writeln(&b, "    req: Optional[Union[%s, Dict[str, Any]]] = None,", reqType)
+	}
+	writeln(&b, "    opts: Optional[Union[ServiceOptions, Dict[str, Any]]] = None,")
+	writeln(&b, ") -> Resp[%s]:", respType)
+
+	writeApiDocstring(&b, api, hasReq, reqType, respType, "    ")
+	writeApiCallBody(&b, api, "services")
+
+	writeln(&b, "")
+	writeln(&b, "")
+	cleanName := MethodName(api)
+	writeln(&b, "def sample() -> Dict[str, Any]:")
+	writeln(&b, "    \"\"\"Sample request for %s.\"\"\"", cleanName)
+	writeln(&b, "    return %s", sampleLiteral(api))
+
+	return b.String()
+}
+
+// WriteGroupPackage generates the Python code for a group package (apis/<group>/__init__.py).
+func WriteGroupPackage(ctx context.Context, groupName string, apis []*apispecz.Api) string {
+	var b strings.Builder
+	writeln(&b, "# Code generated by mold/forgez. DO NOT EDIT.")
+	writeln(&b, "\"\"\"Generated API endpoint methods for %s services.\"\"\"", groupName)
+	writeln(&b, "")
+	writeln(&b, "from __future__ import annotations")
+	writeln(&b, "")
+	writeln(&b, "from typing import Any, Dict, List, Optional, Union")
+	writeln(&b, "")
+	writeln(&b, "from ....invoker import Resp, ServiceOptions")
+	writeln(&b, "from ...types import *")
+	writeln(&b, "")
+
+	sortedApis := make([]*apispecz.Api, len(apis))
+	copy(sortedApis, apis)
+	sort.Slice(sortedApis, func(i, j int) bool {
+		return MethodName(sortedApis[i]) < MethodName(sortedApis[j])
+	})
+
+	for _, api := range sortedApis {
+		writeln(&b, "from . import %s", MethodName(api))
+	}
+	writeln(&b, "")
+	writeln(&b, "")
+
+	className := groupClassName(groupName)
+	samplesName := groupSamplesName(groupName)
+
+	// 1. Group samples class
+	writeln(&b, "class %s:", samplesName)
+	writeln(&b, "    \"\"\"Sample request dictionaries for %s API endpoints.\"\"\"", groupName)
+	writeln(&b, "")
+	writeln(&b, "    def __call__(self) -> %q:", samplesName)
+	writeln(&b, "        return self")
+	for _, api := range sortedApis {
+		mName := MethodName(api)
+		writeln(&b, "")
+		writeln(&b, "    def %s(self) -> Dict[str, Any]:", mName)
+		writeln(&b, "        \"\"\"Sample request for %s.\"\"\"", mName)
+		writeln(&b, "        return %s.sample()", mName)
+	}
+	writeln(&b, "")
+	writeln(&b, "")
+
+	// 2. Group apis class
+	writeln(&b, "class %s:", className)
+	writeln(&b, "    \"\"\"API client methods for %s services.\"\"\"", groupName)
+	writeln(&b, "")
+	writeln(&b, "    def __init__(self, services: Any) -> None:")
+	writeln(&b, "        self._services = services")
+	writeln(&b, "        self.samples = %s()", samplesName)
+	writeln(&b, "")
+	writeln(&b, "    def __call__(self) -> %q:", className)
+	writeln(&b, "        return self")
+
+	for _, api := range sortedApis {
+		mName := MethodName(api)
+		apiId := api.Spec.CamelId
+		hasParams := api.Req.Params.Head != nil
+		hasQuery := api.Req.Query.Head != nil
+		hasReqHeaders := api.Req.Headers.Head != nil
+		hasPayload := api.Req.Payload.Head != nil
+		hasReq := hasParams || hasQuery || hasReqHeaders || hasPayload
+
+		reqType := apiId + "Req"
+		respType := apiId + "Resp"
+		if api.Resp.Payload.Head != nil && api.Resp.Payload.Head.Typ != "" {
+			respType = api.Resp.Payload.Head.Typ
+		}
+
+		writeln(&b, "")
+		writeln(&b, "    def %s(", mName)
+		writeln(&b, "        self,")
+		if hasReq {
+			writeln(&b, "        req: Optional[Union[%s, Dict[str, Any]]] = None,", reqType)
+		}
+		writeln(&b, "        opts: Optional[Union[ServiceOptions, Dict[str, Any]]] = None,")
+		writeln(&b, ") -> Resp[%s]:", respType)
+
+		writeApiDocstring(&b, api, hasReq, reqType, respType, "        ")
+
+		if hasReq {
+			writeln(&b, "        return %s.call(self._services, req=req, opts=opts)", mName)
+		} else {
+			writeln(&b, "        return %s.call(self._services, opts=opts)", mName)
+		}
+	}
+	writeln(&b, "")
+	writeln(&b, "")
+	writeln(&b, "__all__ = [%q, %q]", className, samplesName)
+
+	return b.String()
+}
+
+// WriteRootAggregator generates the thin aggregating apis/__init__.py.
+func WriteRootAggregator(ctx context.Context, apis []*apispecz.Api) string {
+	groupsMap := make(map[string][]*apispecz.Api)
+	for _, api := range apis {
+		grpId := sdkspecz.ApiGroup(api.Spec.Id)
+		if grpId == "" {
+			grpId = "misc"
+		}
+		groupsMap[grpId] = append(groupsMap[grpId], api)
+	}
+
+	var groupIds []string
+	for grpId := range groupsMap {
+		groupIds = append(groupIds, grpId)
+	}
+	sort.Strings(groupIds)
+
+	var b strings.Builder
+	writeln(&b, "# Code generated by mold/forgez. DO NOT EDIT.")
+	writeln(&b, "\"\"\"Generated API endpoint methods for i6 services.\"\"\"")
+	writeln(&b, "")
+	writeln(&b, "from __future__ import annotations")
+	writeln(&b, "")
+	writeln(&b, "from typing import Any, Dict, List, Optional, Union")
+	writeln(&b, "")
+	writeln(&b, "from ...invoker import Resp, ServiceOptions")
+	writeln(&b, "from ..types import *")
+	writeln(&b, "")
+
+	for _, grpId := range groupIds {
+		className := groupClassName(grpId)
+		samplesName := groupSamplesName(grpId)
+		writeln(&b, "from .%s import %s, %s", grpId, className, samplesName)
+	}
+	writeln(&b, "")
+	writeln(&b, "")
+
+	// 1. ApiSamples class
+	writeln(&b, "class ApiSamples:")
+	writeln(&b, "    \"\"\"Sample request dictionaries for i6 API endpoints.\"\"\"")
+	writeln(&b, "")
+	writeln(&b, "    def __init__(self) -> None:")
+	for _, grpId := range groupIds {
+		samplesName := groupSamplesName(grpId)
+		writeln(&b, "        self.%s = %s()", grpId, samplesName)
+	}
+	writeln(&b, "")
+	writeln(&b, "    def __call__(self) -> \"ApiSamples\":")
+	writeln(&b, "        return self")
+
+	for _, api := range apis {
+		grpId := sdkspecz.ApiGroup(api.Spec.Id)
+		if grpId == "" {
+			grpId = "misc"
+		}
+		flatName := funcName(api.Spec.CamelId)
+		cleanName := MethodName(api)
+
+		writeln(&b, "")
+		writeln(&b, "    def %s(self) -> Dict[str, Any]:", flatName)
+		writeln(&b, "        \"\"\"Sample request for %s.\"\"\"", flatName)
+		writeln(&b, "        return self.%s.%s()", grpId, cleanName)
+	}
+	writeln(&b, "")
+	writeln(&b, "")
+
+	// 2. Apis class
+	writeln(&b, "class Apis:")
+	writeln(&b, "    \"\"\"Auto-generated API client methods for i6 services.\"\"\"")
+	writeln(&b, "")
+	writeln(&b, "    def __init__(self, services: Any) -> None:")
+	writeln(&b, "        self._services = services")
+	writeln(&b, "        self.samples = ApiSamples()")
+	for _, grpId := range groupIds {
+		className := groupClassName(grpId)
+		writeln(&b, "        self.%s = %s(services)", grpId, className)
+	}
+	writeln(&b, "")
+	writeln(&b, "    def __call__(self) -> \"Apis\":")
+	writeln(&b, "        return self")
+
+	for _, api := range apis {
+		grpId := sdkspecz.ApiGroup(api.Spec.Id)
+		if grpId == "" {
+			grpId = "misc"
+		}
+		flatName := funcName(api.Spec.CamelId)
+		cleanName := MethodName(api)
+		apiId := api.Spec.CamelId
+		hasParams := api.Req.Params.Head != nil
+		hasQuery := api.Req.Query.Head != nil
+		hasReqHeaders := api.Req.Headers.Head != nil
+		hasPayload := api.Req.Payload.Head != nil
+		hasReq := hasParams || hasQuery || hasReqHeaders || hasPayload
+
+		reqType := apiId + "Req"
+		respType := apiId + "Resp"
+		if api.Resp.Payload.Head != nil && api.Resp.Payload.Head.Typ != "" {
+			respType = api.Resp.Payload.Head.Typ
+		}
+
+		writeln(&b, "")
+		writeln(&b, "    def %s(", flatName)
+		writeln(&b, "        self,")
+		if hasReq {
+			writeln(&b, "        req: Optional[Union[%s, Dict[str, Any]]] = None,", reqType)
+		}
+		writeln(&b, "        opts: Optional[Union[ServiceOptions, Dict[str, Any]]] = None,")
+		writeln(&b, "    ) -> Resp[%s]:", respType)
+
+		writeApiDocstring(&b, api, hasReq, reqType, respType, "        ")
+
+		if hasReq {
+			writeln(&b, "        return self.%s.%s(req=req, opts=opts)", grpId, cleanName)
+		} else {
+			writeln(&b, "        return self.%s.%s(opts=opts)", grpId, cleanName)
+		}
+	}
+
+	return b.String()
 }
