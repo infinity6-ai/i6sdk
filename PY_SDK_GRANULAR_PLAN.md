@@ -125,7 +125,7 @@ Every step must pass the complete verification gate (**GATE**) before moving to 
   - Add unit test in `forgepybundle_unit_test.go` verifying that pre-existing stale files are evicted.
   - Run **GATE**.
 
-- [ ] **Step 2: Eliminate Dead Duplicate Files**
+- [x] **Step 2: Eliminate Dead Duplicate Files**
   - In `forgez/forgepy/forgepygranular/forgepygranular.go`:
     - Stop emitting `types/base.py`, `types.py`, `apis.py`, and `sdkfuncs.py`.
     - Keep only `types/__init__.py`.

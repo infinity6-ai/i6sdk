@@ -25,16 +25,16 @@ func TestUnitWriteFiles(t *testing.T) {
 		SdkFuncs: []*moldsdkfunc.SdkFunc{fn},
 	})
 
-	require.Contains(t, files, "types/base.py")
 	require.Contains(t, files, "types/__init__.py")
-	require.Contains(t, files, "types.py")
+	require.NotContains(t, files, "types/base.py")
+	require.NotContains(t, files, "types.py")
 	require.Contains(t, files, "apis/__init__.py")
-	require.Contains(t, files, "apis.py")
+	require.NotContains(t, files, "apis.py")
 	require.Contains(t, files, "sdkfuncs/__init__.py")
-	require.Contains(t, files, "sdkfuncs.py")
+	require.NotContains(t, files, "sdkfuncs.py")
 	require.Contains(t, files, "__init__.py")
 
-	require.Contains(t, files["types/base.py"], "class ServiceOptions(TypedDict, total=False):")
+	require.Contains(t, files["types/__init__.py"], "class ServiceOptions(TypedDict, total=False):")
 	require.Contains(t, files["apis/__init__.py"], "class Apis:")
 	require.Contains(t, files["apis/__init__.py"], "def sample_fraction(")
 	require.Contains(t, files["sdkfuncs/__init__.py"], "class SdkFuncs:")
@@ -57,11 +57,17 @@ func TestUnitWriteDir(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	for _, name := range []string{"types.py", "apis.py", "sdkfuncs.py", "__init__.py"} {
+	for _, name := range []string{"types/__init__.py", "apis/__init__.py", "sdkfuncs/__init__.py", "__init__.py"} {
 		path := filepath.Join(tmpDir, name)
 		content, err := os.ReadFile(path)
 		require.NoError(t, err)
 		require.NotEmpty(t, content)
+	}
+
+	for _, deadName := range []string{"types.py", "types/base.py", "apis.py", "sdkfuncs.py"} {
+		path := filepath.Join(tmpDir, deadName)
+		_, err := os.Stat(path)
+		require.True(t, os.IsNotExist(err), "dead duplicate file should not exist: "+deadName)
 	}
 }
 
