@@ -108,6 +108,8 @@ func FetchManifest(ctx context.Context, channel string) (*Manifest, error) {
 	if err != nil {
 		return nil, fmt.Errorf("failed to create manifest request: %w", err)
 	}
+	req.Header.Set("Cache-Control", "no-cache")
+	req.Header.Set("Pragma", "no-cache")
 
 	client := &http.Client{Timeout: 15 * time.Second}
 	resp, err := client.Do(req)
