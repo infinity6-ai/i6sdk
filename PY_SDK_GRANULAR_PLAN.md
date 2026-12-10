@@ -172,7 +172,7 @@ Every step must pass the complete verification gate (**GATE**) before moving to 
 
 ### Phase 3: Granular SDK Workflows (`sdkfuncs/`)
 
-- [ ] **Step 7: Shared SDKFunc Body Writer & Granular Workflow Modules**
+- [x] **Step 7: Shared SDKFunc Body Writer & Granular Workflow Modules**
   - In `forgez/forgepy/forgepysdkfunc/forgepysdkfunc.go`:
     - Extract `writeFuncCallBody(fn, servicesVar, optsVar)` containing engine dispatch (`services.infer().run`, `services.tokens().access`, etc.).
     - Add `WriteFuncFile(ctx, fn)` producing `call(services, req=None, opts=None)` and `sample()` returning raw values (not `Resp`).
@@ -180,7 +180,7 @@ Every step must pass the complete verification gate (**GATE**) before moving to 
   - Add Go unit tests in `forgepysdkfunc_unit_test.go`.
   - Run **GATE**.
 
-- [ ] **Step 8: SDKFunc Group Packages Delegating to Workflow Modules**
+- [x] **Step 8: SDKFunc Group Packages Delegating to Workflow Modules**
   - In `forgez/forgepy/forgepysdkfunc/forgepysdkfunc.go`:
     - Add `WriteGroupPackage(ctx, groupName, funcs)` emitting `<Group>Funcs` and `<Group>FuncSamples`.
     - Each method delegates directly to `<method>.call(self._services, req=req, opts=opts)`.
@@ -188,7 +188,7 @@ Every step must pass the complete verification gate (**GATE**) before moving to 
   - Add Go unit tests in `forgepysdkfunc_unit_test.go`.
   - Run **GATE**.
 
-- [ ] **Step 9: Thin SDKFunc Root Aggregator (`sdkfuncs/__init__.py`)**
+- [x] **Step 9: Thin SDKFunc Root Aggregator (`sdkfuncs/__init__.py`)**
   - In `forgez/forgepy/forgepysdkfunc/forgepysdkfunc.go`:
     - Add `WriteRootAggregator(ctx, funcs)` generating thin `sdkfuncs/__init__.py`.
   - In `forgepygranular.go`:
