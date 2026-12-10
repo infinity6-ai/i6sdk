@@ -29,7 +29,6 @@ import (
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapitablelist"
 	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapibatchsummary"
 	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapigeturl"
-	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapistreamcatalog"
 	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapistreamevent"
 	"github.com/infinity6-ai/i6sdk/apipipez/pipezget"
 	"github.com/infinity6-ai/i6sdk/apipipez/pipezlist"
@@ -93,7 +92,6 @@ type DatasetApis struct {
 type IngestApis struct {
 	ingestzapibatchsummary.IngestLastBatchSummaryGetId
 	ingestzapigeturl.IngestUrlGetId
-	ingestzapistreamcatalog.IngestStreamRelevanceFashionCatalogId
 	ingestzapistreamevent.IngestStreamRelevanceFashionEventId
 
 	Invoker InvokerFunc

@@ -28,7 +28,6 @@ import (
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapitablelist"
 	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapibatchsummary"
 	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapigeturl"
-	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapistreamcatalog"
 	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapistreamevent"
 	"github.com/infinity6-ai/i6sdk/apipipez/pipezget"
 	"github.com/infinity6-ai/i6sdk/apipipez/pipezlist"
@@ -274,10 +273,6 @@ func (a *IngestApis) LastBatchSummaryGet(ctx context.Context, api *ingestzapibat
 	return a.Invoker(ctx, api)
 }
 
-func (a *IngestApis) StreamRelevanceFashionCatalog(ctx context.Context, api *ingestzapistreamcatalog.Api) (int, error) {
-	return a.Invoker(ctx, api)
-}
-
 func (a *IngestApis) StreamRelevanceFashionEvent(ctx context.Context, api *ingestzapistreamevent.Api) (int, error) {
 	return a.Invoker(ctx, api)
 }
@@ -290,11 +285,6 @@ type IngestSamples struct{}
 
 func (s IngestSamples) LastBatchSummaryGet() map[string]any {
 	res, _ := Sample(&ingestzapibatchsummary.Api{}).(map[string]any)
-	return res
-}
-
-func (s IngestSamples) StreamRelevanceFashionCatalog() map[string]any {
-	res, _ := Sample(&ingestzapistreamcatalog.Api{}).(map[string]any)
 	return res
 }
 
@@ -315,7 +305,6 @@ func (a *IngestApis) Samples() IngestSamples {
 func (a *IngestApis) Apis() []apiz.Api {
 	return []apiz.Api{
 		&ingestzapibatchsummary.Api{},
-		&ingestzapistreamcatalog.Api{},
 		&ingestzapistreamevent.Api{},
 		&ingestzapigeturl.Api{},
 	}
@@ -790,10 +779,6 @@ func (a *SdkApis) IngestLastBatchSummaryGet(ctx context.Context, api *ingestzapi
 	return a.Ingest().LastBatchSummaryGet(ctx, api)
 }
 
-func (a *SdkApis) IngestStreamRelevanceFashionCatalog(ctx context.Context, api *ingestzapistreamcatalog.Api) (int, error) {
-	return a.Ingest().StreamRelevanceFashionCatalog(ctx, api)
-}
-
 func (a *SdkApis) IngestStreamRelevanceFashionEvent(ctx context.Context, api *ingestzapistreamevent.Api) (int, error) {
 	return a.Ingest().StreamRelevanceFashionEvent(ctx, api)
 }
@@ -1014,11 +999,6 @@ func (s ApiSamples) DatasetTableList() map[string]any {
 
 func (s ApiSamples) IngestLastBatchSummaryGet() map[string]any {
 	res, _ := Sample(&ingestzapibatchsummary.Api{}).(map[string]any)
-	return res
-}
-
-func (s ApiSamples) IngestStreamRelevanceFashionCatalog() map[string]any {
-	res, _ := Sample(&ingestzapistreamcatalog.Api{}).(map[string]any)
 	return res
 }
 
