@@ -11,6 +11,7 @@ import (
 	"github.com/infinity6-ai/execllel/execllel"
 	"github.com/infinity6-ai/execllel/execz"
 	"github.com/infinity6-ai/execllel/shs/shsgit"
+	"github.com/infinity6-ai/i6sdk/_build/internal/comps"
 	"github.com/infinity6-ai/i6sdk/_build/internal/ghpages"
 	"github.com/infinity6-ai/i6sdk/_build/internal/versioninc"
 )
@@ -27,7 +28,7 @@ func getGitBranch(repoDir string) (string, error) {
 // checkRemoteEdgeVersion checks if currentVersion has already been released to the edge channel.
 func checkRemoteEdgeVersion(currentVersion string) error {
 	client := &http.Client{Timeout: 3 * time.Second}
-	resp, err := client.Get("https://sdk.lp.infinity6.ai/release/i6/edge/version.json")
+	resp, err := client.Get("https://github.com/infinity6-ai/i6sdk/releases/download/edge/version.json")
 	if err != nil || resp.StatusCode != http.StatusOK {
 		return nil
 	}
@@ -75,8 +76,15 @@ func ReleaseEdge(r *execllel.Runner, repoDir string) error {
 		return err
 	}
 
-	// 3. Run test suites
-	CheckUnit(r, repoDir)
+	// 3. Run test suites across all components
+	for _, comp := range comps.Names() {
+		compDir := filepath.Join(repoDir, comp)
+		r.Push(r.Command("id:unit:"+comp, "go", "test", "-run", "^TestUnit.*$", "./...").WithDir(compDir))
+	}
+	r.Push(r.Command("id:test:root", "go", "test", "./_build/internal/...").WithDir(repoDir))
+	r.MustWait()
+
+	CheckConformance(r, repoDir)
 	CheckWeb(r, filepath.Join(repoDir, "sdkweb"))
 
 	// 4. Build edge distributions
