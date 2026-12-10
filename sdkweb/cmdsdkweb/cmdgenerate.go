@@ -5,12 +5,7 @@ import (
 
 	"github.com/infinity6-ai/gox/commonz/errorz"
 	"github.com/infinity6-ai/gox/commonz/logz"
-	"github.com/infinity6-ai/gox/routez/apispecz"
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsbundle"
-	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsschema"
-	"github.com/infinity6-ai/i6sdk/mold/moldsdk"
-	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
-	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/spf13/cobra"
 )
 
@@ -28,27 +23,8 @@ func prepareGenerateCmd() *cobra.Command {
 			ctx := cmd.Context()
 			out := errorz.Check2(cmd.Flags().GetString("out"))
 
-			schemaParser := forgejsschema.NewSdk()
-			apiParser := apispecz.New(schemaParser)
-			sdkFuncParser := moldsdkfunc.New(schemaParser)
-
-			apis := sdkspecz.Apis()
-			parsedApis := apiParser.ParseApis(ctx, apis)
-
-			funcs := sdkspecz.Funcs()
-			parsedSdkFuncs := sdkFuncParser.ParseSdkFuncs(ctx, funcs)
-
-			sdkModel, err := moldsdk.New().Parse(ctx)
-			if err != nil {
-				return err
-			}
-
 			outDir := filepath.Dir(out)
-			if err := forgejsbundle.WriteDir(ctx, outDir, forgejsbundle.Options{
-				Apis:     parsedApis.Apis,
-				SdkFuncs: parsedSdkFuncs.SdkFuncs,
-				SdkModel: sdkModel,
-			}); err != nil {
+			if err := forgejsbundle.Generate(ctx, outDir); err != nil {
 				return err
 			}
 			logger.Info(ctx, "sdkapis granular package generated", map[string]any{"outDir": outDir})

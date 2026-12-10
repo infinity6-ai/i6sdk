@@ -9,7 +9,6 @@ require (
 	github.com/infinity6-ai/gox/schemaz v0.0.100
 	github.com/infinity6-ai/i6sdk/apidatasetz v0.0.53
 	github.com/infinity6-ai/i6sdk/apiuserz v0.0.53
-	github.com/infinity6-ai/i6sdk/mold v0.0.53
 	github.com/infinity6-ai/i6sdk/sdkcorez v0.0.53
 	github.com/infinity6-ai/i6sdk/sdkspecz v0.0.53
 	github.com/infinity6-ai/i6sdk/versionz v0.0.53

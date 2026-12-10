@@ -122,11 +122,11 @@ The monorepo build tool is powered by `execllel` and Go (`_build/`):
   ./build.sh lint          # Run go vet across all components and root
   ./build.sh codegen       # Run DAG-ordered code generation
   ./build.sh tidy          # Run go mod tidy across all components
-  ./build.sh work-init     # Rebuild go.work linking all 15 components
+  ./build.sh work-init     # Rebuild go.work linking all 14 components
   ```
 - **Packaging & Releases**:
   ```bash
-  ./build.sh verify        # Validate SDK schema conformance (mold verify)
+  ./build.sh verify        # Validate SDK schema conformance (forgez verify)
   ./build.sh bundle        # Package CLI cross-compilations, Python wheels, and Web bundles
   ./build.sh release do    # Full atomic release and GitHub Pages deploy
   ```

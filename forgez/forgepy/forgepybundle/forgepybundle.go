@@ -10,9 +10,11 @@ import (
 	"github.com/infinity6-ai/gox/routez/apispecz"
 	"github.com/infinity6-ai/gox/schemaz/typeastz"
 	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepygranular"
+	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepyschema"
 	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepysdkfunc"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesdk"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
 
 var knownTargets = []string{
@@ -93,4 +95,28 @@ func WriteDir(ctx context.Context, outDir string, opts Options) error {
 		logger.Info(ctx, "sdkapis file generated", map[string]any{"path": fullPath, "len": len(content)})
 	}
 	return nil
+}
+
+// Generate parses all specifications from sdkspecz and writes the complete Python SDK into outDir.
+func Generate(ctx context.Context, outDir string) error {
+	schemaParser := forgepyschema.NewSdk()
+	apiParser := apispecz.New(schemaParser)
+	sdkFuncParser := forgesdkfunc.New(schemaParser)
+
+	apis := sdkspecz.Apis()
+	parsedApis := apiParser.ParseApis(ctx, apis)
+
+	funcs := sdkspecz.Funcs()
+	parsedSdkFuncs := sdkFuncParser.ParseSdkFuncs(ctx, funcs)
+
+	sdkModel, err := forgesdk.New().Parse(ctx)
+	if err != nil {
+		return fmt.Errorf("failed to parse sdk model: %w", err)
+	}
+
+	return WriteDir(ctx, outDir, Options{
+		Apis:     parsedApis.Apis,
+		SdkFuncs: parsedSdkFuncs.SdkFuncs,
+		SdkModel: sdkModel,
+	})
 }

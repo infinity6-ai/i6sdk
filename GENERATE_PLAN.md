@@ -79,7 +79,7 @@ To guarantee that the repo remains **100% production-ready and releasable** thro
 
 ## 5. Implementation Milestones
 
-### Milestone 1: Relocate `moldsdk`, `moldsdkfunc`, and `verify` to `forgez`
+### Milestone 1: Relocate `moldsdk`, `moldsdkfunc`, and `verify` to `forgez` [DONE]
 
 *Goal: Move all high-level modeling and verification out of `mold` into `forgez`.*
 
@@ -103,7 +103,7 @@ To guarantee that the repo remains **100% production-ready and releasable** thro
 
 ---
 
-### Milestone 2: Relocate `apisgen` to `sdkspecz` & `schemagen` to `sdkcorez`
+### Milestone 2: Relocate `apisgen` to `sdkspecz` & `schemagen` to `sdkcorez` [DONE]
 
 *Goal: Move the low-level code generators into their foundational host components.*
 
@@ -123,7 +123,7 @@ To guarantee that the repo remains **100% production-ready and releasable** thro
 
 ---
 
-### Milestone 3: Add Component-Root Codegen & Purge 78 Leaf Directives
+### Milestone 3: Add Component-Root Codegen & Purge 78 Leaf Directives [DONE]
 
 *Goal: Switch all API components to direct library calls and delete all scattered leaf directives.*
 
@@ -148,7 +148,7 @@ To guarantee that the repo remains **100% production-ready and releasable** thro
 
 ---
 
-### Milestone 4: Retire `mold` & Update Monorepo Registry to 14 Components
+### Milestone 4: Retire `mold` & Update Monorepo Registry to 14 Components [DONE]
 
 *Goal: Completely delete the `mold` directory and update all monorepo tooling.*
 

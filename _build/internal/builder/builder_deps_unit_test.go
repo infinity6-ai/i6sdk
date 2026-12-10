@@ -24,10 +24,9 @@ func TestUnitBuilderDAGDependencies(t *testing.T) {
 	require.True(t, ok)
 	require.Contains(t, sdkcorezLocalRelease.Deps, "comp-versionz-local-release")
 
-	// forgez update depends on mold, sdkspecz, apidatasetz, apiuserz, sdkcorez, versionz
+	// forgez update depends on sdkspecz, apidatasetz, apiuserz, sdkcorez, versionz
 	forgezUpdate, ok := hub.Get("comp-forgez-update")
 	require.True(t, ok)
-	require.Contains(t, forgezUpdate.Deps, "comp-mold-update")
 	require.Contains(t, forgezUpdate.Deps, "comp-sdkspecz-update")
 	require.Contains(t, forgezUpdate.Deps, "comp-sdkcorez-update")
 	require.Contains(t, forgezUpdate.Deps, "comp-versionz-update")

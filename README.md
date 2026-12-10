@@ -18,9 +18,8 @@ i6sdk/
 ├── apiingestz/               # Ingestion Streaming, Events, & Batch Summary APIs
 ├── apipipez/                 # Pipeline execution & Scheduler APIs
 ├── apitfz/                   # ML Model metadata & prediction APIs
-├── sdkspecz/                 # Contract specification & registry of all service APIs & SdkFuncs (SdkApis & SdkFuncs)
-├── mold/                     # Schema, catalog, & sdkmodel AST generators (schemagen, apisgen, moldsdk)
-├── forgez/                   # Multi-language client AST generator & bundler (forgejs, forgepy)
+├── sdkspecz/                 # Contract specification & registry of all service APIs & SdkFuncs (SdkApis & SdkFuncs, apisgen)
+├── forgez/                   # Multi-language client AST generator, verifier & bundler (forgesdk, forgesdkfunc, forgejs, forgepy)
 ├── sdkgo/                    # Official Go client SDK
 ├── i6cli/                    # Official cross-platform CLI tool
 ├── sdkweb/                   # Official Web JS/TS client SDK (ES modules & browser bundle via jsDelivr)
@@ -41,13 +40,12 @@ graph TD
     Pipe[apipipez] --> Core
     TF[apitfz] --> Core
 
-    %% Schema Generation (mold)
-    Mold[mold schemagen] -. "generates .donotedit.go" .-> User
-    Mold -. "generates .donotedit.go" .-> Dataset
-    Mold -. "generates .donotedit.go" .-> Ingest
-    Mold -. "generates .donotedit.go" .-> Pipe
-    Mold -. "generates .donotedit.go" .-> TF
-    Mold -. "generates .donotedit.go" .-> Core
+    %% Schema Generation (in-memory via sdkcorez/schemagen)
+    Core -. "schemagen" .-> User
+    Core -. "schemagen" .-> Dataset
+    Core -. "schemagen" .-> Ingest
+    Core -. "schemagen" .-> Pipe
+    Core -. "schemagen" .-> TF
 
     %% Contract Specification
     Spec[sdkspecz] --> User
@@ -56,19 +54,18 @@ graph TD
     Spec --> Pipe
     Spec --> TF
     Spec --> Core
-    Mold -. "apisgen" .-> Spec
 
     %% Generators & Tooling
     Forge[forgez] --> Spec
-    Forge --> Mold
 
     %% Client SDKs & CLI
     GoSDK[sdkgo] --> Spec
     GoSDK --> Core
     CLI[i6cli] --> GoSDK
+    CLI --> Forge
 
     WebSDK[sdkweb] -. "generated bundle" .-> Forge
-    PySDK[sdkpy] -. "generated bundle" .-> Forge
+    PySDK[sdkpy] -. "generated package" .-> Forge
 ```
 
 ---
@@ -198,28 +195,28 @@ Examples:
 
 Running `./build.sh codegen` executes the complete generation pipeline across all tiers:
 
-1. **Schema Generation (`mold schemagen`)**: Inspects Go AST and doc comments across all `api*z` and `sdkcorez/productz` packages to emit `<endpoint>.donotedit.go` (`ApiDataRefs()` and `SdkFuncDataRefs()`).
-2. **Catalog & Stubs Generation (`mold apisgen`)**: Emits `apis.donotedit.go` and `sdkfuncs.donotedit.go` in `sdkspecz`, shadowing compile-time stubs with runtime delegating methods.
-3. **Unified SdkModel (`mold sdkmodel`)**: Extracts all Go AST schemas, engine options, methods, and doc comments into a language-agnostic `SdkModel`.
+1. **Schema Generation (`sdkcorez/schemagen`)**: Inspects Go AST and doc comments across all `api*z` and `sdkcorez/productz` packages to emit `<endpoint>.donotedit.go` (`ApiDataRefs()` and `SdkFuncDataRefs()`) in a fast in-memory batch pass.
+2. **Catalog & Stubs Generation (`sdkspecz/internal/apisgen`)**: Emits `apis.donotedit.go` and `sdkfuncs.donotedit.go` in `sdkspecz`, shadowing compile-time stubs with runtime delegating methods.
+3. **Unified SdkModel & Verification (`forgez`)**: Extracts all Go AST schemas, engine options, methods, and doc comments into a language-agnostic `SdkModel` (`forgez sdkmodel`) and verifies multi-language API conformance (`forgez verify`).
 4. **Multi-Language SDK Bundles (`forgez`)**:
-   - **Web JS/TS SDK**: Generates `sdkweb/src/main/sdkapis/sdkapis.js` (via `forgejs`).
+   - **Web JS/TS SDK**: Generates `sdkweb/src/main/sdkapis/` (via `forgejs`).
    - **Python SDK**: Generates `sdkpy/src/i6sdkpy/sdkapis/` (via `forgepy`).
    - **Static Assets**: Generates `sdkweb/internal/stzfiles/stzfiles.blob.go`.
 
 You can also trigger generation directly within specific components:
 
 ```bash
-# Generate schemas for a single API package
-cd apidatasetz/dszapidatasetlist && go generate ./...
+# Generate schemas for a component
+cd apidatasetz && go generate .
 
 # Re-generate sdkspecz catalog
-cd sdkspecz && go generate ./...
+cd sdkspecz && go generate .
 
-# Re-generate Web SDK bundle
-cd sdkweb && go generate ./...
+# Re-generate Web SDK package
+cd sdkweb && go generate .
 
 # Re-generate Python SDK package
-cd sdkpy && go generate ./...
+cd sdkpy && go generate .
 ```
 
 ---

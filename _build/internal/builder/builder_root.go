@@ -44,7 +44,7 @@ func registerRoot(hub *pipellel.Hub, repoDir string, cc *compsContext) {
 	// root work-init
 	hub.PipeV("work-init", func(ctx context.Context, r *execllel.Runner) {
 		tasks.WorkInit(r, repoDir)
-	}).WithDesc("Cleanly initialize go.work containing . and all 15 monorepo components")
+	}).WithDesc("Cleanly initialize go.work containing . and all 14 monorepo components")
 
 	// root version
 	hub.PipeV("version", func(ctx context.Context, r *execllel.Runner) {
