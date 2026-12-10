@@ -1,3 +1,4 @@
+//go:generate go run -C ../sdkcorez . generate --dir ../apipipez
 package main
 
 import (

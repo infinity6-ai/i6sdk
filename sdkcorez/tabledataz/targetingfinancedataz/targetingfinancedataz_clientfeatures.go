@@ -1,4 +1,3 @@
-//go:generate go run -C ../../../mold . schemagen
 
 // Package targetingfinancedataz provides table data structures for the Targeting Finance domain.
 package targetingfinancedataz

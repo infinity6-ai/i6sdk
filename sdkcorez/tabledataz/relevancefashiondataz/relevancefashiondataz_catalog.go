@@ -1,4 +1,3 @@
-//go:generate go run -C ../../../mold . schemagen
 
 // Package relevancefashiondataz provides table data structures for the Relevance Fashion domain.
 package relevancefashiondataz

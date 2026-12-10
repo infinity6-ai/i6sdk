@@ -1,4 +1,3 @@
-//go:generate go run -C ../../../mold . schemagen
 
 // Package prcbiddingmaindataz provides table data structures for the Price Bidding Main domain.
 package prcbiddingmaindataz

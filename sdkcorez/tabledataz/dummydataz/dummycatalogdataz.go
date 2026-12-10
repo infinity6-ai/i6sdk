@@ -1,4 +1,3 @@
-//go:generate go run -C ../../../mold . schemagen
 
 // Package dummydataz provides dummy and testing table data structures for the Data Lake.
 package dummydataz

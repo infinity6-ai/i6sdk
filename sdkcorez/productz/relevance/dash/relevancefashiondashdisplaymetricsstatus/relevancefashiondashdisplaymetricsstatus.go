@@ -1,4 +1,3 @@
-//go:generate go run -C ../../../../../mold . schemagen
 package relevancefashiondashdisplaymetricsstatus
 
 import (
