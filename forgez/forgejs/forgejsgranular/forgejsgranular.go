@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"sort"
 	"strings"
-	"unicode"
 
 	"github.com/infinity6-ai/gox/routez/apispecz"
 	"github.com/infinity6-ai/gox/schemaz/typeastz"
@@ -21,9 +20,8 @@ import (
 )
 
 type endpointInfo struct {
-	api        *apispecz.Api
-	methodName string
-	camelName  string
+	api       *apispecz.Api
+	camelName string
 }
 
 type funcInfo struct {
@@ -94,13 +92,11 @@ func generateGranularApis(ctx context.Context, apis []*apispecz.Api) map[string]
 		if grp == "" {
 			grp = "misc"
 		}
-		rawMethodName := funcName(a.Spec.CamelId)
-		cName := cleanApiMethodName(grp, rawMethodName)
+		cName := forgejsapi.MethodName(a)
 
 		info := &endpointInfo{
-			api:        a,
-			methodName: rawMethodName,
-			camelName:  cName,
+			api:       a,
+			camelName: cName,
 		}
 
 		if _, exists := groups[grp]; !exists {
@@ -243,8 +239,7 @@ func generateGranularFuncs(ctx context.Context, funcs []*moldsdkfunc.SdkFunc) ma
 		if grp == "" {
 			grp = "relevance"
 		}
-		rawMethodName := funcName(fn.Spec.CamelId)
-		cName := cleanFuncMethodName(grp, rawMethodName, fn.Spec.Version)
+		cName := forgejssdkfunc.MethodName(fn)
 
 		info := &funcInfo{
 			fn:        fn,
@@ -417,66 +412,6 @@ func writeFuncsRootIndex(groupNames []string) string {
 	}
 
 	return b.String()
-}
-
-func funcName(camelId string) string {
-	if strings.HasPrefix(camelId, "api") && len(camelId) > 3 {
-		return lowercaseFirst(camelId[3:])
-	}
-	if strings.HasPrefix(camelId, "sdkFunc") && len(camelId) > 7 {
-		return lowercaseFirst(camelId[7:])
-	}
-	return lowercaseFirst(camelId)
-}
-
-func cleanApiMethodName(group, fullCamel string) string {
-	prefixes := []string{
-		strings.Title(group) + "Api",
-		strings.Title(group),
-		group + "Api",
-		group,
-		"DszApi",
-		"Dsz",
-		"IngestzApi",
-		"Ingestz",
-		"PipezApi",
-		"Pipez",
-		"TfzApi",
-		"Tfz",
-		"UserApi",
-		"User",
-	}
-	for _, p := range prefixes {
-		if strings.HasPrefix(fullCamel, p) && len(fullCamel) > len(p) {
-			return lowercaseFirst(fullCamel[len(p):])
-		}
-	}
-	return fullCamel
-}
-
-func cleanFuncMethodName(group, fullCamel, version string) string {
-	grpPrefix := strings.Title(group)
-	if strings.HasPrefix(fullCamel, grpPrefix) && len(fullCamel) > len(grpPrefix) {
-		res := lowercaseFirst(fullCamel[len(grpPrefix):])
-		if group == "relevance" && version != "" && !strings.HasSuffix(strings.ToLower(res), strings.ToLower(version)) {
-			res += strings.Title(version)
-		}
-		return res
-	}
-	res := fullCamel
-	if version != "" && !strings.HasSuffix(strings.ToLower(res), strings.ToLower(version)) {
-		res += strings.Title(version)
-	}
-	return res
-}
-
-func lowercaseFirst(s string) string {
-	if s == "" {
-		return ""
-	}
-	r := []rune(s)
-	r[0] = unicode.ToLower(r[0])
-	return string(r)
 }
 
 func servNameOf(api *apispecz.Api) string {

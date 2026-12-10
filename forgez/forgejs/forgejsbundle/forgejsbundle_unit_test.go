@@ -56,3 +56,28 @@ func TestUnitWriteDir(t *testing.T) {
 	_, err = os.Stat(tmpDir + "/sdkapis.js")
 	require.NoError(t, err)
 }
+
+func TestUnitWriteDirCleansStaleFiles(t *testing.T) {
+	ctx := t.Context()
+	tmpDir, err := os.MkdirTemp("", "forgejsbundle_test_*")
+	require.NoError(t, err)
+	defer os.RemoveAll(tmpDir)
+
+	// Pre-populate stale files inside known targets
+	staleApiPath := tmpDir + "/apis/stale_endpoint.js"
+	require.NoError(t, os.MkdirAll(tmpDir+"/apis", 0755))
+	require.NoError(t, os.WriteFile(staleApiPath, []byte("// stale"), 0644))
+
+	api := forgejsapi.NewSdk().ParseApi(ctx, routezsamplefraction.NewService().Api())
+	fn := forgejssdkfunc.NewSdk().ParseSdkFunc(ctx, &inferzrelevancefashionfbt.Func{})
+
+	err = forgejsbundle.WriteDir(ctx, tmpDir, forgejsbundle.Options{
+		Apis:     []*apispecz.Api{api},
+		SdkFuncs: []*moldsdkfunc.SdkFunc{fn},
+	})
+	require.NoError(t, err)
+
+	// Verify stale endpoint inside apis was evicted
+	_, err = os.Stat(staleApiPath)
+	require.True(t, os.IsNotExist(err), "stale file inside apis/ should be evicted")
+}

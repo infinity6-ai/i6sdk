@@ -86,24 +86,24 @@ go test -v ./forgez/forgejs/...
 
 ### Phase 1: Baseline Safety Net & Cleanup Foundation
 
-- [ ] **Step 0: Surface Snapshot & Baseline Freeze**
+- [x] **Step 0: Surface Snapshot & Baseline Freeze**
   - Implement a snapshot test harness (`sdkweb/src/test/surface-baseline.json` or QUnit runner snapshot) that records:
     - All method names and properties on `client.apis()` and `client.funcs()`.
     - Verification of `_wrapCallable` dual syntax (`sdk.apis().dataset()` vs `sdk.apis.dataset`).
     - Exact HTTP request parameters (method, URL, headers, query, body) emitted for sample requests across all endpoints.
-  - Run **GATE**.
+  - Run **GATE**. (VERIFIED: `sdkweb/src/test/surface-baseline-test.js` passing all 8 comprehensive suites)
 
-- [ ] **Step 1: Output Directory Pre-Cleaning in `forgejsbundle.WriteDir`**
+- [x] **Step 1: Output Directory Pre-Cleaning in `forgejsbundle.WriteDir`**
   - In `forgez/forgejs/forgejsbundle/forgejsbundle.go`:
     - Ensure `WriteDir` cleans known targets (`apis/`, `sdkfuncs/`, `types/`, `config.js`) before writing.
     - Guarantee exact `0755` directory and `0644` file permissions.
-  - Run **GATE**.
+  - Run **GATE**. (VERIFIED: `cleanKnownTargets` added, directory & file permissions verified, and stale file eviction unit test passing)
 
-- [ ] **Step 2: Canonical Method & File Naming Alignment**
+- [x] **Step 2: Canonical Method & File Naming Alignment**
   - Ensure `MethodName` in `forgejsapi` and `forgejssdkfunc` is the single source of truth for method names and file names.
   - Eliminate redundant `cleanApiMethodName` and `cleanFuncMethodName` logic in `forgejsgranular.go`.
   - Add Go unit tests in `forgejsgranular_unit_test.go` ensuring generated file paths match `MethodName`.
-  - Run **GATE**.
+  - Run **GATE**. (VERIFIED: naming unified with `MethodName`, duplicate logic purged, and 100% path parity tested in `forgejsgranular_unit_test.go`)
 
 ---
 
