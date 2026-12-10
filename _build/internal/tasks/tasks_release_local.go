@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 
 	"github.com/infinity6-ai/execllel/execllel"
 	"github.com/infinity6-ai/execllel/execz"
@@ -12,6 +13,8 @@ import (
 	"github.com/infinity6-ai/i6sdk/_build/internal/comps"
 	"github.com/infinity6-ai/i6sdk/_build/internal/versioninc"
 )
+
+var gitReleaseMutex sync.Mutex
 
 // LocalReleaseComp performs a local release for a specific component in DAG order.
 // Sets dependencies, tidies under LocalGitEnv, executes tests, commits changes, and tags locally.
@@ -66,6 +69,9 @@ func LocalReleaseComp(r *execllel.Runner, repoDir string, comp string, version s
 		return nil
 	}
 
+	gitReleaseMutex.Lock()
+	defer gitReleaseMutex.Unlock()
+
 	// Check if changes exist in component
 	statusRes := execz.Cmd("git", "status", "-s", comp).Dir(repoDir).CaptureStdoutOnly().Run()
 	if len(strings.TrimSpace(statusRes.StdoutString())) > 0 {
@@ -77,7 +83,7 @@ func LocalReleaseComp(r *execllel.Runner, repoDir string, comp string, version s
 	execz.Cmd("git", "tag", tag).Dir(repoDir).Run().Success()
 
 	// Warm local Go module cache
-	execz.Cmd("go", "mod", "download", fmt.Sprintf("github.com/infinity6-ai/i6sdk/%s@%s", comp, version)).Run()
+	r.Push(r.Command("id:local-release:warm:"+comp, "go", "mod", "download", fmt.Sprintf("github.com/infinity6-ai/i6sdk/%s@%s", comp, version)).WithDir(repoDir).WithEnv(env...)).MustWait()
 	return nil
 }
 
