@@ -26,4 +26,6 @@ func TestUnitCmdForgezPrepare(t *testing.T) {
 	require.True(t, names["version"])
 	require.True(t, names["py"])
 	require.True(t, names["doc"])
+	require.True(t, names["sdkmodel"])
+	require.True(t, names["verify"])
 }

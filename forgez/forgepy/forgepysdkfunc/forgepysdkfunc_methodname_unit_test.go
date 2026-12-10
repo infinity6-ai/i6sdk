@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepysdkfunc"
-	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
+	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/stretchr/testify/require"
 )
@@ -15,7 +15,7 @@ func TestUnitMethodName(t *testing.T) {
 	fns := forgepysdkfunc.NewSdk().ParseSdkFuncs(ctx, sdkspecz.Funcs()).SdkFuncs
 	require.NotEmpty(t, fns)
 
-	groups := make(map[string][]*moldsdkfunc.SdkFunc)
+	groups := make(map[string][]*forgesdkfunc.SdkFunc)
 	for _, fn := range fns {
 		grp := sdkspecz.FuncGroup(fn.Spec.Id)
 		if grp == "" {

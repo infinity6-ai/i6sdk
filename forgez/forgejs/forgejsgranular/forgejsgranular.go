@@ -12,8 +12,8 @@ import (
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsschema"
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejssdk"
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejssdkfunc"
-	"github.com/infinity6-ai/i6sdk/mold/moldsdk"
-	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
+	"github.com/infinity6-ai/i6sdk/forgez/forgesdk"
+	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
 
@@ -21,9 +21,9 @@ import (
 func Generate(
 	ctx context.Context,
 	apis []*apispecz.Api,
-	funcs []*moldsdkfunc.SdkFunc,
+	funcs []*forgesdkfunc.SdkFunc,
 	typedefs typeastz.Typedefs,
-	model *moldsdk.SdkModel,
+	model *forgesdk.SdkModel,
 ) map[string]string {
 	files := make(map[string]string)
 
@@ -104,10 +104,10 @@ func generateGranularApis(ctx context.Context, apis []*apispecz.Api) map[string]
 	return files
 }
 
-func generateGranularFuncs(ctx context.Context, funcs []*moldsdkfunc.SdkFunc) map[string]string {
+func generateGranularFuncs(ctx context.Context, funcs []*forgesdkfunc.SdkFunc) map[string]string {
 	files := make(map[string]string)
 
-	groups := make(map[string][]*moldsdkfunc.SdkFunc)
+	groups := make(map[string][]*forgesdkfunc.SdkFunc)
 	var groupNames []string
 
 	for _, fn := range funcs {
@@ -118,7 +118,7 @@ func generateGranularFuncs(ctx context.Context, funcs []*moldsdkfunc.SdkFunc) ma
 		cName := forgejssdkfunc.MethodName(fn)
 
 		if _, exists := groups[grp]; !exists {
-			groups[grp] = []*moldsdkfunc.SdkFunc{}
+			groups[grp] = []*forgesdkfunc.SdkFunc{}
 			groupNames = append(groupNames, grp)
 		}
 		groups[grp] = append(groups[grp], fn)

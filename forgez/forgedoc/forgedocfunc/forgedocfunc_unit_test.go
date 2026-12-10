@@ -8,7 +8,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocfields"
 	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocfunc"
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsschema"
-	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
+	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/authz/authzsignin"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/inferz/inferzrelevancefashionfbt"
 	"github.com/stretchr/testify/require"
@@ -16,10 +16,10 @@ import (
 
 func TestUnitRenderContent(t *testing.T) {
 	ctx := context.Background()
-	parser := moldsdkfunc.New(forgejsschema.NewSdk())
+	parser := forgesdkfunc.New(forgejsschema.NewSdk())
 
 	type testScenario struct {
-		fn            *moldsdkfunc.SdkFunc
+		fn            *forgesdkfunc.SdkFunc
 		group         string
 		wantContains  []string
 		avoidContains []string
@@ -85,7 +85,7 @@ func TestUnitRenderContent(t *testing.T) {
 
 func TestUnitRenderPage(t *testing.T) {
 	ctx := context.Background()
-	parser := moldsdkfunc.New(forgejsschema.NewSdk())
+	parser := forgesdkfunc.New(forgejsschema.NewSdk())
 	fn := parser.ParseSdkFunc(ctx, &inferzrelevancefashionfbt.Func{})
 
 	type testScenario struct {

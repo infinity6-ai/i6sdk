@@ -80,7 +80,7 @@ func registerRoot(hub *pipellel.Hub, repoDir string, cc *compsContext) {
 	verifyPipe := hub.PipeV("verify", func(ctx context.Context, r *execllel.Runner) {
 		tasks.CheckConformance(r, repoDir)
 	}).DependsOn(cc.rootUpdate).
-		WithDesc("Run mold verify to test multi-language SDK API schema conformance")
+		WithDesc("Run forgez verify to test multi-language SDK API schema conformance")
 
 	hub.Pipes("test", append([]*pipellel.Pipe{rootTest, verifyPipe}, cc.allCompStdTests...)...).
 		DependsOn(cc.rootUpdate).

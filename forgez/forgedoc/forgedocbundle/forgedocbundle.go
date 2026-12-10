@@ -17,7 +17,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocfunc"
 	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocnav"
 	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocsnippet"
-	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
+	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
 
@@ -316,7 +316,7 @@ const IndexDescription = "Reference for every API and SDK function of the infini
 // Options holds the parsed model and the templates for one doc generation run.
 type Options struct {
 	Apis         []*apispecz.Api
-	SdkFuncs     []*moldsdkfunc.SdkFunc
+	SdkFuncs     []*forgesdkfunc.SdkFunc
 	ApiTemplate  string
 	FuncTemplate string
 	// IndexTemplate overrides templates/index.html.
@@ -404,7 +404,7 @@ func apiGroup(api *apispecz.Api) string {
 	return grp
 }
 
-func funcGroup(fn *moldsdkfunc.SdkFunc) string {
+func funcGroup(fn *forgesdkfunc.SdkFunc) string {
 	grp, ok := sdkspecz.FindFuncGroup(fn.Spec.Id)
 	if !ok || grp == "" {
 		return "misc"

@@ -9,7 +9,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapidomainsolutionget"
 	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocbundle"
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsschema"
-	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
+	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/inferz/inferzrelevancefashionfbt"
 	"github.com/stretchr/testify/require"
 )
@@ -18,8 +18,8 @@ func TestUnitSearchIndex(t *testing.T) {
 	ctx := context.Background()
 	schemaParser := forgejsschema.NewSdk()
 	api := apispecz.New(schemaParser).ParseApi(ctx, &dszapidomainsolutionget.Api{})
-	fn := moldsdkfunc.New(schemaParser).ParseSdkFunc(ctx, &inferzrelevancefashionfbt.Func{})
-	opts := forgedocbundle.Options{Apis: []*apispecz.Api{api}, SdkFuncs: []*moldsdkfunc.SdkFunc{fn}}
+	fn := forgesdkfunc.New(schemaParser).ParseSdkFunc(ctx, &inferzrelevancefashionfbt.Func{})
+	opts := forgedocbundle.Options{Apis: []*apispecz.Api{api}, SdkFuncs: []*forgesdkfunc.SdkFunc{fn}}
 
 	entries := forgedocbundle.SearchIndex(opts)
 

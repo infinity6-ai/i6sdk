@@ -9,7 +9,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsapi"
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsgranular"
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejssdkfunc"
-	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
+	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/stretchr/testify/require"
 )
@@ -23,7 +23,7 @@ func TestUnitFilePathsMatchMethodNames(t *testing.T) {
 	}
 
 	sdkFunc := forgejssdkfunc.NewSdk()
-	var parsedFuncs []*moldsdkfunc.SdkFunc
+	var parsedFuncs []*forgesdkfunc.SdkFunc
 	for _, fn := range sdkspecz.Funcs() {
 		parsedFuncs = append(parsedFuncs, sdkFunc.ParseSdkFunc(ctx, fn))
 	}

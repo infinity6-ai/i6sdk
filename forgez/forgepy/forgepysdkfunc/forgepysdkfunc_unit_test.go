@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepysdkfunc"
-	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
+	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/dash/relevancefashiondashfunnel"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/inferz/inferzrelevancefashionfbt"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
@@ -14,7 +14,7 @@ import (
 func TestUnitExtractTypedefs(t *testing.T) {
 	ctx := t.Context()
 	parsed := forgepysdkfunc.NewSdk().ParseSdkFunc(ctx, &inferzrelevancefashionfbt.Func{})
-	tds := forgepysdkfunc.ExtractTypedefs([]*moldsdkfunc.SdkFunc{parsed})
+	tds := forgepysdkfunc.ExtractTypedefs([]*forgesdkfunc.SdkFunc{parsed})
 	allTds := tds.All()
 	require.NotEmpty(t, allTds)
 
@@ -85,7 +85,7 @@ func TestUnitWriteGroupPackage(t *testing.T) {
 	ctx := t.Context()
 	fn := forgepysdkfunc.NewSdk().ParseSdkFunc(ctx, &inferzrelevancefashionfbt.Func{})
 
-	code := forgepysdkfunc.WriteGroupPackage(ctx, "relevance", []*moldsdkfunc.SdkFunc{fn})
+	code := forgepysdkfunc.WriteGroupPackage(ctx, "relevance", []*forgesdkfunc.SdkFunc{fn})
 	require.Contains(t, code, "from . import fashion_fbt_v1")
 	require.Contains(t, code, "class RelevanceFuncSamples:")
 	require.Contains(t, code, "def fashion_fbt_v1(self) -> Dict[str, Any]:")
@@ -100,7 +100,7 @@ func TestUnitWriteRootAggregator(t *testing.T) {
 	ctx := t.Context()
 	fn := forgepysdkfunc.NewSdk().ParseSdkFunc(ctx, &inferzrelevancefashionfbt.Func{})
 
-	code := forgepysdkfunc.WriteRootAggregator(ctx, []*moldsdkfunc.SdkFunc{fn})
+	code := forgepysdkfunc.WriteRootAggregator(ctx, []*forgesdkfunc.SdkFunc{fn})
 	require.Contains(t, code, "from .relevance import RelevanceFuncs, RelevanceFuncSamples")
 	require.Contains(t, code, "class FuncSamples:")
 	require.Contains(t, code, "self.relevance = RelevanceFuncSamples()")

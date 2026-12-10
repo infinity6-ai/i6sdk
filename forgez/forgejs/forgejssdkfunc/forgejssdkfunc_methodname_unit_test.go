@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejssdkfunc"
-	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
+	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/stretchr/testify/require"
 )
@@ -22,7 +22,7 @@ func TestUnitMethodName(t *testing.T) {
 		if grp == "" {
 			grp = "relevance"
 		}
-		pkg := forgejssdkfunc.WriteGroupPackage(ctx, grp, []*moldsdkfunc.SdkFunc{fn})
+		pkg := forgejssdkfunc.WriteGroupPackage(ctx, grp, []*forgesdkfunc.SdkFunc{fn})
 		require.Contains(t, pkg, "async "+name+"(", "func %s: method %q not on group %q", fn.Spec.Id, name, grp)
 	}
 }

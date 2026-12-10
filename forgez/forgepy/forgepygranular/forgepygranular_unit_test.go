@@ -10,7 +10,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepygranular"
 	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepyschema"
 	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepysdkfunc"
-	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
+	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/stretchr/testify/require"
 )
@@ -20,7 +20,7 @@ func TestUnitFilePathsMatchMethodNames(t *testing.T) {
 
 	schemaParser := forgepyschema.NewSdk()
 	apiParser := apispecz.New(schemaParser)
-	sdkFuncParser := moldsdkfunc.New(schemaParser)
+	sdkFuncParser := forgesdkfunc.New(schemaParser)
 
 	apis := sdkspecz.Apis()
 	parsedApis := apiParser.ParseApis(ctx, apis)
@@ -56,7 +56,7 @@ func TestUnitRootInitDataDriven(t *testing.T) {
 
 	schemaParser := forgepyschema.NewSdk()
 	apiParser := apispecz.New(schemaParser)
-	sdkFuncParser := moldsdkfunc.New(schemaParser)
+	sdkFuncParser := forgesdkfunc.New(schemaParser)
 
 	apis := sdkspecz.Apis()
 	parsedApis := apiParser.ParseApis(ctx, apis)

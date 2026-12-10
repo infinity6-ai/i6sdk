@@ -66,8 +66,8 @@ github.com/googleapis/gax-go/v2 v2.27.0 h1:qe2iQOUzxb3fd6x6ewpIEixPQhJ+0Ihc/RRZh
 github.com/googleapis/gax-go/v2 v2.27.0/go.mod h1:RofiqDw3ehcG4L0H1zO3D2Itpwd3/uS/7wdmbNDF1DE=
 github.com/inconshreveable/mousetrap v1.1.0 h1:wN+x4NVGpMsO7ErUn/mUI3vEoE6Jt13X2s0bqwp9tc8=
 github.com/inconshreveable/mousetrap v1.1.0/go.mod h1:vpF70FUmC8bwa3OWnCshd2FqLfsEA9PFc4w1p2J65bw=
-github.com/infinity6-ai/execllel v0.0.2 h1:6XlPSSM6yOcHQVPOs8/c1gzzQL6gJahNyz3qYM7w9dw=
-github.com/infinity6-ai/execllel v0.0.2/go.mod h1:iejVG+oirQBCeDlkAQig6R2Q7aLkbH9AAxg+28/iz0Q=
+github.com/infinity6-ai/execllel v0.0.21 h1:9j1i8EMiMEZkX25EyFDJ61z2eOoRPF7QF3th62vQnVY=
+github.com/infinity6-ai/execllel v0.0.21/go.mod h1:neGbpt7eBCgyxziccl1c6OhG9YTTb2deCz71bDb3Vvg=
 github.com/infinity6-ai/gox/brwjsz v0.0.100 h1:L+UB8vhd28oeDIC8ExyXa012BwHLXV7/L7kcA71vtpc=
 github.com/infinity6-ai/gox/brwjsz v0.0.100/go.mod h1:SJdsvCSPU1Ldavxga+nUFH5/xGwi4EVWwYgCJ6Y+h74=
 github.com/infinity6-ai/gox/commonz v0.0.100 h1:/ypmEJMJpaWJpO5KVvJZMeaKG+ZiUZoXqBGBO/2HKeg=

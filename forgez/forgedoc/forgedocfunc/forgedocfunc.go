@@ -13,11 +13,11 @@ import (
 	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocfields"
 	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocnav"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesample"
-	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
+	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
 )
 
 // SampleFuncReq returns an indented JSON sample of the request ({input, partitions}), or "" when fn takes none.
-func SampleFuncReq(fn *moldsdkfunc.SdkFunc) string {
+func SampleFuncReq(fn *forgesdkfunc.SdkFunc) string {
 	tdfs := forgesample.IndexTypedefs(&fn.Typedefs)
 	visited := make(map[string]bool)
 
@@ -39,7 +39,7 @@ func SampleFuncReq(fn *moldsdkfunc.SdkFunc) string {
 }
 
 // SampleFuncResp returns an indented JSON sample of the response ({output}), or "" when fn returns none.
-func SampleFuncResp(fn *moldsdkfunc.SdkFunc) string {
+func SampleFuncResp(fn *forgesdkfunc.SdkFunc) string {
 	if fn.Resp.Output.Head == nil {
 		return ""
 	}
@@ -56,7 +56,7 @@ func SampleFuncResp(fn *moldsdkfunc.SdkFunc) string {
 }
 
 // RenderFuncInfoSection renders the Function Details section: id, group, version, type, event API and table.
-func RenderFuncInfoSection(fn *moldsdkfunc.SdkFunc, group string) string {
+func RenderFuncInfoSection(fn *forgesdkfunc.SdkFunc, group string) string {
 	var sb strings.Builder
 	sb.WriteString("  <section id=\"func-info\">\n")
 	sb.WriteString("    <h2>Function Details</h2>\n")
@@ -83,7 +83,7 @@ func RenderFuncInfoSection(fn *moldsdkfunc.SdkFunc, group string) string {
 }
 
 // RenderDescriptionSection renders the Description section, or "" when fn has no summary.
-func RenderDescriptionSection(fn *moldsdkfunc.SdkFunc) string {
+func RenderDescriptionSection(fn *forgesdkfunc.SdkFunc) string {
 	summary := schemamold.DescSummary(fn.Spec.Desc)
 	if summary == "" {
 		return ""
@@ -97,7 +97,7 @@ func RenderDescriptionSection(fn *moldsdkfunc.SdkFunc) string {
 }
 
 // renderFieldsSection renders the flattened fields of one part of a function (input, partitions, output).
-func renderFieldsSection(fn *moldsdkfunc.SdkFunc, c *forgedocfields.Collector, id, title, part, none string, td *typeastz.Typedef) string {
+func renderFieldsSection(fn *forgesdkfunc.SdkFunc, c *forgedocfields.Collector, id, title, part, none string, td *typeastz.Typedef) string {
 	var sb strings.Builder
 	sb.WriteString(fmt.Sprintf("  <section id=\"%s\">\n", id))
 	sb.WriteString(fmt.Sprintf("    <h2>%s</h2>\n", title))
@@ -118,22 +118,22 @@ func renderFieldsSection(fn *moldsdkfunc.SdkFunc, c *forgedocfields.Collector, i
 }
 
 // RenderInputSection renders the Input field table.
-func RenderInputSection(fn *moldsdkfunc.SdkFunc, c *forgedocfields.Collector) string {
+func RenderInputSection(fn *forgesdkfunc.SdkFunc, c *forgedocfields.Collector) string {
 	return renderFieldsSection(fn, c, "input", "Input", "input", "No input required.", &fn.Req.Input)
 }
 
 // RenderPartitionsSection renders the Partitions field table.
-func RenderPartitionsSection(fn *moldsdkfunc.SdkFunc, c *forgedocfields.Collector) string {
+func RenderPartitionsSection(fn *forgesdkfunc.SdkFunc, c *forgedocfields.Collector) string {
 	return renderFieldsSection(fn, c, "partitions", "Partitions", "partitions", "No partitions required.", &fn.Req.Partitions)
 }
 
 // RenderOutputSection renders the Output field table.
-func RenderOutputSection(fn *moldsdkfunc.SdkFunc, c *forgedocfields.Collector) string {
+func RenderOutputSection(fn *forgesdkfunc.SdkFunc, c *forgedocfields.Collector) string {
 	return renderFieldsSection(fn, c, "output", "Output", "output", "No output returned.", &fn.Resp.Output)
 }
 
 // RenderRequestSampleSection renders the Request Sample section with the JSON request sample.
-func RenderRequestSampleSection(fn *moldsdkfunc.SdkFunc) string {
+func RenderRequestSampleSection(fn *forgesdkfunc.SdkFunc) string {
 	var sb strings.Builder
 	sb.WriteString("  <section id=\"request-sample\">\n")
 	sb.WriteString("    <h2>Request Sample</h2>\n")
@@ -148,7 +148,7 @@ func RenderRequestSampleSection(fn *moldsdkfunc.SdkFunc) string {
 }
 
 // RenderResponseSampleSection renders the Response Sample section with the JSON response sample.
-func RenderResponseSampleSection(fn *moldsdkfunc.SdkFunc) string {
+func RenderResponseSampleSection(fn *forgesdkfunc.SdkFunc) string {
 	var sb strings.Builder
 	sb.WriteString("  <section id=\"response-sample\">\n")
 	sb.WriteString("    <h2>Response Sample</h2>\n")
@@ -163,7 +163,7 @@ func RenderResponseSampleSection(fn *moldsdkfunc.SdkFunc) string {
 }
 
 // RenderContent renders the page body. codeSample is the rendered code sample section, placed after the description.
-func RenderContent(ctx context.Context, fn *moldsdkfunc.SdkFunc, group string, c *forgedocfields.Collector, codeSample string) string {
+func RenderContent(ctx context.Context, fn *forgesdkfunc.SdkFunc, group string, c *forgedocfields.Collector, codeSample string) string {
 	var sb strings.Builder
 	sb.WriteString("<article class=\"func-doc\">\n")
 	sb.WriteString(RenderFuncInfoSection(fn, group))
@@ -200,7 +200,7 @@ func RenderContent(ctx context.Context, fn *moldsdkfunc.SdkFunc, group string, c
 
 // RenderPage fills the page template. sidebar is the rendered navigation for {{sidebar}};
 // codeSample is the rendered code sample section for {{code_sample}}, also placed inside {{content}}.
-func RenderPage(ctx context.Context, templateStr string, fn *moldsdkfunc.SdkFunc, group string, c *forgedocfields.Collector, sidebar string, codeSample string) (string, error) {
+func RenderPage(ctx context.Context, templateStr string, fn *forgesdkfunc.SdkFunc, group string, c *forgedocfields.Collector, sidebar string, codeSample string) (string, error) {
 	summary := schemamold.DescSummary(fn.Spec.Desc)
 	name := schemamold.DescName(fn.Spec.Desc)
 	if name == "" {

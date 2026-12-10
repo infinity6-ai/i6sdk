@@ -10,7 +10,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepyapi"
 	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepybundle"
 	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepysdkfunc"
-	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
+	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/inferz/inferzrelevancefashionfbt"
 	"github.com/stretchr/testify/require"
 )
@@ -22,7 +22,7 @@ func TestUnitWriteFiles(t *testing.T) {
 
 	files := forgepybundle.WriteFiles(ctx, forgepybundle.Options{
 		Apis:     []*apispecz.Api{api},
-		SdkFuncs: []*moldsdkfunc.SdkFunc{fn},
+		SdkFuncs: []*forgesdkfunc.SdkFunc{fn},
 	})
 
 	require.Contains(t, files, "types/__init__.py")
@@ -53,7 +53,7 @@ func TestUnitWriteDir(t *testing.T) {
 
 	err = forgepybundle.WriteDir(ctx, tmpDir, forgepybundle.Options{
 		Apis:     []*apispecz.Api{api},
-		SdkFuncs: []*moldsdkfunc.SdkFunc{fn},
+		SdkFuncs: []*forgesdkfunc.SdkFunc{fn},
 	})
 	require.NoError(t, err)
 
@@ -87,7 +87,7 @@ func TestUnitWriteDirCleansStaleFiles(t *testing.T) {
 
 	err = forgepybundle.WriteDir(ctx, tmpDir, forgepybundle.Options{
 		Apis:     []*apispecz.Api{api},
-		SdkFuncs: []*moldsdkfunc.SdkFunc{fn},
+		SdkFuncs: []*forgesdkfunc.SdkFunc{fn},
 	})
 	require.NoError(t, err)
 

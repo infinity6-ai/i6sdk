@@ -8,14 +8,14 @@ import (
 	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocfields"
 	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocfunc"
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsschema"
-	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
+	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/inferz/inferzrelevancefashionfbt"
 	"github.com/stretchr/testify/require"
 )
 
 func TestUnitCodeSample(t *testing.T) {
 	ctx := context.Background()
-	fn := moldsdkfunc.New(forgejsschema.NewSdk()).ParseSdkFunc(ctx, &inferzrelevancefashionfbt.Func{})
+	fn := forgesdkfunc.New(forgejsschema.NewSdk()).ParseSdkFunc(ctx, &inferzrelevancefashionfbt.Func{})
 	const sample = "<section id=\"code-sample\">SAMPLE</section>"
 
 	t.Run("content places the code sample after the description", func(t *testing.T) {

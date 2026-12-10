@@ -23,7 +23,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepyapi"
 	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepysdkfunc"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesample"
-	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
+	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
 
@@ -117,7 +117,7 @@ func (c *Collector) Api(api *apispecz.Api) Snippets {
 }
 
 // Func returns the call snippets of fn: sdk.funcs.<group>.<name>(req) and client.funcs.<group>.<name>(req).
-func (c *Collector) Func(fn *moldsdkfunc.SdkFunc) Snippets {
+func (c *Collector) Func(fn *forgesdkfunc.SdkFunc) Snippets {
 	grp, ok := sdkspecz.FindFuncGroup(fn.Spec.Id)
 	if !ok || grp == "" {
 		c.Gaps = append(c.Gaps, fmt.Sprintf("func %s: no group in sdkspecz", fn.Spec.Id))

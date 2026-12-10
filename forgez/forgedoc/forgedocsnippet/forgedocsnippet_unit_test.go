@@ -6,17 +6,17 @@ import (
 	"github.com/infinity6-ai/gox/routez/apispecz"
 	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocsnippet"
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsschema"
-	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
+	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/stretchr/testify/require"
 )
 
-func parseModel(t *testing.T) ([]*apispecz.Api, []*moldsdkfunc.SdkFunc) {
+func parseModel(t *testing.T) ([]*apispecz.Api, []*forgesdkfunc.SdkFunc) {
 	t.Helper()
 	ctx := t.Context()
 	sp := forgejsschema.NewSdk()
 	apis := apispecz.New(sp).ParseApis(ctx, sdkspecz.Apis()).Apis
-	fns := moldsdkfunc.New(sp).ParseSdkFuncs(ctx, sdkspecz.Funcs()).SdkFuncs
+	fns := forgesdkfunc.New(sp).ParseSdkFuncs(ctx, sdkspecz.Funcs()).SdkFuncs
 	require.NotEmpty(t, apis)
 	require.NotEmpty(t, fns)
 	return apis, fns
@@ -33,7 +33,7 @@ func findApi(t *testing.T, apis []*apispecz.Api, id string) *apispecz.Api {
 	return nil
 }
 
-func findFunc(t *testing.T, fns []*moldsdkfunc.SdkFunc, id string) *moldsdkfunc.SdkFunc {
+func findFunc(t *testing.T, fns []*forgesdkfunc.SdkFunc, id string) *forgesdkfunc.SdkFunc {
 	t.Helper()
 	for _, f := range fns {
 		if f.Spec.Id == id {
@@ -154,7 +154,7 @@ func TestUnitAllItems(t *testing.T) {
 func TestUnitGaps(t *testing.T) {
 	var c forgedocsnippet.Collector
 	require.Equal(t, forgedocsnippet.Snippets{}, c.Api(&apispecz.Api{Spec: apispecz.ApiSpec{Id: "no-such-api", CamelId: "apiNoSuchApi"}}))
-	require.Equal(t, forgedocsnippet.Snippets{}, c.Func(&moldsdkfunc.SdkFunc{Spec: moldsdkfunc.SdkFuncSpec{Id: "no-such-func", CamelId: "sdkFuncNoSuchFunc"}}))
+	require.Equal(t, forgedocsnippet.Snippets{}, c.Func(&forgesdkfunc.SdkFunc{Spec: forgesdkfunc.SdkFuncSpec{Id: "no-such-func", CamelId: "sdkFuncNoSuchFunc"}}))
 	err := c.Err()
 	require.ErrorContains(t, err, "api no-such-api: no group in sdkspecz")
 	require.ErrorContains(t, err, "func no-such-func: no group in sdkspecz")

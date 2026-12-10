@@ -11,7 +11,7 @@ import (
 	"github.com/infinity6-ai/gox/routez/apispecz"
 	"github.com/infinity6-ai/gox/routez/apiz"
 	"github.com/infinity6-ai/gox/schemaz/typeastz"
-	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
+	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
 )
 
@@ -40,7 +40,7 @@ func SampleFromFunc(ctx context.Context, fn sdkfuncz.Func) map[string]any {
 	if fn == nil {
 		return nil
 	}
-	parsed := moldsdkfunc.New(nil).ParseSdkFunc(ctx, fn)
+	parsed := forgesdkfunc.New(nil).ParseSdkFunc(ctx, fn)
 	tdfs := IndexTypedefs(&parsed.Typedefs)
 	visited := make(map[string]bool)
 

@@ -11,8 +11,8 @@ import (
 	"github.com/infinity6-ai/gox/schemaz/typeastz"
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsgranular"
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejssdkfunc"
-	"github.com/infinity6-ai/i6sdk/mold/moldsdk"
-	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
+	"github.com/infinity6-ai/i6sdk/forgez/forgesdk"
+	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
 )
 
 var knownTargets = []string{
@@ -39,13 +39,13 @@ var logger = logz.Create(tlogger(true))
 
 type Options struct {
 	Apis     []*apispecz.Api
-	SdkFuncs []*moldsdkfunc.SdkFunc
-	SdkModel *moldsdk.SdkModel
+	SdkFuncs []*forgesdkfunc.SdkFunc
+	SdkModel *forgesdk.SdkModel
 }
 
 type jsgenerator struct {
 	Apis     []*apispecz.Api
-	SdkFuncs []*moldsdkfunc.SdkFunc
+	SdkFuncs []*forgesdkfunc.SdkFunc
 	Typedefs typeastz.Typedefs
 }
 

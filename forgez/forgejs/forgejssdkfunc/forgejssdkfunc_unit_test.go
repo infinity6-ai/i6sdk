@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejssdkfunc"
-	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
+	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/inferz/inferzrelevancefashionfbt"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/stretchr/testify/require"
@@ -39,7 +39,7 @@ func TestUnitWriteGroupPackage(t *testing.T) {
 	ctx := t.Context()
 	fn := forgejssdkfunc.NewSdk().ParseSdkFunc(ctx, &inferzrelevancefashionfbt.Func{})
 
-	code := forgejssdkfunc.WriteGroupPackage(ctx, "relevance", []*moldsdkfunc.SdkFunc{fn})
+	code := forgejssdkfunc.WriteGroupPackage(ctx, "relevance", []*forgesdkfunc.SdkFunc{fn})
 	require.Contains(t, code, "import * as fashionFbtV1Module from \"./fashionFbtV1.js\";")
 	require.Contains(t, code, "function _wrapCallable(instance) {")
 	require.Contains(t, code, "export class RelevanceFuncSamples {")
@@ -56,7 +56,7 @@ func TestUnitWriteRootAggregator(t *testing.T) {
 	ctx := t.Context()
 	fn := forgejssdkfunc.NewSdk().ParseSdkFunc(ctx, &inferzrelevancefashionfbt.Func{})
 
-	code := forgejssdkfunc.WriteRootAggregator(ctx, []*moldsdkfunc.SdkFunc{fn})
+	code := forgejssdkfunc.WriteRootAggregator(ctx, []*forgesdkfunc.SdkFunc{fn})
 	require.Contains(t, code, "import { RelevanceFuncs, RelevanceFuncSamples } from \"./relevance/index.js\";")
 	require.Contains(t, code, "function _wrapCallable(instance) {")
 	require.Contains(t, code, "export class FuncSamples {")

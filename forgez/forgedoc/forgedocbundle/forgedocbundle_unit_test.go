@@ -11,7 +11,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapidomainsolutionget"
 	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocbundle"
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsschema"
-	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
+	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/inferz/inferzrelevancefashionfbt"
 	"github.com/stretchr/testify/require"
 )
@@ -20,7 +20,7 @@ func TestUnitWriteFiles(t *testing.T) {
 	ctx := context.Background()
 	schemaParser := forgejsschema.NewSdk()
 	apiParser := apispecz.New(schemaParser)
-	funcParser := moldsdkfunc.New(schemaParser)
+	funcParser := forgesdkfunc.New(schemaParser)
 
 	api := apiParser.ParseApi(ctx, &dszapidomainsolutionget.Api{})
 	sampleApi := apiParser.ParseApi(ctx, routezsamplefraction.NewService().Api())
@@ -48,7 +48,7 @@ func TestUnitWriteFiles(t *testing.T) {
 		check(t, testScenario{
 			opts: forgedocbundle.Options{
 				Apis:     []*apispecz.Api{api, sampleApi},
-				SdkFuncs: []*moldsdkfunc.SdkFunc{fn},
+				SdkFuncs: []*forgesdkfunc.SdkFunc{fn},
 			},
 			expectedKeys: []string{
 				filepath.Join("docapis", "dataset", "dataset-domain-get.html"),
@@ -73,7 +73,7 @@ func TestUnitWriteDir(t *testing.T) {
 	ctx := context.Background()
 	schemaParser := forgejsschema.NewSdk()
 	apiParser := apispecz.New(schemaParser)
-	funcParser := moldsdkfunc.New(schemaParser)
+	funcParser := forgesdkfunc.New(schemaParser)
 
 	api := apiParser.ParseApi(ctx, &dszapidomainsolutionget.Api{})
 	fn := funcParser.ParseSdkFunc(ctx, &inferzrelevancefashionfbt.Func{})
@@ -84,7 +84,7 @@ func TestUnitWriteDir(t *testing.T) {
 
 	err = forgedocbundle.WriteDir(ctx, tmpDir, forgedocbundle.Options{
 		Apis:     []*apispecz.Api{api},
-		SdkFuncs: []*moldsdkfunc.SdkFunc{fn},
+		SdkFuncs: []*forgesdkfunc.SdkFunc{fn},
 	})
 	require.NoError(t, err)
 

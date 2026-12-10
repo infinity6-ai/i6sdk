@@ -4,11 +4,11 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/infinity6-ai/i6sdk/mold/moldsdk"
+	"github.com/infinity6-ai/i6sdk/forgez/forgesdk"
 )
 
 // WriteConfig generates JavaScript JSDoc typedefs, presets, and engine options from SdkModel.
-func WriteConfig(model *moldsdk.SdkModel) string {
+func WriteConfig(model *forgesdk.SdkModel) string {
 	var b strings.Builder
 	b.WriteString(" //\n // Sdk Configuration & Presets\n //\n\n")
 

@@ -71,13 +71,13 @@ func CheckScript(r *execllel.Runner, comp string, env ...string) {
 	r.Push(r.Command("id:script:"+comp, "./cmd_unit_test.sh", "all").WithDir(comp).WithEnv(env...)).MustWait()
 }
 
-// CheckConformance executes `mold verify` to validate multi-language SDK API schema conformance.
+// CheckConformance executes `forgez verify` to validate multi-language SDK API schema conformance.
 func CheckConformance(r *execllel.Runner, repoDir string, env ...string) {
 	if repoDir == "" {
 		repoDir = "."
 	}
-	moldDir := filepath.Join(repoDir, "mold")
-	r.Push(r.Command("id:conformance:mold-verify", "go", "run", ".", "verify").WithDir(moldDir).WithEnv(env...)).MustWait()
+	forgezDir := filepath.Join(repoDir, "forgez")
+	r.Push(r.Command("id:conformance:forgez-verify", "go", "run", ".", "verify").WithDir(forgezDir).WithEnv(env...)).MustWait()
 }
 
 // CheckRemote runs remote cloud/API tests (`^TestRemote.*$`) inside the component directory.
