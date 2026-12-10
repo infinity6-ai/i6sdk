@@ -132,7 +132,7 @@ Every step must pass the complete verification gate (**GATE**) before moving to 
   - Verify no references exist: `git grep "sdkapis\.types\.base"`, `git grep "sdkapis\.apis\b"`.
   - Run **GATE**.
 
-- [ ] **Step 3: Canonical Single Source for Method & File Names**
+- [x] **Step 3: Canonical Single Source for Method & File Names**
   - Replace internal casing and naming duplicates (`cleanApiMethodName`, `cleanFuncMethodName`, `toSnakeCase`) in `forgepygranular` with canonical `forgepyapi.MethodName` and `forgepysdkfunc.MethodName`.
   - Add unit test verifying that every endpoint file path matches `<group>/<MethodName>.py`.
   - Run **GATE**.

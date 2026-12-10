@@ -6,7 +6,6 @@ import (
 	"regexp"
 	"sort"
 	"strings"
-	"unicode"
 
 	"github.com/infinity6-ai/gox/routez/apispecz"
 	"github.com/infinity6-ai/gox/schemaz/typeastz"
@@ -101,14 +100,12 @@ func generateGranularApis(ctx context.Context, apis []*apispecz.Api) map[string]
 		if grp == "" {
 			grp = "misc"
 		}
-		rawMethodName := funcName(a.Spec.CamelId, "")
-		mName := cleanApiMethodName(grp, rawMethodName)
-		sName := toSnakeCase(mName)
+		mName := forgepyapi.MethodName(a)
 
 		info := &endpointInfo{
 			api:        a,
 			methodName: mName,
-			snakeName:  sName,
+			snakeName:  mName,
 		}
 
 		if _, exists := groups[grp]; !exists {
@@ -118,7 +115,7 @@ func generateGranularApis(ctx context.Context, apis []*apispecz.Api) map[string]
 		groups[grp] = append(groups[grp], info)
 
 		// Generate individual endpoint file: apis/<group>/<method>.py
-		filePath := fmt.Sprintf("apis/%s/%s.py", grp, sName)
+		filePath := fmt.Sprintf("apis/%s/%s.py", grp, mName)
 		files[filePath] = writeEndpointFile(a, mName)
 	}
 
@@ -303,13 +300,11 @@ func generateGranularFuncs(ctx context.Context, funcs []*moldsdkfunc.SdkFunc) ma
 		if grp == "" {
 			grp = "relevance"
 		}
-		rawMethodName := funcName(fn.Spec.CamelId, fn.Spec.Version)
-		mName := cleanFuncMethodName(grp, rawMethodName)
-		sName := toSnakeCase(mName)
+		mName := forgepysdkfunc.MethodName(fn)
 
 		info := &funcInfo{
 			fn:        fn,
-			snakeName: sName,
+			snakeName: mName,
 		}
 
 		if _, exists := groups[grp]; !exists {
@@ -319,7 +314,7 @@ func generateGranularFuncs(ctx context.Context, funcs []*moldsdkfunc.SdkFunc) ma
 		groups[grp] = append(groups[grp], info)
 
 		// Generate individual func file: sdkfuncs/<group>/<method>.py
-		filePath := fmt.Sprintf("sdkfuncs/%s/%s.py", grp, sName)
+		filePath := fmt.Sprintf("sdkfuncs/%s/%s.py", grp, mName)
 		files[filePath] = writeFuncFile(fn, mName)
 	}
 
@@ -590,57 +585,6 @@ func generateRootInit(model *moldsdk.SdkModel) string {
 	b.WriteString("]\n")
 
 	return b.String()
-}
-
-func funcName(camelId string, version string) string {
-	name := strings.TrimPrefix(camelId, "sdkFunc")
-	name = strings.TrimPrefix(name, "api")
-	res := toSnakeCase(name)
-	if version != "" && !strings.HasSuffix(res, toSnakeCase(version)) {
-		res += "_" + toSnakeCase(version)
-	}
-	return res
-}
-
-func cleanApiMethodName(group, fullSnake string) string {
-	grpPrefix := strings.ToLower(group) + "_"
-	if strings.HasPrefix(strings.ToLower(fullSnake), grpPrefix) && len(fullSnake) > len(grpPrefix) {
-		return fullSnake[len(grpPrefix):]
-	}
-	return fullSnake
-}
-
-func cleanFuncMethodName(group, fullSnake string) string {
-	grpPrefix := group + "_"
-	if strings.HasPrefix(fullSnake, grpPrefix) && len(fullSnake) > len(grpPrefix) {
-		fullSnake = fullSnake[len(grpPrefix):]
-		if group != "relevance" {
-			fullSnake = strings.TrimSuffix(fullSnake, "_v1")
-		}
-	}
-	return fullSnake
-}
-
-func toSnakeCase(s string) string {
-	var result strings.Builder
-	runes := []rune(s)
-	for i := 0; i < len(runes); i++ {
-		r := runes[i]
-		if unicode.IsUpper(r) {
-			if i > 0 && (unicode.IsLower(runes[i-1]) || (i+1 < len(runes) && unicode.IsLower(runes[i+1]))) {
-				result.WriteByte('_')
-			}
-			result.WriteRune(unicode.ToLower(r))
-		} else {
-			result.WriteRune(r)
-		}
-	}
-	res := result.String()
-	res = strings.ReplaceAll(res, "-", "_")
-	for strings.Contains(res, "__") {
-		res = strings.ReplaceAll(res, "__", "_")
-	}
-	return strings.Trim(res, "_")
 }
 
 func servNameOf(api *apispecz.Api) string {

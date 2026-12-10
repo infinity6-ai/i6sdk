@@ -1,0 +1,52 @@
+package forgepygranular_test
+
+import (
+	"fmt"
+	"testing"
+
+	"github.com/infinity6-ai/gox/routez/apispecz"
+	"github.com/infinity6-ai/gox/schemaz/typeastz"
+	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepyapi"
+	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepygranular"
+	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepyschema"
+	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepysdkfunc"
+	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
+	"github.com/stretchr/testify/require"
+)
+
+func TestUnitFilePathsMatchMethodNames(t *testing.T) {
+	ctx := t.Context()
+
+	schemaParser := forgepyschema.NewSdk()
+	apiParser := apispecz.New(schemaParser)
+	sdkFuncParser := moldsdkfunc.New(schemaParser)
+
+	apis := sdkspecz.Apis()
+	parsedApis := apiParser.ParseApis(ctx, apis)
+
+	funcs := sdkspecz.Funcs()
+	parsedSdkFuncs := sdkFuncParser.ParseSdkFuncs(ctx, funcs)
+
+	files := forgepygranular.Generate(ctx, parsedApis.Apis, parsedSdkFuncs.SdkFuncs, typeastz.Typedefs{}, nil)
+
+	// Verify for every API that its generated file path equals apis/<group>/<MethodName>.py
+	for _, api := range parsedApis.Apis {
+		grp := sdkspecz.ApiGroup(api.Spec.Id)
+		if grp == "" {
+			grp = "misc"
+		}
+		expectedPath := fmt.Sprintf("apis/%s/%s.py", grp, forgepyapi.MethodName(api))
+		require.Contains(t, files, expectedPath, "API file path must match forgepyapi.MethodName")
+	}
+
+	// Verify for every SdkFunc that its generated file path equals sdkfuncs/<group>/<MethodName>.py
+	for _, fn := range parsedSdkFuncs.SdkFuncs {
+		grp := sdkspecz.FuncGroup(fn.Spec.Id)
+		if grp == "" {
+			grp = "relevance"
+		}
+		expectedPath := fmt.Sprintf("sdkfuncs/%s/%s.py", grp, forgepysdkfunc.MethodName(fn))
+		require.Contains(t, files, expectedPath, "SdkFunc file path must match forgepysdkfunc.MethodName")
+	}
+}
