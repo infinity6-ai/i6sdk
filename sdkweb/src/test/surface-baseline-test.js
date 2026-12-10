@@ -15,8 +15,7 @@
     const EXPECTED_DUMMY_METHODS = ["sampleFraction"];
 
     const EXPECTED_INGEST_METHODS = [
-        "lastBatchSummaryGet", "streamRelevanceFashionCatalog",
-        "streamRelevanceFashionEvent", "urlGet"
+        "lastBatchSummaryGet", "streamRelevanceFashionEvent", "urlGet"
     ];
 
     const EXPECTED_PIPE_METHODS = [
@@ -239,7 +238,7 @@
             assert.deepEqual(sample1, sample2);
         });
 
-        QUnit.test("All 52 API endpoints emit expected HTTP wire requests when called with samples", async function (assert) {
+        QUnit.test("All 51 API endpoints emit expected HTTP wire requests when called with samples", async function (assert) {
             mockFetch({ ok: true });
             const sdk = createTestSdk();
 
@@ -248,7 +247,7 @@
             const proto = Object.getPrototypeOf(samplesInst);
             const sampleMethods = Object.getOwnPropertyNames(proto).filter(m => m !== "constructor");
 
-            assert.strictEqual(sampleMethods.length, 52, "Exact 52 flat API endpoints exist");
+            assert.strictEqual(sampleMethods.length, 51, "Exact 51 flat API endpoints exist");
 
             const VALID_METHODS = ["GET", "POST", "DELETE", "PUT", "PATCH"];
 
@@ -277,7 +276,7 @@
                 successfulCalls++;
             }
 
-            assert.strictEqual(successfulCalls, 52, "All 52 endpoints passed request emission verification");
+            assert.strictEqual(successfulCalls, 51, "All 51 endpoints passed request emission verification");
         });
 
         QUnit.test("Direct import from sdkapis/apis/index.js conforms to Apis surface and callable contracts", async function (assert) {

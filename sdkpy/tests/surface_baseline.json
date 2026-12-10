@@ -582,30 +582,6 @@
       },
       "url": "https://decsuite.test/api/ingest/dataset//last-batch"
     },
-    "flat.ingest_stream_relevance_fashion_catalog": {
-      "json": {
-        "data": [
-          {
-            "dataset": "",
-            "id": "",
-            "inactive": false,
-            "ingested_at": "",
-            "product_id": "",
-            "sku_ds": "",
-            "sku_id": "",
-            "store_id": ""
-          }
-        ]
-      },
-      "method": "POST",
-      "opts": {
-        "labels": {
-          "flat": "1",
-          "token_types": "dataset"
-        }
-      },
-      "url": "https://decsuite.test/api/ingest/dataset//stream/relevance-fashion-catalog"
-    },
     "flat.ingest_stream_relevance_fashion_event": {
       "json": {
         "data": [
@@ -1116,30 +1092,6 @@
         "table": ""
       },
       "url": "https://decsuite.test/api/ingest/dataset//last-batch"
-    },
-    "ingest.stream_relevance_fashion_catalog": {
-      "json": {
-        "data": [
-          {
-            "dataset": "",
-            "id": "",
-            "inactive": false,
-            "ingested_at": "",
-            "product_id": "",
-            "sku_ds": "",
-            "sku_id": "",
-            "store_id": ""
-          }
-        ]
-      },
-      "method": "POST",
-      "opts": {
-        "labels": {
-          "test_opt": "1",
-          "token_types": "dataset"
-        }
-      },
-      "url": "https://decsuite.test/api/ingest/dataset//stream/relevance-fashion-catalog"
     },
     "ingest.stream_relevance_fashion_event": {
       "json": {
@@ -1701,10 +1653,6 @@
           "doc": "Sample request for ingest_last_batch_summary_get.",
           "signature": "(self) -> 'Dict[str, Any]'"
         },
-        "ingest_stream_relevance_fashion_catalog": {
-          "doc": "Sample request for ingest_stream_relevance_fashion_catalog.",
-          "signature": "(self) -> 'Dict[str, Any]'"
-        },
         "ingest_stream_relevance_fashion_event": {
           "doc": "Sample request for ingest_stream_relevance_fashion_event.",
           "signature": "(self) -> 'Dict[str, Any]'"
@@ -1913,10 +1861,6 @@
         "ingest_last_batch_summary_get": {
           "doc": "Get Last Successful Ingestion Data Summary\n\n        Returns the date of ingestion, rows count and distinct and null columns count.\n\n        :param req: apiIngestLastBatchSummaryGetReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiIngestLastBatchSummaryGetRespPayload.",
           "signature": "(self, req: 'Optional[Union[apiIngestLastBatchSummaryGetReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiIngestLastBatchSummaryGetRespPayload]'"
-        },
-        "ingest_stream_relevance_fashion_catalog": {
-          "doc": "Ingest Relevance Fashion Catalog Stream\n\n        Ingests a batch of catalog items into the dataset catalog table.\n\n        :param req: apiIngestStreamRelevanceFashionCatalogReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiIngestStreamRelevanceFashionCatalogRespPayload.",
-          "signature": "(self, req: 'Optional[Union[apiIngestStreamRelevanceFashionCatalogReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiIngestStreamRelevanceFashionCatalogRespPayload]'"
         },
         "ingest_stream_relevance_fashion_event": {
           "doc": "Ingest Relevance Fashion Event Stream\n\n        Ingests a batch of telemetry events into the dataset event table.\n\n        :param req: apiIngestStreamRelevanceFashionEventReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiIngestStreamRelevanceFashionEventRespPayload.",
@@ -2402,10 +2346,6 @@
           "doc": "Sample request for last_batch_summary_get.",
           "signature": "(self) -> 'Dict[str, Any]'"
         },
-        "stream_relevance_fashion_catalog": {
-          "doc": "Sample request for stream_relevance_fashion_catalog.",
-          "signature": "(self) -> 'Dict[str, Any]'"
-        },
         "stream_relevance_fashion_event": {
           "doc": "Sample request for stream_relevance_fashion_event.",
           "signature": "(self) -> 'Dict[str, Any]'"
@@ -2422,10 +2362,6 @@
         "last_batch_summary_get": {
           "doc": "Get Last Successful Ingestion Data Summary\n\n        Returns the date of ingestion, rows count and distinct and null columns count.\n\n        :param req: apiIngestLastBatchSummaryGetReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiIngestLastBatchSummaryGetRespPayload.",
           "signature": "(self, req: 'Optional[Union[apiIngestLastBatchSummaryGetReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiIngestLastBatchSummaryGetRespPayload]'"
-        },
-        "stream_relevance_fashion_catalog": {
-          "doc": "Ingest Relevance Fashion Catalog Stream\n\n        Ingests a batch of catalog items into the dataset catalog table.\n\n        :param req: apiIngestStreamRelevanceFashionCatalogReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiIngestStreamRelevanceFashionCatalogRespPayload.",
-          "signature": "(self, req: 'Optional[Union[apiIngestStreamRelevanceFashionCatalogReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiIngestStreamRelevanceFashionCatalogRespPayload]'"
         },
         "stream_relevance_fashion_event": {
           "doc": "Ingest Relevance Fashion Event Stream\n\n        Ingests a batch of telemetry events into the dataset event table.\n\n        :param req: apiIngestStreamRelevanceFashionEventReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiIngestStreamRelevanceFashionEventRespPayload.",
@@ -3093,12 +3029,6 @@
       "apiIngestLastBatchSummaryGetResp",
       "apiIngestLastBatchSummaryGetRespPayload",
       "apiIngestLastBatchSummaryGetRespPayloadColumnSummariesElement",
-      "apiIngestStreamRelevanceFashionCatalogParams",
-      "apiIngestStreamRelevanceFashionCatalogReq",
-      "apiIngestStreamRelevanceFashionCatalogReqPayload",
-      "apiIngestStreamRelevanceFashionCatalogReqPayloadDataElement",
-      "apiIngestStreamRelevanceFashionCatalogResp",
-      "apiIngestStreamRelevanceFashionCatalogRespPayload",
       "apiIngestStreamRelevanceFashionEventParams",
       "apiIngestStreamRelevanceFashionEventReq",
       "apiIngestStreamRelevanceFashionEventReqPayload",
@@ -3575,12 +3505,6 @@
       "apiIngestLastBatchSummaryGetResp",
       "apiIngestLastBatchSummaryGetRespPayload",
       "apiIngestLastBatchSummaryGetRespPayloadColumnSummariesElement",
-      "apiIngestStreamRelevanceFashionCatalogParams",
-      "apiIngestStreamRelevanceFashionCatalogReq",
-      "apiIngestStreamRelevanceFashionCatalogReqPayload",
-      "apiIngestStreamRelevanceFashionCatalogReqPayloadDataElement",
-      "apiIngestStreamRelevanceFashionCatalogResp",
-      "apiIngestStreamRelevanceFashionCatalogRespPayload",
       "apiIngestStreamRelevanceFashionEventParams",
       "apiIngestStreamRelevanceFashionEventReq",
       "apiIngestStreamRelevanceFashionEventReqPayload",
@@ -4056,12 +3980,6 @@
       "apiIngestLastBatchSummaryGetResp",
       "apiIngestLastBatchSummaryGetRespPayload",
       "apiIngestLastBatchSummaryGetRespPayloadColumnSummariesElement",
-      "apiIngestStreamRelevanceFashionCatalogParams",
-      "apiIngestStreamRelevanceFashionCatalogReq",
-      "apiIngestStreamRelevanceFashionCatalogReqPayload",
-      "apiIngestStreamRelevanceFashionCatalogReqPayloadDataElement",
-      "apiIngestStreamRelevanceFashionCatalogResp",
-      "apiIngestStreamRelevanceFashionCatalogRespPayload",
       "apiIngestStreamRelevanceFashionEventParams",
       "apiIngestStreamRelevanceFashionEventReq",
       "apiIngestStreamRelevanceFashionEventReqPayload",
@@ -4521,12 +4439,6 @@
       "apiIngestLastBatchSummaryGetResp",
       "apiIngestLastBatchSummaryGetRespPayload",
       "apiIngestLastBatchSummaryGetRespPayloadColumnSummariesElement",
-      "apiIngestStreamRelevanceFashionCatalogParams",
-      "apiIngestStreamRelevanceFashionCatalogReq",
-      "apiIngestStreamRelevanceFashionCatalogReqPayload",
-      "apiIngestStreamRelevanceFashionCatalogReqPayloadDataElement",
-      "apiIngestStreamRelevanceFashionCatalogResp",
-      "apiIngestStreamRelevanceFashionCatalogRespPayload",
       "apiIngestStreamRelevanceFashionEventParams",
       "apiIngestStreamRelevanceFashionEventReq",
       "apiIngestStreamRelevanceFashionEventReqPayload",
