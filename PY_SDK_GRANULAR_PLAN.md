@@ -108,7 +108,7 @@ Every step must pass the complete verification gate (**GATE**) before moving to 
 
 ### Phase 1: Foundation & Baseline Safety Net
 
-- [ ] **Step 0: Surface Snapshot Harness**
+- [x] **Step 0: Surface Snapshot Harness**
   - Implement `sdkpy/tests/surface_snapshot.py`:
     - Record `sdkapis.__all__` and exported symbols.
     - Record signatures (`inspect.signature`) and docstrings for all classes and methods in `Apis`, `ApiSamples`, `SdkFuncs`, `FuncSamples`, and group classes.
