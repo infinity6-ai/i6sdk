@@ -87,7 +87,10 @@ func ReleaseDoFinish(r *execllel.Runner, repoDir string, version string) error {
 
 	// 8. Fast-forward local and remote 'next' branch to match 'main'
 	if execz.Cmd("git", "show-ref", "--verify", "--quiet", "refs/heads/next").Dir(repoDir).Run().IsSuccess() {
-		execz.Cmd("git", "branch", "-f", "next", "main").Dir(repoDir).Run()
+		branchRes := execz.Cmd("git", "branch", "-f", "next", "main").Dir(repoDir).Capture().Run()
+		if !branchRes.IsSuccess() {
+			return fmt.Errorf("failed fast-forwarding local next branch: %w (output: %s)", branchRes.Err, branchRes.StdoutString()+" "+branchRes.StderrString())
+		}
 	}
 
 	r.Push(r.Command("id:release:push-next", "git", "push", "origin", "main:next").
@@ -204,7 +207,10 @@ func ReleaseGithubEdge(r *execllel.Runner, repoDir string) error {
 	}
 
 	// Release already exists: update notes and upload assets with --clobber
-	_ = execz.Cmd("gh", "release", "edit", "edge", "--notes", fmt.Sprintf("Continuous development build from main (%s)", time.Now().UTC().Format(time.RFC3339))).Dir(repoDir).Run()
+	editRes := execz.Cmd("gh", "release", "edit", "edge", "--notes", fmt.Sprintf("Continuous development build from main (%s)", time.Now().UTC().Format(time.RFC3339))).Dir(repoDir).Capture().Run()
+	if !editRes.IsSuccess() {
+		return fmt.Errorf("gh release edit edge failed: %w (output: %s)", editRes.Err, editRes.StdoutString()+" "+editRes.StderrString())
+	}
 
 	uploadArgs := append([]string{"release", "upload", "edge", "--clobber"}, assets...)
 	res := execz.Cmd("gh", uploadArgs...).Dir(repoDir).Capture().Run()

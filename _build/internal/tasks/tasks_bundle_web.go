@@ -125,7 +125,7 @@ func BundleSdkWeb(r *execllel.Runner, repoDir string, version string, isEdge boo
 	}
 
 	sdkwebDist := filepath.Join(sdkwebDir, "dist")
-	_ = os.RemoveAll(sdkwebDist)
+	must.Must(os.RemoveAll(sdkwebDist))
 	must.Must(os.MkdirAll(sdkwebDist, 0o755))
 
 	// 1. Emit types with npx tsc
@@ -137,28 +137,32 @@ func BundleSdkWeb(r *execllel.Runner, repoDir string, version string, isEdge boo
 	must.Must(os.MkdirAll(bundleDir, 0o755))
 
 	var dtsContent []byte
-	_ = filepath.Walk(typesDir, func(path string, info os.FileInfo, err error) error {
-		if err == nil && !info.IsDir() && strings.HasSuffix(path, ".d.ts") {
-			data, err := os.ReadFile(path)
-			if err == nil {
-				dtsContent = append(dtsContent, data...)
-				dtsContent = append(dtsContent, '\n')
-			}
+	must.Must(filepath.Walk(typesDir, func(path string, info os.FileInfo, err error) error {
+		if err != nil {
+			return err
+		}
+		if !info.IsDir() && strings.HasSuffix(path, ".d.ts") {
+			data := must.Must1(os.ReadFile(path))
+			dtsContent = append(dtsContent, data...)
+			dtsContent = append(dtsContent, '\n')
 		}
 		return nil
-	})
+	}))
 	must.Must(os.WriteFile(filepath.Join(bundleDir, "i6sdkweb.d.ts"), dtsContent, 0o644))
 
 	// 3. Find all JS files in src/main
 	srcMainDir := filepath.Join(sdkwebDir, "src", "main")
 	var jsFiles []string
-	_ = filepath.Walk(srcMainDir, func(path string, info os.FileInfo, err error) error {
-		if err == nil && !info.IsDir() && strings.HasSuffix(path, ".js") {
-			rel, _ := filepath.Rel(sdkwebDir, path)
+	must.Must(filepath.Walk(srcMainDir, func(path string, info os.FileInfo, err error) error {
+		if err != nil {
+			return err
+		}
+		if !info.IsDir() && strings.HasSuffix(path, ".js") {
+			rel := must.Must1(filepath.Rel(sdkwebDir, path))
 			jsFiles = append(jsFiles, rel)
 		}
 		return nil
-	})
+	}))
 	sort.Strings(jsFiles)
 
 	// 4. Build bundles and modules via esbuild in parallel

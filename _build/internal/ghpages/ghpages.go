@@ -174,7 +174,9 @@ func Publish(opts Options) error {
 	}
 	for _, ic := range installCandidates {
 		if _, err := os.Stat(ic); err == nil {
-			_ = CopyFile(ic, filepath.Join(tmpDir, "install.sh"))
+			if err := CopyFile(ic, filepath.Join(tmpDir, "install.sh")); err != nil {
+				return fmt.Errorf("failed copying install.sh to gh-pages: %w", err)
+			}
 			break
 		}
 	}
@@ -184,8 +186,12 @@ func Publish(opts Options) error {
 		targetReleaseDir := filepath.Join(tmpDir, "release")
 
 		// Purge i6 and sdkpy from gh-pages (only sdkweb is served via gh-pages CDN)
-		_ = os.RemoveAll(filepath.Join(targetReleaseDir, "i6"))
-		_ = os.RemoveAll(filepath.Join(targetReleaseDir, "sdkpy"))
+		if err := os.RemoveAll(filepath.Join(targetReleaseDir, "i6")); err != nil && !os.IsNotExist(err) {
+			return fmt.Errorf("failed purging release/i6: %w", err)
+		}
+		if err := os.RemoveAll(filepath.Join(targetReleaseDir, "sdkpy")); err != nil && !os.IsNotExist(err) {
+			return fmt.Errorf("failed purging release/sdkpy: %w", err)
+		}
 
 		// Purge any lingering .tar.gz archives from sdkweb in gh-pages
 		for _, ch := range []string{"latest", "edge"} {
@@ -193,7 +199,9 @@ func Publish(opts Options) error {
 			if entries, err := os.ReadDir(sdkwebChDir); err == nil {
 				for _, e := range entries {
 					if !e.IsDir() && strings.HasSuffix(e.Name(), ".tar.gz") {
-						_ = os.Remove(filepath.Join(sdkwebChDir, e.Name()))
+						if err := os.Remove(filepath.Join(sdkwebChDir, e.Name())); err != nil && !os.IsNotExist(err) {
+							return fmt.Errorf("failed removing .tar.gz from %s: %w", sdkwebChDir, err)
+						}
 					}
 				}
 			}
@@ -209,7 +217,9 @@ func Publish(opts Options) error {
 				if subEntries, err := os.ReadDir(compDir); err == nil {
 					for _, se := range subEntries {
 						if se.IsDir() && strings.HasPrefix(se.Name(), "v") {
-							_ = os.RemoveAll(filepath.Join(compDir, se.Name()))
+							if err := os.RemoveAll(filepath.Join(compDir, se.Name())); err != nil && !os.IsNotExist(err) {
+								return fmt.Errorf("failed removing legacy version dir %s: %w", se.Name(), err)
+							}
 						}
 					}
 				}
@@ -232,7 +242,9 @@ func Publish(opts Options) error {
 					if !tg.IsDir() {
 						continue
 					}
-					_ = os.RemoveAll(filepath.Join(targetReleaseDir, dc.Name(), tg.Name()))
+					if err := os.RemoveAll(filepath.Join(targetReleaseDir, dc.Name(), tg.Name())); err != nil && !os.IsNotExist(err) {
+						return fmt.Errorf("failed clearing target channel dir: %w", err)
+					}
 				}
 			}
 		}

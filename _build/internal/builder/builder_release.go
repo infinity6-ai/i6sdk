@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/infinity6-ai/execllel/execllel"
+	"github.com/infinity6-ai/execllel/must"
 	"github.com/infinity6-ai/execllel/pipellel"
 	"github.com/infinity6-ai/execllel/pipellel/pipellelcmd"
 	"github.com/infinity6-ai/i6sdk/_build/internal/ghpages"
@@ -42,7 +43,7 @@ func registerRelease(hub *pipellel.Hub, repoDir string, cc *compsContext) {
 	var releaseDropArgs []string
 	hub.PipeV("release-drop", func(ctx context.Context, r *execllel.Runner) {
 		for _, v := range releaseDropArgs {
-			_ = tasks.ReleaseDrop(r, repoDir, v)
+			must.Must(tasks.ReleaseDrop(r, repoDir, v))
 		}
 	}).WithArgs(&releaseDropArgs, pipellelcmd.MinimumNArgs(1)).
 		WithGroup(releaseGroup).

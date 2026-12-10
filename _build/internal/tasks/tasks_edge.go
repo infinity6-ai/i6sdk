@@ -107,7 +107,10 @@ func ReleaseEdge(r *execllel.Runner, repoDir string) error {
 
 	// 7. Fast-forward local and remote 'next' branch to match 'main'
 	if execz.Cmd("git", "show-ref", "--verify", "--quiet", "refs/heads/next").Dir(repoDir).Run().IsSuccess() {
-		execz.Cmd("git", "branch", "-f", "next", "main").Dir(repoDir).Run()
+		branchRes := execz.Cmd("git", "branch", "-f", "next", "main").Dir(repoDir).Capture().Run()
+		if !branchRes.IsSuccess() {
+			return fmt.Errorf("failed fast-forwarding local next branch: %w (output: %s)", branchRes.Err, branchRes.StdoutString()+" "+branchRes.StderrString())
+		}
 	}
 
 	r.Push(r.Command("id:edge:push-next", "git", "push", "origin", "main:next").

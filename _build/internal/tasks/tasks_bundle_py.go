@@ -64,7 +64,7 @@ func BundleSdkPy(r *execllel.Runner, repoDir string, version string, isEdge bool
 
 	// Stage into sdkpy/dist
 	sdkpyDist := filepath.Join(repoDir, "sdkpy", "dist")
-	_ = os.RemoveAll(sdkpyDist)
+	must.Must(os.RemoveAll(sdkpyDist))
 	must.Must(os.MkdirAll(sdkpyDist, 0o755))
 	must.Must(copyDirFiles(stageDir, sdkpyDist))
 

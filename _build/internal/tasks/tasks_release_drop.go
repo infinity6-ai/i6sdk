@@ -51,17 +51,30 @@ func ReleaseDrop(r *execllel.Runner, repoDir string, version string) error {
 				}
 
 				if changed {
-					_ = ghpages.GenerateIndexes(tmpClone, repoDir)
-					execz.Cmd("git", "add", "-A").Dir(tmpClone).Env("GIT_SSH_COMMAND", "ssh").Run()
+					if err := ghpages.GenerateIndexes(tmpClone, repoDir); err != nil {
+						return fmt.Errorf("failed generating indexes during release drop: %w", err)
+					}
+					addRes := execz.Cmd("git", "add", "-A").Dir(tmpClone).Env("GIT_SSH_COMMAND", "ssh").Capture().Run()
+					if !addRes.IsSuccess() {
+						return fmt.Errorf("git add failed in release drop: %w", addRes.Err)
+					}
 					treeRes := execz.Cmd("git", "write-tree").Dir(tmpClone).CaptureStdoutOnly().Run()
-					if treeRes.IsSuccess() {
-						treeHash := strings.TrimSpace(treeRes.StdoutString())
-						commitRes := execz.Cmd("git", "commit-tree", treeHash, "-m", fmt.Sprintf("drop release: %s", version)).Dir(tmpClone).CaptureStdoutOnly().Run()
-						if commitRes.IsSuccess() {
-							commitHash := strings.TrimSpace(commitRes.StdoutString())
-							execz.Cmd("git", "update-ref", "refs/heads/gh-pages", commitHash).Dir(tmpClone).Run()
-							execz.Cmd("git", "push", "-f", "origin", "gh-pages:refs/heads/gh-pages").Dir(tmpClone).Env("GIT_SSH_COMMAND", "ssh").Run()
-						}
+					if !treeRes.IsSuccess() {
+						return fmt.Errorf("git write-tree failed in release drop: %w", treeRes.Err)
+					}
+					treeHash := strings.TrimSpace(treeRes.StdoutString())
+					commitRes := execz.Cmd("git", "commit-tree", treeHash, "-m", fmt.Sprintf("drop release: %s", version)).Dir(tmpClone).CaptureStdoutOnly().Run()
+					if !commitRes.IsSuccess() {
+						return fmt.Errorf("git commit-tree failed in release drop: %w", commitRes.Err)
+					}
+					commitHash := strings.TrimSpace(commitRes.StdoutString())
+					updateRes := execz.Cmd("git", "update-ref", "refs/heads/gh-pages", commitHash).Dir(tmpClone).Capture().Run()
+					if !updateRes.IsSuccess() {
+						return fmt.Errorf("git update-ref failed in release drop: %w", updateRes.Err)
+					}
+					pushRes := execz.Cmd("git", "push", "-f", "origin", "gh-pages:refs/heads/gh-pages").Dir(tmpClone).Env("GIT_SSH_COMMAND", "ssh").Capture().Run()
+					if !pushRes.IsSuccess() {
+						return fmt.Errorf("git push failed in release drop: %w (output: %s)", pushRes.Err, pushRes.StdoutString()+" "+pushRes.StderrString())
 					}
 				}
 			}
@@ -89,11 +102,23 @@ func ReleaseDrop(r *execllel.Runner, repoDir string, version string) error {
 		}
 		if len(remoteTags) > 0 {
 			delArgs := append([]string{"-C", repoDir, "push", "origin", "--delete"}, remoteTags...)
-			execz.Cmd("git", delArgs...).Env("GIT_SSH_COMMAND", "ssh").Run()
+			delRes := execz.Cmd("git", delArgs...).Env("GIT_SSH_COMMAND", "ssh").Capture().Run()
+			if !delRes.IsSuccess() {
+				return fmt.Errorf("failed deleting remote tags on origin: %w (output: %s)", delRes.Err, delRes.StdoutString()+" "+delRes.StderrString())
+			}
 		}
 	}
 
-	// 4. Clean local Go module cache
+	// 4. Delete GitHub Release if exists
+	viewRes := execz.Cmd("gh", "release", "view", version).Dir(repoDir).Capture().Run()
+	if viewRes.IsSuccess() {
+		delRelRes := execz.Cmd("gh", "release", "delete", version, "--yes").Dir(repoDir).Capture().Run()
+		if !delRelRes.IsSuccess() {
+			return fmt.Errorf("failed deleting GitHub Release %s: %w", version, delRelRes.Err)
+		}
+	}
+
+	// 5. Clean local Go module cache
 	gopath := os.Getenv("GOPATH")
 	if gopath == "" {
 		home, _ := os.UserHomeDir()

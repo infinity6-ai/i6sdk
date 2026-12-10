@@ -62,7 +62,7 @@ func BundleCli(r *execllel.Runner, repoDir string, version string, isEdge bool) 
 	cliDir := filepath.Join(repoDir, "i6cli")
 	distDir := filepath.Join(cliDir, "dist")
 
-	_ = os.RemoveAll(distDir)
+	must.Must(os.RemoveAll(distDir))
 	must.Must(os.MkdirAll(distDir, 0o755))
 
 	stageDir := must.Must1(os.MkdirTemp("", "i6cli-build-*"))

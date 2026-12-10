@@ -1,6 +1,7 @@
 package tasks
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 
@@ -17,8 +18,12 @@ func WorkInit(r *execllel.Runner, repoDir string, compNames ...string) {
 		compNames = comps.Names()
 	}
 
-	_ = os.Remove(filepath.Join(repoDir, "go.work"))
-	_ = os.Remove(filepath.Join(repoDir, "go.work.sum"))
+	if err := os.Remove(filepath.Join(repoDir, "go.work")); err != nil && !os.IsNotExist(err) {
+		panic(fmt.Errorf("failed removing go.work: %w", err))
+	}
+	if err := os.Remove(filepath.Join(repoDir, "go.work.sum")); err != nil && !os.IsNotExist(err) {
+		panic(fmt.Errorf("failed removing go.work.sum: %w", err))
+	}
 
 	args := []string{"go", "work", "init", "."}
 	for _, name := range compNames {
