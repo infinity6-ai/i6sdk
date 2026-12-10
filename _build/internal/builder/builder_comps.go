@@ -71,13 +71,28 @@ func registerComps(hub *pipellel.Hub, repoDir string) *compsContext {
 	// Wire inter-component update dependencies based on topological DAG
 	for _, c := range comps.All() {
 		uPipe := cc.updatePipes[c.Name]
-		lrPipe := cc.localReleasePipes[c.Name]
 		for _, dep := range c.Deps {
 			if depPipe, ok := cc.updatePipes[dep]; ok {
 				uPipe.DependsOn(depPipe)
 			}
+		}
+	}
+
+	// Wire component local-release pipes strictly sequentially in topological order.
+	// This prevents concurrent git commits, index.lock contention during local git module tidy,
+	// and non-deterministic commit history across sibling components.
+	allComps := comps.All()
+	for i, c := range allComps {
+		lrPipe := cc.localReleasePipes[c.Name]
+		for _, dep := range c.Deps {
 			if depLrPipe, ok := cc.localReleasePipes[dep]; ok {
 				lrPipe.DependsOn(depLrPipe)
+			}
+		}
+		if i > 0 {
+			prevComp := allComps[i-1]
+			if prevLrPipe, ok := cc.localReleasePipes[prevComp.Name]; ok {
+				lrPipe.DependsOn(prevLrPipe)
 			}
 		}
 	}
