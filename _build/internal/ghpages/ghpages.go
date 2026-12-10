@@ -187,6 +187,18 @@ func Publish(opts Options) error {
 		_ = os.RemoveAll(filepath.Join(targetReleaseDir, "i6"))
 		_ = os.RemoveAll(filepath.Join(targetReleaseDir, "sdkpy"))
 
+		// Purge any lingering .tar.gz archives from sdkweb in gh-pages
+		for _, ch := range []string{"latest", "edge"} {
+			sdkwebChDir := filepath.Join(targetReleaseDir, "sdkweb", ch)
+			if entries, err := os.ReadDir(sdkwebChDir); err == nil {
+				for _, e := range entries {
+					if !e.IsDir() && strings.HasSuffix(e.Name(), ".tar.gz") {
+						_ = os.Remove(filepath.Join(sdkwebChDir, e.Name()))
+					}
+				}
+			}
+		}
+
 		// Remove any legacy versioned directories across all components (only latest and edge are permitted in gh-pages)
 		if compEntries, err := os.ReadDir(targetReleaseDir); err == nil {
 			for _, ce := range compEntries {

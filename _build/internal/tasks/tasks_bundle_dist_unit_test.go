@@ -73,7 +73,8 @@ version = "0.0.1"
 	require.FileExists(t, filepath.Join(tmpDir, "sdkpy", "dist", "mypkg-0.9.9-py3-none-any.whl"))
 	require.NoDirExists(t, filepath.Join(tmpDir, "dist", "sdkpy"))
 
-	// Verify sdkweb artifacts in dist/sdkweb/latest (for gh-pages browser CDN)
+	// Verify sdkweb artifacts in dist/sdkweb/latest (for gh-pages browser CDN) have NO tarballs
 	require.NoDirExists(t, filepath.Join(tmpDir, "dist", "sdkweb", "v0.9.9"))
-	require.FileExists(t, filepath.Join(tmpDir, "dist", "sdkweb", "latest", "i6sdkweb-latest.tar.gz"))
+	require.NoFileExists(t, filepath.Join(tmpDir, "dist", "sdkweb", "latest", "i6sdkweb-latest.tar.gz"))
+	require.FileExists(t, filepath.Join(tmpDir, "dist", "sdkweb", "latest", "bundle", "i6sdkweb.js"))
 }

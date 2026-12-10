@@ -155,7 +155,7 @@ func TestUnitGhPagesPublish(t *testing.T) {
 		distDir := filepath.Join(workDir, "dist")
 		newSdkwebLatest := filepath.Join(distDir, "sdkweb", "latest")
 		require.NoError(t, os.MkdirAll(newSdkwebLatest, 0o755))
-		require.NoError(t, os.WriteFile(filepath.Join(newSdkwebLatest, "i6sdkweb-latest.tar.gz"), []byte("newweb"), 0o644))
+		require.NoError(t, os.WriteFile(filepath.Join(newSdkwebLatest, "bundle.js"), []byte("newweb"), 0o644))
 
 		opts := Options{
 			RootDir:   workDir,
@@ -179,8 +179,9 @@ func TestUnitGhPagesPublish(t *testing.T) {
 		// Verify legacy sdkweb version folders were pruned
 		require.NoDirExists(t, filepath.Join(inspectDir, "release", "sdkweb", "v0.0.48"))
 
-		// Verify sdkweb latest exists
-		require.FileExists(t, filepath.Join(inspectDir, "release", "sdkweb", "latest", "i6sdkweb-latest.tar.gz"))
+		// Verify sdkweb latest exists and has no tar.gz
+		require.FileExists(t, filepath.Join(inspectDir, "release", "sdkweb", "latest", "bundle.js"))
+		require.NoFileExists(t, filepath.Join(inspectDir, "release", "sdkweb", "latest", "i6sdkweb-latest.tar.gz"))
 
 		// Verify single 0-parent commit
 		countOut, err := exec.Command("git", "-C", inspectDir, "rev-list", "--count", "HEAD").Output()

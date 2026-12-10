@@ -59,23 +59,40 @@ func ReleaseDoFinish(r *execllel.Runner, repoDir string, version string) error {
 		return fmt.Errorf("failed pushing release to origin: %w", err)
 	}
 
-	// 3. Multi-language bundling
+	// 3. Multi-language bundling (latest)
 	BundleDist(r, repoDir, version, false)
 
-	// 4. Deploy to GitHub Pages (rolling channels only)
+	// 4. Create / Upload GitHub Release with versioned assets
+	if err := ReleaseGithub(r, repoDir, version); err != nil {
+		return fmt.Errorf("failed publishing GitHub Release %s: %w", version, err)
+	}
+
+	// 5. Multi-language bundling (edge)
+	BundleDist(r, repoDir, version, true)
+
+	// 6. Deploy rolling channels (latest and edge) to GitHub Pages
 	opts := ghpages.Options{
 		RootDir:  repoDir,
 		Version:  version,
-		Channels: []string{"latest"},
+		Channels: []string{"latest", "edge"},
 	}
 	if err := ghpages.Publish(opts); err != nil {
 		return fmt.Errorf("failed publishing release to gh-pages: %w", err)
 	}
 
-	// 5. Create / Upload GitHub Release with versioned assets
-	if err := ReleaseGithub(r, repoDir, version); err != nil {
-		return fmt.Errorf("failed publishing GitHub Release %s: %w", version, err)
+	// 7. Update eternal 'edge' GitHub Pre-release
+	if err := ReleaseGithubEdge(r, repoDir); err != nil {
+		return fmt.Errorf("failed updating GitHub Release edge: %w", err)
 	}
+
+	// 8. Fast-forward local and remote 'next' branch to match 'main'
+	if execz.Cmd("git", "show-ref", "--verify", "--quiet", "refs/heads/next").Dir(repoDir).Run().IsSuccess() {
+		execz.Cmd("git", "branch", "-f", "next", "main").Dir(repoDir).Run()
+	}
+
+	r.Push(r.Command("id:release:push-next", "git", "push", "origin", "main:next").
+		WithDir(repoDir).
+		WithEnv("GIT_SSH_COMMAND=ssh")).MustWait()
 
 	return nil
 }

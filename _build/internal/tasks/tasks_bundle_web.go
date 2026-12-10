@@ -176,25 +176,39 @@ func BundleSdkWeb(r *execllel.Runner, repoDir string, version string, isEdge boo
 	r.MustWait()
 
 	// 5. Stage distribution outputs
+	tmpArchiveDir := must.Must1(os.MkdirTemp("", "i6sdkweb-archive-*"))
+	defer os.RemoveAll(tmpArchiveDir)
+
 	tarName := fmt.Sprintf("i6sdkweb-%s.tar.gz", webVer)
+	tmpTarPath := filepath.Join(tmpArchiveDir, tarName)
+	must.Must(archiveDirTarGz(sdkwebDist, tmpTarPath))
+
+	// Copy tarball into sdkweb/dist for GitHub Releases upload
+	must.Must(copyFile(tmpTarPath, filepath.Join(sdkwebDist, tarName)))
+
 	if isEdge {
 		edgeDir := filepath.Join(repoDir, "dist", "sdkweb", "edge")
 		_ = os.RemoveAll(edgeDir)
 		must.Must(os.MkdirAll(edgeDir, 0o755))
 		must.Must(copyDirAll(sdkwebDist, edgeDir))
+		for _, e := range must.Must1(os.ReadDir(edgeDir)) {
+			if strings.HasSuffix(e.Name(), ".tar.gz") {
+				_ = os.Remove(filepath.Join(edgeDir, e.Name()))
+			}
+		}
 
-		edgeTarPath := filepath.Join(edgeDir, "i6sdkweb-edge.tar.gz")
-		must.Must(archiveDirTarGz(sdkwebDist, edgeTarPath))
+		must.Must(copyFile(tmpTarPath, filepath.Join(sdkwebDist, "i6sdkweb-edge.tar.gz")))
 	} else {
 		latestDir := filepath.Join(repoDir, "dist", "sdkweb", "latest")
 		_ = os.RemoveAll(latestDir)
 		must.Must(os.MkdirAll(latestDir, 0o755))
 
+		// Copy CDN web assets (bundle/, module/, module-min/, types/) to dist/sdkweb/latest
 		must.Must(copyDirAll(sdkwebDist, latestDir))
-
-		tarPath := filepath.Join(latestDir, tarName)
-		must.Must(archiveDirTarGz(sdkwebDist, tarPath))
-		must.Must(copyFile(tarPath, filepath.Join(latestDir, "i6sdkweb-latest.tar.gz")))
-		must.Must(copyFile(tarPath, filepath.Join(sdkwebDist, tarName)))
+		for _, e := range must.Must1(os.ReadDir(latestDir)) {
+			if strings.HasSuffix(e.Name(), ".tar.gz") {
+				_ = os.Remove(filepath.Join(latestDir, e.Name()))
+			}
+		}
 	}
 }

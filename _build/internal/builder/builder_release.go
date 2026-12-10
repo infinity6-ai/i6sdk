@@ -115,6 +115,14 @@ func registerRelease(hub *pipellel.Hub, repoDir string, cc *compsContext) {
 		WithCmd("github").
 		WithDesc("Publish current distribution artifacts to GitHub Release for current version")
 
+	hub.PipeV("release-github-edge", func(ctx context.Context, r *execllel.Runner) {
+		if err := tasks.ReleaseGithubEdge(r, repoDir); err != nil {
+			panic(err)
+		}
+	}).WithGroup(releaseGroup).
+		WithCmd("github-edge").
+		WithDesc("Publish current edge distribution artifacts to GitHub Pre-release edge")
+
 	var releaseLocalArgs []string
 	hub.PipeV("release-local", func(ctx context.Context, r *execllel.Runner) {
 		ver := versioninc.MustCurrentVersion(repoDir)

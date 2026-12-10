@@ -156,10 +156,10 @@ func TestUnitTasksBundleSdkWeb(t *testing.T) {
 		// Verify no versioned directory created in dist/sdkweb (latest and edge only)
 		require.NoDirExists(t, filepath.Join(tmpDir, "dist", "sdkweb", "v0.0.99"))
 
-		// Verify dist/sdkweb/latest
+		// Verify dist/sdkweb/latest has web assets and NO tarballs (tarballs are for GitHub Releases only)
 		latestDir := filepath.Join(tmpDir, "dist", "sdkweb", "latest")
-		require.FileExists(t, filepath.Join(latestDir, "i6sdkweb-latest.tar.gz"))
-		require.FileExists(t, filepath.Join(latestDir, "i6sdkweb-0.0.99.tar.gz"))
+		require.NoFileExists(t, filepath.Join(latestDir, "i6sdkweb-latest.tar.gz"))
+		require.NoFileExists(t, filepath.Join(latestDir, "i6sdkweb-0.0.99.tar.gz"))
 		require.FileExists(t, filepath.Join(latestDir, "bundle", "i6sdkweb.js"))
 	})
 
@@ -169,7 +169,8 @@ func TestUnitTasksBundleSdkWeb(t *testing.T) {
 		})
 
 		edgeDir := filepath.Join(tmpDir, "dist", "sdkweb", "edge")
-		require.FileExists(t, filepath.Join(edgeDir, "i6sdkweb-edge.tar.gz"))
+		require.NoFileExists(t, filepath.Join(edgeDir, "i6sdkweb-edge.tar.gz"))
 		require.FileExists(t, filepath.Join(edgeDir, "bundle", "i6sdkweb.js"))
+		require.FileExists(t, filepath.Join(tmpSdkWeb, "dist", "i6sdkweb-edge.tar.gz"))
 	})
 }
