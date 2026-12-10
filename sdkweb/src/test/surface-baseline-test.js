@@ -321,6 +321,51 @@
             assert.strictEqual(capturedOpts.url, "https://decsuite.test/api/ds/dataset/modular-ds/portal");
         });
 
+        QUnit.test("Direct import from sdkapis/sdkfuncs/index.js conforms to SdkFuncs surface and callable contracts", async function (assert) {
+            const { SdkFuncs, FuncSamples, RelevanceFuncs } = await import("../main/sdkapis/sdkfuncs/index.js");
+
+            assert.strictEqual(typeof SdkFuncs, "function", "SdkFuncs class exported");
+            assert.strictEqual(typeof FuncSamples, "function", "FuncSamples class exported");
+            assert.strictEqual(typeof RelevanceFuncs, "function", "RelevanceFuncs class exported");
+
+            let capturedRun = null;
+            let capturedSelect = null;
+            const mockServices = {
+                infer: () => ({
+                    run: async (opts) => {
+                        capturedRun = opts;
+                        return { rec_id: "rec-123", results: [] };
+                    },
+                    selectResults: async (opts) => {
+                        capturedSelect = opts;
+                        return { results: [] };
+                    }
+                })
+            };
+
+            const funcs = new SdkFuncs(mockServices);
+
+            // Test 1: callable dual syntax on modular group
+            assert.strictEqual(typeof funcs.relevance, "function", "funcs.relevance is callable");
+            assert.strictEqual(typeof funcs.relevance.fashionFbtV1, "function", "property access works");
+            assert.strictEqual(typeof funcs.relevance().fashionFbtV1, "function", "invocation access works");
+
+            // Test 2: execution via property, callable, and flat delegation
+            await funcs.relevance.fashionFbtV1({ input: { dataset: "modular-ds" } });
+            assert.strictEqual(capturedRun.dataset, "modular-ds");
+            assert.strictEqual(capturedSelect.recId, "rec-123");
+
+            capturedRun = null;
+            capturedSelect = null;
+            await funcs.relevance().fashionFbtV1({ input: { dataset: "modular-ds" } });
+            assert.strictEqual(capturedRun.dataset, "modular-ds");
+
+            capturedRun = null;
+            capturedSelect = null;
+            await funcs.relevanceFashionFbtV1({ input: { dataset: "modular-ds" } });
+            assert.strictEqual(capturedRun.dataset, "modular-ds");
+        });
+
     });
 
 })(QUnit);

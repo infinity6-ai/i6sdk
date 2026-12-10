@@ -138,29 +138,29 @@ go test -v ./forgez/forgejs/...
 
 ### Phase 3: Granular SDK Workflows (`sdkapis/sdkfuncs/`)
 
-- [ ] **Step 6: Shared SDKFunc Body Writer & Granular Workflow Modules**
+- [x] **Step 6: Shared SDKFunc Body Writer & Granular Workflow Modules**
   - In `forgez/forgejs/forgejssdkfunc/forgejssdkfunc.go`:
     - Extract `writeFuncCallBody(fn, servicesVar, optsVar)` containing engine dispatch (`infer.run`, `infer.selectResults` with `selectResults` callback, `dash.query`, `ingest.upload`, `tokens`, `auth`).
     - Implement `WriteFuncFile(ctx, fn)` exporting `call(services, req, opts)` and `sample()`.
   - Update `forgejsgranular.go` to delegate workflow file generation to `forgejssdkfunc.WriteFuncFile`.
   - Add Go unit tests in `forgejssdkfunc_unit_test.go`.
-  - Run **GATE**.
+  - Run **GATE**. (VERIFIED: `WriteFuncFile` generated with engine dispatch and selectResults callback handling)
 
-- [ ] **Step 7: SDKFunc Group Packages Delegating to Workflow Modules**
+- [x] **Step 7: SDKFunc Group Packages Delegating to Workflow Modules**
   - In `forgez/forgejs/forgejssdkfunc/forgejssdkfunc.go`:
     - Implement `WriteGroupPackage(ctx, groupName, funcs)` generating `sdkfuncs/<group>/index.js`.
     - Classes `<Group>Funcs` and `<Group>FuncSamples` must use `_wrapCallable` and delegate directly to `<method>Module.call(this._services, req, opts)`.
   - Update `forgejsgranular.go` to emit `sdkfuncs/<group>/index.js`.
   - Add Go unit tests in `forgejssdkfunc_unit_test.go`.
-  - Run **GATE**.
+  - Run **GATE**. (VERIFIED: Group packages generated with `_wrapCallable` and module delegation)
 
-- [ ] **Step 8: Thin SDKFunc Root Aggregator (`sdkfuncs/index.js`)**
+- [x] **Step 8: Thin SDKFunc Root Aggregator (`sdkfuncs/index.js`)**
   - In `forgez/forgejs/forgejssdkfunc/forgejssdkfunc.go`:
     - Implement `WriteRootAggregator(ctx, funcs)` emitting thin `SdkFuncs` and `FuncSamples` classes in `sdkfuncs/index.js`.
     - Flat methods delegate to `this.<group>.<method>(req, opts)`.
     - Export `_wrapCallable(new SdkFuncs(services))`, `_wrapCallable(new FuncSamples())`, and group classes.
   - Update `forgejsgranular.go` to write `sdkfuncs/index.js`.
-  - Run **GATE**.
+  - Run **GATE**. (VERIFIED: `sdkfuncs/index.js` generated and tested with 100% green tests across QUnit and Go tests)
 
 ---
 
