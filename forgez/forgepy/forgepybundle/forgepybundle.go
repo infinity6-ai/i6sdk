@@ -6,7 +6,6 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/infinity6-ai/gox/commonz/filez"
 	"github.com/infinity6-ai/gox/commonz/logz"
 	"github.com/infinity6-ai/gox/routez/apispecz"
 	"github.com/infinity6-ai/gox/schemaz/typeastz"
@@ -15,6 +14,28 @@ import (
 	"github.com/infinity6-ai/i6sdk/mold/moldsdk"
 	"github.com/infinity6-ai/i6sdk/mold/moldsdkfunc"
 )
+
+var knownTargets = []string{
+	"apis",
+	"sdkfuncs",
+	"types",
+	"config.py",
+	"sdk.py",
+	"__init__.py",
+	"types.py",
+	"apis.py",
+	"sdkfuncs.py",
+}
+
+func cleanKnownTargets(outDir string) error {
+	for _, target := range knownTargets {
+		targetPath := filepath.Join(outDir, target)
+		if err := os.RemoveAll(targetPath); err != nil {
+			return fmt.Errorf("failed to clean target %s: %w", targetPath, err)
+		}
+	}
+	return nil
+}
 
 type tlogger logz.Type
 
@@ -57,10 +78,13 @@ func WriteFiles(ctx context.Context, opts Options) map[string]string {
 
 // WriteDir writes the generated Python package files to the target directory.
 func WriteDir(ctx context.Context, outDir string, opts Options) error {
+	if err := cleanKnownTargets(outDir); err != nil {
+		return fmt.Errorf("failed to clean known targets in %s: %w", outDir, err)
+	}
 	files := WriteFiles(ctx, opts)
 	for relPath, content := range files {
 		fullPath := filepath.Join(outDir, relPath)
-		if err := filez.CreateParentDirs(fullPath); err != nil {
+		if err := os.MkdirAll(filepath.Dir(fullPath), 0755); err != nil {
 			return fmt.Errorf("failed to create parent dirs for %s: %w", fullPath, err)
 		}
 		if err := os.WriteFile(fullPath, []byte(content), 0644); err != nil {

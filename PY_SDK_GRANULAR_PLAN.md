@@ -118,7 +118,7 @@ Every step must pass the complete verification gate (**GATE**) before moving to 
   - Add automated test `sdkpy/tests/test_surface_snapshot.py` to test runner.
   - Run **GATE**.
 
-- [ ] **Step 1: Output Directory Cleanup & Permissions**
+- [x] **Step 1: Output Directory Cleanup & Permissions**
   - In `forgez/forgepy/forgepybundle/forgepybundle.go`:
     - Clean known generated targets (`apis`, `sdkfuncs`, `types`, `config.py`, `sdk.py`, `__init__.py`, `types.py`, `apis.py`, `sdkfuncs.py`) in `outDir` prior to writing.
     - Write files with `0o644` and directories with `0o755`.
