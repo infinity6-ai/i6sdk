@@ -9,7 +9,6 @@ import (
 	"unicode"
 
 	"github.com/infinity6-ai/gox/commonz/errorz"
-	"github.com/infinity6-ai/gox/commonz/validation/checker"
 	"github.com/infinity6-ai/gox/routez/apispecz"
 	"github.com/infinity6-ai/gox/schemaz/schemamold"
 	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepyschema"
@@ -81,142 +80,6 @@ func cleanFuncName(group, fullSnake string) string {
 // MethodName returns the method name of api on its group in the Python SDK.
 func MethodName(api *apispecz.Api) string {
 	return cleanFuncName(sdkspecz.ApiGroup(api.Spec.Id), funcName(api.Spec.CamelId))
-}
-
-type groupInfo struct {
-	id          string
-	className   string
-	samplesName string
-	apis        []*apispecz.Api
-}
-
-// Write returns the generated Python API client: one samples class and one client class per group,
-// plus the aggregating classes.
-func Write(ctx context.Context, apis []*apispecz.Api) string {
-	if len(apis) == 0 {
-		return ""
-	}
-
-	groupsMap := map[string]*groupInfo{
-		"dataset": {id: "dataset", className: "DatasetApis", samplesName: "DatasetApiSamples"},
-		"ingest":  {id: "ingest", className: "IngestApis", samplesName: "IngestApiSamples"},
-		"pipe":    {id: "pipe", className: "PipeApis", samplesName: "PipeApiSamples"},
-		"tf":      {id: "tf", className: "TfApis", samplesName: "TfApiSamples"},
-		"user":    {id: "user", className: "UserApis", samplesName: "UserApiSamples"},
-	}
-
-	for _, api := range apis {
-		grpId := sdkspecz.ApiGroup(api.Spec.Id)
-		checker.True(grpId != "", "api %q has no registered group in sdkspecz; please add it to an API group in sdkspecz/apis.go", api.Spec.Id)
-		gi, ok := groupsMap[grpId]
-		if !ok {
-			gi = &groupInfo{id: grpId, className: strings.Title(grpId) + "Apis", samplesName: strings.Title(grpId) + "ApiSamples"}
-			groupsMap[grpId] = gi
-		}
-		gi.apis = append(gi.apis, api)
-	}
-
-	var groupIds []string
-	for grpId := range groupsMap {
-		groupIds = append(groupIds, grpId)
-	}
-	sort.Strings(groupIds)
-
-	var b strings.Builder
-
-	// 1. Emit group samples and group api classes
-	for _, grpId := range groupIds {
-		gi := groupsMap[grpId]
-		if len(gi.apis) == 0 {
-			continue
-		}
-
-		// Group samples class
-		writeln(&b, "class %s:", gi.samplesName)
-		writeln(&b, "    \"\"\"Sample request dictionaries for %s API endpoints.\"\"\"", gi.id)
-		writeln(&b, "")
-		writeln(&b, "    def __call__(self) -> %q:", gi.samplesName)
-		writeln(&b, "        return self")
-		for _, api := range gi.apis {
-			writeln(&b, "")
-			var decl strings.Builder
-			cleanName := cleanFuncName(gi.id, funcName(api.Spec.CamelId))
-			writeApiSampleDeclWithName(&decl, api, cleanName)
-			writeln(&b, "%s", indent(decl.String(), "    "))
-		}
-		writeln(&b, "")
-		writeln(&b, "")
-
-		// Group apis class
-		writeln(&b, "class %s:", gi.className)
-		writeln(&b, "    \"\"\"API client methods for %s services.\"\"\"", gi.id)
-		writeln(&b, "")
-		writeln(&b, "    def __init__(self, services: Any) -> None:")
-		writeln(&b, "        self._services = services")
-		writeln(&b, "        self.samples = %s()", gi.samplesName)
-		writeln(&b, "")
-		writeln(&b, "    def __call__(self) -> %q:", gi.className)
-		writeln(&b, "        return self")
-		for _, api := range gi.apis {
-			writeln(&b, "")
-			var decl strings.Builder
-			cleanName := cleanFuncName(gi.id, funcName(api.Spec.CamelId))
-			writeApiDeclWithName(&decl, api, cleanName)
-			writeln(&b, "%s", indent(decl.String(), "    "))
-		}
-		writeln(&b, "")
-		writeln(&b, "")
-	}
-
-	// 2. Emit global ApiSamples class (aggregates groups and has flat backward-compatible methods)
-	writeln(&b, "class ApiSamples:")
-	writeln(&b, "    \"\"\"Sample request dictionaries for i6 API endpoints.\"\"\"")
-	writeln(&b, "")
-	writeln(&b, "    def __init__(self) -> None:")
-	for _, grpId := range groupIds {
-		gi := groupsMap[grpId]
-		if len(gi.apis) > 0 {
-			writeln(&b, "        self.%s = %s()", gi.id, gi.samplesName)
-		}
-	}
-	writeln(&b, "")
-	writeln(&b, "    def __call__(self) -> \"ApiSamples\":")
-	writeln(&b, "        return self")
-
-	for _, api := range apis {
-		writeln(&b, "")
-		var decl strings.Builder
-		writeApiSampleDecl(&decl, api)
-		writeln(&b, "%s", indent(decl.String(), "    "))
-	}
-
-	// 3. Emit global Apis class (aggregates groups and has flat backward-compatible methods)
-	writeln(&b, "")
-	writeln(&b, "")
-	writeln(&b, "class Apis:")
-	writeln(&b, "    \"\"\"Auto-generated API client methods for i6 services.\"\"\"")
-	writeln(&b, "")
-	writeln(&b, "    def __init__(self, services: Any) -> None:")
-	writeln(&b, "        self._services = services")
-	writeln(&b, "        self.samples = ApiSamples()")
-	for _, grpId := range groupIds {
-		gi := groupsMap[grpId]
-		if len(gi.apis) > 0 {
-			writeln(&b, "        self.%s = %s(services)", gi.id, gi.className)
-		}
-	}
-	writeln(&b, "")
-	writeln(&b, "    def __call__(self) -> \"Apis\":")
-	writeln(&b, "        return self")
-
-	for _, api := range apis {
-		writeln(&b, "")
-		var decl strings.Builder
-		writeApiDecl(&decl, api)
-		writeln(&b, "%s", indent(decl.String(), "    "))
-	}
-
-	return b.String()
 }
 
 func sampleLiteral(api *apispecz.Api) string {
@@ -340,49 +203,6 @@ func writeApiCallBody(b *strings.Builder, api *apispecz.Api, servicesVar string)
 
 	writeln(b, "    }")
 	writeln(b, "    return %s.invoker().invoke_result(**invoke_kwargs)", servicesVar)
-}
-
-func writeApiSampleDecl(b *strings.Builder, api *apispecz.Api) {
-	writeApiSampleDeclWithName(b, api, funcName(api.Spec.CamelId))
-}
-
-func writeApiSampleDeclWithName(b *strings.Builder, api *apispecz.Api, methodName string) {
-	pyLiteral := sampleLiteral(api)
-
-	writeln(b, "def %s(self) -> Dict[str, Any]:", methodName)
-	writeln(b, "    \"\"\"Sample request for %s.\"\"\"", methodName)
-	writeln(b, "    return %s", pyLiteral)
-}
-
-func writeApiDecl(b *strings.Builder, api *apispecz.Api) {
-	writeApiDeclWithName(b, api, funcName(api.Spec.CamelId))
-}
-
-func writeApiDeclWithName(b *strings.Builder, api *apispecz.Api, methodName string) {
-	apiId := api.Spec.CamelId
-
-	hasParams := api.Req.Params.Head != nil
-	hasQuery := api.Req.Query.Head != nil
-	hasReqHeaders := api.Req.Headers.Head != nil
-	hasPayload := api.Req.Payload.Head != nil
-	hasReq := hasParams || hasQuery || hasReqHeaders || hasPayload
-
-	reqType := apiId + "Req"
-	respType := apiId + "Resp"
-	if api.Resp.Payload.Head != nil && api.Resp.Payload.Head.Typ != "" {
-		respType = api.Resp.Payload.Head.Typ
-	}
-
-	writeln(b, "def %s(", methodName)
-	writeln(b, "    self,")
-	if hasReq {
-		writeln(b, "    req: Optional[Union[%s, Dict[str, Any]]] = None,", reqType)
-	}
-	writeln(b, "    opts: Optional[Union[ServiceOptions, Dict[str, Any]]] = None,")
-	writeln(b, ") -> Resp[%s]:", respType)
-
-	writeApiDocstring(b, api, hasReq, reqType, respType, "    ")
-	writeApiCallBody(b, api, "self._services")
 }
 
 // WriteEndpointFile generates the Python code for a single API endpoint module.

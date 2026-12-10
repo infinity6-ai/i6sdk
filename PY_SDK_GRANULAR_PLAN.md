@@ -205,13 +205,13 @@ Every step must pass the complete verification gate (**GATE**) before moving to 
     - Export `DummyApis` and `DummyApiSamples` for full parity with `sdkweb`.
   - Run **GATE**.
 
-- [ ] **Step 11: Cleanup Dead Code & Update Documentation**
+- [x] **Step 11: Cleanup Dead Code & Update Documentation**
   - Remove deprecated single-file generator functions (`forgepyapi.Write`, `forgepysdkfunc.Write`) and dead helper functions in `forgepygranular.go`.
   - Update all `forgez/forgepy` unit tests to target the new modular generator functions.
   - Update `sdkpy/README.md` Architecture section with the new per-endpoint file structure.
   - Run **GATE**.
 
-- [ ] **Step 12: Final Monorepo Conformance Audit**
+- [x] **Step 12: Final Monorepo Conformance Audit**
   - Run full monorepo validation:
     ```bash
     ./build.sh test

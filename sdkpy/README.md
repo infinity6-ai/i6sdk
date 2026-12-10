@@ -72,14 +72,22 @@ else:
 
 ## Architecture
 
-The Python SDK mirrors the architecture of the Infinity6 TypeScript/Web SDK:
+The Python SDK mirrors the architecture of the Infinity6 TypeScript/Web SDK, structured into granular, modular endpoint and workflow packages:
 
-- `client.apis()`: Auto-generated, type-safe API methods for every platform service.
-- `client.funcs()`: High-level recommendation and dashboard workflows.
-- `client.auth()`: PKCE OAuth, device code authentication, and token management.
-- `client.tokens()`: Token cache and scoped attenuation.
-- `client.infer()`: Offline SQLite query execution + server-side ML model predictions.
-- `client.ingest()`: Batch event streaming and data ingestion.
-- `client.dash()`: Analytics query execution.
-- `bitmapz`: Compact variable-length bitmask operations, serialization, and deserialization.
-- `Grants`: Permission bitmasks (`System`, `Admin`, `Write`, `Read`, `All`).
+- **Aggregated SDK Client**:
+  - `client.apis()`: Auto-generated, type-safe API methods for every platform service (`client.apis.dataset`, `client.apis.user`, etc.).
+  - `client.funcs()`: High-level recommendation and dashboard workflows (`client.funcs.relevance`, `client.funcs.auth`, etc.).
+  - `client.auth()`: PKCE OAuth, device code authentication, and token management.
+  - `client.tokens()`: Token cache and scoped attenuation.
+  - `client.infer()`: Offline SQLite query execution + server-side ML model predictions.
+  - `client.ingest()`: Batch event streaming and data ingestion.
+  - `client.dash()`: Analytics query execution.
+- **Granular Per-Endpoint Modules (`sdkapis.apis.<group>.<endpoint>`)**:
+  - Direct individual endpoint execution via `call(services, req=..., opts=...)` and sample generation via `sample()`.
+  - Group packages (`sdkapis.apis.<group>`) providing `<Group>Apis` and `<Group>ApiSamples`.
+- **Granular Per-Workflow Modules (`sdkapis.sdkfuncs.<group>.<workflow>`)**:
+  - Direct workflow execution via `call(services, req=..., opts=...)` and sample generation via `sample()`.
+  - Group packages (`sdkapis.sdkfuncs.<group>`) providing `<Group>Funcs` and `<Group>FuncSamples`.
+- **Core Utilities**:
+  - `bitmapz`: Compact variable-length bitmask operations, serialization, and deserialization.
+  - `Grants`: Permission bitmasks (`System`, `Admin`, `Write`, `Read`, `All`).
