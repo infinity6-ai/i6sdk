@@ -183,12 +183,19 @@ func Publish(opts Options) error {
 	if _, err := os.Stat(opts.DistDir); err == nil {
 		targetReleaseDir := filepath.Join(tmpDir, "release")
 
-		// Remove any legacy versioned directories under release/i6/ (only latest and edge are permitted)
-		i6ReleaseDir := filepath.Join(targetReleaseDir, "i6")
-		if entries, err := os.ReadDir(i6ReleaseDir); err == nil {
-			for _, e := range entries {
-				if e.IsDir() && strings.HasPrefix(e.Name(), "v") {
-					_ = os.RemoveAll(filepath.Join(i6ReleaseDir, e.Name()))
+		// Remove any legacy versioned directories across all components (only latest and edge are permitted in gh-pages)
+		if compEntries, err := os.ReadDir(targetReleaseDir); err == nil {
+			for _, ce := range compEntries {
+				if !ce.IsDir() {
+					continue
+				}
+				compDir := filepath.Join(targetReleaseDir, ce.Name())
+				if subEntries, err := os.ReadDir(compDir); err == nil {
+					for _, se := range subEntries {
+						if se.IsDir() && strings.HasPrefix(se.Name(), "v") {
+							_ = os.RemoveAll(filepath.Join(compDir, se.Name()))
+						}
+					}
 				}
 			}
 		}

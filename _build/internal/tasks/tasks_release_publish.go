@@ -2,8 +2,12 @@ package tasks
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
 
 	"github.com/infinity6-ai/execllel/execllel"
+	"github.com/infinity6-ai/execllel/execz"
 	"github.com/infinity6-ai/i6sdk/_build/internal/comps"
 	"github.com/infinity6-ai/i6sdk/_build/internal/ghpages"
 	"github.com/infinity6-ai/i6sdk/_build/internal/versioninc"
@@ -57,16 +61,104 @@ func ReleaseDoFinish(r *execllel.Runner, repoDir string, version string) error {
 	// 3. Multi-language bundling
 	BundleDist(r, repoDir, version, false)
 
-	// 4. Deploy to GitHub Pages
+	// 4. Deploy to GitHub Pages (rolling channels only)
 	opts := ghpages.Options{
 		RootDir:  repoDir,
 		Version:  version,
-		Channels: []string{version, "latest"},
+		Channels: []string{"latest"},
 	}
 	if err := ghpages.Publish(opts); err != nil {
 		return fmt.Errorf("failed publishing release to gh-pages: %w", err)
 	}
 
+	// 5. Create / Upload GitHub Release with versioned assets
+	if err := ReleaseGithub(r, repoDir, version); err != nil {
+		return fmt.Errorf("failed publishing GitHub Release %s: %w", version, err)
+	}
+
+	return nil
+}
+
+// CollectReleaseAssets gathers all built distribution files for a versioned GitHub Release.
+func CollectReleaseAssets(repoDir string) []string {
+	var assets []string
+
+	// 1. i6 CLI binaries and metadata
+	cliDist := filepath.Join(repoDir, "i6cli", "dist")
+	if entries, err := os.ReadDir(cliDist); err == nil {
+		for _, e := range entries {
+			if !e.IsDir() {
+				assets = append(assets, filepath.Join(cliDist, e.Name()))
+			}
+		}
+	}
+
+	// 2. Python wheels and sdist
+	pyDist := filepath.Join(repoDir, "sdkpy", "dist")
+	if entries, err := os.ReadDir(pyDist); err == nil {
+		for _, e := range entries {
+			if !e.IsDir() && (strings.HasSuffix(e.Name(), ".whl") || strings.HasSuffix(e.Name(), ".tar.gz")) {
+				assets = append(assets, filepath.Join(pyDist, e.Name()))
+			}
+		}
+	}
+
+	// 3. Web tarball and core bundles
+	webDist := filepath.Join(repoDir, "sdkweb", "dist")
+	if entries, err := os.ReadDir(webDist); err == nil {
+		for _, e := range entries {
+			if !e.IsDir() && strings.HasSuffix(e.Name(), ".tar.gz") {
+				assets = append(assets, filepath.Join(webDist, e.Name()))
+			}
+		}
+	}
+	webBundle := filepath.Join(webDist, "bundle")
+	if entries, err := os.ReadDir(webBundle); err == nil {
+		for _, e := range entries {
+			if !e.IsDir() {
+				assets = append(assets, filepath.Join(webBundle, e.Name()))
+			}
+		}
+	}
+
+	return assets
+}
+
+// ReleaseGithub creates or updates a GitHub Release for the given version and uploads distribution assets.
+func ReleaseGithub(r *execllel.Runner, repoDir string, version string) error {
+	if repoDir == "" {
+		repoDir = "."
+	}
+	if version == "" {
+		version = versioninc.MustCurrentVersion(repoDir)
+	}
+
+	assets := CollectReleaseAssets(repoDir)
+	if len(assets) == 0 {
+		return fmt.Errorf("no release assets found in %s to publish to GitHub Release %s", repoDir, version)
+	}
+
+	// Check if release already exists using `gh release view`
+	viewRes := execz.Cmd("gh", "release", "view", version).Dir(repoDir).Capture().Run()
+	if !viewRes.IsSuccess() {
+		// Create new release with title, notes, and asset files
+		args := []string{"release", "create", version, "--title", version, "--generate-notes"}
+		args = append(args, assets...)
+		res := execz.Cmd("gh", args...).Dir(repoDir).Capture().Run()
+		if !res.IsSuccess() {
+			return fmt.Errorf("gh release create %s failed: %w (output: %s)", version, res.Err, res.StdoutString()+" "+res.StderrString())
+		}
+		fmt.Printf("==> Successfully created GitHub Release %s with %d asset(s)\n", version, len(assets))
+		return nil
+	}
+
+	// Release already exists: upload assets with --clobber
+	uploadArgs := append([]string{"release", "upload", version, "--clobber"}, assets...)
+	res := execz.Cmd("gh", uploadArgs...).Dir(repoDir).Capture().Run()
+	if !res.IsSuccess() {
+		return fmt.Errorf("gh release upload %s failed: %w (output: %s)", version, res.Err, res.StdoutString()+" "+res.StderrString())
+	}
+	fmt.Printf("==> Successfully uploaded %d asset(s) to GitHub Release %s\n", len(assets), version)
 	return nil
 }
 

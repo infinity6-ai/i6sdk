@@ -151,11 +151,10 @@ func TestUnitTasksBundleSdkWeb(t *testing.T) {
 		require.FileExists(t, filepath.Join(distBundle, "i6sdkweb.js"))
 		require.FileExists(t, filepath.Join(distBundle, "i6sdkweb.min.js"))
 		require.FileExists(t, filepath.Join(distBundle, "i6sdkweb.d.ts"))
+		require.FileExists(t, filepath.Join(tmpSdkWeb, "dist", "i6sdkweb-0.0.99.tar.gz"))
 
-		// Verify dist/sdkweb/v0.0.99
-		tagDir := filepath.Join(tmpDir, "dist", "sdkweb", "v0.0.99")
-		require.FileExists(t, filepath.Join(tagDir, "i6sdkweb-0.0.99.tar.gz"))
-		require.FileExists(t, filepath.Join(tagDir, "bundle", "i6sdkweb.js"))
+		// Verify no versioned directory created in dist/sdkweb (latest and edge only)
+		require.NoDirExists(t, filepath.Join(tmpDir, "dist", "sdkweb", "v0.0.99"))
 
 		// Verify dist/sdkweb/latest
 		latestDir := filepath.Join(tmpDir, "dist", "sdkweb", "latest")

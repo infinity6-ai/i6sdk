@@ -65,13 +65,13 @@ version = "0.0.1"
 		BundleDist(r, tmpDir, "v0.9.9", false)
 	})
 
-	// Verify all 3 distributions exist in dist/
+	// Verify all 3 distributions exist in dist/latest only (no versioned directories in dist/)
 	require.NoFileExists(t, filepath.Join(tmpDir, "dist", "i6", "v0.9.9", "version.json"))
 	require.FileExists(t, filepath.Join(tmpDir, "dist", "i6", "latest", "version.json"))
 
-	require.FileExists(t, filepath.Join(tmpDir, "dist", "sdkpy", "v0.9.9", "mypkg-0.9.9-py3-none-any.whl"))
+	require.NoFileExists(t, filepath.Join(tmpDir, "dist", "sdkpy", "v0.9.9", "mypkg-0.9.9-py3-none-any.whl"))
 	require.FileExists(t, filepath.Join(tmpDir, "dist", "sdkpy", "latest", "i6sdkpy-latest-py3-none-any.whl"))
 
-	require.FileExists(t, filepath.Join(tmpDir, "dist", "sdkweb", "v0.9.9", "i6sdkweb-0.9.9.tar.gz"))
+	require.NoFileExists(t, filepath.Join(tmpDir, "dist", "sdkweb", "v0.9.9", "i6sdkweb-0.9.9.tar.gz"))
 	require.FileExists(t, filepath.Join(tmpDir, "dist", "sdkweb", "latest", "i6sdkweb-latest.tar.gz"))
 }

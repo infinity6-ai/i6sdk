@@ -195,3 +195,84 @@ func TestUnitTasksReleaseCodegenClean(t *testing.T) {
 		})
 	})
 }
+
+func TestUnitTasksCollectReleaseAssets(t *testing.T) {
+	t.Parallel()
+	type testScenario struct {
+		name      string
+		wantCount int
+	}
+
+	check := func(t *testing.T, s testScenario) {
+		t.Helper()
+		tmpDir := t.TempDir()
+
+		cliDist := filepath.Join(tmpDir, "i6cli", "dist")
+		require.NoError(t, os.MkdirAll(cliDist, 0o755))
+		require.NoError(t, os.WriteFile(filepath.Join(cliDist, "i6-linux-amd64.tar.gz"), []byte("bin"), 0o644))
+		require.NoError(t, os.WriteFile(filepath.Join(cliDist, "version.json"), []byte("{}"), 0o644))
+
+		pyDist := filepath.Join(tmpDir, "sdkpy", "dist")
+		require.NoError(t, os.MkdirAll(pyDist, 0o755))
+		require.NoError(t, os.WriteFile(filepath.Join(pyDist, "i6sdkpy-0.1.0-py3-none-any.whl"), []byte("whl"), 0o644))
+		require.NoError(t, os.WriteFile(filepath.Join(pyDist, "i6sdkpy-0.1.0.tar.gz"), []byte("sdist"), 0o644))
+
+		webDist := filepath.Join(tmpDir, "sdkweb", "dist")
+		require.NoError(t, os.MkdirAll(filepath.Join(webDist, "bundle"), 0o755))
+		require.NoError(t, os.WriteFile(filepath.Join(webDist, "i6sdkweb-0.1.0.tar.gz"), []byte("tar"), 0o644))
+		require.NoError(t, os.WriteFile(filepath.Join(webDist, "bundle", "i6sdkweb.js"), []byte("js"), 0o644))
+		require.NoError(t, os.WriteFile(filepath.Join(webDist, "bundle", "i6sdkweb.min.js"), []byte("minjs"), 0o644))
+
+		assets := CollectReleaseAssets(tmpDir)
+		require.Len(t, assets, s.wantCount)
+	}
+
+	t.Run("Collects all distribution assets across i6cli, sdkpy, and sdkweb", func(t *testing.T) {
+		check(t, testScenario{
+			name:      "all-assets",
+			wantCount: 7, // 2 CLI + 2 Python + 3 Web
+		})
+	})
+}
+
+func TestUnitTasksReleaseGithub(t *testing.T) {
+	t.Parallel()
+	type testScenario struct {
+		hasAssets bool
+		wantErr   bool
+		errMsg    string
+	}
+
+	check := func(t *testing.T, s testScenario) {
+		t.Helper()
+		ctx := context.Background()
+		r := execllel.New(ctx, execllel.Options{SuppressLifecycleLog: true})
+		defer func() { _ = r.Close() }()
+
+		tmpDir := t.TempDir()
+
+		if s.hasAssets {
+			cliDist := filepath.Join(tmpDir, "i6cli", "dist")
+			require.NoError(t, os.MkdirAll(cliDist, 0o755))
+			require.NoError(t, os.WriteFile(filepath.Join(cliDist, "version.json"), []byte("{}"), 0o644))
+		}
+
+		err := ReleaseGithub(r, tmpDir, "v9.9.9")
+		if s.wantErr {
+			require.Error(t, err)
+			if s.errMsg != "" {
+				require.Contains(t, err.Error(), s.errMsg)
+			}
+			return
+		}
+		require.NoError(t, err)
+	}
+
+	t.Run("Fails when no release assets exist", func(t *testing.T) {
+		check(t, testScenario{
+			hasAssets: false,
+			wantErr:   true,
+			errMsg:    "no release assets found",
+		})
+	})
+}

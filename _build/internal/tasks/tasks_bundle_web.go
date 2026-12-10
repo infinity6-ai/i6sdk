@@ -186,19 +186,15 @@ func BundleSdkWeb(r *execllel.Runner, repoDir string, version string, isEdge boo
 		edgeTarPath := filepath.Join(edgeDir, "i6sdkweb-edge.tar.gz")
 		must.Must(archiveDirTarGz(sdkwebDist, edgeTarPath))
 	} else {
-		tagDir := filepath.Join(repoDir, "dist", "sdkweb", version)
 		latestDir := filepath.Join(repoDir, "dist", "sdkweb", "latest")
-		_ = os.RemoveAll(tagDir)
 		_ = os.RemoveAll(latestDir)
-		must.Must(os.MkdirAll(tagDir, 0o755))
 		must.Must(os.MkdirAll(latestDir, 0o755))
 
-		must.Must(copyDirAll(sdkwebDist, tagDir))
 		must.Must(copyDirAll(sdkwebDist, latestDir))
 
-		tagTarPath := filepath.Join(tagDir, tarName)
-		must.Must(archiveDirTarGz(sdkwebDist, tagTarPath))
-		must.Must(copyFile(tagTarPath, filepath.Join(latestDir, tarName)))
-		must.Must(copyFile(tagTarPath, filepath.Join(latestDir, "i6sdkweb-latest.tar.gz")))
+		tarPath := filepath.Join(latestDir, tarName)
+		must.Must(archiveDirTarGz(sdkwebDist, tarPath))
+		must.Must(copyFile(tarPath, filepath.Join(latestDir, "i6sdkweb-latest.tar.gz")))
+		must.Must(copyFile(tarPath, filepath.Join(sdkwebDist, tarName)))
 	}
 }

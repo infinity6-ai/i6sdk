@@ -99,9 +99,8 @@ version = "0.0.1"
 		require.FileExists(t, filepath.Join(tmpDir, "sdkpy", "dist", "mypkg-0.5.0-py3-none-any.whl"))
 		require.FileExists(t, filepath.Join(tmpDir, "sdkpy", "dist", "mypkg-0.5.0.tar.gz"))
 
-		// Verify dist/sdkpy/v0.5.0
-		require.FileExists(t, filepath.Join(tmpDir, "dist", "sdkpy", "v0.5.0", "mypkg-0.5.0-py3-none-any.whl"))
-		require.FileExists(t, filepath.Join(tmpDir, "dist", "sdkpy", "v0.5.0", "mypkg-0.5.0.tar.gz"))
+		// Verify no versioned directory created in dist/sdkpy (latest and edge only)
+		require.NoDirExists(t, filepath.Join(tmpDir, "dist", "sdkpy", "v0.5.0"))
 
 		// Verify dist/sdkpy/latest aliases
 		require.FileExists(t, filepath.Join(tmpDir, "dist", "sdkpy", "latest", "i6sdkpy-latest-py3-none-any.whl"))

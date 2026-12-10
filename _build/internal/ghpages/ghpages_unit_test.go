@@ -119,10 +119,18 @@ func TestUnitGhPagesPublish(t *testing.T) {
 		require.NoError(t, exec.Command("git", "-C", seedDir, "config", "user.email", "test@test.local").Run())
 		require.NoError(t, exec.Command("git", "-C", seedDir, "checkout", "-b", "gh-pages").Run())
 
-		// Create legacy i6 version folder and stale sdkpy file in seed
+		// Create legacy i6, sdkweb, and sdkpy version folders and stale file in seed
 		legacyI6 := filepath.Join(seedDir, "release", "i6", "v0.0.49")
 		require.NoError(t, os.MkdirAll(legacyI6, 0o755))
 		require.NoError(t, os.WriteFile(filepath.Join(legacyI6, "binary.tar.gz"), []byte("bin"), 0o644))
+
+		legacySdkweb := filepath.Join(seedDir, "release", "sdkweb", "v0.0.48")
+		require.NoError(t, os.MkdirAll(legacySdkweb, 0o755))
+		require.NoError(t, os.WriteFile(filepath.Join(legacySdkweb, "bundle.js"), []byte("js"), 0o644))
+
+		legacySdkpy := filepath.Join(seedDir, "release", "sdkpy", "v0.0.49")
+		require.NoError(t, os.MkdirAll(legacySdkpy, 0o755))
+		require.NoError(t, os.WriteFile(filepath.Join(legacySdkpy, "pkg.whl"), []byte("whl"), 0o644))
 
 		staleSdkpy := filepath.Join(seedDir, "release", "sdkpy", "latest")
 		require.NoError(t, os.MkdirAll(staleSdkpy, 0o755))
@@ -168,8 +176,10 @@ func TestUnitGhPagesPublish(t *testing.T) {
 		inspectDir := t.TempDir()
 		require.NoError(t, exec.Command("git", "clone", "-b", "gh-pages", remoteDir, inspectDir).Run())
 
-		// Verify legacy i6 version folder was pruned
+		// Verify legacy version folders across all components were pruned
 		require.NoDirExists(t, filepath.Join(inspectDir, "release", "i6", "v0.0.49"))
+		require.NoDirExists(t, filepath.Join(inspectDir, "release", "sdkweb", "v0.0.48"))
+		require.NoDirExists(t, filepath.Join(inspectDir, "release", "sdkpy", "v0.0.49"))
 		// Verify new i6 latest exists
 		require.FileExists(t, filepath.Join(inspectDir, "release", "i6", "latest", "i6-latest.tar.gz"))
 

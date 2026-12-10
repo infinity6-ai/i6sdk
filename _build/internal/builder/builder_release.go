@@ -91,7 +91,7 @@ func registerRelease(hub *pipellel.Hub, repoDir string, cc *compsContext) {
 		opts := ghpages.Options{
 			RootDir:  repoDir,
 			Version:  ver,
-			Channels: []string{ver, "latest"},
+			Channels: []string{"latest"},
 		}
 		if err := ghpages.Publish(opts); err != nil {
 			panic(err)
@@ -100,6 +100,20 @@ func registerRelease(hub *pipellel.Hub, repoDir string, cc *compsContext) {
 		WithGroup(releaseGroup).
 		WithCmd("ghpages").
 		WithDesc("Publish current dist/ release artifacts to orphaned gh-pages branch")
+
+	var releaseGithubArgs []string
+	hub.PipeV("release-github", func(ctx context.Context, r *execllel.Runner) {
+		ver := versioninc.MustCurrentVersion(repoDir)
+		if len(releaseGithubArgs) > 0 && releaseGithubArgs[0] != "" {
+			ver = releaseGithubArgs[0]
+		}
+		if err := tasks.ReleaseGithub(r, repoDir, ver); err != nil {
+			panic(err)
+		}
+	}).WithArgs(&releaseGithubArgs).
+		WithGroup(releaseGroup).
+		WithCmd("github").
+		WithDesc("Publish current distribution artifacts to GitHub Release for current version")
 
 	var releaseLocalArgs []string
 	hub.PipeV("release-local", func(ctx context.Context, r *execllel.Runner) {
