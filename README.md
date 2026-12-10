@@ -293,13 +293,13 @@ Lightweight, high-performance Python client SDK for Python $\ge 3.10$ with minim
 ### Installation
 ```bash
 # Latest official release
-pip install --upgrade "https://sdk.lp.infinity6.ai/release/sdkpy/latest/i6sdkpy-latest-py3-none-any.whl"
+pip install --upgrade "https://github.com/infinity6-ai/i6sdk/releases/latest/download/i6sdkpy-latest-py3-none-any.whl"
 
-# Or pin to an immutable release (all historical versions remain available)
-pip install "https://sdk.lp.infinity6.ai/release/sdkpy/v0.0.48/i6sdkpy-0.0.48-py3-none-any.whl"
+# Or pin to an immutable release
+pip install "https://github.com/infinity6-ai/i6sdk/releases/download/v0.0.51/i6sdkpy-0.0.51-py3-none-any.whl"
 
-# Edge preview channel (continuous from 'next' branch)
-pip install --upgrade "https://sdk.lp.infinity6.ai/release/sdkpy/edge/i6sdkpy-edge-py3-none-any.whl"
+# Edge preview channel (continuous development build)
+pip install --upgrade "https://github.com/infinity6-ai/i6sdk/releases/download/edge/i6sdkpy-edge-py3-none-any.whl"
 ```
 
 ### Quickstart
@@ -328,11 +328,11 @@ Browser-optimized JavaScript/TypeScript SDK served directly via CDN with zero in
 
 ### Quickstart
 ```html
-<!-- Single all-in-one browser bundle (latest stable) -->
+<!-- Single all-in-one browser bundle (latest rolling release) -->
 <script src="https://sdk.lp.infinity6.ai/release/sdkweb/latest/bundle/i6sdkweb.min.js"></script>
 
-<!-- Or pin to an immutable release for production -->
-<!-- <script src="https://sdk.lp.infinity6.ai/release/sdkweb/v0.0.48/bundle/i6sdkweb.min.js"></script> -->
+<!-- Or edge preview channel -->
+<!-- <script src="https://sdk.lp.infinity6.ai/release/sdkweb/edge/bundle/i6sdkweb.min.js"></script> -->
 
 <script>
   const sdk = new Sdk();
@@ -348,7 +348,9 @@ Or using ES Modules:
 </script>
 ```
 
-See [sdkweb/README.md](sdkweb/README.md) for channels (`latest`, `edge`, `vX.Y.Z`), ES module usage, and distribution layout.
+*(For production environments requiring pinned versions, download `i6sdkweb-vX.Y.Z.tar.gz` from [GitHub Releases](https://github.com/infinity6-ai/i6sdk/releases) and host/vendor the bundle locally).*
+
+See [sdkweb/README.md](sdkweb/README.md) for channels (`latest`, `edge`), ES module usage, and distribution layout.
 
 ---
 

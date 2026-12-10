@@ -11,28 +11,28 @@ Lightweight, high-performance Python SDK for the Infinity6 platform.
 
 ## Installation
 
-### Pre-built Wheels (CDN)
+### Pre-built Wheels (GitHub Releases)
 
-Pre-built wheels and source distributions are hosted directly on the official CDN (`sdk.lp.infinity6.ai`):
+Pre-built wheels and source distributions are hosted directly on GitHub Releases:
 
 ```bash
-# Specific pinned version release (all released versions remain available)
-pip install "https://sdk.lp.infinity6.ai/release/sdkpy/v0.0.48/i6sdkpy-0.0.48-py3-none-any.whl"
+# Specific pinned version release
+pip install "https://github.com/infinity6-ai/i6sdk/releases/download/v0.0.51/i6sdkpy-0.0.51-py3-none-any.whl"
 
 # Latest official release
-pip install --upgrade "https://sdk.lp.infinity6.ai/release/sdkpy/latest/i6sdkpy-latest-py3-none-any.whl"
+pip install --upgrade "https://github.com/infinity6-ai/i6sdk/releases/latest/download/i6sdkpy-latest-py3-none-any.whl"
 
-# Edge preview build (continuous from 'next' branch)
-pip install --upgrade "https://sdk.lp.infinity6.ai/release/sdkpy/edge/i6sdkpy-edge-py3-none-any.whl"
+# Edge preview build (continuous development build)
+pip install --upgrade "https://github.com/infinity6-ai/i6sdk/releases/download/edge/i6sdkpy-edge-py3-none-any.whl"
 ```
 
 To pin in `requirements.txt`:
 ```text
 # Pin to latest stable:
-i6sdkpy @ https://sdk.lp.infinity6.ai/release/sdkpy/latest/i6sdkpy-latest-py3-none-any.whl
+i6sdkpy @ https://github.com/infinity6-ai/i6sdk/releases/latest/download/i6sdkpy-latest-py3-none-any.whl
 
 # Or pin to an exact immutable version:
-# i6sdkpy @ https://sdk.lp.infinity6.ai/release/sdkpy/v0.0.48/i6sdkpy-0.0.48-py3-none-any.whl
+# i6sdkpy @ https://github.com/infinity6-ai/i6sdk/releases/download/v0.0.51/i6sdkpy-0.0.51-py3-none-any.whl
 ```
 
 ### From Git Repository

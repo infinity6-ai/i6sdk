@@ -4,7 +4,7 @@ The JavaScript/TypeScript SDK for the Infinity6 platform in the browser. Zero in
 
 ## CDN Endpoints
 
-All built bundles, ES modules, and TypeScript types are hosted at:
+Live browser bundles, ES modules, and TypeScript types are hosted at:
 
 ```
 https://sdk.lp.infinity6.ai/release/sdkweb/<channel>/<path>
@@ -15,9 +15,11 @@ https://sdk.lp.infinity6.ai/release/sdkweb/<channel>/<path>
 
 | Channel | Description | Recommended For |
 |---|---|---|
-| `vX.Y.Z` (e.g. `v0.0.48`) | Immutable, pinned version release (all released versions remain accessible) | Production |
-| `latest` | Automatically updated with each tagged release | Demos & latest stable features |
+| `latest` | Automatically updated with each tagged release | Web apps, demos & latest stable features |
 | `edge` | Continuously updated from the `next` branch | Development & preview builds |
+
+> **Production Pinned Releases (`vX.Y.Z`)**:
+> To ensure deterministic builds in production web applications, download the versioned distribution archive (`i6sdkweb-vX.Y.Z.tar.gz`) from [GitHub Releases](https://github.com/infinity6-ai/i6sdk/releases) and vendor or host the bundle within your own asset pipeline.
 
 ---
 
@@ -31,8 +33,8 @@ Loads the entire SDK in a single minified bundle and exposes `window.I6Sdk`:
 <!-- Latest stable release -->
 <script src="https://sdk.lp.infinity6.ai/release/sdkweb/latest/bundle/i6sdkweb.min.js"></script>
 
-<!-- Or pin to an immutable release for production: -->
-<!-- <script src="https://sdk.lp.infinity6.ai/release/sdkweb/v0.0.48/bundle/i6sdkweb.min.js"></script> -->
+<!-- Or edge preview channel: -->
+<!-- <script src="https://sdk.lp.infinity6.ai/release/sdkweb/edge/bundle/i6sdkweb.min.js"></script> -->
 
 <script>
   const sdk = new I6Sdk();
