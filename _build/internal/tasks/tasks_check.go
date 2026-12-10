@@ -10,18 +10,18 @@ import (
 )
 
 // CheckRoot runs unit tests for _build/internal/...
-func CheckRoot(r *execllel.Runner, repoDir string) {
+func CheckRoot(r *execllel.Runner, repoDir string, env ...string) {
 	if repoDir == "" {
 		repoDir = "."
 	}
-	r.Push(r.Command("id:test:root", "go", "test", "./_build/internal/...").WithDir(repoDir)).MustWait()
+	r.Push(r.Command("id:test:root", "go", "test", "./_build/internal/...").WithDir(repoDir).WithEnv(env...)).MustWait()
 }
 
 // CheckSource runs source code validations for a component:
 // 1. shgodev gomod check cyclic-imports
 // 2. shgodev gomod check no-replaces
 // 3. go mod verify
-func CheckSource(r *execllel.Runner, repoDir string, comp string) {
+func CheckSource(r *execllel.Runner, repoDir string, comp string, env ...string) {
 	if repoDir == "" {
 		repoDir = "."
 	}
@@ -33,12 +33,12 @@ func CheckSource(r *execllel.Runner, repoDir string, comp string) {
 
 	shgodev.Godev.Cmd(r, "gomod", "check", "cyclic-imports", absGoMod)
 	shgodev.Godev.Cmd(r, "gomod", "check", "no-replaces", absGoMod)
-	r.Push(r.Command("id:verify:"+comp, "go", "mod", "verify").WithDir(compDir))
+	r.Push(r.Command("id:verify:"+comp, "go", "mod", "verify").WithDir(compDir).WithEnv(env...))
 	r.MustWait()
 }
 
 // CheckWork validates go.work for cyclic dependencies and absence of replaces using shgodev.
-func CheckWork(r *execllel.Runner, repoDir string) {
+func CheckWork(r *execllel.Runner, repoDir string, env ...string) {
 	if repoDir == "" {
 		repoDir = "."
 	}
@@ -52,36 +52,36 @@ func CheckWork(r *execllel.Runner, repoDir string) {
 }
 
 // CheckUnit runs pure unit tests (`^TestUnit.*$`) inside the component directory.
-func CheckUnit(r *execllel.Runner, comp string) {
-	r.Cmd("id:unit:"+comp, "go", "-C", comp, "test", "-run", "^TestUnit.*$", "./...").MustWait()
+func CheckUnit(r *execllel.Runner, comp string, env ...string) {
+	r.Push(r.Command("id:unit:"+comp, "go", "test", "-run", "^TestUnit.*$", "./...").WithDir(comp).WithEnv(env...)).MustWait()
 }
 
 // CheckWeb runs browser / web tests (`^TestWeb.*$`) inside the component directory.
 // Retries once if the initial execution fails due to transient browser disconnects.
-func CheckWeb(r *execllel.Runner, comp string) {
-	job := r.Cmd("id:web:"+comp, "go", "-C", comp, "test", "-v", "-count=1", "-timeout=90s", "-run", "^TestWeb.*$", "./...")
-	if err := job.Wait(); err != nil {
+func CheckWeb(r *execllel.Runner, comp string, env ...string) {
+	job := r.Command("id:web:"+comp, "go", "test", "-v", "-count=1", "-timeout=90s", "-run", "^TestWeb.*$", "./...").WithDir(comp).WithEnv(env...)
+	if err := r.Push(job).Wait(); err != nil {
 		fmt.Printf("warning: web tests failed for %s, retrying once due to potential browser disconnect...\n", comp)
-		r.Cmd("id:web-retry:"+comp, "go", "-C", comp, "test", "-v", "-count=1", "-timeout=90s", "-run", "^TestWeb.*$", "./...").MustWait()
+		r.Push(r.Command("id:web-retry:"+comp, "go", "test", "-v", "-count=1", "-timeout=90s", "-run", "^TestWeb.*$", "./...").WithDir(comp).WithEnv(env...)).MustWait()
 	}
 }
 
 // CheckScript runs `./cmd_unit_test.sh all` inside the component directory.
-func CheckScript(r *execllel.Runner, comp string) {
-	r.Push(r.Command("id:script:"+comp, "./cmd_unit_test.sh", "all").WithDir(comp)).MustWait()
+func CheckScript(r *execllel.Runner, comp string, env ...string) {
+	r.Push(r.Command("id:script:"+comp, "./cmd_unit_test.sh", "all").WithDir(comp).WithEnv(env...)).MustWait()
 }
 
 // CheckConformance executes `mold verify` to validate multi-language SDK API schema conformance.
-func CheckConformance(r *execllel.Runner, repoDir string) {
+func CheckConformance(r *execllel.Runner, repoDir string, env ...string) {
 	if repoDir == "" {
 		repoDir = "."
 	}
 	moldDir := filepath.Join(repoDir, "mold")
-	r.Push(r.Command("id:conformance:mold-verify", "go", "run", ".", "verify").WithDir(moldDir)).MustWait()
+	r.Push(r.Command("id:conformance:mold-verify", "go", "run", ".", "verify").WithDir(moldDir).WithEnv(env...)).MustWait()
 }
 
 // CheckRemote runs remote cloud/API tests (`^TestRemote.*$`) inside the component directory.
 // This is strictly isolated from standard test targets.
-func CheckRemote(r *execllel.Runner, comp string) {
-	r.Cmd("id:remote:"+comp, "go", "-C", comp, "test", "-run", "^TestRemote.*$", "./...").MustWait()
+func CheckRemote(r *execllel.Runner, comp string, env ...string) {
+	r.Push(r.Command("id:remote:"+comp, "go", "test", "-run", "^TestRemote.*$", "./...").WithDir(comp).WithEnv(env...)).MustWait()
 }

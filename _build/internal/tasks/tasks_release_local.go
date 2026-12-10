@@ -57,12 +57,12 @@ func LocalReleaseComp(r *execllel.Runner, repoDir string, comp string, version s
 	r.Push(r.Command("id:local-release:tidy:"+comp, "go", "mod", "tidy").WithDir(compDir).WithEnv(env...)).MustWait()
 
 	// Run tests
-	CheckUnit(r, compDir)
+	CheckUnit(r, compDir, env...)
 	if comps.HasWebTest(comp) {
-		CheckWeb(r, compDir)
+		CheckWeb(r, compDir, env...)
 	}
 	if comps.HasTestScript(repoDir, comp) {
-		CheckScript(r, compDir)
+		CheckScript(r, compDir, env...)
 	}
 
 	if dryRun {
