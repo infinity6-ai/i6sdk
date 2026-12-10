@@ -125,6 +125,14 @@ func Publish(opts Options) error {
 		return nil
 	}
 
+	runGitStdout := func(args ...string) (string, error) {
+		res := execz.Cmd("git", args...).Dir(tmpDir).Env("GIT_SSH_COMMAND", "ssh").Capture().Run()
+		if !res.IsSuccess() {
+			return "", fmt.Errorf("git %s failed: %w (output: %s)", strings.Join(args, " "), res.Err, res.StdoutString()+" "+res.StderrString())
+		}
+		return strings.TrimSpace(res.StdoutString()), nil
+	}
+
 	if err := runGit("init", "-q"); err != nil {
 		return err
 	}
@@ -174,6 +182,38 @@ func Publish(opts Options) error {
 	// 3. Stage distribution artifacts into release/
 	if _, err := os.Stat(opts.DistDir); err == nil {
 		targetReleaseDir := filepath.Join(tmpDir, "release")
+
+		// Remove any legacy versioned directories under release/i6/ (only latest and edge are permitted)
+		i6ReleaseDir := filepath.Join(targetReleaseDir, "i6")
+		if entries, err := os.ReadDir(i6ReleaseDir); err == nil {
+			for _, e := range entries {
+				if e.IsDir() && strings.HasPrefix(e.Name(), "v") {
+					_ = os.RemoveAll(filepath.Join(i6ReleaseDir, e.Name()))
+				}
+			}
+		}
+
+		// For each component/target directory in DistDir, clean destination first to prevent stale file accumulation
+		distComps, err := os.ReadDir(opts.DistDir)
+		if err == nil {
+			for _, dc := range distComps {
+				if !dc.IsDir() {
+					continue
+				}
+				distSubDir := filepath.Join(opts.DistDir, dc.Name())
+				targets, err := os.ReadDir(distSubDir)
+				if err != nil {
+					continue
+				}
+				for _, tg := range targets {
+					if !tg.IsDir() {
+						continue
+					}
+					_ = os.RemoveAll(filepath.Join(targetReleaseDir, dc.Name(), tg.Name()))
+				}
+			}
+		}
+
 		if err := CopyDir(opts.DistDir, targetReleaseDir); err != nil {
 			return fmt.Errorf("failed staging dist artifacts into release/: %w", err)
 		}
@@ -184,25 +224,29 @@ func Publish(opts Options) error {
 		return fmt.Errorf("failed generating directory indexes: %w", err)
 	}
 
-	// 5. Commit & Push
+	// 5. Create single orphaned commit with zero parents & Push
 	if err := runGit("add", "-A"); err != nil {
 		return err
 	}
 
-	statusRes := execz.Cmd("git", "status", "-s").Dir(tmpDir).CaptureStdoutOnly().Run()
-	if len(strings.TrimSpace(statusRes.StdoutString())) == 0 {
-		// No changes to push
-		return nil
+	treeHash, err := runGitStdout("write-tree")
+	if err != nil {
+		return fmt.Errorf("failed to write git tree: %w", err)
 	}
 
 	commitMsg := fmt.Sprintf("publish release assets: %s %s", opts.Version, strings.Join(opts.Channels, " "))
-	if err := runGit("commit", "-m", strings.TrimSpace(commitMsg)); err != nil {
-		return err
+	commitHash, err := runGitStdout("commit-tree", treeHash, "-m", strings.TrimSpace(commitMsg))
+	if err != nil {
+		return fmt.Errorf("failed to create 0-parent orphaned commit: %w", err)
+	}
+
+	if err := runGit("update-ref", "refs/heads/gh-pages", commitHash); err != nil {
+		return fmt.Errorf("failed to update gh-pages ref: %w", err)
 	}
 
 	if !opts.DryRun {
-		if err := runGit("push", "origin", "gh-pages"); err != nil {
-			return fmt.Errorf("failed to push to origin gh-pages: %w", err)
+		if err := runGit("push", "-f", "origin", "gh-pages:refs/heads/gh-pages"); err != nil {
+			return fmt.Errorf("failed to force push to origin gh-pages: %w", err)
 		}
 	}
 

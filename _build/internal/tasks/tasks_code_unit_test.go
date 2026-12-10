@@ -125,7 +125,7 @@ func TestUnitTasksCodeOperations(t *testing.T) {
 		check(t, testScenario{
 			name: "CheckUnit succeeds on versionz",
 			run: func(r *execllel.Runner) {
-				CheckUnit(r, "versionz")
+				CheckUnit(r, filepath.Join(root, "versionz"))
 			},
 		})
 	})

@@ -66,7 +66,7 @@ version = "0.0.1"
 	})
 
 	// Verify all 3 distributions exist in dist/
-	require.FileExists(t, filepath.Join(tmpDir, "dist", "i6", "v0.9.9", "version.json"))
+	require.NoFileExists(t, filepath.Join(tmpDir, "dist", "i6", "v0.9.9", "version.json"))
 	require.FileExists(t, filepath.Join(tmpDir, "dist", "i6", "latest", "version.json"))
 
 	require.FileExists(t, filepath.Join(tmpDir, "dist", "sdkpy", "v0.9.9", "mypkg-0.9.9-py3-none-any.whl"))

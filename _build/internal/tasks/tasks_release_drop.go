@@ -53,8 +53,16 @@ func ReleaseDrop(r *execllel.Runner, repoDir string, version string) error {
 				if changed {
 					_ = ghpages.GenerateIndexes(tmpClone, repoDir)
 					execz.Cmd("git", "add", "-A").Dir(tmpClone).Env("GIT_SSH_COMMAND", "ssh").Run()
-					execz.Cmd("git", "commit", "-m", fmt.Sprintf("drop release: %s", version)).Dir(tmpClone).Env("GIT_SSH_COMMAND", "ssh").Run()
-					execz.Cmd("git", "push", "origin", "gh-pages").Dir(tmpClone).Env("GIT_SSH_COMMAND", "ssh").Run()
+					treeRes := execz.Cmd("git", "write-tree").Dir(tmpClone).CaptureStdoutOnly().Run()
+					if treeRes.IsSuccess() {
+						treeHash := strings.TrimSpace(treeRes.StdoutString())
+						commitRes := execz.Cmd("git", "commit-tree", treeHash, "-m", fmt.Sprintf("drop release: %s", version)).Dir(tmpClone).CaptureStdoutOnly().Run()
+						if commitRes.IsSuccess() {
+							commitHash := strings.TrimSpace(commitRes.StdoutString())
+							execz.Cmd("git", "update-ref", "refs/heads/gh-pages", commitHash).Dir(tmpClone).Run()
+							execz.Cmd("git", "push", "-f", "origin", "gh-pages:refs/heads/gh-pages").Dir(tmpClone).Env("GIT_SSH_COMMAND", "ssh").Run()
+						}
+					}
 				}
 			}
 		}

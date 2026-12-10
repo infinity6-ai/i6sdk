@@ -87,6 +87,7 @@ func BundleSdkPy(r *execllel.Runner, repoDir string, version string, isEdge bool
 
 	if isEdge {
 		edgeDir := filepath.Join(repoDir, "dist", "sdkpy", "edge")
+		_ = os.RemoveAll(edgeDir)
 		must.Must(os.MkdirAll(edgeDir, 0o755))
 		must.Must(copyDirFiles(stageDir, edgeDir))
 		must.Must(copyFile(whlStagePath, filepath.Join(edgeDir, "i6sdkpy-edge-py3-none-any.whl")))
@@ -94,6 +95,8 @@ func BundleSdkPy(r *execllel.Runner, repoDir string, version string, isEdge bool
 	} else {
 		tagDir := filepath.Join(repoDir, "dist", "sdkpy", version)
 		latestDir := filepath.Join(repoDir, "dist", "sdkpy", "latest")
+		_ = os.RemoveAll(tagDir)
+		_ = os.RemoveAll(latestDir)
 		must.Must(os.MkdirAll(tagDir, 0o755))
 		must.Must(os.MkdirAll(latestDir, 0o755))
 

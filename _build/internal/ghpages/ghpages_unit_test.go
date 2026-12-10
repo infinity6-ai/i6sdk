@@ -2,7 +2,9 @@ package ghpages
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -97,4 +99,95 @@ func TestUnitGhPagesCopyDir(t *testing.T) {
 	data, err := os.ReadFile(copiedFile)
 	require.NoError(t, err)
 	require.Equal(t, "hello ghpages", string(data))
+}
+
+func TestUnitGhPagesPublish(t *testing.T) {
+	type testScenario struct {
+		name string
+	}
+
+	check := func(t *testing.T, s testScenario) {
+		t.Helper()
+		// 1. Setup a bare origin repo
+		remoteDir := t.TempDir()
+		require.NoError(t, exec.Command("git", "init", "--bare", remoteDir).Run())
+
+		// 2. Clone it to seed an initial multi-commit gh-pages branch with legacy artifacts
+		seedDir := t.TempDir()
+		require.NoError(t, exec.Command("git", "clone", remoteDir, seedDir).Run())
+		require.NoError(t, exec.Command("git", "-C", seedDir, "config", "user.name", "test").Run())
+		require.NoError(t, exec.Command("git", "-C", seedDir, "config", "user.email", "test@test.local").Run())
+		require.NoError(t, exec.Command("git", "-C", seedDir, "checkout", "-b", "gh-pages").Run())
+
+		// Create legacy i6 version folder and stale sdkpy file in seed
+		legacyI6 := filepath.Join(seedDir, "release", "i6", "v0.0.49")
+		require.NoError(t, os.MkdirAll(legacyI6, 0o755))
+		require.NoError(t, os.WriteFile(filepath.Join(legacyI6, "binary.tar.gz"), []byte("bin"), 0o644))
+
+		staleSdkpy := filepath.Join(seedDir, "release", "sdkpy", "latest")
+		require.NoError(t, os.MkdirAll(staleSdkpy, 0o755))
+		require.NoError(t, os.WriteFile(filepath.Join(staleSdkpy, "old-0.0.48.whl"), []byte("whl"), 0o644))
+
+		require.NoError(t, exec.Command("git", "-C", seedDir, "add", "-A").Run())
+		require.NoError(t, exec.Command("git", "-C", seedDir, "commit", "-m", "first commit").Run())
+
+		// Add second commit to test history truncation
+		require.NoError(t, os.WriteFile(filepath.Join(seedDir, "dummy.txt"), []byte("dummy"), 0o644))
+		require.NoError(t, exec.Command("git", "-C", seedDir, "add", "-A").Run())
+		require.NoError(t, exec.Command("git", "-C", seedDir, "commit", "-m", "second commit").Run())
+		require.NoError(t, exec.Command("git", "-C", seedDir, "push", "origin", "gh-pages").Run())
+
+		// 3. Prepare workspace with new dist artifacts
+		workDir := t.TempDir()
+		require.NoError(t, exec.Command("git", "init", workDir).Run())
+		require.NoError(t, exec.Command("git", "-C", workDir, "config", "user.name", "test").Run())
+		require.NoError(t, exec.Command("git", "-C", workDir, "config", "user.email", "test@test.local").Run())
+		require.NoError(t, exec.Command("git", "-C", workDir, "remote", "add", "origin", remoteDir).Run())
+
+		distDir := filepath.Join(workDir, "dist")
+		newI6Latest := filepath.Join(distDir, "i6", "latest")
+		require.NoError(t, os.MkdirAll(newI6Latest, 0o755))
+		require.NoError(t, os.WriteFile(filepath.Join(newI6Latest, "i6-latest.tar.gz"), []byte("newbin"), 0o644))
+
+		newSdkpyLatest := filepath.Join(distDir, "sdkpy", "latest")
+		require.NoError(t, os.MkdirAll(newSdkpyLatest, 0o755))
+		require.NoError(t, os.WriteFile(filepath.Join(newSdkpyLatest, "new-0.0.50.whl"), []byte("newwhl"), 0o644))
+
+		opts := Options{
+			RootDir:   workDir,
+			DistDir:   distDir,
+			RemoteURL: remoteDir,
+			Version:   "v0.0.50",
+			Channels:  []string{"latest"},
+		}
+
+		err := Publish(opts)
+		require.NoError(t, err)
+
+		// 4. Verify in remoteDir by checking out gh-pages into inspectDir
+		inspectDir := t.TempDir()
+		require.NoError(t, exec.Command("git", "clone", "-b", "gh-pages", remoteDir, inspectDir).Run())
+
+		// Verify legacy i6 version folder was pruned
+		require.NoDirExists(t, filepath.Join(inspectDir, "release", "i6", "v0.0.49"))
+		// Verify new i6 latest exists
+		require.FileExists(t, filepath.Join(inspectDir, "release", "i6", "latest", "i6-latest.tar.gz"))
+
+		// Verify stale sdkpy artifact was cleaned and only new artifact exists
+		require.NoFileExists(t, filepath.Join(inspectDir, "release", "sdkpy", "latest", "old-0.0.48.whl"))
+		require.FileExists(t, filepath.Join(inspectDir, "release", "sdkpy", "latest", "new-0.0.50.whl"))
+
+		// Verify single 0-parent commit
+		countOut, err := exec.Command("git", "-C", inspectDir, "rev-list", "--count", "HEAD").Output()
+		require.NoError(t, err)
+		require.Equal(t, "1\n", string(countOut))
+
+		parentsOut, err := exec.Command("git", "-C", inspectDir, "log", "-1", "--format=%P").Output()
+		require.NoError(t, err)
+		require.Empty(t, strings.TrimSpace(string(parentsOut)), "commit must have zero parents")
+	}
+
+	t.Run("Publish creates 0-parent orphan commit and purges legacy and stale files", func(t *testing.T) {
+		check(t, testScenario{name: "orphan-publish"})
+	})
 }

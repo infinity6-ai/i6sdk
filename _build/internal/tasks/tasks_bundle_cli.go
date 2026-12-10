@@ -135,10 +135,15 @@ func BundleCli(r *execllel.Runner, repoDir string, version string, isEdge bool) 
 
 	// 5. Stage distribution copies into repo dist/i6/
 	if isEdge {
-		must.Must(copyDirFiles(distDir, filepath.Join(repoDir, "dist", "i6", "edge")))
+		edgeDir := filepath.Join(repoDir, "dist", "i6", "edge")
+		_ = os.RemoveAll(edgeDir)
+		must.Must(os.MkdirAll(edgeDir, 0o755))
+		must.Must(copyDirFiles(distDir, edgeDir))
 	} else {
-		must.Must(copyDirFiles(distDir, filepath.Join(repoDir, "dist", "i6", version)))
-		must.Must(copyDirFiles(distDir, filepath.Join(repoDir, "dist", "i6", "latest")))
+		latestDir := filepath.Join(repoDir, "dist", "i6", "latest")
+		_ = os.RemoveAll(latestDir)
+		must.Must(os.MkdirAll(latestDir, 0o755))
+		must.Must(copyDirFiles(distDir, latestDir))
 	}
 }
 

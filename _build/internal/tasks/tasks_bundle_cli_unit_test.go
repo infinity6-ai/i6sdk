@@ -152,7 +152,7 @@ func main() {
 	require.Equal(t, "v1.2.3", manifest.Version)
 	require.Len(t, manifest.Targets, 5)
 
-	// Verify mirrored to dist/i6/v1.2.3 and dist/i6/latest
-	require.FileExists(t, filepath.Join(tmpDir, "dist", "i6", "v1.2.3", "version.json"))
+	// Verify mirrored to dist/i6/latest only (no versioned directories for CLI)
+	require.NoFileExists(t, filepath.Join(tmpDir, "dist", "i6", "v1.2.3", "version.json"))
 	require.FileExists(t, filepath.Join(tmpDir, "dist", "i6", "latest", "version.json"))
 }

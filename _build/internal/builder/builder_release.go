@@ -6,6 +6,7 @@ import (
 	"github.com/infinity6-ai/execllel/execllel"
 	"github.com/infinity6-ai/execllel/pipellel"
 	"github.com/infinity6-ai/execllel/pipellel/pipellelcmd"
+	"github.com/infinity6-ai/i6sdk/_build/internal/ghpages"
 	"github.com/infinity6-ai/i6sdk/_build/internal/tasks"
 	"github.com/infinity6-ai/i6sdk/_build/internal/versioninc"
 )
@@ -80,6 +81,25 @@ func registerRelease(hub *pipellel.Hub, repoDir string, cc *compsContext) {
 	}).WithGroup(releaseGroup).
 		WithCmd("edge").
 		WithDesc("Full local edge release channel (query edge manifest, build bundles, deploy to gh-pages edge channel, push next)")
+
+	var releaseGhPagesArgs []string
+	hub.PipeV("release-ghpages", func(ctx context.Context, r *execllel.Runner) {
+		ver := versioninc.MustCurrentVersion(repoDir)
+		if len(releaseGhPagesArgs) > 0 && releaseGhPagesArgs[0] != "" {
+			ver = releaseGhPagesArgs[0]
+		}
+		opts := ghpages.Options{
+			RootDir:  repoDir,
+			Version:  ver,
+			Channels: []string{ver, "latest"},
+		}
+		if err := ghpages.Publish(opts); err != nil {
+			panic(err)
+		}
+	}).WithArgs(&releaseGhPagesArgs).
+		WithGroup(releaseGroup).
+		WithCmd("ghpages").
+		WithDesc("Publish current dist/ release artifacts to orphaned gh-pages branch")
 
 	var releaseLocalArgs []string
 	hub.PipeV("release-local", func(ctx context.Context, r *execllel.Runner) {
