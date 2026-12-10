@@ -1,28 +1,45 @@
-# Monorepo Codegen Architecture Plan: Direct Library Invocations & DAG Untangling
+# Architecture Plan: Complete Retirement of `mold` & In-Memory Monorepo Codegen
 
 ## 1. Executive Summary & Core Objectives
 
-### Current Problems
-1. **84 Scattered `//go:generate` Directives**: 78 leaf API packages each run `go run -C ../../mold . schemagen`. Directives rely on brittle relative paths (`../../mold`, `../../../../../mold`).
-2. **Extreme Codegen Overhead**: `./build.sh codegen` compiles and runs `mold` 78 separate times via subprocesses, consuming ~80 seconds of CPU time.
-3. **Module Dependency Cycle**: `mold` contains `moldsdk`, which imports `sdkspecz`. Because `sdkspecz` requires all API components, API components cannot import `mold` as a Go library without causing a cyclic dependency (`apidatasetz -> mold -> sdkspecz -> apidatasetz`).
+### Current Bottlenecks
+1. **84 Scattered `//go:generate` Directives**: 78 leaf endpoint files execute `go run -C ../../mold . schemagen`. Directives rely on brittle relative paths (`../../mold`, `../../../../../mold`).
+2. **Extreme Codegen Overhead**: `./build.sh codegen` compiles and runs `mold` 78 separate times in subprocesses, taking ~8.5s real time and burning **~80 seconds of CPU time**.
+3. **Module Dependency Lock**: `mold` contains `moldsdk`, which imports `sdkspecz`. Because `sdkspecz` imports all API components, API components cannot import `mold` as a Go library without causing a cyclic dependency (`apidatasetz -> mold -> sdkspecz -> apidatasetz`).
+4. **Architectural Redundancy**: `mold` is a grab-bag component containing two unrelated concerns:
+   - Low-level AST code generators (`schemagen`, `apisgen`).
+   - High-level multi-language SDK modeling and conformance verification (`moldsdk`, `verify`).
 
 ### Objectives
-1. **Move Job B (`moldsdk`, `moldsdkfunc`, `verify`, `sdkmodel`) from `mold` to `forgez`**.
-2. **Strip `mold` of high-level dependencies**: `mold` becomes a foundational AST generator library (`schemagen`, `apisgen`) with zero internal monorepo dependencies other than `versionz`.
-3. **Update Topological Registry in `_build`**: Move `mold` to Level 2 (before `sdkcorez` and `sdkspecz`).
-4. **Implement In-Memory Batch Tree Scanning**: Add `schemagen.GenerateTree(root)` so an entire component generates in a single in-process pass (< 50ms).
-5. **Convert All Components to Root `//go:generate go run . generate`**:
-   - API components (`sdkcorez`, `apidatasetz`, `apiuserz`, `apiingestz`, `apipipez`, `apitfz`) import `mold/schemagen` directly.
-   - `sdkspecz` imports `mold/apisgen` directly.
-   - `sdkdocs` imports `forgez/forgedoc/forgedocbundle` directly (matching `sdkweb` and `sdkpy`).
-6. **Purge all 78 scattered leaf `//go:generate` directives**.
+1. **Completely Retire and Delete `mold`**: Shrink the monorepo from 15 to 14 components.
+2. **Relocate All Capabilities to Their Natural Architectural Homes**:
+   - `moldsdk`, `moldsdkfunc`, and `verify` $\longrightarrow$ **`forgez`** (the multi-language SDK generator & verifier).
+   - `apisgen` $\longrightarrow$ **`sdkspecz/internal/apisgen`** (private generator for `sdkspecz` stubs).
+   - `schemagen` $\longrightarrow$ **`sdkcorez/schemagen`** (foundational schema generator used by all API packages).
+3. **Pure In-Memory Execution**: Implement `schemagen.GenerateTree(root)` so each component generates in a single in-process pass (< 50ms).
+4. **Replace 84 Scattered Leaf Directives with Single Root Directives**:
+   - Each component has exactly one `//go:generate go run . generate` in its root `main.go`.
+   - Every generator runs via direct Go library imports—zero CLI subprocesses, zero relative path navigation.
+5. **Continuous Production Readiness**: Every milestone must satisfy the strict **Universal Verification Gate** before proceeding.
 
 ---
 
-## 2. Monorepo Dependency DAG: Before vs After
+## 2. Package Relocation Matrix
 
-### Before (Cyclic Lock Workaround)
+| Current Location in `mold` | New Architectural Home | Rationale & Consumers |
+| :--- | :--- | :--- |
+| `mold/moldsdk` | **`forgez/forgesdk`** | Extracts `SdkModel` from `sdkspecz`. Consumed by `forgejs`, `forgepy`, `forgedoc`, and `sdkmodel` export. |
+| `mold/moldsdkfunc` | **`forgez/forgesdkfunc`** | SDK function parser. Consumed by `forgesdk`, `forgedoc`, and `i6cli`. |
+| `mold` `verify` command | **`forgez` `verify` command** | Conformance testing Go/Python/Web SDKs against `SdkModel`. Consumed by `./build.sh verify`. |
+| `mold/apisgen` | **`sdkspecz/internal/apisgen`** | Generates `apis.donotedit.go` and `sdkfuncs.donotedit.go`. Used exclusively by `sdkspecz`. |
+| `mold/schemagen` | **`sdkcorez/schemagen`** | Generates `.donotedit.go` schema references for all Go API structs. Consumed by `sdkcorez` and all API components. |
+| **`mold` component** | **DELETED** | Monorepo is streamlined from 15 to 14 components. |
+
+---
+
+## 3. Monorepo Dependency DAG: Before vs After
+
+### Before (15 Components, Cyclic Lock)
 ```
 Level 1: versionz
 Level 2: sdkcorez
@@ -32,121 +49,135 @@ Level 5: mold           (requires sdkspecz! -> cannot be imported by Levels 2-4)
 Level 6: forgez         (requires mold, sdkspecz, APIs)
 Level 7: sdkgo, sdkweb, sdkpy, sdkdocs, i6cli
 ```
-*Because Level 3 could not import Level 5, 78 leaf files used `go:generate go run -C ../../mold` out-of-process.*
 
-### After (Pure Unidirectional Hierarchy)
+### After (14 Components, Clean Acyclic Hierarchy)
 ```
 Level 1: versionz
-Level 2: mold           (Zero internal deps! Pure AST code generator: schemagen, apisgen)
-Level 3: sdkcorez       (requires mold, versionz -> imports mold/schemagen directly)
-Level 4: apiuserz, apidatasetz, apiingestz, apipipez, apitfz
-                        (require mold, sdkcorez, versionz -> import mold/schemagen directly)
-Level 5: sdkspecz       (requires Level 4 APIs, mold -> imports mold/apisgen directly)
-Level 6: forgez         (requires sdkspecz, Level 4 APIs, Level 3 core -> holds SdkModel, verify, forgejs/py/doc)
-Level 7: sdkgo, sdkweb, sdkpy, sdkdocs, i6cli
-                        (require forgez directly as Go library)
+Level 2: sdkcorez       (holds sdkcorez/schemagen; self-generating via direct import)
+Level 3: apiuserz, apidatasetz, apiingestz, apipipez, apitfz
+                        (already depend on sdkcorez; import sdkcorez/schemagen directly)
+Level 4: sdkspecz       (holds sdkspecz/internal/apisgen; self-generating via direct import)
+Level 5: forgez         (holds forgesdk, forgesdkfunc, verify, and all SDK generators)
+Level 6: sdkgo, sdkweb, sdkpy, sdkdocs, i6cli
+                        (import forgez directly as a Go library)
 ```
 
 ---
 
-## 3. Detailed Step-by-Step Implementation Plan
+## 4. Universal Verification Gate (Mandatory at Every Milestone)
 
-### Phase 1: Migrate Job B (`moldsdk`, `moldsdkfunc`, `verify`, `sdkmodel`) to `forgez`
+To guarantee that the repo remains **100% production-ready and releasable** throughout the migration, the following automated gate must pass at the completion of each milestone:
+
+1. `go work sync` succeeds with zero errors.
+2. `./build.sh test` passes across all components and root unit tests.
+3. `./build.sh codegen` runs cleanly.
+4. `git status` confirms **ZERO uncommitted diffs** in generated code (bit-for-bit parity).
+5. `./build.sh verify` passes (SDK API schema conformance).
+6. `./build.sh bundle` completes successfully.
+
+---
+
+## 5. Implementation Milestones
+
+### Milestone 1: Relocate `moldsdk`, `moldsdkfunc`, and `verify` to `forgez`
+
+*Goal: Move all high-level modeling and verification out of `mold` into `forgez`.*
 
 1. **Move packages into `forgez`**:
-   - `mold/moldsdk` $\rightarrow$ `forgez/forgesdk` (or `forgez/forgemodel`)
-   - `mold/moldsdkfunc` $\rightarrow$ `forgez/forgesdkfunc`
-2. **Migrate verification logic**:
-   - Move `moldsdk.Verify` logic to `forgez/forgeverify` (or `forgesdk.Verify`).
-   - Add `verify` command to `forgez/cmdforgez/cmdforgez.go`.
-3. **Update imports across workspace**:
+   - Copy `mold/moldsdk` $\rightarrow$ `forgez/forgesdk`.
+   - Copy `mold/moldsdkfunc` $\rightarrow$ `forgez/forgesdkfunc`.
+2. **Move verification and SDK model commands to `forgez`**:
+   - Migrate `moldsdk.Verify` logic to `forgez/forgesdk`.
+   - Add `verify` and `sdkmodel` commands to `forgez/cmdforgez/cmdforgez.go`.
+3. **Update workspace imports**:
    - Update `forgez/forgejs/...`, `forgez/forgepy/...`, `forgez/forgedoc/...`, `forgez/forgesample/...`.
-   - Update `i6cli/internal/cmd/cmdfuncs/cmddescribe/cmddescribe.go` to import from `forgez`.
+   - Update `i6cli/internal/cmd/cmdfuncs/cmddescribe/cmddescribe.go` to import `forgez/forgesdkfunc`.
    - Update `sdkweb/cmdsdkweb/cmdgenerate.go` and `sdkpy/cmdsdkpy/cmdgenerate.go`.
-4. **Wire `sdkdocs` to direct library call**:
+4. **Update `sdkdocs` to direct library execution**:
    - Add `github.com/infinity6-ai/i6sdk/forgez` to `sdkdocs/go.mod`.
    - Add `generate` command in `sdkdocs/cmdsdkdocs/cmdgenerate.go` calling `forgedocbundle.WriteDir`.
    - Update `sdkdocs/main.go` from `go run -C ../forgez . doc` to `go run . generate`.
+5. **Update Build Tool**:
+   - In `_build/internal/tasks/tasks_check.go`, update `CheckConformance` to run `forgez verify` instead of `mold verify`.
+6. **Execute Universal Verification Gate (Milestone 1)**.
 
-### Phase 2: Refactor `mold` into a Lean Foundational Library
+---
 
-1. **Purge `mold` of high-level dependencies**:
-   - Delete `mold/moldsdk` and `mold/moldsdkfunc` from `mold/`.
-   - Remove `sdkspecz` and `sdkcorez` from `mold/go.mod`.
-   - Retain only `schemagen` and `apisgen` in `mold/`.
-2. **Update `mold/cmdmold`**:
-   - Retain CLI commands `schemagen` and `apisgen` for backwards compatibility.
-   - Remove `sdkmodel` and `verify` (now residing in `forgez`).
-3. **Enhance `mold/schemagen` for In-Memory Batch Tree Scanning**:
-   - Add `schemagen.GenerateTree(compDir string) ([]string, error)`:
-     - Recursively walks `compDir`.
-     - Skips hidden folders, `internal/codegen`, `cmd*`, `dist`, `node_modules`, `vendor`, etc.
-     - Detects packages with `Api`, `Func`, or `TableData` structs.
-     - Invokes AST generation in-memory and writes `<pkg>.donotedit.go`.
-     - Ensures idempotent, deterministic output matching current files exactly.
+### Milestone 2: Relocate `apisgen` to `sdkspecz` & `schemagen` to `sdkcorez`
 
-### Phase 3: Update Monorepo Registry & Build Tool (`_build`)
+*Goal: Move the low-level code generators into their foundational host components.*
 
-1. **Update `_build/internal/comps/comps.go`**:
-   - Reorder `mold` to Level 2:
-     ```go
-     {Name: "versionz"},
-     {Name: "mold", Deps: []string{"versionz"}},
-     {Name: "sdkcorez", Deps: []string{"mold", "versionz"}},
-     {Name: "apiuserz", Deps: []string{"mold", "sdkcorez", "versionz"}},
-     {Name: "apidatasetz", Deps: []string{"mold", "sdkcorez", "versionz"}},
-     {Name: "apiingestz", Deps: []string{"mold", "sdkcorez", "versionz"}},
-     {Name: "apipipez", Deps: []string{"mold", "sdkcorez", "versionz"}},
-     {Name: "apitfz", Deps: []string{"mold", "sdkcorez", "versionz"}},
-     {Name: "sdkspecz", Deps: []string{"mold", "apidatasetz", "apiingestz", "apipipez", "apitfz", "apiuserz", "sdkcorez", "versionz"}},
-     {Name: "forgez", Deps: []string{"mold", "sdkspecz", "apidatasetz", "apiuserz", "sdkcorez", "versionz"}},
-     ...
-     ```
-2. **Update `_build/internal/tasks/tasks_check.go`**:
-   - In `CheckConformance`, update directory from `mold` to `forgez` (`go run . verify`).
-3. **Run `./build.sh work-init` and `go work sync`**.
-
-### Phase 4: Implement In-Memory Component Codegen & Root Commands
-
-1. **Add `generate` Cobra command to each API component**:
-   - `sdkcorez/cmdsdkcorez/cmdgenerate.go`
-   - `apiuserz/cmdapiuserz/cmdgenerate.go`
-   - `apidatasetz/cmdapidatasetz/cmdgenerate.go`
-   - `apiingestz/cmdapiingestz/cmdgenerate.go`
-   - `apipipez/cmdapipipez/cmdgenerate.go`
-   - `apitfz/cmdapitfz/cmdgenerate.go`
-   - In each, run `schemagen.GenerateTree(".")`.
-2. **Add `generate` Cobra command to `sdkspecz`**:
-   - `sdkspecz/cmdsdkspecz/cmdgenerate.go` calling `apisgen.GenerateDir("sdkspecz")`.
-3. **Ensure `go.mod` files require `mold`**:
-   - Add `require github.com/infinity6-ai/i6sdk/mold` to `sdkcorez`, `api*`, `sdkspecz`.
-
-### Phase 5: Purge All 84 Scattered Leaf `//go:generate` Directives
-
-1. **Remove 78 leaf directives**:
-   - Remove `//go:generate go run -C ../../mold . schemagen` from all 78 files in `apidatasetz`, `apiuserz`, `sdkcorez`, `apipipez`, `apiingestz`, `apitfz`.
-2. **Remove 1 spec directive**:
+1. **Move `apisgen` to `sdkspecz`**:
+   - Copy `mold/apisgen` $\rightarrow$ `sdkspecz/internal/apisgen`.
+   - Add `generate` Cobra command to `sdkspecz/cmdsdkspecz/cmdgenerate.go` calling `apisgen.GenerateDir("sdkspecz")`.
+   - Update `sdkspecz/main.go` to include `//go:generate go run . generate`.
    - Remove `//go:generate go run -C ../../mold . apisgen` from `sdkspecz/sdkspecz/apis.go`.
-3. **Update component roots**:
-   - Add `//go:generate go run . generate` to `main.go` of:
-     - `sdkcorez/main.go`
-     - `apiuserz/main.go`
-     - `apidatasetz/main.go`
-     - `apiingestz/main.go`
-     - `apipipez/main.go`
-     - `apitfz/main.go`
-     - `sdkspecz/main.go`
-     - `sdkdocs/main.go`
-   - (`sdkweb/main.go` and `sdkpy/main.go` already have `//go:generate go run . generate`).
+2. **Move `schemagen` to `sdkcorez`**:
+   - Copy `mold/schemagen` $\rightarrow$ `sdkcorez/schemagen`.
+   - Add `schemagen.GenerateTree(root string) ([]string, error)` to recursively scan a component tree in-process.
+   - Add comprehensive unit tests for `schemagen.GenerateTree` in `sdkcorez/schemagen/`.
+3. **Add `generate` Cobra command to `sdkcorez`**:
+   - Add `sdkcorez/cmdsdkcorez/cmdgenerate.go` calling `schemagen.GenerateTree(".")`.
+   - Update `sdkcorez/main.go` to include `//go:generate go run . generate`.
+4. **Execute Universal Verification Gate (Milestone 2)**.
 
-### Phase 6: Validation, Conformance & Bundle Gate
+---
 
-1. **Codegen Parity Test**:
-   - Run `./build.sh codegen`.
-   - Run `git status` to ensure **ZERO uncommitted diffs** in generated code. All `.donotedit.go`, `apis.gen.go`, and SDK files must match bit-for-bit.
-2. **Performance Benchmark**:
-   - Verify codegen time drops from ~8.5s (80s CPU) to < 1.5s (< 3s CPU).
-3. **Full Monorepo Test Suite**:
-   - `./build.sh test` (all 15 components + root unit tests).
-   - `./build.sh verify` (conformance test).
-   - `./build.sh bundle` (bundling verification).
+### Milestone 3: Add Component-Root Codegen & Purge 78 Leaf Directives
+
+*Goal: Switch all API components to direct library calls and delete all scattered leaf directives.*
+
+1. **Add `generate` command to all API components**:
+   - `apiuserz/cmdapiuserz/cmdgenerate.go` calling `schemagen.GenerateTree(".")`
+   - `apidatasetz/cmdapidatasetz/cmdgenerate.go` calling `schemagen.GenerateTree(".")`
+   - `apiingestz/cmdapiingestz/cmdgenerate.go` calling `schemagen.GenerateTree(".")`
+   - `apipipez/cmdapipipez/cmdgenerate.go` calling `schemagen.GenerateTree(".")`
+   - `apitfz/cmdapitfz/cmdgenerate.go` calling `schemagen.GenerateTree(".")`
+2. **Update component roots**:
+   - Add `//go:generate go run . generate` to root `main.go` of `apiuserz`, `apidatasetz`, `apiingestz`, `apipipez`, `apitfz`.
+3. **Delete all 78 scattered leaf `//go:generate` directives**:
+   - Remove from all 20 packages in `apidatasetz`.
+   - Remove from all 18 packages in `apiuserz`.
+   - Remove from all 27 packages in `sdkcorez`.
+   - Remove from all 7 packages in `apipipez`.
+   - Remove from all 4 packages in `apiingestz`.
+   - Remove from all 2 packages in `apitfz`.
+4. **Benchmark Codegen Speed**:
+   - Confirm `./build.sh codegen` drops from ~8.5s (80s CPU) to **< 1.5s real time (< 3s CPU)**.
+5. **Execute Universal Verification Gate (Milestone 3)**.
+
+---
+
+### Milestone 4: Retire `mold` & Update Monorepo Registry to 14 Components
+
+*Goal: Completely delete the `mold` directory and update all monorepo tooling.*
+
+1. **Remove `mold` from `_build`**:
+   - In `_build/internal/comps/comps.go`, remove `mold` from the registry (reducing from 15 to 14 components):
+     ```go
+     var registry = []Comp{
+         {Name: "versionz"},
+         {Name: "sdkcorez", Deps: []string{"versionz"}},
+         {Name: "apiuserz", Deps: []string{"sdkcorez", "versionz"}},
+         {Name: "apidatasetz", Deps: []string{"sdkcorez", "versionz"}},
+         {Name: "apiingestz", Deps: []string{"sdkcorez", "versionz"}},
+         {Name: "apipipez", Deps: []string{"sdkcorez", "versionz"}},
+         {Name: "apitfz", Deps: []string{"sdkcorez", "versionz"}},
+         {Name: "sdkspecz", Deps: []string{"apidatasetz", "apiingestz", "apipipez", "apitfz", "apiuserz", "sdkcorez", "versionz"}},
+         {Name: "forgez", Deps: []string{"sdkspecz", "apidatasetz", "apiuserz", "sdkcorez", "versionz"}},
+         {Name: "sdkgo", Deps: []string{"sdkspecz", "sdkcorez", "apidatasetz", "apiingestz", "apitfz", "apiuserz", "versionz"}},
+         {Name: "i6cli", Deps: []string{"sdkgo", "forgez", "sdkspecz", "sdkcorez", "apidatasetz", "apiingestz", "apipipez", "apitfz", "apiuserz", "versionz"}},
+         {Name: "sdkweb", Deps: []string{"forgez", "sdkspecz", "versionz"}},
+         {Name: "sdkpy", Deps: []string{"forgez", "sdkspecz", "versionz"}},
+         {Name: "sdkdocs", Deps: []string{"forgez", "versionz"}},
+     }
+     ```
+2. **Remove `mold` references from downstream `go.mod` files**:
+   - Remove `mold` from `forgez/go.mod`, `i6cli/go.mod`, `sdkweb/go.mod`, `sdkpy/go.mod`.
+3. **Delete `mold/` directory**:
+   - Remove `/home/hex/proj/i6/i6sdk/mold`.
+4. **Rebuild workspace**:
+   - Run `./build.sh work-init` and `go work sync`.
+5. **Update documentation**:
+   - Update `README.md` and `GEMINI.md` to reflect the 14-component architecture.
+6. **Execute Universal Verification Gate (Final Milestone 4)**.
