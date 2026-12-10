@@ -47,15 +47,15 @@ curl -fsSL https://sdk.lp.infinity6.ai/install.sh | sh -s -- --channel edge
 
 ### 2. Manual Binary Download (All Platforms)
 
-Download pre-compiled static archives directly from the release CDN:
+Download pre-compiled static archives directly from GitHub Releases:
 
 | Platform | Direct Download Link | Format |
 | :--- | :--- | :--- |
-| **Linux (x86_64)** | [i6-linux-amd64.tar.gz](https://sdk.lp.infinity6.ai/release/i6/latest/i6-linux-amd64.tar.gz) | `.tar.gz` |
-| **Linux (ARM64)** | [i6-linux-arm64.tar.gz](https://sdk.lp.infinity6.ai/release/i6/latest/i6-linux-arm64.tar.gz) | `.tar.gz` |
-| **macOS (Apple Silicon)** | [i6-darwin-arm64.tar.gz](https://sdk.lp.infinity6.ai/release/i6/latest/i6-darwin-arm64.tar.gz) | `.tar.gz` |
-| **macOS (Intel)** | [i6-darwin-amd64.tar.gz](https://sdk.lp.infinity6.ai/release/i6/latest/i6-darwin-amd64.tar.gz) | `.tar.gz` |
-| **Windows (x86_64)** | [i6-windows-amd64.zip](https://sdk.lp.infinity6.ai/release/i6/latest/i6-windows-amd64.zip) | `.zip` (`i6.exe`) |
+| **Linux (x86_64)** | [i6-linux-amd64.tar.gz](https://github.com/infinity6-ai/i6sdk/releases/latest/download/i6-linux-amd64.tar.gz) | `.tar.gz` |
+| **Linux (ARM64)** | [i6-linux-arm64.tar.gz](https://github.com/infinity6-ai/i6sdk/releases/latest/download/i6-linux-arm64.tar.gz) | `.tar.gz` |
+| **macOS (Apple Silicon)** | [i6-darwin-arm64.tar.gz](https://github.com/infinity6-ai/i6sdk/releases/latest/download/i6-darwin-arm64.tar.gz) | `.tar.gz` |
+| **macOS (Intel)** | [i6-darwin-amd64.tar.gz](https://github.com/infinity6-ai/i6sdk/releases/latest/download/i6-darwin-amd64.tar.gz) | `.tar.gz` |
+| **Windows (x86_64)** | [i6-windows-amd64.zip](https://github.com/infinity6-ai/i6sdk/releases/latest/download/i6-windows-amd64.zip) | `.zip` (`i6.exe`) |
 
 *(For environments blocking binary archives, append `.base64.txt` to any URL above, e.g. `i6-linux-amd64.tar.gz.base64.txt`).*
 

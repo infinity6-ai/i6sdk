@@ -152,7 +152,6 @@ func main() {
 	require.Equal(t, "v1.2.3", manifest.Version)
 	require.Len(t, manifest.Targets, 5)
 
-	// Verify mirrored to dist/i6/latest only (no versioned directories for CLI)
-	require.NoFileExists(t, filepath.Join(tmpDir, "dist", "i6", "v1.2.3", "version.json"))
-	require.FileExists(t, filepath.Join(tmpDir, "dist", "i6", "latest", "version.json"))
+	// Verify CLI artifacts remain in i6cli/dist for GitHub Releases without staging into repo dist/i6
+	require.NoDirExists(t, filepath.Join(tmpDir, "dist", "i6"))
 }

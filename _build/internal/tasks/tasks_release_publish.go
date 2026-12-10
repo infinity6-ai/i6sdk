@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/infinity6-ai/execllel/execllel"
 	"github.com/infinity6-ai/execllel/execz"
@@ -159,6 +160,41 @@ func ReleaseGithub(r *execllel.Runner, repoDir string, version string) error {
 		return fmt.Errorf("gh release upload %s failed: %w (output: %s)", version, res.Err, res.StdoutString()+" "+res.StderrString())
 	}
 	fmt.Printf("==> Successfully uploaded %d asset(s) to GitHub Release %s\n", len(assets), version)
+	return nil
+}
+
+// ReleaseGithubEdge creates or updates the eternal "edge" GitHub Pre-release with edge distribution assets.
+func ReleaseGithubEdge(r *execllel.Runner, repoDir string) error {
+	if repoDir == "" {
+		repoDir = "."
+	}
+
+	assets := CollectReleaseAssets(repoDir)
+	if len(assets) == 0 {
+		return fmt.Errorf("no release assets found in %s to publish to GitHub Release edge", repoDir)
+	}
+
+	viewRes := execz.Cmd("gh", "release", "view", "edge").Dir(repoDir).Capture().Run()
+	if !viewRes.IsSuccess() {
+		args := []string{"release", "create", "edge", "--title", "edge", "--notes", "Continuous development build from main", "--prerelease", "--target", "main"}
+		args = append(args, assets...)
+		res := execz.Cmd("gh", args...).Dir(repoDir).Capture().Run()
+		if !res.IsSuccess() {
+			return fmt.Errorf("gh release create edge failed: %w (output: %s)", res.Err, res.StdoutString()+" "+res.StderrString())
+		}
+		fmt.Printf("==> Successfully created GitHub Pre-release edge with %d asset(s)\n", len(assets))
+		return nil
+	}
+
+	// Release already exists: update notes and upload assets with --clobber
+	_ = execz.Cmd("gh", "release", "edit", "edge", "--notes", fmt.Sprintf("Continuous development build from main (%s)", time.Now().UTC().Format(time.RFC3339))).Dir(repoDir).Run()
+
+	uploadArgs := append([]string{"release", "upload", "edge", "--clobber"}, assets...)
+	res := execz.Cmd("gh", uploadArgs...).Dir(repoDir).Capture().Run()
+	if !res.IsSuccess() {
+		return fmt.Errorf("gh release upload edge failed: %w (output: %s)", res.Err, res.StdoutString()+" "+res.StderrString())
+	}
+	fmt.Printf("==> Successfully uploaded %d asset(s) to GitHub Pre-release edge\n", len(assets))
 	return nil
 }
 

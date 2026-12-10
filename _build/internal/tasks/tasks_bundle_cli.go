@@ -132,19 +132,6 @@ func BundleCli(r *execllel.Runner, repoDir string, version string, isEdge bool) 
 	sort.Strings(sumsLines)
 	sumsContent := strings.Join(sumsLines, "\n") + "\n"
 	must.Must(os.WriteFile(filepath.Join(distDir, "SHA256SUMS"), []byte(sumsContent), 0o644))
-
-	// 5. Stage distribution copies into repo dist/i6/
-	if isEdge {
-		edgeDir := filepath.Join(repoDir, "dist", "i6", "edge")
-		_ = os.RemoveAll(edgeDir)
-		must.Must(os.MkdirAll(edgeDir, 0o755))
-		must.Must(copyDirFiles(distDir, edgeDir))
-	} else {
-		latestDir := filepath.Join(repoDir, "dist", "i6", "latest")
-		_ = os.RemoveAll(latestDir)
-		must.Must(os.MkdirAll(latestDir, 0o755))
-		must.Must(copyDirFiles(distDir, latestDir))
-	}
 }
 
 func archiveTarGz(binData []byte, binName string, destPath string) error {

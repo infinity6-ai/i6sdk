@@ -98,13 +98,11 @@ version = "0.0.1"
 		// Verify sdkpy/dist
 		require.FileExists(t, filepath.Join(tmpDir, "sdkpy", "dist", "mypkg-0.5.0-py3-none-any.whl"))
 		require.FileExists(t, filepath.Join(tmpDir, "sdkpy", "dist", "mypkg-0.5.0.tar.gz"))
+		require.FileExists(t, filepath.Join(tmpDir, "sdkpy", "dist", "i6sdkpy-latest-py3-none-any.whl"))
+		require.FileExists(t, filepath.Join(tmpDir, "sdkpy", "dist", "i6sdkpy-latest.tar.gz"))
 
-		// Verify no versioned directory created in dist/sdkpy (latest and edge only)
-		require.NoDirExists(t, filepath.Join(tmpDir, "dist", "sdkpy", "v0.5.0"))
-
-		// Verify dist/sdkpy/latest aliases
-		require.FileExists(t, filepath.Join(tmpDir, "dist", "sdkpy", "latest", "i6sdkpy-latest-py3-none-any.whl"))
-		require.FileExists(t, filepath.Join(tmpDir, "dist", "sdkpy", "latest", "i6sdkpy-latest.tar.gz"))
+		// Verify no staging into repo dist/sdkpy (Python releases served via GitHub Releases)
+		require.NoDirExists(t, filepath.Join(tmpDir, "dist", "sdkpy"))
 	})
 
 	t.Run("BundleSdkPy edge channel", func(t *testing.T) {
@@ -117,8 +115,9 @@ version = "0.0.1"
 			BundleSdkPy(r, tmpDir, "v0.5.0", true)
 		})
 
-		// Verify dist/sdkpy/edge aliases
-		require.FileExists(t, filepath.Join(tmpDir, "dist", "sdkpy", "edge", "i6sdkpy-edge-py3-none-any.whl"))
-		require.FileExists(t, filepath.Join(tmpDir, "dist", "sdkpy", "edge", "i6sdkpy-edge.tar.gz"))
+		// Verify sdkpy/dist edge aliases
+		require.FileExists(t, filepath.Join(tmpDir, "sdkpy", "dist", "i6sdkpy-edge-py3-none-any.whl"))
+		require.FileExists(t, filepath.Join(tmpDir, "sdkpy", "dist", "i6sdkpy-edge.tar.gz"))
+		require.NoDirExists(t, filepath.Join(tmpDir, "dist", "sdkpy"))
 	})
 }

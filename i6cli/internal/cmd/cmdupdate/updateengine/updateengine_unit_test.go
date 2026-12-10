@@ -59,6 +59,19 @@ func TestUnitUpdateEngine(t *testing.T) {
 	t.Run("ResolveChannel correctly maps targets", func(t *testing.T) {
 		require.Equal(t, updateengine.ChannelEdge, updateengine.ResolveChannel("edge"))
 		require.Equal(t, updateengine.ChannelLatest, updateengine.ResolveChannel("latest"))
+		require.Equal(t, "v0.0.50", updateengine.ResolveChannel("v0.0.50"))
+		require.Equal(t, "v0.0.50", updateengine.ResolveChannel("0.0.50"))
+	})
+
+	t.Run("ResolveAssetURL constructs correct GitHub Releases URLs", func(t *testing.T) {
+		require.Equal(t, "https://github.com/infinity6-ai/i6sdk/releases/latest/download/version.json",
+			updateengine.ResolveAssetURL("latest", "version.json"))
+		require.Equal(t, "https://github.com/infinity6-ai/i6sdk/releases/download/edge/version.json",
+			updateengine.ResolveAssetURL("edge", "version.json"))
+		require.Equal(t, "https://github.com/infinity6-ai/i6sdk/releases/download/v0.0.50/version.json",
+			updateengine.ResolveAssetURL("v0.0.50", "version.json"))
+		require.Equal(t, "https://github.com/infinity6-ai/i6sdk/releases/download/v0.0.50/i6-linux-amd64.tar.gz",
+			updateengine.ResolveAssetURL("0.0.50", "i6-linux-amd64.tar.gz"))
 	})
 
 	t.Run("ExtractBinary extracts from tar.gz", func(t *testing.T) {

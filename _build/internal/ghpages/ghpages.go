@@ -183,6 +183,10 @@ func Publish(opts Options) error {
 	if _, err := os.Stat(opts.DistDir); err == nil {
 		targetReleaseDir := filepath.Join(tmpDir, "release")
 
+		// Purge i6 and sdkpy from gh-pages (only sdkweb is served via gh-pages CDN)
+		_ = os.RemoveAll(filepath.Join(targetReleaseDir, "i6"))
+		_ = os.RemoveAll(filepath.Join(targetReleaseDir, "sdkpy"))
+
 		// Remove any legacy versioned directories across all components (only latest and edge are permitted in gh-pages)
 		if compEntries, err := os.ReadDir(targetReleaseDir); err == nil {
 			for _, ce := range compEntries {

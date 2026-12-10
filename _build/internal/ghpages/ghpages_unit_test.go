@@ -145,7 +145,7 @@ func TestUnitGhPagesPublish(t *testing.T) {
 		require.NoError(t, exec.Command("git", "-C", seedDir, "commit", "-m", "second commit").Run())
 		require.NoError(t, exec.Command("git", "-C", seedDir, "push", "origin", "gh-pages").Run())
 
-		// 3. Prepare workspace with new dist artifacts
+		// 3. Prepare workspace with new sdkweb dist artifacts only
 		workDir := t.TempDir()
 		require.NoError(t, exec.Command("git", "init", workDir).Run())
 		require.NoError(t, exec.Command("git", "-C", workDir, "config", "user.name", "test").Run())
@@ -153,13 +153,9 @@ func TestUnitGhPagesPublish(t *testing.T) {
 		require.NoError(t, exec.Command("git", "-C", workDir, "remote", "add", "origin", remoteDir).Run())
 
 		distDir := filepath.Join(workDir, "dist")
-		newI6Latest := filepath.Join(distDir, "i6", "latest")
-		require.NoError(t, os.MkdirAll(newI6Latest, 0o755))
-		require.NoError(t, os.WriteFile(filepath.Join(newI6Latest, "i6-latest.tar.gz"), []byte("newbin"), 0o644))
-
-		newSdkpyLatest := filepath.Join(distDir, "sdkpy", "latest")
-		require.NoError(t, os.MkdirAll(newSdkpyLatest, 0o755))
-		require.NoError(t, os.WriteFile(filepath.Join(newSdkpyLatest, "new-0.0.50.whl"), []byte("newwhl"), 0o644))
+		newSdkwebLatest := filepath.Join(distDir, "sdkweb", "latest")
+		require.NoError(t, os.MkdirAll(newSdkwebLatest, 0o755))
+		require.NoError(t, os.WriteFile(filepath.Join(newSdkwebLatest, "i6sdkweb-latest.tar.gz"), []byte("newweb"), 0o644))
 
 		opts := Options{
 			RootDir:   workDir,
@@ -176,16 +172,15 @@ func TestUnitGhPagesPublish(t *testing.T) {
 		inspectDir := t.TempDir()
 		require.NoError(t, exec.Command("git", "clone", "-b", "gh-pages", remoteDir, inspectDir).Run())
 
-		// Verify legacy version folders across all components were pruned
-		require.NoDirExists(t, filepath.Join(inspectDir, "release", "i6", "v0.0.49"))
-		require.NoDirExists(t, filepath.Join(inspectDir, "release", "sdkweb", "v0.0.48"))
-		require.NoDirExists(t, filepath.Join(inspectDir, "release", "sdkpy", "v0.0.49"))
-		// Verify new i6 latest exists
-		require.FileExists(t, filepath.Join(inspectDir, "release", "i6", "latest", "i6-latest.tar.gz"))
+		// Verify release/i6 and release/sdkpy are completely purged from gh-pages
+		require.NoDirExists(t, filepath.Join(inspectDir, "release", "i6"))
+		require.NoDirExists(t, filepath.Join(inspectDir, "release", "sdkpy"))
 
-		// Verify stale sdkpy artifact was cleaned and only new artifact exists
-		require.NoFileExists(t, filepath.Join(inspectDir, "release", "sdkpy", "latest", "old-0.0.48.whl"))
-		require.FileExists(t, filepath.Join(inspectDir, "release", "sdkpy", "latest", "new-0.0.50.whl"))
+		// Verify legacy sdkweb version folders were pruned
+		require.NoDirExists(t, filepath.Join(inspectDir, "release", "sdkweb", "v0.0.48"))
+
+		// Verify sdkweb latest exists
+		require.FileExists(t, filepath.Join(inspectDir, "release", "sdkweb", "latest", "i6sdkweb-latest.tar.gz"))
 
 		// Verify single 0-parent commit
 		countOut, err := exec.Command("git", "-C", inspectDir, "rev-list", "--count", "HEAD").Output()

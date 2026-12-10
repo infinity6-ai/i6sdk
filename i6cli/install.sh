@@ -10,9 +10,29 @@
 #
 set -eu
 
-BASE_URL="${I6_UPDATE_URL:-${I6_CLI_UPDATE_URL:-https://sdk.lp.infinity6.ai/release/i6}}"
+DEFAULT_RELEASES_URL="https://github.com/infinity6-ai/i6sdk/releases"
 CHANNEL="${CHANNEL:-latest}"
 INSTALL_DIR="${INSTALL_DIR:-}"
+
+# Resolve download URL given a channel/version and filename
+resolve_url() {
+  file="$1"
+  if [ -n "${I6_UPDATE_URL:-}" ] || [ -n "${I6_CLI_UPDATE_URL:-}" ]; then
+    custom="${I6_UPDATE_URL:-${I6_CLI_UPDATE_URL}}"
+    echo "${custom}/${CHANNEL}/${file}"
+  elif [ "$CHANNEL" = "latest" ] || [ -z "$CHANNEL" ]; then
+    echo "${DEFAULT_RELEASES_URL}/latest/download/${file}"
+  elif [ "$CHANNEL" = "edge" ]; then
+    echo "${DEFAULT_RELEASES_URL}/download/edge/${file}"
+  else
+    tag="$CHANNEL"
+    case "$tag" in
+      v*) ;;
+      *) tag="v${tag}" ;;
+    esac
+    echo "${DEFAULT_RELEASES_URL}/download/${tag}/${file}"
+  fi
+}
 
 # Parse optional arguments
 while [ $# -gt 0 ]; do
@@ -67,7 +87,7 @@ case "$OS" in
   darwin*) OS="darwin" ;;
   *)
     echo "Error: Unsupported operating system: $(uname -s)" >&2
-    echo "For Windows, download i6-windows-amd64.zip directly from ${BASE_URL}/${CHANNEL}/i6-windows-amd64.zip" >&2
+    echo "For Windows, download i6-windows-amd64.zip directly from $(resolve_url i6-windows-amd64.zip)" >&2
     exit 1
     ;;
 esac
@@ -129,7 +149,7 @@ verify_sha256() {
 }
 
 # Fetch manifest
-MANIFEST_URL="${BASE_URL}/${CHANNEL}/version.json"
+MANIFEST_URL="$(resolve_url version.json)"
 echo "==> Fetching release manifest from ${MANIFEST_URL}..."
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
@@ -169,7 +189,7 @@ ARCHIVE_DEST="${TMP_DIR}/${ARCHIVE_NAME}"
 # Attempt downloading base64 file first (firewall evasion)
 DOWNLOAD_SUCCESS=0
 if [ -n "$B64_FILE" ]; then
-  B64_URL="${BASE_URL}/${CHANNEL}/${B64_FILE}"
+  B64_URL="$(resolve_url "$B64_FILE")"
   echo "==> Downloading ${B64_FILE}..."
   if $fetch_cmd "$B64_URL" 2>/dev/null | decode_base64 > "$ARCHIVE_DEST" 2>/dev/null; then
     if [ -s "$ARCHIVE_DEST" ]; then
@@ -180,7 +200,7 @@ fi
 
 # Fallback to direct archive if base64 failed
 if [ "$DOWNLOAD_SUCCESS" -ne 1 ]; then
-  ARCHIVE_URL="${BASE_URL}/${CHANNEL}/${ARCHIVE_NAME}"
+  ARCHIVE_URL="$(resolve_url "$ARCHIVE_NAME")"
   echo "==> Downloading ${ARCHIVE_NAME}..."
   if ! $fetch_cmd "$ARCHIVE_URL" > "$ARCHIVE_DEST" 2>/dev/null; then
     echo "Error: Failed to download release archive from ${ARCHIVE_URL}" >&2
@@ -235,24 +255,24 @@ echo ""
 
 # Configure Shell Environment (PATH & Autocompletion)
 _user_shell="$(basename "${SHELL:-bash}")"
-_rc_files=()
+_rc_files=""
 case "$_user_shell" in
   zsh)
-    _rc_files=("${HOME}/.zshrc" "${HOME}/.zprofile")
+    _rc_files="${HOME}/.zshrc ${HOME}/.zprofile"
     ;;
   bash)
-    _rc_files=("${HOME}/.bashrc" "${HOME}/.bash_profile" "${HOME}/.profile")
+    _rc_files="${HOME}/.bashrc ${HOME}/.bash_profile ${HOME}/.profile"
     ;;
   fish)
-    _rc_files=("${HOME}/.config/fish/config.fish")
+    _rc_files="${HOME}/.config/fish/config.fish"
     ;;
   *)
-    _rc_files=("${HOME}/.zshrc" "${HOME}/.bashrc" "${HOME}/.profile")
+    _rc_files="${HOME}/.zshrc ${HOME}/.bashrc ${HOME}/.profile"
     ;;
 esac
 
 _target_file=""
-for f in "${_rc_files[@]}"; do
+for f in $_rc_files; do
   if [ -f "$f" ]; then
     _target_file="$f"
     break

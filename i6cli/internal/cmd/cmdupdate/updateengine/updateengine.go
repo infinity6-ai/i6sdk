@@ -23,7 +23,10 @@ import (
 )
 
 const (
-	// DefaultBaseURL is the public CDN origin for CLI release distributions.
+	// DefaultReleasesURL is the public GitHub Releases origin for CLI release distributions.
+	DefaultReleasesURL = "https://github.com/infinity6-ai/i6sdk/releases"
+
+	// DefaultBaseURL is kept for backward compatibility with custom overrides.
 	DefaultBaseURL = "https://sdk.lp.infinity6.ai/release/i6"
 
 	// ChannelLatest selects the stable tagged release channel.
@@ -53,21 +56,22 @@ func TargetKey() string {
 	return fmt.Sprintf("%s-%s", runtime.GOOS, runtime.GOARCH)
 }
 
-// ResolveBaseURL returns the configured or default CDN base URL.
+// ResolveBaseURL returns the configured or default base URL.
 func ResolveBaseURL() string {
 	if u := strings.TrimSpace(os.Getenv("I6_CLI_UPDATE_URL")); u != "" {
 		return strings.TrimSuffix(u, "/")
 	}
-	return DefaultBaseURL
+	return DefaultReleasesURL
 }
 
-// ResolveChannel determines the target update channel.
+// ResolveChannel determines the target update channel or explicit version tag.
 func ResolveChannel(targetVersion string) string {
-	t := strings.TrimSpace(strings.ToLower(targetVersion))
-	if t == ChannelEdge {
+	t := strings.TrimSpace(targetVersion)
+	lower := strings.ToLower(t)
+	if lower == ChannelEdge {
 		return ChannelEdge
 	}
-	if t == ChannelLatest {
+	if lower == ChannelLatest {
 		return ChannelLatest
 	}
 	// If omitted, infer from current running version
@@ -78,14 +82,38 @@ func ResolveChannel(targetVersion string) string {
 		}
 		return ChannelLatest
 	}
-	// Default to latest
-	return ChannelLatest
+	// Explicit version (ensure 'v' prefix)
+	if !strings.HasPrefix(lower, "v") {
+		return "v" + t
+	}
+	return t
 }
 
-// FetchManifest retrieves the version.json manifest for the given channel.
+// ResolveAssetURL returns the download URL for an asset given a channel or version.
+func ResolveAssetURL(channelOrVersion, filename string) string {
+	if custom := strings.TrimSpace(os.Getenv("I6_CLI_UPDATE_URL")); custom != "" {
+		custom = strings.TrimSuffix(custom, "/")
+		return fmt.Sprintf("%s/%s/%s", custom, channelOrVersion, filename)
+	}
+
+	ch := strings.TrimSpace(strings.ToLower(channelOrVersion))
+	if ch == ChannelLatest || ch == "" {
+		return fmt.Sprintf("%s/latest/download/%s", DefaultReleasesURL, filename)
+	}
+	if ch == ChannelEdge {
+		return fmt.Sprintf("%s/download/edge/%s", DefaultReleasesURL, filename)
+	}
+	// Pinned version (ensure 'v' prefix)
+	tag := channelOrVersion
+	if !strings.HasPrefix(strings.ToLower(tag), "v") {
+		tag = "v" + tag
+	}
+	return fmt.Sprintf("%s/download/%s/%s", DefaultReleasesURL, tag, filename)
+}
+
+// FetchManifest retrieves the version.json manifest for the given channel or version.
 func FetchManifest(ctx context.Context, channel string) (*Manifest, error) {
-	baseURL := ResolveBaseURL()
-	manifestURL := fmt.Sprintf("%s/%s/version.json", baseURL, channel)
+	manifestURL := ResolveAssetURL(channel, "version.json")
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, manifestURL, nil)
 	if err != nil {
@@ -113,14 +141,13 @@ func FetchManifest(ctx context.Context, channel string) (*Manifest, error) {
 // DownloadAndVerify downloads the target archive and verifies its SHA256 checksum.
 // It prioritizes downloading .base64.txt (firewall bypass) and falls back to raw binary archive.
 func DownloadAndVerify(ctx context.Context, channel string, asset TargetAsset) ([]byte, error) {
-	baseURL := ResolveBaseURL()
 	base64Filename := asset.Base64File
 	if base64Filename == "" {
 		base64Filename = asset.Archive + ".base64.txt"
 	}
 
 	// 1. Try downloading .base64.txt first (bypasses enterprise firewalls that block binary downloads)
-	base64URL := fmt.Sprintf("%s/%s/%s", baseURL, channel, base64Filename)
+	base64URL := ResolveAssetURL(channel, base64Filename)
 	reqB64, err := http.NewRequestWithContext(ctx, http.MethodGet, base64URL, nil)
 	if err == nil {
 		client := &http.Client{Timeout: 5 * time.Minute}
@@ -151,7 +178,7 @@ func DownloadAndVerify(ctx context.Context, channel string, asset TargetAsset) (
 	}
 
 	// 2. Fallback to direct archive download
-	archiveURL := fmt.Sprintf("%s/%s/%s", baseURL, channel, asset.Archive)
+	archiveURL := ResolveAssetURL(channel, asset.Archive)
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, archiveURL, nil)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create download request: %w", err)

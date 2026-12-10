@@ -82,24 +82,14 @@ func BundleSdkPy(r *execllel.Runner, repoDir string, version string, isEdge bool
 		panic(fmt.Errorf("expected .whl and .tar.gz in %s, found %v", stageDir, entries))
 	}
 
-	whlStagePath := filepath.Join(stageDir, whlName)
-	tarStagePath := filepath.Join(stageDir, tarName)
+	whlDistPath := filepath.Join(sdkpyDist, whlName)
+	tarDistPath := filepath.Join(sdkpyDist, tarName)
 
 	if isEdge {
-		edgeDir := filepath.Join(repoDir, "dist", "sdkpy", "edge")
-		_ = os.RemoveAll(edgeDir)
-		must.Must(os.MkdirAll(edgeDir, 0o755))
-		must.Must(copyDirFiles(stageDir, edgeDir))
-		must.Must(copyFile(whlStagePath, filepath.Join(edgeDir, "i6sdkpy-edge-py3-none-any.whl")))
-		must.Must(copyFile(tarStagePath, filepath.Join(edgeDir, "i6sdkpy-edge.tar.gz")))
+		must.Must(copyFile(whlDistPath, filepath.Join(sdkpyDist, "i6sdkpy-edge-py3-none-any.whl")))
+		must.Must(copyFile(tarDistPath, filepath.Join(sdkpyDist, "i6sdkpy-edge.tar.gz")))
 	} else {
-		latestDir := filepath.Join(repoDir, "dist", "sdkpy", "latest")
-		_ = os.RemoveAll(latestDir)
-		must.Must(os.MkdirAll(latestDir, 0o755))
-
-		must.Must(copyDirFiles(stageDir, latestDir))
-
-		must.Must(copyFile(whlStagePath, filepath.Join(latestDir, "i6sdkpy-latest-py3-none-any.whl")))
-		must.Must(copyFile(tarStagePath, filepath.Join(latestDir, "i6sdkpy-latest.tar.gz")))
+		must.Must(copyFile(whlDistPath, filepath.Join(sdkpyDist, "i6sdkpy-latest-py3-none-any.whl")))
+		must.Must(copyFile(tarDistPath, filepath.Join(sdkpyDist, "i6sdkpy-latest.tar.gz")))
 	}
 }

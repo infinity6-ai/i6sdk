@@ -82,7 +82,7 @@ func ReleaseEdge(r *execllel.Runner, repoDir string) error {
 	// 4. Build edge distributions
 	BundleDist(r, repoDir, currentVersion, true)
 
-	// 5. Deploy edge channel to GitHub Pages
+	// 5. Deploy edge channel to GitHub Pages (sdkweb edge CDN)
 	opts := ghpages.Options{
 		RootDir:  repoDir,
 		Version:  currentVersion,
@@ -92,7 +92,12 @@ func ReleaseEdge(r *execllel.Runner, repoDir string) error {
 		return fmt.Errorf("failed deploying edge artifacts to gh-pages: %w", err)
 	}
 
-	// 6. Fast-forward local and remote 'next' branch to match 'main'
+	// 6. Deploy edge channel to GitHub Releases (eternal pre-release)
+	if err := ReleaseGithubEdge(r, repoDir); err != nil {
+		return fmt.Errorf("failed deploying edge artifacts to GitHub Release: %w", err)
+	}
+
+	// 7. Fast-forward local and remote 'next' branch to match 'main'
 	if execz.Cmd("git", "show-ref", "--verify", "--quiet", "refs/heads/next").Dir(repoDir).Run().IsSuccess() {
 		execz.Cmd("git", "branch", "-f", "next", "main").Dir(repoDir).Run()
 	}
