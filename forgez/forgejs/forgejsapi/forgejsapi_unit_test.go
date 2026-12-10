@@ -391,3 +391,55 @@ func TestUnitModelzApiSignedGetParseApi(t *testing.T) {
 	}
 	require.Contains(t, respPropMap, "urls")
 }
+
+func TestUnitWriteEndpointFile(t *testing.T) {
+	ctx := t.Context()
+	api := forgejsapi.NewSdk().ParseApi(ctx, routezsamplefraction.NewService().Api())
+
+	code := forgejsapi.WriteEndpointFile(ctx, api)
+	require.Contains(t, code, "export async function call(services, req, opts) {")
+	require.Contains(t, code, "const invoker = typeof services.invoker === \"function\" ? services.invoker() : services;")
+	require.Contains(t, code, "const config = typeof services.config === \"function\" ? services.config() : (services._services ? services._services.config() : {});")
+	require.Contains(t, code, "return invoker.invokeResult({")
+	require.Contains(t, code, "method: \"POST\",")
+	require.Contains(t, code, "url: `${config.servUrls?.[\"decsuite\"] || \"\"}/api/gox/routez/sample/fraction/${encodeURIComponent(String((request.params || {}).numerator))}/${encodeURIComponent(String((request.params || {}).denominator))}`,")
+	require.Contains(t, code, "export function sample() {")
+	require.Contains(t, code, "\"denominator\":0")
+	require.Contains(t, code, "\"numerator\":0")
+}
+
+func TestUnitWriteGroupPackage(t *testing.T) {
+	ctx := t.Context()
+	api := forgejsapi.NewSdk().ParseApi(ctx, routezsamplefraction.NewService().Api())
+
+	code := forgejsapi.WriteGroupPackage(ctx, "dummy", []*apispecz.Api{api})
+	require.Contains(t, code, "import * as sampleFractionModule from \"./sampleFraction.js\";")
+	require.Contains(t, code, "function _wrapCallable(instance) {")
+	require.Contains(t, code, "export class DummyApiSamples {")
+	require.Contains(t, code, "sampleFraction() {")
+	require.Contains(t, code, "return sampleFractionModule.sample();")
+	require.Contains(t, code, "export class DummyApis {")
+	require.Contains(t, code, "this.samples = _wrapCallable(new DummyApiSamples());")
+	require.Contains(t, code, "async sampleFraction(req, opts) {")
+	require.Contains(t, code, "return sampleFractionModule.call(this._services, req, opts);")
+	require.Contains(t, code, "export default DummyApis;")
+}
+
+func TestUnitWriteRootAggregator(t *testing.T) {
+	ctx := t.Context()
+	api := forgejsapi.NewSdk().ParseApi(ctx, routezsamplefraction.NewService().Api())
+
+	code := forgejsapi.WriteRootAggregator(ctx, []*apispecz.Api{api})
+	require.Contains(t, code, "import { DummyApis, DummyApiSamples } from \"./dummy/index.js\";")
+	require.Contains(t, code, "function _wrapCallable(instance) {")
+	require.Contains(t, code, "export class ApiSamples {")
+	require.Contains(t, code, "this.dummy = _wrapCallable(new DummyApiSamples());")
+	require.Contains(t, code, "sampleFraction() {")
+	require.Contains(t, code, "return this.dummy.sampleFraction();")
+	require.Contains(t, code, "export class Apis {")
+	require.Contains(t, code, "this.samples = _wrapCallable(new ApiSamples());")
+	require.Contains(t, code, "this.dummy = _wrapCallable(new DummyApis(services));")
+	require.Contains(t, code, "async sampleFraction(req, opts) {")
+	require.Contains(t, code, "return this.dummy.sampleFraction(req, opts);")
+	require.Contains(t, code, "export default Apis;")
+}

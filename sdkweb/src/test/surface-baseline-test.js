@@ -280,6 +280,47 @@
             assert.strictEqual(successfulCalls, 52, "All 52 endpoints passed request emission verification");
         });
 
+        QUnit.test("Direct import from sdkapis/apis/index.js conforms to Apis surface and callable contracts", async function (assert) {
+            const { Apis, ApiSamples, DatasetApis } = await import("../main/sdkapis/apis/index.js");
+
+            assert.strictEqual(typeof Apis, "function", "Apis class exported");
+            assert.strictEqual(typeof ApiSamples, "function", "ApiSamples class exported");
+            assert.strictEqual(typeof DatasetApis, "function", "DatasetApis class exported");
+
+            let capturedOpts = null;
+            const mockServices = {
+                invoker: () => ({
+                    invokeResult: async (opts) => {
+                        capturedOpts = opts;
+                        return { status: 200, ok: true };
+                    }
+                }),
+                config: () => ({
+                    servUrls: { decsuite: "https://decsuite.test" }
+                })
+            };
+
+            const apis = new Apis(mockServices);
+
+            // Test 1: callable dual syntax on modular group
+            assert.strictEqual(typeof apis.dataset, "function", "apis.dataset is callable");
+            assert.strictEqual(typeof apis.dataset.customerPortalCreate, "function", "property access works");
+            assert.strictEqual(typeof apis.dataset().customerPortalCreate, "function", "invocation access works");
+
+            // Test 2: execution via property, callable, and flat delegation
+            const sample = apis.dataset.samples.customerPortalCreate();
+            sample.params.dataset = "modular-ds";
+
+            await apis.dataset.customerPortalCreate(sample);
+            assert.strictEqual(capturedOpts.url, "https://decsuite.test/api/ds/dataset/modular-ds/portal");
+
+            await apis.dataset().customerPortalCreate(sample);
+            assert.strictEqual(capturedOpts.url, "https://decsuite.test/api/ds/dataset/modular-ds/portal");
+
+            await apis.datasetCustomerPortalCreate(sample);
+            assert.strictEqual(capturedOpts.url, "https://decsuite.test/api/ds/dataset/modular-ds/portal");
+        });
+
     });
 
 })(QUnit);

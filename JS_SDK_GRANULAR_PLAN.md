@@ -109,30 +109,30 @@ go test -v ./forgez/forgejs/...
 
 ### Phase 2: Granular API Endpoints (`sdkapis/apis/`)
 
-- [ ] **Step 3: Shared API Call Body Writer & Granular Endpoint Modules**
+- [x] **Step 3: Shared API Call Body Writer & Granular Endpoint Modules**
   - In `forgez/forgejs/forgejsapi/forgejsapi.go`:
     - Extract `writeApiCallBody(api, invokerVar, optsVar)` containing URL path interpolation, token attenuation labels, and `sinkable`.
-    - Implement `WriteEndpointFile(ctx, api)` exporting `call(invoker, req, opts)` and `sample()`.
+    - Implement `WriteEndpointFile(ctx, api)` exporting `call(services, req, opts)` and `sample()`.
   - Update `forgejsgranular.go` to delegate endpoint file generation to `forgejsapi.WriteEndpointFile`.
   - Add Go unit tests in `forgejsapi_unit_test.go`.
-  - Run **GATE**.
+  - Run **GATE**. (VERIFIED: `WriteEndpointFile` generated, sample and path interpolation verified)
 
-- [ ] **Step 4: API Group Packages Delegating to Endpoint Modules**
+- [x] **Step 4: API Group Packages Delegating to Endpoint Modules**
   - In `forgez/forgejs/forgejsapi/forgejsapi.go`:
     - Implement `WriteGroupPackage(ctx, groupName, apis)` generating `apis/<group>/index.js`.
-    - Classes `<Group>Apis` and `<Group>ApiSamples` must use `_wrapCallable` and delegate directly to `<method>Module.call(this._services.invoker(), req, opts)`.
+    - Classes `<Group>Apis` and `<Group>ApiSamples` must use `_wrapCallable` and delegate directly to `<method>Module.call(this._services, req, opts)`.
   - Update `forgejsgranular.go` to emit `apis/<group>/index.js`.
   - Add Go unit tests in `forgejsapi_unit_test.go`.
-  - Run **GATE**.
+  - Run **GATE**. (VERIFIED: Group index packages generated with `_wrapCallable` and delegation to endpoint modules)
 
-- [ ] **Step 5: Thin API Root Aggregator (`apis/index.js`)**
+- [x] **Step 5: Thin API Root Aggregator (`apis/index.js`)**
   - In `forgez/forgejs/forgejsapi/forgejsapi.go`:
     - Implement `WriteRootAggregator(ctx, apis)` emitting thin `Apis` and `ApiSamples` classes in `apis/index.js`.
     - Flat methods on `Apis` delegate to `this.<group>.<method>(req, opts)`.
     - Flat methods on `ApiSamples` delegate to `this.<group>.<method>()`.
     - Export `_wrapCallable(new Apis(services))`, `_wrapCallable(new ApiSamples())`, and group classes.
   - Update `forgejsgranular.go` to write `apis/index.js`.
-  - Run **GATE**.
+  - Run **GATE**. (VERIFIED: `apis/index.js` generated and tested with 100% green tests across QUnit and Go tests)
 
 ---
 
