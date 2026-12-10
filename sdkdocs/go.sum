@@ -20,8 +20,8 @@ github.com/infinity6-ai/gox/commonz v0.0.101 h1:0eRksPrlNW/6RDFp8crdr1gxNXwo/Tt+
 github.com/infinity6-ai/gox/commonz v0.0.101/go.mod h1:LJo0c7ZXiPW+glgoDUx0/cy6tRWSuf3jZoPreLKROn8=
 github.com/infinity6-ai/gox/httpz v0.0.101 h1:LJx0mffDTssEGBApCjMwGVhmuThYjjVpaG27Uf7euXU=
 github.com/infinity6-ai/gox/httpz v0.0.101/go.mod h1:fpGP6qpErMkEhAqO8Rl0+5Dg9w2cuDfaMFLJk1ieyug=
-github.com/infinity6-ai/i6sdk/versionz v0.0.53 h1:bZWyxNosDEnF8RSZDUD2T9I7rxBdWnN5ckevY8h/rqw=
-github.com/infinity6-ai/i6sdk/versionz v0.0.53/go.mod h1:q8lqe8YsY3zForQBJArOKzMl2aAa6ScQYNLwsikc3pM=
+github.com/infinity6-ai/i6sdk/versionz v0.0.54 h1:MsYNDMhw9MnyXVCFJp0SisG1bLA+n0lI8Pp7Kv5/h3Q=
+github.com/infinity6-ai/i6sdk/versionz v0.0.54/go.mod h1:q8lqe8YsY3zForQBJArOKzMl2aAa6ScQYNLwsikc3pM=
 github.com/russross/blackfriday/v2 v2.1.0/go.mod h1:+Rmxgy9KzJVeS9/2gXHxylqXiyQDYRxCVz55jmeOWTM=
 github.com/spf13/cobra v1.10.2 h1:DMTTonx5m65Ic0GOoRY2c16WCbHxOOw6xxezuLaBpcU=
 github.com/spf13/cobra v1.10.2/go.mod h1:7C1pvHqHw5A4vrJfjNwvOdzYu0Gml16OCs2GRiTUUS4=
