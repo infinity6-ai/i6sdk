@@ -26,9 +26,6 @@ const (
 	// DefaultReleasesURL is the public GitHub Releases origin for CLI release distributions.
 	DefaultReleasesURL = "https://github.com/infinity6-ai/i6sdk/releases"
 
-	// DefaultBaseURL is kept for backward compatibility with custom overrides.
-	DefaultBaseURL = "https://sdk.lp.infinity6.ai/release/i6"
-
 	// ChannelLatest selects the stable tagged release channel.
 	ChannelLatest = "latest"
 
@@ -54,14 +51,6 @@ type TargetAsset struct {
 // TargetKey returns the platform key identifier for the current runtime (e.g. linux-amd64, darwin-arm64).
 func TargetKey() string {
 	return fmt.Sprintf("%s-%s", runtime.GOOS, runtime.GOARCH)
-}
-
-// ResolveBaseURL returns the configured or default base URL.
-func ResolveBaseURL() string {
-	if u := strings.TrimSpace(os.Getenv("I6_CLI_UPDATE_URL")); u != "" {
-		return strings.TrimSuffix(u, "/")
-	}
-	return DefaultReleasesURL
 }
 
 // ResolveChannel determines the target update channel or explicit version tag.
