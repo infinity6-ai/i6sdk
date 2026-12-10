@@ -199,7 +199,7 @@ Every step must pass the complete verification gate (**GATE**) before moving to 
 
 ### Phase 4: Root Integration, Cleanup & Conformance
 
-- [ ] **Step 10: Data-Driven Root Aggregator (`sdkapis/__init__.py`)**
+- [x] **Step 10: Data-Driven Root Aggregator (`sdkapis/__init__.py`)**
   - In `forgepygranular.go`:
     - Derive imports and `__all__` dynamically from parsed API and SDKFunc group names.
     - Export `DummyApis` and `DummyApiSamples` for full parity with `sdkweb`.

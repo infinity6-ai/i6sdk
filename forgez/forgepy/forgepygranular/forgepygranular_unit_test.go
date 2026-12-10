@@ -50,3 +50,32 @@ func TestUnitFilePathsMatchMethodNames(t *testing.T) {
 		require.Contains(t, files, expectedPath, "SdkFunc file path must match forgepysdkfunc.MethodName")
 	}
 }
+
+func TestUnitRootInitDataDriven(t *testing.T) {
+	ctx := t.Context()
+
+	schemaParser := forgepyschema.NewSdk()
+	apiParser := apispecz.New(schemaParser)
+	sdkFuncParser := moldsdkfunc.New(schemaParser)
+
+	apis := sdkspecz.Apis()
+	parsedApis := apiParser.ParseApis(ctx, apis)
+
+	funcs := sdkspecz.Funcs()
+	parsedSdkFuncs := sdkFuncParser.ParseSdkFuncs(ctx, funcs)
+
+	files := forgepygranular.Generate(ctx, parsedApis.Apis, parsedSdkFuncs.SdkFuncs, typeastz.Typedefs{}, nil)
+
+	rootInit, ok := files["__init__.py"]
+	require.True(t, ok, "root __init__.py must be present")
+
+	// Dynamic exports for dummy
+	require.Contains(t, rootInit, "DummyApis,")
+	require.Contains(t, rootInit, "DummyApiSamples,")
+	require.Contains(t, rootInit, "\"DummyApis\",")
+	require.Contains(t, rootInit, "\"DummyApiSamples\",")
+
+	// Dynamic exports for funcs
+	require.Contains(t, rootInit, "AuthFuncs,")
+	require.Contains(t, rootInit, "RelevanceFuncs,")
+}
