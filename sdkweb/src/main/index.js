@@ -5,7 +5,7 @@
 import { Services, Apis, SdkFuncs } from "./services/services.js";
 import { Resp } from "./invoker/invoker.js";
 import { bitmapz } from "./internal/bitmapz/bitmapz.js";
-import { defaultConfig, sandboxConfig, stagingConfig } from "./sdkapis/sdkapis.js";
+import { defaultConfig, sandboxConfig, stagingConfig } from "./sdkapis/config.js";
 
 /**
  * Pluggable Web Storage interface for token persistence and session data.

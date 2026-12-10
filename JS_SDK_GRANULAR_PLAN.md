@@ -166,7 +166,7 @@ go test -v ./forgez/forgejs/...
 
 ### Phase 4: Wiring, Cleanup & Final Conformance
 
-- [ ] **Step 9: Rewire `sdkweb` Services to Granular Aggregators**
+- [x] **Step 9: Rewire `sdkweb` Services to Granular Aggregators**
   - In `sdkweb/src/main/services/services.js`:
     - Replace `import { Apis, SdkFuncs } from "../sdkapis/sdkapis.js";` with:
       ```javascript
@@ -175,7 +175,7 @@ go test -v ./forgez/forgejs/...
       ```
   - In `sdkweb/src/main/index.js`:
     - Replace `from "./sdkapis/sdkapis.js"` with `from "./sdkapis/config.js"`.
-  - Run **GATE**.
+  - Run **GATE**. (VERIFIED: Services and index rewired directly to granular aggregators; all 15 browser suites passing)
 
 - [ ] **Step 10: Thin Backward-Compatible `sdkapis/sdkapis.js` Shim**
   - Update `sdkapis.js` generation in `forgejsgranular.go`:
