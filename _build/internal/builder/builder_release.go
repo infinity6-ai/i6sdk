@@ -55,7 +55,9 @@ func registerRelease(hub *pipellel.Hub, repoDir string, cc *compsContext) {
 		if len(releasePushArgs) > 0 && releasePushArgs[0] != "" {
 			ver = releasePushArgs[0]
 		}
-		_ = tasks.ReleasePush(r, repoDir, ver)
+		if err := tasks.ReleasePush(r, repoDir, ver); err != nil {
+			panic(err)
+		}
 	}).WithArgs(&releasePushArgs).
 		WithGroup(releaseGroup).
 		WithCmd("push").
@@ -77,7 +79,9 @@ func registerRelease(hub *pipellel.Hub, repoDir string, cc *compsContext) {
 		WithDesc("Perform full monorepo release (clean check, local release in DAG order, tests, and push tags to origin)")
 
 	hub.PipeV("release-edge", func(ctx context.Context, r *execllel.Runner) {
-		_ = tasks.ReleaseEdge(r, repoDir)
+		if err := tasks.ReleaseEdge(r, repoDir); err != nil {
+			panic(err)
+		}
 	}).WithGroup(releaseGroup).
 		WithCmd("edge").
 		WithDesc("Full local edge release channel (query edge manifest, build bundles, deploy to gh-pages edge channel, push next)")

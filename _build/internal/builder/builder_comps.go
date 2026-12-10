@@ -59,7 +59,9 @@ func registerComps(hub *pipellel.Hub, repoDir string) *compsContext {
 			if len(lrArgs) > 0 && lrArgs[0] != "" {
 				ver = lrArgs[0]
 			}
-			_ = tasks.LocalReleaseComp(r, repoDir, comp, ver, false)
+			if err := tasks.LocalReleaseComp(r, repoDir, comp, ver, false); err != nil {
+				panic(err)
+			}
 		}).WithArgs(&lrArgs).WithGroup(grp).WithCmd("local-release").WithDesc("Update internal dependencies, tidy, and tag release locally for " + comp)
 
 		cc.localReleasePipes[comp] = lrPipe
@@ -91,7 +93,9 @@ func registerComps(hub *pipellel.Hub, repoDir string) *compsContext {
 		if len(rootLrArgs) > 0 && rootLrArgs[0] != "" {
 			ver = rootLrArgs[0]
 		}
-		_ = tasks.LocalReleaseRoot(r, repoDir, ver, false)
+		if err := tasks.LocalReleaseRoot(r, repoDir, ver, false); err != nil {
+			panic(err)
+		}
 	}).WithArgs(&rootLrArgs).DependsOn(cc.allCompLocalRelease...).
 		WithDesc("Perform full monorepo local release across all components and tag root version locally (no push)")
 
