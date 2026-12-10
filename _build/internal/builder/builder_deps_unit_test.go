@@ -97,3 +97,23 @@ func TestUnitBuilderRemoteTestIsolation(t *testing.T) {
 			"%s standard test must never depend on test-remote", comp)
 	}
 }
+
+func TestUnitBuilderLocalReleaseSerialization(t *testing.T) {
+	root := repoRoot(t)
+	hub := pipellel.NewHub()
+	Register(hub, root)
+
+	allComps := comps.All()
+	require.Greater(t, len(allComps), 1, "expected multiple components")
+
+	for i := 1; i < len(allComps); i++ {
+		prevComp := allComps[i-1]
+		currComp := allComps[i]
+
+		currPipe, ok := hub.Get("comp-" + currComp.Name + "-local-release")
+		require.True(t, ok)
+
+		require.Contains(t, currPipe.Deps, "comp-"+prevComp.Name+"-local-release",
+			"component %s local-release must depend on previous component %s local-release", currComp.Name, prevComp.Name)
+	}
+}
