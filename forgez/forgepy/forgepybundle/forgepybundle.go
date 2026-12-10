@@ -63,7 +63,7 @@ func WriteDir(ctx context.Context, outDir string, opts Options) error {
 		if err := filez.CreateParentDirs(fullPath); err != nil {
 			return fmt.Errorf("failed to create parent dirs for %s: %w", fullPath, err)
 		}
-		if err := os.WriteFile(fullPath, []byte(content), os.ModePerm); err != nil {
+		if err := os.WriteFile(fullPath, []byte(content), 0644); err != nil {
 			return fmt.Errorf("failed to write %s: %w", fullPath, err)
 		}
 		logger.Info(ctx, "sdkapis file generated", map[string]any{"path": fullPath, "len": len(content)})

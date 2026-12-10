@@ -265,7 +265,12 @@ func ApplyUpdate(newBinary []byte) (string, error) {
 	}
 	_ = tempFile.Close()
 
-	if err := os.Chmod(tempFile.Name(), 0755); err != nil {
+	targetPerm := os.ModePerm
+	if info, err := os.Stat(currentExec); err == nil {
+		targetPerm = info.Mode().Perm()
+	}
+
+	if err := os.Chmod(tempFile.Name(), targetPerm); err != nil {
 		return currentExec, fmt.Errorf("failed to set executable permissions: %w", err)
 	}
 
