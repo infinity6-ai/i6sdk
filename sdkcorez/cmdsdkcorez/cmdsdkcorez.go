@@ -23,6 +23,8 @@ func Prepare(ctx context.Context) *cobra.Command {
 		},
 	})
 
+	rootCmd.AddCommand(prepareGenerateCmd())
+
 	return rootCmd
 }
 
