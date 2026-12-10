@@ -177,21 +177,21 @@ go test -v ./forgez/forgejs/...
     - Replace `from "./sdkapis/sdkapis.js"` with `from "./sdkapis/config.js"`.
   - Run **GATE**. (VERIFIED: Services and index rewired directly to granular aggregators; all 15 browser suites passing)
 
-- [ ] **Step 10: Thin Backward-Compatible `sdkapis/sdkapis.js` Shim**
+- [x] **Step 10: Thin Backward-Compatible `sdkapis/sdkapis.js` Shim**
   - Update `sdkapis.js` generation in `forgejsgranular.go`:
     - Rather than concatenating 260 KB of raw code, re-export from `./config.js`, `./types/index.js`, `./apis/index.js`, and `./sdkfuncs/index.js`.
-  - Run **GATE**.
+  - Run **GATE**. (VERIFIED: `sdkapis.js` shrunk 98.2% from 261KB to 4.7KB; 100% backward-compatible re-exports and mold verify passing)
 
-- [ ] **Step 11: Cleanup Dead Code in `forgez/forgejs/`**
+- [x] **Step 11: Cleanup Dead Code in `forgez/forgejs/`**
   - Delete deprecated monolithic writers (`forgejsapi.Write`, `forgejssdkfunc.Write`) and dead private helpers from `forgejsapi.go`, `forgejssdkfunc.go`, and `forgejsgranular.go`.
   - Update `forgez/forgejs` unit tests to test modular writers.
-  - Run **GATE**.
+  - Run **GATE**. (VERIFIED: Dead monolithic functions, duplicate naming logic, and unused helpers completely purged; all Go tests passing)
 
-- [ ] **Step 12: Final Monorepo Conformance Audit**
+- [x] **Step 12: Final Monorepo Conformance Audit**
   - Run full monorepo validation:
     ```bash
     ./build.sh test
     ./build.sh verify
     ./build.sh bundle
     ```
-  - Verify that `dist/bundle/i6sdkweb.js`, `dist/bundle/i6sdkweb.min.js`, and `dist/module/` bundle cleanly with tree-shaking support and no regressions.
+  - Verify that `dist/bundle/i6sdkweb.js`, `dist/bundle/i6sdkweb.min.js`, and `dist/module/` bundle cleanly with tree-shaking support and no regressions. (VERIFIED: test, verify, and bundle all 100% green; tsc, esbuild-bundle, esbuild-min, and wheels all succeed)

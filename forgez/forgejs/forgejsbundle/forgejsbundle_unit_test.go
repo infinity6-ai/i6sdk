@@ -29,11 +29,13 @@ func TestUnitWriteFiles(t *testing.T) {
 	require.Contains(t, files, "sdkapis.js")
 
 	require.Contains(t, files["types/typedefs.js"], "@typedef {import(\"../services/services.js\").Services} Services")
-	require.Contains(t, files["sdkapis.js"], "class Apis")
-	require.Contains(t, files["sdkapis.js"], "sampleFraction")
-	require.Contains(t, files["sdkapis.js"], "class SdkFuncs")
-	require.Contains(t, files["sdkapis.js"], "relevanceFashionFbtV1")
-	require.Contains(t, files["sdkapis.js"], "fashionFbtV1")
+	require.Contains(t, files["sdkapis.js"], "export * from \"./apis/index.js\";")
+	require.Contains(t, files["sdkapis.js"], "export * from \"./sdkfuncs/index.js\";")
+	require.Contains(t, files["apis/index.js"], "class Apis")
+	require.Contains(t, files["apis/index.js"], "sampleFraction")
+	require.Contains(t, files["sdkfuncs/index.js"], "class SdkFuncs")
+	require.Contains(t, files["sdkfuncs/index.js"], "relevanceFashionFbtV1")
+	require.Contains(t, files["sdkfuncs/relevance/index.js"], "fashionFbtV1")
 }
 
 func TestUnitWriteDir(t *testing.T) {
