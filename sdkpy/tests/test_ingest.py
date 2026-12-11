@@ -1,12 +1,13 @@
 """Unit tests for Ingest client streaming, schema, and cancellation."""
 
+import gzip
 import io
 import json
 import threading
 import unittest
 from typing import Any, Dict, List, Tuple
 
-from i6sdkpy import Sdk, SdkConfig
+from i6sdkpy import Format, Sdk, SdkConfig
 from i6sdkpy.exceptions import I6ValidationError
 
 
@@ -34,6 +35,7 @@ class TestIngest(unittest.TestCase):
             dataset="dectest",
             table="inbox_users",
             partitions={"date": "2026-11-24"},
+            format=Format.JSONL_GZIP,
         )
 
         self.assertEqual(res["ingest_id"], "ing-123")
@@ -44,6 +46,7 @@ class TestIngest(unittest.TestCase):
         self.assertEqual(body_dict.get("table"), "inbox_users")
         self.assertEqual(body_dict.get("partitions"), {"date": "2026-11-24"})
         self.assertEqual(body_dict.get("amount"), 1)
+        self.assertEqual(body_dict.get("format"), "jsonlgz")
 
     def test_upload_binary_io_stream(self) -> None:
         calls = []
@@ -72,6 +75,7 @@ class TestIngest(unittest.TestCase):
             table="inbox_users",
             partitions={"date": "2026-11-24"},
             streams=[stream],
+            format=Format.JSONL_GZIP,
         )
 
         self.assertEqual(res["ingest_id"], "ing-stream")
@@ -100,6 +104,7 @@ class TestIngest(unittest.TestCase):
             table="inbox_users",
             partitions={"date": "2026-11-24"},
             streams=[payload],
+            format=Format.JSONL_GZIP,
             on_progress=progress_events.append,
         )
 
@@ -121,6 +126,7 @@ class TestIngest(unittest.TestCase):
                 table="inbox_users",
                 partitions={"date": "2026-11-24"},
                 streams=[b"data"],
+                format=Format.JSONL_GZIP,
                 cancel_event=cancel,
             )
 
@@ -152,6 +158,7 @@ class TestIngest(unittest.TestCase):
                 table="inbox_users",
                 partitions={"date": "2026-11-24"},
                 streams=[b"X" * 100000],
+                format=Format.JSONL_GZIP,
                 on_progress=on_prog,
                 cancel_event=cancel,
             )
@@ -187,6 +194,7 @@ class TestIngest(unittest.TestCase):
                     table="inbox_users",
                     partitions={"date": "2026-11-24"},
                     streams=[file_path],
+                    format=Format.JSONL_GZIP,
                 )
 
             # Passing opened BinaryIO stream should succeed
@@ -196,6 +204,7 @@ class TestIngest(unittest.TestCase):
                     table="inbox_users",
                     partitions={"date": "2026-11-24"},
                     streams=[f],
+                    format=Format.JSONL_GZIP,
                 )
                 self.assertEqual(res["ingest_id"], "ing-file")
 
@@ -221,6 +230,7 @@ class TestIngest(unittest.TestCase):
             table="inbox_users",
             partitions={"date": "2026-11-24"},
             amount=3,
+            format=Format.JSONL_GZIP,
         )
 
         self.assertEqual(res["ingest_id"], "ing-multi")
@@ -228,6 +238,7 @@ class TestIngest(unittest.TestCase):
         self.assertEqual(res["url"], "https://storage.test/p1")
         body_dict = json.loads(calls[0]["body"])
         self.assertEqual(body_dict.get("amount"), 3)
+        self.assertEqual(body_dict.get("format"), "jsonlgz")
         self.assertFalse(hasattr(client.ingest(), "getUrl"))
 
     def test_upload_multiple_streams_concurrent(self) -> None:
@@ -267,6 +278,7 @@ class TestIngest(unittest.TestCase):
             table="inbox_users",
             partitions={"date": "2026-11-24"},
             streams=streams,
+            format=Format.JSONL_GZIP,
             on_progress=progress_events.append,
         )
 
@@ -285,7 +297,6 @@ class TestIngest(unittest.TestCase):
         self.assertEqual(last_event["percent"], 100.0)
         self.assertEqual(last_event["completed_streams"], 3)
         self.assertEqual(last_event["total_streams"], 3)
-
 
     def test_upload_no_content_type_header(self) -> None:
         calls = []
@@ -311,6 +322,7 @@ class TestIngest(unittest.TestCase):
             table="inbox_users",
             partitions={"date": "2026-11-24"},
             streams=[b"payload_bytes"],
+            format=Format.JSONL_GZIP,
         )
 
         put_calls = [c for c in calls if c["method"] == "PUT"]
@@ -321,20 +333,95 @@ class TestIngest(unittest.TestCase):
         self.assertNotIn("Content-Type", headers)
         self.assertNotIn("content-type", headers)
 
+    def test_format_enum_and_validation(self) -> None:
+        self.assertTrue(Format.JSONL.must_gzip)
+        self.assertFalse(Format.JSONL_GZIP.must_gzip)
+        self.assertEqual(Format.check("jsonl"), Format.JSONL)
+        self.assertEqual(Format.check("jsonlgz"), Format.JSONL_GZIP)
+        self.assertEqual(Format.check(Format.JSONL), Format.JSONL)
+        self.assertEqual(Format.check(Format.JSONL_GZIP), Format.JSONL_GZIP)
+        with self.assertRaises(I6ValidationError):
+            Format.check("")
+        with self.assertRaises(I6ValidationError):
+            Format.check("invalid")
+        with self.assertRaises(I6ValidationError):
+            Format.check("jsonl.gz")
+
+    def test_upload_in_flight_gzip_compression_format_jsonl(self) -> None:
+        calls = []
+
+        def mock_fetcher(
+            url: str, method: str, headers: Dict[str, str], body: Any, timeout: float
+        ) -> Tuple[int, Dict[str, str], str]:
+            calls.append({"url": url, "method": method, "headers": headers, "body": body})
+            if "get-url" in url:
+                return 200, {"content-type": "application/json"}, json.dumps({
+                    "ingest_id": "ing-gzip-test",
+                    "uploads": ["https://storage.test/upload/gzip"],
+                })
+            return 200, {}, ""
+
+        client = Sdk(SdkConfig(
+            serv_urls={"decsuite": "https://api.i6.test"},
+            fetcher=mock_fetcher,
+        ))
+
+        raw_jsonl = b'{"event": "click", "user_id": 42}\n{"event": "view", "user_id": 42}\n'
+        res = client.ingest().upload(
+            dataset="dectest",
+            table="inbox_users",
+            partitions={"date": "2026-11-24"},
+            streams=[io.BytesIO(raw_jsonl)],
+            format=Format.JSONL,
+        )
+
+        self.assertEqual(res["ingest_id"], "ing-gzip-test")
+
+        # Verify get-url payload received format="jsonlgz"
+        get_url_calls = [c for c in calls if "get-url" in c["url"]]
+        self.assertEqual(len(get_url_calls), 1)
+        get_url_body = json.loads(get_url_calls[0]["body"])
+        self.assertEqual(get_url_body.get("format"), "jsonlgz")
+
+        # Verify PUT request received gzipped payload
+        put_calls = [c for c in calls if c["method"] == "PUT"]
+        self.assertEqual(len(put_calls), 1)
+        put_body = put_calls[0]["body"]
+        decompressed = gzip.decompress(put_body)
+        self.assertEqual(decompressed, raw_jsonl)
+
+        headers = put_calls[0]["headers"]
+        self.assertIn("Content-Length", headers)
+        self.assertEqual(headers["Content-Length"], str(len(put_body)))
+        self.assertNotIn("Content-Type", headers)
+        self.assertNotIn("Content-Encoding", headers)
+
     def test_upload_validation_errors(self) -> None:
         client = Sdk(SdkConfig())
 
+        # Missing format
         with self.assertRaises(I6ValidationError):
-            client.ingest().upload(dataset="", table="t", partitions={}, streams=[b"data"])
+            client.ingest().upload(dataset="d", table="t", partitions={}, streams=[b"data"])
 
+        # Invalid format
         with self.assertRaises(I6ValidationError):
-            client.ingest().upload(dataset="d", table="", partitions={}, streams=[b"data"])
+            client.ingest().upload(dataset="d", table="t", partitions={}, streams=[b"data"], format="invalid")
 
+        # Missing dataset
         with self.assertRaises(I6ValidationError):
-            client.ingest().upload(dataset="d", table="t", partitions={}, streams=[])
+            client.ingest().upload(dataset="", table="t", partitions={}, streams=[b"data"], format=Format.JSONL)
 
+        # Missing table
         with self.assertRaises(I6ValidationError):
-            client.ingest().upload(dataset="d", table="t", partitions={}, streams=None)  # type: ignore[arg-type]
+            client.ingest().upload(dataset="d", table="", partitions={}, streams=[b"data"], format=Format.JSONL)
+
+        # Empty streams
+        with self.assertRaises(I6ValidationError):
+            client.ingest().upload(dataset="d", table="t", partitions={}, streams=[], format=Format.JSONL)
+
+        # None streams
+        with self.assertRaises(I6ValidationError):
+            client.ingest().upload(dataset="d", table="t", partitions={}, streams=None, format=Format.JSONL)  # type: ignore[arg-type]
 
 
 if __name__ == "__main__":

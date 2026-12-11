@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import concurrent.futures
+from enum import Enum
+import gzip
 import io
 import os
 import threading
@@ -26,6 +28,34 @@ if TYPE_CHECKING:
     from ..services import Sdk
 
 from ..exceptions import I6ApiError, I6ValidationError
+
+
+class Format(str, Enum):
+    """Ingestion data format and compression specification."""
+
+    JSONL = "jsonl"
+    JSONL_GZIP = "jsonlgz"
+
+    @property
+    def must_gzip(self) -> bool:
+        """Returns True if the format requires in-flight gzip compression."""
+        if self == Format.JSONL:
+            return True
+        if self == Format.JSONL_GZIP:
+            return False
+        raise I6ValidationError(f"ingest: unknown format {self.value!r}")
+
+    @classmethod
+    def check(cls, value: Union[Format, str]) -> Format:
+        """Validates that value is a recognized ingest format or raises I6ValidationError."""
+        if isinstance(value, Format):
+            return value
+        if not isinstance(value, str) or not value:
+            raise I6ValidationError(f"ingest: unknown format {value!r}")
+        try:
+            return cls(value.lower())
+        except ValueError:
+            raise I6ValidationError(f"ingest: unknown format {value!r}")
 
 
 class UploadProgress(TypedDict, total=False):
@@ -166,6 +196,16 @@ def _normalize_stream(item: Any) -> _NormalizedStream:
     )
 
 
+def _gzip_compress_stream(norm: _NormalizedStream) -> _NormalizedStream:
+    """Compresses a normalized stream into a gzip-compressed in-memory stream."""
+    raw_content = norm.stream_obj.read()
+    compressed_data = gzip.compress(raw_content)
+    return _NormalizedStream(
+        stream_obj=io.BytesIO(compressed_data),
+        size=len(compressed_data),
+    )
+
+
 class Ingest:
     """Client for uploading files and data batches to the i6 ingestion service."""
 
@@ -178,9 +218,21 @@ class Ingest:
         table: str,
         partitions: Dict[str, str],
         amount: int = 1,
+        format: Union[Format, str] = "",
         service_options: Optional[Union[ServiceOptions, Dict[str, Any]]] = None,
     ) -> SignedUrlResult:
         """Requests signed upload URLs from the ingest service."""
+        if not dataset:
+            raise I6ValidationError("dataset is required")
+        if not table:
+            raise I6ValidationError("table is required")
+        if amount <= 0:
+            amount = 1
+
+        fmt = Format.check(format)
+        # Server will never receive Jsonl without gzip, so we always pass JsonlGzip
+        resolved_format = Format.JSONL_GZIP.value
+
         resp = self._services.apis.ingest.url_get(
             req={
                 "params": {
@@ -190,6 +242,7 @@ class Ingest:
                     "table": table,
                     "partitions": partitions,
                     "amount": amount,
+                    "format": resolved_format,
                 },
             },
             opts=service_options,
@@ -215,6 +268,7 @@ class Ingest:
         table: str,
         partitions: Dict[str, str],
         streams: Sequence[StreamItem],
+        format: Union[Format, str] = "",
         on_progress: Optional[Callable[[UploadProgress], None]] = None,
         cancel_event: Optional[threading.Event] = None,
         timeout: Optional[float] = None,
@@ -227,6 +281,8 @@ class Ingest:
             raise I6ValidationError("table is required")
         if streams is None:
             raise I6ValidationError("streams is required")
+
+        fmt = Format.check(format)
 
         if isinstance(streams, (list, tuple)):
             raw_items = list(streams)
@@ -248,6 +304,10 @@ class Ingest:
         normalized: List[_NormalizedStream] = [
             _normalize_stream(it) for it in raw_items
         ]
+
+        if fmt.must_gzip:
+            normalized = [_gzip_compress_stream(s) for s in normalized]
+
         count = len(normalized)
         total_bytes_all = sum(s.size for s in normalized)
 
@@ -256,6 +316,7 @@ class Ingest:
             table=table,
             partitions=partitions,
             amount=count,
+            format=fmt,
             service_options=service_options,
         )
         ingest_id = url_info["ingest_id"]

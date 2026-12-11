@@ -22,6 +22,7 @@ from .exceptions import (
     I6ValidationError,
 )
 from .grants import Grants
+from .ingest import Format
 from .internal import bitmapz
 from .invoker import Resp, ServiceOptions
 from .sdkapis import (
@@ -62,6 +63,7 @@ def create_client(
 __all__ = [
     "Sdk",
     "SdkConfig",
+    "Format",
     "UrlConfig",
     "default_config",
     "sandbox_config",

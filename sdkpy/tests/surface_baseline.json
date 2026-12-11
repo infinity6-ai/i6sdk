@@ -646,6 +646,7 @@
     "flat.ingest_url_get": {
       "json": {
         "amount": 0,
+        "format": "",
         "partitions": {
           "key": ""
         },
@@ -1157,6 +1158,7 @@
     "ingest.url_get": {
       "json": {
         "amount": 0,
+        "format": "",
         "partitions": {
           "key": ""
         },
