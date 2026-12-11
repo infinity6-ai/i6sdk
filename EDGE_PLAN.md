@@ -1,5 +1,8 @@
 # Architecture & Implementation Plan: Continuous Commit-Driven Edge Releases
 
+**Status:** Phase 1 Complete (In Progress: Ready for Phase 2)  
+**Last Updated:** 2026-12-11
+
 ## 1. Executive Summary & Problem Statement
 
 Currently, executing `./build.sh release edge` requires developers to manually increment the monorepo base version (`./build.sh version-inc`) whenever an edge release has already been made for that version:
@@ -156,16 +159,17 @@ In `_build/internal/tasks/tasks_bundle_py.go`:
 
 ## 4. Implementation Plan & Task Breakdown
 
-### Phase 1: Core Versioning & Build Injection
-- [ ] **Task 1.1: `versionz/version/version.go`**
-  - Add package variable `var customVersion string`.
-  - Update `Version()` to return `customVersion` if non-empty.
-  - Verify `_build/internal/versioninc/versioninc_unit_test.go` continues to pass without regressions.
-- [ ] **Task 1.2: `_build/internal/tasks/tasks_bundle_cli.go`**
-  - Update `go build` command in `BundleCli` to include `-X github.com/infinity6-ai/i6sdk/versionz/version.customVersion=<version>`.
-  - Ensure `dist/version.json` records the edge version string, commit SHA, and ISO timestamp.
+### Phase 1: Core Versioning & Build Injection [COMPLETED]
+- [x] **Task 1.1: `versionz/version/version.go`**
+  - Added package variable `var customVersion string`.
+  - Updated `Version()` to return `customVersion` if non-empty, preserving regex compatibility for `versioninc.IncrementFile`.
+  - Added `SetCustomVersion(v string)` helper.
+  - Verified `versionz/version/version_unit_test.go` and `_build/internal/versioninc/versioninc_unit_test.go`.
+- [x] **Task 1.2: `_build/internal/tasks/tasks_bundle_cli.go` & `i6cli/build.sh`**
+  - Updated `go build` command in `BundleCli` to inject `-X github.com/infinity6-ai/i6sdk/versionz/version.customVersion=<version>`.
+  - Added `TestUnitTasksBundleCliLdflagsInjection` in `_build/internal/tasks/tasks_bundle_cli_unit_test.go` confirming binary runtime reports the injected edge version.
 
-### Phase 2: Refactoring Edge Tasks
+### Phase 2: Refactoring Edge Tasks [NEXT]
 - [ ] **Task 2.1: `_build/internal/tasks/tasks_edge.go`**
   - Replace `checkRemoteEdgeVersion(currentVersion)` with `checkRemoteEdgeCommit(currentCommit)`.
   - Derive `edgeVersion := fmt.Sprintf("%s-edge.%s", currentVersion, currentCommit)`.
