@@ -1,6 +1,6 @@
 # Architecture & Implementation Plan: Continuous Commit-Driven Edge Releases
 
-**Status:** Phases 1 & 2 Complete (Ready for Phase 3: CLI Updater & Channel Resolution)  
+**Status:** Phases 1, 2 & 3 Complete (Ready for Final Monorepo Verification)  
 **Last Updated:** 2026-12-11
 
 ## 1. Executive Summary & Problem Statement
@@ -180,12 +180,13 @@ In `_build/internal/tasks/tasks_bundle_py.go`:
 - [x] **Task 2.3: `_build/internal/tasks/tasks_bundle_web.go` & `tasks_bundle_docs.go`**
   - Updated edge bundle version resolution to derive `<base>-dev.<commit>` when passed an edge version string, retaining CDN output at `dist/sdkweb/edge` and `dist/sdkdocs/edge`.
 
-### Phase 3: CLI Updater & Channel Resolution [NEXT]
-- [ ] **Task 3.1: `i6cli/internal/cmd/cmdupdate/updateengine/updateengine.go`**
-  - Expose current build git commit or parse commit from edge version string (`v0.0.55-edge.<commit>`).
-  - Refine `FetchManifest` / update checks for edge channel.
-- [ ] **Task 3.2: `i6cli/internal/cmd/cmdupdate/cmdcheck/` and `cmddo/`**
-  - Ensure `i6 update` cleanly reports and downloads transitions between edge builds.
+### Phase 3: CLI Updater & Channel Resolution [COMPLETED]
+- [x] **Task 3.1: `i6cli/internal/cmd/cmdupdate/updateengine/updateengine.go`**
+  - Implemented `ExtractCommit(versionString)` to parse short git commit hashes from continuous edge tags (`v<base>-edge.<commit>`) and build metadata.
+  - Implemented `IsUpdateAvailable(currentVersion, manifest, channel)` to centralize version and commit comparison logic.
+  - Added unit tests for `ExtractCommit` and `IsUpdateAvailable` in `updateengine_unit_test.go`.
+- [x] **Task 3.2: `i6cli/internal/cmd/cmdupdate/cmdcheck/` and `cmddo/`**
+  - Updated `cmdcheck` and `cmddo` to use `updateengine.IsUpdateAvailable` to ensure consistent upgrade detection between stable, edge, and pinned channels.
 
 ### Phase 4: Verification & Automated Tests
 - [x] **Task 4.1: Unit Tests in `_build`**
@@ -194,8 +195,8 @@ In `_build/internal/tasks/tasks_bundle_py.go`:
     - Scenario B: New commit on main -> returns nil (allowed).
     - Scenario C: Remote manifest 404 / network failure -> returns nil (allowed).
     - Scenario D: Unknown or empty commit -> returns nil (allowed).
-- [ ] **Task 4.2: Unit Tests in `i6cli`**
-  - Test `cmdcheck` and `cmddo` updating from one edge commit to another.
+- [x] **Task 4.2: Unit Tests in `i6cli`**
+  - Added tests in `cmdcheck_unit_test.go` and `updateengine_unit_test.go` verifying edge-to-edge updates (older edge commit -> newer edge commit reports update available, identical edge commit reports up to date).
 - [ ] **Task 4.3: End-to-End Build Verification**
   - Run `./build.sh test-unit` across monorepo.
   - Run `./build.sh bundle` to verify artifact packaging.

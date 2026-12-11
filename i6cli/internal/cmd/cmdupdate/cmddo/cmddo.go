@@ -43,7 +43,7 @@ verifies cryptographic SHA256 integrity, and performs an atomic in-place binary 
 			}
 
 			currentVersion := version.Version()
-			if manifest.Version == currentVersion && !forceFlag {
+			if !updateengine.IsUpdateAvailable(currentVersion, manifest, channel) && !forceFlag {
 				cmd.Printf("i6 CLI is already up to date (%s on channel %s).\n", currentVersion, channel)
 				return nil
 			}

@@ -53,6 +53,41 @@ func TargetKey() string {
 	return fmt.Sprintf("%s-%s", runtime.GOOS, runtime.GOARCH)
 }
 
+// ExtractCommit extracts the embedded short git commit from a version string (e.g. "v0.0.55-edge.cc3cd2a" -> "cc3cd2a").
+func ExtractCommit(v string) string {
+	v = strings.TrimSpace(v)
+	if idx := strings.Index(v, "-edge."); idx != -1 {
+		rest := v[idx+len("-edge."):]
+		if dot := strings.IndexAny(rest, "+- "); dot != -1 {
+			return rest[:dot]
+		}
+		return rest
+	}
+	if idx := strings.Index(v, "+"); idx != -1 {
+		return v[idx+1:]
+	}
+	return ""
+}
+
+// IsUpdateAvailable determines if manifest represents a newer or different update than currentVersion.
+func IsUpdateAvailable(currentVersion string, manifest *Manifest, channel string) bool {
+	if manifest == nil {
+		return false
+	}
+	if manifest.Version != currentVersion {
+		return true
+	}
+	// On the edge channel, even if manifest.Version matches currentVersion,
+	// detect if remote commit differs from current build's commit.
+	if strings.EqualFold(channel, ChannelEdge) && manifest.Commit != "" {
+		currentCommit := ExtractCommit(currentVersion)
+		if currentCommit != "" && !strings.EqualFold(currentCommit, manifest.Commit) {
+			return true
+		}
+	}
+	return false
+}
+
 // ResolveChannel determines the target update channel or explicit version tag.
 func ResolveChannel(targetVersion string) string {
 	t := strings.TrimSpace(targetVersion)

@@ -39,7 +39,7 @@ func New(ctx context.Context) *cobra.Command {
 			}
 
 			currentVersion := version.Version()
-			isUpdateAvailable := manifest.Version != currentVersion
+			isUpdateAvailable := updateengine.IsUpdateAvailable(currentVersion, manifest, channel)
 
 			formatFlag, _ := cmd.Flags().GetString("format")
 			format, err := outfmt.ParseFormat(formatFlag, outfmt.FormatTable)

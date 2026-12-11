@@ -108,4 +108,78 @@ func TestUnitUpdateCheck(t *testing.T) {
 		require.Equal(t, "v0.0.999-edge.555", res["remote_version"])
 		require.Equal(t, true, res["update_available"])
 	})
+
+	t.Run("Reports update available when updating from older edge build to newer edge build", func(t *testing.T) {
+		defer version.SetCustomVersion("")
+		version.SetCustomVersion("v0.0.55-edge.1111111")
+
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.URL.Path == "/edge/version.json" {
+				w.Header().Set("Content-Type", "application/json")
+				_ = json.NewEncoder(w).Encode(updateengine.Manifest{
+					Version: "v0.0.55-edge.2222222",
+					Commit:  "2222222",
+					Targets: map[string]updateengine.TargetAsset{},
+				})
+				return
+			}
+			http.NotFound(w, r)
+		}))
+		defer srv.Close()
+
+		t.Setenv("I6_CLI_UPDATE_URL", srv.URL)
+
+		cmd := cmdcheck.New(t.Context())
+		cmd.PersistentFlags().String("format", "", "Format")
+
+		outBuf := new(bytes.Buffer)
+		cmd.SetOut(outBuf)
+		cmd.SetArgs([]string{"--target-version", "edge", "--format", "json"})
+
+		err := cmd.ExecuteContext(t.Context())
+		require.NoError(t, err)
+
+		var res map[string]any
+		require.NoError(t, json.Unmarshal(outBuf.Bytes(), &res))
+		require.Equal(t, "edge", res["channel"])
+		require.Equal(t, "v0.0.55-edge.2222222", res["remote_version"])
+		require.Equal(t, true, res["update_available"])
+	})
+
+	t.Run("Reports up to date when local edge build matches remote edge build", func(t *testing.T) {
+		defer version.SetCustomVersion("")
+		version.SetCustomVersion("v0.0.55-edge.1111111")
+
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.URL.Path == "/edge/version.json" {
+				w.Header().Set("Content-Type", "application/json")
+				_ = json.NewEncoder(w).Encode(updateengine.Manifest{
+					Version: "v0.0.55-edge.1111111",
+					Commit:  "1111111",
+					Targets: map[string]updateengine.TargetAsset{},
+				})
+				return
+			}
+			http.NotFound(w, r)
+		}))
+		defer srv.Close()
+
+		t.Setenv("I6_CLI_UPDATE_URL", srv.URL)
+
+		cmd := cmdcheck.New(t.Context())
+		cmd.PersistentFlags().String("format", "", "Format")
+
+		outBuf := new(bytes.Buffer)
+		cmd.SetOut(outBuf)
+		cmd.SetArgs([]string{"--target-version", "edge", "--format", "json"})
+
+		err := cmd.ExecuteContext(t.Context())
+		require.NoError(t, err)
+
+		var res map[string]any
+		require.NoError(t, json.Unmarshal(outBuf.Bytes(), &res))
+		require.Equal(t, "edge", res["channel"])
+		require.Equal(t, "v0.0.55-edge.1111111", res["remote_version"])
+		require.Equal(t, false, res["update_available"])
+	})
 }

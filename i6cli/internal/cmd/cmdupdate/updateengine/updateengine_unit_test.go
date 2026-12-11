@@ -198,4 +198,46 @@ func TestUnitUpdateEngine(t *testing.T) {
 		require.Error(t, err)
 		require.Contains(t, err.Error(), "checksum mismatch")
 	})
+
+	t.Run("ExtractCommit extracts commit from edge and build strings", func(t *testing.T) {
+		require.Equal(t, "cc3cd2a", updateengine.ExtractCommit("v0.0.55-edge.cc3cd2a"))
+		require.Equal(t, "cc3cd2a", updateengine.ExtractCommit("v0.0.55-edge.cc3cd2a+dirty"))
+		require.Equal(t, "abcdef1", updateengine.ExtractCommit("v0.0.55+abcdef1"))
+		require.Equal(t, "", updateengine.ExtractCommit("v0.0.55"))
+		require.Equal(t, "", updateengine.ExtractCommit(""))
+	})
+
+	t.Run("IsUpdateAvailable detects edge and version transitions", func(t *testing.T) {
+		// Nil manifest
+		require.False(t, updateengine.IsUpdateAvailable("v0.0.55", nil, "latest"))
+
+		// Version difference on latest channel
+		manifestLatestNewer := &updateengine.Manifest{Version: "v0.0.56"}
+		require.True(t, updateengine.IsUpdateAvailable("v0.0.55", manifestLatestNewer, "latest"))
+
+		// Same version on latest channel
+		manifestLatestSame := &updateengine.Manifest{Version: "v0.0.55"}
+		require.False(t, updateengine.IsUpdateAvailable("v0.0.55", manifestLatestSame, "latest"))
+
+		// Edge build updating to newer edge commit with same base version
+		manifestEdgeNewCommit := &updateengine.Manifest{
+			Version: "v0.0.55-edge.f5e89a1",
+			Commit:  "f5e89a1",
+		}
+		require.True(t, updateengine.IsUpdateAvailable("v0.0.55-edge.cc3cd2a", manifestEdgeNewCommit, "edge"))
+
+		// Edge build already at same edge commit
+		manifestEdgeSameCommit := &updateengine.Manifest{
+			Version: "v0.0.55-edge.cc3cd2a",
+			Commit:  "cc3cd2a",
+		}
+		require.False(t, updateengine.IsUpdateAvailable("v0.0.55-edge.cc3cd2a", manifestEdgeSameCommit, "edge"))
+
+		// Pinned / edge manifest with matching Version string but differing Commit field
+		manifestEdgeCommitMismatch := &updateengine.Manifest{
+			Version: "v0.0.55",
+			Commit:  "f5e89a1",
+		}
+		require.True(t, updateengine.IsUpdateAvailable("v0.0.55-edge.cc3cd2a", manifestEdgeCommitMismatch, "edge"))
+	})
 }
