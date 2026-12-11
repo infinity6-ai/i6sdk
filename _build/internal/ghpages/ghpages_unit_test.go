@@ -128,6 +128,10 @@ func TestUnitGhPagesPublish(t *testing.T) {
 		require.NoError(t, os.MkdirAll(legacySdkweb, 0o755))
 		require.NoError(t, os.WriteFile(filepath.Join(legacySdkweb, "bundle.js"), []byte("js"), 0o644))
 
+		legacySdkdocs := filepath.Join(seedDir, "release", "sdkdocs", "v0.0.48")
+		require.NoError(t, os.MkdirAll(legacySdkdocs, 0o755))
+		require.NoError(t, os.WriteFile(filepath.Join(legacySdkdocs, "index.html"), []byte("old-docs"), 0o644))
+
 		legacySdkpy := filepath.Join(seedDir, "release", "sdkpy", "v0.0.49")
 		require.NoError(t, os.MkdirAll(legacySdkpy, 0o755))
 		require.NoError(t, os.WriteFile(filepath.Join(legacySdkpy, "pkg.whl"), []byte("whl"), 0o644))
@@ -157,6 +161,11 @@ func TestUnitGhPagesPublish(t *testing.T) {
 		require.NoError(t, os.MkdirAll(newSdkwebLatest, 0o755))
 		require.NoError(t, os.WriteFile(filepath.Join(newSdkwebLatest, "bundle.js"), []byte("newweb"), 0o644))
 
+		newSdkdocsLatest := filepath.Join(distDir, "sdkdocs", "latest")
+		require.NoError(t, os.MkdirAll(newSdkdocsLatest, 0o755))
+		require.NoError(t, os.WriteFile(filepath.Join(newSdkdocsLatest, "index.html"), []byte("<html>SdkDocs Content</html>"), 0o644))
+		require.NoError(t, os.WriteFile(filepath.Join(newSdkdocsLatest, "i6sdkdocs-latest.tar.gz"), []byte("tarball"), 0o644))
+
 		opts := Options{
 			RootDir:   workDir,
 			DistDir:   distDir,
@@ -176,12 +185,26 @@ func TestUnitGhPagesPublish(t *testing.T) {
 		require.NoDirExists(t, filepath.Join(inspectDir, "release", "i6"))
 		require.NoDirExists(t, filepath.Join(inspectDir, "release", "sdkpy"))
 
-		// Verify legacy sdkweb version folders were pruned
+		// Verify legacy sdkweb and sdkdocs version folders were pruned
 		require.NoDirExists(t, filepath.Join(inspectDir, "release", "sdkweb", "v0.0.48"))
+		require.NoDirExists(t, filepath.Join(inspectDir, "release", "sdkdocs", "v0.0.48"))
 
 		// Verify sdkweb latest exists and has no tar.gz
 		require.FileExists(t, filepath.Join(inspectDir, "release", "sdkweb", "latest", "bundle.js"))
 		require.NoFileExists(t, filepath.Join(inspectDir, "release", "sdkweb", "latest", "i6sdkweb-latest.tar.gz"))
+
+		// Verify sdkdocs latest exists in release and has no tar.gz, and index.html was NOT overwritten
+		require.FileExists(t, filepath.Join(inspectDir, "release", "sdkdocs", "latest", "index.html"))
+		require.NoFileExists(t, filepath.Join(inspectDir, "release", "sdkdocs", "latest", "i6sdkdocs-latest.tar.gz"))
+		docsContent, err := os.ReadFile(filepath.Join(inspectDir, "release", "sdkdocs", "latest", "index.html"))
+		require.NoError(t, err)
+		require.Equal(t, "<html>SdkDocs Content</html>", string(docsContent))
+
+		// Verify root /sdkdocs was staged with latest documentation
+		require.FileExists(t, filepath.Join(inspectDir, "sdkdocs", "index.html"))
+		rootDocsContent, err := os.ReadFile(filepath.Join(inspectDir, "sdkdocs", "index.html"))
+		require.NoError(t, err)
+		require.Equal(t, "<html>SdkDocs Content</html>", string(rootDocsContent))
 
 		// Verify single 0-parent commit
 		countOut, err := exec.Command("git", "-C", inspectDir, "rev-list", "--count", "HEAD").Output()

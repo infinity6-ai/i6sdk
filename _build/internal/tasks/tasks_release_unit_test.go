@@ -223,14 +223,18 @@ func TestUnitTasksCollectReleaseAssets(t *testing.T) {
 		require.NoError(t, os.WriteFile(filepath.Join(webDist, "bundle", "i6sdkweb.js"), []byte("js"), 0o644))
 		require.NoError(t, os.WriteFile(filepath.Join(webDist, "bundle", "i6sdkweb.min.js"), []byte("minjs"), 0o644))
 
+		docsDist := filepath.Join(tmpDir, "sdkdocs", "dist")
+		require.NoError(t, os.MkdirAll(docsDist, 0o755))
+		require.NoError(t, os.WriteFile(filepath.Join(docsDist, "i6sdkdocs-0.1.0.tar.gz"), []byte("tar"), 0o644))
+
 		assets := CollectReleaseAssets(tmpDir)
 		require.Len(t, assets, s.wantCount)
 	}
 
-	t.Run("Collects all distribution assets across i6cli, sdkpy, and sdkweb", func(t *testing.T) {
+	t.Run("Collects all distribution assets across i6cli, sdkpy, sdkweb, and sdkdocs", func(t *testing.T) {
 		check(t, testScenario{
 			name:      "all-assets",
-			wantCount: 7, // 2 CLI + 2 Python + 3 Web
+			wantCount: 8, // 2 CLI + 2 Python + 3 Web + 1 Docs
 		})
 	})
 }

@@ -50,6 +50,12 @@ version = "0.0.1"
 		require.NoError(t, os.Symlink(realNodeModules, filepath.Join(tmpSdkWeb, "node_modules")))
 	}
 
+	// 4. Setup mock sdkdocs
+	sdkdocsDir := filepath.Join(tmpDir, "sdkdocs", "stzfiles")
+	require.NoError(t, os.MkdirAll(sdkdocsDir, 0o755))
+	require.NoError(t, os.WriteFile(filepath.Join(sdkdocsDir, "index.html"), []byte("<html>Docs</html>"), 0o644))
+	require.NoError(t, os.WriteFile(filepath.Join(sdkdocsDir, "docs.css"), []byte("body {}"), 0o644))
+
 	r := execllel.New(ctx, execllel.Options{
 		SuppressLifecycleLog: true,
 	})
@@ -77,4 +83,10 @@ version = "0.0.1"
 	require.NoDirExists(t, filepath.Join(tmpDir, "dist", "sdkweb", "v0.9.9"))
 	require.NoFileExists(t, filepath.Join(tmpDir, "dist", "sdkweb", "latest", "i6sdkweb-latest.tar.gz"))
 	require.FileExists(t, filepath.Join(tmpDir, "dist", "sdkweb", "latest", "bundle", "i6sdkweb.js"))
+
+	// Verify sdkdocs artifacts in sdkdocs/dist (for GitHub Releases) and in dist/sdkdocs/latest (for gh-pages)
+	require.FileExists(t, filepath.Join(tmpDir, "sdkdocs", "dist", "i6sdkdocs-0.9.9.tar.gz"))
+	require.NoFileExists(t, filepath.Join(tmpDir, "dist", "sdkdocs", "latest", "i6sdkdocs-0.9.9.tar.gz"))
+	require.FileExists(t, filepath.Join(tmpDir, "dist", "sdkdocs", "latest", "index.html"))
+	require.FileExists(t, filepath.Join(tmpDir, "dist", "sdkdocs", "latest", "docs.css"))
 }

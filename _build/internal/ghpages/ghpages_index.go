@@ -69,6 +69,19 @@ func GenerateIndexes(stagingDir, rootDir string) error {
 			return nil
 		}
 
+		relFromRelease, relErr := filepath.Rel(releaseDir, currentPath)
+		if relErr != nil {
+			return fmt.Errorf("failed to determine relative path from release: %w", relErr)
+		}
+		relFromRelease = filepath.ToSlash(relFromRelease)
+
+		// If this directory is inside sdkdocs/latest or sdkdocs/edge, skip index.html generation
+		// because sdkdocs contains its own full documentation website with index.html.
+		if relFromRelease == "sdkdocs/latest" || strings.HasPrefix(relFromRelease, "sdkdocs/latest/") ||
+			relFromRelease == "sdkdocs/edge" || strings.HasPrefix(relFromRelease, "sdkdocs/edge/") {
+			return filepath.SkipDir
+		}
+
 		entries, readErr := os.ReadDir(currentPath)
 		if readErr != nil {
 			return fmt.Errorf("failed to read dir %s: %w", currentPath, readErr)

@@ -216,6 +216,8 @@ func registerComps(hub *pipellel.Hub, repoDir string) *compsContext {
 					tasks.BundleSdkPy(r, repoDir, ver, false)
 				case "sdkweb":
 					tasks.BundleSdkWeb(r, repoDir, ver, false)
+				case "sdkdocs":
+					tasks.BundleSdkDocs(r, repoDir, ver, false)
 				}
 			}).WithArgs(&compBundleArgs).
 				WithGroup(grp).

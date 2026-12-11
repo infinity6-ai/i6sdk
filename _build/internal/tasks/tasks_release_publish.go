@@ -142,6 +142,16 @@ func CollectReleaseAssets(repoDir string) []string {
 		}
 	}
 
+	// 4. Documentation tarball
+	docsDist := filepath.Join(repoDir, "sdkdocs", "dist")
+	if entries, err := os.ReadDir(docsDist); err == nil {
+		for _, e := range entries {
+			if !e.IsDir() && strings.HasSuffix(e.Name(), ".tar.gz") {
+				assets = append(assets, filepath.Join(docsDist, e.Name()))
+			}
+		}
+	}
+
 	return assets
 }
 

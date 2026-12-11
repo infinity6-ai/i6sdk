@@ -100,5 +100,5 @@ func registerRoot(hub *pipellel.Hub, repoDir string, cc *compsContext) {
 		}
 		tasks.BundleDist(r, repoDir, ver, false)
 	}).WithArgs(&bundleArgs).
-		WithDesc("Build distribution artifacts for sdkpy, sdkweb, and i6cli into dist/")
+		WithDesc("Build distribution artifacts for sdkpy, sdkweb, sdkdocs, and i6cli into dist/")
 }

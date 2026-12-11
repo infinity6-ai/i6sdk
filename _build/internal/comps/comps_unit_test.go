@@ -123,6 +123,9 @@ func TestUnitCompsCapabilities(t *testing.T) {
 	t.Run("i6cli has bundle", func(t *testing.T) {
 		checkBundle(t, bundleScenario{compName: "i6cli", want: true})
 	})
+	t.Run("sdkdocs has bundle", func(t *testing.T) {
+		checkBundle(t, bundleScenario{compName: "sdkdocs", want: true})
+	})
 	t.Run("sdkcorez does not have bundle", func(t *testing.T) {
 		checkBundle(t, bundleScenario{compName: "sdkcorez", want: false})
 	})

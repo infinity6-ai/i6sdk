@@ -78,7 +78,7 @@ func HasTestScript(repoDir, compName string) bool {
 // HasBundle returns true if the component builds standalone distributable release artifacts.
 func HasBundle(compName string) bool {
 	switch compName {
-	case "sdkpy", "sdkweb", "i6cli":
+	case "sdkpy", "sdkweb", "i6cli", "sdkdocs":
 		return true
 	default:
 		return false

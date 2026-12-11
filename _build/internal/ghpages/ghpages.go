@@ -185,7 +185,7 @@ func Publish(opts Options) error {
 	if _, err := os.Stat(opts.DistDir); err == nil {
 		targetReleaseDir := filepath.Join(tmpDir, "release")
 
-		// Purge i6 and sdkpy from gh-pages (only sdkweb is served via gh-pages CDN)
+		// Purge i6 and sdkpy from gh-pages (only sdkweb and sdkdocs are served via gh-pages CDN)
 		if err := os.RemoveAll(filepath.Join(targetReleaseDir, "i6")); err != nil && !os.IsNotExist(err) {
 			return fmt.Errorf("failed purging release/i6: %w", err)
 		}
@@ -193,14 +193,16 @@ func Publish(opts Options) error {
 			return fmt.Errorf("failed purging release/sdkpy: %w", err)
 		}
 
-		// Purge any lingering .tar.gz archives from sdkweb in gh-pages
-		for _, ch := range []string{"latest", "edge"} {
-			sdkwebChDir := filepath.Join(targetReleaseDir, "sdkweb", ch)
-			if entries, err := os.ReadDir(sdkwebChDir); err == nil {
-				for _, e := range entries {
-					if !e.IsDir() && strings.HasSuffix(e.Name(), ".tar.gz") {
-						if err := os.Remove(filepath.Join(sdkwebChDir, e.Name())); err != nil && !os.IsNotExist(err) {
-							return fmt.Errorf("failed removing .tar.gz from %s: %w", sdkwebChDir, err)
+		// Purge any lingering .tar.gz archives from sdkweb and sdkdocs in gh-pages
+		for _, comp := range []string{"sdkweb", "sdkdocs"} {
+			for _, ch := range []string{"latest", "edge"} {
+				compChDir := filepath.Join(targetReleaseDir, comp, ch)
+				if entries, err := os.ReadDir(compChDir); err == nil {
+					for _, e := range entries {
+						if !e.IsDir() && strings.HasSuffix(e.Name(), ".tar.gz") {
+							if err := os.Remove(filepath.Join(compChDir, e.Name())); err != nil && !os.IsNotExist(err) {
+								return fmt.Errorf("failed removing .tar.gz from %s: %w", compChDir, err)
+							}
 						}
 					}
 				}
@@ -251,6 +253,32 @@ func Publish(opts Options) error {
 
 		if err := CopyDir(opts.DistDir, targetReleaseDir); err != nil {
 			return fmt.Errorf("failed staging dist artifacts into release/: %w", err)
+		}
+
+		// Purge any lingering .tar.gz archives from sdkweb and sdkdocs in gh-pages
+		for _, comp := range []string{"sdkweb", "sdkdocs"} {
+			for _, ch := range []string{"latest", "edge"} {
+				compChDir := filepath.Join(targetReleaseDir, comp, ch)
+				if entries, err := os.ReadDir(compChDir); err == nil {
+					for _, e := range entries {
+						if !e.IsDir() && strings.HasSuffix(e.Name(), ".tar.gz") {
+							if err := os.Remove(filepath.Join(compChDir, e.Name())); err != nil && !os.IsNotExist(err) {
+								return fmt.Errorf("failed removing .tar.gz from %s: %w", compChDir, err)
+							}
+						}
+					}
+				}
+			}
+		}
+
+		// Stage latest sdkdocs directly under /sdkdocs at root for live online documentation
+		latestDocsDir := filepath.Join(targetReleaseDir, "sdkdocs", "latest")
+		if _, err := os.Stat(latestDocsDir); err == nil {
+			rootDocsDir := filepath.Join(tmpDir, "sdkdocs")
+			_ = os.RemoveAll(rootDocsDir)
+			if err := CopyDir(latestDocsDir, rootDocsDir); err != nil {
+				return fmt.Errorf("failed copying sdkdocs/latest to root sdkdocs/: %w", err)
+			}
 		}
 	}
 
