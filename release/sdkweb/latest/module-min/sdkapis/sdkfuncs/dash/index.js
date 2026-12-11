@@ -1,0 +1,1 @@
+import*as r from"./queryV1.js";function t(s){const e=()=>s;return Object.setPrototypeOf(e,s),e}export class DashFuncSamples{queryV1(){return r.sample()}}export class DashFuncs{constructor(e){this._services=e,this.samples=t(new DashFuncSamples)}async queryV1(e,a){return r.call(this._services,e,a)}}export{t as _wrapCallable};export default DashFuncs;

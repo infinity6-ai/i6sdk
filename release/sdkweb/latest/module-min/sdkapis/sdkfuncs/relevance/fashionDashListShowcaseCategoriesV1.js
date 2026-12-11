@@ -1,0 +1,1 @@
+export async function call(t,a,s){return await t.dash().query({dataset:a?.input?.dataset,dashName:"relevance-fashion-dash-list-showcase-categories",table:"results.relevance-fashion-store-dash",partitions:{version:"v1",...a?.partitions||{}},params:a?.input,serviceOptions:s})}export function sample(){return{input:{dataset:""},partitions:{store_id:""}}}

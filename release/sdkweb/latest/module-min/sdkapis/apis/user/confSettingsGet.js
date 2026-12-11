@@ -1,0 +1,1 @@
+export async function call(n,o){const e=typeof n.invoker=="function"?n.invoker():n,t=typeof n.config=="function"?n.config():n._services?n._services.config():{};return o=o||{},o.labels={servname:"userz",...o.labels||{}},e.invokeResult({method:"GET",url:`${t.servUrls?.userz||""}/api/userz/conf/settings.json`,opts:o})}export function sample(){return{}}

@@ -1,0 +1,1 @@
+export async function call(t,a,s){return await t.dash().query({dataset:a?.input?.dataset,dashName:a?.input?.dash_name||"dash-query",partitions:{version:"v1",...a?.partitions||{}},params:a?.input,serviceOptions:s})}export function sample(){return{input:{dash_name:"",dataset:"",params:{key:""}},partitions:{partitions:{key:""},store_id:""}}}

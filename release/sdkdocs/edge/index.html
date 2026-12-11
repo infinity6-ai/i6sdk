@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Infinity6 SDK Reference</title>
+  <meta name="description" content="Reference for every API and SDK function of the infinity6 platform: fields, request and response samples, and code in JavaScript, Python, curl and HTTP.">
+  <link rel="canonical" href="https://sdk.lp.infinity6.ai/release/sdkdocs/edge/index.html">
+  <link rel="icon" type="image/png" sizes="64x64" href="/sdkdocs/favicon.png">
+  <link rel="stylesheet" href="/sdkdocs/docs.css">
+  <script src="/sdkdocs/docs.js" defer></script>
+</head>
+<body>
+  <header id="top-bar">
+    <div class="shell header-row">
+      <button id="nav-toggle" class="icon-btn" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false"><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg></button>
+      <a href="/sdkdocs/index.html" class="logo" aria-label="infinity6 SDK reference">
+        <img src="/sdkdocs/i6creation-stack-logo.png" alt="i6Creation Stack" class="logo-img">
+        <span class="logo-divider" aria-hidden="true"></span>
+        <span class="logo-product">Reference</span>
+      </a>
+      <div class="search-box">
+        <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+        <input type="search" id="search-input" placeholder="Search APIs, functions &amp; fields" aria-label="Search APIs, functions &amp; fields" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="search-results">
+        <div id="search-results" class="search-results" role="listbox" hidden></div>
+      </div>
+    </div>
+  </header>
+
+  <div id="container" class="shell">
+    <nav id="sidebar" aria-label="Documentation">
+  <div class="nav-section nav-home">
+    <a class="nav-group-btn active" href="/sdkdocs/index.html"><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1"/><path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/></svg><span class="nav-group-label">Overview</span></a>
+  </div>
+  <div class="nav-section">
+    <p class="nav-title">APIs</p>
+    <details class="nav-group">
+      <summary class="nav-group-btn"><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg><span class="nav-group-label">Dataset</span><span class="nav-count">20</span><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="nav-sublist">
+        <a class="nav-sublink" href="/sdkdocs/docapis/dataset/dataset-customer-portal-create.html" title="dataset-customer-portal-create"><span class="badge badge-post">POST</span><span class="nav-label">dataset-<wbr>customer-<wbr>portal-<wbr>create</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/dataset/dataset-datasets-list.html" title="dataset-datasets-list"><span class="badge badge-get">GET</span><span class="nav-label">dataset-<wbr>datasets-<wbr>list</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/dataset/dataset-domain-get.html" title="dataset-domain-get"><span class="badge badge-get">GET</span><span class="nav-label">dataset-<wbr>domain-<wbr>get</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/dataset/dataset-model-get.html" title="dataset-model-get"><span class="badge badge-post">POST</span><span class="nav-label">dataset-<wbr>model-<wbr>get</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/dataset/dataset-payment-auto-renew-update.html" title="dataset-payment-auto-renew-update"><span class="badge badge-post">POST</span><span class="nav-label">dataset-<wbr>payment-<wbr>auto-<wbr>renew-<wbr>update</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/dataset/dataset-payments-list.html" title="dataset-payments-list"><span class="badge badge-get">GET</span><span class="nav-label">dataset-<wbr>payments-<wbr>list</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/dataset/dataset-plans-list.html" title="dataset-plans-list"><span class="badge badge-get">GET</span><span class="nav-label">dataset-<wbr>plans-<wbr>list</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/dataset/dataset-result-last-batch-summary-get.html" title="dataset-result-last-batch-summary-get"><span class="badge badge-get">GET</span><span class="nav-label">dataset-<wbr>result-<wbr>last-<wbr>batch-<wbr>summary-<wbr>get</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/dataset/dataset-result-relevance-fashion-catalog-get.html" title="dataset-result-relevance-fashion-catalog-get"><span class="badge badge-get">GET</span><span class="nav-label">dataset-<wbr>result-<wbr>relevance-<wbr>fashion-<wbr>catalog-<wbr>get</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/dataset/dataset-signed-url-create.html" title="dataset-signed-url-create"><span class="badge badge-post">POST</span><span class="nav-label">dataset-<wbr>signed-<wbr>url-<wbr>create</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/dataset/dataset-solutions-list.html" title="dataset-solutions-list"><span class="badge badge-get">GET</span><span class="nav-label">dataset-<wbr>solutions-<wbr>list</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/dataset/dataset-store-create.html" title="dataset-store-create"><span class="badge badge-post">POST</span><span class="nav-label">dataset-<wbr>store-<wbr>create</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/dataset/dataset-store-display-create.html" title="dataset-store-display-create"><span class="badge badge-post">POST</span><span class="nav-label">dataset-<wbr>store-<wbr>display-<wbr>create</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/dataset/dataset-store-display-list.html" title="dataset-store-display-list"><span class="badge badge-get">GET</span><span class="nav-label">dataset-<wbr>store-<wbr>display-<wbr>list</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/dataset/dataset-store-list.html" title="dataset-store-list"><span class="badge badge-get">GET</span><span class="nav-label">dataset-<wbr>store-<wbr>list</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/dataset/dataset-stripe-checkout-create.html" title="dataset-stripe-checkout-create"><span class="badge badge-post">POST</span><span class="nav-label">dataset-<wbr>stripe-<wbr>checkout-<wbr>create</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/dataset/dataset-subscription-get.html" title="dataset-subscription-get"><span class="badge badge-get">GET</span><span class="nav-label">dataset-<wbr>subscription-<wbr>get</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/dataset/dataset-subscription-plan-update.html" title="dataset-subscription-plan-update"><span class="badge badge-post">POST</span><span class="nav-label">dataset-<wbr>subscription-<wbr>plan-<wbr>update</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/dataset/dataset-table-get.html" title="dataset-table-get"><span class="badge badge-get">GET</span><span class="nav-label">dataset-<wbr>table-<wbr>get</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/dataset/dataset-table-list.html" title="dataset-table-list"><span class="badge badge-get">GET</span><span class="nav-label">dataset-<wbr>table-<wbr>list</span></a>
+      </div>
+    </details>
+    <details class="nav-group">
+      <summary class="nav-group-btn"><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg><span class="nav-group-label">Ingest</span><span class="nav-count">3</span><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="nav-sublist">
+        <a class="nav-sublink" href="/sdkdocs/docapis/ingest/ingest-last-batch-summary-get.html" title="ingest-last-batch-summary-get"><span class="badge badge-get">GET</span><span class="nav-label">ingest-<wbr>last-<wbr>batch-<wbr>summary-<wbr>get</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/ingest/ingest-stream-relevance-fashion-event.html" title="ingest-stream-relevance-fashion-event"><span class="badge badge-post">POST</span><span class="nav-label">ingest-<wbr>stream-<wbr>relevance-<wbr>fashion-<wbr>event</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/ingest/ingest-url-get.html" title="ingest-url-get"><span class="badge badge-post">POST</span><span class="nav-label">ingest-<wbr>url-<wbr>get</span></a>
+      </div>
+    </details>
+    <details class="nav-group">
+      <summary class="nav-group-btn"><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></svg><span class="nav-group-label">Pipe</span><span class="nav-count">7</span><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="nav-sublist">
+        <a class="nav-sublink" href="/sdkdocs/docapis/pipe/pipe-get.html" title="pipe-get"><span class="badge badge-get">GET</span><span class="nav-label">pipe-<wbr>get</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/pipe/pipe-list.html" title="pipe-list"><span class="badge badge-get">GET</span><span class="nav-label">pipe-<wbr>list</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/pipe/pipe-relevance-fashion-batch-ingest-start.html" title="pipe-relevance-fashion-batch-ingest-start"><span class="badge badge-post">POST</span><span class="nav-label">pipe-<wbr>relevance-<wbr>fashion-<wbr>batch-<wbr>ingest-<wbr>start</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/pipe/pipe-relevance-fashion-main-start.html" title="pipe-relevance-fashion-main-start"><span class="badge badge-post">POST</span><span class="nav-label">pipe-<wbr>relevance-<wbr>fashion-<wbr>main-<wbr>start</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/pipe/pipe-scheduler-list.html" title="pipe-scheduler-list"><span class="badge badge-get">GET</span><span class="nav-label">pipe-<wbr>scheduler-<wbr>list</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/pipe/pipe-scheduler-relevance-fashion-main-activate.html" title="pipe-scheduler-relevance-fashion-main-activate"><span class="badge badge-post">POST</span><span class="nav-label">pipe-<wbr>scheduler-<wbr>relevance-<wbr>fashion-<wbr>main-<wbr>activate</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/pipe/pipe-scheduler-relevance-fashion-main-deactivate.html" title="pipe-scheduler-relevance-fashion-main-deactivate"><span class="badge badge-post">POST</span><span class="nav-label">pipe-<wbr>scheduler-<wbr>relevance-<wbr>fashion-<wbr>main-<wbr>deactivate</span></a>
+      </div>
+    </details>
+    <details class="nav-group">
+      <summary class="nav-group-btn"><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg><span class="nav-group-label">Tf</span><span class="nav-count">2</span><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="nav-sublist">
+        <a class="nav-sublink" href="/sdkdocs/docapis/tf/tf-model-metadata-get.html" title="tf-model-metadata-get"><span class="badge badge-get">GET</span><span class="nav-label">tf-<wbr>model-<wbr>metadata-<wbr>get</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/tf/tf-model-predict.html" title="tf-model-predict"><span class="badge badge-post">POST</span><span class="nav-label">tf-<wbr>model-<wbr>predict</span></a>
+      </div>
+    </details>
+    <details class="nav-group">
+      <summary class="nav-group-btn"><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span class="nav-group-label">User</span><span class="nav-count">18</span><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="nav-sublist">
+        <a class="nav-sublink" href="/sdkdocs/docapis/user/user-auth-device-code-create.html" title="user-auth-device-code-create"><span class="badge badge-post">POST</span><span class="nav-label">user-<wbr>auth-<wbr>device-<wbr>code-<wbr>create</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/user/user-auth-device-token-create.html" title="user-auth-device-token-create"><span class="badge badge-post">POST</span><span class="nav-label">user-<wbr>auth-<wbr>device-<wbr>token-<wbr>create</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/user/user-auth-exchange.html" title="user-auth-exchange"><span class="badge badge-post">POST</span><span class="nav-label">user-<wbr>auth-<wbr>exchange</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/user/user-auth-google-signin.html" title="user-auth-google-signin"><span class="badge badge-post">POST</span><span class="nav-label">user-<wbr>auth-<wbr>google-<wbr>signin</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/user/user-auth-logout.html" title="user-auth-logout"><span class="badge badge-post">POST</span><span class="nav-label">user-<wbr>auth-<wbr>logout</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/user/user-auth-me-get.html" title="user-auth-me-get"><span class="badge badge-get">GET</span><span class="nav-label">user-<wbr>auth-<wbr>me-<wbr>get</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/user/user-auth-password-reset.html" title="user-auth-password-reset"><span class="badge badge-post">POST</span><span class="nav-label">user-<wbr>auth-<wbr>password-<wbr>reset</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/user/user-auth-password-signin.html" title="user-auth-password-signin"><span class="badge badge-post">POST</span><span class="nav-label">user-<wbr>auth-<wbr>password-<wbr>signin</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/user/user-auth-password-signup.html" title="user-auth-password-signup"><span class="badge badge-post">POST</span><span class="nav-label">user-<wbr>auth-<wbr>password-<wbr>signup</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/user/user-auth-refresh.html" title="user-auth-refresh"><span class="badge badge-post">POST</span><span class="nav-label">user-<wbr>auth-<wbr>refresh</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/user/user-conf-settings-get.html" title="user-conf-settings-get"><span class="badge badge-get">GET</span><span class="nav-label">user-<wbr>conf-<wbr>settings-<wbr>get</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/user/user-dataset-token-access-attenuate.html" title="user-dataset-token-access-attenuate"><span class="badge badge-post">POST</span><span class="nav-label">user-<wbr>dataset-<wbr>token-<wbr>access-<wbr>attenuate</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/user/user-dataset-token-access-create.html" title="user-dataset-token-access-create"><span class="badge badge-post">POST</span><span class="nav-label">user-<wbr>dataset-<wbr>token-<wbr>access-<wbr>create</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/user/user-dataset-token-refresh.html" title="user-dataset-token-refresh"><span class="badge badge-post">POST</span><span class="nav-label">user-<wbr>dataset-<wbr>token-<wbr>refresh</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/user/user-dataset-token-refresh-create.html" title="user-dataset-token-refresh-create"><span class="badge badge-post">POST</span><span class="nav-label">user-<wbr>dataset-<wbr>token-<wbr>refresh-<wbr>create</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/user/user-dataset-token-refresh-delete.html" title="user-dataset-token-refresh-delete"><span class="badge badge-delete">DELETE</span><span class="nav-label">user-<wbr>dataset-<wbr>token-<wbr>refresh-<wbr>delete</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/user/user-dataset-token-refresh-list.html" title="user-dataset-token-refresh-list"><span class="badge badge-get">GET</span><span class="nav-label">user-<wbr>dataset-<wbr>token-<wbr>refresh-<wbr>list</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/user/user-token-check.html" title="user-token-check"><span class="badge badge-post">POST</span><span class="nav-label">user-<wbr>token-<wbr>check</span></a>
+      </div>
+    </details>
+    <details class="nav-group">
+      <summary class="nav-group-btn"><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1"/><path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/></svg><span class="nav-group-label">Dummy</span><span class="nav-count">1</span><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="nav-sublist">
+        <a class="nav-sublink" href="/sdkdocs/docapis/dummy/sample-fraction.html" title="sample-fraction"><span class="badge badge-post">POST</span><span class="nav-label">sample-<wbr>fraction</span></a>
+      </div>
+    </details>
+  </div>
+  <div class="nav-section">
+    <p class="nav-title">Functions</p>
+    <details class="nav-group">
+      <summary class="nav-group-btn"><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="m5 16-3 3 3 3"/><path d="m9 22 3-3-3-3"/></svg><span class="nav-group-label">Auth</span><span class="nav-count">4</span><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="nav-sublist">
+        <a class="nav-sublink" href="/sdkdocs/docfuncs/auth/auth-me.html" title="auth-me"><span class="nav-label">auth-<wbr>me</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docfuncs/auth/auth-sign-in.html" title="auth-sign-in"><span class="nav-label">auth-<wbr>sign-<wbr>in</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docfuncs/auth/auth-sign-out.html" title="auth-sign-out"><span class="nav-label">auth-<wbr>sign-<wbr>out</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docfuncs/auth/auth-sign-up.html" title="auth-sign-up"><span class="nav-label">auth-<wbr>sign-<wbr>up</span></a>
+      </div>
+    </details>
+    <details class="nav-group">
+      <summary class="nav-group-btn"><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/></svg><span class="nav-group-label">Dash</span><span class="nav-count">1</span><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="nav-sublist">
+        <a class="nav-sublink" href="/sdkdocs/docfuncs/dash/dash-query.html" title="dash-query"><span class="nav-label">dash-<wbr>query</span></a>
+      </div>
+    </details>
+    <details class="nav-group">
+      <summary class="nav-group-btn"><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg><span class="nav-group-label">Infer</span><span class="nav-count">2</span><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="nav-sublist">
+        <a class="nav-sublink" href="/sdkdocs/docfuncs/infer/infer-metadata.html" title="infer-metadata"><span class="nav-label">infer-<wbr>metadata</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docfuncs/infer/infer-run.html" title="infer-run"><span class="nav-label">infer-<wbr>run</span></a>
+      </div>
+    </details>
+    <details class="nav-group">
+      <summary class="nav-group-btn"><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg><span class="nav-group-label">Ingest</span><span class="nav-count">1</span><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="nav-sublist">
+        <a class="nav-sublink" href="/sdkdocs/docfuncs/ingest/ingest-upload.html" title="ingest-upload"><span class="nav-label">ingest-<wbr>upload</span></a>
+      </div>
+    </details>
+    <details class="nav-group">
+      <summary class="nav-group-btn"><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span class="nav-group-label">Relevance</span><span class="nav-count">8</span><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="nav-sublist">
+        <a class="nav-sublink" href="/sdkdocs/docfuncs/relevance/relevance-fashion-dash-attached-revenue.html" title="relevance-fashion-dash-attached-revenue"><span class="nav-label">relevance-<wbr>fashion-<wbr>dash-<wbr>attached-<wbr>revenue</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docfuncs/relevance/relevance-fashion-dash-coverage.html" title="relevance-fashion-dash-coverage"><span class="nav-label">relevance-<wbr>fashion-<wbr>dash-<wbr>coverage</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docfuncs/relevance/relevance-fashion-dash-display-metrics-status.html" title="relevance-fashion-dash-display-metrics-status"><span class="nav-label">relevance-<wbr>fashion-<wbr>dash-<wbr>display-<wbr>metrics-<wbr>status</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docfuncs/relevance/relevance-fashion-dash-funnel.html" title="relevance-fashion-dash-funnel"><span class="nav-label">relevance-<wbr>fashion-<wbr>dash-<wbr>funnel</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docfuncs/relevance/relevance-fashion-dash-impacted-metrics-by-showcase-category.html" title="relevance-fashion-dash-impacted-metrics-by-showcase-category"><span class="nav-label">relevance-<wbr>fashion-<wbr>dash-<wbr>impacted-<wbr>metrics-<wbr>by-<wbr>showcase-<wbr>category</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docfuncs/relevance/relevance-fashion-dash-impacted-metrics-by-sku.html" title="relevance-fashion-dash-impacted-metrics-by-sku"><span class="nav-label">relevance-<wbr>fashion-<wbr>dash-<wbr>impacted-<wbr>metrics-<wbr>by-<wbr>sku</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docfuncs/relevance/relevance-fashion-dash-list-showcase-categories.html" title="relevance-fashion-dash-list-showcase-categories"><span class="nav-label">relevance-<wbr>fashion-<wbr>dash-<wbr>list-<wbr>showcase-<wbr>categories</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docfuncs/relevance/relevance-fashion-fbt.html" title="relevance-fashion-fbt"><span class="nav-label">relevance-<wbr>fashion-<wbr>fbt</span></a>
+      </div>
+    </details>
+    <details class="nav-group">
+      <summary class="nav-group-btn"><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.172 2a2 2 0 0 1 1.414.586l6.71 6.71a2.4 2.4 0 0 1 0 3.408l-4.592 4.592a2.4 2.4 0 0 1-3.408 0l-6.71-6.71A2 2 0 0 1 6 9.172V3a1 1 0 0 1 1-1z"/><path d="M2 7v6.172a2 2 0 0 0 .586 1.414l6.71 6.71a2.4 2.4 0 0 0 3.191.193"/><circle cx="10.5" cy="6.5" r=".5" fill="currentColor"/></svg><span class="nav-group-label">Tokens</span><span class="nav-count">3</span><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="nav-sublist">
+        <a class="nav-sublink" href="/sdkdocs/docfuncs/tokens/tokens-access.html" title="tokens-access"><span class="nav-label">tokens-<wbr>access</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docfuncs/tokens/tokens-ingest.html" title="tokens-ingest"><span class="nav-label">tokens-<wbr>ingest</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docfuncs/tokens/tokens-register.html" title="tokens-register"><span class="nav-label">tokens-<wbr>register</span></a>
+      </div>
+    </details>
+  </div>
+</nav>
+    <div id="nav-backdrop" hidden></div>
+
+    <main id="content">
+      <div class="method-header">
+        <h1 class="method-title">Infinity6 SDK Reference</h1>
+        <p class="method-summary">Every API and SDK function of the infinity6 platform: what it does, the fields it takes and returns, and how to call it from JavaScript, Python or plain HTTP.</p>
+      </div>
+
+      <div class="doc-body">
+        <article class="index">
+          <section id="about">
+            <h2>What is in this reference</h2>
+            <p>The infinity6 SDK gives your app one client for the whole platform. It has two kinds of calls, and this reference has one page for each of them:</p>
+            <dl>
+              <dt>APIs</dt>
+              <dd>One HTTP endpoint each, grouped by service (<code>dataset</code>, <code>ingest</code>, <code>pipe</code>, <code>tf</code>, <code>user</code>). Called as <code>sdk.apis.&lt;group&gt;.&lt;name&gt;(req)</code> in JavaScript and <code>client.apis.&lt;group&gt;.&lt;name&gt;(req)</code> in Python. Their pages also show the raw request as curl and HTTP.</dd>
+              <dt>Functions</dt>
+              <dd>Higher-level SDK workflows, grouped by product (<code>auth</code>, <code>dash</code>, <code>infer</code>, <code>ingest</code>, <code>relevance</code>, <code>tokens</code>). A function can make several calls, run inference or query data in the client, so it has no single REST request. Called as <code>sdk.funcs.&lt;group&gt;.&lt;name&gt;(req)</code> and <code>client.funcs.&lt;group&gt;.&lt;name&gt;(req)</code>.</dd>
+            </dl>
+            <p>Find any page from the sidebar, or press <kbd>/</kbd> (or <kbd>Ctrl</kbd>+<kbd>K</kbd>) to search pages and fields.</p>
+          </section>
+
+          <section id="install">
+            <h2>Install</h2>
+            <h3>Web (JavaScript)</h3>
+            <p>Load the bundle with a script tag. It defines the global <code>Sdk</code> class.</p>
+            <pre><code>&lt;script src="https://sdk.lp.infinity6.ai/release/sdkweb/latest/bundle/i6sdkweb.min.js"&gt;&lt;/script&gt;</code></pre>
+            <p><code>latest</code> follows every tagged release and <code>edge</code> follows the development branch. In production, use a pinned version such as <code>v0.0.8</code> in place of <code>latest</code>. For editor autocompletion, download the type definitions:</p>
+            <pre><code>curl -L -o i6sdkweb.d.ts https://sdk.lp.infinity6.ai/release/sdkweb/latest/bundle/i6sdkweb.d.ts</code></pre>
+            <h3>Python</h3>
+            <p>Python 3.10 or later. Install the wheel from the GitHub releases:</p>
+            <pre><code>pip install --upgrade "https://github.com/infinity6-ai/i6sdk/releases/latest/download/i6sdkpy-latest-py3-none-any.whl"</code></pre>
+          </section>
+        </article>
+
+          <section id="setup-sample" class="code-sample">
+    <h2>Quickstart</h2>
+    <div class="code-box-wrapper">
+      <div class="code-box-header lang-tabs">
+        <button type="button" data-lang="javascript">JavaScript</button>
+        <button type="button" data-lang="python">Python</button>
+        <button type="button" class="copy">Copy</button>
+      </div>
+      <div class="code-editor"></div>
+      <pre data-lang="javascript"><code>// Load the SDK with a classic script tag:
+// &lt;script src=&#34;https://sdk.lp.infinity6.ai/release/sdkweb/latest/bundle/i6sdkweb.min.js&#34;&gt;&lt;/script&gt;
+
+const sdk = new Sdk();
+</code></pre>
+      <pre data-lang="python"><code>import i6sdkpy
+
+client = i6sdkpy.create_client()
+</code></pre>
+    </div>
+  </section>
+
+
+        <article class="index">
+          <section id="authentication">
+            <h2>Authentication</h2>
+            <p>Most calls need a bearer token. There are two kinds:</p>
+            <dl>
+              <dt>User token</dt>
+              <dd>Proves who the signed-in person is. The <code>user</code> APIs (account, settings and dataset token management) and a few <code>dataset</code> APIs use it.</dd>
+              <dt>Dataset token</dt>
+              <dd>Gives access to one dataset. Most <code>dataset</code>, <code>ingest</code>, <code>pipe</code> and <code>tf</code> APIs use it.</dd>
+            </dl>
+            <p>The <code>dataset</code>, <code>ingest</code>, <code>pipe</code> and <code>tf</code> APIs declare which token they accept, and the SDK attaches it to the call for you. The <code>user</code> APIs take the user token in their <code>authorization</code> header field, which is listed on their pages. To sign in:</p>
+            <ul>
+              <li><b>JavaScript:</b> <code>await sdk.auth().login(callbackUrl)</code> sends the user to the sign-in page. It needs <code>userExchangeCallbackUrl</code> in the SDK config. On the callback page, <code>await sdk.auth().handleCallback()</code> finishes the sign-in.</li>
+              <li><b>Python:</b> <code>client.auth().sign_in(email, password)</code>, or the device code flow for command-line tools: <code>client.auth().device_code_start()</code>, then <code>client.auth().device_code_poll(...)</code>.</li>
+            </ul>
+            <p>In the curl and HTTP samples the token is a shell variable: <code>$I6_USER_TOKEN</code>, <code>$I6_DATASET_TOKEN</code>, or <code>$I6_TOKEN</code> when the API accepts either kind.</p>
+          </section>
+
+          <section id="reading">
+            <h2>Reading a reference page</h2>
+            <p>Every page starts with the id and a one-line summary, then has these sections:</p>
+            <dl>
+              <dt>Endpoint / Function Details</dt>
+              <dd>For an API: its HTTP method, path and group. For a function: its id, group, version and type.</dd>
+              <dt>Code Sample</dt>
+              <dd>The call in JavaScript and Python, plus curl and HTTP on API pages. Pick a tab and the choice is remembered on every page. The snippets assume the client from the Quickstart above, named <code>sdk</code> or <code>client</code>.</dd>
+              <dt>Parameters</dt>
+              <dd>API inputs that go in the path, the query string or a header, with their location.</dd>
+              <dt>Request / Response Body, Input / Partitions / Output</dt>
+              <dd>Every field of the body, including nested ones, with its type and description.</dd>
+            </dl>
+            <p>How to read the field tables:</p>
+            <ul>
+              <li>Nested fields use dotted paths: <code>stat.size</code> is the <code>size</code> field inside <code>stat</code>.</li>
+              <li><code>[]</code> marks a list: <code>skus[].sku_id</code> is the <code>sku_id</code> of each item in <code>skus</code>.</li>
+              <li>Types are <code>string</code>, <code>number</code>, <code>boolean</code>, <code>time</code>, <code>any</code> and <code>object</code>, wrapped in <code>Array&lt;…&gt;</code> for lists and <code>Record&lt;key, value&gt;</code> for maps.</li>
+              <li>Sample values are placeholders: <code>""</code> for text and <code>0</code> for numbers. In curl and HTTP paths and headers, an empty value is written as <code>&lt;name&gt;</code>. Replace them with your own values.</li>
+            </ul>
+          </section>
+        </article>
+
+        <article class="index">
+  <section id="index-apis">
+    <h2>APIs</h2>
+    <h3>dataset</h3>
+    <table class="fields">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href="/sdkdocs/docapis/dataset/dataset-customer-portal-create.html"><code>dataset-customer-portal-create</code></a></td>
+          <td>Creates a customer portal session for managing subscription and billing.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/dataset/dataset-datasets-list.html"><code>dataset-datasets-list</code></a></td>
+          <td>Lists all datasets available to the user.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/dataset/dataset-domain-get.html"><code>dataset-domain-get</code></a></td>
+          <td>Retrieves the solution domain for a store within a dataset.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/dataset/dataset-model-get.html"><code>dataset-model-get</code></a></td>
+          <td>Generates presigned URLs for accessing model files in the specified dataset.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/dataset/dataset-payment-auto-renew-update.html"><code>dataset-payment-auto-renew-update</code></a></td>
+          <td>Updates the auto-renewal status for a dataset subscription solution.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/dataset/dataset-payments-list.html"><code>dataset-payments-list</code></a></td>
+          <td>Lists all Stripe payment records for a dataset.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/dataset/dataset-plans-list.html"><code>dataset-plans-list</code></a></td>
+          <td>Lists all available subscription pricing plans for a solution product.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/dataset/dataset-result-last-batch-summary-get.html"><code>dataset-result-last-batch-summary-get</code></a></td>
+          <td>Load a table file from the datalake as JSON and return it.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/dataset/dataset-result-relevance-fashion-catalog-get.html"><code>dataset-result-relevance-fashion-catalog-get</code></a></td>
+          <td>Load a table file from the datalake as JSON and return it.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/dataset/dataset-signed-url-create.html"><code>dataset-signed-url-create</code></a></td>
+          <td>Generates pre-signed storage URLs for dataset lake table paths.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/dataset/dataset-solutions-list.html"><code>dataset-solutions-list</code></a></td>
+          <td>Lists all active solution domains enabled for a dataset.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/dataset/dataset-store-create.html"><code>dataset-store-create</code></a></td>
+          <td>Registers a new store in a dataset.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/dataset/dataset-store-display-create.html"><code>dataset-store-display-create</code></a></td>
+          <td>Creates or updates a store display configuration.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/dataset/dataset-store-display-list.html"><code>dataset-store-display-list</code></a></td>
+          <td>Lists displays configured for a store in a dataset.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/dataset/dataset-store-list.html"><code>dataset-store-list</code></a></td>
+          <td>Lists all stores configured for a dataset.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/dataset/dataset-stripe-checkout-create.html"><code>dataset-stripe-checkout-create</code></a></td>
+          <td>Creates a Stripe checkout session for a subscription and returns its ID and URL.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/dataset/dataset-subscription-get.html"><code>dataset-subscription-get</code></a></td>
+          <td>Gets the plan and status of the Stripe subscription for a dataset solution.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/dataset/dataset-subscription-plan-update.html"><code>dataset-subscription-plan-update</code></a></td>
+          <td>Updates the plan (price) of the Stripe subscription for a dataset product/solution.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/dataset/dataset-table-get.html"><code>dataset-table-get</code></a></td>
+          <td>Get table file by redirecting to its signed URL.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/dataset/dataset-table-list.html"><code>dataset-table-list</code></a></td>
+          <td>Lists files and tables in the specified dataset.</td>
+        </tr>
+      </tbody>
+    </table>
+    <h3>ingest</h3>
+    <table class="fields">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href="/sdkdocs/docapis/ingest/ingest-last-batch-summary-get.html"><code>ingest-last-batch-summary-get</code></a></td>
+          <td>Returns the date of ingestion, rows count and distinct and null columns count.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/ingest/ingest-stream-relevance-fashion-event.html"><code>ingest-stream-relevance-fashion-event</code></a></td>
+          <td>Ingests a batch of telemetry events into the dataset event table.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/ingest/ingest-url-get.html"><code>ingest-url-get</code></a></td>
+          <td>Generates presigned PUT URLs and an ingestion token for uploading files into a target dataset table and partitions.</td>
+        </tr>
+      </tbody>
+    </table>
+    <h3>pipe</h3>
+    <table class="fields">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href="/sdkdocs/docapis/pipe/pipe-get.html"><code>pipe-get</code></a></td>
+          <td>Gets a pipeline of a dataset by its id.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/pipe/pipe-list.html"><code>pipe-list</code></a></td>
+          <td>Lists the pipelines of a dataset, optionally filtered, with cursor pagination.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/pipe/pipe-relevance-fashion-batch-ingest-start.html"><code>pipe-relevance-fashion-batch-ingest-start</code></a></td>
+          <td>Starts a batch ingestion pipeline on a dataset with the given params and returns its id.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/pipe/pipe-relevance-fashion-main-start.html"><code>pipe-relevance-fashion-main-start</code></a></td>
+          <td>Starts the main relevance fashion pipeline on a dataset and returns its id.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/pipe/pipe-scheduler-list.html"><code>pipe-scheduler-list</code></a></td>
+          <td>Lists all pipeline schedulers configured for a dataset.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/pipe/pipe-scheduler-relevance-fashion-main-activate.html"><code>pipe-scheduler-relevance-fashion-main-activate</code></a></td>
+          <td>Activates a scheduler for the relevance fashion main pipeline on a dataset.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/pipe/pipe-scheduler-relevance-fashion-main-deactivate.html"><code>pipe-scheduler-relevance-fashion-main-deactivate</code></a></td>
+          <td>Deactivates a scheduler for the relevance fashion main pipeline on a dataset.</td>
+        </tr>
+      </tbody>
+    </table>
+    <h3>tf</h3>
+    <table class="fields">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href="/sdkdocs/docapis/tf/tf-model-metadata-get.html"><code>tf-model-metadata-get</code></a></td>
+          <td>Gets the input and output tensors of a model version.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/tf/tf-model-predict.html"><code>tf-model-predict</code></a></td>
+          <td>Runs a prediction of a dataset model version on the inference service (tfinfer), sending the model inputs and the model partitions and returning the model outputs.</td>
+        </tr>
+      </tbody>
+    </table>
+    <h3>user</h3>
+    <table class="fields">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href="/sdkdocs/docapis/user/user-auth-device-code-create.html"><code>user-auth-device-code-create</code></a></td>
+          <td>Initiates an RFC 8628 device authorization flow for CLI and remote headless SSH sessions.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/user/user-auth-device-token-create.html"><code>user-auth-device-token-create</code></a></td>
+          <td>Polled by CLI clients to check status and exchange an authorized device code for active user tokens.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/user/user-auth-exchange.html"><code>user-auth-exchange</code></a></td>
+          <td>Exchanges an authorization code and PKCE code_verifier for authenticated user tokens.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/user/user-auth-google-signin.html"><code>user-auth-google-signin</code></a></td>
+          <td>Authenticates a user via verified Google ID token / GIS One-Tap credentials.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/user/user-auth-logout.html"><code>user-auth-logout</code></a></td>
+          <td>Revokes an active human user refresh token and terminates session.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/user/user-auth-me-get.html"><code>user-auth-me-get</code></a></td>
+          <td>Retrieves current authenticated user identity profile metadata.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/user/user-auth-password-reset.html"><code>user-auth-password-reset</code></a></td>
+          <td>Initiates an out-of-band password reset email delivery.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/user/user-auth-password-signin.html"><code>user-auth-password-signin</code></a></td>
+          <td>Authenticates a user via email and password credentials.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/user/user-auth-password-signup.html"><code>user-auth-password-signup</code></a></td>
+          <td>Registers a new user account with email and password credentials.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/user/user-auth-refresh.html"><code>user-auth-refresh</code></a></td>
+          <td>Exchanges a human user refresh token for fresh access and rotated refresh tokens.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/user/user-conf-settings-get.html"><code>user-conf-settings-get</code></a></td>
+          <td>Retrieves public operational policies and token expiration parameters.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/user/user-dataset-token-access-attenuate.html"><code>user-dataset-token-access-attenuate</code></a></td>
+          <td>Derives an in-flight attenuated child access token with dropped privileges from an active access token.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/user/user-dataset-token-access-create.html"><code>user-dataset-token-access-create</code></a></td>
+          <td>Mints a short-lived dataset access token for an authenticated user.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/user/user-dataset-token-refresh.html"><code>user-dataset-token-refresh</code></a></td>
+          <td>Refreshes and attenuates a dataset access token using an Ed25519 signature assertion.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/user/user-dataset-token-refresh-create.html"><code>user-dataset-token-refresh-create</code></a></td>
+          <td>Provisions a long-lived machine dataset refresh token.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/user/user-dataset-token-refresh-delete.html"><code>user-dataset-token-refresh-delete</code></a></td>
+          <td>Instantly revokes a machine dataset refresh token by JTI.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/user/user-dataset-token-refresh-list.html"><code>user-dataset-token-refresh-list</code></a></td>
+          <td>Lists all active machine refresh tokens provisioned for a dataset.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/user/user-token-check.html"><code>user-token-check</code></a></td>
+          <td>Auto-detects, validates, and diagnoses any credential supported by authz.Filter without state side-effects.</td>
+        </tr>
+      </tbody>
+    </table>
+    <h3>dummy</h3>
+    <table class="fields">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href="/sdkdocs/docapis/dummy/sample-fraction.html"><code>sample-fraction</code></a></td>
+          <td>Sample API that performs a fraction operation</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+  <section id="index-functions">
+    <h2>Functions</h2>
+    <h3>auth</h3>
+    <table class="fields">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href="/sdkdocs/docfuncs/auth/auth-me.html"><code>auth-me</code></a></td>
+          <td>Retrieves authenticated user profile metadata and identity information.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docfuncs/auth/auth-sign-in.html"><code>auth-sign-in</code></a></td>
+          <td>Authenticates a user with email and password via PKCE and caches credentials.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docfuncs/auth/auth-sign-out.html"><code>auth-sign-out</code></a></td>
+          <td>Revokes active user session on the server and removes stored credentials.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docfuncs/auth/auth-sign-up.html"><code>auth-sign-up</code></a></td>
+          <td>Registers a new user account with email and password credentials.</td>
+        </tr>
+      </tbody>
+    </table>
+    <h3>dash</h3>
+    <table class="fields">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href="/sdkdocs/docfuncs/dash/dash-query.html"><code>dash-query</code></a></td>
+          <td>Executes pre-aggregated analytical SQL queries against local SQLite dashboard bundles.</td>
+        </tr>
+      </tbody>
+    </table>
+    <h3>infer</h3>
+    <table class="fields">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href="/sdkdocs/docfuncs/infer/infer-metadata.html"><code>infer-metadata</code></a></td>
+          <td>Inspects tensor signatures and input/output shapes of registered ML models.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docfuncs/infer/infer-run.html"><code>infer-run</code></a></td>
+          <td>Executes model scoring pipeline against local SQLite models.</td>
+        </tr>
+      </tbody>
+    </table>
+    <h3>ingest</h3>
+    <table class="fields">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href="/sdkdocs/docfuncs/ingest/ingest-upload.html"><code>ingest-upload</code></a></td>
+          <td>Streams records or NDJSON files into the platform data lake.</td>
+        </tr>
+      </tbody>
+    </table>
+    <h3>relevance</h3>
+    <table class="fields">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href="/sdkdocs/docfuncs/relevance/relevance-fashion-dash-attached-revenue.html"><code>relevance-fashion-dash-attached-revenue</code></a></td>
+          <td>Gets the revenue attached to recommendations for a store and period.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docfuncs/relevance/relevance-fashion-dash-coverage.html"><code>relevance-fashion-dash-coverage</code></a></td>
+          <td>Gets the recommendation coverage of the catalog for a store and period.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docfuncs/relevance/relevance-fashion-dash-display-metrics-status.html"><code>relevance-fashion-dash-display-metrics-status</code></a></td>
+          <td>Gets recommendation metrics, revenue, session counts, and uplift status by display for a store and period.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docfuncs/relevance/relevance-fashion-dash-funnel.html"><code>relevance-fashion-dash-funnel</code></a></td>
+          <td>Gets the event counts of the recommendation funnel for a store and period.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docfuncs/relevance/relevance-fashion-dash-impacted-metrics-by-showcase-category.html"><code>relevance-fashion-dash-impacted-metrics-by-showcase-category</code></a></td>
+          <td>Gets the metrics impacted by recommendations by showcase category for a store and period.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docfuncs/relevance/relevance-fashion-dash-impacted-metrics-by-sku.html"><code>relevance-fashion-dash-impacted-metrics-by-sku</code></a></td>
+          <td>Gets the metrics impacted by recommendations by SKU for a store and period.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docfuncs/relevance/relevance-fashion-dash-list-showcase-categories.html"><code>relevance-fashion-dash-list-showcase-categories</code></a></td>
+          <td>Lists the showcase categories of a store.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docfuncs/relevance/relevance-fashion-fbt.html"><code>relevance-fashion-fbt</code></a></td>
+          <td>Infers the SKUs frequently bought together with the given SKUs for a store.</td>
+        </tr>
+      </tbody>
+    </table>
+    <h3>tokens</h3>
+    <table class="fields">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href="/sdkdocs/docfuncs/tokens/tokens-access.html"><code>tokens-access</code></a></td>
+          <td>Retrieves a guaranteed-valid user access token string, silently refreshing if expired.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docfuncs/tokens/tokens-ingest.html"><code>tokens-ingest</code></a></td>
+          <td>Retrieves and caches a signed ingest token for a target dataset.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docfuncs/tokens/tokens-register.html"><code>tokens-register</code></a></td>
+          <td>Registers and activates an authentication token or machine key into the client token store.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</article>
+      </div>
+
+      <footer class="site-footer">
+        <span>© infinity6</span>
+        <span>i6 SDK reference</span>
+      </footer>
+    </main>
+
+    <aside id="page-rail">
+      <button id="rail-toggle" class="icon-btn rail-toggle" type="button" aria-label="Hide side panel" aria-controls="page-rail" aria-expanded="true"><svg class="icon rail-icon-close" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/><path d="m8 9 3 3-3 3"/></svg><svg class="icon rail-icon-open" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/><path d="m10 15-3-3 3-3"/></svg></button>
+      <p class="toc-title" hidden>On this page</p>
+      <nav id="toc" aria-label="On this page"></nav>
+      <div class="rail-support">
+        <section class="support-box" aria-label="Implementation support">
+          <p class="section-kicker">Support</p>
+          <h2 class="support-title">Implementation support</h2>
+          <p class="support-lead">Official channels for questions during integration.</p>
+          <ul class="support-list">
+            <li>
+              <div class="support-channel">
+                <span class="support-icon"><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg></span>
+                <div>
+                  <span class="support-name">Email</span>
+                  <p class="support-note">Response within 1 business day</p>
+                </div>
+              </div>
+              <a class="support-btn" href="mailto:suporte@infinity6.ai">Send email</a>
+            </li>
+            <li>
+              <div class="support-channel">
+                <span class="support-icon"><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></svg></span>
+                <div>
+                  <span class="support-name">WhatsApp</span>
+                  <p class="support-note">Response according to the support queue</p>
+                </div>
+              </div>
+              <a class="support-btn" href="https://wa.me/5519971272931" target="_blank" rel="noopener">Open WhatsApp</a>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <script src="/sdkdocs/search.js" defer></script>
+  <script src="/sdkdocs/nav.js" defer></script>
+</body>
+</html>

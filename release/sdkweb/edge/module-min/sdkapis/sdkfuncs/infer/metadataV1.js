@@ -1,0 +1,1 @@
+export async function call(t,i,n,e){return typeof n=="object"&&e===void 0&&(e=n,n=void 0),await t.infer().metadata(i?.input?.model_name,i?.partitions?.version||"v1")}export function sample(){return{input:{dataset:"",model_name:""},partitions:{version:""}}}

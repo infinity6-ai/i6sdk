@@ -1,0 +1,1 @@
+import*as t from"./uploadV1.js";function r(s){const e=()=>s;return Object.setPrototypeOf(e,s),e}export class IngestFuncSamples{uploadV1(){return t.sample()}}export class IngestFuncs{constructor(e){this._services=e,this.samples=r(new IngestFuncSamples)}async uploadV1(e,o){return t.call(this._services,e,o)}}export{r as _wrapCallable};export default IngestFuncs;

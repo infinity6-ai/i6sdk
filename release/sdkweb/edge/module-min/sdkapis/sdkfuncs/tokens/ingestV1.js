@@ -1,0 +1,1 @@
+export async function call(n,t,e){return{ingest_token:await n.tokens().getValidDatasetAccessToken(t?.input?.dataset||""),dataset:t?.input?.dataset||""}}export function sample(){return{input:{dataset:""}}}
