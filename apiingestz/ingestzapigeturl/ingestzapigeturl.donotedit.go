@@ -87,6 +87,10 @@ func (d *Api) ApiDataRefs() *apiz.DataRefs {
 						Desc:  &schemaz.Desc{Summary: "Number of presigned upload URLs to generate."},
 						Field: func() any { return &d.Req.Payload.Amount },
 					},
+					"format": {
+						Desc:  &schemaz.Desc{Summary: "Format of the files being uploaded into the lake."},
+						Field: func() any { return &d.Req.Payload.Format },
+					},
 				}
 			},
 		},

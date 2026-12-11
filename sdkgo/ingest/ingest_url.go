@@ -24,6 +24,7 @@ func (c *Client) GetUrl(
 	table string,
 	partitions map[string]string,
 	amount int,
+	format Format,
 ) (*SignedUrlResult, error) {
 	if dataset == "" {
 		return nil, fmt.Errorf("ingest: dataset is required")
@@ -34,6 +35,11 @@ func (c *Client) GetUrl(
 	if amount <= 0 {
 		amount = 1
 	}
+
+	format.Check()
+
+	// Server will never receive Jsonl without gzip, so we always pass JsonlGzip
+	resolvedFormat := FormatJsonlGzip
 
 	if c.apis == nil {
 		return nil, fmt.Errorf("ingest: apis client not wired")
@@ -58,6 +64,7 @@ func (c *Client) GetUrl(
 				Table:      tb,
 				Partitions: partitions,
 				Amount:     amount,
+				Format:     string(resolvedFormat),
 			},
 		},
 	}

@@ -49,6 +49,7 @@ func TestUnitIngestUpload(t *testing.T) {
 		apis := &sdkspecz.SdkApis{
 			Invoker: func(_ context.Context, api apiz.Api) (int, error) {
 				if gApi, ok := api.(*ingestzapigeturl.Api); ok {
+					require.Equal(t, "jsonlgz", gApi.Req.Payload.Format)
 					count := gApi.Req.Payload.Amount
 					urls := make([]string, count)
 					for i := 0; i < count; i++ {
@@ -265,6 +266,7 @@ func TestUnitIngestUploadHeaders(t *testing.T) {
 		apis := &sdkspecz.SdkApis{
 			Invoker: func(_ context.Context, api apiz.Api) (int, error) {
 				if gApi, ok := api.(*ingestzapigeturl.Api); ok {
+					require.Equal(t, "jsonlgz", gApi.Req.Payload.Format)
 					count := gApi.Req.Payload.Amount
 					urls := make([]string, count)
 					for i := 0; i < count; i++ {
@@ -408,6 +410,7 @@ func TestUnitIngestExecuteUpload(t *testing.T) {
 		apis := &sdkspecz.SdkApis{
 			Invoker: func(_ context.Context, api apiz.Api) (int, error) {
 				if gApi, ok := api.(*ingestzapigeturl.Api); ok {
+					require.Equal(t, "jsonlgz", gApi.Req.Payload.Format)
 					gApi.Resp = &ingestzapigeturl.Resp{
 						Payload: &ingestzapigeturl.RespPayload{
 							IngestId: ingestztoken.MustParse("batch-rec-123"),

@@ -259,4 +259,61 @@ func TestUnitCmdUpload(t *testing.T) {
 		require.Error(t, err)
 		require.Contains(t, err.Error(), "conflicting data formats detected in batch")
 	})
+
+	t.Run("Succeeds when --data-format jsonlgz is specified", func(t *testing.T) {
+		tmpDir := t.TempDir()
+		f := filepath.Join(tmpDir, "data.unknownext")
+		require.NoError(t, os.WriteFile(f, []byte(`{"a": 1}`), 0644))
+
+		ctx := cliconfig.WithConfigDir(t.Context(), tmpDir)
+		profile := "upload-jsonlgz-fmt"
+		require.NoError(t, cliconfig.SaveConfig(profile, &cliconfig.Config{
+			UserzUrl:       srv.URL,
+			DecsuiteUrl:    srv.URL,
+			DefaultDataset: "ds-upload-test",
+		}, ctx))
+
+		cmd := cmdupload.New(ctx)
+		cmd.PersistentFlags().String("profile", profile, "Profile")
+		cmd.PersistentFlags().String("format", "", "Format")
+
+		cmd.SetArgs([]string{
+			"--table", "relevance-fashion-catalog",
+			"--profile", profile,
+			"--data-format", "jsonlgz",
+			f,
+		})
+
+		err := cmd.ExecuteContext(ctx)
+		require.NoError(t, err)
+	})
+
+	t.Run("Fails when legacy jsonl.gz format string is specified", func(t *testing.T) {
+		tmpDir := t.TempDir()
+		f := filepath.Join(tmpDir, "data.jsonl")
+		require.NoError(t, os.WriteFile(f, []byte(`{"a": 1}`), 0644))
+
+		ctx := cliconfig.WithConfigDir(t.Context(), tmpDir)
+		profile := "upload-legacy-fmt"
+		require.NoError(t, cliconfig.SaveConfig(profile, &cliconfig.Config{
+			UserzUrl:       srv.URL,
+			DecsuiteUrl:    srv.URL,
+			DefaultDataset: "ds-upload-test",
+		}, ctx))
+
+		cmd := cmdupload.New(ctx)
+		cmd.PersistentFlags().String("profile", profile, "Profile")
+		cmd.PersistentFlags().String("format", "", "Format")
+
+		cmd.SetArgs([]string{
+			"--table", "relevance-fashion-catalog",
+			"--profile", profile,
+			"--data-format", "jsonl.gz",
+			f,
+		})
+
+		err := cmd.ExecuteContext(ctx)
+		require.Error(t, err)
+		require.Contains(t, err.Error(), "unsupported --data-format")
+	})
 }

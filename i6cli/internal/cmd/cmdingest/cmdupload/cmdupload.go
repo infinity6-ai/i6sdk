@@ -128,12 +128,12 @@ Renders an interactive terminal progress bar to stderr with non-interactive fall
 			var ingestFormat ingest.Format
 			if dataFormatFlag != "" {
 				switch strings.ToLower(dataFormatFlag) {
-				case "jsonl", "ndjson":
+				case string(ingest.FormatJsonl):
 					ingestFormat = ingest.FormatJsonl
-				case "jsonl.gz", "jsonl_gzip", "gzip", "gz", "ndjson.gz":
+				case string(ingest.FormatJsonlGzip):
 					ingestFormat = ingest.FormatJsonlGzip
 				default:
-					return exitcode.New(exitcode.Usage, fmt.Sprintf("unsupported --data-format %q: expected 'jsonl' or 'jsonl.gz'", dataFormatFlag))
+					return exitcode.New(exitcode.Usage, fmt.Sprintf("unsupported --data-format %q: expected 'jsonl' or 'jsonlgz'", dataFormatFlag))
 				}
 			} else {
 				for _, path := range matchedFiles {
@@ -261,7 +261,7 @@ Renders an interactive terminal progress bar to stderr with non-interactive fall
 	cmd.Flags().StringArrayVar(&partitionsFlags, "partitions", nil, "Partition 'k=v&x=y' pairs (repeatable, or I6_CLI_PARTITIONS)")
 	cmd.Flags().StringVar(&partitionsJsonFlag, "partitions-json", "", "Partition key-values as JSON string or @filepath")
 	cmd.Flags().StringVar(&ingestIdOut, "ingest-id-out", "", "File path to write the assigned Ingest ID (or '-' for raw stdout)")
-	cmd.Flags().StringVar(&dataFormatFlag, "data-format", "", "Ingestion data format (jsonl, jsonl.gz). If omitted, inferred from file extension")
+	cmd.Flags().StringVar(&dataFormatFlag, "data-format", "", "Ingestion data format (jsonl, jsonlgz). If omitted, inferred from file extension")
 	cmd.Flags().IntVar(&workers, "workers", 4, "Number of concurrent upload workers")
 	cmd.Flags().DurationVar(&timeout, "timeout", 10*time.Minute, "Upload timeout duration")
 
@@ -270,11 +270,11 @@ Renders an interactive terminal progress bar to stderr with non-interactive fall
 
 func detectFileFormat(path string) (ingest.Format, error) {
 	lower := strings.ToLower(path)
-	if strings.HasSuffix(lower, ".jsonl.gz") || strings.HasSuffix(lower, ".ndjson.gz") || strings.HasSuffix(lower, ".json.gz") || strings.HasSuffix(lower, ".gz") || strings.HasSuffix(lower, ".gzip") {
+	if strings.HasSuffix(lower, ".jsonl.gz") || strings.HasSuffix(lower, ".ndjson.gz") || strings.HasSuffix(lower, ".json.gz") || strings.HasSuffix(lower, ".gz") || strings.HasSuffix(lower, ".gzip") || strings.HasSuffix(lower, ".jsonlgz") {
 		return ingest.FormatJsonlGzip, nil
 	}
 	if strings.HasSuffix(lower, ".jsonl") || strings.HasSuffix(lower, ".ndjson") || strings.HasSuffix(lower, ".json") {
 		return ingest.FormatJsonl, nil
 	}
-	return "", fmt.Errorf("unable to detect data format from file %q: use --data-format flag (jsonl or jsonl.gz)", path)
+	return "", fmt.Errorf("unable to detect data format from file %q: use --data-format flag (jsonl or jsonlgz)", path)
 }

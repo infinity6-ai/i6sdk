@@ -67,7 +67,7 @@ func (c *Client) Upload(ctx context.Context, opts UploadOptions) (*UploadResult,
 		}
 	}
 
-	urlInfo, err := c.GetUrl(ctx, opts.Dataset, opts.Table, opts.Partitions, count)
+	urlInfo, err := c.GetUrl(ctx, opts.Dataset, opts.Table, opts.Partitions, count, opts.Format)
 	if err != nil {
 		return nil, err
 	}

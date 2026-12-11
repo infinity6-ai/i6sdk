@@ -7,7 +7,7 @@ type Format string
 
 const (
 	FormatJsonl     Format = "jsonl"
-	FormatJsonlGzip Format = "jsonl.gz"
+	FormatJsonlGzip Format = "jsonlgz"
 )
 
 // Check panics if the format is not recognized or is empty.

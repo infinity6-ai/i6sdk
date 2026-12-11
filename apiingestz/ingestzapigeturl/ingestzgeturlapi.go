@@ -24,6 +24,8 @@ type ReqPayload struct {
 	Partitions map[string]string `json:"partitions,omitempty"`
 	// Number of presigned upload URLs to generate.
 	Amount int `json:"amount"`
+	// Format of the files being uploaded into the lake.
+	Format string `json:"format,omitempty"`
 }
 
 type Req struct {

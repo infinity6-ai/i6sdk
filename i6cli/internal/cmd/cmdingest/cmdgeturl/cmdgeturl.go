@@ -9,6 +9,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
+	"github.com/infinity6-ai/i6sdk/sdkgo/ingest"
 	"github.com/spf13/cobra"
 )
 
@@ -21,6 +22,7 @@ func New(ctx context.Context) *cobra.Command {
 	var (
 		datasetFlag    string
 		partitionsFlag string
+		dataFormatFlag string
 		amount         int
 	)
 
@@ -83,7 +85,19 @@ func New(ctx context.Context) *cobra.Command {
 				return err
 			}
 
-			res, err := cli.Ingest().GetUrl(c, targetDataset, targetTable, partitionsMap, amount)
+			ingestFormat := ingest.FormatJsonlGzip
+			if dataFormatFlag != "" {
+				switch strings.ToLower(dataFormatFlag) {
+				case string(ingest.FormatJsonl):
+					ingestFormat = ingest.FormatJsonl
+				case string(ingest.FormatJsonlGzip):
+					ingestFormat = ingest.FormatJsonlGzip
+				default:
+					return exitcode.New(exitcode.Usage, fmt.Sprintf("unsupported --data-format %q: expected 'jsonl' or 'jsonlgz'", dataFormatFlag))
+				}
+			}
+
+			res, err := cli.Ingest().GetUrl(c, targetDataset, targetTable, partitionsMap, amount, ingestFormat)
 			if err != nil {
 				return exitcode.Wrap(exitcode.General, fmt.Errorf("failed to get upload URLs: %w", err))
 			}
@@ -125,6 +139,7 @@ func New(ctx context.Context) *cobra.Command {
 
 	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier")
 	cmd.Flags().StringVar(&partitionsFlag, "partitions", "", "Partition key=value pairs (comma-separated)")
+	cmd.Flags().StringVar(&dataFormatFlag, "data-format", string(ingest.FormatJsonlGzip), "Data format for upload URLs (jsonl, jsonlgz)")
 	cmd.Flags().IntVar(&amount, "amount", 1, "Number of signed upload URLs to generate")
 
 	return cmd
