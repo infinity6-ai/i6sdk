@@ -121,6 +121,12 @@ func BundleSdkWeb(r *execllel.Runner, repoDir string, version string, isEdge boo
 
 	sdkwebDir := filepath.Join(repoDir, "sdkweb")
 	pkgJsonPath := filepath.Join(sdkwebDir, "package.json")
+	if isEdge {
+		origPkgJson := must.Must1(os.ReadFile(pkgJsonPath))
+		defer func() {
+			_ = os.WriteFile(pkgJsonPath, origPkgJson, 0o644)
+		}()
+	}
 	must.Must(SetPackageJsonVersion(pkgJsonPath, webVer))
 
 	// Ensure node_modules exists

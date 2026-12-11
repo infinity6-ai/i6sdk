@@ -63,6 +63,12 @@ func BundleSdkPy(r *execllel.Runner, repoDir string, version string, isEdge bool
 	}
 
 	pyprojectPath := filepath.Join(repoDir, "sdkpy", "pyproject.toml")
+	if isEdge {
+		origPyproject := must.Must1(os.ReadFile(pyprojectPath))
+		defer func() {
+			_ = os.WriteFile(pyprojectPath, origPyproject, 0o644)
+		}()
+	}
 	must.Must(SetPyprojectVersion(pyprojectPath, pyVer))
 
 	stageDir := must.Must1(os.MkdirTemp("", "i6sdkpy-build-*"))
