@@ -5,6 +5,7 @@
 import { Services, Apis, SdkFuncs } from "./services/services.js";
 import { Resp } from "./invoker/invoker.js";
 import { bitmapz } from "./internal/bitmapz/bitmapz.js";
+import { Format } from "./ingest/ingest.js";
 import { defaultConfig, sandboxConfig, stagingConfig } from "./sdkapis/config.js";
 
 /**
@@ -276,10 +277,11 @@ const Grants = Object.freeze({
 Sdk.Resp = Resp;
 Sdk.bitmapz = bitmapz;
 Sdk.Grants = Grants;
+Sdk.Format = Format;
 
 if (typeof window !== "undefined") {
   window.I6Sdk = Sdk;
 }
 
-export { Sdk, Sdk as I6Sdk, Resp, bitmapz, Grants, defaultConfig, sandboxConfig, stagingConfig };
+export { Sdk, Sdk as I6Sdk, Resp, bitmapz, Grants, Format, defaultConfig, sandboxConfig, stagingConfig };
 

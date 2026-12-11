@@ -13,11 +13,51 @@
  */
 
 /**
+ * Ingestion file format and compression specification.
+ * Matches sdkgo and sdkpy format conventions.
+ * @readonly
+ * @enum {string}
+ */
+const Format = Object.freeze({
+  JSONL: "jsonl",
+  JSONL_GZIP: "jsonlgz",
+});
+
+/**
+ * Validates the ingest format for browser uploads.
+ * Throws if format is missing, unknown, or not JsonlGzip.
+ * @param {string} format - The format to validate.
+ * @returns {string} The normalized format string ("jsonlgz").
+ */
+function checkFormat(format) {
+  if (!format) {
+    throw new TypeError("ingest: format is required.");
+  }
+
+  const val = String(format).toLowerCase();
+
+  if (val === Format.JSONL) {
+    throw new Error(
+      "ingest: format 'jsonl' is not supported in sdkweb. " +
+      "Browser uploads require pre-compressed files using 'jsonlgz' (Format.JSONL_GZIP)."
+    );
+  }
+
+  if (val !== Format.JSONL_GZIP) {
+    throw new TypeError(`ingest: unknown format '${format}'. Expected '${Format.JSONL_GZIP}'.`);
+  }
+
+  return Format.JSONL_GZIP;
+}
+
+/**
  * Parameters for requesting a signed upload URL from the ingest service.
  * @typedef {Object} GetUrlParams
  * @property {string} dataset - Dataset name.
  * @property {string} table - Inbox table name.
  * @property {Partitions} partitions - Values for the table partitions, except the ingest id one.
+ * @property {string} format - The required ingestion format (Format.JSONL_GZIP).
+ * @property {number} [amount=1] - Number of presigned upload URLs to request.
  * @property {ServiceOptions} [serviceOptions] - Given to the ingestz-get-url API call.
  */
 
@@ -36,6 +76,7 @@
  * @property {string} table - Inbox table name.
  * @property {Partitions} partitions - Values for the table partitions, except the ingest id one.
  * @property {File} file - The single file to upload.
+ * @property {string} format - The required ingestion format (Format.JSONL_GZIP).
  * @property {(progress: UploadProgress) => void} [onProgress] - Called as the file is sent.
  * @property {AbortSignal} [signal] - Aborts the upload; the promise then rejects with the signal's reason (an AbortError by default).
  * @property {string} [contentType] - Content-Type of the PUT. Defaults to the file's own type.
@@ -69,13 +110,21 @@ class Ingest {
    * @param {UploadParams} params - Upload parameters.
    * @returns {Promise<UploadResult>} Resolves with the ingest id on a successful upload.
    */
-  async upload({ dataset, table, partitions, file, onProgress, signal, contentType, serviceOptions }) {
+  async upload({ dataset, table, partitions, file, format, onProgress, signal, contentType, serviceOptions }) {
     if (!(file instanceof File)) {
       throw new TypeError("file must be a single File.");
     }
     signal?.throwIfAborted();
 
-    const { ingestId, url } = await this.#getUrl({ dataset, table, partitions, serviceOptions });
+    const resolvedFormat = checkFormat(format);
+
+    const { ingestId, url } = await this.#getUrl({
+      dataset,
+      table,
+      partitions,
+      format: resolvedFormat,
+      serviceOptions,
+    });
     signal?.throwIfAborted();
 
     await this.#put(url, file, { onProgress, signal, contentType });
@@ -83,20 +132,30 @@ class Ingest {
   }
 
   /**
-   * Gets one signed PUT URL from the ingestz-get-url API.
+   * Asks ingestz for signed upload URLs (ingestz-get-url API).
+   * @param {GetUrlParams} params - Parameters for requesting the upload URL.
+   * @returns {Promise<{ingestId: string, url: string, urls: string[]}>} The ingest id and the signed PUT URLs.
+   */
+  async getUrl({ dataset, table, partitions, amount = 1, format, serviceOptions }) {
+    const resolvedFormat = checkFormat(format);
+    return this.#getUrl({ dataset, table, partitions, amount, format: resolvedFormat, serviceOptions });
+  }
+
+  /**
+   * Gets signed PUT URLs from the ingestz-get-url API.
    * @private
    * @param {GetUrlParams} params - Parameters for requesting the upload URL.
-   * @returns {Promise<{ingestId: string, url: string}>} The ingest id and the signed PUT URL.
+   * @returns {Promise<{ingestId: string, url: string, urls: string[]}>} The ingest id and the signed PUT URLs.
    */
-  async #getUrl({ dataset, table, partitions, serviceOptions }) {
-    const apis = this._services.apis()
+  async #getUrl({ dataset, table, partitions, amount = 1, format, serviceOptions }) {
+    const apis = this._services.apis();
     const getUrlFn = typeof apis.ingest === 'function'
       ? (req, o) => apis.ingest().urlGet(req, o)
-      : (req, o) => (apis.ingestUrlGet || apis.ingestzGetUrl)(req, o)
+      : (req, o) => (apis.ingestUrlGet || apis.ingestzGetUrl)(req, o);
     const resp = await getUrlFn({
       params: { dataset },
-      payload: { table, partitions, amount: 1 },
-    }, serviceOptions)
+      payload: { table, partitions, amount, format },
+    }, serviceOptions);
     if (!resp.ok) {
       throw new Error(`Get upload URL failed with status ${resp.status}: ${resp.error?.message ?? ""}`);
     }
@@ -106,7 +165,7 @@ class Ingest {
     if (!uploads?.[0]) {
       throw new Error("Get upload URL returned no upload URL.");
     }
-    return { ingestId: data.ingest_id, url: uploads[0] };
+    return { ingestId: data.ingest_id, url: uploads[0], urls: uploads };
   }
 
   /**
@@ -167,4 +226,4 @@ class Ingest {
   }
 }
 
-export { Ingest };
+export { Ingest, Format, checkFormat };

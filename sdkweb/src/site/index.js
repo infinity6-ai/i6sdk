@@ -1,4 +1,4 @@
-import { I6Sdk } from '../src/index.js'
+import { I6Sdk, Format } from '../src/index.js'
 
 const i6sdk = new I6Sdk()
 window.i6sdk = i6sdk
@@ -29,6 +29,7 @@ $(window).ready(async () => {
             table: "dummy-catalog",
             partitions: { store: "s1" },
             file: form.find("[type=file]")[0].files[0],
+            format: Format.JSONL_GZIP,
         })
             .then(() => console.log("Upload succeeded"))
             .catch((err) => console.error("Upload failed", err))
