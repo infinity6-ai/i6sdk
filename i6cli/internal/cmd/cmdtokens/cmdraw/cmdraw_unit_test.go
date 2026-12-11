@@ -230,7 +230,7 @@ func TestUnitCmdRaw(t *testing.T) {
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"--profile", profile, "check", keypairB64})
+		cmd.SetArgs([]string{"--profile", profile, "check", "--", keypairB64})
 
 		err = cmd.ExecuteContext(ctx)
 		require.NoError(t, err)
@@ -409,7 +409,7 @@ func TestUnitCmdRaw(t *testing.T) {
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"--profile", profile, "check", keypairB64})
+		cmd.SetArgs([]string{"--profile", profile, "check", "--", keypairB64})
 
 		err = cmd.ExecuteContext(ctx)
 		require.NoError(t, err)

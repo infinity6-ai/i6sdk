@@ -11,7 +11,7 @@ func TestUnitFormatValidation(t *testing.T) {
 	type testScenario struct {
 		format      ingest.Format
 		contentType string
-		encoding    string
+		mustGzip    bool
 		shouldPanic bool
 		panicMsg    string
 	}
@@ -26,7 +26,7 @@ func TestUnitFormatValidation(t *testing.T) {
 				_ = s.format.ContentType()
 			})
 			require.PanicsWithValue(t, s.panicMsg, func() {
-				_ = s.format.ContentEncoding()
+				_ = s.format.MustGzip()
 			})
 			return
 		}
@@ -35,7 +35,7 @@ func TestUnitFormatValidation(t *testing.T) {
 			s.format.Check()
 		})
 		require.Equal(t, s.contentType, s.format.ContentType())
-		require.Equal(t, s.encoding, s.format.ContentEncoding())
+		require.Equal(t, s.mustGzip, s.format.MustGzip())
 	}
 
 	t.Run("Empty format panics because format is required", func(t *testing.T) {
@@ -46,23 +46,23 @@ func TestUnitFormatValidation(t *testing.T) {
 		})
 	})
 
-	t.Run("FormatJsonl has application/x-ndjson and no encoding", func(t *testing.T) {
+	t.Run("FormatJsonl has application/x-ndjson and MustGzip is true", func(t *testing.T) {
 		check(t, testScenario{
 			format:      ingest.FormatJsonl,
 			contentType: "application/x-ndjson",
-			encoding:    "",
+			mustGzip:    true,
 		})
 	})
 
-	t.Run("FormatJsonlGzip has application/x-ndjson and gzip encoding", func(t *testing.T) {
+	t.Run("FormatJsonlGzip has application/x-ndjson and MustGzip is false", func(t *testing.T) {
 		check(t, testScenario{
 			format:      ingest.FormatJsonlGzip,
 			contentType: "application/x-ndjson",
-			encoding:    "gzip",
+			mustGzip:    false,
 		})
 	})
 
-	t.Run("Unknown format panics on Check ContentType ContentEncoding", func(t *testing.T) {
+	t.Run("Unknown format panics on Check ContentType and MustGzip", func(t *testing.T) {
 		check(t, testScenario{
 			format:      ingest.Format("unknown-format"),
 			shouldPanic: true,

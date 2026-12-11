@@ -2,9 +2,11 @@ package ingest
 
 import (
 	"bytes"
+	"compress/gzip"
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"strconv"
 	"sync"
@@ -146,7 +148,7 @@ func (c *Client) Upload(ctx context.Context, opts UploadOptions) (*UploadResult,
 	defer cancel()
 
 	contentType := opts.Format.ContentType()
-	contentEncoding := opts.Format.ContentEncoding()
+	mustGzip := opts.Format.MustGzip()
 
 	var wg sync.WaitGroup
 	var errOnce sync.Once
@@ -169,16 +171,41 @@ func (c *Client) Upload(ctx context.Context, opts UploadOptions) (*UploadResult,
 					ctx: uploadCtx,
 				}
 
+				var bodyReader io.Reader = pr
+				var bodySize int64 = job.stream.Size
+
+				if mustGzip {
+					pipeReader, pipeWriter := io.Pipe()
+					go func() {
+						gw := gzip.NewWriter(pipeWriter)
+						var copyErr error
+						_, copyErr = io.Copy(gw, pr)
+						if closeErr := gw.Close(); copyErr == nil {
+							copyErr = closeErr
+						}
+						if copyErr != nil {
+							_ = pipeWriter.CloseWithError(copyErr)
+						} else {
+							_ = pipeWriter.Close()
+						}
+					}()
+
+					go func() {
+						<-uploadCtx.Done()
+						_ = pipeWriter.CloseWithError(uploadCtx.Err())
+					}()
+
+					bodyReader = pipeReader
+					bodySize = 0
+				}
+
 				req := httpzrequest.New(http.MethodPut, job.targetUrl)
-				req.SetBody(pr)
-				if job.stream.Size > 0 {
-					req.Headers.Set("Content-Length", strconv.FormatInt(job.stream.Size, 10))
+				req.SetBody(bodyReader)
+				if bodySize > 0 {
+					req.Headers.Set("Content-Length", strconv.FormatInt(bodySize, 10))
 				}
 				if contentType != "" {
 					req.Headers.Set("Content-Type", contentType)
-				}
-				if contentEncoding != "" {
-					req.Headers.Set("Content-Encoding", contentEncoding)
 				}
 
 				resp, err := c.client.Do(uploadCtx, req)

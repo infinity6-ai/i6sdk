@@ -31,14 +31,16 @@ func (f Format) ContentType() string {
 	}
 }
 
-// ContentEncoding returns the HTTP Content-Encoding header value (e.g. "gzip").
+// MustGzip returns whether the stream must be compressed with gzip in flight before uploading.
+// For FormatJsonl, it returns true (the uncompressed data will be gzipped in flight).
+// For FormatJsonlGzip, it returns false (the data is already gzipped).
 // It panics if the format is unknown or empty.
-func (f Format) ContentEncoding() string {
+func (f Format) MustGzip() bool {
 	switch f {
 	case FormatJsonl:
-		return ""
+		return true
 	case FormatJsonlGzip:
-		return "gzip"
+		return false
 	default:
 		panic(fmt.Sprintf("ingest: unknown format %q", f))
 	}

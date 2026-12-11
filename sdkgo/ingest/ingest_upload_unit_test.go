@@ -2,6 +2,7 @@ package ingest_test
 
 import (
 	"bytes"
+	"compress/gzip"
 	"context"
 	"fmt"
 	"io"
@@ -107,9 +108,16 @@ func TestUnitIngestUpload(t *testing.T) {
 
 		mu.Lock()
 		require.Len(t, receivedData, 3)
-		require.Equal(t, []byte("stream 1 content"), receivedData["/upload-0"])
-		require.Equal(t, []byte("stream 2 content larger"), receivedData["/upload-1"])
-		require.Equal(t, []byte("stream 3 final"), receivedData["/upload-2"])
+		decompress := func(b []byte) string {
+			gr, err := gzip.NewReader(bytes.NewReader(b))
+			require.NoError(t, err)
+			out, err := io.ReadAll(gr)
+			require.NoError(t, err)
+			return string(out)
+		}
+		require.Equal(t, "stream 1 content", decompress(receivedData["/upload-0"]))
+		require.Equal(t, "stream 2 content larger", decompress(receivedData["/upload-1"]))
+		require.Equal(t, "stream 3 final", decompress(receivedData["/upload-2"]))
 
 		require.Greater(t, atomic.LoadInt32(&progressCalls), int32(0))
 		require.Equal(t, totalExpectedBytes, lastProgress.Total)
@@ -245,10 +253,12 @@ func TestUnitIngestUpload(t *testing.T) {
 func TestUnitIngestUploadHeaders(t *testing.T) {
 	ctx := context.Background()
 
-	setupMockClient := func(t *testing.T, onPut func(path string, h http.Header)) (*ingest.Client, *httptest.Server) {
+	setupMockClient := func(t *testing.T, onPut func(path string, h http.Header, body []byte)) (*ingest.Client, *httptest.Server) {
 		t.Helper()
 		ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			onPut(r.URL.Path, r.Header.Clone())
+			b, err := io.ReadAll(r.Body)
+			require.NoError(t, err)
+			onPut(r.URL.Path, r.Header.Clone(), b)
 			w.WriteHeader(http.StatusOK)
 		}))
 
@@ -284,13 +294,15 @@ func TestUnitIngestUploadHeaders(t *testing.T) {
 		return client, ts
 	}
 
-	t.Run("FormatJsonl sets Content-Type application/x-ndjson without Content-Encoding", func(t *testing.T) {
+	t.Run("FormatJsonl compresses in flight and sets Content-Type without Content-Encoding", func(t *testing.T) {
 		var mu sync.Mutex
 		receivedHeaders := make(map[string]http.Header)
+		receivedBodies := make(map[string][]byte)
 
-		client, ts := setupMockClient(t, func(path string, h http.Header) {
+		client, ts := setupMockClient(t, func(path string, h http.Header, body []byte) {
 			mu.Lock()
 			receivedHeaders[path] = h
+			receivedBodies[path] = body
 			mu.Unlock()
 		})
 		defer ts.Close()
@@ -312,24 +324,46 @@ func TestUnitIngestUploadHeaders(t *testing.T) {
 		require.Empty(t, receivedHeaders["/put-0"].Get("Content-Encoding"))
 		require.Equal(t, "application/x-ndjson", receivedHeaders["/put-1"].Get("Content-Type"))
 		require.Empty(t, receivedHeaders["/put-1"].Get("Content-Encoding"))
+
+		// Verify body was compressed in flight with gzip
+		gr0, err := gzip.NewReader(bytes.NewReader(receivedBodies["/put-0"]))
+		require.NoError(t, err)
+		decompressed0, err := io.ReadAll(gr0)
+		require.NoError(t, err)
+		require.Equal(t, "line 1\n", string(decompressed0))
+
+		gr1, err := gzip.NewReader(bytes.NewReader(receivedBodies["/put-1"]))
+		require.NoError(t, err)
+		decompressed1, err := io.ReadAll(gr1)
+		require.NoError(t, err)
+		require.Equal(t, "line 2\n", string(decompressed1))
 	})
 
-	t.Run("FormatJsonlGzip sets Content-Type application/x-ndjson with Content-Encoding gzip", func(t *testing.T) {
+	t.Run("FormatJsonlGzip passes pre-gzipped bytes as-is without Content-Encoding", func(t *testing.T) {
 		var mu sync.Mutex
 		receivedHeaders := make(map[string]http.Header)
+		receivedBodies := make(map[string][]byte)
 
-		client, ts := setupMockClient(t, func(path string, h http.Header) {
+		client, ts := setupMockClient(t, func(path string, h http.Header, body []byte) {
 			mu.Lock()
 			receivedHeaders[path] = h
+			receivedBodies[path] = body
 			mu.Unlock()
 		})
 		defer ts.Close()
+
+		var gzBuf bytes.Buffer
+		gw := gzip.NewWriter(&gzBuf)
+		_, err := gw.Write([]byte("already gzipped data\n"))
+		require.NoError(t, err)
+		require.NoError(t, gw.Close())
+		preGzipped := gzBuf.Bytes()
 
 		res, err := client.Upload(ctx, ingest.UploadOptions{
 			Dataset: "fashion-dataset",
 			Table:   "catalog",
 			Format:  ingest.FormatJsonlGzip,
-			Streams: []ingest.StreamItem{ingest.FromString("gzip stream")},
+			Streams: []ingest.StreamItem{ingest.FromBytes(preGzipped)},
 			Workers: 1,
 		})
 
@@ -339,7 +373,8 @@ func TestUnitIngestUploadHeaders(t *testing.T) {
 		mu.Lock()
 		defer mu.Unlock()
 		require.Equal(t, "application/x-ndjson", receivedHeaders["/put-0"].Get("Content-Type"))
-		require.Equal(t, "gzip", receivedHeaders["/put-0"].Get("Content-Encoding"))
+		require.Empty(t, receivedHeaders["/put-0"].Get("Content-Encoding"))
+		require.Equal(t, preGzipped, receivedBodies["/put-0"])
 	})
 
 	t.Run("Upload panics if format is not specified", func(t *testing.T) {

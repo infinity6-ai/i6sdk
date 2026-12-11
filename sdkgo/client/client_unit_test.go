@@ -1,6 +1,7 @@
 package client_test
 
 import (
+	"compress/gzip"
 	"context"
 	"database/sql"
 	"fmt"
@@ -305,7 +306,10 @@ func TestUnitSdkExecutionPipelines(t *testing.T) {
 	t.Run("Ingest uploads streams via Sdk.Ingest()", func(t *testing.T) {
 		tsStorage := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			require.Equal(t, http.MethodPut, r.Method)
-			body, _ := io.ReadAll(r.Body)
+			gr, err := gzip.NewReader(r.Body)
+			require.NoError(t, err)
+			body, err := io.ReadAll(gr)
+			require.NoError(t, err)
 			require.Equal(t, []byte("ingest test data"), body)
 			w.WriteHeader(http.StatusOK)
 		}))
