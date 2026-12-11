@@ -147,7 +147,6 @@ func (c *Client) Upload(ctx context.Context, opts UploadOptions) (*UploadResult,
 	}
 	defer cancel()
 
-	contentType := opts.Format.ContentType()
 	mustGzip := opts.Format.MustGzip()
 
 	var wg sync.WaitGroup
@@ -203,9 +202,6 @@ func (c *Client) Upload(ctx context.Context, opts UploadOptions) (*UploadResult,
 				req.SetBody(bodyReader)
 				if bodySize > 0 {
 					req.Headers.Set("Content-Length", strconv.FormatInt(bodySize, 10))
-				}
-				if contentType != "" {
-					req.Headers.Set("Content-Type", contentType)
 				}
 
 				resp, err := c.client.Do(uploadCtx, req)

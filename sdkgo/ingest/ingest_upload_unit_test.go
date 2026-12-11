@@ -320,9 +320,9 @@ func TestUnitIngestUploadHeaders(t *testing.T) {
 
 		mu.Lock()
 		defer mu.Unlock()
-		require.Equal(t, "application/x-ndjson", receivedHeaders["/put-0"].Get("Content-Type"))
+		require.Empty(t, receivedHeaders["/put-0"].Get("Content-Type"))
 		require.Empty(t, receivedHeaders["/put-0"].Get("Content-Encoding"))
-		require.Equal(t, "application/x-ndjson", receivedHeaders["/put-1"].Get("Content-Type"))
+		require.Empty(t, receivedHeaders["/put-1"].Get("Content-Type"))
 		require.Empty(t, receivedHeaders["/put-1"].Get("Content-Encoding"))
 
 		// Verify body was compressed in flight with gzip
@@ -339,7 +339,7 @@ func TestUnitIngestUploadHeaders(t *testing.T) {
 		require.Equal(t, "line 2\n", string(decompressed1))
 	})
 
-	t.Run("FormatJsonlGzip passes pre-gzipped bytes as-is without Content-Encoding", func(t *testing.T) {
+	t.Run("FormatJsonlGzip passes pre-gzipped bytes as-is without Content-Type or Content-Encoding", func(t *testing.T) {
 		var mu sync.Mutex
 		receivedHeaders := make(map[string]http.Header)
 		receivedBodies := make(map[string][]byte)
@@ -372,7 +372,7 @@ func TestUnitIngestUploadHeaders(t *testing.T) {
 
 		mu.Lock()
 		defer mu.Unlock()
-		require.Equal(t, "application/x-ndjson", receivedHeaders["/put-0"].Get("Content-Type"))
+		require.Empty(t, receivedHeaders["/put-0"].Get("Content-Type"))
 		require.Empty(t, receivedHeaders["/put-0"].Get("Content-Encoding"))
 		require.Equal(t, preGzipped, receivedBodies["/put-0"])
 	})

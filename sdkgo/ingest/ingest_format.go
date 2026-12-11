@@ -20,17 +20,6 @@ func (f Format) Check() {
 	}
 }
 
-// ContentType returns the MIME type for the format.
-// It panics if the format is unknown or empty.
-func (f Format) ContentType() string {
-	switch f {
-	case FormatJsonl, FormatJsonlGzip:
-		return "application/x-ndjson"
-	default:
-		panic(fmt.Sprintf("ingest: unknown format %q", f))
-	}
-}
-
 // MustGzip returns whether the stream must be compressed with gzip in flight before uploading.
 // For FormatJsonl, it returns true (the uncompressed data will be gzipped in flight).
 // For FormatJsonlGzip, it returns false (the data is already gzipped).
