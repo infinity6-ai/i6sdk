@@ -112,7 +112,11 @@ func BundleSdkWeb(r *execllel.Runner, repoDir string, version string, isEdge boo
 
 	webVer := strings.TrimPrefix(version, "v")
 	if isEdge {
-		webVer = "0.0.0-dev"
+		if strings.Contains(webVer, "-edge") {
+			webVer = strings.ReplaceAll(webVer, "-edge.", "-dev.")
+		} else {
+			webVer = "0.0.0-dev"
+		}
 	}
 
 	sdkwebDir := filepath.Join(repoDir, "sdkweb")

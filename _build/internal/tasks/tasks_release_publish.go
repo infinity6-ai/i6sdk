@@ -68,7 +68,12 @@ func ReleaseDoFinish(r *execllel.Runner, repoDir string, version string) error {
 	}
 
 	// 5. Multi-language bundling (edge)
-	BundleDist(r, repoDir, version, true)
+	currentCommit := getGitCommit(repoDir)
+	edgeVersion := fmt.Sprintf("%s-edge.%s", version, currentCommit)
+	if currentCommit == "" || currentCommit == "unknown" {
+		edgeVersion = fmt.Sprintf("%s-edge", version)
+	}
+	BundleDist(r, repoDir, edgeVersion, true)
 
 	// 6. Deploy rolling channels (latest and edge) to GitHub Pages
 	opts := ghpages.Options{

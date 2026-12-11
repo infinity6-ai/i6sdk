@@ -68,7 +68,11 @@ func BundleSdkDocs(r *execllel.Runner, repoDir string, version string, isEdge bo
 	docsVer := strings.TrimPrefix(version, "v")
 	targetBaseUrl := PublicDocsBaseUrl
 	if isEdge {
-		docsVer = "0.0.0-dev"
+		if strings.Contains(docsVer, "-edge") {
+			docsVer = strings.ReplaceAll(docsVer, "-edge.", "-dev.")
+		} else {
+			docsVer = "0.0.0-dev"
+		}
 		targetBaseUrl = PublicDocsEdgeBaseUrl
 	}
 

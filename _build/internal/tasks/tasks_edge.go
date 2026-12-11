@@ -24,26 +24,41 @@ func getGitBranch(repoDir string) (string, error) {
 	return strings.TrimSpace(res.StdoutString()), nil
 }
 
-// checkRemoteEdgeVersion checks if currentVersion has already been released to the edge channel.
-func checkRemoteEdgeVersion(currentVersion string) error {
+// RemoteEdgeManifestURL is the public endpoint for the edge channel manifest.
+const RemoteEdgeManifestURL = "https://github.com/infinity6-ai/i6sdk/releases/download/edge/version.json"
+
+// checkRemoteEdgeCommitWithURL checks if currentCommit has already been released to the edge channel given a manifest URL.
+func checkRemoteEdgeCommitWithURL(manifestURL string, currentCommit string) error {
+	if currentCommit == "" || currentCommit == "unknown" {
+		return nil
+	}
 	client := &http.Client{Timeout: 3 * time.Second}
-	resp, err := client.Get("https://github.com/infinity6-ai/i6sdk/releases/download/edge/version.json")
+	resp, err := client.Get(manifestURL)
 	if err != nil || resp.StatusCode != http.StatusOK {
 		return nil
 	}
 	defer resp.Body.Close()
 
 	var manifest struct {
+		Commit  string `json:"commit"`
 		Version string `json:"version"`
 	}
 	if err := json.NewDecoder(resp.Body).Decode(&manifest); err != nil {
 		return nil
 	}
 
-	if manifest.Version == currentVersion && currentVersion != "" {
-		return fmt.Errorf("version %s has already been released to the edge channel! Please increment version first", currentVersion)
+	remoteCommit := strings.TrimSpace(manifest.Commit)
+	if remoteCommit != "" {
+		if remoteCommit == currentCommit || strings.HasPrefix(currentCommit, remoteCommit) || strings.HasPrefix(remoteCommit, currentCommit) {
+			return fmt.Errorf("commit %s has already been released to the edge channel! No new changes to release", currentCommit)
+		}
 	}
 	return nil
+}
+
+// checkRemoteEdgeCommit checks if currentCommit has already been released to the edge channel.
+func checkRemoteEdgeCommit(currentCommit string) error {
+	return checkRemoteEdgeCommitWithURL(RemoteEdgeManifestURL, currentCommit)
 }
 
 // ReleaseEdge executes the full edge pre-release workflow:
@@ -69,9 +84,15 @@ func ReleaseEdge(r *execllel.Runner, repoDir string) error {
 	}
 	CodeIsClean(r, repoDir)
 
-	currentVersion := versioninc.MustCurrentVersion(repoDir)
-	if err := checkRemoteEdgeVersion(currentVersion); err != nil {
+	currentCommit := getGitCommit(repoDir)
+	if err := checkRemoteEdgeCommit(currentCommit); err != nil {
 		return err
+	}
+
+	currentVersion := versioninc.MustCurrentVersion(repoDir)
+	edgeVersion := fmt.Sprintf("%s-edge.%s", currentVersion, currentCommit)
+	if currentCommit == "" || currentCommit == "unknown" {
+		edgeVersion = fmt.Sprintf("%s-edge", currentVersion)
 	}
 
 	// 3. Run test suites across all components
@@ -86,12 +107,12 @@ func ReleaseEdge(r *execllel.Runner, repoDir string) error {
 	CheckWeb(r, filepath.Join(repoDir, "sdkweb"))
 
 	// 4. Build edge distributions
-	BundleDist(r, repoDir, currentVersion, true)
+	BundleDist(r, repoDir, edgeVersion, true)
 
 	// 5. Deploy edge channel to GitHub Pages (sdkweb edge CDN)
 	opts := ghpages.Options{
 		RootDir:  repoDir,
-		Version:  currentVersion,
+		Version:  edgeVersion,
 		Channels: []string{"edge"},
 	}
 	if err := ghpages.Publish(opts); err != nil {

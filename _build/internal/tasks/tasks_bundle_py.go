@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+	"time"
 
 	"github.com/infinity6-ai/execllel/execllel"
 	"github.com/infinity6-ai/execllel/execz"
@@ -32,6 +33,15 @@ func SetPyprojectVersion(pyprojectPath, newVersion string) error {
 	return nil
 }
 
+// getGitRevCount retrieves the total commit count on HEAD or a timestamp fallback.
+func getGitRevCount(repoDir string) string {
+	res := execz.Cmd("git", "rev-list", "--count", "HEAD").Dir(repoDir).Capture().Run()
+	if !res.IsSuccess() || strings.TrimSpace(res.StdoutString()) == "" {
+		return time.Now().UTC().Format("20060102150405")
+	}
+	return strings.TrimSpace(res.StdoutString())
+}
+
 // BundleSdkPy builds the Python distribution wheel and source tarball,
 // and stages the artifacts in sdkpy/dist and monorepo dist/sdkpy/.
 func BundleSdkPy(r *execllel.Runner, repoDir string, version string, isEdge bool) {
@@ -44,7 +54,12 @@ func BundleSdkPy(r *execllel.Runner, repoDir string, version string, isEdge bool
 
 	pyVer := strings.TrimPrefix(version, "v")
 	if isEdge {
-		pyVer = "0.0.0.dev0"
+		baseVer := pyVer
+		if strings.Contains(baseVer, "-edge") {
+			baseVer = strings.Split(baseVer, "-edge")[0]
+		}
+		revCount := getGitRevCount(repoDir)
+		pyVer = fmt.Sprintf("%s.dev%s", baseVer, revCount)
 	}
 
 	pyprojectPath := filepath.Join(repoDir, "sdkpy", "pyproject.toml")

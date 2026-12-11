@@ -1,6 +1,6 @@
 # Architecture & Implementation Plan: Continuous Commit-Driven Edge Releases
 
-**Status:** Phase 1 Complete (In Progress: Ready for Phase 2)  
+**Status:** Phases 1 & 2 Complete (Ready for Phase 3: CLI Updater & Channel Resolution)  
 **Last Updated:** 2026-12-11
 
 ## 1. Executive Summary & Problem Statement
@@ -169,18 +169,18 @@ In `_build/internal/tasks/tasks_bundle_py.go`:
   - Updated `go build` command in `BundleCli` to inject `-X github.com/infinity6-ai/i6sdk/versionz/version.customVersion=<version>`.
   - Added `TestUnitTasksBundleCliLdflagsInjection` in `_build/internal/tasks/tasks_bundle_cli_unit_test.go` confirming binary runtime reports the injected edge version.
 
-### Phase 2: Refactoring Edge Tasks [NEXT]
-- [ ] **Task 2.1: `_build/internal/tasks/tasks_edge.go`**
-  - Replace `checkRemoteEdgeVersion(currentVersion)` with `checkRemoteEdgeCommit(currentCommit)`.
-  - Derive `edgeVersion := fmt.Sprintf("%s-edge.%s", currentVersion, currentCommit)`.
-  - Pass `edgeVersion` to `BundleDist(r, repoDir, edgeVersion, true)`.
-  - Ensure fast-forwarding of `origin/next` still executes upon successful release.
-- [ ] **Task 2.2: `_build/internal/tasks/tasks_bundle_py.go`**
-  - Update edge version generation to produce PEP 440 compliant tags instead of static `0.0.0.dev0`.
-- [ ] **Task 2.3: `_build/internal/tasks/tasks_bundle_web.go` & `tasks_bundle_docs.go`**
-  - Ensure edge metadata uses `edgeVersion` while keeping CDN directory staging at `dist/sdkweb/edge` and `dist/sdkdocs/edge`.
+### Phase 2: Refactoring Edge Tasks [COMPLETED]
+- [x] **Task 2.1: `_build/internal/tasks/tasks_edge.go`**
+  - Replaced `checkRemoteEdgeVersion(currentVersion)` with `checkRemoteEdgeCommit(currentCommit)` / `checkRemoteEdgeCommitWithURL(manifestURL, currentCommit)`.
+  - Derived `edgeVersion := fmt.Sprintf("%s-edge.%s", currentVersion, currentCommit)`.
+  - Passed `edgeVersion` to `BundleDist(r, repoDir, edgeVersion, true)` and `ghpages.Publish(opts)`.
+  - Updated `ReleaseDo` in `_build/internal/tasks/tasks_release_publish.go` to construct and pass `edgeVersion` during its edge packaging step.
+- [x] **Task 2.2: `_build/internal/tasks/tasks_bundle_py.go`**
+  - Implemented `getGitRevCount(repoDir)` and updated edge versioning to output PEP 440-compliant tags (`<base>.dev<revCount>`).
+- [x] **Task 2.3: `_build/internal/tasks/tasks_bundle_web.go` & `tasks_bundle_docs.go`**
+  - Updated edge bundle version resolution to derive `<base>-dev.<commit>` when passed an edge version string, retaining CDN output at `dist/sdkweb/edge` and `dist/sdkdocs/edge`.
 
-### Phase 3: CLI Updater & Channel Resolution
+### Phase 3: CLI Updater & Channel Resolution [NEXT]
 - [ ] **Task 3.1: `i6cli/internal/cmd/cmdupdate/updateengine/updateengine.go`**
   - Expose current build git commit or parse commit from edge version string (`v0.0.55-edge.<commit>`).
   - Refine `FetchManifest` / update checks for edge channel.
@@ -188,11 +188,12 @@ In `_build/internal/tasks/tasks_bundle_py.go`:
   - Ensure `i6 update` cleanly reports and downloads transitions between edge builds.
 
 ### Phase 4: Verification & Automated Tests
-- [ ] **Task 4.1: Unit Tests in `_build`**
-  - Add test in `tasks_edge_unit_test.go` covering `checkRemoteEdgeCommit`:
+- [x] **Task 4.1: Unit Tests in `_build`**
+  - Added `TestUnitTasksCheckRemoteEdgeCommit` in `tasks_edge_unit_test.go` covering:
     - Scenario A: Same commit already released -> returns error indicating commit is up to date.
     - Scenario B: New commit on main -> returns nil (allowed).
     - Scenario C: Remote manifest 404 / network failure -> returns nil (allowed).
+    - Scenario D: Unknown or empty commit -> returns nil (allowed).
 - [ ] **Task 4.2: Unit Tests in `i6cli`**
   - Test `cmdcheck` and `cmddo` updating from one edge commit to another.
 - [ ] **Task 4.3: End-to-End Build Verification**
