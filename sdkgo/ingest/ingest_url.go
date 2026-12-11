@@ -13,7 +13,6 @@ import (
 // SignedUrlResult represents the response of an upload URL request.
 type SignedUrlResult struct {
 	IngestId string   `json:"ingest_id"`
-	Url      string   `json:"url"`
 	Urls     []string `json:"urls"`
 }
 
@@ -75,14 +74,8 @@ func (c *Client) GetUrl(
 	}
 
 	p := api.Resp.Payload
-	firstUrl := ""
-	if len(p.Uploads) > 0 {
-		firstUrl = p.Uploads[0]
-	}
-
 	return &SignedUrlResult{
 		IngestId: string(p.IngestId),
-		Url:      firstUrl,
 		Urls:     p.Uploads,
 	}, nil
 }

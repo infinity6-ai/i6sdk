@@ -118,7 +118,7 @@ class Ingest {
 
     const resolvedFormat = checkFormat(format);
 
-    const { ingestId, url } = await this.#getUrl({
+    const { ingestId, urls } = await this.#getUrl({
       dataset,
       table,
       partitions,
@@ -127,14 +127,14 @@ class Ingest {
     });
     signal?.throwIfAborted();
 
-    await this.#put(url, file, { onProgress, signal, contentType });
+    await this.#put(urls[0], file, { onProgress, signal, contentType });
     return { ingestId };
   }
 
   /**
    * Asks ingestz for signed upload URLs (ingestz-get-url API).
    * @param {GetUrlParams} params - Parameters for requesting the upload URL.
-   * @returns {Promise<{ingestId: string, url: string, urls: string[]}>} The ingest id and the signed PUT URLs.
+   * @returns {Promise<{ingestId: string, urls: string[]}>} The ingest id and the signed PUT URLs.
    */
   async getUrl({ dataset, table, partitions, amount = 1, format, serviceOptions }) {
     const resolvedFormat = checkFormat(format);
@@ -145,7 +145,7 @@ class Ingest {
    * Gets signed PUT URLs from the ingestz-get-url API.
    * @private
    * @param {GetUrlParams} params - Parameters for requesting the upload URL.
-   * @returns {Promise<{ingestId: string, url: string, urls: string[]}>} The ingest id and the signed PUT URLs.
+   * @returns {Promise<{ingestId: string, urls: string[]}>} The ingest id and the signed PUT URLs.
    */
   async #getUrl({ dataset, table, partitions, amount = 1, format, serviceOptions }) {
     const apis = this._services.apis();
@@ -165,7 +165,7 @@ class Ingest {
     if (!uploads?.[0]) {
       throw new Error("Get upload URL returned no upload URL.");
     }
-    return { ingestId: data.ingest_id, url: uploads[0], urls: uploads };
+    return { ingestId: data.ingest_id, urls: uploads };
   }
 
   /**

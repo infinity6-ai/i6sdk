@@ -39,7 +39,7 @@ class TestIngest(unittest.TestCase):
         )
 
         self.assertEqual(res["ingest_id"], "ing-123")
-        self.assertEqual(res["url"], "https://storage.test/upload/1")
+        self.assertEqual(res["urls"][0], "https://storage.test/upload/1")
         self.assertEqual(len(calls), 1)
 
         body_dict = json.loads(calls[0]["body"].decode("utf-8") if isinstance(calls[0]["body"], (bytes, bytearray)) else calls[0]["body"])
@@ -235,7 +235,7 @@ class TestIngest(unittest.TestCase):
 
         self.assertEqual(res["ingest_id"], "ing-multi")
         self.assertEqual(len(res["urls"]), 3)
-        self.assertEqual(res["url"], "https://storage.test/p1")
+        self.assertEqual(res["urls"][0], "https://storage.test/p1")
         body_dict = json.loads(calls[0]["body"])
         self.assertEqual(body_dict.get("amount"), 3)
         self.assertEqual(body_dict.get("format"), "jsonlgz")

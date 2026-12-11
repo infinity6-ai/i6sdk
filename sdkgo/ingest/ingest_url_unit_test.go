@@ -49,8 +49,8 @@ func TestUnitIngestGetUrl(t *testing.T) {
 		require.NoError(t, err)
 		require.True(t, called)
 		require.Equal(t, "ingest-token-123", res.IngestId)
-		require.Equal(t, "https://storage.example.com/put-1", res.Url)
 		require.Len(t, res.Urls, 2)
+		require.Equal(t, "https://storage.example.com/put-1", res.Urls[0])
 	})
 
 	t.Run("Validation errors on missing fields", func(t *testing.T) {

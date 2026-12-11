@@ -164,7 +164,6 @@
             });
 
             assert.strictEqual(res.ingestId, "ing-url-test", "returns ingestId");
-            assert.strictEqual(res.url, "https://storage.test/upload/0", "returns primary url");
             assert.deepEqual(res.urls, ["https://storage.test/upload/0"], "returns urls list");
             assert.ok(recordedPayload, "API payload was recorded");
             assert.strictEqual(recordedPayload.format, "jsonlgz", "API received format 'jsonlgz'");

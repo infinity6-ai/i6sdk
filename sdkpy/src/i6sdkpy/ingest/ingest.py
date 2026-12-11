@@ -84,7 +84,6 @@ class SignedUrlResult(TypedDict):
     """Result of a signed upload URL request."""
 
     ingest_id: str
-    url: str
     urls: List[str]
 
 
@@ -322,10 +321,8 @@ class Ingest:
             )
         data = resp.parse() or {}
         uploads = data.get("uploads") or []
-        url = uploads[0] if uploads else ""
         return {
             "ingest_id": data.get("ingest_id", ""),
-            "url": url,
             "urls": uploads,
         }
 
