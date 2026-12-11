@@ -43,6 +43,7 @@ func (c *Client) executeUpload(ctx context.Context, f *ingestzupload.Func) (int,
 		Dataset:    f.Req.Input.Dataset.Get(),
 		Table:      f.Req.Input.Table.Get(),
 		Partitions: partitions,
+		Format:     FormatJsonl,
 		Streams:    streams,
 	})
 	if err != nil {

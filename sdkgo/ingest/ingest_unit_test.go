@@ -192,6 +192,7 @@ func TestUnitIngestUpload(t *testing.T) {
 			Partitions: map[string]string{
 				"category": "shoes",
 			},
+			Format:  ingest.FormatJsonl,
 			Streams: []ingest.StreamItem{stream1, stream2, stream3},
 			OnProgress: func(p ingest.UploadProgress) {
 				atomic.AddInt32(&progressCalls, 1)
@@ -264,6 +265,7 @@ func TestUnitIngestUpload(t *testing.T) {
 		_, err := client.Upload(cancelCtx, ingest.UploadOptions{
 			Dataset: "fashion-dataset",
 			Table:   "catalog",
+			Format:  ingest.FormatJsonl,
 			Streams: []ingest.StreamItem{ingest.FromBytes(largePayload)},
 		})
 
@@ -304,6 +306,7 @@ func TestUnitIngestUpload(t *testing.T) {
 		_, err := client.Upload(ctx, ingest.UploadOptions{
 			Dataset: "fashion-dataset",
 			Table:   "catalog",
+			Format:  ingest.FormatJsonl,
 			Streams: []ingest.StreamItem{ingest.FromString("content")},
 		})
 
@@ -333,9 +336,6 @@ func TestUnitFormatValidation(t *testing.T) {
 			require.PanicsWithValue(t, s.panicMsg, func() {
 				_ = s.format.ContentEncoding()
 			})
-			require.PanicsWithValue(t, s.panicMsg, func() {
-				ingest.FromString("test").WithFormat(s.format)
-			})
 			return
 		}
 
@@ -344,16 +344,13 @@ func TestUnitFormatValidation(t *testing.T) {
 		})
 		require.Equal(t, s.contentType, s.format.ContentType())
 		require.Equal(t, s.encoding, s.format.ContentEncoding())
-
-		item := ingest.FromString("test").WithFormat(s.format)
-		require.Equal(t, s.format, item.Format)
 	}
 
-	t.Run("FormatNone has no content type and no encoding", func(t *testing.T) {
+	t.Run("Empty format panics because format is required", func(t *testing.T) {
 		check(t, testScenario{
-			format:      ingest.FormatNone,
-			contentType: "",
-			encoding:    "",
+			format:      ingest.Format(""),
+			shouldPanic: true,
+			panicMsg:    `ingest: unknown format ""`,
 		})
 	})
 
@@ -373,7 +370,7 @@ func TestUnitFormatValidation(t *testing.T) {
 		})
 	})
 
-	t.Run("Unknown format panics on Check ContentType ContentEncoding and WithFormat", func(t *testing.T) {
+	t.Run("Unknown format panics on Check ContentType ContentEncoding", func(t *testing.T) {
 		check(t, testScenario{
 			format:      ingest.Format("unknown-format"),
 			shouldPanic: true,
@@ -385,17 +382,12 @@ func TestUnitFormatValidation(t *testing.T) {
 func TestUnitFormatUploadHeaders(t *testing.T) {
 	ctx := context.Background()
 
-	t.Run("Sets expected headers for Jsonl and JsonlGzip and handles overrides", func(t *testing.T) {
-		var mu sync.Mutex
-		receivedHeaders := make(map[string]http.Header)
-
+	setupMockClient := func(t *testing.T, onPut func(path string, h http.Header)) (*ingest.Client, *httptest.Server) {
+		t.Helper()
 		ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			mu.Lock()
-			receivedHeaders[r.URL.Path] = r.Header.Clone()
-			mu.Unlock()
+			onPut(r.URL.Path, r.Header.Clone())
 			w.WriteHeader(http.StatusOK)
 		}))
-		defer ts.Close()
 
 		apis := &sdkspecz.SdkApis{
 			Invoker: func(_ context.Context, api apiz.Api) (int, error) {
@@ -426,39 +418,76 @@ func TestUnitFormatUploadHeaders(t *testing.T) {
 			Apis:   apis,
 			Client: hzClient,
 		})
+		return client, ts
+	}
 
-		stream0 := ingest.FromString("stream 0 default")
-		stream1 := ingest.FromString("stream 1 jsonl").WithFormat(ingest.FormatJsonl)
-		stream2 := ingest.FromString("stream 2 gzip").WithFormat(ingest.FormatJsonlGzip)
+	t.Run("FormatJsonl sets Content-Type application/x-ndjson without Content-Encoding", func(t *testing.T) {
+		var mu sync.Mutex
+		receivedHeaders := make(map[string]http.Header)
+
+		client, ts := setupMockClient(t, func(path string, h http.Header) {
+			mu.Lock()
+			receivedHeaders[path] = h
+			mu.Unlock()
+		})
+		defer ts.Close()
 
 		res, err := client.Upload(ctx, ingest.UploadOptions{
 			Dataset: "fashion-dataset",
 			Table:   "catalog",
-			Format:  ingest.FormatJsonl, // Default for streams without explicit format
-			Streams: []ingest.StreamItem{stream0, stream1, stream2},
+			Format:  ingest.FormatJsonl,
+			Streams: []ingest.StreamItem{ingest.FromString("line 1\n"), ingest.FromString("line 2\n")},
+			Workers: 2,
+		})
+
+		require.NoError(t, err)
+		require.Equal(t, 2, res.Count)
+
+		mu.Lock()
+		defer mu.Unlock()
+		require.Equal(t, "application/x-ndjson", receivedHeaders["/put-0"].Get("Content-Type"))
+		require.Empty(t, receivedHeaders["/put-0"].Get("Content-Encoding"))
+		require.Equal(t, "application/x-ndjson", receivedHeaders["/put-1"].Get("Content-Type"))
+		require.Empty(t, receivedHeaders["/put-1"].Get("Content-Encoding"))
+	})
+
+	t.Run("FormatJsonlGzip sets Content-Type application/x-ndjson with Content-Encoding gzip", func(t *testing.T) {
+		var mu sync.Mutex
+		receivedHeaders := make(map[string]http.Header)
+
+		client, ts := setupMockClient(t, func(path string, h http.Header) {
+			mu.Lock()
+			receivedHeaders[path] = h
+			mu.Unlock()
+		})
+		defer ts.Close()
+
+		res, err := client.Upload(ctx, ingest.UploadOptions{
+			Dataset: "fashion-dataset",
+			Table:   "catalog",
+			Format:  ingest.FormatJsonlGzip,
+			Streams: []ingest.StreamItem{ingest.FromString("gzip stream")},
 			Workers: 1,
 		})
 
 		require.NoError(t, err)
-		require.Equal(t, 3, res.Count)
+		require.Equal(t, 1, res.Count)
 
 		mu.Lock()
 		defer mu.Unlock()
+		require.Equal(t, "application/x-ndjson", receivedHeaders["/put-0"].Get("Content-Type"))
+		require.Equal(t, "gzip", receivedHeaders["/put-0"].Get("Content-Encoding"))
+	})
 
-		// stream 0 inherited FormatJsonl from opts.Format
-		h0 := receivedHeaders["/put-0"]
-		require.Equal(t, "application/x-ndjson", h0.Get("Content-Type"))
-		require.Empty(t, h0.Get("Content-Encoding"))
-
-		// stream 1 explicitly specified FormatJsonl
-		h1 := receivedHeaders["/put-1"]
-		require.Equal(t, "application/x-ndjson", h1.Get("Content-Type"))
-		require.Empty(t, h1.Get("Content-Encoding"))
-
-		// stream 2 explicitly specified FormatJsonlGzip
-		h2 := receivedHeaders["/put-2"]
-		require.Equal(t, "application/x-ndjson", h2.Get("Content-Type"))
-		require.Equal(t, "gzip", h2.Get("Content-Encoding"))
+	t.Run("Upload panics if format is not specified", func(t *testing.T) {
+		client := ingest.New(ctx, ingest.Options{})
+		require.PanicsWithValue(t, `ingest: unknown format ""`, func() {
+			_, _ = client.Upload(ctx, ingest.UploadOptions{
+				Dataset: "ds",
+				Table:   "tb",
+				Streams: []ingest.StreamItem{ingest.FromString("data")},
+			})
+		})
 	})
 
 	t.Run("Upload panics if UploadOptions has unknown format", func(t *testing.T) {
@@ -469,21 +498,6 @@ func TestUnitFormatUploadHeaders(t *testing.T) {
 				Table:   "tb",
 				Format:  ingest.Format("bad-opt-format"),
 				Streams: []ingest.StreamItem{ingest.FromString("data")},
-			})
-		})
-	})
-
-	t.Run("Upload panics if StreamItem has unknown format", func(t *testing.T) {
-		client := ingest.New(ctx, ingest.Options{})
-		badStream := ingest.StreamItem{
-			Reader: bytes.NewReader([]byte("data")),
-			Format: ingest.Format("bad-stream-format"),
-		}
-		require.PanicsWithValue(t, `ingest: unknown format "bad-stream-format"`, func() {
-			_, _ = client.Upload(ctx, ingest.UploadOptions{
-				Dataset: "ds",
-				Table:   "tb",
-				Streams: []ingest.StreamItem{badStream},
 			})
 		})
 	})

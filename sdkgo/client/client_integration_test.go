@@ -276,6 +276,7 @@ func TestUnitSdkEndToEndCohesiveFlow(t *testing.T) {
 		res, err := sdk.Ingest().Upload(ctx, ingest.UploadOptions{
 			Dataset: "store-dataset",
 			Table:   "events",
+			Format:  ingest.FormatJsonl,
 			Streams: []ingest.StreamItem{stream},
 		})
 		require.NoError(t, err)

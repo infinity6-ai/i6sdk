@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/dustin/go-humanize"
@@ -125,13 +126,22 @@ Renders an interactive terminal progress bar to stderr with non-interactive fall
 
 			var streams []ingest.StreamItem
 			var totalBytes int64
+			hasGzip := false
 			for _, path := range matchedFiles {
 				stream, err := ingest.FromFile(path)
 				if err != nil {
 					return exitcode.Wrap(exitcode.Usage, fmt.Errorf("failed to open file %q: %w", path, err))
 				}
+				if strings.HasSuffix(path, ".gz") || strings.HasSuffix(path, ".gzip") {
+					hasGzip = true
+				}
 				streams = append(streams, stream)
 				totalBytes += stream.Size
+			}
+
+			ingestFormat := ingest.FormatJsonl
+			if hasGzip {
+				ingestFormat = ingest.FormatJsonlGzip
 			}
 
 			partitionsMap, err := clipartitions.Resolve(partitionsFlags, partitionsJsonFlag)
@@ -169,6 +179,7 @@ Renders an interactive terminal progress bar to stderr with non-interactive fall
 				Dataset:    targetDataset,
 				Table:      targetTable,
 				Partitions: partitionsMap,
+				Format:     ingestFormat,
 				Streams:    streams,
 				Workers:    workers,
 				Timeout:    timeout,

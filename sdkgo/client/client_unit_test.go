@@ -332,6 +332,7 @@ func TestUnitSdkExecutionPipelines(t *testing.T) {
 		res, err := sdk.Ingest().Upload(ctx, ingest.UploadOptions{
 			Dataset: "orders",
 			Table:   "events",
+			Format:  ingest.FormatJsonl,
 			Streams: []ingest.StreamItem{stream},
 		})
 		require.NoError(t, err)
