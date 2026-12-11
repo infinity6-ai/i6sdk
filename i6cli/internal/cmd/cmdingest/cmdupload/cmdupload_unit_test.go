@@ -225,9 +225,9 @@ func TestUnitCmdUpload(t *testing.T) {
 			f1,
 		})
 
-		err := cmd.ExecuteContext(ctx)
-		require.Error(t, err)
-		require.Contains(t, err.Error(), "unsupported --data-format")
+		require.PanicsWithValue(t, `ingest: unknown format "parquet"`, func() {
+			_ = cmd.ExecuteContext(ctx)
+		})
 	})
 
 	t.Run("Fails when batch contains conflicting file formats without --data-format", func(t *testing.T) {
@@ -312,8 +312,8 @@ func TestUnitCmdUpload(t *testing.T) {
 			f,
 		})
 
-		err := cmd.ExecuteContext(ctx)
-		require.Error(t, err)
-		require.Contains(t, err.Error(), "unsupported --data-format")
+		require.PanicsWithValue(t, `ingest: unknown format "jsonl.gz"`, func() {
+			_ = cmd.ExecuteContext(ctx)
+		})
 	})
 }

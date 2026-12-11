@@ -87,14 +87,8 @@ func New(ctx context.Context) *cobra.Command {
 
 			ingestFormat := ingest.FormatJsonlGzip
 			if dataFormatFlag != "" {
-				switch strings.ToLower(dataFormatFlag) {
-				case string(ingest.FormatJsonl):
-					ingestFormat = ingest.FormatJsonl
-				case string(ingest.FormatJsonlGzip):
-					ingestFormat = ingest.FormatJsonlGzip
-				default:
-					return exitcode.New(exitcode.Usage, fmt.Sprintf("unsupported --data-format %q: expected 'jsonl' or 'jsonlgz'", dataFormatFlag))
-				}
+				ingestFormat = ingest.Format(strings.ToLower(dataFormatFlag))
+				ingestFormat.Check()
 			}
 
 			res, err := cli.Ingest().GetUrl(c, targetDataset, targetTable, partitionsMap, amount, ingestFormat)

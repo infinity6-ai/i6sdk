@@ -127,14 +127,8 @@ Renders an interactive terminal progress bar to stderr with non-interactive fall
 
 			var ingestFormat ingest.Format
 			if dataFormatFlag != "" {
-				switch strings.ToLower(dataFormatFlag) {
-				case string(ingest.FormatJsonl):
-					ingestFormat = ingest.FormatJsonl
-				case string(ingest.FormatJsonlGzip):
-					ingestFormat = ingest.FormatJsonlGzip
-				default:
-					return exitcode.New(exitcode.Usage, fmt.Sprintf("unsupported --data-format %q: expected 'jsonl' or 'jsonlgz'", dataFormatFlag))
-				}
+				ingestFormat = ingest.Format(strings.ToLower(dataFormatFlag))
+				ingestFormat.Check()
 			} else {
 				for _, path := range matchedFiles {
 					fmtForFile, err := detectFileFormat(path)
