@@ -311,3 +311,180 @@ func TestUnitIngestUpload(t *testing.T) {
 		require.Contains(t, err.Error(), "HTTP 500")
 	})
 }
+
+func TestUnitFormatValidation(t *testing.T) {
+	type testScenario struct {
+		format      ingest.Format
+		contentType string
+		encoding    string
+		shouldPanic bool
+		panicMsg    string
+	}
+
+	check := func(t *testing.T, s testScenario) {
+		t.Helper()
+		if s.shouldPanic {
+			require.PanicsWithValue(t, s.panicMsg, func() {
+				s.format.Check()
+			})
+			require.PanicsWithValue(t, s.panicMsg, func() {
+				_ = s.format.ContentType()
+			})
+			require.PanicsWithValue(t, s.panicMsg, func() {
+				_ = s.format.ContentEncoding()
+			})
+			require.PanicsWithValue(t, s.panicMsg, func() {
+				ingest.FromString("test").WithFormat(s.format)
+			})
+			return
+		}
+
+		require.NotPanics(t, func() {
+			s.format.Check()
+		})
+		require.Equal(t, s.contentType, s.format.ContentType())
+		require.Equal(t, s.encoding, s.format.ContentEncoding())
+
+		item := ingest.FromString("test").WithFormat(s.format)
+		require.Equal(t, s.format, item.Format)
+	}
+
+	t.Run("FormatNone has no content type and no encoding", func(t *testing.T) {
+		check(t, testScenario{
+			format:      ingest.FormatNone,
+			contentType: "",
+			encoding:    "",
+		})
+	})
+
+	t.Run("FormatJsonl has application/x-ndjson and no encoding", func(t *testing.T) {
+		check(t, testScenario{
+			format:      ingest.FormatJsonl,
+			contentType: "application/x-ndjson",
+			encoding:    "",
+		})
+	})
+
+	t.Run("FormatJsonlGzip has application/x-ndjson and gzip encoding", func(t *testing.T) {
+		check(t, testScenario{
+			format:      ingest.FormatJsonlGzip,
+			contentType: "application/x-ndjson",
+			encoding:    "gzip",
+		})
+	})
+
+	t.Run("Unknown format panics on Check ContentType ContentEncoding and WithFormat", func(t *testing.T) {
+		check(t, testScenario{
+			format:      ingest.Format("unknown-format"),
+			shouldPanic: true,
+			panicMsg:    `ingest: unknown format "unknown-format"`,
+		})
+	})
+}
+
+func TestUnitFormatUploadHeaders(t *testing.T) {
+	ctx := context.Background()
+
+	t.Run("Sets expected headers for Jsonl and JsonlGzip and handles overrides", func(t *testing.T) {
+		var mu sync.Mutex
+		receivedHeaders := make(map[string]http.Header)
+
+		ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			mu.Lock()
+			receivedHeaders[r.URL.Path] = r.Header.Clone()
+			mu.Unlock()
+			w.WriteHeader(http.StatusOK)
+		}))
+		defer ts.Close()
+
+		apis := &sdkspecz.SdkApis{
+			Invoker: func(_ context.Context, api apiz.Api) (int, error) {
+				if gApi, ok := api.(*ingestzapigeturl.Api); ok {
+					count := gApi.Req.Payload.Amount
+					urls := make([]string, count)
+					for i := 0; i < count; i++ {
+						urls[i] = fmt.Sprintf("%s/put-%d", ts.URL, i)
+					}
+					gApi.Resp = &ingestzapigeturl.Resp{
+						Payload: &ingestzapigeturl.RespPayload{
+							IngestId: ingestztoken.MustParse("ingest-format-test"),
+							Uploads:  urls,
+						},
+					}
+					return 200, nil
+				}
+				return 404, nil
+			},
+		}
+
+		hzClient := httpzclient.New(ctx, httpzclient.Options{
+			GetClient: func(_ context.Context) *http.Client {
+				return ts.Client()
+			},
+		})
+		client := ingest.New(ctx, ingest.Options{
+			Apis:   apis,
+			Client: hzClient,
+		})
+
+		stream0 := ingest.FromString("stream 0 default")
+		stream1 := ingest.FromString("stream 1 jsonl").WithFormat(ingest.FormatJsonl)
+		stream2 := ingest.FromString("stream 2 gzip").WithFormat(ingest.FormatJsonlGzip)
+
+		res, err := client.Upload(ctx, ingest.UploadOptions{
+			Dataset: "fashion-dataset",
+			Table:   "catalog",
+			Format:  ingest.FormatJsonl, // Default for streams without explicit format
+			Streams: []ingest.StreamItem{stream0, stream1, stream2},
+			Workers: 1,
+		})
+
+		require.NoError(t, err)
+		require.Equal(t, 3, res.Count)
+
+		mu.Lock()
+		defer mu.Unlock()
+
+		// stream 0 inherited FormatJsonl from opts.Format
+		h0 := receivedHeaders["/put-0"]
+		require.Equal(t, "application/x-ndjson", h0.Get("Content-Type"))
+		require.Empty(t, h0.Get("Content-Encoding"))
+
+		// stream 1 explicitly specified FormatJsonl
+		h1 := receivedHeaders["/put-1"]
+		require.Equal(t, "application/x-ndjson", h1.Get("Content-Type"))
+		require.Empty(t, h1.Get("Content-Encoding"))
+
+		// stream 2 explicitly specified FormatJsonlGzip
+		h2 := receivedHeaders["/put-2"]
+		require.Equal(t, "application/x-ndjson", h2.Get("Content-Type"))
+		require.Equal(t, "gzip", h2.Get("Content-Encoding"))
+	})
+
+	t.Run("Upload panics if UploadOptions has unknown format", func(t *testing.T) {
+		client := ingest.New(ctx, ingest.Options{})
+		require.PanicsWithValue(t, `ingest: unknown format "bad-opt-format"`, func() {
+			_, _ = client.Upload(ctx, ingest.UploadOptions{
+				Dataset: "ds",
+				Table:   "tb",
+				Format:  ingest.Format("bad-opt-format"),
+				Streams: []ingest.StreamItem{ingest.FromString("data")},
+			})
+		})
+	})
+
+	t.Run("Upload panics if StreamItem has unknown format", func(t *testing.T) {
+		client := ingest.New(ctx, ingest.Options{})
+		badStream := ingest.StreamItem{
+			Reader: bytes.NewReader([]byte("data")),
+			Format: ingest.Format("bad-stream-format"),
+		}
+		require.PanicsWithValue(t, `ingest: unknown format "bad-stream-format"`, func() {
+			_, _ = client.Upload(ctx, ingest.UploadOptions{
+				Dataset: "ds",
+				Table:   "tb",
+				Streams: []ingest.StreamItem{badStream},
+			})
+		})
+	})
+}

@@ -22,6 +22,51 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
 
+// Format represents the format and compression of data being ingested.
+type Format string
+
+const (
+	FormatNone      Format = ""
+	FormatJsonl     Format = "jsonl"
+	FormatJsonlGzip Format = "jsonl.gz"
+)
+
+// Check panics if the format is not recognized.
+func (f Format) Check() {
+	switch f {
+	case FormatNone, FormatJsonl, FormatJsonlGzip:
+		return
+	default:
+		panic(fmt.Sprintf("ingest: unknown format %q", f))
+	}
+}
+
+// ContentType returns the MIME type for the format.
+// It panics if the format is unknown.
+func (f Format) ContentType() string {
+	switch f {
+	case FormatNone:
+		return ""
+	case FormatJsonl, FormatJsonlGzip:
+		return "application/x-ndjson"
+	default:
+		panic(fmt.Sprintf("ingest: unknown format %q", f))
+	}
+}
+
+// ContentEncoding returns the HTTP Content-Encoding header value (e.g. "gzip").
+// It panics if the format is unknown.
+func (f Format) ContentEncoding() string {
+	switch f {
+	case FormatNone, FormatJsonl:
+		return ""
+	case FormatJsonlGzip:
+		return "gzip"
+	default:
+		panic(fmt.Sprintf("ingest: unknown format %q", f))
+	}
+}
+
 // UploadProgress represents the progress status of an in-flight upload.
 type UploadProgress struct {
 	IngestId         string  `json:"ingest_id"`
@@ -50,6 +95,15 @@ type SignedUrlResult struct {
 type StreamItem struct {
 	Reader io.Reader
 	Size   int64
+	Format Format
+}
+
+// WithFormat returns a copy of StreamItem with the given Format.
+// It panics if the format is unknown.
+func (s StreamItem) WithFormat(f Format) StreamItem {
+	f.Check()
+	s.Format = f
+	return s
 }
 
 // FromReader wraps an io.Reader into a StreamItem with optional size.
@@ -99,6 +153,7 @@ type UploadOptions struct {
 	Dataset    string
 	Table      string
 	Partitions map[string]string
+	Format     Format
 	Streams    []StreamItem
 	OnProgress func(progress UploadProgress)
 	Timeout    time.Duration
@@ -209,6 +264,11 @@ func (c *Client) Upload(ctx context.Context, opts UploadOptions) (*UploadResult,
 		return nil, fmt.Errorf("ingest: streams cannot be empty")
 	}
 
+	opts.Format.Check()
+	for _, s := range opts.Streams {
+		s.Format.Check()
+	}
+
 	count := len(opts.Streams)
 	var totalBytesAll int64
 	for _, s := range opts.Streams {
@@ -237,14 +297,21 @@ func (c *Client) Upload(ctx context.Context, opts UploadOptions) (*UploadResult,
 	type uploadJob struct {
 		index     int
 		stream    StreamItem
+		format    Format
 		targetUrl string
 	}
 
 	jobs := make(chan uploadJob, count)
 	for i := 0; i < count; i++ {
+		st := opts.Streams[i]
+		fmtVal := st.Format
+		if fmtVal == FormatNone {
+			fmtVal = opts.Format
+		}
 		jobs <- uploadJob{
 			index:     i,
-			stream:    opts.Streams[i],
+			stream:    st,
+			format:    fmtVal,
 			targetUrl: urlInfo.Urls[i],
 		}
 	}
@@ -322,6 +389,12 @@ func (c *Client) Upload(ctx context.Context, opts UploadOptions) (*UploadResult,
 				req.SetBody(pr)
 				if job.stream.Size > 0 {
 					req.Headers.Set("Content-Length", strconv.FormatInt(job.stream.Size, 10))
+				}
+				if ct := job.format.ContentType(); ct != "" {
+					req.Headers.Set("Content-Type", ct)
+				}
+				if ce := job.format.ContentEncoding(); ce != "" {
+					req.Headers.Set("Content-Encoding", ce)
 				}
 
 				resp, err := c.client.Do(uploadCtx, req)
