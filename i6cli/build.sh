@@ -32,7 +32,7 @@ function cmd_bundle() {
         CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build \
           -trimpath \
           -tags "netgo osusergo" \
-          -ldflags="-s -w -extldflags '-static'" \
+          -ldflags="-s -w -extldflags '-static' -X github.com/infinity6-ai/i6sdk/versionz/version.customVersion=$_version" \
           -o "$_stage_dir/$bin" \
           .
 

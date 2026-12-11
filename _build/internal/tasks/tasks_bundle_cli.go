@@ -69,6 +69,7 @@ func BundleCli(r *execllel.Runner, repoDir string, version string, isEdge bool) 
 	defer os.RemoveAll(stageDir)
 
 	// 1. Cross-compile all platforms in parallel
+	ldflags := fmt.Sprintf("-s -w -extldflags '-static' -X github.com/infinity6-ai/i6sdk/versionz/version.customVersion=%s", version)
 	for _, p := range cliPlatforms {
 		binDest := filepath.Join(stageDir, p.OS+"-"+p.Arch, p.Bin)
 		must.Must(os.MkdirAll(filepath.Dir(binDest), 0o755))
@@ -77,7 +78,7 @@ func BundleCli(r *execllel.Runner, repoDir string, version string, isEdge bool) 
 			"go", "build",
 			"-trimpath",
 			"-tags", "netgo osusergo",
-			"-ldflags=-s -w -extldflags '-static'",
+			"-ldflags="+ldflags,
 			"-o", binDest,
 			".",
 		).WithDir(cliDir).WithEnv(

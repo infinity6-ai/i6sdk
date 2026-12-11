@@ -6,12 +6,14 @@ import (
 	"compress/gzip"
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
 	"testing"
 
 	"github.com/infinity6-ai/execllel/execllel"
+	"github.com/infinity6-ai/execllel/execz"
 	"github.com/stretchr/testify/require"
 )
 
@@ -154,4 +156,51 @@ func main() {
 
 	// Verify CLI artifacts remain in i6cli/dist for GitHub Releases without staging into repo dist/i6
 	require.NoDirExists(t, filepath.Join(tmpDir, "dist", "i6"))
+}
+
+func TestUnitTasksBundleCliLdflagsInjection(t *testing.T) {
+	t.Parallel()
+	tmpDir := t.TempDir()
+
+	repoRoot, err := filepath.Abs("../../..")
+	require.NoError(t, err)
+	versionzDir := filepath.Join(repoRoot, "versionz")
+
+	goModContent := fmt.Sprintf(`module testbin
+
+go 1.22
+
+require github.com/infinity6-ai/i6sdk/versionz v0.0.0
+
+replace github.com/infinity6-ai/i6sdk/versionz => %s
+`, versionzDir)
+	require.NoError(t, os.WriteFile(filepath.Join(tmpDir, "go.mod"), []byte(goModContent), 0o644))
+
+	mainContent := `package main
+
+import (
+	"fmt"
+	"github.com/infinity6-ai/i6sdk/versionz/version"
+)
+
+func main() {
+	fmt.Print(version.Version())
+}
+`
+	srcFile := filepath.Join(tmpDir, "main.go")
+	require.NoError(t, os.WriteFile(srcFile, []byte(mainContent), 0o644))
+
+	tidyRes := execz.Cmd("go", "mod", "tidy").Dir(tmpDir).Capture().Run()
+	require.True(t, tidyRes.IsSuccess(), tidyRes.StderrString())
+
+	binFile := filepath.Join(tmpDir, "testbin")
+	targetVersion := "v0.0.55-edge.cc3cd2a"
+	ldflags := fmt.Sprintf("-s -w -X github.com/infinity6-ai/i6sdk/versionz/version.customVersion=%s", targetVersion)
+
+	res := execz.Cmd("go", "build", "-ldflags="+ldflags, "-o", binFile, ".").Dir(tmpDir).Capture().Run()
+	require.True(t, res.IsSuccess(), res.StderrString())
+
+	runRes := execz.Cmd(binFile).Dir(tmpDir).CaptureStdoutOnly().Run()
+	require.True(t, runRes.IsSuccess(), runRes.StderrString())
+	require.Equal(t, targetVersion, runRes.StdoutString())
 }
