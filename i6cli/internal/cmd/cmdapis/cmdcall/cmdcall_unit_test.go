@@ -23,7 +23,7 @@ func TestUnitApisCall(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	t.Run("Dynamically calls user-auth-me-get endpoint", func(t *testing.T) {
+	t.Run("Dynamically calls user-auth-me-get endpoint with default json format", func(t *testing.T) {
 		tmpDir := t.TempDir()
 		ctx := cliconfig.WithConfigDir(t.Context(), tmpDir)
 		profile := "call-test-profile"
@@ -40,6 +40,34 @@ func TestUnitApisCall(t *testing.T) {
 		cmd.SetArgs([]string{
 			"user-auth-me-get",
 			"--profile", profile,
+		})
+
+		err := cmd.ExecuteContext(ctx)
+		require.NoError(t, err)
+
+		out := outBuf.String()
+		require.Contains(t, out, `"user_id": "u-call-test-123"`)
+		require.Contains(t, out, `"email_redacted": "t***r@example.com"`)
+	})
+
+	t.Run("Explicit --format table outputs tabular view", func(t *testing.T) {
+		tmpDir := t.TempDir()
+		ctx := cliconfig.WithConfigDir(t.Context(), tmpDir)
+		profile := "call-table-profile"
+		require.NoError(t, cliconfig.SaveConfig(profile, &cliconfig.Config{
+			UserzUrl: srv.URL,
+		}, ctx))
+
+		cmd := cmdcall.New(ctx)
+		cmd.PersistentFlags().String("profile", profile, "Profile")
+		cmd.PersistentFlags().String("format", "", "Format")
+
+		outBuf := new(bytes.Buffer)
+		cmd.SetOut(outBuf)
+		cmd.SetArgs([]string{
+			"user-auth-me-get",
+			"--profile", profile,
+			"--format", "table",
 		})
 
 		err := cmd.ExecuteContext(ctx)

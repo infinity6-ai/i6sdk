@@ -313,7 +313,7 @@ automatically resolving target service, path parameters, and authorization token
 			}
 
 			formatFlag, _ := cmd.Flags().GetString("format")
-			format, err := outfmt.ParseFormat(formatFlag, outfmt.FormatTable)
+			format, err := outfmt.ParseFormat(formatFlag, outfmt.FormatJSON)
 			if err != nil {
 				return err
 			}

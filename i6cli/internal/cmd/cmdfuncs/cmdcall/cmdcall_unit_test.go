@@ -41,7 +41,7 @@ func createTestSqliteDb(t *testing.T, dir string) string {
 }
 
 func TestUnitFuncsCall(t *testing.T) {
-	t.Run("Executes client_query dynamically", func(t *testing.T) {
+	t.Run("Executes client_query dynamically with default json format", func(t *testing.T) {
 		tmpDir := t.TempDir()
 		dbPath := createTestSqliteDb(t, tmpDir)
 
@@ -82,7 +82,6 @@ func TestUnitFuncsCall(t *testing.T) {
 			"relevance-fashion-dash-funnel",
 			"--profile", profile,
 			"--partitions", "store_id=1",
-			"--format", "json",
 		})
 
 		err := cmd.ExecuteContext(ctx)
@@ -91,6 +90,58 @@ func TestUnitFuncsCall(t *testing.T) {
 		out := outBuf.String()
 		require.Contains(t, out, `"results": {`)
 		require.Contains(t, out, `"rows": []`)
+	})
+
+	t.Run("Executes client_query with explicit table format", func(t *testing.T) {
+		tmpDir := t.TempDir()
+		dbPath := createTestSqliteDb(t, tmpDir)
+
+		tsStorage := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.Method == http.MethodGet {
+				http.ServeFile(w, r, dbPath)
+				return
+			}
+			w.WriteHeader(http.StatusOK)
+		}))
+		defer tsStorage.Close()
+
+		tsDecsuite := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusOK)
+			if strings.Contains(r.URL.Path, "/signed-url") || strings.Contains(r.URL.Path, "/model-signed-get") {
+				_, _ = w.Write([]byte(fmt.Sprintf(`{"urls":[{"name":"sqlite.bin","url":%q}]}`, tsStorage.URL)))
+			} else {
+				_, _ = w.Write([]byte(`{}`))
+			}
+		}))
+		defer tsDecsuite.Close()
+
+		ctx := cliconfig.WithConfigDir(t.Context(), tmpDir)
+		profile := "funcs-table-profile"
+		require.NoError(t, cliconfig.SaveConfig(profile, &cliconfig.Config{
+			DecsuiteUrl:    tsDecsuite.URL,
+			DefaultDataset: "ds-test",
+		}, ctx))
+
+		cmd := cmdcall.New(ctx)
+		cmd.PersistentFlags().String("profile", profile, "Profile")
+		cmd.PersistentFlags().String("format", "", "Format")
+
+		outBuf := new(bytes.Buffer)
+		cmd.SetOut(outBuf)
+		cmd.SetArgs([]string{
+			"relevance-fashion-dash-funnel",
+			"--profile", profile,
+			"--partitions", "store_id=1",
+			"--format", "table",
+		})
+
+		err := cmd.ExecuteContext(ctx)
+		require.NoError(t, err)
+
+		out := outBuf.String()
+		require.Contains(t, out, "success")
+		require.Contains(t, out, "Execution completed (use --format json for full output)")
 	})
 
 	t.Run("Executes client_infer dynamically", func(t *testing.T) {
