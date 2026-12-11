@@ -391,8 +391,9 @@ class TestIngest(unittest.TestCase):
         self.assertEqual(decompressed, raw_jsonl)
 
         headers = put_calls[0]["headers"]
-        self.assertIn("Content-Length", headers)
-        self.assertEqual(headers["Content-Length"], str(len(put_body)))
+        self.assertIn("Transfer-Encoding", headers)
+        self.assertEqual(headers["Transfer-Encoding"], "chunked")
+        self.assertNotIn("Content-Length", headers)
         self.assertNotIn("Content-Type", headers)
         self.assertNotIn("Content-Encoding", headers)
 
@@ -422,6 +423,231 @@ class TestIngest(unittest.TestCase):
         # None streams
         with self.assertRaises(I6ValidationError):
             client.ingest().upload(dataset="d", table="t", partitions={}, streams=None, format=Format.JSONL)  # type: ignore[arg-type]
+
+    def test_upload_streaming_gzip_over_real_http(self) -> None:
+        import http.server
+
+        received_put: Dict[str, Any] = {}
+        progress_events: List[Dict[str, Any]] = []
+
+        class FullServerHandler(http.server.BaseHTTPRequestHandler):
+            def do_POST(self) -> None:
+                if "get-url" in self.path:
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json")
+                    self.end_headers()
+                    resp = {
+                        "ingest_id": "ing-http-real",
+                        "uploads": [f"http://127.0.0.1:{self.server.server_port}/storage/put-target"],
+                    }
+                    self.wfile.write(json.dumps(resp).encode("utf-8"))
+
+            def do_PUT(self) -> None:
+                received_put["te"] = self.headers.get("Transfer-Encoding")
+                received_put["cl"] = self.headers.get("Content-Length")
+                received_put["ct"] = self.headers.get("Content-Type")
+                received_put["ce"] = self.headers.get("Content-Encoding")
+                chunks = []
+                while True:
+                    line = self.rfile.readline().strip()
+                    if not line:
+                        break
+                    chunk_len = int(line, 16)
+                    if chunk_len == 0:
+                        self.rfile.readline()
+                        break
+                    data = self.rfile.read(chunk_len)
+                    self.rfile.readline()
+                    chunks.append(data)
+                received_put["body"] = b"".join(chunks)
+                self.send_response(200)
+                self.end_headers()
+
+            def log_message(self, format: str, *args: Any) -> None:
+                pass
+
+        server = http.server.HTTPServer(("127.0.0.1", 0), FullServerHandler)
+        port = server.server_port
+        t = threading.Thread(target=server.serve_forever)
+        t.daemon = True
+        t.start()
+
+        try:
+            client = Sdk(SdkConfig(serv_urls={"decsuite": f"http://127.0.0.1:{port}"}))
+            raw_payload = b'{"event": "stream", "id": 100}\n' * 50
+            res = client.ingest().upload(
+                dataset="testds",
+                table="testtb",
+                partitions={"p": "1"},
+                streams=[io.BytesIO(raw_payload)],
+                format=Format.JSONL,
+                on_progress=progress_events.append,
+            )
+            self.assertEqual(res["ingest_id"], "ing-http-real")
+            self.assertEqual(res["count"], 1)
+
+            self.assertEqual(received_put.get("te"), "chunked")
+            self.assertIsNone(received_put.get("cl"))
+            self.assertIsNone(received_put.get("ct"))
+            self.assertIsNone(received_put.get("ce"))
+
+            decompressed = gzip.decompress(received_put["body"])
+            self.assertEqual(decompressed, raw_payload)
+
+            self.assertTrue(len(progress_events) >= 1)
+            last = progress_events[-1]
+            self.assertEqual(last["loaded"], len(raw_payload))
+            self.assertEqual(last["total"], len(raw_payload))
+            self.assertEqual(last["percent"], 100.0)
+            self.assertEqual(last["completed_streams"], 1)
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_upload_fixed_length_over_real_http_when_not_gzipped(self) -> None:
+        import http.server
+
+        received_put: Dict[str, Any] = {}
+
+        class FixedServerHandler(http.server.BaseHTTPRequestHandler):
+            def do_POST(self) -> None:
+                if "get-url" in self.path:
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json")
+                    self.end_headers()
+                    resp = {
+                        "ingest_id": "ing-fixed",
+                        "uploads": [f"http://127.0.0.1:{self.server.server_port}/storage/put-fixed"],
+                    }
+                    self.wfile.write(json.dumps(resp).encode("utf-8"))
+
+            def do_PUT(self) -> None:
+                received_put["te"] = self.headers.get("Transfer-Encoding")
+                cl_header = self.headers.get("Content-Length")
+                received_put["cl"] = cl_header
+                cl = int(cl_header) if cl_header else 0
+                received_put["body"] = self.rfile.read(cl)
+                self.send_response(200)
+                self.end_headers()
+
+            def log_message(self, format: str, *args: Any) -> None:
+                pass
+
+        server = http.server.HTTPServer(("127.0.0.1", 0), FixedServerHandler)
+        port = server.server_port
+        t = threading.Thread(target=server.serve_forever)
+        t.daemon = True
+        t.start()
+
+        try:
+            client = Sdk(SdkConfig(serv_urls={"decsuite": f"http://127.0.0.1:{port}"}))
+            payload = b"pre-compressed or raw data without in-flight gzip"
+            res = client.ingest().upload(
+                dataset="testds",
+                table="testtb",
+                partitions={"p": "1"},
+                streams=[payload],
+                format=Format.JSONL_GZIP,
+            )
+            self.assertEqual(res["ingest_id"], "ing-fixed")
+            self.assertIsNone(received_put.get("te"))
+            self.assertEqual(received_put.get("cl"), str(len(payload)))
+            self.assertEqual(received_put.get("body"), payload)
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_upload_chunked_over_real_http_when_unseekable(self) -> None:
+        import http.server
+
+        received_put: Dict[str, Any] = {}
+
+        class UnseekableServerHandler(http.server.BaseHTTPRequestHandler):
+            def do_POST(self) -> None:
+                if "get-url" in self.path:
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json")
+                    self.end_headers()
+                    resp = {
+                        "ingest_id": "ing-unseekable",
+                        "uploads": [f"http://127.0.0.1:{self.server.server_port}/storage/put-unseekable"],
+                    }
+                    self.wfile.write(json.dumps(resp).encode("utf-8"))
+
+            def do_PUT(self) -> None:
+                received_put["te"] = self.headers.get("Transfer-Encoding")
+                received_put["cl"] = self.headers.get("Content-Length")
+                chunks = []
+                while True:
+                    line = self.rfile.readline().strip()
+                    if not line:
+                        break
+                    chunk_len = int(line, 16)
+                    if chunk_len == 0:
+                        self.rfile.readline()
+                        break
+                    data = self.rfile.read(chunk_len)
+                    self.rfile.readline()
+                    chunks.append(data)
+                received_put["body"] = b"".join(chunks)
+                self.send_response(200)
+                self.end_headers()
+
+            def log_message(self, format: str, *args: Any) -> None:
+                pass
+
+        server = http.server.HTTPServer(("127.0.0.1", 0), UnseekableServerHandler)
+        port = server.server_port
+        t = threading.Thread(target=server.serve_forever)
+        t.daemon = True
+        t.start()
+
+        class UnseekableStream:
+            def __init__(self, data: bytes) -> None:
+                self._io = io.BytesIO(data)
+
+            def read(self, n: int = -1) -> bytes:
+                return self._io.read(n)
+
+        try:
+            client = Sdk(SdkConfig(serv_urls={"decsuite": f"http://127.0.0.1:{port}"}))
+            raw_data = b"unseekable stream bytes"
+            res = client.ingest().upload(
+                dataset="testds",
+                table="testtb",
+                partitions={"p": "1"},
+                streams=[UnseekableStream(raw_data)],  # type: ignore[list-item]
+                format=Format.JSONL_GZIP,
+            )
+            self.assertEqual(res["ingest_id"], "ing-unseekable")
+            self.assertEqual(received_put.get("te"), "chunked")
+            self.assertIsNone(received_put.get("cl"))
+            self.assertEqual(received_put.get("body"), raw_data)
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_gzip_stream_reader_incremental_reads(self) -> None:
+        from i6sdkpy.ingest.ingest import _GzipStreamReader
+
+        # Empty stream
+        reader_empty = _GzipStreamReader(io.BytesIO(b""))
+        empty_compressed = reader_empty.read()
+        self.assertEqual(gzip.decompress(empty_compressed), b"")
+
+        # Small incremental chunks
+        original = b"abcdefghijklmnopqrstuvwxyz0123456789\n" * 100
+        reader = _GzipStreamReader(io.BytesIO(original), chunk_size=32)
+        pieces = []
+        while True:
+            piece = reader.read(17)
+            if not piece:
+                break
+            pieces.append(piece)
+
+        compressed = b"".join(pieces)
+        self.assertEqual(gzip.decompress(compressed), original)
+        self.assertFalse(reader.seekable())
 
 
 if __name__ == "__main__":

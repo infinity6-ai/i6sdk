@@ -3,7 +3,7 @@
 ## `sdkpy`: Memory-Bounded Streaming Compression for Ingest Uploads
 
 ### Status
-Open / Backlog
+Resolved (Implemented via Option A: Chunked HTTP Streaming with `_GzipStreamReader` and `http.client`)
 
 ### Context & Current Behavior
 - **`sdkgo` Implementation**:

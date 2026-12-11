@@ -5,10 +5,14 @@ from __future__ import annotations
 import concurrent.futures
 from enum import Enum
 import gzip
+import http.client
 import io
 import os
+import ssl
 import threading
+import urllib.parse
 import urllib.request
+import zlib
 from typing import (
     TYPE_CHECKING,
     Any,
@@ -149,8 +153,81 @@ class ProgressStreamReader:
                     pass
         return chunk
 
-    def __len__(self) -> int:
-        return self._total_size
+    def close(self) -> None:
+        if hasattr(self._stream, "close"):
+            self._stream.close()
+
+    @property
+    def closed(self) -> bool:
+        return getattr(self._stream, "closed", False)
+
+    def seekable(self) -> bool:
+        return False
+
+
+class _GzipStreamReader:
+    """Wraps an uncompressed binary stream and yields gzip-compressed bytes in flight.
+
+    Employs zlib.compressobj(wbits=31) to stream standard RFC 1952 gzip data
+    in constant O(1) memory without buffering the complete stream in RAM.
+    """
+
+    def __init__(self, raw_stream: Any, chunk_size: int = 65536) -> None:
+        self._raw_stream = raw_stream
+        self._compressor = zlib.compressobj(wbits=31)
+        self._chunk_size = chunk_size
+        self._buffer = bytearray()
+        self._eof = False
+
+    def read(self, size: int = -1) -> bytes:
+        if size == -1:
+            chunks: List[bytes] = []
+            if self._buffer:
+                chunks.append(bytes(self._buffer))
+                self._buffer.clear()
+            while not self._eof:
+                chunk = self._raw_stream.read(self._chunk_size)
+                if not chunk:
+                    self._eof = True
+                    tail = self._compressor.flush()
+                    if tail:
+                        chunks.append(tail)
+                    break
+                compressed = self._compressor.compress(chunk)
+                if compressed:
+                    chunks.append(compressed)
+            return b"".join(chunks)
+
+        while len(self._buffer) < size and not self._eof:
+            chunk = self._raw_stream.read(self._chunk_size)
+            if not chunk:
+                self._eof = True
+                tail = self._compressor.flush()
+                if tail:
+                    self._buffer.extend(tail)
+                break
+            compressed = self._compressor.compress(chunk)
+            if compressed:
+                self._buffer.extend(compressed)
+
+        if not self._buffer:
+            return b""
+
+        take = min(size, len(self._buffer))
+        result = bytes(self._buffer[:take])
+        del self._buffer[:take]
+        return result
+
+    def close(self) -> None:
+        if hasattr(self._raw_stream, "close"):
+            self._raw_stream.close()
+
+    @property
+    def closed(self) -> bool:
+        return getattr(self._raw_stream, "closed", False)
+
+    def seekable(self) -> bool:
+        return False
 
 
 def _normalize_stream(item: Any) -> _NormalizedStream:
@@ -193,16 +270,6 @@ def _normalize_stream(item: Any) -> _NormalizedStream:
     return _NormalizedStream(
         stream_obj=stream_obj,
         size=calc_size,
-    )
-
-
-def _gzip_compress_stream(norm: _NormalizedStream) -> _NormalizedStream:
-    """Compresses a normalized stream into a gzip-compressed in-memory stream."""
-    raw_content = norm.stream_obj.read()
-    compressed_data = gzip.compress(raw_content)
-    return _NormalizedStream(
-        stream_obj=io.BytesIO(compressed_data),
-        size=len(compressed_data),
     )
 
 
@@ -305,9 +372,6 @@ class Ingest:
             _normalize_stream(it) for it in raw_items
         ]
 
-        if fmt.must_gzip:
-            normalized = [_gzip_compress_stream(s) for s in normalized]
-
         count = len(normalized)
         total_bytes_all = sum(s.size for s in normalized)
 
@@ -344,12 +408,15 @@ class Ingest:
                         if total_bytes_all > 0
                         else 100.0
                     )
+                    if pct > 100.0:
+                        pct = 100.0
+                    total_report = total_bytes_all if total_bytes_all > 0 else total_loaded
                     if progress_cb is not None:
                         try:
                             progress_cb({
                                 "loaded": total_loaded,
-                                "total": total_bytes_all if total_bytes_all > 0 else total_loaded,
-                                "percent": min(100.0, pct),
+                                "total": total_report,
+                                "percent": pct,
                                 "completed_streams": completed_streams_count,
                                 "total_streams": count,
                                 "stream_index": index,
@@ -373,12 +440,23 @@ class Ingest:
                 cancel_event=abort_trigger,
             )
 
-            headers = {
-                "Content-Length": str(item.size),
-            }
+            body_reader: Any
+            body_size: int = item.size
+
+            if fmt.must_gzip:
+                body_reader = _GzipStreamReader(reader)
+                body_size = 0
+            else:
+                body_reader = reader
+
+            headers: Dict[str, str] = {}
+            if body_size > 0:
+                headers["Content-Length"] = str(body_size)
+            else:
+                headers["Transfer-Encoding"] = "chunked"
 
             if config.fetcher is not None:
-                body_bytes = reader.read()
+                body_bytes = body_reader.read()
                 status, _, text = config.fetcher(
                     target_url,
                     "PUT",
@@ -392,29 +470,51 @@ class Ingest:
                         status=status,
                     )
             else:
-                req = urllib.request.Request(
-                    url=target_url,
-                    data=reader,
-                    headers=headers,
-                    method="PUT",
-                )
+                parts = urllib.parse.urlsplit(target_url)
+                target_path = parts.path + ("?" + parts.query if parts.query else "")
+
+                conn: Union[http.client.HTTPConnection, http.client.HTTPSConnection]
+                if parts.scheme == "https":
+                    ctx = ssl.create_default_context()
+                    conn = http.client.HTTPSConnection(
+                        parts.netloc, timeout=request_timeout, context=ctx
+                    )
+                else:
+                    conn = http.client.HTTPConnection(
+                        parts.netloc, timeout=request_timeout
+                    )
+
                 try:
-                    with urllib.request.urlopen(req, timeout=request_timeout) as resp:
-                        if not (200 <= resp.status < 300):
-                            raise I6ApiError(
-                                message=f"Upload PUT failed with HTTP {resp.status}",
-                                status=resp.status,
-                            )
+                    conn.request(
+                        "PUT",
+                        target_path,
+                        body=body_reader,
+                        headers=headers,
+                        encode_chunked=(body_size <= 0),
+                    )
+                    resp = conn.getresponse()
+                    if not (200 <= resp.status < 300):
+                        resp_text = resp.read().decode("utf-8", errors="replace")
+                        raise I6ApiError(
+                            message=f"Upload PUT failed with HTTP {resp.status}: {resp_text}",
+                            status=resp.status,
+                        )
                 except I6ValidationError:
                     raise
                 except Exception as e:
                     if abort_trigger is not None and getattr(abort_trigger, "is_set", lambda: False)():
                         raise I6ValidationError("Upload aborted by caller") from e
                     raise I6ApiError(message=f"Upload failed: {e}") from e
+                finally:
+                    try:
+                        conn.close()
+                    except Exception:
+                        pass
 
             with lock:
                 completed_streams_count += 1
-            on_chunk_progress(item.size)
+            final_bytes = item.size if item.size > 0 else bytes_transferred_per_stream[index]
+            on_chunk_progress(final_bytes)
 
         workers = max(1, count)
         with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as executor:
