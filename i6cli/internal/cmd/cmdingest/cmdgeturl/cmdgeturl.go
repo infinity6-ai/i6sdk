@@ -85,11 +85,8 @@ func New(ctx context.Context) *cobra.Command {
 				return err
 			}
 
-			ingestFormat := ingest.FormatJsonlGzip
-			if dataFormatFlag != "" {
-				ingestFormat = ingest.Format(strings.ToLower(dataFormatFlag))
-				ingestFormat.Check()
-			}
+			ingestFormat := ingest.Format(strings.ToLower(dataFormatFlag))
+			ingestFormat.Check()
 
 			res, err := cli.Ingest().GetUrl(c, targetDataset, targetTable, partitionsMap, amount, ingestFormat)
 			if err != nil {
@@ -133,7 +130,8 @@ func New(ctx context.Context) *cobra.Command {
 
 	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier")
 	cmd.Flags().StringVar(&partitionsFlag, "partitions", "", "Partition key=value pairs (comma-separated)")
-	cmd.Flags().StringVar(&dataFormatFlag, "data-format", string(ingest.FormatJsonlGzip), "Data format for upload URLs (jsonl, jsonlgz)")
+	cmd.Flags().StringVar(&dataFormatFlag, "data-format", "", "Data format for upload URLs (jsonl, jsonlgz)")
+	_ = cmd.MarkFlagRequired("data-format")
 	cmd.Flags().IntVar(&amount, "amount", 1, "Number of signed upload URLs to generate")
 
 	return cmd

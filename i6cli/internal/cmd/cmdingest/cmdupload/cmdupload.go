@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/dustin/go-humanize"
+	"github.com/infinity6-ai/execllel/must"
 	"github.com/infinity6-ai/gox/commonz/logz"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/clipartitions"
@@ -125,23 +126,8 @@ Renders an interactive terminal progress bar to stderr with non-interactive fall
 				}
 			}
 
-			var ingestFormat ingest.Format
-			if dataFormatFlag != "" {
-				ingestFormat = ingest.Format(strings.ToLower(dataFormatFlag))
-				ingestFormat.Check()
-			} else {
-				for _, path := range matchedFiles {
-					fmtForFile, err := detectFileFormat(path)
-					if err != nil {
-						return exitcode.Wrap(exitcode.Usage, err)
-					}
-					if ingestFormat == "" {
-						ingestFormat = fmtForFile
-					} else if ingestFormat != fmtForFile {
-						return exitcode.New(exitcode.Usage, fmt.Sprintf("conflicting data formats detected in batch (%s vs %s): use --data-format or upload files separately", ingestFormat, fmtForFile))
-					}
-				}
-			}
+			ingestFormat := ingest.Format(strings.ToLower(dataFormatFlag))
+			ingestFormat.Check()
 
 			var streams []ingest.StreamItem
 			var totalBytes int64
@@ -255,20 +241,10 @@ Renders an interactive terminal progress bar to stderr with non-interactive fall
 	cmd.Flags().StringArrayVar(&partitionsFlags, "partitions", nil, "Partition 'k=v&x=y' pairs (repeatable, or I6_CLI_PARTITIONS)")
 	cmd.Flags().StringVar(&partitionsJsonFlag, "partitions-json", "", "Partition key-values as JSON string or @filepath")
 	cmd.Flags().StringVar(&ingestIdOut, "ingest-id-out", "", "File path to write the assigned Ingest ID (or '-' for raw stdout)")
-	cmd.Flags().StringVar(&dataFormatFlag, "data-format", "", "Ingestion data format (jsonl, jsonlgz). If omitted, inferred from file extension")
+	cmd.Flags().StringVar(&dataFormatFlag, "data-format", "", "Ingestion data format (jsonl, jsonlgz)")
+	must.Must(cmd.MarkFlagRequired("data-format"))
 	cmd.Flags().IntVar(&workers, "workers", 4, "Number of concurrent upload workers")
 	cmd.Flags().DurationVar(&timeout, "timeout", 10*time.Minute, "Upload timeout duration")
 
 	return cmd
-}
-
-func detectFileFormat(path string) (ingest.Format, error) {
-	lower := strings.ToLower(path)
-	if strings.HasSuffix(lower, ".jsonl.gz") || strings.HasSuffix(lower, ".ndjson.gz") || strings.HasSuffix(lower, ".json.gz") || strings.HasSuffix(lower, ".gz") || strings.HasSuffix(lower, ".gzip") || strings.HasSuffix(lower, ".jsonlgz") {
-		return ingest.FormatJsonlGzip, nil
-	}
-	if strings.HasSuffix(lower, ".jsonl") || strings.HasSuffix(lower, ".ndjson") || strings.HasSuffix(lower, ".json") {
-		return ingest.FormatJsonl, nil
-	}
-	return "", fmt.Errorf("unable to detect data format from file %q: use --data-format flag (jsonl or jsonlgz)", path)
 }

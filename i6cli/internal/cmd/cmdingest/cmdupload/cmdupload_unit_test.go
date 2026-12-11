@@ -64,6 +64,7 @@ func TestUnitCmdUpload(t *testing.T) {
 		cmd.SetArgs([]string{
 			"--table", "relevance-fashion-catalog",
 			"--profile", profile,
+			"--data-format", "jsonl",
 			f1, f2,
 		})
 
@@ -102,6 +103,7 @@ func TestUnitCmdUpload(t *testing.T) {
 			"--table", "relevance-fashion-catalog",
 			"--ingest-id-out", outIdFile,
 			"--profile", profile,
+			"--data-format", "jsonl",
 			f1,
 		})
 
@@ -136,6 +138,7 @@ func TestUnitCmdUpload(t *testing.T) {
 			"--table", "relevance-fashion-catalog",
 			"--ingest-id-out", "-",
 			"--profile", profile,
+			"--data-format", "jsonl",
 			f1,
 		})
 
@@ -144,18 +147,13 @@ func TestUnitCmdUpload(t *testing.T) {
 		require.Equal(t, "ing_test_123\n", outBuf.String())
 	})
 
-	t.Run("Fails when file format cannot be detected and --data-format is omitted", func(t *testing.T) {
+	t.Run("Fails when --data-format is omitted", func(t *testing.T) {
 		tmpDir := t.TempDir()
-		fUnknown := filepath.Join(tmpDir, "data.unknownext")
-		require.NoError(t, os.WriteFile(fUnknown, []byte(`{"a": 1}`), 0644))
+		f := filepath.Join(tmpDir, "data.jsonl")
+		require.NoError(t, os.WriteFile(f, []byte(`{"a": 1}`), 0644))
 
 		ctx := cliconfig.WithConfigDir(t.Context(), tmpDir)
-		profile := "upload-unknown-ext"
-		require.NoError(t, cliconfig.SaveConfig(profile, &cliconfig.Config{
-			UserzUrl:       srv.URL,
-			DecsuiteUrl:    srv.URL,
-			DefaultDataset: "ds-upload-test",
-		}, ctx))
+		profile := "upload-no-fmt"
 
 		cmd := cmdupload.New(ctx)
 		cmd.PersistentFlags().String("profile", profile, "Profile")
@@ -164,16 +162,15 @@ func TestUnitCmdUpload(t *testing.T) {
 		cmd.SetArgs([]string{
 			"--table", "relevance-fashion-catalog",
 			"--profile", profile,
-			fUnknown,
+			f,
 		})
 
 		err := cmd.ExecuteContext(ctx)
 		require.Error(t, err)
-		require.Contains(t, err.Error(), "unable to detect data format")
-		require.Contains(t, err.Error(), "--data-format")
+		require.Contains(t, err.Error(), `required flag(s) "data-format" not set`)
 	})
 
-	t.Run("Succeeds with unknown extension when --data-format is explicitly specified", func(t *testing.T) {
+	t.Run("Succeeds when --data-format jsonl is explicitly specified", func(t *testing.T) {
 		tmpDir := t.TempDir()
 		fUnknown := filepath.Join(tmpDir, "data.unknownext")
 		require.NoError(t, os.WriteFile(fUnknown, []byte(`{"a": 1}`), 0644))
@@ -228,36 +225,6 @@ func TestUnitCmdUpload(t *testing.T) {
 		require.PanicsWithValue(t, `ingest: unknown format "parquet"`, func() {
 			_ = cmd.ExecuteContext(ctx)
 		})
-	})
-
-	t.Run("Fails when batch contains conflicting file formats without --data-format", func(t *testing.T) {
-		tmpDir := t.TempDir()
-		fPlain := filepath.Join(tmpDir, "file.jsonl")
-		fGz := filepath.Join(tmpDir, "file.jsonl.gz")
-		require.NoError(t, os.WriteFile(fPlain, []byte(`{"a": 1}`), 0644))
-		require.NoError(t, os.WriteFile(fGz, []byte(`{"b": 2}`), 0644))
-
-		ctx := cliconfig.WithConfigDir(t.Context(), tmpDir)
-		profile := "upload-conflict-fmt"
-		require.NoError(t, cliconfig.SaveConfig(profile, &cliconfig.Config{
-			UserzUrl:       srv.URL,
-			DecsuiteUrl:    srv.URL,
-			DefaultDataset: "ds-upload-test",
-		}, ctx))
-
-		cmd := cmdupload.New(ctx)
-		cmd.PersistentFlags().String("profile", profile, "Profile")
-		cmd.PersistentFlags().String("format", "", "Format")
-
-		cmd.SetArgs([]string{
-			"--table", "relevance-fashion-catalog",
-			"--profile", profile,
-			fPlain, fGz,
-		})
-
-		err := cmd.ExecuteContext(ctx)
-		require.Error(t, err)
-		require.Contains(t, err.Error(), "conflicting data formats detected in batch")
 	})
 
 	t.Run("Succeeds when --data-format jsonlgz is specified", func(t *testing.T) {

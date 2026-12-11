@@ -5,6 +5,7 @@ go 1.26.1
 require (
 	github.com/dustin/go-humanize v1.1.0
 	github.com/google/uuid v1.6.0
+	github.com/infinity6-ai/execllel v0.0.21
 	github.com/infinity6-ai/gox/commonz v0.0.101
 	github.com/infinity6-ai/gox/fsz v0.0.101
 	github.com/infinity6-ai/gox/httpz v0.0.101

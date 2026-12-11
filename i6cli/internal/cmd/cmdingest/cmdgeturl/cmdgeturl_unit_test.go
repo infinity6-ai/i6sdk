@@ -49,6 +49,7 @@ func TestUnitCmdGetUrl(t *testing.T) {
 		cmd.SetArgs([]string{
 			"relevance-fashion-catalog",
 			"--profile", profile,
+			"--data-format", "jsonlgz",
 			"--amount", "2",
 		})
 
@@ -59,5 +60,24 @@ func TestUnitCmdGetUrl(t *testing.T) {
 		require.Contains(t, out, "ing_url_test_456")
 		require.Contains(t, out, "https://storage.googleapis.com/test-bucket/put/1")
 		require.Contains(t, out, "https://storage.googleapis.com/test-bucket/put/2")
+	})
+
+	t.Run("Fails when --data-format is omitted", func(t *testing.T) {
+		ctx := cliconfig.WithConfigDir(t.Context(), t.TempDir())
+		profile := "geturl-no-fmt"
+
+		cmd := cmdgeturl.New(ctx)
+		cmd.PersistentFlags().String("profile", profile, "Profile")
+		cmd.PersistentFlags().String("format", "", "Format")
+
+		cmd.SetArgs([]string{
+			"relevance-fashion-catalog",
+			"--profile", profile,
+			"--amount", "1",
+		})
+
+		err := cmd.ExecuteContext(ctx)
+		require.Error(t, err)
+		require.Contains(t, err.Error(), `required flag(s) "data-format" not set`)
 	})
 }

@@ -25,7 +25,7 @@ type ReqPayload struct {
 	// Number of presigned upload URLs to generate.
 	Amount int `json:"amount"`
 	// Format of the files being uploaded into the lake.
-	Format string `json:"format,omitempty"`
+	Format string `json:"format"`
 }
 
 type Req struct {
