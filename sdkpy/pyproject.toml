@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "i6sdkpy"
-version = "0.0.0.dev0"
+version = "0.0.56"
 description = "Official Infinity6 Python SDK"
 readme = "README.md"
 requires-python = ">=3.10"
