@@ -1,6 +1,7 @@
 package dashnav
 
 import (
+	"fmt"
 	"reflect"
 
 	"github.com/infinity6-ai/gox/schemaz/navz"
@@ -43,6 +44,9 @@ func GetParams(fn sdkfuncz.Func) any {
 	if s == nil {
 		return nil
 	}
+	if s.Object != nil && s.Field != nil {
+		panic("dashnav: params schema cannot be both Object and Field")
+	}
 	if s.Object != nil {
 		obj := s.Object(true)
 		if obj == nil {
@@ -60,12 +64,15 @@ func GetParams(fn sdkfuncz.Func) any {
 	if s.Field != nil {
 		if f := s.Field(); f != nil {
 			rv := reflect.ValueOf(f)
-			return rv.Elem().Interface()
+			if rv.Kind() == reflect.Pointer && !rv.IsNil() {
+				return rv.Elem().Interface()
+			}
+			return f
 		}
+		return nil
 	}
-	return nil
+	panic(fmt.Sprintf("dashnav: params schema must have Object or Field, got %s", s.Type()))
 }
-
 // GetDashName resolves the named query identifier for an analytical function.
 func GetDashName(fn sdkfuncz.Func) string {
 	return fn.SdkFuncSpec().Id
