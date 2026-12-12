@@ -4,7 +4,6 @@ import (
 	"reflect"
 
 	"github.com/infinity6-ai/gox/schemaz/navz"
-	"github.com/infinity6-ai/gox/schemaz/schemaz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
 )
@@ -40,7 +39,31 @@ func GetPartitions(fn sdkfuncz.Func) map[string]string {
 
 // GetParams extracts dynamic parameter arguments from an analytical function.
 func GetParams(fn sdkfuncz.Func) any {
-	return extractParams(navz.Nav(fn.SdkFuncDataRefs().Input, "params"))
+	s := navz.Nav(fn.SdkFuncDataRefs().Input, "params")
+	if s == nil {
+		return nil
+	}
+	if s.Object != nil {
+		obj := s.Object(true)
+		if obj == nil {
+			return nil
+		}
+		m := make(map[string]any, len(obj))
+		for k, child := range obj {
+			f := child.Field()
+			rv := reflect.ValueOf(f)
+			v := rv.Elem().Interface()
+			m[k] = v
+		}
+		return m
+	}
+	if s.Field != nil {
+		if f := s.Field(); f != nil {
+			rv := reflect.ValueOf(f)
+			return rv.Elem().Interface()
+		}
+	}
+	return nil
 }
 
 // GetDashName resolves the named query identifier for an analytical function.
@@ -51,38 +74,4 @@ func GetDashName(fn sdkfuncz.Func) string {
 // GetTable resolves the analytical table name or path for an analytical function.
 func GetTable(fn sdkfuncz.Func) string {
 	return fn.SdkFuncSpec().Table
-}
-
-func extractParams(s *schemaz.Schema) any {
-	if s == nil {
-		return nil
-	}
-	if s.Field != nil {
-		f := s.Field()
-		if f == nil {
-			return nil
-		}
-		rv := reflect.ValueOf(f)
-		if rv.Kind() == reflect.Pointer {
-			if rv.IsNil() {
-				return nil
-			}
-			return rv.Elem().Interface()
-		}
-		return f
-	}
-	if s.Object != nil {
-		obj := s.Object(true)
-		if obj == nil {
-			return nil
-		}
-		m := make(map[string]any, len(obj))
-		for k, child := range obj {
-			if val := extractParams(child); val != nil {
-				m[k] = val
-			}
-		}
-		return m
-	}
-	return nil
 }
