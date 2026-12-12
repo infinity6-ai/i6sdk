@@ -1,10 +1,8 @@
 package dashnav
 
 import (
-	"fmt"
 	"reflect"
 
-	"github.com/infinity6-ai/gox/commonz/validation/checked"
 	"github.com/infinity6-ai/gox/schemaz/navz"
 	"github.com/infinity6-ai/gox/schemaz/schemaz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
@@ -12,117 +10,61 @@ import (
 )
 
 // GetDataset retrieves the lakedsz.Dataset from an analytical function's schema data refs.
-func GetDataset(fn sdkfuncz.Func) (lakedsz.Dataset, error) {
+func GetDataset(fn sdkfuncz.Func) lakedsz.Dataset {
 	if fn == nil {
-		return lakedsz.Dataset{}, fmt.Errorf("dashnav: fn cannot be nil")
+		return lakedsz.Dataset{}
 	}
 	refs := fn.SdkFuncDataRefs()
 	if refs == nil || refs.Input == nil {
-		return lakedsz.Dataset{}, fmt.Errorf("dashnav: refs.Input is nil")
+		return lakedsz.Dataset{}
 	}
-
 	field := navz.GetField(refs.Input, "dataset")
 	if field == nil {
-		return lakedsz.Dataset{}, fmt.Errorf("dashnav: dataset field not found in schema")
+		return lakedsz.Dataset{}
 	}
-
-	switch v := field.(type) {
-	case *lakedsz.Dataset:
-		if v == nil {
-			return lakedsz.Dataset{}, fmt.Errorf("dashnav: dataset pointer is nil")
-		}
-		if v.String() == "" {
-			return lakedsz.Dataset{}, fmt.Errorf("dashnav: dataset is empty")
-		}
-		return *v, nil
-	case interface{ String() string }:
-		str := v.String()
-		if str == "" {
-			return lakedsz.Dataset{}, fmt.Errorf("dashnav: dataset is empty")
-		}
-		var ds lakedsz.Dataset
-		if err := checked.Set(&ds, str); err != nil {
-			return lakedsz.Dataset{}, fmt.Errorf("dashnav: invalid dataset %q: %w", str, err)
-		}
-		return ds, nil
-	default:
-		str := fmt.Sprint(field)
-		if str == "" || str == "<nil>" {
-			return lakedsz.Dataset{}, fmt.Errorf("dashnav: dataset is empty")
-		}
-		var ds lakedsz.Dataset
-		if err := checked.Set(&ds, str); err != nil {
-			return lakedsz.Dataset{}, fmt.Errorf("dashnav: invalid dataset %q: %w", str, err)
-		}
-		return ds, nil
-	}
+	return *field.(*lakedsz.Dataset)
 }
 
-// SetDataset assigns the lakedsz.Dataset on an analytical function's schema data refs,
-// automatically allocating required intermediate request envelopes.
-func SetDataset(fn sdkfuncz.Func, ds lakedsz.Dataset) (err error) {
-	if fn == nil {
-		return fmt.Errorf("dashnav: fn cannot be nil")
-	}
-	refs := fn.SdkFuncDataRefs()
-	if refs == nil || refs.Input == nil {
-		return fmt.Errorf("dashnav: refs.Input is nil")
-	}
-
-	defer func() {
-		if r := recover(); r != nil {
-			err = fmt.Errorf("dashnav: failed to set dataset: %v", r)
-		}
-	}()
-
-	navz.SetField(refs.Input, ds, "dataset")
-	return nil
+// SetDataset assigns the lakedsz.Dataset into the function's schema data refs,
+// automatically allocating required request envelopes.
+func SetDataset(fn sdkfuncz.Func, ds lakedsz.Dataset) {
+	navz.SetField(fn.SdkFuncDataRefs().Input, ds, "dataset")
 }
 
 // GetPartitions extracts the partition key-value map from an analytical function.
-func GetPartitions(fn sdkfuncz.Func) (map[string]string, error) {
+func GetPartitions(fn sdkfuncz.Func) map[string]string {
 	if fn == nil {
-		return nil, fmt.Errorf("dashnav: fn cannot be nil")
+		return nil
 	}
 	refs := fn.SdkFuncDataRefs()
 	if refs == nil || refs.Partitions == nil || refs.Partitions.Object == nil {
-		return nil, nil
+		return nil
 	}
 	obj := refs.Partitions.Object(true)
 	if obj == nil {
-		return nil, nil
+		return nil
 	}
 	res := make(map[string]string, len(obj))
 	for k := range obj {
-		f := navz.GetField(refs.Partitions, k)
-		if f != nil {
+		if f := navz.GetField(refs.Partitions, k); f != nil {
 			if strPtr, ok := f.(*string); ok && strPtr != nil && *strPtr != "" {
 				res[k] = *strPtr
-			} else {
-				str := fmt.Sprint(f)
-				if str != "" && str != "<nil>" {
-					res[k] = str
-				}
 			}
 		}
 	}
-	return res, nil
+	return res
 }
 
 // GetParams extracts dynamic parameter arguments from an analytical function.
-func GetParams(fn sdkfuncz.Func) (any, error) {
+func GetParams(fn sdkfuncz.Func) any {
 	if fn == nil {
-		return nil, fmt.Errorf("dashnav: fn cannot be nil")
+		return nil
 	}
 	refs := fn.SdkFuncDataRefs()
 	if refs == nil || refs.Input == nil {
-		return nil, nil
+		return nil
 	}
-	paramsSchema := navz.Nav(refs.Input, "params")
-	if paramsSchema == nil {
-		return nil, nil
-	}
-	return extractParams(paramsSchema), nil
+	return extractParams(navz.Nav(refs.Input, "params"))
 }
 
 // GetDashName resolves the named query identifier for an analytical function.
@@ -135,9 +77,8 @@ func GetDashName(fn sdkfuncz.Func) string {
 		refs := fn.SdkFuncDataRefs()
 		if refs != nil && refs.Input != nil {
 			if f := navz.GetField(refs.Input, "dash_name"); f != nil {
-				str := fmt.Sprint(f)
-				if str != "" && str != "<nil>" {
-					return str
+				if strPtr, ok := f.(*string); ok && strPtr != nil && *strPtr != "" {
+					return *strPtr
 				}
 			}
 		}

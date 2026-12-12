@@ -77,9 +77,9 @@ func (c *Client) PocExecute(ctx context.Context, fn sdkfuncz.Func) (int, error) 
 	}
 
 	// 1. Extract dataset using dashnav
-	dataset, err := dashnav.GetDataset(fn)
-	if err != nil {
-		return 400, fmt.Errorf("dash: %w", err)
+	dataset := dashnav.GetDataset(fn)
+	if dataset.String() == "" {
+		return 400, fmt.Errorf("dash: dataset is required")
 	}
 
 	// 2. Resolve dash query name and table
@@ -87,8 +87,8 @@ func (c *Client) PocExecute(ctx context.Context, fn sdkfuncz.Func) (int, error) 
 	table := dashnav.GetTable(fn)
 
 	// 3. Extract partitions and parameters
-	partitions, _ := dashnav.GetPartitions(fn)
-	params, _ := dashnav.GetParams(fn)
+	partitions := dashnav.GetPartitions(fn)
+	params := dashnav.GetParams(fn)
 
 	if c.dbProvider == nil {
 		return 500, fmt.Errorf("dash: DBProvider is not configured")

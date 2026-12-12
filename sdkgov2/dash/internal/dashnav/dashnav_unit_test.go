@@ -34,8 +34,7 @@ func TestUnitDashNavAllRegisteredDashFuncs(t *testing.T) {
 			instance := reflect.New(fnType).Interface().(sdkfuncz.Func)
 
 			// 2. Set dataset using dashnav
-			err := dashnav.SetDataset(instance, targetDs)
-			require.NoError(t, err)
+			dashnav.SetDataset(instance, targetDs)
 
 			// 3. Format to JSON
 			rawJSON, err := json.Marshal(instance)
@@ -48,8 +47,7 @@ func TestUnitDashNavAllRegisteredDashFuncs(t *testing.T) {
 			require.NoError(t, err)
 
 			// 5. Verify GetDataset retrieves "test-dataset" from the reloaded instance
-			gotDs, err := dashnav.GetDataset(reloaded)
-			require.NoError(t, err)
+			gotDs := dashnav.GetDataset(reloaded)
 			require.Equal(t, targetDs, gotDs)
 
 			// 6. Verify DashName and Table
@@ -80,20 +78,17 @@ func TestUnitDashNavRelevanceFashionFunnelDetailed(t *testing.T) {
 	}
 
 	t.Run("GetDataset returns correct dataset", func(t *testing.T) {
-		ds, err := dashnav.GetDataset(fn)
-		require.NoError(t, err)
+		ds := dashnav.GetDataset(fn)
 		require.Equal(t, targetDs, ds)
 	})
 
 	t.Run("GetPartitions returns store_id", func(t *testing.T) {
-		partitions, err := dashnav.GetPartitions(fn)
-		require.NoError(t, err)
+		partitions := dashnav.GetPartitions(fn)
 		require.Equal(t, "store_abc", partitions["store_id"])
 	})
 
 	t.Run("GetParams returns min and max year months", func(t *testing.T) {
-		params, err := dashnav.GetParams(fn)
-		require.NoError(t, err)
+		params := dashnav.GetParams(fn)
 		m, ok := params.(map[string]any)
 		require.True(t, ok)
 		require.Equal(t, "2026-01", m["min_year_month"])
