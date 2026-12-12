@@ -74,33 +74,28 @@ func (c *Client) PocExecute(ctx context.Context, fn sdkfuncz.Func) (int, error) 
 		panic(fmt.Sprintf("dash: expected SdkFuncSpec.Typ to be %q, got %q", sdkfuncz.TypClientQuery, spec.Typ))
 	}
 
-	rawFn, err := json.Marshal(fn)
-	if err != nil {
-		return 400, fmt.Errorf("dash: failed to marshal sdkfunc request: %w", err)
+	refs := fn.SdkFuncDataRefs()
+	if refs == nil {
+		return 400, fmt.Errorf("dash: sdkfunc data refs is nil")
 	}
 
-	var envelope struct {
-		Req struct {
-			Input struct {
-				Dataset  string `json:"dataset"`
-				DashName string `json:"dash_name"`
-				Params   any    `json:"params"`
-			} `json:"input"`
-			Partitions map[string]string `json:"partitions"`
-		} `json:"req"`
-	}
-	if err := json.Unmarshal(rawFn, &envelope); err != nil {
-		return 400, fmt.Errorf("dash: failed to parse sdkfunc request envelope: %w", err)
+	// 1. Extract dataset directly from schema data refs (zero JSON request parsing)
+	dataset := GetString(refs.Input, "dataset")
+	if dataset == "" {
+		return 400, fmt.Errorf("dash: dataset is required")
 	}
 
+	// 2. Resolve dash query name
 	dashName := spec.Id
-	if spec.Id == "dash-query" && envelope.Req.Input.DashName != "" {
-		dashName = envelope.Req.Input.DashName
+	if spec.Id == "dash-query" {
+		if customName := GetString(refs.Input, "dash_name"); customName != "" {
+			dashName = customName
+		}
 	}
 
-	dataset := envelope.Req.Input.Dataset
 	table := spec.Table
-	partitions := envelope.Req.Partitions
+	partitions := ExtractPartitions(refs.Partitions)
+	params := ExtractParams(Nav(refs.Input, "params"))
 
 	if c.dbProvider == nil {
 		return 500, fmt.Errorf("dash: DBProvider is not configured")
@@ -111,7 +106,7 @@ func (c *Client) PocExecute(ctx context.Context, fn sdkfuncz.Func) (int, error) 
 		return 500, fmt.Errorf("dash: failed to resolve sqlite database: %w", err)
 	}
 
-	rawRet, err := sqliteExec(ctx, db, dashName, envelope.Req.Input.Params)
+	rawRet, err := sqliteExec(ctx, db, dashName, params)
 	if err != nil {
 		return 500, err
 	}
