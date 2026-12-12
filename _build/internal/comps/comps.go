@@ -12,7 +12,7 @@ type Comp struct {
 	Deps []string
 }
 
-// registry defines all 14 components in topological dependency order.
+// registry defines all 15 components in topological dependency order.
 var registry = []Comp{
 	{Name: "versionz"},
 	{Name: "sdkcorez", Deps: []string{"versionz"}},
@@ -24,6 +24,7 @@ var registry = []Comp{
 	{Name: "sdkspecz", Deps: []string{"apidatasetz", "apiingestz", "apipipez", "apitfz", "apiuserz", "sdkcorez", "versionz"}},
 	{Name: "forgez", Deps: []string{"sdkspecz", "apidatasetz", "apiuserz", "sdkcorez", "versionz"}},
 	{Name: "sdkgo", Deps: []string{"sdkspecz", "sdkcorez", "apidatasetz", "apiingestz", "apitfz", "apiuserz", "versionz"}},
+	{Name: "sdkgov2", Deps: []string{"sdkspecz", "sdkcorez", "apidatasetz", "apiingestz", "apitfz", "apiuserz", "versionz"}},
 	{Name: "i6cli", Deps: []string{"sdkgo", "forgez", "sdkspecz", "sdkcorez", "apidatasetz", "apiingestz", "apipipez", "apitfz", "apiuserz", "versionz"}},
 	{Name: "sdkweb", Deps: []string{"forgez", "sdkspecz", "versionz"}},
 	{Name: "sdkpy", Deps: []string{"forgez", "sdkspecz", "versionz"}},

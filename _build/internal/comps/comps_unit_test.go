@@ -38,13 +38,13 @@ func TestUnitCompsRegistry(t *testing.T) {
 	}
 
 	all := All()
-	require.Len(t, all, 14, "expected exactly 14 components")
+	require.Len(t, all, 15, "expected exactly 15 components")
 
 	names := Names()
-	require.Len(t, names, 14)
+	require.Len(t, names, 15)
 	require.Equal(t, "versionz", names[0])
 	require.Equal(t, "sdkcorez", names[1])
-	require.Equal(t, "sdkdocs", names[13])
+	require.Equal(t, "sdkdocs", names[14])
 
 	t.Run("Finds versionz component", func(t *testing.T) {
 		check(t, testScenario{
@@ -216,7 +216,7 @@ func TestUnitCompsValidateGraph(t *testing.T) {
 func TestUnitCompsValidateDirs(t *testing.T) {
 	root := repoRoot(t)
 
-	t.Run("All 14 registered components have valid directories with go.mod", func(t *testing.T) {
+	t.Run("All 15 registered components have valid directories with go.mod", func(t *testing.T) {
 		err := ValidateDirs(root, All())
 		require.NoError(t, err)
 	})

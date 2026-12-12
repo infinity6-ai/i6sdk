@@ -144,9 +144,9 @@ func ReleaseCodegenClean(r *execllel.Runner, repoDir string) error {
 
 // ReleaseLocal executes the complete local release lifecycle offline:
 // 1. Pre-flight check (clean working tree, synced upstream, tag check, no private deps).
-// 2. Topological Codegen across all 14 components.
+// 2. Topological Codegen across all 15 components.
 // 3. Post-codegen cleanliness gate (asserts working tree did not change).
-// 4. Topological local release across all 14 components (updates go.mod deps, tests, commits, and tags).
+// 4. Topological local release across all 15 components (updates go.mod deps, tests, commits, and tags).
 // 5. Root release (updates root go.mod, tidies under LocalGitEnv, commits, and tags root).
 func ReleaseLocal(r *execllel.Runner, repoDir string, version string, dryRun bool) error {
 	if repoDir == "" {

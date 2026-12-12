@@ -14,7 +14,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/_build/internal/versioninc"
 )
 
-// ReleasePush atomically pushes branch HEAD and all 15 tags (14 components + 1 root).
+// ReleasePush atomically pushes branch HEAD and all 16 tags (15 components + 1 root).
 func ReleasePush(r *execllel.Runner, repoDir string, version string) error {
 	if repoDir == "" {
 		repoDir = "."

@@ -8,7 +8,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/_build/internal/comps"
 )
 
-// Dispatch executes a command across all 14 component directories in topological DAG order.
+// Dispatch executes a command across all 15 component directories in topological DAG order.
 func Dispatch(r *execllel.Runner, repoDir string, args []string) {
 	if repoDir == "" {
 		repoDir = "."
