@@ -3,9 +3,9 @@ package dash
 import (
 	"context"
 	"database/sql"
-	"encoding/json"
 	"fmt"
 
+	"github.com/infinity6-ai/gox/commonz/jsonz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/dash/internal/dashnav"
 	_ "modernc.org/sqlite"
@@ -105,17 +105,7 @@ func (c *Client) PocExecute(ctx context.Context, fn sdkfuncz.Func) (int, error) 
 		return 200, nil
 	}
 
-	wrapper := map[string]any{
-		"resp": map[string]json.RawMessage{
-			"output": rawRet,
-		},
-	}
-	wrappedBytes, err := json.Marshal(wrapper)
-	if err != nil {
-		return 500, fmt.Errorf("dash: failed to marshal response wrapper: %w", err)
-	}
-
-	if err := json.Unmarshal(wrappedBytes, fn); err != nil {
+	if _, err := jsonz.Parse(rawRet, fn.SdkFuncDataRefs().Output); err != nil {
 		return 500, fmt.Errorf("dash: failed to populate sdkfunc response: %w", err)
 	}
 
