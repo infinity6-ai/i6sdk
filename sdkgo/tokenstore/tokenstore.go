@@ -2,8 +2,6 @@ package tokenstore
 
 import (
 	"context"
-	"strings"
-	"sync"
 )
 
 // Store defines the persistence interface for authentication tokens.
@@ -14,63 +12,4 @@ type Store interface {
 	DeletePrefix(ctx context.Context, prefix string) error
 	ListPrefix(ctx context.Context, prefix string) (map[string]string, error)
 	Close() error
-}
-
-type memoryStore struct {
-	mu   sync.RWMutex
-	data map[string]string
-}
-
-// NewMemory returns a thread-safe in-memory token store.
-func NewMemory() Store {
-	return &memoryStore{
-		data: make(map[string]string),
-	}
-}
-
-func (m *memoryStore) Get(_ context.Context, key string) (string, error) {
-	m.mu.RLock()
-	defer m.mu.RUnlock()
-	return m.data[key], nil
-}
-
-func (m *memoryStore) Set(_ context.Context, key string, value string) error {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	m.data[key] = value
-	return nil
-}
-
-func (m *memoryStore) Delete(_ context.Context, key string) error {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	delete(m.data, key)
-	return nil
-}
-
-func (m *memoryStore) DeletePrefix(_ context.Context, prefix string) error {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	for k := range m.data {
-		if strings.HasPrefix(k, prefix) {
-			delete(m.data, k)
-		}
-	}
-	return nil
-}
-
-func (m *memoryStore) ListPrefix(_ context.Context, prefix string) (map[string]string, error) {
-	m.mu.RLock()
-	defer m.mu.RUnlock()
-	res := make(map[string]string)
-	for k, v := range m.data {
-		if strings.HasPrefix(k, prefix) {
-			res[k] = v
-		}
-	}
-	return res, nil
-}
-
-func (m *memoryStore) Close() error {
-	return nil
 }

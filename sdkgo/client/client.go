@@ -22,56 +22,6 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
 
-type authSkipKey struct{}
-
-func isAuthBypassPath(path string) bool {
-	clean := strings.Trim(path, "/")
-	return clean == "api/userz/token/check" ||
-		clean == "api/userz/auth/google" ||
-		clean == "api/userz/auth/signin/password" ||
-		clean == "api/userz/auth/signup/password" ||
-		clean == "api/userz/auth/password/reset" ||
-		clean == "api/userz/auth/device/code" ||
-		clean == "api/userz/auth/device/token" ||
-		clean == "api/userz/auth/exchange" ||
-		clean == "api/userz/refresh-user" ||
-		clean == "api/userz/refresh-dataset" ||
-		clean == "api/userz/conf/settings.json"
-}
-
-func extractDatasetFromPath(path string) string {
-	parts := strings.Split(strings.Trim(path, "/"), "/")
-	for i, p := range parts {
-		if p == "dataset" && i+1 < len(parts) {
-			return parts[i+1]
-		}
-	}
-	return ""
-}
-
-// Option configures optional Sdk initialization parameters.
-type Option func(*SdkOptions)
-
-// SdkOptions holds optional parameters for Sdk initialization.
-type SdkOptions struct {
-	TokenStore  tokenstore.Store
-	HttpOptions httpzclient.Options
-}
-
-// WithTokenStore overrides the default in-memory token store with a custom store.
-func WithTokenStore(store tokenstore.Store) Option {
-	return func(o *SdkOptions) {
-		o.TokenStore = store
-	}
-}
-
-// WithHttpOptions overrides default HTTP transport settings.
-func WithHttpOptions(httpOpts httpzclient.Options) Option {
-	return func(o *SdkOptions) {
-		o.HttpOptions = httpOpts
-	}
-}
-
 // Sdk is the root client container organizing all Infinity6 capabilities into functional groups.
 type Sdk struct {
 	config     sdkspecz.SdkConfig
