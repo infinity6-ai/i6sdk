@@ -1,0 +1,246 @@
+package infer_test
+
+import (
+	"context"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"sync/atomic"
+	"testing"
+
+	"github.com/infinity6-ai/gox/commonz/urlz"
+	"github.com/infinity6-ai/gox/routez/apiz"
+	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapimodelget"
+	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapistreamevent"
+	"github.com/infinity6-ai/i6sdk/apitfz/tfzapimodelpredict"
+	"github.com/infinity6-ai/i6sdk/sdkgo/infer"
+	"github.com/infinity6-ai/i6sdk/sdkgo/internal/fszcache"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
+	"github.com/stretchr/testify/require"
+)
+
+func TestUnitInfer3StepPipeline(t *testing.T) {
+	ctx := context.Background()
+	tmpDir, err := os.MkdirTemp("", "i6-infer-test-*")
+	require.NoError(t, err)
+	defer os.RemoveAll(tmpDir)
+
+	dbPath := createTestModelSqliteDb(t, tmpDir)
+	dbBytes, err := os.ReadFile(dbPath)
+	require.NoError(t, err)
+
+	tsStorage := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("ETag", `"etag-infer-db"`)
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write(dbBytes)
+	}))
+	defer tsStorage.Close()
+
+	var predictCalls int32
+	var recrawCalls int32
+	var recshowCalls int32
+
+	apis := &sdkspecz.SdkApis{
+		Invoker: func(_ context.Context, api apiz.Api) (int, error) {
+			switch typed := api.(type) {
+			case *dszapimodelget.Api:
+				typed.Resp = &dszapimodelget.Resp{
+					Payload: &dszapimodelget.RespPayload{
+						Urls: []*dszapimodelget.ModelFile{
+							{Name: "sqlite.bin", Url: tsStorage.URL},
+						},
+					},
+				}
+				return 200, nil
+			case *tfzapimodelpredict.Api:
+				atomic.AddInt32(&predictCalls, 1)
+				require.Equal(t, "relevance-fashion-fbt", typed.Req.Params.ModelName)
+				require.NotEmpty(t, typed.Req.Payload.Inputs)
+				typed.Resp = &tfzapimodelpredict.Resp{
+					Payload: &tfzapimodelpredict.RespPayload{
+						Outputs: `{"predictions": [0.95, 0.90, 0.85]}`,
+					},
+				}
+				return 200, nil
+			case *ingestzapistreamevent.Api:
+				require.NotEmpty(t, typed.Req.Payload.Data)
+				item := typed.Req.Payload.Data[0]
+				if item.Recraw != nil {
+					atomic.AddInt32(&recrawCalls, 1)
+					require.Equal(t, "relevance-fashion-fbt", item.Recraw.ModelId)
+				}
+				if item.Recshow != nil {
+					atomic.AddInt32(&recshowCalls, 1)
+					require.Equal(t, "relevance-fashion-fbt", item.Recshow.ModelId)
+				}
+				return 200, nil
+			default:
+				return 404, fmt.Errorf("unexpected api: %s", api.ApiSpec().Id)
+			}
+		},
+	}
+
+	fsStore, err := fszcache.NewFs(urlz.MustParse("file://" + filepath.Join(tmpDir, "cache")))
+	require.NoError(t, err)
+	downloader := fszcache.NewDownloader(fsStore)
+
+	client := infer.New(infer.Options{
+		Apis:       apis,
+		Downloader: downloader,
+	})
+
+	t.Run("Run executes 3-step pipeline and dispatches recraw", func(t *testing.T) {
+		opts := infer.QueryOptions{
+			Dataset:   "fashion-ds",
+			ModelName: "relevance-fashion-fbt",
+			SessionId: "sess-123",
+			UserId:    "user-456",
+			EventApi:  "ingest-stream-relevance-fashion-event",
+			Params: map[string]any{
+				"skus": []any{"sku-10"},
+			},
+			Partitions: map[string]string{
+				"store_id": "1",
+				"version":  "v1",
+			},
+		}
+
+		res, err := client.Run(ctx, opts)
+		require.NoError(t, err)
+		require.NotNil(t, res)
+		require.NotEmpty(t, res["rec_id"])
+		require.Equal(t, int32(1), atomic.LoadInt32(&predictCalls))
+		require.Equal(t, int32(1), atomic.LoadInt32(&recrawCalls))
+
+		// Step 3 output had 3 items
+		resultsList, ok := res["results"].([]any)
+		require.True(t, ok)
+		require.Len(t, resultsList, 3)
+
+		// Apply SelectResults with custom cart filtering callback
+		cartFilter := func(req any, res any) any {
+			resMap, _ := res.(map[string]any)
+			rawList, _ := resMap["results"].([]any)
+			var filtered []any
+			for _, item := range rawList {
+				m := item.(map[string]any)
+				if skus, ok := m["skus"].([]any); ok && len(skus) > 0 {
+					sku := skus[0].(map[string]any)
+					if sku["sku_id"] != "sku-in-cart" {
+						filtered = append(filtered, item)
+					}
+				}
+			}
+			return map[string]any{"results": filtered}
+		}
+
+		selected, err := client.SelectResults(ctx, infer.SelectOptions{
+			Dataset:      opts.Dataset,
+			ModelName:    opts.ModelName,
+			ModelVersion: opts.Partitions["version"],
+			SessionId:    opts.SessionId,
+			UserId:       opts.UserId,
+			RecId:        res["rec_id"].(string),
+			EventApi:     opts.EventApi,
+			Partitions:   opts.Partitions,
+			Req: map[string]any{
+				"input": map[string]any{
+					"skus": []any{"sku-in-cart"}, // in cart!
+				},
+			},
+			Results:       res,
+			SelectResults: cartFilter,
+		})
+		require.NoError(t, err)
+		require.Equal(t, int32(1), atomic.LoadInt32(&recshowCalls))
+
+		shownMap, ok := selected.(map[string]any)
+		require.True(t, ok)
+		shownList, ok := shownMap["results"].([]any)
+		require.True(t, ok)
+		// sku-in-cart was filtered out: exactly 2 recommendations left
+		require.Len(t, shownList, 2)
+	})
+
+	t.Run("Run without event_api returns error", func(t *testing.T) {
+		_, err := client.Run(ctx, infer.QueryOptions{
+			Dataset:   "fashion-ds",
+			ModelName: "relevance-fashion-fbt",
+			SessionId: "sess-123",
+			UserId:    "user-456",
+			Params: map[string]any{
+				"skus": []any{"sku-10"},
+			},
+			Partitions: map[string]string{
+				"store_id": "1",
+				"version":  "v1",
+			},
+		})
+		require.Error(t, err)
+		require.Contains(t, err.Error(), "infer: event_api is required")
+	})
+
+	t.Run("Run with event_api none skips telemetry", func(t *testing.T) {
+		recrawBefore := atomic.LoadInt32(&recrawCalls)
+		opts := infer.QueryOptions{
+			Dataset:   "fashion-ds",
+			ModelName: "relevance-fashion-fbt",
+			SessionId: "sess-123",
+			UserId:    "user-456",
+			EventApi:  "none",
+			Params: map[string]any{
+				"skus": []any{"sku-10"},
+			},
+			Partitions: map[string]string{
+				"store_id": "1",
+				"version":  "v1",
+			},
+		}
+
+		res, err := client.Run(ctx, opts)
+		require.NoError(t, err)
+		require.NotNil(t, res)
+		require.Equal(t, recrawBefore, atomic.LoadInt32(&recrawCalls))
+	})
+
+	t.Run("SelectResults with generic non-sku payload succeeds", func(t *testing.T) {
+		genericPayload := map[string]any{
+			"scores": []any{0.99, 0.88},
+		}
+		selected, err := client.SelectResults(ctx, infer.SelectOptions{
+			Dataset:      "fashion-ds",
+			ModelName:    "m1",
+			ModelVersion: "v1",
+			SessionId:    "s1",
+			UserId:       "u1",
+			RecId:        "r1",
+			EventApi:     "none",
+			SelectResults: func(req any, results any) any {
+				return genericPayload
+			},
+		})
+		require.NoError(t, err)
+		require.Equal(t, genericPayload, selected)
+	})
+
+	t.Run("Run without partitions version returns error", func(t *testing.T) {
+		_, err := client.Run(ctx, infer.QueryOptions{
+			Dataset:   "fashion-ds",
+			ModelName: "relevance-fashion-fbt",
+			SessionId: "sess-123",
+			UserId:    "user-456",
+			EventApi:  "ingest-stream-relevance-fashion-event",
+			Params: map[string]any{
+				"skus": []any{"sku-10"},
+			},
+			Partitions: map[string]string{
+				"store_id": "1",
+				// no version provided
+			},
+		})
+		require.Error(t, err)
+		require.Contains(t, err.Error(), "partitions['version'] is required")
+	})
+}
