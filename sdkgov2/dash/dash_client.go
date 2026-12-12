@@ -78,9 +78,6 @@ func (c *Client) PocExecute(ctx context.Context, fn sdkfuncz.Func) (int, error) 
 
 	// 1. Extract dataset using dashnav
 	dataset := dashnav.GetDataset(fn)
-	if dataset.String() == "" {
-		return 400, fmt.Errorf("dash: dataset is required")
-	}
 
 	// 2. Resolve dash query name and table
 	dashName := dashnav.GetDashName(fn)
