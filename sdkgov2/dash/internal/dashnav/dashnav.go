@@ -11,42 +11,25 @@ import (
 
 // GetDataset retrieves the lakedsz.Dataset from an analytical function's schema data refs.
 func GetDataset(fn sdkfuncz.Func) lakedsz.Dataset {
-	if fn == nil {
-		return lakedsz.Dataset{}
-	}
 	refs := fn.SdkFuncDataRefs()
-	if refs == nil || refs.Input == nil {
-		return lakedsz.Dataset{}
-	}
 	field := navz.GetField(refs.Input, "dataset")
-	if field == nil {
-		return lakedsz.Dataset{}
-	}
 	return *field.(*lakedsz.Dataset)
 }
 
-// SetDataset assigns the lakedsz.Dataset into the function's schema data refs,
-// automatically allocating required request envelopes.
+// SetDataset assigns the lakedsz.Dataset into the function's schema data refs.
 func SetDataset(fn sdkfuncz.Func, ds lakedsz.Dataset) {
 	navz.SetField(fn.SdkFuncDataRefs().Input, ds, "dataset")
 }
 
 // GetPartitions extracts the partition key-value map from an analytical function.
 func GetPartitions(fn sdkfuncz.Func) map[string]string {
-	if fn == nil {
-		return nil
-	}
-	refs := fn.SdkFuncDataRefs()
-	if refs == nil || refs.Partitions == nil || refs.Partitions.Object == nil {
-		return nil
-	}
-	obj := refs.Partitions.Object(true)
+	obj := fn.SdkFuncDataRefs().Partitions.Object(true)
 	if obj == nil {
 		return nil
 	}
 	res := make(map[string]string, len(obj))
 	for k := range obj {
-		if f := navz.GetField(refs.Partitions, k); f != nil {
+		if f := navz.GetField(fn.SdkFuncDataRefs().Partitions, k); f != nil {
 			if strPtr, ok := f.(*string); ok && strPtr != nil && *strPtr != "" {
 				res[k] = *strPtr
 			}
@@ -57,29 +40,16 @@ func GetPartitions(fn sdkfuncz.Func) map[string]string {
 
 // GetParams extracts dynamic parameter arguments from an analytical function.
 func GetParams(fn sdkfuncz.Func) any {
-	if fn == nil {
-		return nil
-	}
-	refs := fn.SdkFuncDataRefs()
-	if refs == nil || refs.Input == nil {
-		return nil
-	}
-	return extractParams(navz.Nav(refs.Input, "params"))
+	return extractParams(navz.Nav(fn.SdkFuncDataRefs().Input, "params"))
 }
 
 // GetDashName resolves the named query identifier for an analytical function.
 func GetDashName(fn sdkfuncz.Func) string {
-	if fn == nil {
-		return ""
-	}
 	spec := fn.SdkFuncSpec()
 	if spec.Id == "dash-query" {
-		refs := fn.SdkFuncDataRefs()
-		if refs != nil && refs.Input != nil {
-			if f := navz.GetField(refs.Input, "dash_name"); f != nil {
-				if strPtr, ok := f.(*string); ok && strPtr != nil && *strPtr != "" {
-					return *strPtr
-				}
+		if f := navz.GetField(fn.SdkFuncDataRefs().Input, "dash_name"); f != nil {
+			if strPtr, ok := f.(*string); ok && strPtr != nil && *strPtr != "" {
+				return *strPtr
 			}
 		}
 	}
@@ -88,9 +58,6 @@ func GetDashName(fn sdkfuncz.Func) string {
 
 // GetTable resolves the analytical table name or path for an analytical function.
 func GetTable(fn sdkfuncz.Func) string {
-	if fn == nil {
-		return ""
-	}
 	return fn.SdkFuncSpec().Table
 }
 
