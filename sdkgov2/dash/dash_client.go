@@ -76,16 +76,18 @@ func (c *Client) PocExecute(ctx context.Context, fn sdkfuncz.Func) (int, error) 
 		panic(fmt.Sprintf("dash: expected SdkFuncSpec.Typ to be %q, got %q", sdkfuncz.TypClientQuery, spec.Typ))
 	}
 
+	refs := fn.SdkFuncDataRefs()
+
 	// 1. Extract dataset using dashnav
-	dataset := dashnav.GetDataset(fn)
+	dataset := dashnav.GetDataset(refs)
 
 	// 2. Resolve dash query name and table
-	dashName := dashnav.GetDashName(fn)
-	table := dashnav.GetTable(fn)
+	dashName := dashnav.GetDashName(spec)
+	table := dashnav.GetTable(spec)
 
 	// 3. Extract partitions and parameters
-	partitions := dashnav.GetPartitions(fn)
-	params := dashnav.GetParams(fn)
+	partitions := dashnav.GetPartitions(refs)
+	params := dashnav.GetParams(refs)
 
 	if c.dbProvider == nil {
 		return 500, fmt.Errorf("dash: DBProvider is not configured")

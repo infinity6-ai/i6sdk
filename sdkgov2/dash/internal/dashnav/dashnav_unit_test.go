@@ -34,7 +34,7 @@ func TestUnitDashNavAllRegisteredDashFuncs(t *testing.T) {
 			instance := reflect.New(fnType).Interface().(sdkfuncz.Func)
 
 			// 2. Set dataset using dashnav
-			dashnav.SetDataset(instance, targetDs)
+			dashnav.SetDataset(instance.SdkFuncDataRefs(), targetDs)
 
 			// 3. Format to JSON
 			rawJSON, err := json.Marshal(instance)
@@ -47,12 +47,14 @@ func TestUnitDashNavAllRegisteredDashFuncs(t *testing.T) {
 			require.NoError(t, err)
 
 			// 5. Verify GetDataset retrieves "test-dataset" from the reloaded instance
-			gotDs := dashnav.GetDataset(reloaded)
+			gotDs := dashnav.GetDataset(reloaded.SdkFuncDataRefs())
 			require.Equal(t, targetDs, gotDs)
 
 			// 6. Verify DashName and Table
-			dashName := dashnav.GetDashName(reloaded)
+			dashName := dashnav.GetDashName(spec)
 			require.NotEmpty(t, dashName)
+			table := dashnav.GetTable(spec)
+			_ = table
 		})
 	}
 
@@ -77,18 +79,21 @@ func TestUnitDashNavRelevanceFashionFunnelDetailed(t *testing.T) {
 		},
 	}
 
+	refs := fn.SdkFuncDataRefs()
+	spec := fn.SdkFuncSpec()
+
 	t.Run("GetDataset returns correct dataset", func(t *testing.T) {
-		ds := dashnav.GetDataset(fn)
+		ds := dashnav.GetDataset(refs)
 		require.Equal(t, targetDs, ds)
 	})
 
 	t.Run("GetPartitions returns store_id", func(t *testing.T) {
-		partitions := dashnav.GetPartitions(fn)
+		partitions := dashnav.GetPartitions(refs)
 		require.Equal(t, "store_abc", partitions["store_id"])
 	})
 
 	t.Run("GetParams returns min and max year months", func(t *testing.T) {
-		params := dashnav.GetParams(fn)
+		params := dashnav.GetParams(refs)
 		m, ok := params.(map[string]any)
 		require.True(t, ok)
 		require.Equal(t, "2026-01", m["min_year_month"])
@@ -96,7 +101,7 @@ func TestUnitDashNavRelevanceFashionFunnelDetailed(t *testing.T) {
 	})
 
 	t.Run("GetDashName and GetTable return correct metadata", func(t *testing.T) {
-		require.Equal(t, "relevance-fashion-dash-funnel", dashnav.GetDashName(fn))
-		require.Equal(t, "results.relevance-fashion-store-dash", dashnav.GetTable(fn))
+		require.Equal(t, "relevance-fashion-dash-funnel", dashnav.GetDashName(spec))
+		require.Equal(t, "results.relevance-fashion-store-dash", dashnav.GetTable(spec))
 	})
 }
