@@ -45,15 +45,7 @@ func GetParams(fn sdkfuncz.Func) any {
 
 // GetDashName resolves the named query identifier for an analytical function.
 func GetDashName(fn sdkfuncz.Func) string {
-	spec := fn.SdkFuncSpec()
-	if spec.Id == "dash-query" {
-		if f := navz.GetField(fn.SdkFuncDataRefs().Input, "dash_name"); f != nil {
-			if strPtr, ok := f.(*string); ok && strPtr != nil && *strPtr != "" {
-				return *strPtr
-			}
-		}
-	}
-	return spec.Id
+	return fn.SdkFuncSpec().Id
 }
 
 // GetTable resolves the analytical table name or path for an analytical function.
