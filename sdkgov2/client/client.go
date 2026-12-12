@@ -1,0 +1,224 @@
+package client
+
+import (
+	"context"
+	"fmt"
+	"strings"
+
+	"github.com/infinity6-ai/gox/commonz/urlz"
+	"github.com/infinity6-ai/gox/httpz/httpzclient"
+	"github.com/infinity6-ai/gox/httpz/httpzrequest"
+	"github.com/infinity6-ai/gox/routez/apiclientz"
+	"github.com/infinity6-ai/gox/routez/apiz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/speclabels/speclabeltokentype"
+	"github.com/infinity6-ai/i6sdk/sdkgov2/config"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
+)
+
+type authSkipKey struct{}
+type tokenOverrideKey struct{}
+
+// WithAuthSkip instructs the client HTTP transport to skip injecting an Authorization header.
+func WithAuthSkip(ctx context.Context) context.Context {
+	return context.WithValue(ctx, authSkipKey{}, true)
+}
+
+// WithTokenOverride overrides the Authorization bearer token for a specific request context.
+func WithTokenOverride(ctx context.Context, token string) context.Context {
+	return context.WithValue(ctx, tokenOverrideKey{}, token)
+}
+
+// Client is the primary entrypoint for communicating with Infinity6 backend services.
+type Client struct {
+	config        config.Config
+	tokenProvider TokenProvider
+
+	decsuiteUrl *urlz.Url
+	tfinferUrl  *urlz.Url
+	userzUrl    *urlz.Url
+
+	decsuiteClient *httpzclient.Client
+	tfinferClient  *httpzclient.Client
+	userzClient    *httpzclient.Client
+
+	apis *sdkspecz.SdkApis
+}
+
+// New creates and initializes a new Client using optional functional Option settings.
+func New(ctx context.Context, opts ...Option) (*Client, error) {
+	optState := defaultOptions()
+	for _, o := range opts {
+		o(&optState)
+	}
+
+	if err := optState.config.Validate(); err != nil {
+		return nil, fmt.Errorf("invalid client configuration: %w", err)
+	}
+
+	c := &Client{
+		config:        optState.config,
+		tokenProvider: optState.tokenProvider,
+	}
+
+	decUrl, err := urlz.Parse(optState.config.Urls.Decsuite)
+	if err != nil {
+		return nil, fmt.Errorf("failed to parse decsuite url %q: %w", optState.config.Urls.Decsuite, err)
+	}
+	c.decsuiteUrl = decUrl
+
+	tfUrl, err := urlz.Parse(optState.config.Urls.Tfinfer)
+	if err != nil {
+		return nil, fmt.Errorf("failed to parse tfinfer url %q: %w", optState.config.Urls.Tfinfer, err)
+	}
+	c.tfinferUrl = tfUrl
+
+	userUrl, err := urlz.Parse(optState.config.Urls.Userz)
+	if err != nil {
+		return nil, fmt.Errorf("failed to parse userz url %q: %w", optState.config.Urls.Userz, err)
+	}
+	c.userzUrl = userUrl
+
+	authFilter := func(reqCtx context.Context, req *httpzrequest.Req, next httpzclient.Handler) (*httpzclient.Resp, error) {
+		if reqCtx.Value(authSkipKey{}) == true {
+			return next(reqCtx, req)
+		}
+		if req.Headers.Get("Authorization") != "" {
+			return next(reqCtx, req)
+		}
+
+		if override, ok := reqCtx.Value(tokenOverrideKey{}).(string); ok && override != "" {
+			req.Headers.Set("Authorization", "Bearer "+override)
+			return next(reqCtx, req)
+		}
+
+		if c.tokenProvider != nil {
+			tok, err := c.tokenProvider.Token(reqCtx)
+			if err != nil {
+				return nil, fmt.Errorf("failed to retrieve authorization token: %w", err)
+			}
+			if tok != "" {
+				req.Headers.Set("Authorization", "Bearer "+tok)
+			}
+		}
+
+		return next(reqCtx, req)
+	}
+
+	decOpts := optState.httpOptions
+	decOpts.BaseUrl = decUrl
+	c.decsuiteClient = httpzclient.New(ctx, decOpts)
+	c.decsuiteClient.AddFilter(authFilter)
+
+	tfOpts := optState.httpOptions
+	tfOpts.BaseUrl = tfUrl
+	c.tfinferClient = httpzclient.New(ctx, tfOpts)
+	c.tfinferClient.AddFilter(authFilter)
+
+	userOpts := optState.httpOptions
+	userOpts.BaseUrl = userUrl
+	c.userzClient = httpzclient.New(ctx, userOpts)
+	c.userzClient.AddFilter(authFilter)
+
+	c.apis = sdkspecz.NewApis(func(callCtx context.Context, api apiz.Api) (int, error) {
+		return c.Do(callCtx, api)
+	})
+
+	return c, nil
+}
+
+// NewWithConfig creates a Client initialized with a specific Config struct and optional Option overrides.
+func NewWithConfig(ctx context.Context, cfg config.Config, opts ...Option) (*Client, error) {
+	allOpts := append([]Option{WithConfig(cfg)}, opts...)
+	return New(ctx, allOpts...)
+}
+
+// NewFromSpec creates a Client initialized with an sdkspecz.SdkConfig struct and optional Option overrides.
+func NewFromSpec(ctx context.Context, spec sdkspecz.SdkConfig, opts ...Option) (*Client, error) {
+	allOpts := append([]Option{WithSpecConfig(spec)}, opts...)
+	return New(ctx, allOpts...)
+}
+
+// Config returns the resolved runtime configuration.
+func (c *Client) Config() config.Config {
+	return c.config
+}
+
+// Token returns the current bearer token resolved from the configured TokenProvider.
+func (c *Client) Token(ctx context.Context) (string, error) {
+	if c.tokenProvider == nil {
+		return "", nil
+	}
+	tok, err := c.tokenProvider.Token(ctx)
+	if err != nil {
+		return "", fmt.Errorf("failed to resolve token: %w", err)
+	}
+	return tok, nil
+}
+
+// Apis returns the typed API endpoint catalog from sdkspecz.
+func (c *Client) Apis() *sdkspecz.SdkApis {
+	return c.apis
+}
+
+// Do executes an individual API specification call through the appropriate service client.
+func (c *Client) Do(ctx context.Context, api apiz.Api) (int, error) {
+	spec := api.ApiSpec()
+	targetClient := c.ClientForPath(spec.Path)
+	if spec.Desc != nil {
+		if desc := spec.Desc(); desc != nil && desc.Labels != nil && desc.Labels[speclabeltokentype.Key] == speclabeltokentype.None {
+			ctx = WithAuthSkip(ctx)
+		}
+	}
+	return apiclientz.Do(ctx, targetClient, api)
+}
+
+// ClientForPath routes an API endpoint path to the appropriate backend service client.
+func (c *Client) ClientForPath(path string) *httpzclient.Client {
+	if strings.HasPrefix(path, "/api/userz/") {
+		return c.userzClient
+	}
+	if strings.HasPrefix(path, "/api/model/") {
+		return c.tfinferClient
+	}
+	return c.decsuiteClient
+}
+
+// BaseUrl returns the primary Decsuite base endpoint URL.
+func (c *Client) BaseUrl() *urlz.Url {
+	return c.decsuiteUrl
+}
+
+// DecsuiteUrl returns the Decsuite base endpoint URL.
+func (c *Client) DecsuiteUrl() *urlz.Url {
+	return c.decsuiteUrl
+}
+
+// TfinferUrl returns the Tfinfer base endpoint URL.
+func (c *Client) TfinferUrl() *urlz.Url {
+	return c.tfinferUrl
+}
+
+// UserzUrl returns the Userz base endpoint URL.
+func (c *Client) UserzUrl() *urlz.Url {
+	return c.userzUrl
+}
+
+// DecsuiteClient returns the underlying httpzclient.Client for Decsuite.
+func (c *Client) DecsuiteClient() *httpzclient.Client {
+	return c.decsuiteClient
+}
+
+// TfinferClient returns the underlying httpzclient.Client for Tfinfer.
+func (c *Client) TfinferClient() *httpzclient.Client {
+	return c.tfinferClient
+}
+
+// UserzClient returns the underlying httpzclient.Client for Userz.
+func (c *Client) UserzClient() *httpzclient.Client {
+	return c.userzClient
+}
+
+// Sample returns documentation or mocking samples for an API, Func, or Schema.
+func (c *Client) Sample(target any) any {
+	return sdkspecz.Sample(target)
+}
