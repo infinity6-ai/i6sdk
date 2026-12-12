@@ -7,6 +7,7 @@ import (
 
 	"github.com/infinity6-ai/gox/httpz/httpzclient"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/config"
+	"github.com/infinity6-ai/i6sdk/sdkgov2/dash"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/tokens"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
@@ -19,12 +20,20 @@ type options struct {
 	tokenProvider TokenProvider
 	tokenStore    tokens.Store
 	tokens        *tokens.Manager
+	dashDBProvider dash.DBProvider
 	httpOptions   httpzclient.Options
 }
 
 func defaultOptions() options {
 	return options{
 		config: config.Default(),
+	}
+}
+
+// WithDashDBProvider configures the SQLite bundle resolver for the analytical Dash service.
+func WithDashDBProvider(provider dash.DBProvider) Option {
+	return func(o *options) {
+		o.dashDBProvider = provider
 	}
 }
 

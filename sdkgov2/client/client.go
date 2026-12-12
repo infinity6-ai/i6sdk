@@ -13,6 +13,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkcorez/speclabels/speclabeltokentype"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/auth"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/config"
+	"github.com/infinity6-ai/i6sdk/sdkgov2/dash"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/tokens"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
@@ -36,6 +37,7 @@ type Client struct {
 	tokenProvider TokenProvider
 	tokens        *tokens.Manager
 	auth          *auth.Client
+	dash          *dash.Client
 
 	decsuiteUrl *urlz.Url
 	tfinferUrl  *urlz.Url
@@ -146,6 +148,10 @@ func New(ctx context.Context, opts ...Option) (*Client, error) {
 		App:    optState.config.App,
 	})
 
+	c.dash = dash.NewClient(dash.Options{
+		DBProvider: optState.dashDBProvider,
+	})
+
 	return c, nil
 }
 
@@ -157,6 +163,11 @@ func (c *Client) Tokens() *tokens.Manager {
 // Auth returns the associated user authentication workflow client.
 func (c *Client) Auth() *auth.Client {
 	return c.auth
+}
+
+// Dash returns the analytical query engine client.
+func (c *Client) Dash() *dash.Client {
+	return c.dash
 }
 
 // NewWithConfig creates a Client initialized with a specific Config struct and optional Option overrides.
