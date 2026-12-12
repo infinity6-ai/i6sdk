@@ -40,6 +40,7 @@ require (
 	github.com/googleapis/enterprise-certificate-proxy v0.3.25 // indirect
 	github.com/googleapis/gax-go/v2 v2.27.0 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
+	github.com/infinity6-ai/gox/cryptz v0.0.101 // indirect
 	github.com/infinity6-ai/gox/fsz v0.0.101 // indirect
 	github.com/infinity6-ai/gox/schemaz v0.0.101 // indirect
 	github.com/infinity6-ai/i6sdk/apiingestz v0.0.57 // indirect

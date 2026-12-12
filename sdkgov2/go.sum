@@ -68,6 +68,8 @@ github.com/inconshreveable/mousetrap v1.1.0 h1:wN+x4NVGpMsO7ErUn/mUI3vEoE6Jt13X2
 github.com/inconshreveable/mousetrap v1.1.0/go.mod h1:vpF70FUmC8bwa3OWnCshd2FqLfsEA9PFc4w1p2J65bw=
 github.com/infinity6-ai/gox/commonz v0.0.101 h1:0eRksPrlNW/6RDFp8crdr1gxNXwo/Tt+AaRLyRwrD8k=
 github.com/infinity6-ai/gox/commonz v0.0.101/go.mod h1:LJo0c7ZXiPW+glgoDUx0/cy6tRWSuf3jZoPreLKROn8=
+github.com/infinity6-ai/gox/cryptz v0.0.101 h1:W/0pETX7x1S5GRJfnNIgmYULkJT/9FspHLFnW8mVv/o=
+github.com/infinity6-ai/gox/cryptz v0.0.101/go.mod h1:GOW5UTJpkxkHl6IXCEDEkxRixtLcclFweNnWNoXF5XA=
 github.com/infinity6-ai/gox/fsz v0.0.101 h1:XfZP2epkGYP3YBQtolBxNbSgio3ZnhB3V6Hawm2bUhw=
 github.com/infinity6-ai/gox/fsz v0.0.101/go.mod h1:4ZAJgOwm5ceroQjvVPea+dkyPJP7e7aqe0U17N/icjI=
 github.com/infinity6-ai/gox/httpz v0.0.101 h1:LJx0mffDTssEGBApCjMwGVhmuThYjjVpaG27Uf7euXU=

@@ -7,6 +7,7 @@ import (
 
 	"github.com/infinity6-ai/gox/httpz/httpzclient"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/config"
+	"github.com/infinity6-ai/i6sdk/sdkgov2/tokens"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
 
@@ -16,12 +17,31 @@ type Option func(*options)
 type options struct {
 	config        config.Config
 	tokenProvider TokenProvider
+	tokenStore    tokens.Store
+	tokens        *tokens.Manager
 	httpOptions   httpzclient.Options
 }
 
 func defaultOptions() options {
 	return options{
 		config: config.Default(),
+	}
+}
+
+// WithTokens wires a pre-configured tokens.Manager into the Client.
+func WithTokens(tokensMgr *tokens.Manager) Option {
+	return func(o *options) {
+		o.tokens = tokensMgr
+		if o.tokenProvider == nil {
+			o.tokenProvider = tokensMgr
+		}
+	}
+}
+
+// WithTokenStore configures the token persistence store for the Client.
+func WithTokenStore(store tokens.Store) Option {
+	return func(o *options) {
+		o.tokenStore = store
 	}
 }
 

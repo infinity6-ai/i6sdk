@@ -11,7 +11,9 @@ import (
 	"github.com/infinity6-ai/gox/routez/apiclientz"
 	"github.com/infinity6-ai/gox/routez/apiz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/speclabels/speclabeltokentype"
+	"github.com/infinity6-ai/i6sdk/sdkgov2/auth"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/config"
+	"github.com/infinity6-ai/i6sdk/sdkgov2/tokens"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
 
@@ -32,6 +34,8 @@ func WithTokenOverride(ctx context.Context, token string) context.Context {
 type Client struct {
 	config        config.Config
 	tokenProvider TokenProvider
+	tokens        *tokens.Manager
+	auth          *auth.Client
 
 	decsuiteUrl *urlz.Url
 	tfinferUrl  *urlz.Url
@@ -123,7 +127,36 @@ func New(ctx context.Context, opts ...Option) (*Client, error) {
 		return c.Do(callCtx, api)
 	})
 
+	if optState.tokens != nil {
+		c.tokens = optState.tokens
+	} else {
+		c.tokens = tokens.NewManager(tokens.Options{
+			Store:        optState.tokenStore,
+			Apis:         c.apis,
+			InitialToken: optState.config.Token,
+		})
+	}
+	if c.tokenProvider == nil {
+		c.tokenProvider = c.tokens
+	}
+
+	c.auth = auth.NewClient(auth.Options{
+		Tokens: c.tokens,
+		Apis:   c.apis,
+		App:    optState.config.App,
+	})
+
 	return c, nil
+}
+
+// Tokens returns the associated token Manager.
+func (c *Client) Tokens() *tokens.Manager {
+	return c.tokens
+}
+
+// Auth returns the associated user authentication workflow client.
+func (c *Client) Auth() *auth.Client {
+	return c.auth
 }
 
 // NewWithConfig creates a Client initialized with a specific Config struct and optional Option overrides.
