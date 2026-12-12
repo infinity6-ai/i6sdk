@@ -3,8 +3,10 @@ package dash_test
 import (
 	"context"
 	"database/sql"
+	"fmt"
 	"testing"
 
+	"github.com/infinity6-ai/gox/schemaz/navz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/authz/authzsignin"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/dash/relevancefashiondashfunnel"
@@ -123,6 +125,25 @@ func TestUnitDashClientPocExecute(t *testing.T) {
 			dataset: "demo-fashion",
 			storeId: "store_123",
 		})
+	})
+
+	t.Run("Directly extracts fields using gox/schemaz/navz", func(t *testing.T) {
+		fn := &relevancefashiondashfunnel.Func{
+			Req: &relevancefashiondashfunnel.Req{
+				Input: &relevancefashiondashfunnel.ReqInput{
+					Dataset: lakedsz.MustParse("demo-fashion"),
+				},
+				Partitions: &relevancefashiondashfunnel.ReqPartitions{
+					StoreId: "store_456",
+				},
+			},
+		}
+
+		ds := navz.GetField(fn.SdkFuncDataRefs().Input, "dataset").(fmt.Stringer).String()
+		require.Equal(t, "demo-fashion", ds)
+
+		storeId := *navz.GetField(fn.SdkFuncDataRefs().Partitions, "store_id").(*string)
+		require.Equal(t, "store_456", storeId)
 	})
 
 	t.Run("Panics if non-query func is provided", func(t *testing.T) {
