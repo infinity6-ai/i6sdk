@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
-	"strings"
 
 	"github.com/infinity6-ai/gox/commonz/jsonz"
 	"github.com/infinity6-ai/gox/schemaz/schemaz"
@@ -49,50 +48,18 @@ func sqliteExec(ctx context.Context, db *sql.DB, queryName string, params ...any
 		}
 	}
 
-	// 3. Execute the SQL query
-	rows, err := db.QueryContext(ctx, query, boundParams...)
+	// 3. Execute query and scan the 'ret' column directly
+	var ret *string
+	err = db.QueryRowContext(ctx, "SELECT ret FROM ("+query+")", boundParams...).Scan(&ret)
 	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, nil
+		}
 		return nil, fmt.Errorf("infer: failed to execute sql query for %q: %w", queryName, err)
 	}
-	defer rows.Close()
 
-	if !rows.Next() {
-		return nil, nil // Empty result
-	}
-
-	cols, err := rows.Columns()
-	if err != nil {
-		return nil, fmt.Errorf("infer: failed to read column metadata: %w", err)
-	}
-
-	// 4. Find the 'ret' column (case-insensitive)
-	retIndex := -1
-	for i, c := range cols {
-		if strings.EqualFold(c, "ret") {
-			retIndex = i
-			break
-		}
-	}
-
-	if retIndex == -1 {
-		return nil, fmt.Errorf("infer: query %q returned no 'ret' column", queryName)
-	}
-
-	// 5. Scan the 'ret' column
-	dest := make([]any, len(cols))
-	for i := range dest {
-		dest[i] = new(any)
-	}
-
-	if err := rows.Scan(dest...); err != nil {
-		return nil, fmt.Errorf("infer: failed to scan query result: %w", err)
-	}
-
-	retVal := *(dest[retIndex].(*any))
-	if retVal == nil {
+	if ret == nil {
 		return nil, nil
 	}
-
-	retStr := fmt.Sprintf("%v", retVal)
-	return []byte(retStr), nil
+	return []byte(*ret), nil
 }
