@@ -291,9 +291,21 @@ type Event struct {
 }
 ```
 
-### 6.2 Struct Definitions: No Dynamic Stripping Required
+### 6.2 Struct Definitions & The `enrich` Separation Guarantee
 
-Because `InferPostSelect` is explicitly defined for telemetry, it naturally contains only analytical fields (`sku_id`, `score`, position) and stockouts, completely omitting `enrich`. This eliminates the need for expensive and risky dynamic schema stripping or deep cloning at runtime:
+#### The Separation:
+1. **Application Response (`fn.Resp.PostSelect` / `fn.Resp.Output`)**:
+   - Retains full `enrich` metadata intact for UI rendering (e.g. `price`, `title`, `image_url`, `badge`).
+   - Returned directly to the frontend caller.
+2. **Telemetry Event Payload (`relevancefashiondataz.Event.InferPostSelect`)**:
+   - Strictly analytical: only extracts `rec_id`, `model_id`, `model_version`, `selected_skus` (`sku_id`, `score`), and `unavailable_sku_ids`.
+   - Never contains `enrich` fields, preventing BigQuery schema rot and storage bloat.
+
+#### The Zero-Mutation Mapping Guarantee:
+Because `InferPostSelect` is explicitly defined for telemetry without any `enrich` fields, no risky dynamic schema stripping, reflection deletion, or deep cloning is required. When `infer_telemetry.go` builds the telemetry event:
+- `infernav` navigates the schema extracting only the analytical fields (`sku_id`, `score`, `unavailable_sku_ids`).
+- Any unknown JSON keys (such as `"enrich"`) are naturally ignored during mapping into `InferPostSelect`.
+- The caller's original in-memory `fn.Resp.PostSelect` struct is **never modified or pruned**.
 
 ```go
 type InferCandidate struct {
