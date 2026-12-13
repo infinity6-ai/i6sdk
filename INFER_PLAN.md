@@ -67,7 +67,8 @@ In `sdkgov2`, we introduce a clean **Retrieve $\to$ Score $\to$ Hydrate $\to$ Bu
    - Scans the `ret` JSON column to retrieve tensor input features (e.g. `{"input_1": [...]}`).
    - *Safety Note (Gap F)*: Unlike `dash` where params were flat primitive strings, `infer` parameters contain nested structs and slices (e.g. `Skus []*Sku`). To prevent nil pointer dereferences on array fields where `child.Field == nil`, `infernav` does not manually reflect on child fields—it uses `jsonz.FormatBytes(navz.Nav(refs.Input, "params"))` to serialize the schema node directly.
 4. **Stage 2 Model Predict**: Invokes the prediction model via `c.predictor.Predict(ctx, dataset, spec.ModelId, spec.Version, partitions, string(inputTensorsJSON))` (remote TensorFlow service via `apitfz` or local engine) using the tensor inputs.
-5. **Stage 3 SQLite Query (`{modelId}-output`)**: Resolves the candidate limit (from `opts.Limit` or `infernav.GetLimit(refs)`, defaulting to 20 if `<= 0`), and executes on the same open database connection via `sqliteExec(ctx, db, spec.ModelId+"-output", map[string]any{"outputs": outputsJSON, "rec_id": recId, "limit": limit})`:
+5. **Stage 3 SQLite Query (`{modelId}-output`)**: Resolves the candidate limit (from `opts.Limit` or `infernav.GetLimit(refs)`, defaulting to 20 if `<= 0`), and executes on the same open database connection via `sqliteExec(ctx, db, spec.ModelId+"-output", outputsJSON, limit)`:
+   - *Positional Parameter Binding*: In SQLite model bundles, `{modelId}-output` queries use positional placeholders (`WHERE ?1 IS NOT NULL AND ?2 > 0`), where `?1` binds to the model outputs JSON string, and `?2` binds to `limit`.
    - Looks up the named query in `namedqueries` and scans candidate IDs and association scores from the `ret` JSON column (capped by `limit`).
    - Populates `refs.PreSelect` directly with zero reflection via `jsonz.Parse(candidatesJSON, refs.PreSelect)`.
 6. **Stage 4 Callback (Client Business Rules)**: A user-defined or default post-processing function that receives `(Input.Params, PreSelect)` and returns **`PostSelect`**:
@@ -505,7 +506,7 @@ sdkgov2/
     ├── infer_client_unit_test.go    # E2E pipeline unit test with in-memory SQLite and mock predictor
     ├── infer_options.go             # Options, DBProvider, ModelPredictor, EventSink, WithLimit
     ├── infer_options_unit_test.go
-    ├── infer_sqlite.go              # sqliteExec querying namedqueries and scanning ret column (matches dash)
+    ├── infer_sqlite.go              # sqliteExec with variadic positional parameter binding (?1, ?2, ...)
     ├── infer_sqlite_unit_test.go
     ├── infer_telemetry.go           # Decoupled InferPreSelect and InferPostSelect event dispatch
     ├── infer_telemetry_unit_test.go
