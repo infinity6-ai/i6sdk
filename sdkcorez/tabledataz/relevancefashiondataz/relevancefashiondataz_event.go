@@ -10,6 +10,18 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkcorez/tabledataz"
 )
 
+// EventPartitions models partition filters for lake events matching Func.Req.
+type EventPartitions struct {
+	StoreId string  `json:"store_id" bigquery:"store_id"`
+	Version *string `json:"version,omitempty" bigquery:"version,nullable"`
+}
+
+// EventParams models interaction parameters matching Func.Req.
+type EventParams struct {
+	SessionId string  `json:"session_id,omitempty" bigquery:"session_id,nullable"`
+	UserId    *string `json:"user_id,omitempty" bigquery:"user_id,nullable"`
+}
+
 // Event represents an interaction event in the Relevance Fashion domain.
 //
 // Validation rules:
@@ -23,14 +35,18 @@ type Event struct {
 	ID string `json:"id" bigquery:"id"`
 	// Dataset is the target dataset name populated during ingestion.
 	Dataset *string `json:"dataset" bigquery:"dataset"`
+	// Partitions provides partition filters matching Func.Req.
+	Partitions *EventPartitions `json:"partitions,omitempty" bigquery:"partitions,nullable"`
+	// Params provides session parameters matching Func.Req.
+	Params *EventParams `json:"params,omitempty" bigquery:"params,nullable"`
 	// StoreId is the identifier of the store where the event occurred.
-	StoreId string `json:"store_id" bigquery:"store_id"`
+	StoreId string `json:"store_id,omitempty" bigquery:"store_id,nullable"`
 	// SessionId is the user browsing session identifier.
-	SessionId string `json:"session_id" bigquery:"session_id"`
+	SessionId string `json:"session_id,omitempty" bigquery:"session_id,nullable"`
 	// DisplayId is the optional showcase or display identifier where recommendations were presented.
-	DisplayId *string `json:"display_id" bigquery:"display_id"`
+	DisplayId *string `json:"display_id,omitempty" bigquery:"display_id,nullable"`
 	// UserId is the optional identifier of the user who performed the action.
-	UserId *string `json:"user_id" bigquery:"user_id"`
+	UserId *string `json:"user_id,omitempty" bigquery:"user_id,nullable"`
 	// Click is the payload for product click events.
 	Click *Click `json:"click,omitempty" bigquery:"click,nullable"`
 	// AddToCart is the payload for add-to-cart events.
@@ -60,12 +76,23 @@ func (e *Event) Validate() error {
 	if err := validation.StrNotEmpty(e.ID, "id is required"); err != nil {
 		return fmt.Errorf("failed to validate id: %w", err)
 	}
-	if err := validation.StrNotEmpty(e.StoreId, "store_id is required"); err != nil {
+
+	storeId := e.StoreId
+	if storeId == "" && e.Partitions != nil {
+		storeId = e.Partitions.StoreId
+	}
+	if err := validation.StrNotEmpty(storeId, "store_id is required"); err != nil {
 		return fmt.Errorf("failed to validate store_id: %w", err)
 	}
-	if err := validation.StrNotEmpty(e.SessionId, "session_id is required"); err != nil {
+
+	sessionId := e.SessionId
+	if sessionId == "" && e.Params != nil {
+		sessionId = e.Params.SessionId
+	}
+	if err := validation.StrNotEmpty(sessionId, "session_id is required"); err != nil {
 		return fmt.Errorf("failed to validate session_id: %w", err)
 	}
+
 	if err := validation.False(e.CreatedAt.IsZero(), "created_at is required"); err != nil {
 		return fmt.Errorf("failed to validate created_at: %w", err)
 	}

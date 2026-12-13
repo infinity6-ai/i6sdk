@@ -6,6 +6,44 @@ import (
 	"github.com/infinity6-ai/gox/schemaz/schemaz"
 )
 
+func (s *EventPartitions) Schema() *schemaz.Schema {
+	if s == nil {
+		s = &EventPartitions{}
+	}
+	return &schemaz.Schema{
+		Desc: &schemaz.Desc{Summary: "EventPartitions models partition filters for lake events matching Func.Req."},
+		Object: func(read bool) map[string]*schemaz.Schema {
+			return map[string]*schemaz.Schema{
+				"store_id": {
+					Field: func() any { return &s.StoreId },
+				},
+				"version": {
+					Field: func() any { return &s.Version },
+				},
+			}
+		},
+	}
+}
+
+func (s *EventParams) Schema() *schemaz.Schema {
+	if s == nil {
+		s = &EventParams{}
+	}
+	return &schemaz.Schema{
+		Desc: &schemaz.Desc{Summary: "EventParams models interaction parameters matching Func.Req."},
+		Object: func(read bool) map[string]*schemaz.Schema {
+			return map[string]*schemaz.Schema{
+				"session_id": {
+					Field: func() any { return &s.SessionId },
+				},
+				"user_id": {
+					Field: func() any { return &s.UserId },
+				},
+			}
+		},
+	}
+}
+
 func (s *Event) Schema() *schemaz.Schema {
 	if s == nil {
 		s = &Event{}
@@ -21,6 +59,44 @@ func (s *Event) Schema() *schemaz.Schema {
 				"dataset": {
 					Desc:  &schemaz.Desc{Summary: "Dataset is the target dataset name populated during ingestion."},
 					Field: func() any { return &s.Dataset },
+				},
+				"partitions": {
+					Desc: &schemaz.Desc{Summary: "Partitions provides partition filters matching Func.Req."},
+					Object: func(read bool) map[string]*schemaz.Schema {
+						if read && s.Partitions == nil {
+							return nil
+						}
+						if s.Partitions == nil {
+							s.Partitions = &EventPartitions{}
+						}
+						return map[string]*schemaz.Schema{
+							"store_id": {
+								Field: func() any { return &s.Partitions.StoreId },
+							},
+							"version": {
+								Field: func() any { return &s.Partitions.Version },
+							},
+						}
+					},
+				},
+				"params": {
+					Desc: &schemaz.Desc{Summary: "Params provides session parameters matching Func.Req."},
+					Object: func(read bool) map[string]*schemaz.Schema {
+						if read && s.Params == nil {
+							return nil
+						}
+						if s.Params == nil {
+							s.Params = &EventParams{}
+						}
+						return map[string]*schemaz.Schema{
+							"session_id": {
+								Field: func() any { return &s.Params.SessionId },
+							},
+							"user_id": {
+								Field: func() any { return &s.Params.UserId },
+							},
+						}
+					},
 				},
 				"store_id": {
 					Desc:  &schemaz.Desc{Summary: "StoreId is the identifier of the store where the event occurred."},
