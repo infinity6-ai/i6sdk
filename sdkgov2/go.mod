@@ -3,6 +3,7 @@ module github.com/infinity6-ai/i6sdk/sdkgov2
 go 1.26.1
 
 require (
+	github.com/google/uuid v1.6.0
 	github.com/infinity6-ai/gox/commonz v0.0.102
 	github.com/infinity6-ai/gox/httpz v0.0.102
 	github.com/infinity6-ai/gox/routez v0.0.102
@@ -39,7 +40,6 @@ require (
 	github.com/go-logr/logr v1.4.4 // indirect
 	github.com/go-logr/stdr v1.2.2 // indirect
 	github.com/google/s2a-go v0.1.11 // indirect
-	github.com/google/uuid v1.6.0 // indirect
 	github.com/googleapis/enterprise-certificate-proxy v0.3.25 // indirect
 	github.com/googleapis/gax-go/v2 v2.27.0 // indirect
 	github.com/hashicorp/golang-lru/v2 v2.0.7 // indirect
