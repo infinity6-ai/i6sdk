@@ -1,0 +1,50 @@
+package forgeinfer_test
+
+import (
+	"testing"
+
+	"github.com/infinity6-ai/i6sdk/forgez/forgeinfer"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/product/relevancefashion/infer/relevancefashioninferfbt"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
+	"github.com/stretchr/testify/require"
+)
+
+func TestUnitWriteFuncFileJs(t *testing.T) {
+	ctx := t.Context()
+	fn := &relevancefashioninferfbt.Func{}
+	parsed := forgeinfer.ParseInferFuncJs(ctx, fn)
+
+	code := forgeinfer.WriteFuncFileJs(ctx, parsed)
+	require.Contains(t, code, "export async function call(")
+	require.Contains(t, code, "services: any,")
+	require.Contains(t, code, "req?: sdkFuncRelevanceFashionFbtReq,")
+	require.Contains(t, code, "selectResults?: (req: sdkFuncRelevanceFashionFbtReq, output: sdkFuncRelevanceFashionFbtOutput) => Promise<sdkFuncRelevanceFashionFbtSelected> | sdkFuncRelevanceFashionFbtSelected,")
+	require.Contains(t, code, "opts?: ServiceOptions,")
+	require.Contains(t, code, "): Promise<sdkFuncRelevanceFashionFbtSelected> {")
+	require.Contains(t, code, "const infer = services.infer();")
+	require.Contains(t, code, "const results = await infer.run({")
+	require.Contains(t, code, "modelName: \"relevance-fashion-fbt\",")
+	require.Contains(t, code, "eventApi: \"ingestStreamRelevanceFashionEvent\",")
+	require.Contains(t, code, "return await infer.selectResults({")
+	require.Contains(t, code, "recId: results.rec_id,")
+	require.Contains(t, code, "selectResults: selectResults,")
+	require.Contains(t, code, "export function sample(): Record<string, any> {")
+}
+
+func TestUnitWriteInferClassJs(t *testing.T) {
+	ctx := t.Context()
+	funcs := sdkspecz.AllInferFuncs()
+	require.NotEmpty(t, funcs)
+
+	parsed := forgeinfer.ParseInferFuncsJs(ctx, funcs)
+	require.Len(t, parsed, 1)
+
+	code := forgeinfer.WriteInferClassJs(ctx, parsed)
+	require.Contains(t, code, "export class InferQueries {")
+	require.Contains(t, code, "constructor(private services: any) {}")
+	require.Contains(t, code, "async relevanceFashionFbt(")
+	require.Contains(t, code, "req?: Types.sdkFuncRelevanceFashionFbtReq,")
+	require.Contains(t, code, "selectResults?: (req: Types.sdkFuncRelevanceFashionFbtReq, output: Types.sdkFuncRelevanceFashionFbtOutput) => Promise<Types.sdkFuncRelevanceFashionFbtSelected> | Types.sdkFuncRelevanceFashionFbtSelected,")
+	require.Contains(t, code, "const infer = this.services.infer();")
+	require.Contains(t, code, "return await infer.selectResults({")
+}

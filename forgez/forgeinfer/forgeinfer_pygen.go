@@ -1,0 +1,192 @@
+package forgeinfer
+
+import (
+	"context"
+	"fmt"
+	"strings"
+
+	"github.com/infinity6-ai/gox/commonz/stringz/camelz"
+	"github.com/infinity6-ai/gox/schemaz/schemamold"
+	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepyschema"
+	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/inferfuncz"
+)
+
+// NewPyParser returns an SDK function parser that maps schema types to Python types.
+func NewPyParser() *forgesdkfunc.Parser {
+	return forgesdkfunc.New(forgepyschema.NewSdk())
+}
+
+// ParseInferFuncPy parses a domain InferFunc into an SdkFunc model configured for Python.
+func ParseInferFuncPy(ctx context.Context, fn inferfuncz.InferFunc) *forgesdkfunc.SdkFunc {
+	return NewPyParser().ParseInferFunc(ctx, fn)
+}
+
+// ParseInferFuncsPy parses multiple domain InferFuncs into SdkFunc models configured for Python.
+func ParseInferFuncsPy(ctx context.Context, funcs []inferfuncz.InferFunc) []*forgesdkfunc.SdkFunc {
+	p := NewPyParser()
+	res := make([]*forgesdkfunc.SdkFunc, len(funcs))
+	for i, fn := range funcs {
+		res[i] = p.ParseInferFunc(ctx, fn)
+	}
+	return res
+}
+
+func writeDocstringPy(b *strings.Builder, fn *forgesdkfunc.SdkFunc, indentStr string) {
+	funcId := fn.Spec.CamelId
+	hasInput := fn.Req.Input.Head != nil
+	hasPartitions := fn.Req.Partitions.Head != nil
+	hasReq := hasInput || hasPartitions
+
+	var docLines []string
+	if fn.Spec.Desc != nil {
+		if name := schemamold.DescName(fn.Spec.Desc); name != "" {
+			docLines = append(docLines, name)
+		}
+		if summary := schemamold.DescSummary(fn.Spec.Desc); summary != "" {
+			docLines = append(docLines, summary)
+		}
+	}
+	if hasReq {
+		docLines = append(docLines, fmt.Sprintf(":param req: %sReq request parameters.", funcId))
+	}
+	docLines = append(docLines, ":param select_results: Optional custom scoring/filtering callback.")
+	docLines = append(docLines, ":param opts: Optional per-request execution overrides.")
+	docLines = append(docLines, fmt.Sprintf(":return: %sSelected with recommendation results.", funcId))
+
+	if len(docLines) > 0 {
+		writeln(b, "%s\"\"\"%s\"\"\"", indentStr, strings.Join(docLines, "\n\n"+indentStr))
+	}
+}
+
+// WriteCallBodyPy writes the ML inference recommendation pipeline execution logic in Python.
+func WriteCallBodyPy(b *strings.Builder, fn *forgesdkfunc.SdkFunc, servicesVar, optsVar, indentStr string) {
+	modelName := strings.TrimPrefix(fn.Spec.Id, "product-")
+	eventApi := "none"
+	if fn.Spec.EventApi != "" {
+		eventApi = toSnakeCase(camelz.P(fn.Spec.EventApi).P())
+	}
+
+	writeln(b, "%sinfer = %s.infer()", indentStr, servicesVar)
+	writeln(b, "%sreq = req or {}", indentStr)
+	writeln(b, "%sreq_input = req.get(\"input\") or {}", indentStr)
+	writeln(b, "%spartitions = dict(req.get(\"partitions\") or {})", indentStr)
+	if fn.Spec.Version != "" {
+		writeln(b, "%spartitions[\"version\"] = %q", indentStr, fn.Spec.Version)
+	}
+	modelLiteral := fmt.Sprintf("%q", modelName)
+	if fn.Spec.Id == "infer-run" {
+		modelLiteral = fmt.Sprintf("req_input.get(\"model_name\", %q)", modelName)
+	}
+	writeln(b, "%sresults = infer.run({", indentStr)
+	writeln(b, "%s    \"dataset\": req_input.get(\"dataset\"),", indentStr)
+	writeln(b, "%s    \"model_name\": %s,", indentStr, modelLiteral)
+	writeln(b, "%s    \"params\": req_input.get(\"params\", req_input),", indentStr)
+	writeln(b, "%s    \"partitions\": partitions,", indentStr)
+	writeln(b, "%s    \"session_id\": req_input.get(\"session_id\"),", indentStr)
+	writeln(b, "%s    \"user_id\": req_input.get(\"user_id\"),", indentStr)
+	writeln(b, "%s    \"event_api\": %q,", indentStr, eventApi)
+	writeln(b, "%s    \"service_options\": %s,", indentStr, optsVar)
+	writeln(b, "%s})", indentStr)
+
+	writeln(b, "%sreturn infer.select_results({", indentStr)
+	writeln(b, "%s    \"dataset\": req_input.get(\"dataset\"),", indentStr)
+	writeln(b, "%s    \"model_name\": %s,", indentStr, modelLiteral)
+	writeln(b, "%s    \"partitions\": partitions,", indentStr)
+	writeln(b, "%s    \"req\": req,", indentStr)
+	writeln(b, "%s    \"results\": results,", indentStr)
+	writeln(b, "%s    \"rec_id\": results.get(\"rec_id\") if isinstance(results, dict) else getattr(results, \"rec_id\", None),", indentStr)
+	writeln(b, "%s    \"session_id\": req_input.get(\"session_id\"),", indentStr)
+	writeln(b, "%s    \"user_id\": req_input.get(\"user_id\"),", indentStr)
+	writeln(b, "%s    \"event_api\": %q,", indentStr, eventApi)
+	writeln(b, "%s    \"select_results\": select_results,", indentStr)
+	writeln(b, "%s    \"service_options\": %s,", indentStr, optsVar)
+	writeln(b, "%s})", indentStr)
+}
+
+// WriteFuncFilePy generates a standalone Python module for an ML recommendation InferFunc.
+func WriteFuncFilePy(ctx context.Context, fn *forgesdkfunc.SdkFunc) string {
+	cleanName := MethodNamePy(fn.Spec.Id)
+	funcId := fn.Spec.CamelId
+	hasInput := fn.Req.Input.Head != nil
+	hasPartitions := fn.Req.Partitions.Head != nil
+	hasReq := hasInput || hasPartitions
+
+	var b strings.Builder
+	writeln(&b, "# Code generated by mold/forgez. DO NOT EDIT.")
+	writeln(&b, "\"\"\"Generated recommendation inference module for %s.\"\"\"", cleanName)
+	writeln(&b, "")
+	writeln(&b, "from __future__ import annotations")
+	writeln(&b, "")
+	writeln(&b, "from typing import Any, Callable, Dict, Optional, Union")
+	writeln(&b, "from ...config import ServiceOptions")
+	writeln(&b, "from .types import (")
+	if hasReq {
+		writeln(&b, "    %sReq,", funcId)
+	}
+	writeln(&b, "    %sOutput,", funcId)
+	writeln(&b, "    %sSelected,", funcId)
+	writeln(&b, ")")
+	writeln(&b, "")
+
+	writeln(&b, "def call(")
+	writeln(&b, "    services: Any,")
+	if hasReq {
+		writeln(&b, "    req: Optional[Union[%sReq, Dict[str, Any]]] = None,", funcId)
+	}
+	writeln(&b, "    select_results: Optional[Callable[[%sReq, %sOutput], %sSelected]] = None,", funcId, funcId, funcId)
+	writeln(&b, "    opts: Optional[Union[ServiceOptions, Dict[str, Any]]] = None,")
+	writeln(&b, ") -> %sSelected:", funcId)
+
+	writeDocstringPy(&b, fn, "    ")
+	WriteCallBodyPy(&b, fn, "services", "opts", "    ")
+	writeln(&b, "")
+
+	writeln(&b, "def sample() -> Dict[str, Any]:")
+	writeln(&b, "    \"\"\"Returns an empty/mock request payload dictionary.\"\"\"")
+	writeln(&b, "    return %s", SampleLiteralPy(fn))
+
+	return b.String()
+}
+
+// WriteInferClassPy generates a Python class exposing all infer functions as methods on `client.infer`.
+func WriteInferClassPy(ctx context.Context, funcs []*forgesdkfunc.SdkFunc) string {
+	var b strings.Builder
+	writeln(&b, "# Code generated by mold/forgez. DO NOT EDIT.")
+	writeln(&b, "\"\"\"Machine learning inference recommendation client methods.\"\"\"")
+	writeln(&b, "")
+	writeln(&b, "from __future__ import annotations")
+	writeln(&b, "")
+	writeln(&b, "from typing import Any, Callable, Dict, Optional, Union")
+	writeln(&b, "from ...config import ServiceOptions")
+	writeln(&b, "from .types import *")
+	writeln(&b, "")
+	writeln(&b, "class InferQueries:")
+	writeln(&b, "    \"\"\"Recommendation pipelines and machine learning inference models.\"\"\"")
+	writeln(&b, "")
+	writeln(&b, "    def __init__(self, services: Any) -> None:")
+	writeln(&b, "        self._services = services")
+
+	for _, fn := range funcs {
+		mName := MethodNamePy(fn.Spec.Id)
+		funcId := fn.Spec.CamelId
+		hasInput := fn.Req.Input.Head != nil
+		hasPartitions := fn.Req.Partitions.Head != nil
+		hasReq := hasInput || hasPartitions
+
+		writeln(&b, "")
+		writeln(&b, "    def %s(", mName)
+		writeln(&b, "        self,")
+		if hasReq {
+			writeln(&b, "        req: Optional[Union[%sReq, Dict[str, Any]]] = None,", funcId)
+		}
+		writeln(&b, "        select_results: Optional[Callable[[%sReq, %sOutput], %sSelected]] = None,", funcId, funcId, funcId)
+		writeln(&b, "        opts: Optional[Union[ServiceOptions, Dict[str, Any]]] = None,")
+		writeln(&b, "    ) -> %sSelected:", funcId)
+
+		writeDocstringPy(&b, fn, "        ")
+		WriteCallBodyPy(&b, fn, "self._services", "opts", "        ")
+	}
+
+	return b.String()
+}
