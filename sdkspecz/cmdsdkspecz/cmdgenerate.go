@@ -40,6 +40,14 @@ func prepareGenerateCmd() *cobra.Command {
 			if _, err := os.Stat(funcsFile); err == nil {
 				fmt.Printf("Generated %s\n", funcsFile)
 			}
+			dashFuncsFile := filepath.Join(targetDir, "dashfuncs.donotedit.go")
+			if _, err := os.Stat(dashFuncsFile); err == nil {
+				fmt.Printf("Generated %s\n", dashFuncsFile)
+			}
+			inferFuncsFile := filepath.Join(targetDir, "inferfuncs.donotedit.go")
+			if _, err := os.Stat(inferFuncsFile); err == nil {
+				fmt.Printf("Generated %s\n", inferFuncsFile)
+			}
 			return nil
 		},
 	}

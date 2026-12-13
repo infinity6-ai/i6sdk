@@ -5,6 +5,8 @@ import (
 
 	"github.com/infinity6-ai/gox/routez/apiz"
 	"github.com/infinity6-ai/gox/schemaz/schemaz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/dashfuncz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/inferfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
 )
 
@@ -13,6 +15,26 @@ func Sample(target any) any {
 	switch v := target.(type) {
 	case sdkfuncz.Func:
 		refs := v.SdkFuncDataRefs()
+		if refs == nil {
+			return nil
+		}
+		return filterNilMap(map[string]any{
+			"input":      Sample(refs.Input),
+			"partitions": Sample(refs.Partitions),
+		})
+
+	case dashfuncz.DashFunc:
+		refs := v.DashDataRefs()
+		if refs == nil {
+			return nil
+		}
+		return filterNilMap(map[string]any{
+			"input":      Sample(refs.Input),
+			"partitions": Sample(refs.Partitions),
+		})
+
+	case inferfuncz.InferFunc:
+		refs := v.InferDataRefs()
 		if refs == nil {
 			return nil
 		}
