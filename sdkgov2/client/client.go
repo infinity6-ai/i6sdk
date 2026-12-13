@@ -4,16 +4,24 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"time"
 
+	"github.com/google/uuid"
+	"github.com/infinity6-ai/gox/commonz/jsonz"
 	"github.com/infinity6-ai/gox/commonz/urlz"
 	"github.com/infinity6-ai/gox/httpz/httpzclient"
 	"github.com/infinity6-ai/gox/httpz/httpzrequest"
 	"github.com/infinity6-ai/gox/routez/apiclientz"
 	"github.com/infinity6-ai/gox/routez/apiz"
+	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapistreamevent"
+	"github.com/infinity6-ai/i6sdk/apitfz/tfzapimodelpredict"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/speclabels/speclabeltokentype"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/tabledataz/relevancefashiondataz"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/auth"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/config"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/dash"
+	"github.com/infinity6-ai/i6sdk/sdkgov2/infer"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/tokens"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
@@ -38,6 +46,7 @@ type Client struct {
 	tokens        *tokens.Manager
 	auth          *auth.Client
 	dash          *dash.Client
+	infer         *infer.Client
 
 	decsuiteUrl *urlz.Url
 	tfinferUrl  *urlz.Url
@@ -152,6 +161,121 @@ func New(ctx context.Context, opts ...Option) (*Client, error) {
 		DBProvider: optState.dashDBProvider,
 	})
 
+	inferPredictor := optState.inferPredictor
+	if inferPredictor == nil {
+		inferPredictor = infer.PredictorFunc(func(ctx context.Context, dataset, modelId, version string, partitions map[string]string, inputs string) (string, error) {
+			api := &tfzapimodelpredict.Api{
+				Req: &tfzapimodelpredict.Req{
+					Params: &tfzapimodelpredict.ReqParams{
+						Dataset:   dataset,
+						ModelName: modelId,
+						Version:   version,
+					},
+					Payload: &tfzapimodelpredict.ReqPayload{
+						Inputs:          inputs,
+						ModelPartitions: partitions,
+					},
+				},
+			}
+			status, err := c.apis.Tf().ModelPredict(ctx, api)
+			if err != nil {
+				return "", err
+			}
+			if status < 200 || status >= 300 || api.Resp == nil || api.Resp.Payload == nil {
+				return "", fmt.Errorf("client: model predict failed with status %d", status)
+			}
+			return api.Resp.Payload.Outputs, nil
+		})
+	}
+
+	inferEventSink := optState.inferEventSink
+	if inferEventSink == nil {
+		inferEventSink = infer.EventSinkFunc{
+			OnPreSelect: func(ctx context.Context, eventApi string, evt infer.TelemetryEvent) error {
+				event := &relevancefashiondataz.Event{
+					ID:        uuid.NewString(),
+					CreatedAt: time.Now().UTC(),
+				}
+				if evt.Partitions != nil {
+					event.Partitions = jsonz.MustCopy(evt.Partitions, &relevancefashiondataz.EventPartitions{})
+				}
+				if evt.Params != nil {
+					event.Params = jsonz.MustCopy(evt.Params, &relevancefashiondataz.EventParams{})
+				}
+				if evt.Payload != nil {
+					event.InferPreSelect = jsonz.MustCopy(evt.Payload, &relevancefashiondataz.InferPreSelect{})
+				}
+				if event.InferPreSelect != nil {
+					if event.InferPreSelect.RecId == "" {
+						event.InferPreSelect.RecId = evt.RecId
+					}
+					if event.InferPreSelect.ModelId == "" {
+						event.InferPreSelect.ModelId = evt.ModelId
+					}
+					if event.InferPreSelect.ModelVersion == "" {
+						event.InferPreSelect.ModelVersion = evt.ModelVersion
+					}
+				}
+				api := &ingestzapistreamevent.Api{
+					Req: &ingestzapistreamevent.Req{
+						Params: &ingestzapistreamevent.ReqParams{
+							Dataset: lakedsz.MustParse(evt.Dataset),
+						},
+						Payload: &ingestzapistreamevent.ReqPayload{
+							Data: []*relevancefashiondataz.Event{event},
+						},
+					},
+				}
+				_, err := c.apis.Ingest().StreamRelevanceFashionEvent(ctx, api)
+				return err
+			},
+			OnPostSelect: func(ctx context.Context, eventApi string, evt infer.TelemetryEvent) error {
+				event := &relevancefashiondataz.Event{
+					ID:        uuid.NewString(),
+					CreatedAt: time.Now().UTC(),
+				}
+				if evt.Partitions != nil {
+					event.Partitions = jsonz.MustCopy(evt.Partitions, &relevancefashiondataz.EventPartitions{})
+				}
+				if evt.Params != nil {
+					event.Params = jsonz.MustCopy(evt.Params, &relevancefashiondataz.EventParams{})
+				}
+				if evt.Payload != nil {
+					event.InferPostSelect = jsonz.MustCopy(evt.Payload, &relevancefashiondataz.InferPostSelect{})
+				}
+				if event.InferPostSelect != nil {
+					if event.InferPostSelect.RecId == "" {
+						event.InferPostSelect.RecId = evt.RecId
+					}
+					if event.InferPostSelect.ModelId == "" {
+						event.InferPostSelect.ModelId = evt.ModelId
+					}
+					if event.InferPostSelect.ModelVersion == "" {
+						event.InferPostSelect.ModelVersion = evt.ModelVersion
+					}
+				}
+				api := &ingestzapistreamevent.Api{
+					Req: &ingestzapistreamevent.Req{
+						Params: &ingestzapistreamevent.ReqParams{
+							Dataset: lakedsz.MustParse(evt.Dataset),
+						},
+						Payload: &ingestzapistreamevent.ReqPayload{
+							Data: []*relevancefashiondataz.Event{event},
+						},
+					},
+				}
+				_, err := c.apis.Ingest().StreamRelevanceFashionEvent(ctx, api)
+				return err
+			},
+		}
+	}
+
+	c.infer = infer.NewClient(infer.Options{
+		DBProvider: optState.inferDBProvider,
+		Predictor:  inferPredictor,
+		EventSink:  inferEventSink,
+	})
+
 	return c, nil
 }
 
@@ -168,6 +292,11 @@ func (c *Client) Auth() *auth.Client {
 // Dash returns the analytical query engine client.
 func (c *Client) Dash() *dash.Client {
 	return c.dash
+}
+
+// Infer returns the recommendation inference client.
+func (c *Client) Infer() *infer.Client {
+	return c.infer
 }
 
 // NewWithConfig creates a Client initialized with a specific Config struct and optional Option overrides.

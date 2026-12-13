@@ -8,6 +8,7 @@ import (
 	"github.com/infinity6-ai/gox/httpz/httpzclient"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/config"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/dash"
+	"github.com/infinity6-ai/i6sdk/sdkgov2/infer"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/tokens"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
@@ -16,12 +17,15 @@ import (
 type Option func(*options)
 
 type options struct {
-	config        config.Config
-	tokenProvider TokenProvider
-	tokenStore    tokens.Store
-	tokens        *tokens.Manager
-	dashDBProvider dash.DBProvider
-	httpOptions   httpzclient.Options
+	config          config.Config
+	tokenProvider   TokenProvider
+	tokenStore      tokens.Store
+	tokens          *tokens.Manager
+	dashDBProvider  dash.DBProvider
+	inferDBProvider infer.DBProvider
+	inferPredictor  infer.ModelPredictor
+	inferEventSink  infer.EventSink
+	httpOptions     httpzclient.Options
 }
 
 func defaultOptions() options {
@@ -34,6 +38,27 @@ func defaultOptions() options {
 func WithDashDBProvider(provider dash.DBProvider) Option {
 	return func(o *options) {
 		o.dashDBProvider = provider
+	}
+}
+
+// WithInferDBProvider configures the SQLite bundle resolver for the recommendation Infer service.
+func WithInferDBProvider(provider infer.DBProvider) Option {
+	return func(o *options) {
+		o.inferDBProvider = provider
+	}
+}
+
+// WithInferPredictor configures the ML model prediction engine for the Infer service.
+func WithInferPredictor(predictor infer.ModelPredictor) Option {
+	return func(o *options) {
+		o.inferPredictor = predictor
+	}
+}
+
+// WithInferEventSink configures the telemetry event sink for the Infer service.
+func WithInferEventSink(sink infer.EventSink) Option {
+	return func(o *options) {
+		o.inferEventSink = sink
 	}
 }
 
