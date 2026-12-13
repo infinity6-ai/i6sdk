@@ -6,21 +6,21 @@ import (
 
 	"github.com/infinity6-ai/gox/schemaz/navz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/dashfuncz"
 )
 
 // GetDataset retrieves the lakedsz.Dataset from an analytical function's schema data refs.
-func GetDataset(refs *sdkfuncz.DataRefs) lakedsz.Dataset {
+func GetDataset(refs *dashfuncz.DashDataRefs) lakedsz.Dataset {
 	return *navz.GetField(refs.Input, "dataset").(*lakedsz.Dataset)
 }
 
 // SetDataset assigns the lakedsz.Dataset into the function's schema data refs.
-func SetDataset(refs *sdkfuncz.DataRefs, ds lakedsz.Dataset) {
+func SetDataset(refs *dashfuncz.DashDataRefs, ds lakedsz.Dataset) {
 	navz.SetField(refs.Input, ds, "dataset")
 }
 
 // GetPartitions extracts the partition key-value map from an analytical function's schema data refs.
-func GetPartitions(refs *sdkfuncz.DataRefs) map[string]string {
+func GetPartitions(refs *dashfuncz.DashDataRefs) map[string]string {
 	obj := refs.Partitions.Object(true)
 	res := make(map[string]string, len(obj))
 	for k := range obj {
@@ -33,7 +33,7 @@ func GetPartitions(refs *sdkfuncz.DataRefs) map[string]string {
 }
 
 // GetParams extracts dynamic parameter arguments from an analytical function's schema data refs.
-func GetParams(refs *sdkfuncz.DataRefs) any {
+func GetParams(refs *dashfuncz.DashDataRefs) any {
 	s := navz.Nav(refs.Input, "params")
 	if s == nil {
 		return nil
@@ -53,11 +53,11 @@ func GetParams(refs *sdkfuncz.DataRefs) any {
 }
 
 // GetDashName resolves the named query identifier from the spec.
-func GetDashName(spec sdkfuncz.Spec) string {
+func GetDashName(spec dashfuncz.DashSpec) string {
 	return spec.Id
 }
 
 // GetTable resolves the analytical table name or path from the spec.
-func GetTable(spec sdkfuncz.Spec) string {
+func GetTable(spec dashfuncz.DashSpec) string {
 	return spec.Table
 }

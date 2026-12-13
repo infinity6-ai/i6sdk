@@ -24,15 +24,15 @@ func Clean(r *execllel.Runner, comp string, repoDirOpt ...string) {
 
 // Tidy runs `go mod tidy` inside the component directory (or root with LocalGitEnv if comp is ".").
 func Tidy(r *execllel.Runner, comp string, repoDirOpt ...string) {
+	repoDir := "."
+	if len(repoDirOpt) > 0 && repoDirOpt[0] != "" {
+		repoDir = repoDirOpt[0]
+	}
 	if comp == "." || comp == "" {
-		repoDir := "."
-		if len(repoDirOpt) > 0 && repoDirOpt[0] != "" {
-			repoDir = repoDirOpt[0]
-		}
 		r.Push(r.Command("id:tidy:root", "go", "mod", "tidy").WithDir(repoDir).WithEnv(LocalGitEnv(repoDir)...)).MustWait()
 		return
 	}
-	r.Cmd("id:tidy:"+comp, "go", "-C", comp, "mod", "tidy").MustWait()
+	r.Push(r.Command("id:tidy:"+comp, "go", "-C", comp, "mod", "tidy").WithEnv(LocalGitEnv(repoDir)...)).MustWait()
 }
 
 // Lint runs `go vet` inside the component directory (or _build packages for root).

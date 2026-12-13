@@ -7,9 +7,9 @@ import (
 	"testing"
 
 	"github.com/infinity6-ai/gox/schemaz/navz"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/authz/authzsignin"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/dash/relevancefashiondashfunnel"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/product/relevancefashion/dash/relevancefashiondashfunnel"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/dashfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/dash"
 	"github.com/stretchr/testify/require"
 )
@@ -127,7 +127,8 @@ func TestUnitDashClientExecute(t *testing.T) {
 			},
 		}
 
-		status, err := cli.Execute(ctx, fn)
+		var dashFn dashfuncz.DashFunc = fn
+		status, err := cli.Execute(ctx, dashFn)
 		require.NoError(t, err)
 		require.Equal(t, 200, status)
 
@@ -140,7 +141,7 @@ func TestUnitDashClientExecute(t *testing.T) {
 		require.Equal(t, "10", row.QtEvents)
 	}
 
-	t.Run("Populates Resp.Output on relevancefashiondashfunnel.Func", func(t *testing.T) {
+	t.Run("Populates Resp.Output on modern relevancefashiondashfunnel.Func", func(t *testing.T) {
 		check(t, testScenario{
 			dataset: "demo-fashion",
 			storeId: "store_123",
@@ -159,10 +160,10 @@ func TestUnitDashClientExecute(t *testing.T) {
 			},
 		}
 
-		ds := navz.GetField(fn.SdkFuncDataRefs().Input, "dataset").(fmt.Stringer).String()
+		ds := navz.GetField(fn.DashDataRefs().Input, "dataset").(fmt.Stringer).String()
 		require.Equal(t, "demo-fashion", ds)
 
-		storeId := *navz.GetField(fn.SdkFuncDataRefs().Partitions, "store_id").(*string)
+		storeId := *navz.GetField(fn.DashDataRefs().Partitions, "store_id").(*string)
 		require.Equal(t, "store_456", storeId)
 	})
 
@@ -184,10 +185,9 @@ func TestUnitDashClientExecute(t *testing.T) {
 		require.Contains(t, err.Error(), "DBProvider is not configured")
 	})
 
-	t.Run("Panics if non-query func is provided", func(t *testing.T) {
-		nonQueryFunc := &authzsignin.Func{}
+	t.Run("Panics if nil func is provided", func(t *testing.T) {
 		require.Panics(t, func() {
-			_, _ = cli.Execute(ctx, nonQueryFunc)
+			_, _ = cli.Execute(ctx, nil)
 		})
 	})
 }

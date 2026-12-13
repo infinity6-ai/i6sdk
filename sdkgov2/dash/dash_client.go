@@ -6,7 +6,7 @@ import (
 	"fmt"
 
 	"github.com/infinity6-ai/gox/commonz/jsonz"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/dashfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/dash/internal/dashnav"
 	_ "modernc.org/sqlite"
 )
@@ -78,20 +78,15 @@ func (c *Client) Run(ctx context.Context, opts RunOptions) ([]byte, error) {
 	return rawBytes, nil
 }
 
-// Execute executes an sdkfuncz.Func analytical query directly, panicking if it is not
-// an analytical query (TypClientQuery), resolving its SQLite bundle, executing the named query,
-// and populating fn.Resp.Output.
-func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
+// Execute executes a strongly-typed DashFunc analytical query directly,
+// resolving its SQLite bundle, executing the named query, and populating fn's Output.
+func (c *Client) Execute(ctx context.Context, fn dashfuncz.DashFunc) (int, error) {
 	if fn == nil {
 		panic("dash: fn cannot be nil")
 	}
 
-	spec := fn.SdkFuncSpec()
-	if spec.Typ != sdkfuncz.TypClientQuery {
-		panic(fmt.Sprintf("dash: expected SdkFuncSpec.Typ to be %q, got %q", sdkfuncz.TypClientQuery, spec.Typ))
-	}
-
-	refs := fn.SdkFuncDataRefs()
+	spec := fn.DashSpec()
+	refs := fn.DashDataRefs()
 
 	// 1. Extract dataset using dashnav
 	dataset := dashnav.GetDataset(refs)
