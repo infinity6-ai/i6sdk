@@ -1,0 +1,399 @@
+# Architecture & Plan: Next-Gen Model Inference (`sdkgov2/infer`)
+
+## 1. Overview & Motivation
+
+In `sdkgo` (v1), the machine learning inference engine suffered from severe architectural coupling:
+- **The Reflection & JSON Trampoline**: Typed Go structs were serialized to JSON, parsed into `map[string]any`, manipulated through loose reflection and `if` checks, and serialized back to JSON.
+- **Domain Pollution**: Web session tracking fields (`UserId`, `SessionId`, `StoreId`, and `EventApi`) were forced into pure ML model options.
+- **Conflated Telemetry**: `recraw` (what the model predicted) and `recshow` (what the user actually saw) sent identical duplicate payloads containing stringified JSON, making lost-demand and out-of-stock analysis impossible.
+- **Rigid Output Schemas**: Frontend and e-commerce applications could not attach product titles, live prices, images, or promotional badges without breaking SDK schemas.
+
+In `sdkgov2`, we introduce a clean **Retrieve $\to$ Score $\to$ Hydrate $\to$ Business Logic** pipeline with strongly-typed `DataRefs` separation (`Input`, `Partitions`, `Raw`, `Show`, `Output`), an open-once SQLite lifecycle for both local queries, and an opaque **`enrich`** passthrough.
+
+---
+
+## 2. The 5-Stage Inference Pipeline
+
+```
+┌────────────────────────────────────────────────────────┐
+│ 1. Input: Dataset, Params (user_id, session_id, skus)  │
+│    Partitions: (store_id, version, etc.)               │
+└───────────────────────────┬────────────────────────────┘
+                            │
+                            ▼
+              [ Open Model SQLite Connection ]
+                            │
+                            ▼
+              [ Stage 1: First SQLite Query ]   ('{model}-input' feature generation)
+                            │
+                            ▼
+              [ Stage 2: ML Model Predict ]     (TfModelPredict or local engine)
+                            │
+                            ▼
+              [ Stage 3: Second SQLite Query ]  ('{model}-output' candidate lookup)
+                            │
+                            ▼
+              [ Close Model SQLite Connection ]
+                            │
+                            ▼
+┌────────────────────────────────────────────────────────┐
+│ 2. Raw: Pure ML outputs, candidate IDs, scores, rec_id │
+└───────────────────────────┬────────────────────────────┘
+                            │
+                            ▼
+              [ Stage 4: Callback / Logic ]     (receives Params + Raw)
+                            │
+                            ▼
+┌────────────────────────────────────────────────────────┐
+│ 3. Show: Filtered & hydrated showcase items            │
+│    (selected_skus, unavailable_sku_ids, enrich)        │
+└───────────────────────────┬────────────────────────────┘
+                            │
+                            ▼
+              [ Stage 5: Telemetry & Output ]   (emits InferRaw / InferShow, fills Output)
+```
+
+### Pipeline Breakdown
+1. **Input & Partitions**: Provides the request parameters (`user_id`, `session_id`, target items, filters) and partition filters (`store_id`, `version`).
+2. **Open SQLite Connection**: The SQLite bundle for the target model and partitions is resolved and opened. Because an application can serve multiple different models or partition databases, opening the database for the inference execution and closing it when both queries complete (`defer conn.Close()`) ensures clean resource isolation without handle leakage.
+3. **First Query (`{model}-input`)**: Executes on the open connection to transform input parameters into tensor inputs and feature vectors.
+4. **Infer (`ModelPredict`)**: Invokes the prediction model (remote TensorFlow service via `apitfz` or local engine) using the tensor inputs.
+5. **Second Query (`{model}-output`)**: Takes model output logits and queries the same open SQLite bundle for candidate SKU IDs, ratings, and catalog metadata. The result is stored in **`Raw`**.
+6. **Close SQLite Connection**: The database connection is closed after both queries are done.
+7. **Callback (Client Business Rules)**: A user-defined or default post-processing function that receives `(Input.Params, Raw)` and returns **`Show`**:
+   - Checks real-time inventory and marks missing items as `unavailable_sku_ids`.
+   - Filters out items already present in the shopper's active cart.
+   - Attaches item-level and showcase-level presentation metadata (`enrich`).
+8. **Telemetry & Output Packaging**:
+   - Emits an `InferRaw` telemetry event using `Raw`.
+   - Emits an `InferShow` telemetry event using `Show` (natively mapped to a telemetry struct without `enrich`).
+   - Populates the final typed `Resp.Output` containing `Show` and execution metadata.
+
+---
+
+## 3. DataRefs Schema Structure (`sdkfuncz.DataRefs`)
+
+To support typed inference without reflection, `sdkfuncz.DataRefs` exposes 5 distinct schema nodes:
+
+```go
+type DataRefs struct {
+    Input      *schemaz.Schema
+    Partitions *schemaz.Schema
+    Raw        *schemaz.Schema
+    Show       *schemaz.Schema
+    Output     *schemaz.Schema
+}
+```
+
+| Schema Node | Purpose | Contents |
+| :--- | :--- | :--- |
+| **`Input`** | Request Arguments | `dataset`, `params` (`user_id`, `session_id`, `skus`, filters) |
+| **`Partitions`** | Partition Keys | Key-value partition filters (`store_id`, `version`, etc.) |
+| **`Raw`** | Pure ML Candidate Scores | Model candidate IDs, association scores, confidence ratings, and `rec_id` |
+| **`Show`** | Client Presentation Data | `selected_skus`, `unavailable_sku_ids`, and presentation `enrich` metadata |
+| **`Output`** | Final API Response Envelope | Wrapped `Show` payload, telemetry status, and execution metadata |
+
+### Go Struct Layout for Generated ML Functions
+
+In code generated by `schemagen` (e.g. `inferzrelevancefashionfbt`):
+
+```go
+type Req struct {
+    Input      *ReqInput      `json:"input,omitempty"`
+    Partitions *ReqPartitions `json:"partitions,omitempty"`
+}
+
+type Resp struct {
+    Raw    *Raw        `json:"raw,omitempty"`
+    Show   *Show       `json:"show,omitempty"`
+    Output *RespOutput `json:"output,omitempty"`
+}
+
+type Func struct {
+    sdkfuncz.UnimplementedFunc `json:"-"`
+    Req                        *Req  `json:"req,omitempty"`
+    Resp                       *Resp `json:"resp,omitempty"`
+}
+```
+
+---
+
+## 4. The Opaque `enrich` Passthrough Pattern
+
+The core ML engine only knows about **SKU IDs, numerical scores, and catalog features**. Real-world applications require live inventory, promotional tags, high-resolution image URLs, and sale pricing.
+
+The SDK treats `enrich` as an **opaque passthrough** (`any` or generic `TEnrich`) that the core pipeline **ignores and bypasses**:
+
+### Item-Level `enrich` (`selected_skus[i].enrich`)
+Attaches item-specific presentation or external catalog data:
+```json
+{
+  "sku_id": "JEANS_SLIM_32",
+  "score": 0.96,
+  "enrich": {
+    "title": "Slim Fit Denim Jeans - Dark Wash",
+    "price": 49.99,
+    "sale_price": 39.99,
+    "image_url": "https://cdn.store.com/products/jeans-dark.webp",
+    "badge": "15% Off",
+    "inventory_count": 8
+  }
+}
+```
+
+### Showcase-Level `enrich` (`show.enrich`)
+Attaches carousel or campaign-level display metadata:
+```json
+{
+  "selected_skus": [...],
+  "unavailable_sku_ids": [...],
+  "enrich": {
+    "headline": "Frequently Bought Together",
+    "campaign_id": "summer_clearance_2026",
+    "layout": "horizontal_carousel"
+  }
+}
+```
+
+### Benefits of the Passthrough Pattern:
+1. **Zero SDK Schema Churn**: Store engineering teams can introduce new fields (Shopify variant IDs, localized strings, inventory tags) without waiting for SDK or platform schema releases.
+2. **Direct Frontend Binding**: UI components receive the enriched object directly without needing a secondary backend lookup roundtrip.
+3. **Clean Telemetry Isolation**: Because telemetry uses structs without `enrich`, frontend visual metadata never pollutes the Data Lake.
+
+---
+
+## 5. Concrete Case Study: Frequently Bought Together (FBT)
+
+### Step 1: Input & Partitions
+```json
+{
+  "dataset": "demo-fashion",
+  "partitions": { "store_id": "store_soho", "version": "v1" },
+  "params": {
+    "session_id": "sess_88291",
+    "user_id": "usr_7712",
+    "skus": [{ "sku_id": "SKU_JACKET_01" }]
+  }
+}
+```
+
+### Step 2: Model Prediction $\to$ `Raw`
+The model executes candidate generation and scoring:
+```json
+{
+  "rec_id": "rec_01HZX829A",
+  "candidates": [
+    { "sku_id": "SKU_SCARF_02", "score": 0.97 },
+    { "sku_id": "SKU_BOOTS_09", "score": 0.91 },
+    { "sku_id": "SKU_GLOVES_04", "score": 0.85 }
+  ]
+}
+```
+
+### Step 3: Callback Execution (Store Inventory & Business Rules)
+The callback runs store-level availability logic:
+- `SKU_BOOTS_09` is out of stock in `store_soho`.
+- `SKU_SCARF_02` and `SKU_GLOVES_04` are in stock.
+- The callback enriches in-stock items with CMS image URLs and localized prices.
+
+### Step 4: `Show`
+```json
+{
+  "selected_skus": [
+    {
+      "sku_id": "SKU_SCARF_02",
+      "score": 0.97,
+      "enrich": {
+        "title": "Cashmere Knit Scarf",
+        "price": 35.00,
+        "image_url": "https://cdn.store.com/scarf.jpg"
+      }
+    },
+    {
+      "sku_id": "SKU_GLOVES_04",
+      "score": 0.85,
+      "enrich": {
+        "title": "Leather Driving Gloves",
+        "price": 28.00,
+        "image_url": "https://cdn.store.com/gloves.jpg"
+      }
+    }
+  ],
+  "unavailable_sku_ids": [
+    "SKU_BOOTS_09"
+  ],
+  "enrich": {
+    "headline": "Complete the Look"
+  }
+}
+```
+
+### Step 5: High-Value Merchandising Analytics
+Because `Raw` and `Show` are preserved separately:
+- **`InferRaw`**: Records that the ML model recommended `SKU_BOOTS_09` with a high score ($0.91$).
+- **`InferShow`**: Records that the customer only saw the scarf and gloves.
+- **Analytics Insight**: Store management can run an aggregation to discover:
+  > *"Across 10,000 sessions in Store Soho, `SKU_BOOTS_09` was recommended as FBT but unavailable 4,200 times, representing $168,000 in lost demand."*
+
+---
+
+## 6. Telemetry Specification (`relevancefashiondataz.Event`)
+
+### 6.1 Extending `Event` with `InferRaw` and `InferShow`
+
+Rather than introducing a separate `EventV2` table and triggering complex migration overhead in BigQuery and `apiingestz`, we extend the existing `relevancefashiondataz.Event` with modern typed payloads: `InferRaw` and `InferShow`.
+
+The legacy stringified fields `Recraw` and `Recshow` remain for backward compatibility and will be gradually phased out.
+
+```go
+type Event struct {
+    tabledataz.UnimplementedTableData `json:"-"`
+
+    ID         string     `json:"id" bigquery:"id"`
+    Dataset    *string    `json:"dataset" bigquery:"dataset"`
+    StoreId    string     `json:"store_id" bigquery:"store_id"`
+    SessionId  string     `json:"session_id" bigquery:"session_id"`
+    DisplayId  *string    `json:"display_id" bigquery:"display_id"`
+    UserId     *string    `json:"user_id" bigquery:"user_id"`
+    CreatedAt  time.Time  `json:"created_at" bigquery:"created_at"`
+    IngestedAt string     `json:"ingested_at" bigquery:"ingested_at"`
+
+    // Standard user interactions:
+    Click          *Click          `json:"click,omitempty" bigquery:"click,nullable"`
+    AddToCart      *AddToCart      `json:"add_to_cart,omitempty" bigquery:"add_to_cart,nullable"`
+    RemoveFromCart *RemoveFromCart `json:"remove_from_cart,omitempty" bigquery:"remove_from_cart,nullable"`
+    Search         *Search         `json:"search,omitempty" bigquery:"search,nullable"`
+    Purchase       *Purchase       `json:"purchase,omitempty" bigquery:"purchase,nullable"`
+
+    // Legacy recommendation telemetry (to be phased out):
+    Recraw         *Recraw         `json:"recraw,omitempty" bigquery:"recraw,nullable"`
+    Recshow        *Recshow        `json:"recshow,omitempty" bigquery:"recshow,nullable"`
+
+    // Modern typed inference telemetry payloads:
+    InferRaw       *InferRaw       `json:"infer_raw,omitempty" bigquery:"infer_raw,nullable"`
+    InferShow      *InferShow      `json:"infer_show,omitempty" bigquery:"infer_show,nullable"`
+}
+```
+
+### 6.2 Struct Definitions: No Dynamic Stripping Required
+
+Because `InferShow` is explicitly defined for telemetry, it naturally contains only analytical fields (`sku_id`, `score`, position) and stockouts, completely omitting `enrich`. This eliminates the need for expensive and risky dynamic schema stripping or deep cloning at runtime:
+
+```go
+type InferCandidate struct {
+    SkuId string  `json:"sku_id" bigquery:"sku_id"`
+    Score float64 `json:"score" bigquery:"score"`
+}
+
+type InferRaw struct {
+    RecId        string            `json:"rec_id" bigquery:"rec_id"`
+    ModelId      string            `json:"model_id" bigquery:"model_id"`
+    ModelVersion string            `json:"model_version" bigquery:"model_version"`
+    Candidates   []*InferCandidate `json:"candidates" bigquery:"candidates"`
+}
+
+type InferShow struct {
+    RecId             string            `json:"rec_id" bigquery:"rec_id"`
+    ModelId           string            `json:"model_id" bigquery:"model_id"`
+    ModelVersion      string            `json:"model_version" bigquery:"model_version"`
+    SelectedSkus      []*InferCandidate `json:"selected_skus" bigquery:"selected_skus"`
+    UnavailableSkuIds []string          `json:"unavailable_sku_ids" bigquery:"unavailable_sku_ids"`
+}
+```
+
+### 6.3 Downstream Analytical Power in BigQuery
+
+Because `InferRaw` and `InferShow` share the same `rec_id` and store session metadata, lost-demand analysis requires zero complex regex parsing or string unmarshaling:
+
+```sql
+SELECT 
+    r.store_id,
+    r.infer_raw.rec_id,
+    ARRAY_LENGTH(r.infer_raw.candidates) AS total_model_candidates,
+    ARRAY_LENGTH(s.infer_show.selected_skus) AS displayed_count,
+    s.infer_show.unavailable_sku_ids AS lost_demand_skus
+FROM `events` r
+JOIN `events` s 
+  ON r.infer_raw.rec_id = s.infer_show.rec_id
+WHERE r.infer_raw IS NOT NULL AND s.infer_show IS NOT NULL;
+```
+
+### 6.4 Telemetry Dispatching Decoupling
+
+- **Non-blocking & Optional**: If telemetry parameters (`SessionId`, `EventApi`) are omitted or telemetry dispatch fails, inference still succeeds seamlessly.
+- **Domain-Agnostic Client**: `infer.Client` constructs telemetry payloads generically via `infernav` and dispatches to `spec.EventApi` without hardcoding domain-specific types.
+
+---
+
+## 7. Client API & Implementation (`sdkgov2/infer`)
+
+### 7.1 Primary Client Contract
+
+The primary entrypoint for executing inference functions is:
+
+```go
+// Client coordinates local candidate generation, model prediction, and hydration.
+type Client struct {
+    apis       *sdkspecz.SdkApis
+    downloader *fszcache.Downloader
+}
+
+// Execute runs an inference workflow function through the 5-step pipeline.
+func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func, opts ...ExecuteOption) error
+```
+
+### 7.2 Functional Execution Options (`ExecuteOption`)
+
+`opts ...ExecuteOption` allows callers to pass custom business callbacks or override behavior:
+
+```go
+type ExecuteOptions struct {
+    Callback  InferCallback
+    EventSink EventSink
+}
+
+type ExecuteOption func(*ExecuteOptions)
+
+// WithCallback attaches a custom post-processing callback to filter inventory and enrich items.
+func WithCallback(cb InferCallback) ExecuteOption {
+    return func(o *ExecuteOptions) {
+        o.Callback = cb
+    }
+}
+
+// InferCallback signature receives raw candidates and input params, returning the showcase.
+type InferCallback func(ctx context.Context, params any, raw any) (show any, err error)
+```
+
+#### Default Callback Behavior:
+If `WithCallback` is not supplied, `infer.Client` applies a default passthrough:
+- Maps `Raw.Candidates` directly into `Show.SelectedSkus`.
+- Leaves `Show.UnavailableSkuIds` empty.
+- Sets `Show.Enrich` to `nil`.
+
+This ensures callers who only want raw ML predictions without store inventory filtering can execute `cli.Execute(ctx, fn)` with zero boilerplate.
+
+### 7.3 Package Layout
+
+```
+sdkgov2/
+└── infer/
+    ├── infer_client.go              # Primary entrypoint: Execute(ctx, fn, opts...)
+    ├── infer_client_unit_test.go
+    ├── infer_options.go             # ExecuteOptions, WithCallback, DB resolution
+    ├── infer_options_unit_test.go
+    ├── infer_sqlite.go              # Open-execute-close SQLite lifecycle for steps 1 & 3
+    ├── infer_sqlite_unit_test.go
+    ├── infer_telemetry.go           # Decoupled InferRaw and InferShow event dispatch
+    ├── infer_telemetry_unit_test.go
+    └── internal/
+        └── infernav/                # Pure schema extraction via gox/schemaz/navz
+            ├── infernav.go          # GetDataset, GetPartitions, GetParams, GetRaw, GetShow
+            └── infernav_unit_test.go
+```
+
+### 7.4 Standards Compliance (`GEMINI.md`)
+- **Testing**: 1:1 matching test files (`infer_[name].go` $\to$ `infer_[name]_unit_test.go`).
+- **Explicit Scenario Sub-Tests**: `testScenario`, `check` helper closure, and `t.Run`.
+- **Error Wrapping**: All errors wrapped with `fmt.Errorf("...: %w", err)`.
+- **Zero Reflection Trampoline**: Direct field extraction through `schemaz/navz`.
