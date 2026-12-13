@@ -15,11 +15,11 @@ While well-intentioned, this **one-size-fits-all abstraction** has created sever
 
 1. **Fundamental Topology Mismatch**:
    - **Analytical Dashboards (`dash`)**: 1-step direct SQL query against local SQLite bundles. Takes inputs/partitions, binds parameters, and unmarshals row results.
-   - **Machine Learning Inference (`infer`)**: 5-stage assembly pipeline (`Input` $\to$ SQLite feature tensor $\to$ Model Predict $\to$ SQLite candidate score $\to$ `Raw` $\to$ in-flight client inventory/business callback $\to$ `Show` $\to$ dual telemetry dispatch $\to$ `Output`).
+   - **Machine Learning Inference (`infer`)**: 5-stage assembly pipeline (`Input` $\to$ SQLite feature tensor $\to$ Model Predict $\to$ SQLite candidate score $\to$ `PreSelect` $\to$ in-flight client inventory/business callback $\to$ `PostSelect` $\to$ dual telemetry dispatch $\to$ `Output`).
    - **Auth / Tokens / Ingest**: RPC-style service calls with direct request/response semantics.
 2. **Schema & Spec Pollution**:
    - `sdkfuncz.Spec` contains `Table` (which only `dash` uses) and `EventApi` (which only `infer` uses), dead weight for all other domains.
-   - Forcing `Raw` and `Show` into `sdkfuncz.DataRefs` would pollute Auth, Dash, Tokens, and Ingest with `nil` ML candidate fields.
+   - Forcing `PreSelect` and `PostSelect` into `sdkfuncz.DataRefs` would pollute Auth, Dash, Tokens, and Ingest with `nil` ML candidate fields.
 3. **Generator Fragility (`forgez`)**:
    - Multi-language generators (`forgez/forgepy` and `forgez/forgejs`) are riddled with brittle `if fn.Spec.Typ == sdkfuncz.TypClientInfer` branching because the client execution semantics for `dash` and `infer` are completely different.
 4. **Loss of Compile-Time Type Safety**:
@@ -211,36 +211,37 @@ To ensure continuous CI green builds across the monorepo, we execute the migrati
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│ Phase 1: Foundation & Coexistence                               │
+│ Phase 1: Foundation & Coexistence [COMPLETED]                   │
 │ - Implement sdkcorez/sdkfunc/dashfuncz/                         │
 │ - Implement sdkcorez/sdkfunc/inferfuncz/                        │
 │ - Implement sdkgov2/infer against inferfuncz.InferFunc          │
+│ - Wire into sdkgov2/client (cli.Infer())                        │
 │ - Keep sdkfuncz untouched (v1 sdkgo continues working)          │
 └────────────────────────────────┬────────────────────────────────┘
                                  │
                                  ▼
 ┌─────────────────────────────────────────────────────────────────┐
-│ Phase 2: Generator & Code Generation Update                     │
+│ Phase 2: Schema & Function Updates [COMPLETED]                  │
 │ - Update schemagen to emit InferFunc & DashFunc                 │
-│ - Split forgez into forgedash and forgeinfer                    │
-│ - Regenerate sdkspecz catalog                                   │
+│ - Modernize all 7 dash functions in relevancefashion/dash/      │
+│ - Implement reference ML infer func relevancefashioninferfbt    │
+│ - Modernize relevancefashiondataz.Event (Partitions, Params)    │
 └────────────────────────────────┬────────────────────────────────┘
                                  │
                                  ▼
 ┌─────────────────────────────────────────────────────────────────┐
-│ Phase 3: Legacy Deprecation & Sunset                            │
-│ - Mark legacy sdkfuncz as deprecated                            │
+│ Phase 3: Generator Splitting & CLI Migration [NEXT]             │
+│ - Split forgez into forgedash and forgeinfer                    │
 │ - Migrate i6cli to invoke domain contracts                      │
-│ - Remove legacy sdkfuncz once v1 clients are retired            │
+│ - Deprecate and sunset legacy sdkfuncz                          │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## 5. Dependency Sequencing: Relationship with `INFER_PLAN.md`
+## 5. Next Steps: Multi-Language Generators & CLI
 
-`INFER_PLAN.md` defines the implementation details of `sdkgov2/infer`. 
-
-**`FUNC_REFACT.md` is a strict prerequisite for `INFER_PLAN.md`**:
-1. Before implementing `sdkgov2/infer`, the `InferFunc` interface and `InferDataRefs` schema structure in `sdkcorez/sdkfunc/inferfuncz/` must be established (Phase 1).
-2. `sdkgov2/infer` will natively accept `inferfuncz.InferFunc` rather than attempting to adapt legacy `sdkfuncz.Func`.
+With the domain-specific contracts (`dashfuncz`, `inferfuncz`), the next-generation inference engine (`sdkgov2/infer`), and client wiring (`sdkgov2/client`) fully implemented and tested:
+1. **`forgez` Splitting**: Modularize `forgez/forgepy` and `forgez/forgejs` to generate distinct `client.dash.*` and `client.infer.*` code paths without runtime type switching.
+2. **`i6cli` Migration**: Update `i6cli` commands to invoke specialized domain contracts.
+3. **Legacy Sunset**: Once multi-language SDKs and tools are fully migrated, retire `sdkcorez/sdkfuncz` and `sdkgo` (v1).
