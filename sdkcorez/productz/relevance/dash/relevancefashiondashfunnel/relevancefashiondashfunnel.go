@@ -1,3 +1,6 @@
+// Package relevancefashiondashfunnel provides legacy analytical SQL query sdkfuncs.
+//
+// Deprecated: This package is deprecated in favor of sdkcorez/product/relevancefashion/dash/relevancefashiondashfunnel.
 package relevancefashiondashfunnel
 
 import (
@@ -56,6 +59,8 @@ type Resp struct {
 
 // Get Funnel
 // Gets the event counts of the recommendation funnel for a store and period.
+//
+// Deprecated: Func is deprecated and will be removed. Use sdkcorez/product/relevancefashion/dash/relevancefashiondashfunnel.Func instead.
 type Func struct {
 	sdkfuncz.UnimplementedFunc `json:"-"`
 	Req                        *Req  `json:"req,omitempty"`

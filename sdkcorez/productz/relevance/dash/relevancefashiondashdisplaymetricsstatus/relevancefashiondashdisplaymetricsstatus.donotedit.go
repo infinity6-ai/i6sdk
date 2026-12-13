@@ -28,7 +28,7 @@ func (d *Func) SdkFuncSpec() sdkfuncz.Spec {
 			desc.Name = "Get Display Metrics Status"
 		}
 		if desc.Summary == "" {
-			desc.Summary = "Gets recommendation metrics, revenue, session counts, and uplift status by display for a store and period."
+			desc.Summary = "Gets recommendation metrics, revenue, session counts, and uplift status by display for a store and period.  Deprecated: Func is deprecated and will be removed. Use sdkcorez/product/relevancefashion/dash/relevancefashiondashdisplaymetricsstatus.Func instead."
 		}
 		return desc
 	}

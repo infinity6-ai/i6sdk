@@ -28,7 +28,7 @@ func (d *Func) SdkFuncSpec() sdkfuncz.Spec {
 			desc.Name = "Get Metrics by Category"
 		}
 		if desc.Summary == "" {
-			desc.Summary = "Gets the metrics impacted by recommendations by showcase category for a store and period."
+			desc.Summary = "Gets the metrics impacted by recommendations by showcase category for a store and period.  Deprecated: Func is deprecated and will be removed. Use sdkcorez/product/relevancefashion/dash/relevancefashiondashimpactedmetricsbyshowcasecategory.Func instead."
 		}
 		return desc
 	}

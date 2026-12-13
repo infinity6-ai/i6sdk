@@ -1,3 +1,6 @@
+// Package relevancefashiondashlistshowcasecategories provides legacy analytical SQL query sdkfuncs.
+//
+// Deprecated: This package is deprecated in favor of sdkcorez/product/relevancefashion/dash/relevancefashiondashlistshowcasecategories.
 package relevancefashiondashlistshowcasecategories
 
 import (
@@ -43,6 +46,8 @@ type Resp struct {
 
 // List Showcase Categories
 // Lists the showcase categories of a store.
+//
+// Deprecated: Func is deprecated and will be removed. Use sdkcorez/product/relevancefashion/dash/relevancefashiondashlistshowcasecategories.Func instead.
 type Func struct {
 	sdkfuncz.UnimplementedFunc `json:"-"`
 	Req                        *Req  `json:"req,omitempty"`

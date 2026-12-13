@@ -1,3 +1,6 @@
+// Package relevancefashiondashcoverage provides legacy analytical SQL query sdkfuncs.
+//
+// Deprecated: This package is deprecated in favor of sdkcorez/product/relevancefashion/dash/relevancefashiondashcoverage.
 package relevancefashiondashcoverage
 
 import (
@@ -66,6 +69,8 @@ type Resp struct {
 
 // Get Coverage
 // Gets the recommendation coverage of the catalog for a store and period.
+//
+// Deprecated: Func is deprecated and will be removed. Use sdkcorez/product/relevancefashion/dash/relevancefashiondashcoverage.Func instead.
 type Func struct {
 	sdkfuncz.UnimplementedFunc `json:"-"`
 	Req                        *Req  `json:"req,omitempty"`

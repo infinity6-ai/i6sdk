@@ -28,7 +28,7 @@ func (d *Func) SdkFuncSpec() sdkfuncz.Spec {
 			desc.Name = "Get Funnel"
 		}
 		if desc.Summary == "" {
-			desc.Summary = "Gets the event counts of the recommendation funnel for a store and period."
+			desc.Summary = "Gets the event counts of the recommendation funnel for a store and period.  Deprecated: Func is deprecated and will be removed. Use sdkcorez/product/relevancefashion/dash/relevancefashiondashfunnel.Func instead."
 		}
 		return desc
 	}

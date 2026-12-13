@@ -28,7 +28,7 @@ func (d *Func) SdkFuncSpec() sdkfuncz.Spec {
 			desc.Name = "List Showcase Categories"
 		}
 		if desc.Summary == "" {
-			desc.Summary = "Lists the showcase categories of a store."
+			desc.Summary = "Lists the showcase categories of a store.  Deprecated: Func is deprecated and will be removed. Use sdkcorez/product/relevancefashion/dash/relevancefashiondashlistshowcasecategories.Func instead."
 		}
 		return desc
 	}

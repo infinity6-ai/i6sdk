@@ -25,7 +25,7 @@ func expectedFashionFbtSdkFunc() *forgesdkfunc.SdkFunc {
 			Version: "v1",
 			Desc: &schemaz.Desc{
 				Name:    "Get Bought Together",
-				Summary: "Infers the SKUs frequently bought together with the given SKUs for a store.",
+				Summary: "Infers the SKUs frequently bought together with the given SKUs for a store.  Deprecated: Func is deprecated and will be removed. Use sdkcorez/product/relevancefashion/infer/relevancefashioninferfbt.Func instead.",
 			},
 			Typ:      sdkfuncz.TypClientInfer,
 			EventApi: "ingest-stream-relevance-fashion-event",

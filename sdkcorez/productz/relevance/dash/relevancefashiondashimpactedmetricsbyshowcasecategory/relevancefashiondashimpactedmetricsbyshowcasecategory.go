@@ -1,3 +1,6 @@
+// Package relevancefashiondashimpactedmetricsbyshowcasecategory provides legacy analytical SQL query sdkfuncs.
+//
+// Deprecated: This package is deprecated in favor of sdkcorez/product/relevancefashion/dash/relevancefashiondashimpactedmetricsbyshowcasecategory.
 package relevancefashiondashimpactedmetricsbyshowcasecategory
 
 import (
@@ -66,6 +69,8 @@ type Resp struct {
 
 // Get Metrics by Category
 // Gets the metrics impacted by recommendations by showcase category for a store and period.
+//
+// Deprecated: Func is deprecated and will be removed. Use sdkcorez/product/relevancefashion/dash/relevancefashiondashimpactedmetricsbyshowcasecategory.Func instead.
 type Func struct {
 	sdkfuncz.UnimplementedFunc `json:"-"`
 	Req                        *Req  `json:"req,omitempty"`

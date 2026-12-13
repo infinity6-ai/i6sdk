@@ -1,3 +1,6 @@
+// Package inferzrelevancefashionfbt provides legacy ML inference sdkfuncs.
+//
+// Deprecated: This package is deprecated in favor of sdkcorez/product/relevancefashion/infer/relevancefashioninferfbt.
 package inferzrelevancefashionfbt
 
 import (
@@ -51,6 +54,8 @@ type Resp struct {
 
 // Get Bought Together
 // Infers the SKUs frequently bought together with the given SKUs for a store.
+//
+// Deprecated: Func is deprecated and will be removed. Use sdkcorez/product/relevancefashion/infer/relevancefashioninferfbt.Func instead.
 type Func struct {
 	sdkfuncz.UnimplementedFunc `json:"-"`
 	Req                        *Req  `json:"req,omitempty"`

@@ -28,7 +28,7 @@ func (d *Func) SdkFuncSpec() sdkfuncz.Spec {
 			desc.Name = "Get Coverage"
 		}
 		if desc.Summary == "" {
-			desc.Summary = "Gets the recommendation coverage of the catalog for a store and period."
+			desc.Summary = "Gets the recommendation coverage of the catalog for a store and period.  Deprecated: Func is deprecated and will be removed. Use sdkcorez/product/relevancefashion/dash/relevancefashiondashcoverage.Func instead."
 		}
 		return desc
 	}

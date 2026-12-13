@@ -1,3 +1,6 @@
+// Package relevancefashiondashdisplaymetricsstatus provides legacy analytical SQL query sdkfuncs.
+//
+// Deprecated: This package is deprecated in favor of sdkcorez/product/relevancefashion/dash/relevancefashiondashdisplaymetricsstatus.
 package relevancefashiondashdisplaymetricsstatus
 
 import (
@@ -76,6 +79,8 @@ type Resp struct {
 
 // Get Display Metrics Status
 // Gets recommendation metrics, revenue, session counts, and uplift status by display for a store and period.
+//
+// Deprecated: Func is deprecated and will be removed. Use sdkcorez/product/relevancefashion/dash/relevancefashiondashdisplaymetricsstatus.Func instead.
 type Func struct {
 	sdkfuncz.UnimplementedFunc `json:"-"`
 	Req                        *Req  `json:"req,omitempty"`

@@ -1,3 +1,6 @@
+// Package relevancefashiondashimpactedmetricsbysku provides legacy analytical SQL query sdkfuncs.
+//
+// Deprecated: This package is deprecated in favor of sdkcorez/product/relevancefashion/dash/relevancefashiondashimpactedmetricsbysku.
 package relevancefashiondashimpactedmetricsbysku
 
 import (
@@ -72,6 +75,8 @@ type Resp struct {
 
 // Get Metrics by SKU
 // Gets the metrics impacted by recommendations by SKU for a store and period.
+//
+// Deprecated: Func is deprecated and will be removed. Use sdkcorez/product/relevancefashion/dash/relevancefashiondashimpactedmetricsbysku.Func instead.
 type Func struct {
 	sdkfuncz.UnimplementedFunc `json:"-"`
 	Req                        *Req  `json:"req,omitempty"`

@@ -28,7 +28,7 @@ func (d *Func) SdkFuncSpec() sdkfuncz.Spec {
 			desc.Name = "Get Bought Together"
 		}
 		if desc.Summary == "" {
-			desc.Summary = "Infers the SKUs frequently bought together with the given SKUs for a store."
+			desc.Summary = "Infers the SKUs frequently bought together with the given SKUs for a store.  Deprecated: Func is deprecated and will be removed. Use sdkcorez/product/relevancefashion/infer/relevancefashioninferfbt.Func instead."
 		}
 		return desc
 	}
