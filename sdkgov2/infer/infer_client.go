@@ -129,11 +129,11 @@ func (c *Client) Execute(ctx context.Context, fn inferfuncz.InferFunc, opts ...E
 	infernav.SetRecId(refs.PreSelect, recId)
 
 	// 5. Stage 4: Business logic callback in-place
-	var preSelectData any
-	_ = json.Unmarshal(candidatesJSON, &preSelectData)
-	if m, ok := preSelectData.(map[string]any); ok {
-		m["rec_id"] = recId
+	var preSelectData map[string]any
+	if err := json.Unmarshal(candidatesJSON, &preSelectData); err != nil {
+		return 500, fmt.Errorf("infer: failed to parse candidates: %w", err)
 	}
+	preSelectData["rec_id"] = recId
 
 	var postSelectData any = make(map[string]any)
 	if err := cb(ctx, paramsSchema, preSelectData, &postSelectData); err != nil {
@@ -163,14 +163,17 @@ func (c *Client) Execute(ctx context.Context, fn inferfuncz.InferFunc, opts ...E
 		return 500, fmt.Errorf("infer: failed to populate output schema: %w", err)
 	}
 
-	dispatchTelemetry(ctx, sink, spec.EventApi, TelemetryEvent{
+	// Telemetry emission is non-fatal: failures do not block recommendation delivery
+	if err := dispatchTelemetry(ctx, sink, spec.EventApi, TelemetryEvent{
 		Dataset:      dataset,
 		ModelId:      spec.ModelId,
 		ModelVersion: version,
 		RecId:        recId,
 		Partitions:   refs.Partitions,
 		Params:       paramsSchema,
-	}, refs.PreSelect, refs.PostSelect)
+	}, refs.PreSelect, refs.PostSelect); err != nil {
+		// Suppressed to ensure recommendations are delivered
+	}
 
 	return 200, nil
 }

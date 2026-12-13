@@ -2,7 +2,6 @@ package client
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"strings"
 	"time"
@@ -198,13 +197,13 @@ func New(ctx context.Context, opts ...Option) (*Client, error) {
 					CreatedAt: time.Now().UTC(),
 				}
 				if evt.Partitions != nil {
-					_ = json.Unmarshal(jsonz.MustFormat(evt.Partitions).Bytes(), &event.Partitions)
+					event.Partitions = jsonz.MustCopy(evt.Partitions, &relevancefashiondataz.EventPartitions{})
 				}
 				if evt.Params != nil {
-					_ = json.Unmarshal(jsonz.MustFormat(evt.Params).Bytes(), &event.Params)
+					event.Params = jsonz.MustCopy(evt.Params, &relevancefashiondataz.EventParams{})
 				}
 				if evt.Payload != nil {
-					_ = json.Unmarshal(jsonz.MustFormat(evt.Payload).Bytes(), &event.InferPreSelect)
+					event.InferPreSelect = jsonz.MustCopy(evt.Payload, &relevancefashiondataz.InferPreSelect{})
 				}
 				if event.InferPreSelect != nil {
 					if event.InferPreSelect.RecId == "" {
@@ -236,13 +235,13 @@ func New(ctx context.Context, opts ...Option) (*Client, error) {
 					CreatedAt: time.Now().UTC(),
 				}
 				if evt.Partitions != nil {
-					_ = json.Unmarshal(jsonz.MustFormat(evt.Partitions).Bytes(), &event.Partitions)
+					event.Partitions = jsonz.MustCopy(evt.Partitions, &relevancefashiondataz.EventPartitions{})
 				}
 				if evt.Params != nil {
-					_ = json.Unmarshal(jsonz.MustFormat(evt.Params).Bytes(), &event.Params)
+					event.Params = jsonz.MustCopy(evt.Params, &relevancefashiondataz.EventParams{})
 				}
 				if evt.Payload != nil {
-					_ = json.Unmarshal(jsonz.MustFormat(evt.Payload).Bytes(), &event.InferPostSelect)
+					event.InferPostSelect = jsonz.MustCopy(evt.Payload, &relevancefashiondataz.InferPostSelect{})
 				}
 				if event.InferPostSelect != nil {
 					if event.InferPostSelect.RecId == "" {
