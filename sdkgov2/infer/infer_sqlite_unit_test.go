@@ -82,12 +82,12 @@ func TestUnitInferSqliteExec(t *testing.T) {
 		})
 	})
 
-	t.Run("Nil schema parameter formats to empty object", func(t *testing.T) {
+	t.Run("Nil schema parameter formats to null", func(t *testing.T) {
 		var schema *schemaz.Schema
 		check(t, testScenario{
 			queryName: "input_query",
 			params:    []any{schema},
-			wantRaw:   []byte(`{"inputs": {}}`),
+			wantRaw:   []byte(`{"inputs": null}`),
 		})
 	})
 

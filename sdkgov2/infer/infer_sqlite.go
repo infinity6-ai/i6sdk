@@ -3,11 +3,9 @@ package infer
 import (
 	"context"
 	"database/sql"
-	"encoding/json"
 	"fmt"
 
 	"github.com/infinity6-ai/gox/commonz/jsonz"
-	"github.com/infinity6-ai/gox/schemaz/schemaz"
 	_ "modernc.org/sqlite"
 )
 
@@ -27,24 +25,10 @@ func sqliteExec(ctx context.Context, db *sql.DB, queryName string, params ...any
 	boundParams := make([]any, len(params))
 	for i, p := range params {
 		switch v := p.(type) {
-		case nil:
-			boundParams[i] = nil
-		case *schemaz.Schema:
-			if v == nil {
-				boundParams[i] = "{}"
-			} else {
-				boundParams[i] = string(jsonz.MustFormat(v).Bytes())
-			}
-		case string:
-			boundParams[i] = v
-		case int, int8, int16, int32, int64, uint, uint8, uint16, uint32, uint64, float32, float64, bool:
+		case int, int64, float64, string, nil:
 			boundParams[i] = v
 		default:
-			b, err := json.Marshal(p)
-			if err != nil {
-				return nil, fmt.Errorf("infer: failed to serialize parameter %d for query %q to JSON: %w", i, queryName, err)
-			}
-			boundParams[i] = string(b)
+			boundParams[i] = string(jsonz.MustFormat(v).Bytes())
 		}
 	}
 
