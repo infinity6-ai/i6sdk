@@ -23,52 +23,6 @@ func TestUnitDashClientExecute(t *testing.T) {
 
 	_, err = db.Exec(`CREATE TABLE namedqueries (name TEXT PRIMARY KEY, query TEXT NOT NULL)`)
 	require.NoError(t, err)
-	_, err = db.Exec(`INSERT INTO namedqueries (name, query) VALUES ('test-query', 'SELECT json_object("count", 99) AS ret')`)
-	require.NoError(t, err)
-
-	provider := dash.DBProviderFunc(func(c context.Context, dataset, table string, partitions map[string]string) (*sql.DB, error) {
-		return db, nil
-	})
-
-	cli := dash.NewClient(dash.Options{
-		DBProvider: provider,
-	})
-
-	type MyResult struct {
-		Count int `json:"count"`
-	}
-
-	t.Run("Executes DashFunc and hydrates result", func(t *testing.T) {
-		q := &dash.Query[MyResult]{
-			DatasetName: "ds1",
-			Name:        "test-query",
-		}
-
-		err := cli.Execute(ctx, q)
-		require.NoError(t, err)
-		require.Equal(t, 99, q.Result.Count)
-	})
-
-	t.Run("Returns error if DBProvider is missing", func(t *testing.T) {
-		cliNoDB := dash.NewClient(dash.Options{})
-		q := &dash.Query[MyResult]{
-			Name: "test-query",
-		}
-		err := cliNoDB.Execute(ctx, q)
-		require.Error(t, err)
-		require.Contains(t, err.Error(), "DBProvider is not configured")
-	})
-}
-
-func TestUnitDashClientPocExecute(t *testing.T) {
-	ctx := t.Context()
-
-	db, err := sql.Open("sqlite", ":memory:")
-	require.NoError(t, err)
-	defer db.Close()
-
-	_, err = db.Exec(`CREATE TABLE namedqueries (name TEXT PRIMARY KEY, query TEXT NOT NULL)`)
-	require.NoError(t, err)
 
 	// Insert named query for relevance-fashion-dash-funnel returning JSON formatted results
 	_, err = db.Exec(`INSERT INTO namedqueries (name, query) VALUES (
@@ -107,7 +61,7 @@ func TestUnitDashClientPocExecute(t *testing.T) {
 			},
 		}
 
-		status, err := cli.PocExecute(ctx, fn)
+		status, err := cli.Execute(ctx, fn)
 		require.NoError(t, err)
 		require.Equal(t, 200, status)
 
@@ -146,10 +100,28 @@ func TestUnitDashClientPocExecute(t *testing.T) {
 		require.Equal(t, "store_456", storeId)
 	})
 
+	t.Run("Returns error if DBProvider is missing", func(t *testing.T) {
+		cliNoDB := dash.NewClient(dash.Options{})
+		fn := &relevancefashiondashfunnel.Func{
+			Req: &relevancefashiondashfunnel.Req{
+				Input: &relevancefashiondashfunnel.ReqInput{
+					Dataset: lakedsz.MustParse("demo-fashion"),
+				},
+				Partitions: &relevancefashiondashfunnel.ReqPartitions{
+					StoreId: "store_456",
+				},
+			},
+		}
+		status, err := cliNoDB.Execute(ctx, fn)
+		require.Error(t, err)
+		require.Equal(t, 500, status)
+		require.Contains(t, err.Error(), "DBProvider is not configured")
+	})
+
 	t.Run("Panics if non-query func is provided", func(t *testing.T) {
 		nonQueryFunc := &authzsignin.Func{}
 		require.Panics(t, func() {
-			_, _ = cli.PocExecute(ctx, nonQueryFunc)
+			_, _ = cli.Execute(ctx, nonQueryFunc)
 		})
 	})
 }

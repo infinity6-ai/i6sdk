@@ -28,7 +28,7 @@ type Options struct {
 	DBProvider DBProvider
 }
 
-// Client executes analytical SQL queries (DashFunc) against local SQLite bundles.
+// Client executes analytical SQL queries against local SQLite bundles.
 type Client struct {
 	dbProvider DBProvider
 }
@@ -40,33 +40,10 @@ func NewClient(opts Options) *Client {
 	}
 }
 
-// Execute runs a strictly-typed DashFunc query against the resolved SQLite bundle and hydrates its result.
-func (c *Client) Execute(ctx context.Context, fn DashFunc) error {
-	if c.dbProvider == nil {
-		return fmt.Errorf("dash: DBProvider is not configured")
-	}
-
-	db, err := c.dbProvider.GetDB(ctx, fn.Dataset(), fn.Table(), fn.Partitions())
-	if err != nil {
-		return fmt.Errorf("dash: failed to resolve sqlite database: %w", err)
-	}
-
-	rawBytes, err := sqliteExec(ctx, db, fn.DashName(), fn.Params())
-	if err != nil {
-		return err
-	}
-
-	if err := fn.SetResult(rawBytes); err != nil {
-		return err
-	}
-
-	return nil
-}
-
-// PocExecute executes an sdkfuncz.Func analytical query directly, panicking if it is not
+// Execute executes an sdkfuncz.Func analytical query directly, panicking if it is not
 // an analytical query (TypClientQuery), resolving its SQLite bundle, executing the named query,
 // and populating fn.Resp.Output.
-func (c *Client) PocExecute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
+func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 	if fn == nil {
 		panic("dash: fn cannot be nil")
 	}
