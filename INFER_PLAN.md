@@ -398,18 +398,34 @@ WHERE r.infer_pre_select IS NOT NULL AND s.infer_post_select IS NOT NULL;
 
 `sdkgov2/infer` is a **generic, domain-agnostic recommendation orchestrator**. It must **NEVER directly import `relevancefashiondataz`**, nor should it know about retail concepts like `SkuId`, `SelectedSkus`, or `StoreId`.
 
-Instead, `sdkgov2/infer` works with `Partitions`, `Params`, `PreSelect`, and `PostSelect` as opaque schema/JSON nodes:
+Instead, `sdkgov2/infer` passes native `*schemaz.Schema` pointers directly without premature JSON serialization overhead:
 
 ```go
-// TelemetryEvent carries raw JSON payloads across domain boundaries without hardcoded types.
+// TelemetryEvent carries native schema nodes across domain boundaries without hardcoded types.
 type TelemetryEvent struct {
     Dataset      string
     ModelId      string
     ModelVersion string
     RecId        string
-    Partitions   string // serialized Partitions JSON
-    Params       string // serialized Params JSON
-    Payload      string // serialized PreSelect or PostSelect JSON
+    Partitions   *schemaz.Schema
+    Params       *schemaz.Schema
+    Payload      *schemaz.Schema // PreSelect or PostSelect schema node
+}
+
+// Convenience helpers if a sink needs serialized JSON bytes:
+func (e TelemetryEvent) PartitionsBytes() []byte {
+    if e.Partitions == nil { return nil }
+    return jsonz.MustFormat(e.Partitions).Bytes()
+}
+
+func (e TelemetryEvent) ParamsBytes() []byte {
+    if e.Params == nil { return nil }
+    return jsonz.MustFormat(e.Params).Bytes()
+}
+
+func (e TelemetryEvent) PayloadBytes() []byte {
+    if e.Payload == nil { return nil }
+    return jsonz.MustFormat(e.Payload).Bytes()
 }
 
 type EventSink interface {
@@ -419,16 +435,27 @@ type EventSink interface {
 ```
 
 #### How the Wiring Works:
-- **`sdkgov2/infer`**: Extracts `partitionsJSON`, `paramsJSON`, and the respective `preSelectJSON` / `postSelectJSON` via `infernav`, and passes them to `c.eventSink.EmitPreSelect(...)` and `c.eventSink.EmitPostSelect(...)`. It has zero knowledge of `SkuId` or retail fields. If `EventApi` is empty or if `c.eventSink` is unconfigured, telemetry is cleanly skipped without errors.
+- **`sdkgov2/infer`**: Passes schema pointers directly with zero JSON serialization overhead:
+  ```go
+  c.eventSink.EmitPreSelect(ctx, spec.EventApi, TelemetryEvent{
+      Dataset:      dataset,
+      ModelId:      spec.ModelId,
+      ModelVersion: spec.Version,
+      RecId:        recId,
+      Partitions:   refs.Partitions,
+      Params:       navz.Nav(refs.Input, "params"),
+      Payload:      refs.PreSelect,
+  })
+  ```
 - **`sdkgov2/client` (Domain Adapter)**: When `sdkgov2.NewClient(...)` initializes `infer.Client`, it provides the `EventSink` implementation that unmarshals `Partitions`, `Params`, and `Payload` directly into `relevancefashiondataz.Event`:
   ```go
   event := &relevancefashiondataz.Event{
       ID:        uuid.NewString(),
       CreatedAt: time.Now().UTC(),
   }
-  _ = json.Unmarshal([]byte(evt.Partitions), &event.Partitions)
-  _ = json.Unmarshal([]byte(evt.Params),     &event.Params)
-  _ = json.Unmarshal([]byte(evt.Payload),    &event.InferPreSelect) // or InferPostSelect
+  _ = json.Unmarshal(evt.PartitionsBytes(), &event.Partitions)
+  _ = json.Unmarshal(evt.ParamsBytes(),     &event.Params)
+  _ = json.Unmarshal(evt.PayloadBytes(),    &event.InferPreSelect) // or InferPostSelect
 
   // Auto-populate RecId, ModelId, and ModelVersion if not present in payload
   if event.InferPreSelect != nil {
@@ -438,7 +465,7 @@ type EventSink interface {
   }
   return c.apis.Ingest().StreamEvent(ctx, event)
   ```
-- **Unit Testing**: Unit tests in `sdkgov2/infer` pass a mock `EventSink` that records emitted `TelemetryEvent` structs in-memory, with zero network calls and zero coupling to `relevancefashiondataz`.
+- **Unit Testing**: Unit tests in `sdkgov2/infer` pass a mock `EventSink` that records emitted `TelemetryEvent` structs in-memory, asserting directly on schema pointers via `navz.GetField` with zero JSON parsing overhead.
 
 ---
 
