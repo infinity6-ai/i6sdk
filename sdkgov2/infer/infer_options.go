@@ -44,30 +44,6 @@ type TelemetryEvent struct {
 	Payload      *schemaz.Schema // PreSelect or PostSelect schema node
 }
 
-// PartitionsBytes formats Partitions schema node directly to JSON bytes.
-func (e TelemetryEvent) PartitionsBytes() []byte {
-	if e.Partitions == nil {
-		return nil
-	}
-	return jsonz.MustFormat(e.Partitions).Bytes()
-}
-
-// ParamsBytes formats Params schema node directly to JSON bytes.
-func (e TelemetryEvent) ParamsBytes() []byte {
-	if e.Params == nil {
-		return nil
-	}
-	return jsonz.MustFormat(e.Params).Bytes()
-}
-
-// PayloadBytes formats Payload schema node directly to JSON bytes.
-func (e TelemetryEvent) PayloadBytes() []byte {
-	if e.Payload == nil {
-		return nil
-	}
-	return jsonz.MustFormat(e.Payload).Bytes()
-}
-
 // EventSink abstracts domain-specific telemetry event dispatching.
 type EventSink interface {
 	EmitPreSelect(ctx context.Context, eventApi string, evt TelemetryEvent) error

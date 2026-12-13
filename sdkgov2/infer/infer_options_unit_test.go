@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"testing"
 
-	"github.com/infinity6-ai/gox/schemaz/schemaz"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/infer"
 	"github.com/stretchr/testify/require"
 )
@@ -72,22 +71,6 @@ func TestUnitInferOptionsAdapters(t *testing.T) {
 		err = sink.EmitPostSelect(ctx, "api_post", infer.TelemetryEvent{RecId: "rec_1"})
 		require.NoError(t, err)
 		require.True(t, postCalled)
-	})
-
-	t.Run("TelemetryEvent byte serialization helpers", func(t *testing.T) {
-		storeId := "store_10"
-		evt := infer.TelemetryEvent{
-			Partitions: &schemaz.Schema{
-				Object: func(_ bool) map[string]*schemaz.Schema {
-					return map[string]*schemaz.Schema{
-						"store_id": {Field: func() any { return &storeId }},
-					}
-				},
-			},
-		}
-		require.Contains(t, string(evt.PartitionsBytes()), "store_10")
-		require.Nil(t, evt.ParamsBytes())
-		require.Nil(t, evt.PayloadBytes())
 	})
 }
 
