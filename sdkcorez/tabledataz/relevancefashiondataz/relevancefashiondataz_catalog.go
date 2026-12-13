@@ -1,4 +1,3 @@
-
 // Package relevancefashiondataz provides table data structures for the Relevance Fashion domain.
 package relevancefashiondataz
 

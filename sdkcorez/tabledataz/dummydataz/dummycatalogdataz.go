@@ -1,4 +1,3 @@
-
 // Package dummydataz provides dummy and testing table data structures for the Data Lake.
 package dummydataz
 

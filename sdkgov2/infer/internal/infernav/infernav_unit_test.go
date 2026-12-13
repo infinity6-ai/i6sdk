@@ -57,7 +57,7 @@ func (f *testFunc) InferDataRefs() *inferfuncz.InferDataRefs {
 								},
 								"skus": {
 									Array: schemaz.NewArray(schemaz.ArrayOptions[[]*testSku, *testSku]{
-										Slice: func() *[]*testSku { return &f.input.Params.Skus },
+										Slice:      func() *[]*testSku { return &f.input.Params.Skus },
 										NewElement: func(idx int) *testSku { return &testSku{} },
 										Get: func(idx int, element **testSku) *schemaz.Schema {
 											return &schemaz.Schema{

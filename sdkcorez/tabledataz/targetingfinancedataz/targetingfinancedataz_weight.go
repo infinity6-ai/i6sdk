@@ -1,4 +1,3 @@
-
 // Package targetingfinancedataz provides table data structures for the Targeting Finance domain.
 package targetingfinancedataz
 
