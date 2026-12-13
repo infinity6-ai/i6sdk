@@ -30,6 +30,11 @@ func GetPartitions(refs *inferfuncz.InferDataRefs) map[string]string {
 	return res
 }
 
+// GetParams retrieves the params schema node from an inference function's schema data refs.
+func GetParams(refs *inferfuncz.InferDataRefs) *schemaz.Schema {
+	return navz.Nav(refs.Input, "params")
+}
+
 // GetLimit extracts the candidate limit from the params schema, falling back to defaultLimit if <= 0.
 func GetLimit(refs *inferfuncz.InferDataRefs, defaultLimit int) int {
 	limit := *navz.GetField(refs.Input, "params", "limit").(*int)
@@ -37,16 +42,6 @@ func GetLimit(refs *inferfuncz.InferDataRefs, defaultLimit int) int {
 		return defaultLimit
 	}
 	return limit
-}
-
-// GetSessionId extracts the session identifier from the params schema.
-func GetSessionId(refs *inferfuncz.InferDataRefs) string {
-	return *navz.GetField(refs.Input, "params", "session_id").(*string)
-}
-
-// GetUserId extracts the user identifier from the params schema.
-func GetUserId(refs *inferfuncz.InferDataRefs) string {
-	return *navz.GetField(refs.Input, "params", "user_id").(*string)
 }
 
 // SetRecId assigns the recommendation batch rec_id to a schema node.

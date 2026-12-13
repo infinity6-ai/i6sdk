@@ -152,9 +152,10 @@ func TestUnitInferNavExtractors(t *testing.T) {
 		require.Equal(t, 15, limit)
 	})
 
-	t.Run("GetSessionId and GetUserId return tracking IDs", func(t *testing.T) {
-		require.Equal(t, "sess_999", infernav.GetSessionId(refs))
-		require.Equal(t, "usr_888", infernav.GetUserId(refs))
+	t.Run("GetParams returns params schema node", func(t *testing.T) {
+		paramsSchema := infernav.GetParams(refs)
+		require.NotNil(t, paramsSchema)
+		require.NotNil(t, paramsSchema.Object)
 	})
 
 	t.Run("SetRecId assigns rec_id to schema", func(t *testing.T) {
