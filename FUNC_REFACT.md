@@ -171,7 +171,76 @@ type Func struct {
 
 ---
 
-## 3. Impact on Multi-Language Generators (`forgez`)
+## 3. The Official Go Pattern: Direct Struct Construction (No Nested Entrypoints)
+
+### The Anti-Pattern: Monolithic Nested Catalog Trees
+In the legacy generation (`apisgen`), every function was stitched into a giant nested entrypoint tree:
+```go
+// ANTI-PATTERN: Forces the root package to import all functions in existence
+cli.Dash().Relevance().Fashion().FunnelV1(ctx, fn)
+```
+This pattern introduces severe structural liabilities in Go:
+1. **"God-Object" Monolithic Imports**: The root catalog package (`sdkspecz`) must import **every single function package in the entire monorepo**.
+2. **Zero Tree-Shaking & Binary Bloat**: A microservice or worker needing only one analytical query or ML model is forced to compile and link all 50+ function packages and dependencies across all domains.
+3. **Circular Dependencies**: Changes in individual function schemas frequently trigger package rebuilds of the entire catalog tree.
+
+### The Idiomatic Go Standard: Direct Package Import
+Following the design of the AWS SDK, Kubernetes client-go, and gRPC, the official Go standard is **direct package import and struct instantiation**:
+
+```go
+// 1. Analytical Dashboards:
+import "github.com/infinity6-ai/i6sdk/sdkcorez/product/relevancefashion/dash/relevancefashiondashfunnel"
+
+fn := &relevancefashiondashfunnel.Func{
+    Req: &relevancefashiondashfunnel.Req{
+        Input: &relevancefashiondashfunnel.ReqInput{
+            Dataset: lakedsz.MustParse("fashion-store"),
+            Params: &relevancefashiondashfunnel.Params{
+                MinYearMonth: "2026-01",
+                MaxYearMonth: "2026-12",
+            },
+        },
+        Partitions: &relevancefashiondashfunnel.ReqPartitions{
+            StoreId: "store_soho",
+        },
+    },
+}
+status, err := cli.Dash().Execute(ctx, fn)
+// Results available in fn.Resp.Output
+
+// 2. Machine Learning Inference:
+import "github.com/infinity6-ai/i6sdk/sdkcorez/product/relevancefashion/infer/relevancefashioninferfbt"
+
+inferFn := &relevancefashioninferfbt.Func{
+    Req: &relevancefashioninferfbt.Req{
+        Input: &relevancefashioninferfbt.ReqInput{
+            Dataset: lakedsz.MustParse("fashion-store"),
+            Params: &relevancefashioninferfbt.Params{
+                Skus: []*relevancefashioninferfbt.Sku{{SkuId: "SKU_JACKET"}},
+            },
+        },
+        Partitions: &relevancefashioninferfbt.ReqPartitions{
+            StoreId: "store_soho",
+        },
+    },
+}
+status, err := cli.Infer().Execute(ctx, inferFn, infer.WithCallback(myInventoryCallback))
+// Hydrated showcase available in inferFn.Resp.Output.PostSelect
+```
+
+### Role of Catalog Registries: Dynamic Tooling Only
+The nested accessor tree methods (`(s *SdkDashFuncs) Relevance()...`, `(s *SdkFuncs) Relevance()...`) will be removed. 
+
+Catalog registries in Go (`sdkspecz.AllDashFuncs()`, `sdkspecz.AllInferFuncs()`) are strictly retained as flat slices for:
+1. **The CLI (`i6cli`)**: Looking up and invoking functions by string name (`i6 funcs call ...`).
+2. **Multi-Language Generators (`forgez`)**: Generating fluid chaining APIs for Python (`client.dash.*`) and TypeScript (`client.dash.*`) where dynamic entrypoints are platform-idiomatic.
+3. **Documentation Generators (`sdkdocs`)**: Enumerating available functions and schemas.
+
+Go application developers never need or touch the catalog tree.
+
+---
+
+## 4. Impact on Multi-Language Generators (`forgez`)
 
 ### The Current Generator Problem
 In `forgez/forgepy/forgepysdkfunc.go` and `forgez/forgejs/forgejssdkfunc.go`, code generation checks:
@@ -205,7 +274,7 @@ Benefits:
 
 ---
 
-## 4. Phased Migration Plan
+## 5. Phased Migration Plan
 
 To ensure continuous CI green builds across the monorepo, we execute the migration in 3 non-breaking phases:
 
@@ -230,18 +299,20 @@ To ensure continuous CI green builds across the monorepo, we execute the migrati
                                  │
                                  ▼
 ┌─────────────────────────────────────────────────────────────────┐
-│ Phase 3: Generator Splitting & CLI Migration [NEXT]             │
+│ Phase 3: Generator Splitting & Entrypoint Sunset [NEXT]         │
+│ - Retire Go nested entrypoint generators (Relevance().Fashion())│
 │ - Split forgez into forgedash and forgeinfer                    │
-│ - Migrate i6cli to invoke domain contracts                      │
+│ - Migrate i6cli to invoke domain contracts via flat registry    │
 │ - Deprecate and sunset legacy sdkfuncz                          │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## 5. Next Steps: Multi-Language Generators & CLI
+## 6. Next Steps: Multi-Language Generators & CLI
 
 With the domain-specific contracts (`dashfuncz`, `inferfuncz`), the next-generation inference engine (`sdkgov2/infer`), and client wiring (`sdkgov2/client`) fully implemented and tested:
-1. **`forgez` Splitting**: Modularize `forgez/forgepy` and `forgez/forgejs` to generate distinct `client.dash.*` and `client.infer.*` code paths without runtime type switching.
-2. **`i6cli` Migration**: Update `i6cli` commands to invoke specialized domain contracts.
-3. **Legacy Sunset**: Once multi-language SDKs and tools are fully migrated, retire `sdkcorez/sdkfuncz` and `sdkgo` (v1).
+1. **Retire Go Nested Entrypoint Generators**: Remove the generation of `RelevanceDashFuncs`, `RelevanceFuncs`, and flat client wrapper methods on `sdkspecz`. Keep only the flat registry slice (`AllDashFuncs()`, `AllInferFuncs()`).
+2. **`forgez` Splitting**: Modularize `forgez/forgepy` and `forgez/forgejs` to generate distinct `client.dash.*` and `client.infer.*` code paths without runtime type switching.
+3. **`i6cli` Migration**: Update `i6cli` commands to invoke specialized domain contracts via the flat catalog registry.
+4. **Legacy Sunset**: Once multi-language SDKs and tools are fully migrated, retire `sdkcorez/sdkfuncz` and `sdkgo` (v1).
