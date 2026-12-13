@@ -14,6 +14,72 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func TestUnitDashClientRun(t *testing.T) {
+	ctx := t.Context()
+
+	db, err := sql.Open("sqlite", ":memory:")
+	require.NoError(t, err)
+	defer db.Close()
+
+	_, err = db.Exec(`CREATE TABLE namedqueries (name TEXT PRIMARY KEY, query TEXT NOT NULL)`)
+	require.NoError(t, err)
+	_, err = db.Exec(`INSERT INTO namedqueries (name, query) VALUES ('test-summary', 'SELECT json_object("count", 42) AS ret')`)
+	require.NoError(t, err)
+
+	provider := dash.DBProviderFunc(func(c context.Context, dataset, table string, partitions map[string]string) (*sql.DB, error) {
+		return db, nil
+	})
+
+	cli := dash.NewClient(dash.Options{
+		DBProvider: provider,
+	})
+
+	type testScenario struct {
+		opts    dash.RunOptions
+		want    string
+		wantErr string
+	}
+
+	check := func(t *testing.T, s testScenario) {
+		t.Helper()
+		got, err := cli.Run(ctx, s.opts)
+		if s.wantErr != "" {
+			require.Error(t, err)
+			require.Contains(t, err.Error(), s.wantErr)
+			return
+		}
+		require.NoError(t, err)
+		require.JSONEq(t, s.want, string(got))
+	}
+
+	t.Run("Executes named query and returns raw json bytes", func(t *testing.T) {
+		check(t, testScenario{
+			opts: dash.RunOptions{
+				Dataset:  "demo-fashion",
+				DashName: "test-summary",
+			},
+			want: `{"count": 42}`,
+		})
+	})
+
+	t.Run("Returns error when query is not found in sqlite bundle", func(t *testing.T) {
+		check(t, testScenario{
+			opts: dash.RunOptions{
+				Dataset:  "demo-fashion",
+				DashName: "non-existent-query",
+			},
+			wantErr: "named query \"non-existent-query\" not found",
+		})
+	})
+
+	t.Run("Returns error when DBProvider is missing", func(t *testing.T) {
+		cliNoDB := dash.NewClient(dash.Options{})
+		_, err := cliNoDB.Run(ctx, dash.RunOptions{DashName: "test-summary"})
+		require.Error(t, err)
+		require.Contains(t, err.Error(), "DBProvider is not configured")
+	})
+}
+
 func TestUnitDashClientExecute(t *testing.T) {
 	ctx := t.Context()
 

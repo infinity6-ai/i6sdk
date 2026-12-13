@@ -40,6 +40,44 @@ func NewClient(opts Options) *Client {
 	}
 }
 
+// RunOptions configures the execution of a named SQLite analytical query.
+type RunOptions struct {
+	// Dataset specifies the data lake dataset identifier (e.g. "orders", "demo_fashion").
+	Dataset string
+	// Table specifies the analytical dashboard table or bundle name (defaults to "dash").
+	Table string
+	// DashName specifies the named query identifier in SQLite namedqueries table.
+	DashName string
+	// Partitions provides key-value partition filters to resolve the SQLite bundle.
+	Partitions map[string]string
+	// Params provides dynamic parameter values bound to the SQL query.
+	Params any
+}
+
+// Run executes a named analytical query directly against the resolved SQLite bundle and returns raw JSON bytes.
+func (c *Client) Run(ctx context.Context, opts RunOptions) ([]byte, error) {
+	if c.dbProvider == nil {
+		return nil, fmt.Errorf("dash: DBProvider is not configured")
+	}
+
+	table := opts.Table
+	if table == "" {
+		table = "dash"
+	}
+
+	db, err := c.dbProvider.GetDB(ctx, opts.Dataset, table, opts.Partitions)
+	if err != nil {
+		return nil, fmt.Errorf("dash: failed to resolve sqlite database: %w", err)
+	}
+
+	rawBytes, err := sqliteExec(ctx, db, opts.DashName, opts.Params)
+	if err != nil {
+		return nil, err
+	}
+
+	return rawBytes, nil
+}
+
 // Execute executes an sdkfuncz.Func analytical query directly, panicking if it is not
 // an analytical query (TypClientQuery), resolving its SQLite bundle, executing the named query,
 // and populating fn.Resp.Output.
@@ -66,16 +104,13 @@ func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 	partitions := dashnav.GetPartitions(refs)
 	params := dashnav.GetParams(refs)
 
-	if c.dbProvider == nil {
-		return 500, fmt.Errorf("dash: DBProvider is not configured")
-	}
-
-	db, err := c.dbProvider.GetDB(ctx, dataset.String(), table, partitions)
-	if err != nil {
-		return 500, fmt.Errorf("dash: failed to resolve sqlite database: %w", err)
-	}
-
-	rawRet, err := sqliteExec(ctx, db, dashName, params)
+	rawRet, err := c.Run(ctx, RunOptions{
+		Dataset:    dataset.String(),
+		Table:      table,
+		DashName:   dashName,
+		Partitions: partitions,
+		Params:     params,
+	})
 	if err != nil {
 		return 500, err
 	}
@@ -84,7 +119,7 @@ func (c *Client) Execute(ctx context.Context, fn sdkfuncz.Func) (int, error) {
 		return 200, nil
 	}
 
-	if _, err := jsonz.Parse(rawRet, fn.SdkFuncDataRefs().Output); err != nil {
+	if _, err := jsonz.Parse(rawRet, refs.Output); err != nil {
 		return 500, fmt.Errorf("dash: failed to populate sdkfunc response: %w", err)
 	}
 
