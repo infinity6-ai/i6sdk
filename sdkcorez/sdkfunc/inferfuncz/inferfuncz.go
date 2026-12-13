@@ -10,10 +10,10 @@ type InferDataRefs struct {
 	Input *schemaz.Schema
 	// Partitions provides the schema definition for model partition keys (store_id, version).
 	Partitions *schemaz.Schema
-	// Raw provides the schema definition for pure ML candidate scores and ratings.
-	Raw *schemaz.Schema
-	// Show provides the schema definition for presentation display items and stockouts (without enrich).
-	Show *schemaz.Schema
+	// PreSelect provides the schema definition for candidate ML model outputs prior to business selection.
+	PreSelect *schemaz.Schema
+	// PostSelect provides the schema definition for surviving items and stockouts post selection (without enrich).
+	PostSelect *schemaz.Schema
 	// Output provides the schema definition for the wrapped response envelope with enrich passthrough.
 	Output *schemaz.Schema
 }

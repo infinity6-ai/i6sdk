@@ -197,7 +197,7 @@ type Func struct {
 		})
 	})
 
-	t.Run("Generates InferDataRefs with Raw and Show for InferFunc", func(t *testing.T) {
+	t.Run("Generates InferDataRefs with PreSelect and PostSelect for InferFunc", func(t *testing.T) {
 		source := `package sampleapi
 
 import "github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/inferfuncz"
@@ -210,15 +210,15 @@ type Req struct {
 	Input *ReqInput ` + "`json:\"input\"`" + `
 }
 
-type RawCandidate struct {
+type Candidate struct {
 	Sku string ` + "`json:\"sku\"`" + `
 }
 
-type RespRaw struct {
-	Candidates []*RawCandidate ` + "`json:\"candidates\"`" + `
+type RespPreSelect struct {
+	Candidates []*Candidate ` + "`json:\"candidates\"`" + `
 }
 
-type RespShow struct {
+type RespPostSelect struct {
 	Selected []string ` + "`json:\"selected\"`" + `
 }
 
@@ -227,9 +227,9 @@ type RespOutput struct {
 }
 
 type Resp struct {
-	Raw    *RespRaw    ` + "`json:\"raw\"`" + `
-	Show   *RespShow   ` + "`json:\"show\"`" + `
-	Output *RespOutput ` + "`json:\"output\"`" + `
+	PreSelect  *RespPreSelect  ` + "`json:\"pre_select\"`" + `
+	PostSelect *RespPostSelect ` + "`json:\"post_select\"`" + `
+	Output     *RespOutput     ` + "`json:\"output\"`" + `
 }
 
 type Func struct {
@@ -239,14 +239,14 @@ type Func struct {
 }
 `
 		check(t, testScenario{
-			name:     "Generates InferDataRefs with Raw and Show for InferFunc",
+			name:     "Generates InferDataRefs with PreSelect and PostSelect for InferFunc",
 			goSource: source,
 			expectedInGen: []string{
 				"package sampleapi",
 				"func (d *Func) InferDataRefs() *inferfuncz.InferDataRefs {",
 				"Input: &schemaz.Schema{",
-				"Raw: &schemaz.Schema{",
-				"Show: &schemaz.Schema{",
+				"PreSelect: &schemaz.Schema{",
+				"PostSelect: &schemaz.Schema{",
 				"Output: &schemaz.Schema{",
 			},
 		})

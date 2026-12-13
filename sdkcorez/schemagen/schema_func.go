@@ -47,25 +47,32 @@ func generateFuncDataRefs(pkgName string, funcStruct *ast.StructType, info *type
 		}
 	}
 
-	var outputStruct, rawStruct, showStruct *ast.StructType
-	var outputTypeName, rawTypeName, showTypeName string
-	var respIsPtr, outputIsPtr, rawIsPtr, showIsPtr bool
+	var outputStruct, preSelectStruct, postSelectStruct *ast.StructType
+	var respTypeName, outputTypeName, preSelectTypeName, postSelectTypeName string
+	var respIsPtr, outputIsPtr, preSelectIsPtr, postSelectIsPtr bool
 
 	if respField != nil {
-		respTypeName, isPtr := resolveTypeName(respField.Type)
+		var isPtr bool
+		respTypeName, isPtr = resolveTypeName(respField.Type)
 		respIsPtr = isPtr
 		if respSt, ok := info.structs[respTypeName]; ok {
 			if f := findFieldInStruct(respSt, "Output"); f != nil {
 				outputTypeName, outputIsPtr = resolveTypeName(f.Type)
 				outputStruct = info.structs[outputTypeName]
 			}
-			if f := findFieldInStruct(respSt, "Raw"); f != nil {
-				rawTypeName, rawIsPtr = resolveTypeName(f.Type)
-				rawStruct = info.structs[rawTypeName]
+			if f := findFieldInStruct(respSt, "PreSelect"); f != nil {
+				preSelectTypeName, preSelectIsPtr = resolveTypeName(f.Type)
+				preSelectStruct = info.structs[preSelectTypeName]
+			} else if f := findFieldInStruct(respSt, "Raw"); f != nil {
+				preSelectTypeName, preSelectIsPtr = resolveTypeName(f.Type)
+				preSelectStruct = info.structs[preSelectTypeName]
 			}
-			if f := findFieldInStruct(respSt, "Show"); f != nil {
-				showTypeName, showIsPtr = resolveTypeName(f.Type)
-				showStruct = info.structs[showTypeName]
+			if f := findFieldInStruct(respSt, "PostSelect"); f != nil {
+				postSelectTypeName, postSelectIsPtr = resolveTypeName(f.Type)
+				postSelectStruct = info.structs[postSelectTypeName]
+			} else if f := findFieldInStruct(respSt, "Show"); f != nil {
+				postSelectTypeName, postSelectIsPtr = resolveTypeName(f.Type)
+				postSelectStruct = info.structs[postSelectTypeName]
 			}
 		}
 	}
@@ -158,18 +165,34 @@ func generateFuncDataRefs(pkgName string, funcStruct *ast.StructType, info *type
 			bodyBuf.WriteString("\t\tPartitions: nil,\n")
 		}
 
-		// 3. Raw
-		if rawStruct != nil {
-			writePayloadSlot(&bodyBuf, "Raw", "d.Resp.Raw", "Raw", rawTypeName, rawStruct, respIsPtr, rawIsPtr, info, neededImports)
+		// 3. PreSelect
+		if preSelectStruct != nil {
+			fieldName := "PreSelect"
+			if respField != nil {
+				if respSt, ok := info.structs[respTypeName]; ok {
+					if findFieldInStruct(respSt, "PreSelect") == nil && findFieldInStruct(respSt, "Raw") != nil {
+						fieldName = "Raw"
+					}
+				}
+			}
+			writePayloadSlot(&bodyBuf, "PreSelect", "d.Resp."+fieldName, "PreSelect", preSelectTypeName, preSelectStruct, respIsPtr, preSelectIsPtr, info, neededImports)
 		} else {
-			bodyBuf.WriteString("\t\tRaw: nil,\n")
+			bodyBuf.WriteString("\t\tPreSelect: nil,\n")
 		}
 
-		// 4. Show
-		if showStruct != nil {
-			writePayloadSlot(&bodyBuf, "Show", "d.Resp.Show", "Show", showTypeName, showStruct, respIsPtr, showIsPtr, info, neededImports)
+		// 4. PostSelect
+		if postSelectStruct != nil {
+			fieldName := "PostSelect"
+			if respField != nil {
+				if respSt, ok := info.structs[respTypeName]; ok {
+					if findFieldInStruct(respSt, "PostSelect") == nil && findFieldInStruct(respSt, "Show") != nil {
+						fieldName = "Show"
+					}
+				}
+			}
+			writePayloadSlot(&bodyBuf, "PostSelect", "d.Resp."+fieldName, "PostSelect", postSelectTypeName, postSelectStruct, respIsPtr, postSelectIsPtr, info, neededImports)
 		} else {
-			bodyBuf.WriteString("\t\tShow: nil,\n")
+			bodyBuf.WriteString("\t\tPostSelect: nil,\n")
 		}
 
 		// 5. Output

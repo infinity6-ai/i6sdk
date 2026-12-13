@@ -12,7 +12,7 @@ In `sdkgo` (v1), the machine learning inference engine suffered from severe arch
 - **Conflated Telemetry**: `recraw` (what the model predicted) and `recshow` (what the user actually saw) sent identical duplicate payloads containing stringified JSON, making lost-demand and out-of-stock analysis impossible.
 - **Rigid Output Schemas**: Frontend and e-commerce applications could not attach product titles, live prices, images, or promotional badges without breaking SDK schemas.
 
-In `sdkgov2`, we introduce a clean **Retrieve $\to$ Score $\to$ Hydrate $\to$ Business Logic** pipeline with strongly-typed `InferDataRefs` separation (`Input`, `Partitions`, `Raw`, `Show`, `Output`), an open-once SQLite lifecycle for both local queries, and an opaque **`enrich`** passthrough.
+In `sdkgov2`, we introduce a clean **Retrieve $\to$ Score $\to$ Hydrate $\to$ Business Logic** pipeline with strongly-typed `InferDataRefs` separation (`Input`, `Partitions`, `PreSelect`, `PostSelect`, `Output`), an open-once SQLite lifecycle for both local queries, and an opaque **`enrich`** passthrough.
 
 ---
 
@@ -41,20 +41,20 @@ In `sdkgov2`, we introduce a clean **Retrieve $\to$ Score $\to$ Hydrate $\to$ Bu
                             │
                             ▼
 ┌────────────────────────────────────────────────────────┐
-│ 2. Raw: Pure ML outputs, candidate IDs, scores, rec_id │
+│ 2. PreSelect: Pure ML candidate IDs, scores, rec_id    │
 └───────────────────────────┬────────────────────────────┘
                             │
                             ▼
-              [ Stage 4: Callback / Logic ]     (receives Params + Raw)
+              [ Stage 4: Callback / Logic ]     (receives Params + PreSelect)
                             │
                             ▼
 ┌────────────────────────────────────────────────────────┐
-│ 3. Show: Filtered & hydrated showcase items            │
+│ 3. PostSelect: Filtered & hydrated showcase items      │
 │    (selected_skus, unavailable_sku_ids, enrich)        │
 └───────────────────────────┬────────────────────────────┘
                             │
                             ▼
-              [ Stage 5: Telemetry & Output ]   (emits InferRaw / InferShow, fills Output)
+              [ Stage 5: Telemetry & Output ]   (emits InferPreSelect / InferPostSelect, fills Output)
 ```
 
 ### Pipeline Breakdown
@@ -70,15 +70,15 @@ In `sdkgov2`, we introduce a clean **Retrieve $\to$ Score $\to$ Hydrate $\to$ Bu
 4. **Stage 2 Model Predict**: Invokes the prediction model via `c.predictor.Predict(ctx, dataset, spec.ModelId, spec.Version, partitions, string(inputTensorsJSON))` (remote TensorFlow service via `apitfz` or local engine) using the tensor inputs.
 5. **Stage 3 SQLite Query (`{modelId}-output`)**: Resolves the candidate limit (from `opts.Limit` or `infernav.GetLimit(refs)`, defaulting to 20 if `<= 0`), and executes on the same open database connection via `sqliteExec(ctx, db, spec.ModelId+"-output", map[string]any{"outputs": outputsJSON, "rec_id": recId, "limit": limit})`:
    - Looks up the named query in `namedqueries` and scans candidate IDs and association scores from the `ret` JSON column (capped by `limit`).
-   - Populates `refs.Raw` directly with zero reflection via `jsonz.Parse(candidatesJSON, refs.Raw)`.
-6. **Stage 4 Callback (Client Business Rules)**: A user-defined or default post-processing function that receives `(Input.Params, Raw)` and returns **`Show`**:
+   - Populates `refs.PreSelect` directly with zero reflection via `jsonz.Parse(candidatesJSON, refs.PreSelect)`.
+6. **Stage 4 Callback (Client Business Rules)**: A user-defined or default post-processing function that receives `(Input.Params, PreSelect)` and returns **`PostSelect`**:
    - Checks real-time inventory and marks missing items as `unavailable_sku_ids`.
    - Filters out items already present in the shopper's active cart.
    - Attaches item-level and showcase-level presentation metadata (`enrich`).
 7. **Stage 5 Telemetry & Output Packaging**:
-   - Emits an `InferRaw` telemetry event using `Raw`.
-   - Emits an `InferShow` telemetry event using `Show` (natively mapped to a telemetry struct without `enrich`).
-   - Populates the final typed `Resp.Output` containing `Show` and execution metadata.
+   - Emits an `InferPreSelect` telemetry event using `PreSelect`.
+   - Emits an `InferPostSelect` telemetry event using `PostSelect` (natively mapped to a telemetry struct without `enrich`).
+   - Populates the final typed `Resp.Output` containing `PostSelect` and execution metadata.
 
 ---
 
@@ -90,19 +90,19 @@ To support typed inference without reflection or polluting other domains, `infer
 type InferDataRefs struct {
     Input      *schemaz.Schema
     Partitions *schemaz.Schema
-    Raw        *schemaz.Schema
-    Show       *schemaz.Schema
+    PreSelect  *schemaz.Schema
+    PostSelect *schemaz.Schema
     Output     *schemaz.Schema
 }
 ```
 
 | Schema Node | Purpose | Contents |
 | :--- | :--- | :--- |
-| **`Input`** | Request Arguments | `dataset`, `params` (`user_id`, `session_id`, `skus`, filters) |
+| **`Input`** | Request Arguments | `dataset`, `params` (`user_id`, `session_id`, `skus`, filters, `limit`) |
 | **`Partitions`** | Partition Keys | Key-value partition filters (`store_id`, `version`, etc.) |
-| **`Raw`** | Pure ML Candidate Scores | Model candidate IDs, association scores, confidence ratings, and `rec_id` |
-| **`Show`** | Client Presentation Data | `selected_skus`, `unavailable_sku_ids`, and presentation `enrich` metadata |
-| **`Output`** | Final API Response Envelope | Wrapped `Show` payload, telemetry status, and execution metadata |
+| **`PreSelect`** | Pure ML Candidate Scores | Model candidate IDs, association scores, confidence ratings, and `rec_id` |
+| **`PostSelect`** | Client Presentation Data | `selected_skus`, `unavailable_sku_ids`, and presentation `enrich` metadata |
+| **`Output`** | Final API Response Envelope | Wrapped `PostSelect` payload, telemetry status, and execution metadata |
 
 ### Go Struct Layout for Generated ML Functions
 
@@ -115,9 +115,9 @@ type Req struct {
 }
 
 type Resp struct {
-    Raw    *Raw        `json:"raw,omitempty"`
-    Show   *Show       `json:"show,omitempty"`
-    Output *RespOutput `json:"output,omitempty"`
+    PreSelect  *PreSelect  `json:"pre_select,omitempty"`
+    PostSelect *PostSelect `json:"post_select,omitempty"`
+    Output     *RespOutput `json:"output,omitempty"`
 }
 
 type Func struct {
@@ -152,7 +152,7 @@ Attaches item-specific presentation or external catalog data:
 }
 ```
 
-### Showcase-Level `enrich` (`show.enrich`)
+### Showcase-Level `enrich` (`post_select.enrich`)
 Attaches carousel or campaign-level display metadata:
 ```json
 {
@@ -191,7 +191,7 @@ Attaches carousel or campaign-level display metadata:
 }
 ```
 
-### Step 2: Model Prediction $\to$ `Raw`
+### Step 2: Model Prediction $\to$ `PreSelect`
 The model executes candidate generation and scoring:
 ```json
 {
@@ -210,7 +210,7 @@ The callback runs store-level availability logic:
 - `SKU_SCARF_02` and `SKU_GLOVES_04` are in stock.
 - The callback enriches in-stock items with CMS image URLs and localized prices.
 
-### Step 4: `Show`
+### Step 4: `PostSelect`
 ```json
 {
   "selected_skus": [
@@ -243,9 +243,9 @@ The callback runs store-level availability logic:
 ```
 
 ### Step 5: High-Value Merchandising Analytics
-Because `Raw` and `Show` are preserved separately:
-- **`InferRaw`**: Records that the ML model recommended `SKU_BOOTS_09` with a high score ($0.91$).
-- **`InferShow`**: Records that the customer only saw the scarf and gloves.
+Because `PreSelect` and `PostSelect` are preserved separately:
+- **`InferPreSelect`**: Records that the ML model recommended `SKU_BOOTS_09` with a high score ($0.91$).
+- **`InferPostSelect`**: Records that the customer only saw the scarf and gloves.
 - **Analytics Insight**: Store management can run an aggregation to discover:
   > *"Across 10,000 sessions in Store Soho, `SKU_BOOTS_09` was recommended as FBT but unavailable 4,200 times, representing $168,000 in lost demand."*
 
@@ -253,11 +253,11 @@ Because `Raw` and `Show` are preserved separately:
 
 ## 6. Telemetry Specification (`relevancefashiondataz.Event`)
 
-### 6.1 Extending `Event` with `InferRaw` and `InferShow`
+### 6.1 Extending `Event` with `InferPreSelect` and `InferPostSelect`
 
-Rather than introducing a separate `EventV2` table and triggering complex migration overhead in BigQuery and `apiingestz`, we extend the existing `relevancefashiondataz.Event` with modern typed payloads: `InferRaw` and `InferShow`.
+Rather than introducing a separate `EventV2` table and triggering complex migration overhead in BigQuery and `apiingestz`, we extend the existing `relevancefashiondataz.Event` with modern typed payloads: `InferPreSelect` and `InferPostSelect`.
 
-*Task note: We will add `InferRaw` and `InferShow` to `sdkcorez/tabledataz/relevancefashiondataz/relevancefashiondataz_event.go` and update `Event.Validate()` so that `InferRaw` and `InferShow` satisfy the single-payload check alongside existing event types.*
+*Task note: We will add `InferPreSelect` and `InferPostSelect` to `sdkcorez/tabledataz/relevancefashiondataz/relevancefashiondataz_event.go` and update `Event.Validate()` so that `InferPreSelect` and `InferPostSelect` satisfy the single-payload check alongside existing event types.*
 
 The legacy stringified fields `Recraw` and `Recshow` remain for backward compatibility and will be gradually phased out.
 
@@ -286,14 +286,14 @@ type Event struct {
     Recshow        *Recshow        `json:"recshow,omitempty" bigquery:"recshow,nullable"`
 
     // Modern typed inference telemetry payloads:
-    InferRaw       *InferRaw       `json:"infer_raw,omitempty" bigquery:"infer_raw,nullable"`
-    InferShow      *InferShow      `json:"infer_show,omitempty" bigquery:"infer_show,nullable"`
+    InferPreSelect  *InferPreSelect  `json:"infer_pre_select,omitempty" bigquery:"infer_pre_select,nullable"`
+    InferPostSelect *InferPostSelect `json:"infer_post_select,omitempty" bigquery:"infer_post_select,nullable"`
 }
 ```
 
 ### 6.2 Struct Definitions: No Dynamic Stripping Required
 
-Because `InferShow` is explicitly defined for telemetry, it naturally contains only analytical fields (`sku_id`, `score`, position) and stockouts, completely omitting `enrich`. This eliminates the need for expensive and risky dynamic schema stripping or deep cloning at runtime:
+Because `InferPostSelect` is explicitly defined for telemetry, it naturally contains only analytical fields (`sku_id`, `score`, position) and stockouts, completely omitting `enrich`. This eliminates the need for expensive and risky dynamic schema stripping or deep cloning at runtime:
 
 ```go
 type InferCandidate struct {
@@ -301,14 +301,14 @@ type InferCandidate struct {
     Score float64 `json:"score" bigquery:"score"`
 }
 
-type InferRaw struct {
+type InferPreSelect struct {
     RecId        string            `json:"rec_id" bigquery:"rec_id"`
     ModelId      string            `json:"model_id" bigquery:"model_id"`
     ModelVersion string            `json:"model_version" bigquery:"model_version"`
     Candidates   []*InferCandidate `json:"candidates" bigquery:"candidates"`
 }
 
-type InferShow struct {
+type InferPostSelect struct {
     RecId             string            `json:"rec_id" bigquery:"rec_id"`
     ModelId           string            `json:"model_id" bigquery:"model_id"`
     ModelVersion      string            `json:"model_version" bigquery:"model_version"`
@@ -319,19 +319,19 @@ type InferShow struct {
 
 ### 6.3 Downstream Analytical Power in BigQuery
 
-Because `InferRaw` and `InferShow` share the same `rec_id` and store session metadata, lost-demand analysis requires zero complex regex parsing or string unmarshaling:
+Because `InferPreSelect` and `InferPostSelect` share the same `rec_id` and store session metadata, lost-demand analysis requires zero complex regex parsing or string unmarshaling:
 
 ```sql
 SELECT 
     r.store_id,
-    r.infer_raw.rec_id,
-    ARRAY_LENGTH(r.infer_raw.candidates) AS total_model_candidates,
-    ARRAY_LENGTH(s.infer_show.selected_skus) AS displayed_count,
-    s.infer_show.unavailable_sku_ids AS lost_demand_skus
+    r.infer_pre_select.rec_id,
+    ARRAY_LENGTH(r.infer_pre_select.candidates) AS total_model_candidates,
+    ARRAY_LENGTH(s.infer_post_select.selected_skus) AS displayed_count,
+    s.infer_post_select.unavailable_sku_ids AS lost_demand_skus
 FROM `events` r
 JOIN `events` s 
-  ON r.infer_raw.rec_id = s.infer_show.rec_id
-WHERE r.infer_raw IS NOT NULL AND s.infer_show IS NOT NULL;
+  ON r.infer_pre_select.rec_id = s.infer_post_select.rec_id
+WHERE r.infer_pre_select IS NOT NULL AND s.infer_post_select IS NOT NULL;
 ```
 
 ### 6.4 Telemetry Dispatching Decoupling
@@ -431,15 +431,15 @@ func WithCallback(cb InferCallback) ExecuteOption {
     }
 }
 
-// InferCallback signature receives raw candidates and input params, returning the showcase.
-type InferCallback func(ctx context.Context, params any, raw any) (show any, err error)
+// InferCallback signature receives pre-select candidate predictions and input params, returning post-select showcase.
+type InferCallback func(ctx context.Context, params any, preSelect any) (postSelect any, err error)
 ```
 
 #### Default Callback Behavior:
 If `WithCallback` is not supplied, `infer.Client` applies a default passthrough:
-- Maps `Raw.Candidates` directly into `Show.SelectedSkus`.
-- Leaves `Show.UnavailableSkuIds` empty.
-- Sets `Show.Enrich` to `nil`.
+- Maps `PreSelect.Candidates` directly into `PostSelect.SelectedSkus`.
+- Leaves `PostSelect.UnavailableSkuIds` empty.
+- Sets `PostSelect.Enrich` to `nil`.
 
 This ensures callers who only want raw ML predictions without store inventory filtering can execute `cli.Execute(ctx, fn)` with zero boilerplate.
 
@@ -454,11 +454,11 @@ sdkgov2/
     ├── infer_options_unit_test.go
     ├── infer_sqlite.go              # sqliteExec querying namedqueries and scanning ret column (matches dash)
     ├── infer_sqlite_unit_test.go
-    ├── infer_telemetry.go           # Decoupled InferRaw and InferShow event dispatch
+    ├── infer_telemetry.go           # Decoupled InferPreSelect and InferPostSelect event dispatch
     ├── infer_telemetry_unit_test.go
     └── internal/
         └── infernav/                # Pure schema extraction via gox/schemaz/navz
-            ├── infernav.go          # GetDataset, GetPartitions, GetParams, GetLimit, GetRaw, GetShow
+            ├── infernav.go          # GetDataset, GetPartitions, GetParams, GetLimit, GetPreSelect, GetPostSelect
             └── infernav_unit_test.go
 ```
 

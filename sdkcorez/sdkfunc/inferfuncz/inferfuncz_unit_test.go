@@ -26,15 +26,15 @@ func TestUnitInferFuncInterface(t *testing.T) {
 	t.Run("MockInferFunc satisfies InferFunc interface with 5 data refs", func(t *testing.T) {
 		inputSchema := &schemaz.Schema{}
 		partitionSchema := &schemaz.Schema{}
-		rawSchema := &schemaz.Schema{}
-		showSchema := &schemaz.Schema{}
+		preSelectSchema := &schemaz.Schema{}
+		postSelectSchema := &schemaz.Schema{}
 		outputSchema := &schemaz.Schema{}
 
 		refs := &inferfuncz.InferDataRefs{
 			Input:      inputSchema,
 			Partitions: partitionSchema,
-			Raw:        rawSchema,
-			Show:       showSchema,
+			PreSelect:  preSelectSchema,
+			PostSelect: postSelectSchema,
 			Output:     outputSchema,
 		}
 
@@ -53,8 +53,8 @@ func TestUnitInferFuncInterface(t *testing.T) {
 		require.Equal(t, refs, fn.InferDataRefs())
 		require.Equal(t, inputSchema, fn.InferDataRefs().Input)
 		require.Equal(t, partitionSchema, fn.InferDataRefs().Partitions)
-		require.Equal(t, rawSchema, fn.InferDataRefs().Raw)
-		require.Equal(t, showSchema, fn.InferDataRefs().Show)
+		require.Equal(t, preSelectSchema, fn.InferDataRefs().PreSelect)
+		require.Equal(t, postSelectSchema, fn.InferDataRefs().PostSelect)
 		require.Equal(t, outputSchema, fn.InferDataRefs().Output)
 	})
 

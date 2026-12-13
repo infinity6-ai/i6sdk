@@ -114,7 +114,7 @@ func (c *Client) Execute(ctx context.Context, fn dashfuncz.DashFunc) (int, error
 
 ### 2.2 `InferFunc` (`sdkcorez/sdkfunc/inferfuncz`)
 
-Machine learning recommendation models operate as a pipeline with intermediate artifacts: pure candidate generation (`Raw`), presentation filtering (`Show`), and response packaging (`Output`).
+Machine learning recommendation models operate as a pipeline with intermediate artifacts: pure candidate generation (`PreSelect`), presentation filtering (`PostSelect`), and response packaging (`Output`).
 
 ```go
 package inferfuncz
@@ -127,8 +127,8 @@ import (
 type InferDataRefs struct {
     Input      *schemaz.Schema // dataset, params (user_id, session_id, target skus)
     Partitions *schemaz.Schema // store_id, version
-    Raw        *schemaz.Schema // rec_id, candidates, scores
-    Show       *schemaz.Schema // selected_skus, unavailable_sku_ids (no enrich)
+    PreSelect  *schemaz.Schema // rec_id, candidates, scores
+    PostSelect *schemaz.Schema // selected_skus, unavailable_sku_ids (no enrich)
     Output     *schemaz.Schema // wrapped showcase with enrich passthrough
 }
 
@@ -157,9 +157,9 @@ type Req struct {
 }
 
 type Resp struct {
-    Raw    *Raw        `json:"raw,omitempty"`
-    Show   *Show       `json:"show,omitempty"`
-    Output *RespOutput `json:"output,omitempty"`
+    PreSelect  *PreSelect  `json:"pre_select,omitempty"`
+    PostSelect *PostSelect `json:"post_select,omitempty"`
+    Output     *RespOutput `json:"output,omitempty"`
 }
 
 type Func struct {
