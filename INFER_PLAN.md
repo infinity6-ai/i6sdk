@@ -346,10 +346,51 @@ JOIN `events` s
 WHERE r.infer_pre_select IS NOT NULL AND s.infer_post_select IS NOT NULL;
 ```
 
-### 6.4 Telemetry Dispatching Decoupling
+### 6.4 Domain-Agnostic Client vs Domain-Specific Telemetry (Gap E)
 
-- **Non-blocking & Optional**: If telemetry parameters (`SessionId`, `EventApi`) are omitted or telemetry dispatch fails, inference still succeeds seamlessly.
-- **Domain-Agnostic Client**: `infer.Client` constructs telemetry payloads generically via `infernav` and dispatches to `spec.EventApi` without hardcoding domain-specific types.
+`sdkgov2/infer` is a **generic, domain-agnostic recommendation orchestrator**. It must **NEVER directly import `relevancefashiondataz`**, because doing so would tightly couple the generic engine to a single product domain.
+
+Instead, `sdkgov2/infer` defines its own domain-agnostic telemetry data structures:
+
+```go
+type Candidate struct {
+    SkuId string  `json:"sku_id"`
+    Score float64 `json:"score"`
+}
+
+type PreSelectEvent struct {
+    Dataset      string
+    StoreId      string
+    SessionId    string
+    UserId       string
+    ModelId      string
+    ModelVersion string
+    RecId        string
+    Candidates   []Candidate
+}
+
+type PostSelectEvent struct {
+    Dataset           string
+    StoreId           string
+    SessionId         string
+    UserId            string
+    ModelId           string
+    ModelVersion      string
+    RecId             string
+    SelectedSkus      []Candidate
+    UnavailableSkuIds []string
+}
+
+type EventSink interface {
+    EmitPreSelect(ctx context.Context, eventApi string, evt PreSelectEvent) error
+    EmitPostSelect(ctx context.Context, eventApi string, evt PostSelectEvent) error
+}
+```
+
+#### How the Wiring Works:
+- **`sdkgov2/infer`**: Extracts `PreSelectEvent` and `PostSelectEvent` generically via `infernav`, and passes them to `c.eventSink.EmitPreSelect(...)` and `c.eventSink.EmitPostSelect(...)`. If `SessionId` or `EventApi` are empty, or if `c.eventSink` is unconfigured, telemetry is cleanly skipped without errors.
+- **`sdkgov2/client` (Domain Adapter)**: When `sdkgov2.NewClient(...)` initializes `infer.Client`, it provides the `EventSink` implementation that maps `PreSelectEvent` $\to$ `relevancefashiondataz.Event{ InferPreSelect: ... }` and `PostSelectEvent` $\to$ `relevancefashiondataz.Event{ InferPostSelect: ... }` and dispatches via `apiingestz.StreamEvent`.
+- **Unit Testing**: Unit tests in `sdkgov2/infer` pass a mock `EventSink` that records emitted events in-memory, with zero network calls and zero coupling to `relevancefashiondataz`.
 
 ---
 
@@ -384,9 +425,10 @@ type ModelPredictor interface {
     Predict(ctx context.Context, dataset, modelId, version string, partitions map[string]string, inputs string) (outputs string, err error)
 }
 
-// EventSink abstracts telemetry event dispatching.
+// EventSink abstracts domain-specific telemetry event dispatching.
 type EventSink interface {
-    Emit(ctx context.Context, eventApi string, payload any) error
+    EmitPreSelect(ctx context.Context, eventApi string, evt PreSelectEvent) error
+    EmitPostSelect(ctx context.Context, eventApi string, evt PostSelectEvent) error
 }
 
 // Options configures the recommendation inference client.
