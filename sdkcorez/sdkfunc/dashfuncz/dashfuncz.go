@@ -2,48 +2,43 @@ package dashfuncz
 
 import (
 	"github.com/infinity6-ai/gox/schemaz/schemaz"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
 )
 
-// DashFunc defines the strongly-typed contract for executing analytical SQL queries against local SQLite bundles.
+// DashDataRefs provides the 3 schema nodes required for an analytical dashboard SQL query.
+type DashDataRefs struct {
+	// Input provides the schema definition for request arguments (dataset, params).
+	Input *schemaz.Schema
+	// Partitions provides the schema definition for partition keys (store_id, etc.).
+	Partitions *schemaz.Schema
+	// Output provides the schema definition for the hydrated analytical query results.
+	Output *schemaz.Schema
+}
+
+// DashSpec contains analytical SQLite query metadata.
+type DashSpec struct {
+	// Id is the named query identifier matching SQLite namedqueries (e.g. "relevance-fashion-dash-funnel").
+	Id string
+	// Version is the query version string (e.g. "v1").
+	Version string
+	// Table is the analytical dashboard table or bundle name (e.g. "dash").
+	Table string
+}
+
+// DashFunc defines the contract for analytical dashboard SQL queries.
 type DashFunc interface {
-	// Dataset returns the data lake dataset identifier.
-	Dataset() lakedsz.Dataset
-	// DashName returns the named query in the SQLite namedqueries table.
-	DashName() string
-	// Table returns the analytical dashboard table or bundle name (e.g. "dash").
-	Table() string
-	// Partitions returns key-value partition filters to identify the SQLite database partition bundle.
-	Partitions() map[string]string
-	// Params returns dynamic query argument bindings.
-	Params() any
-	// Output returns the schema definition for unmarshaling query results.
-	Output() *schemaz.Schema
+	// DashSpec returns the query metadata and named SQLite identifier.
+	DashSpec() DashSpec
+	// DashDataRefs returns the 3 schema nodes governing the analytical query.
+	DashDataRefs() *DashDataRefs
 }
 
 // UnimplementedDashFunc provides default panicking stubs for code generation.
 type UnimplementedDashFunc struct{}
 
-func (UnimplementedDashFunc) Dataset() lakedsz.Dataset {
-	panic("Dataset not implemented: run 'go generate ./...'")
+func (UnimplementedDashFunc) DashSpec() DashSpec {
+	panic("DashSpec not implemented: run 'go generate ./...'")
 }
 
-func (UnimplementedDashFunc) DashName() string {
-	panic("DashName not implemented: run 'go generate ./...'")
-}
-
-func (UnimplementedDashFunc) Table() string {
-	panic("Table not implemented: run 'go generate ./...'")
-}
-
-func (UnimplementedDashFunc) Partitions() map[string]string {
-	panic("Partitions not implemented: run 'go generate ./...'")
-}
-
-func (UnimplementedDashFunc) Params() any {
-	panic("Params not implemented: run 'go generate ./...'")
-}
-
-func (UnimplementedDashFunc) Output() *schemaz.Schema {
-	panic("Output not implemented: run 'go generate ./...'")
+func (UnimplementedDashFunc) DashDataRefs() *DashDataRefs {
+	panic("DashDataRefs not implemented: run 'go generate ./...'")
 }

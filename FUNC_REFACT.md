@@ -51,45 +51,51 @@ sdkcorez/
 
 ### 2.1 `DashFunc` (`sdkcorez/sdkfunc/dashfuncz`)
 
-Analytical queries execute directly against local SQLite partition bundles and do not require multi-stage state machines or intermediate candidate hydration:
+Analytical queries execute directly against local SQLite partition bundles and use 3 schema nodes (`Input`, `Partitions`, `Output`) with dedicated query metadata (`DashSpec`):
 
 ```go
 package dashfuncz
 
 import (
     "github.com/infinity6-ai/gox/schemaz/schemaz"
-    "github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
 )
 
-// DashFunc represents a strongly-typed analytical query executed against local SQLite bundles.
+// DashDataRefs provides the 3 schema nodes for an analytical SQL query.
+type DashDataRefs struct {
+    Input      *schemaz.Schema // dataset, params
+    Partitions *schemaz.Schema // store_id, etc.
+    Output     *schemaz.Schema // query row results
+}
+
+// DashSpec contains analytical SQLite query metadata.
+type DashSpec struct {
+    Id      string // named query identifier in SQLite namedqueries (e.g. "relevance-fashion-dash-funnel")
+    Version string // query version string (e.g. "v1")
+    Table   string // analytical table or bundle name (e.g. "dash")
+}
+
+// DashFunc defines the contract for analytical dashboard SQL queries.
 type DashFunc interface {
-    // Dataset returns the lake dataset identifier.
-    Dataset() lakedsz.Dataset
-    // DashName returns the named query in SQLite namedqueries.
-    DashName() string
-    // Table returns the analytical dashboard table/bundle name (e.g. "dash").
-    Table() string
-    // Partitions returns key-value partition filters.
-    Partitions() map[string]string
-    // Params returns dynamic query argument bindings.
-    Params() any
-    // Output returns the schema definition for unmarshaling query results.
-    Output() *schemaz.Schema
+    DashSpec() DashSpec
+    DashDataRefs() *DashDataRefs
 }
 
 // UnimplementedDashFunc provides default panicking stubs for code generation.
 type UnimplementedDashFunc struct{}
 ```
 
-In `sdkgov2/dash`, execution delegates directly to `Run`:
+In `sdkgov2/dash`, execution delegates directly to `Run` via `dashnav`:
 ```go
 func (c *Client) Execute(ctx context.Context, fn dashfuncz.DashFunc) (int, error) {
+    refs := fn.DashDataRefs()
+    spec := fn.DashSpec()
+
     rawRet, err := c.Run(ctx, RunOptions{
-        Dataset:    fn.Dataset().String(),
-        Table:      fn.Table(),
-        DashName:   fn.DashName(),
-        Partitions: fn.Partitions(),
-        Params:     fn.Params(),
+        Dataset:    dashnav.GetDataset(refs).String(),
+        Table:      spec.Table,
+        DashName:   spec.Id,
+        Partitions: dashnav.GetPartitions(refs),
+        Params:     dashnav.GetParams(refs),
     })
     if err != nil {
         return 500, err
@@ -97,7 +103,7 @@ func (c *Client) Execute(ctx context.Context, fn dashfuncz.DashFunc) (int, error
     if len(rawRet) == 0 {
         return 200, nil
     }
-    if _, err := jsonz.Parse(rawRet, fn.Output()); err != nil {
+    if _, err := jsonz.Parse(rawRet, refs.Output); err != nil {
         return 500, fmt.Errorf("dash: failed to populate output: %w", err)
     }
     return 200, nil
