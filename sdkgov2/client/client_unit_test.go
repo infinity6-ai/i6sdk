@@ -2,6 +2,7 @@ package client_test
 
 import (
 	"context"
+	"database/sql"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -12,6 +13,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapiauthme"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/client"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/config"
+	"github.com/infinity6-ai/i6sdk/sdkgov2/infer"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/stretchr/testify/require"
 )
@@ -230,5 +232,48 @@ func TestUnitClientRequestExecution(t *testing.T) {
 		require.NoError(t, err)
 		sample := cli.Sample(&userapiauthme.Api{})
 		require.NotNil(t, sample)
+	})
+}
+
+func TestUnitClientInferIntegration(t *testing.T) {
+	ctx := t.Context()
+
+	t.Run("Infer client is initialized by default", func(t *testing.T) {
+		cli, err := client.New(ctx)
+		require.NoError(t, err)
+		require.NotNil(t, cli.Infer())
+	})
+
+	t.Run("Custom infer options are wired", func(t *testing.T) {
+		providerCalled := false
+		provider := infer.DBProviderFunc(func(_ context.Context, _, _ string, _ map[string]string) (*sql.DB, error) {
+			providerCalled = true
+			return nil, nil
+		})
+
+		predictorCalled := false
+		predictor := infer.PredictorFunc(func(_ context.Context, _, _, _ string, _ map[string]string, _ string) (string, error) {
+			predictorCalled = true
+			return "", nil
+		})
+
+		sinkCalled := false
+		sink := infer.EventSinkFunc{
+			OnPreSelect: func(_ context.Context, _ string, _ infer.TelemetryEvent) error {
+				sinkCalled = true
+				return nil
+			},
+		}
+
+		cli, err := client.New(ctx,
+			client.WithInferDBProvider(provider),
+			client.WithInferPredictor(predictor),
+			client.WithInferEventSink(sink),
+		)
+		require.NoError(t, err)
+		require.NotNil(t, cli.Infer())
+		require.False(t, providerCalled)
+		require.False(t, predictorCalled)
+		require.False(t, sinkCalled)
 	})
 }
