@@ -76,7 +76,7 @@ type InferCallback func(ctx context.Context, params any, preSelect any, postSele
 // DefaultCallback executes the default passthrough copying preSelect to postSelect in-place.
 func DefaultCallback(_ context.Context, _, preSelect, postSelect any) error {
 	if _, err := jsonz.Copy(preSelect, postSelect); err != nil {
-		return fmt.Errorf("error in default callabck: %w", err)
+		return fmt.Errorf("error in default callback: %w", err)
 	}
 	return nil
 }
