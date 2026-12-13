@@ -73,11 +73,11 @@ In `sdkgov2`, we introduce a clean **Retrieve $\to$ Score $\to$ Hydrate $\to$ Bu
    - Looks up the named query in `namedqueries` and scans candidate IDs and association scores from the `ret` JSON column (capped by `limit`).
    - *Generating `rec_id`*: Immediately upon candidate retrieval, `infer.Client` generates a unique recommendation batch ID (`recId := uuid.NewString()`). This `recId` serves as the universal correlation key across all subsequent stages.
    - Populates `refs.PreSelect` (including `rec_id`) directly with zero reflection via `jsonz.Parse(candidatesJSON, refs.PreSelect)`.
-6. **Stage 4 Callback (Client Business Rules)**: A user-defined or default post-processing function that receives `(Input.Params, PreSelect)` and returns **`PostSelect`**:
+6. **Stage 4 Callback (Client Business Rules)**: Invokes the post-processing callback `cb(ctx, params, preSelect, postSelect) error` (populating `postSelect` in-place):
    - Checks real-time inventory and marks missing items as `unavailable_sku_ids`.
    - Filters out items already present in the shopper's active cart.
    - Attaches item-level and showcase-level presentation metadata (`enrich`).
-   - Attaches the batch `rec_id` to `PostSelect`.
+   - Propagates `rec_id` into `PostSelect`.
 7. **Stage 5 Telemetry & Output Packaging**:
    - Emits an `InferPreSelect` telemetry event containing `rec_id` and `PreSelect` candidate scores.
    - Emits an `InferPostSelect` telemetry event containing the same `rec_id` and `PostSelect` displayed items.
@@ -137,19 +137,19 @@ type Func struct {
 
 ### The Hydration Sequence in `infer.Client.Execute`
 
-During pipeline execution, `infer.Client` populates all three response artifacts using `jsonz.Parse` with zero reflection:
+During pipeline execution, `infer.Client` populates all response artifacts directly without JSON serialization bounces:
 
 ```go
 // 1. Stage 3 (After {model}-output SQLite query):
 // Populates PreSelect with pure ML candidates and association scores
 _, err = jsonz.Parse(candidatesJSON, refs.PreSelect)
 
-// 2. Stage 4 (After client business callback):
-// Populates PostSelect with selected items, stockouts, and attached enrich
-_, err = jsonz.Parse(postSelectJSON, refs.PostSelect)
+// 2. Stage 4 (Client business callback executed in-place):
+// Directly populates postSelect struct; defaults to jsonz.Copy(preSelect, postSelect)
+err = cb(ctx, params, preSelect, postSelect)
 
 // 3. Stage 5 (Output packaging):
-// Packages the canonical response envelope containing rec_id and post_select into Output
+// Packages canonical response envelope containing rec_id and post_select into Output
 outputJSON, _ := json.Marshal(map[string]any{
     "rec_id":      recId,
     "post_select": postSelect,
@@ -560,17 +560,18 @@ func WithCallback(cb InferCallback) ExecuteOption {
     }
 }
 
-// InferCallback signature receives pre-select candidate predictions and input params, returning post-select showcase.
-type InferCallback func(ctx context.Context, params any, preSelect any) (postSelect any, err error)
+// InferCallback signature populates postSelect in-place without JSON re-serialization bounces.
+type InferCallback func(ctx context.Context, params any, preSelect any, postSelect any) error
 ```
 
 #### Default Callback Behavior:
-If `WithCallback` is not supplied, `infer.Client` applies a default passthrough:
-- Maps `PreSelect.Candidates` directly into `PostSelect.SelectedSkus`.
-- Leaves `PostSelect.UnavailableSkuIds` empty.
-- Sets `PostSelect.Enrich` to `nil`.
-
-This ensures callers who only want raw ML predictions without store inventory filtering can execute `cli.Execute(ctx, fn)` with zero boilerplate.
+If `WithCallback` is not supplied, `infer.Client` executes the default passthrough:
+```go
+func defaultCallback(ctx context.Context, params, preSelect, postSelect any) error {
+    return jsonz.Copy(preSelect, postSelect)
+}
+```
+Any matching fields between `preSelect` and `postSelect` are automatically populated in-place via `jsonz.Copy` with zero allocations and zero reflection trampoline.
 
 ### 7.3 Package Layout
 
