@@ -77,7 +77,7 @@ In `sdkgov2`, we introduce a clean **Retrieve $\to$ Score $\to$ Hydrate $\to$ Bu
 
 ## 3. InferDataRefs Schema Structure (Defined in `FUNC_REFACT.md`)
 
-To support typed inference without reflection or polluting other domains, `inferfuncz.InferDataRefs` exposes 5 distinct schema nodes:
+To support typed inference without reflection or polluting other domains, `inferfuncz.InferDataRefs` (in `sdkcorez/sdkfunc/inferfuncz`) exposes 5 distinct schema nodes:
 
 ```go
 type InferDataRefs struct {
@@ -114,9 +114,9 @@ type Resp struct {
 }
 
 type Func struct {
-    inferfuncz.UnimplementedFunc `json:"-"`
-    Req                          *Req  `json:"req,omitempty"`
-    Resp                         *Resp `json:"resp,omitempty"`
+    inferfuncz.UnimplementedInferFunc `json:"-"`
+    Req                               *Req  `json:"req,omitempty"`
+    Resp                              *Resp `json:"resp,omitempty"`
 }
 ```
 

@@ -26,13 +26,30 @@ While well-intentioned, this **one-size-fits-all abstraction** has created sever
    - `dash.Client.Execute(ctx, fn sdkfuncz.Func)` accepts any function (including `authzsignin.Func`), relying on runtime panics when `spec.Typ != sdkfuncz.TypClientQuery`.
 
 ### Strategic Objective
-Rather than overloading the legacy generic `sdkfuncz.Func`, we define **domain-native function contracts** (`DashFunc` and `InferFunc`). Legacy `sdkfuncz` will remain in place to guarantee backward compatibility with v1 while `sdkgov2`, `schemagen`, and modern generators adopt the specialized contracts.
+Rather than overloading the legacy generic `sdkfuncz.Func`, we define **domain-native function contracts** in dedicated subpackages under `sdkcorez/sdkfunc/`:
+- `sdkcorez/sdkfunc/dashfuncz`: Analytical query contract (`DashFunc`).
+- `sdkcorez/sdkfunc/inferfuncz`: 5-stage ML pipeline contract (`InferFunc`, `InferDataRefs`, `InferSpec`).
+
+Legacy `sdkcorez/sdkfuncz` remains untouched to guarantee backward compatibility with v1 while `sdkgov2`, `schemagen`, and modern generators adopt the specialized contracts.
 
 ---
 
-## 2. Domain-Specific Contracts
+## 2. Directory Layout & Domain-Specific Contracts
 
-### 2.1 `DashFunc` (Analytical SQL Query Contract)
+```
+sdkcorez/
+└── sdkfunc/
+    ├── dashfuncz/
+    │   ├── dashfuncz.go              # DashFunc contract & UnimplementedDashFunc
+    │   └── dashfuncz_unit_test.go
+    └── inferfuncz/
+        ├── inferfuncz.go             # InferFunc contract, InferDataRefs, InferSpec
+        └── inferfuncz_unit_test.go
+```
+
+---
+
+### 2.1 `DashFunc` (`sdkcorez/sdkfunc/dashfuncz`)
 
 Analytical queries execute directly against local SQLite partition bundles and do not require multi-stage state machines or intermediate candidate hydration:
 
@@ -59,11 +76,14 @@ type DashFunc interface {
     // Output returns the schema definition for unmarshaling query results.
     Output() *schemaz.Schema
 }
+
+// UnimplementedDashFunc provides default panicking stubs for code generation.
+type UnimplementedDashFunc struct{}
 ```
 
-In `sdkgov2/dash`, execution is dead-simple:
+In `sdkgov2/dash`, execution delegates directly to `Run`:
 ```go
-func (c *Client) Execute(ctx context.Context, fn DashFunc) (int, error) {
+func (c *Client) Execute(ctx context.Context, fn dashfuncz.DashFunc) (int, error) {
     rawRet, err := c.Run(ctx, RunOptions{
         Dataset:    fn.Dataset().String(),
         Table:      fn.Table(),
@@ -86,12 +106,9 @@ func (c *Client) Execute(ctx context.Context, fn DashFunc) (int, error) {
 
 ---
 
-### 2.2 `InferFunc` (5-Stage ML Pipeline Contract)
+### 2.2 `InferFunc` (`sdkcorez/sdkfunc/inferfuncz`)
 
 Machine learning recommendation models operate as a pipeline with intermediate artifacts: pure candidate generation (`Raw`), presentation filtering (`Show`), and response packaging (`Output`).
-
-#### `InferDataRefs`
-Unlike `sdkfuncz.DataRefs` which only had `Input`, `Partitions`, and `Output`, `InferDataRefs` explicitly models intermediate ML state:
 
 ```go
 package inferfuncz
@@ -121,6 +138,9 @@ type InferFunc interface {
     InferSpec() InferSpec
     InferDataRefs() *InferDataRefs
 }
+
+// UnimplementedInferFunc provides default panicking stubs for code generation.
+type UnimplementedInferFunc struct{}
 ```
 
 #### Struct Layout for Generated ML Functions:
@@ -137,9 +157,9 @@ type Resp struct {
 }
 
 type Func struct {
-    inferfuncz.UnimplementedFunc `json:"-"`
-    Req                          *Req  `json:"req,omitempty"`
-    Resp                         *Resp `json:"resp,omitempty"`
+    inferfuncz.UnimplementedInferFunc `json:"-"`
+    Req                               *Req  `json:"req,omitempty"`
+    Resp                              *Resp `json:"resp,omitempty"`
 }
 ```
 
@@ -164,10 +184,10 @@ With dedicated contracts, `forgez` splits into domain-specific modules:
 ```
 forgez/
 ├── forgedash/
-│   ├── forgedash_py.go     # Generates client.dash.* query helpers
+│   ├── forgedash_py.go     # Generates client.dash.* query helpers from dashfuncz.DashFunc
 │   └── forgedash_js.go     # Generates client.dash.* Web/Node query helpers
 └── forgeinfer/
-    ├── forgeinfer_py.go    # Generates client.infer.* pipelines with callbacks
+    ├── forgeinfer_py.go    # Generates client.infer.* pipelines from inferfuncz.InferFunc
     └── forgeinfer_js.go    # Generates client.infer.* async recommendation pipelines
 ```
 
@@ -184,28 +204,29 @@ Benefits:
 To ensure continuous CI green builds across the monorepo, we execute the migration in 3 non-breaking phases:
 
 ```
-┌────────────────────────────────────────────────────────┐
-│ Phase 1: Foundation & Coexistence                      │
-│ - Define InferFunc and InferDataRefs in sdkcorez       │
-│ - Implement sdkgov2/infer against InferFunc            │
-│ - Keep sdkfuncz untouched (v1 sdkgo continues working) │
-└───────────────────────────┬────────────────────────────┘
-                            │
-                            ▼
-┌────────────────────────────────────────────────────────┐
-│ Phase 2: Generator & Code Generation Update            │
-│ - Update schemagen to emit InferFunc & DashFunc        │
-│ - Split forgez into forgedash and forgeinfer           │
-│ - Regenerate sdkspecz catalog                          │
-└───────────────────────────┬────────────────────────────┘
-                            │
-                            ▼
-┌────────────────────────────────────────────────────────┐
-│ Phase 3: Legacy Deprecation & Sunset                   │
-│ - Mark legacy sdkfuncz as deprecated                   │
-│ - Migrate i6cli to invoke domain contracts             │
-│ - Remove legacy sdkfuncz once v1 clients are retired   │
-└────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────┐
+│ Phase 1: Foundation & Coexistence                               │
+│ - Implement sdkcorez/sdkfunc/dashfuncz/                         │
+│ - Implement sdkcorez/sdkfunc/inferfuncz/                        │
+│ - Implement sdkgov2/infer against inferfuncz.InferFunc          │
+│ - Keep sdkfuncz untouched (v1 sdkgo continues working)          │
+└────────────────────────────────┬────────────────────────────────┘
+                                 │
+                                 ▼
+┌─────────────────────────────────────────────────────────────────┐
+│ Phase 2: Generator & Code Generation Update                     │
+│ - Update schemagen to emit InferFunc & DashFunc                 │
+│ - Split forgez into forgedash and forgeinfer                    │
+│ - Regenerate sdkspecz catalog                                   │
+└────────────────────────────────┬────────────────────────────────┘
+                                 │
+                                 ▼
+┌─────────────────────────────────────────────────────────────────┐
+│ Phase 3: Legacy Deprecation & Sunset                            │
+│ - Mark legacy sdkfuncz as deprecated                            │
+│ - Migrate i6cli to invoke domain contracts                      │
+│ - Remove legacy sdkfuncz once v1 clients are retired            │
+└─────────────────────────────────────────────────────────────────┘
 ```
 
 ---
@@ -215,5 +236,5 @@ To ensure continuous CI green builds across the monorepo, we execute the migrati
 `INFER_PLAN.md` defines the implementation details of `sdkgov2/infer`. 
 
 **`FUNC_REFACT.md` is a strict prerequisite for `INFER_PLAN.md`**:
-1. Before implementing `sdkgov2/infer`, the `InferFunc` interface and `InferDataRefs` schema structure must be established (Phase 1).
-2. `sdkgov2/infer` will natively accept `InferFunc` rather than attempting to adapt legacy `sdkfuncz.Func`.
+1. Before implementing `sdkgov2/infer`, the `InferFunc` interface and `InferDataRefs` schema structure in `sdkcorez/sdkfunc/inferfuncz/` must be established (Phase 1).
+2. `sdkgov2/infer` will natively accept `inferfuncz.InferFunc` rather than attempting to adapt legacy `sdkfuncz.Func`.
