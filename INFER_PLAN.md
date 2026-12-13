@@ -555,3 +555,49 @@ sdkgov2/
 - **Explicit Scenario Sub-Tests**: `testScenario`, `check` helper closure, and `t.Run`.
 - **Error Wrapping**: All errors wrapped with `fmt.Errorf("...: %w", err)`.
 - **Zero Reflection Trampoline**: Direct field extraction through `schemaz/navz`.
+
+### 7.5 Integration into Unified SDK Client (`sdkgov2/client`)
+
+To ensure recommendation workflows are seamlessly accessible from the unified SDK client alongside `c.Dash()`, `c.Auth()`, and `c.Tokens()`:
+
+#### Client Surface Additions (`sdkgov2/client/client.go`):
+```go
+type Client struct {
+    ...
+    infer *infer.Client
+}
+
+// Infer returns the recommendation inference engine client.
+func (c *Client) Infer() *infer.Client {
+    return c.infer
+}
+```
+
+#### Functional Configuration Options:
+```go
+// WithInferDBProvider overrides the SQLite database provider for model lookups.
+func WithInferDBProvider(p infer.DBProvider) Option {
+    return func(o *options) {
+        o.inferDBProvider = p
+    }
+}
+
+// WithInferPredictor overrides the model prediction engine (e.g. for local ONNX or mock testing).
+func WithInferPredictor(p infer.ModelPredictor) Option {
+    return func(o *options) {
+        o.inferPredictor = p
+    }
+}
+
+// WithInferEventSink overrides the telemetry event sink.
+func WithInferEventSink(s infer.EventSink) Option {
+    return func(o *options) {
+        o.inferEventSink = s
+    }
+}
+```
+
+#### Default Production Wiring:
+When options are not explicitly overridden, `client.New(...)` automatically wires:
+1. **Default `ModelPredictor`**: Invokes `c.apis.Tf().ModelPredict(ctx, ...)` targeting the configured `tfinferUrl`.
+2. **Default `EventSink`**: Implements `infer.EventSink` by mapping `PreSelectEvent` $\to$ `relevancefashiondataz.Event{ InferPreSelect: ... }` and `PostSelectEvent` $\to$ `relevancefashiondataz.Event{ InferPostSelect: ... }` and dispatching via `c.apis.Ingest().StreamEvent(ctx, ...)` targeting `decsuiteUrl`.
