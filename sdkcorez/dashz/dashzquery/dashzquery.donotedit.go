@@ -28,7 +28,7 @@ func (d *Func) SdkFuncSpec() sdkfuncz.Spec {
 			desc.Name = "Dash Query"
 		}
 		if desc.Summary == "" {
-			desc.Summary = "Executes pre-aggregated analytical SQL queries against local SQLite dashboard bundles."
+			desc.Summary = "Executes pre-aggregated analytical SQL queries against local SQLite dashboard bundles.  Deprecated: dashzquery.Func is deprecated and will be removed. sdkgov2 gets rid of dashzquery in favor of executing arbitrary queries directly via sdkgov2/dash.Client.Run(ctx, opts)."
 		}
 		return desc
 	}
