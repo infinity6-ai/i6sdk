@@ -1,0 +1,110 @@
+package relevancefashioninferfbt
+
+import (
+	"context"
+
+	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/inferfuncz"
+)
+
+type Sku struct {
+	// SKU identifier.
+	SkuId string `json:"sku_id"`
+}
+
+type Params struct {
+	// Session identifier.
+	SessionId string `json:"session_id,omitempty"`
+	// User identifier.
+	UserId string `json:"user_id,omitempty"`
+	// Target SKUs to find matches for.
+	Skus []*Sku `json:"skus"`
+	// Optional maximum number of candidates.
+	Limit int `json:"limit,omitempty"`
+}
+
+type ReqInput struct {
+	// Dataset identifier.
+	Dataset lakedsz.Dataset `json:"dataset"`
+	// Recommendation request parameters.
+	Params *Params `json:"params,omitempty"`
+}
+
+type ReqPartitions struct {
+	// Store identifier.
+	StoreId string `json:"store_id"`
+	// Model version partition.
+	Version string `json:"version,omitempty"`
+}
+
+type Req struct {
+	Input      *ReqInput      `json:"input,omitempty"`
+	Partitions *ReqPartitions `json:"partitions,omitempty"`
+}
+
+type Candidate struct {
+	// SKU identifier.
+	SkuId string `json:"sku_id"`
+	// Association or prediction score.
+	Score float64 `json:"score"`
+}
+
+type PreSelect struct {
+	// Recommendation generation identifier.
+	RecId string `json:"rec_id"`
+	// Evaluated candidate recommendations.
+	Candidates []*Candidate `json:"candidates"`
+}
+
+type PostSelectSku struct {
+	// Selected SKU identifier.
+	SkuId string `json:"sku_id"`
+	// Model association score.
+	Score float64 `json:"score"`
+	// Presentation or showcase enrich metadata.
+	Enrich any `json:"enrich,omitempty"`
+}
+
+type PostSelect struct {
+	// Selected SKU items displayed to the user.
+	SelectedSkus []*PostSelectSku `json:"selected_skus,omitempty"`
+	// Recommendation SKU IDs filtered out due to inventory or business rules.
+	UnavailableSkuIds []string `json:"unavailable_sku_ids,omitempty"`
+	// Showcase-level display enrich metadata.
+	Enrich any `json:"enrich,omitempty"`
+}
+
+type RespOutput struct {
+	// Recommendation generation identifier.
+	RecId string `json:"rec_id"`
+	// Post-select showcase presentation data.
+	PostSelect *PostSelect `json:"post_select,omitempty"`
+}
+
+type Resp struct {
+	PreSelect  *PreSelect  `json:"pre_select,omitempty"`
+	PostSelect *PostSelect `json:"post_select,omitempty"`
+	Output     *RespOutput `json:"output,omitempty"`
+}
+
+// Get Frequently Bought Together
+// Infers the SKUs frequently bought together with the given SKUs for a store.
+type Func struct {
+	inferfuncz.UnimplementedInferFunc `json:"-"`
+	Req                               *Req  `json:"req,omitempty"`
+	Resp                              *Resp `json:"resp,omitempty"`
+}
+
+func (d *Func) InferSpec() inferfuncz.InferSpec {
+	return inferfuncz.InferSpec{
+		ModelId:  "relevance-fashion-fbt",
+		Version:  "v1",
+		EventApi: "ingest-stream-relevance-fashion-event",
+	}
+}
+
+type RelevanceFashionInferFbtV1Id struct{}
+
+func (RelevanceFashionInferFbtV1Id) RelevanceFashionInferFbtV1(ctx context.Context, fn *Func) (int, error) {
+	panic("RelevanceFashionInferFbtV1 not implemented: run 'go generate ./...'")
+}
