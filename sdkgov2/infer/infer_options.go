@@ -3,10 +3,10 @@ package infer
 import (
 	"context"
 	"database/sql"
+	"fmt"
 
 	"github.com/infinity6-ai/gox/commonz/jsonz"
 	"github.com/infinity6-ai/gox/schemaz/schemaz"
-	"github.com/infinity6-ai/i6sdk/sdkgov2/infer/internal/infernav"
 )
 
 // DBProvider resolves and opens a SQLite database connection for model feature and candidate lookups.
@@ -94,34 +94,15 @@ func (s EventSinkFunc) EmitPostSelect(ctx context.Context, eventApi string, evt 
 	return nil
 }
 
-// InferCallback signature receives pre-select candidate predictions and input params, returning post-select showcase.
-type InferCallback func(ctx context.Context, params any, preSelect any) (postSelect any, err error)
+// InferCallback signature populates postSelect in-place without JSON re-serialization bounces.
+type InferCallback func(ctx context.Context, params any, preSelect any, postSelect any) error
 
-// DefaultCallback is the fallback callback that passes preSelect candidates directly into selected_skus.
-func DefaultCallback(_ context.Context, _ any, preSelect any) (any, error) {
-	var selected []infernav.Candidate
-	switch v := preSelect.(type) {
-	case infernav.PreSelectInfo:
-		selected = v.Candidates
-	case *infernav.PreSelectInfo:
-		if v != nil {
-			selected = v.Candidates
-		}
-	case map[string]any:
-		if rawCands, ok := v["candidates"].([]any); ok {
-			for _, item := range rawCands {
-				if m, ok := item.(map[string]any); ok {
-					skuId, _ := m["sku_id"].(string)
-					score, _ := m["score"].(float64)
-					selected = append(selected, infernav.Candidate{SkuId: skuId, Score: score})
-				}
-			}
-		}
+// DefaultCallback executes the default passthrough copying preSelect to postSelect in-place.
+func DefaultCallback(_ context.Context, _, preSelect, postSelect any) error {
+	if _, err := jsonz.Copy(preSelect, postSelect); err != nil {
+		return fmt.Errorf("error in default callabck: %w", err)
 	}
-	return map[string]any{
-		"selected_skus":       selected,
-		"unavailable_sku_ids": []string{},
-	}, nil
+	return nil
 }
 
 // Options configures the recommendation inference client.

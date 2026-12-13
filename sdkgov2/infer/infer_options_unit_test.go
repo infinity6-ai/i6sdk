@@ -7,7 +7,6 @@ import (
 
 	"github.com/infinity6-ai/gox/schemaz/schemaz"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/infer"
-	"github.com/infinity6-ai/i6sdk/sdkgov2/infer/internal/infernav"
 	"github.com/stretchr/testify/require"
 )
 
@@ -95,8 +94,8 @@ func TestUnitInferOptionsAdapters(t *testing.T) {
 func TestUnitInferExecuteOptions(t *testing.T) {
 	t.Run("Options applied correctly", func(t *testing.T) {
 		var opts infer.ExecuteOptions
-		customCb := func(ctx context.Context, params any, preSelect any) (any, error) {
-			return nil, nil
+		customCb := func(ctx context.Context, params any, preSelect any, postSelect any) error {
+			return nil
 		}
 		mockSink := infer.EventSinkFunc{}
 
@@ -113,72 +112,34 @@ func TestUnitInferExecuteOptions(t *testing.T) {
 func TestUnitDefaultCallback(t *testing.T) {
 	ctx := context.Background()
 
-	t.Run("Passes through PreSelectInfo candidates", func(t *testing.T) {
-		info := infernav.PreSelectInfo{
+	t.Run("Copies preSelect into postSelect in-place", func(t *testing.T) {
+		type candidate struct {
+			SkuId string  `json:"sku_id"`
+			Score float64 `json:"score"`
+		}
+		type preSelect struct {
+			RecId      string      `json:"rec_id"`
+			Candidates []candidate `json:"candidates"`
+		}
+		type postSelect struct {
+			RecId      string      `json:"rec_id"`
+			Candidates []candidate `json:"candidates"`
+		}
+
+		pre := preSelect{
 			RecId: "rec_123",
-			Candidates: []infernav.Candidate{
+			Candidates: []candidate{
 				{SkuId: "sku_1", Score: 0.95},
 				{SkuId: "sku_2", Score: 0.85},
 			},
 		}
+		var post postSelect
 
-		res, err := infer.DefaultCallback(ctx, nil, info)
+		err := infer.DefaultCallback(ctx, nil, pre, &post)
 		require.NoError(t, err)
-
-		m, ok := res.(map[string]any)
-		require.True(t, ok)
-
-		selected, ok := m["selected_skus"].([]infernav.Candidate)
-		require.True(t, ok)
-		require.Len(t, selected, 2)
-		require.Equal(t, "sku_1", selected[0].SkuId)
-		require.Equal(t, 0.95, selected[0].Score)
-
-		unavail, ok := m["unavailable_sku_ids"].([]string)
-		require.True(t, ok)
-		require.Empty(t, unavail)
-	})
-
-	t.Run("Passes through PreSelectInfo pointer", func(t *testing.T) {
-		info := &infernav.PreSelectInfo{
-			RecId: "rec_123",
-			Candidates: []infernav.Candidate{
-				{SkuId: "sku_3", Score: 0.77},
-			},
-		}
-
-		res, err := infer.DefaultCallback(ctx, nil, info)
-		require.NoError(t, err)
-
-		m, ok := res.(map[string]any)
-		require.True(t, ok)
-
-		selected, ok := m["selected_skus"].([]infernav.Candidate)
-		require.True(t, ok)
-		require.Len(t, selected, 1)
-		require.Equal(t, "sku_3", selected[0].SkuId)
-	})
-
-	t.Run("Passes through raw map candidates", func(t *testing.T) {
-		raw := map[string]any{
-			"candidates": []any{
-				map[string]any{
-					"sku_id": "sku_map",
-					"score":  0.65,
-				},
-			},
-		}
-
-		res, err := infer.DefaultCallback(ctx, nil, raw)
-		require.NoError(t, err)
-
-		m, ok := res.(map[string]any)
-		require.True(t, ok)
-
-		selected, ok := m["selected_skus"].([]infernav.Candidate)
-		require.True(t, ok)
-		require.Len(t, selected, 1)
-		require.Equal(t, "sku_map", selected[0].SkuId)
-		require.Equal(t, 0.65, selected[0].Score)
+		require.Equal(t, "rec_123", post.RecId)
+		require.Len(t, post.Candidates, 2)
+		require.Equal(t, "sku_1", post.Candidates[0].SkuId)
+		require.Equal(t, 0.95, post.Candidates[0].Score)
 	})
 }
