@@ -7,27 +7,26 @@ import (
 
 	"github.com/infinity6-ai/gox/commonz/stringz/camelz"
 	"github.com/infinity6-ai/gox/schemaz/schemamold"
-	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepyschema"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/inferfuncz"
 )
 
-// NewPyParser returns an SDK function parser that maps schema types to Python types.
-func NewPyParser() *forgesdkfunc.Parser {
-	return forgesdkfunc.New(forgepyschema.NewSdk())
-}
-
 // ParseInferFuncPy parses a domain InferFunc into an SdkFunc model configured for Python.
-func ParseInferFuncPy(ctx context.Context, fn inferfuncz.InferFunc) *forgesdkfunc.SdkFunc {
-	return NewPyParser().ParseInferFunc(ctx, fn)
+func ParseInferFuncPy(ctx context.Context, parser *forgesdkfunc.Parser, fn inferfuncz.InferFunc) *forgesdkfunc.SdkFunc {
+	if parser == nil {
+		parser = forgesdkfunc.New(nil)
+	}
+	return parser.ParseInferFunc(ctx, fn)
 }
 
 // ParseInferFuncsPy parses multiple domain InferFuncs into SdkFunc models configured for Python.
-func ParseInferFuncsPy(ctx context.Context, funcs []inferfuncz.InferFunc) []*forgesdkfunc.SdkFunc {
-	p := NewPyParser()
+func ParseInferFuncsPy(ctx context.Context, parser *forgesdkfunc.Parser, funcs []inferfuncz.InferFunc) []*forgesdkfunc.SdkFunc {
+	if parser == nil {
+		parser = forgesdkfunc.New(nil)
+	}
 	res := make([]*forgesdkfunc.SdkFunc, len(funcs))
 	for i, fn := range funcs {
-		res[i] = p.ParseInferFunc(ctx, fn)
+		res[i] = parser.ParseInferFunc(ctx, fn)
 	}
 	return res
 }
@@ -88,6 +87,11 @@ func WriteCallBodyPy(b *strings.Builder, fn *forgesdkfunc.SdkFunc, servicesVar, 
 	writeln(b, "%s    \"event_api\": %q,", indentStr, eventApi)
 	writeln(b, "%s    \"service_options\": %s,", indentStr, optsVar)
 	writeln(b, "%s})", indentStr)
+
+	if fn.Spec.Id == "infer-run" {
+		writeln(b, "%sreturn results", indentStr)
+		return
+	}
 
 	writeln(b, "%sreturn infer.select_results({", indentStr)
 	writeln(b, "%s    \"dataset\": req_input.get(\"dataset\"),", indentStr)

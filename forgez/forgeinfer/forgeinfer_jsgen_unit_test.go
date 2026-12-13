@@ -4,6 +4,8 @@ import (
 	"testing"
 
 	"github.com/infinity6-ai/i6sdk/forgez/forgeinfer"
+	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsschema"
+	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/product/relevancefashion/infer/relevancefashioninferfbt"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/stretchr/testify/require"
@@ -12,7 +14,8 @@ import (
 func TestUnitWriteFuncFileJs(t *testing.T) {
 	ctx := t.Context()
 	fn := &relevancefashioninferfbt.Func{}
-	parsed := forgeinfer.ParseInferFuncJs(ctx, fn)
+	parser := forgesdkfunc.New(forgejsschema.NewSdk())
+	parsed := forgeinfer.ParseInferFuncJs(ctx, parser, fn)
 
 	code := forgeinfer.WriteFuncFileJs(ctx, parsed)
 	require.Contains(t, code, "export async function call(")
@@ -36,7 +39,8 @@ func TestUnitWriteInferClassJs(t *testing.T) {
 	funcs := sdkspecz.AllInferFuncs()
 	require.NotEmpty(t, funcs)
 
-	parsed := forgeinfer.ParseInferFuncsJs(ctx, funcs)
+	parser := forgesdkfunc.New(forgejsschema.NewSdk())
+	parsed := forgeinfer.ParseInferFuncsJs(ctx, parser, funcs)
 	require.Len(t, parsed, 1)
 
 	code := forgeinfer.WriteInferClassJs(ctx, parsed)

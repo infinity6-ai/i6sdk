@@ -8,9 +8,10 @@ import (
 	"unicode"
 
 	"github.com/infinity6-ai/gox/commonz/errorz"
-	"github.com/infinity6-ai/gox/commonz/stringz/camelz"
 	"github.com/infinity6-ai/gox/schemaz/schemamold"
 	"github.com/infinity6-ai/gox/schemaz/typeastz"
+	"github.com/infinity6-ai/i6sdk/forgez/forgedash"
+	"github.com/infinity6-ai/i6sdk/forgez/forgeinfer"
 	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepyschema"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesample"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
@@ -76,32 +77,12 @@ func ExtractTypedefs(sdkFuncs []*forgesdkfunc.SdkFunc) typeastz.Typedefs {
 		tdfs.Add(&respTypedef)
 
 		if fn.Spec.Typ == sdkfuncz.TypClientInfer {
-			enriched, selected := buildSelectedTypedefs(fn)
+			enriched, selected := forgeinfer.BuildSelectedTypedefs(fn)
 			tdfs.Add(&enriched)
 			tdfs.Add(&selected)
 		}
 	}
 	return tdfs
-}
-
-func buildSelectedTypedefs(fn *forgesdkfunc.SdkFunc) (typeastz.Typedef, typeastz.Typedef) {
-	funcId := fn.Spec.CamelId
-	enrichedName := funcId + "OutputResultsElementSkusElementEnriched"
-	enriched := typeastz.Typedef{
-		Head: &typeastz.Tuple{Typ: "object", Name: enrichedName, Summary: "One recommended sku to show, as picked by selectResults"},
-		Properties: typeastz.NewTuples([]typeastz.Tuple{
-			{Typ: "string", Name: "sku_id", Summary: "Id of the sku. Required; the only field sent to i6 (in the recshow event)"},
-			{Typ: "number", Name: "rating", Summary: "Model rating, higher is more relevant. The default selectResults sets the rating of the result the sku was picked from"},
-			{Typ: "*", Name: "enriched", Summary: "Optional: any data your selectResults attaches to the sku (e.g. name, price, image). Returned to you as is, never sent to i6. The default selectResults does not set it"},
-		}),
-	}
-	selected := typeastz.Typedef{
-		Head: &typeastz.Tuple{Typ: "object", Name: funcId + "Selected", Summary: funcId + " Selected: the skus to show, as returned by selectResults"},
-		Properties: typeastz.NewTuples([]typeastz.Tuple{
-			{Typ: fmt.Sprintf("Array<%s>", enrichedName), Name: "results", Summary: "Skus to show, in the order selectResults returned them"},
-		}),
-	}
-	return enriched, selected
 }
 
 func toSnakeCase(s string) string {
@@ -219,8 +200,6 @@ func writeFuncDocstring(b *strings.Builder, fn *forgesdkfunc.SdkFunc, indentStr 
 }
 
 func writeFuncCallBody(b *strings.Builder, fn *forgesdkfunc.SdkFunc, servicesVar, optsVar, indentStr string) {
-	modelName := strings.TrimPrefix(fn.Spec.Id, "product-")
-
 	switch fn.Spec.Typ {
 	case sdkfuncz.TypClientInfer:
 		if fn.Spec.Id == "infer-metadata" {
@@ -230,74 +209,10 @@ func writeFuncCallBody(b *strings.Builder, fn *forgesdkfunc.SdkFunc, servicesVar
 			writeln(b, "%spartitions = dict(req.get(\"partitions\") or {})", indentStr)
 			writeln(b, "%sreturn infer.metadata(req_input.get(\"model_name\"), partitions.get(\"version\", \"v1\"))", indentStr)
 		} else {
-			eventApi := "none"
-			if fn.Spec.EventApi != "" {
-				eventApi = toSnakeCase(camelz.P(fn.Spec.EventApi).P())
-			}
-			writeln(b, "%sinfer = %s.infer()", indentStr, servicesVar)
-			writeln(b, "%sreq = req or {}", indentStr)
-			writeln(b, "%sreq_input = req.get(\"input\") or {}", indentStr)
-			writeln(b, "%spartitions = dict(req.get(\"partitions\") or {})", indentStr)
-			if fn.Spec.Version != "" {
-				writeln(b, "%spartitions[\"version\"] = %q", indentStr, fn.Spec.Version)
-			}
-			modelLiteral := fmt.Sprintf("%q", modelName)
-			if fn.Spec.Id == "infer-run" {
-				modelLiteral = fmt.Sprintf("req_input.get(\"model_name\", %q)", modelName)
-			}
-			writeln(b, "%sresults = infer.run({", indentStr)
-			writeln(b, "%s    \"dataset\": req_input.get(\"dataset\"),", indentStr)
-			writeln(b, "%s    \"model_name\": %s,", indentStr, modelLiteral)
-			writeln(b, "%s    \"params\": req_input.get(\"params\", req_input),", indentStr)
-			writeln(b, "%s    \"partitions\": partitions,", indentStr)
-			writeln(b, "%s    \"session_id\": req_input.get(\"session_id\"),", indentStr)
-			writeln(b, "%s    \"user_id\": req_input.get(\"user_id\"),", indentStr)
-			writeln(b, "%s    \"event_api\": %q,", indentStr, eventApi)
-			writeln(b, "%s    \"service_options\": %s,", indentStr, optsVar)
-			writeln(b, "%s})", indentStr)
-			if fn.Spec.Id == "infer-run" {
-				writeln(b, "%sreturn results", indentStr)
-			} else {
-				writeln(b, "%sreturn infer.select_results({", indentStr)
-				writeln(b, "%s    \"dataset\": req_input.get(\"dataset\"),", indentStr)
-				writeln(b, "%s    \"model_name\": %s,", indentStr, modelLiteral)
-				writeln(b, "%s    \"partitions\": partitions,", indentStr)
-				writeln(b, "%s    \"req\": req,", indentStr)
-				writeln(b, "%s    \"results\": results,", indentStr)
-				writeln(b, "%s    \"rec_id\": results.get(\"rec_id\") if isinstance(results, dict) else getattr(results, \"rec_id\", None),", indentStr)
-				writeln(b, "%s    \"session_id\": req_input.get(\"session_id\"),", indentStr)
-				writeln(b, "%s    \"user_id\": req_input.get(\"user_id\"),", indentStr)
-				writeln(b, "%s    \"event_api\": %q,", indentStr, eventApi)
-				writeln(b, "%s    \"select_results\": select_results,", indentStr)
-				writeln(b, "%s    \"service_options\": %s,", indentStr, optsVar)
-				writeln(b, "%s})", indentStr)
-			}
+			forgeinfer.WriteCallBodyPy(b, fn, servicesVar, optsVar, indentStr)
 		}
 	case sdkfuncz.TypClientQuery:
-		writeln(b, "%sdash = %s.dash()", indentStr, servicesVar)
-		writeln(b, "%sreq = req or {}", indentStr)
-		writeln(b, "%sreq_input = req.get(\"input\") or {}", indentStr)
-		writeln(b, "%spartitions = dict(req.get(\"partitions\") or {})", indentStr)
-		if fn.Spec.Version != "" {
-			writeln(b, "%spartitions[\"version\"] = %q", indentStr, fn.Spec.Version)
-		}
-		dashLiteral := fmt.Sprintf("%q", fn.Spec.Id)
-		if fn.Spec.Id == "dash-query" {
-			dashLiteral = fmt.Sprintf("req_input.get(\"dash_name\", %q)", fn.Spec.Id)
-		}
-		writeln(b, "%squery_opts: Dict[str, Any] = {", indentStr)
-		writeln(b, "%s    \"dataset\": req_input.get(\"dataset\"),", indentStr)
-		writeln(b, "%s    \"dash_name\": %s,", indentStr, dashLiteral)
-		if fn.Spec.Table != "" {
-			writeln(b, "%s    \"table\": %q,", indentStr, fn.Spec.Table)
-		}
-		writeln(b, "%s    \"partitions\": partitions,", indentStr)
-		writeln(b, "%s    \"service_options\": %s,", indentStr, optsVar)
-		writeln(b, "%s}", indentStr)
-		if hasInputParams(fn) || fn.Spec.Id == "dash-query" {
-			writeln(b, "%squery_opts[\"params\"] = req_input.get(\"params\", req_input)", indentStr)
-		}
-		writeln(b, "%sreturn dash.query(query_opts)", indentStr)
+		forgedash.WriteCallBodyPy(b, fn, servicesVar, optsVar, indentStr)
 	case sdkfuncz.TypClientIngest:
 		writeln(b, "%singest = %s.ingest()", indentStr, servicesVar)
 		writeln(b, "%sreq = req or {}", indentStr)

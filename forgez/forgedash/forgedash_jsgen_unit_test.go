@@ -4,6 +4,8 @@ import (
 	"testing"
 
 	"github.com/infinity6-ai/i6sdk/forgez/forgedash"
+	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsschema"
+	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/product/relevancefashion/dash/relevancefashiondashfunnel"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/stretchr/testify/require"
@@ -48,7 +50,8 @@ func TestUnitExtractTypedefsJs(t *testing.T) {
 	funcs := sdkspecz.AllDashFuncs()
 	require.NotEmpty(t, funcs)
 
-	parsed := forgedash.ParseDashFuncsJs(ctx, funcs)
+	parser := forgesdkfunc.New(forgejsschema.NewSdk())
+	parsed := forgedash.ParseDashFuncsJs(ctx, parser, funcs)
 	require.Len(t, parsed, 7)
 
 	tds := forgedash.ExtractTypedefs(parsed)
@@ -71,7 +74,8 @@ func TestUnitExtractTypedefsJs(t *testing.T) {
 func TestUnitWriteFuncFileJs(t *testing.T) {
 	ctx := t.Context()
 	fn := &relevancefashiondashfunnel.Func{}
-	parsed := forgedash.ParseDashFuncJs(ctx, fn)
+	parser := forgesdkfunc.New(forgejsschema.NewSdk())
+	parsed := forgedash.ParseDashFuncJs(ctx, parser, fn)
 
 	code := forgedash.WriteFuncFileJs(ctx, parsed)
 	require.Contains(t, code, "export async function call(services: any, req?: sdkFuncRelevanceFashionDashFunnelReq, opts?: ServiceOptions): Promise<sdkFuncRelevanceFashionDashFunnelOutput> {")
@@ -91,7 +95,8 @@ func TestUnitWriteFuncFileJs(t *testing.T) {
 func TestUnitWriteDashClassJs(t *testing.T) {
 	ctx := t.Context()
 	funcs := sdkspecz.AllDashFuncs()
-	parsed := forgedash.ParseDashFuncsJs(ctx, funcs)
+	parser := forgesdkfunc.New(forgejsschema.NewSdk())
+	parsed := forgedash.ParseDashFuncsJs(ctx, parser, funcs)
 
 	code := forgedash.WriteDashClassJs(ctx, parsed)
 	require.Contains(t, code, "export class DashQueries {")

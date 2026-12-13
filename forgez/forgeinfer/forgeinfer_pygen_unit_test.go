@@ -4,6 +4,8 @@ import (
 	"testing"
 
 	"github.com/infinity6-ai/i6sdk/forgez/forgeinfer"
+	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepyschema"
+	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/product/relevancefashion/infer/relevancefashioninferfbt"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/stretchr/testify/require"
@@ -12,7 +14,8 @@ import (
 func TestUnitWriteFuncFilePy(t *testing.T) {
 	ctx := t.Context()
 	fn := &relevancefashioninferfbt.Func{}
-	parsed := forgeinfer.ParseInferFuncPy(ctx, fn)
+	parser := forgesdkfunc.New(forgepyschema.NewSdk())
+	parsed := forgeinfer.ParseInferFuncPy(ctx, parser, fn)
 
 	code := forgeinfer.WriteFuncFilePy(ctx, parsed)
 	require.Contains(t, code, "def call(")
@@ -35,7 +38,8 @@ func TestUnitWriteInferClassPy(t *testing.T) {
 	funcs := sdkspecz.AllInferFuncs()
 	require.NotEmpty(t, funcs)
 
-	parsed := forgeinfer.ParseInferFuncsPy(ctx, funcs)
+	parser := forgesdkfunc.New(forgepyschema.NewSdk())
+	parsed := forgeinfer.ParseInferFuncsPy(ctx, parser, funcs)
 	require.Len(t, parsed, 1)
 
 	code := forgeinfer.WriteInferClassPy(ctx, parsed)

@@ -7,27 +7,26 @@ import (
 
 	"github.com/infinity6-ai/gox/commonz/stringz/camelz"
 	"github.com/infinity6-ai/gox/schemaz/schemamold"
-	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsschema"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/inferfuncz"
 )
 
-// NewJsParser returns an SDK function parser that maps schema types to JavaScript/TypeScript types.
-func NewJsParser() *forgesdkfunc.Parser {
-	return forgesdkfunc.New(forgejsschema.NewSdk())
-}
-
 // ParseInferFuncJs parses a domain InferFunc into an SdkFunc model configured for JS/TS.
-func ParseInferFuncJs(ctx context.Context, fn inferfuncz.InferFunc) *forgesdkfunc.SdkFunc {
-	return NewJsParser().ParseInferFunc(ctx, fn)
+func ParseInferFuncJs(ctx context.Context, parser *forgesdkfunc.Parser, fn inferfuncz.InferFunc) *forgesdkfunc.SdkFunc {
+	if parser == nil {
+		parser = forgesdkfunc.New(nil)
+	}
+	return parser.ParseInferFunc(ctx, fn)
 }
 
 // ParseInferFuncsJs parses multiple domain InferFuncs into SdkFunc models configured for JS/TS.
-func ParseInferFuncsJs(ctx context.Context, funcs []inferfuncz.InferFunc) []*forgesdkfunc.SdkFunc {
-	p := NewJsParser()
+func ParseInferFuncsJs(ctx context.Context, parser *forgesdkfunc.Parser, funcs []inferfuncz.InferFunc) []*forgesdkfunc.SdkFunc {
+	if parser == nil {
+		parser = forgesdkfunc.New(nil)
+	}
 	res := make([]*forgesdkfunc.SdkFunc, len(funcs))
 	for i, fn := range funcs {
-		res[i] = p.ParseInferFunc(ctx, fn)
+		res[i] = parser.ParseInferFunc(ctx, fn)
 	}
 	return res
 }
@@ -83,6 +82,11 @@ func WriteCallBodyJs(b *strings.Builder, fn *forgesdkfunc.SdkFunc, servicesVar, 
 	writeln(b, "%s  eventApi: %q,", indentStr, eventApi)
 	writeln(b, "%s  serviceOptions: %s,", indentStr, optsVar)
 	writeln(b, "%s});", indentStr)
+
+	if fn.Spec.Id == "infer-run" {
+		writeln(b, "%sreturn results;", indentStr)
+		return
+	}
 
 	writeln(b, "%sreturn await infer.selectResults({", indentStr)
 	writeln(b, "%s  dataset: req?.input?.dataset,", indentStr)

@@ -6,27 +6,26 @@ import (
 	"strings"
 
 	"github.com/infinity6-ai/gox/schemaz/schemamold"
-	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepyschema"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/dashfuncz"
 )
 
-// NewPyParser returns an SDK function parser that maps schema types to Python types.
-func NewPyParser() *forgesdkfunc.Parser {
-	return forgesdkfunc.New(forgepyschema.NewSdk())
-}
-
 // ParseDashFuncPy parses a domain DashFunc into an SdkFunc model configured for Python.
-func ParseDashFuncPy(ctx context.Context, fn dashfuncz.DashFunc) *forgesdkfunc.SdkFunc {
-	return NewPyParser().ParseDashFunc(ctx, fn)
+func ParseDashFuncPy(ctx context.Context, parser *forgesdkfunc.Parser, fn dashfuncz.DashFunc) *forgesdkfunc.SdkFunc {
+	if parser == nil {
+		parser = forgesdkfunc.New(nil)
+	}
+	return parser.ParseDashFunc(ctx, fn)
 }
 
 // ParseDashFuncsPy parses multiple domain DashFuncs into SdkFunc models configured for Python.
-func ParseDashFuncsPy(ctx context.Context, funcs []dashfuncz.DashFunc) []*forgesdkfunc.SdkFunc {
-	p := NewPyParser()
+func ParseDashFuncsPy(ctx context.Context, parser *forgesdkfunc.Parser, funcs []dashfuncz.DashFunc) []*forgesdkfunc.SdkFunc {
+	if parser == nil {
+		parser = forgesdkfunc.New(nil)
+	}
 	res := make([]*forgesdkfunc.SdkFunc, len(funcs))
 	for i, fn := range funcs {
-		res[i] = p.ParseDashFunc(ctx, fn)
+		res[i] = parser.ParseDashFunc(ctx, fn)
 	}
 	return res
 }

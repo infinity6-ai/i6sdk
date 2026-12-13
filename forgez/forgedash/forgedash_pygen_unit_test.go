@@ -4,6 +4,8 @@ import (
 	"testing"
 
 	"github.com/infinity6-ai/i6sdk/forgez/forgedash"
+	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepyschema"
+	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/product/relevancefashion/dash/relevancefashiondashfunnel"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/stretchr/testify/require"
@@ -48,7 +50,8 @@ func TestUnitExtractTypedefsPy(t *testing.T) {
 	funcs := sdkspecz.AllDashFuncs()
 	require.NotEmpty(t, funcs)
 
-	parsed := forgedash.ParseDashFuncsPy(ctx, funcs)
+	parser := forgesdkfunc.New(forgepyschema.NewSdk())
+	parsed := forgedash.ParseDashFuncsPy(ctx, parser, funcs)
 	require.Len(t, parsed, 7)
 
 	tds := forgedash.ExtractTypedefs(parsed)
@@ -72,7 +75,8 @@ func TestUnitExtractTypedefsPy(t *testing.T) {
 func TestUnitWriteFuncFilePy(t *testing.T) {
 	ctx := t.Context()
 	fn := &relevancefashiondashfunnel.Func{}
-	parsed := forgedash.ParseDashFuncPy(ctx, fn)
+	parser := forgesdkfunc.New(forgepyschema.NewSdk())
+	parsed := forgedash.ParseDashFuncPy(ctx, parser, fn)
 
 	code := forgedash.WriteFuncFilePy(ctx, parsed)
 	require.Contains(t, code, "def call(")
@@ -96,7 +100,8 @@ func TestUnitWriteFuncFilePy(t *testing.T) {
 func TestUnitWriteDashClassPy(t *testing.T) {
 	ctx := t.Context()
 	funcs := sdkspecz.AllDashFuncs()
-	parsed := forgedash.ParseDashFuncsPy(ctx, funcs)
+	parser := forgesdkfunc.New(forgepyschema.NewSdk())
+	parsed := forgedash.ParseDashFuncsPy(ctx, parser, funcs)
 
 	code := forgedash.WriteDashClassPy(ctx, parsed)
 	require.Contains(t, code, "class DashQueries:")

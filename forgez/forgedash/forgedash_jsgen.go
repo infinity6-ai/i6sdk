@@ -6,27 +6,26 @@ import (
 	"strings"
 
 	"github.com/infinity6-ai/gox/schemaz/schemamold"
-	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsschema"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/dashfuncz"
 )
 
-// NewJsParser returns an SDK function parser that maps schema types to JavaScript/TypeScript types.
-func NewJsParser() *forgesdkfunc.Parser {
-	return forgesdkfunc.New(forgejsschema.NewSdk())
-}
-
 // ParseDashFuncJs parses a domain DashFunc into an SdkFunc model configured for JS/TS.
-func ParseDashFuncJs(ctx context.Context, fn dashfuncz.DashFunc) *forgesdkfunc.SdkFunc {
-	return NewJsParser().ParseDashFunc(ctx, fn)
+func ParseDashFuncJs(ctx context.Context, parser *forgesdkfunc.Parser, fn dashfuncz.DashFunc) *forgesdkfunc.SdkFunc {
+	if parser == nil {
+		parser = forgesdkfunc.New(nil)
+	}
+	return parser.ParseDashFunc(ctx, fn)
 }
 
 // ParseDashFuncsJs parses multiple domain DashFuncs into SdkFunc models configured for JS/TS.
-func ParseDashFuncsJs(ctx context.Context, funcs []dashfuncz.DashFunc) []*forgesdkfunc.SdkFunc {
-	p := NewJsParser()
+func ParseDashFuncsJs(ctx context.Context, parser *forgesdkfunc.Parser, funcs []dashfuncz.DashFunc) []*forgesdkfunc.SdkFunc {
+	if parser == nil {
+		parser = forgesdkfunc.New(nil)
+	}
 	res := make([]*forgesdkfunc.SdkFunc, len(funcs))
 	for i, fn := range funcs {
-		res[i] = p.ParseDashFunc(ctx, fn)
+		res[i] = parser.ParseDashFunc(ctx, fn)
 	}
 	return res
 }
