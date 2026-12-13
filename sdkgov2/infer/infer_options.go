@@ -75,6 +75,40 @@ type InferCallback func(ctx context.Context, params any, preSelect any, postSele
 
 // DefaultCallback executes the default passthrough copying preSelect to postSelect in-place.
 func DefaultCallback(_ context.Context, _, preSelect, postSelect any) error {
+	if preMap, ok := preSelect.(map[string]any); ok {
+		if postMapPtr, ok := postSelect.(*any); ok {
+			outMap := make(map[string]any)
+			for k, v := range preMap {
+				outMap[k] = v
+			}
+			if candidates, ok := preMap["candidates"]; ok {
+				outMap["selected_skus"] = candidates
+			}
+			if results, ok := preMap["results"].([]any); ok {
+				var selectedSkus []map[string]any
+				for _, r := range results {
+					if rMap, ok := r.(map[string]any); ok {
+						rating := rMap["rating"]
+						if skus, ok := rMap["skus"].([]any); ok {
+							for _, s := range skus {
+								if sMap, ok := s.(map[string]any); ok {
+									selectedSkus = append(selectedSkus, map[string]any{
+										"sku_id": sMap["sku_id"],
+										"score":  rating,
+									})
+								}
+							}
+						}
+					}
+				}
+				if len(selectedSkus) > 0 {
+					outMap["selected_skus"] = selectedSkus
+				}
+			}
+			*postMapPtr = outMap
+			return nil
+		}
+	}
 	if _, err := jsonz.Copy(preSelect, postSelect); err != nil {
 		return fmt.Errorf("error in default callback: %w", err)
 	}

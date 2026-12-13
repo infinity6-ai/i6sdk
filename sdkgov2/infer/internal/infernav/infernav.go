@@ -37,14 +37,26 @@ func GetParams(refs *inferfuncz.InferDataRefs) *schemaz.Schema {
 
 // GetLimit extracts the candidate limit from the params schema, falling back to defaultLimit if <= 0.
 func GetLimit(refs *inferfuncz.InferDataRefs, defaultLimit int) int {
-	limit := *navz.GetField(refs.Input, "params", "limit").(*int)
-	if limit <= 0 {
-		return defaultLimit
+	field := navz.GetField(refs.Input, "params", "limit")
+	if ptr, ok := field.(*int); ok && ptr != nil && *ptr > 0 {
+		return *ptr
 	}
-	return limit
+	if val, ok := field.(int); ok && val > 0 {
+		return val
+	}
+	return defaultLimit
 }
 
-// SetRecId assigns the recommendation batch rec_id to a schema node.
+// SetRecId assigns the recommendation batch rec_id to a schema node if the field exists.
 func SetRecId(s *schemaz.Schema, recId string) {
+	if s == nil {
+		return
+	}
+	if s.Object != nil {
+		obj := s.Object(false)
+		if _, ok := obj["rec_id"]; !ok {
+			return
+		}
+	}
 	navz.SetField(s, recId, "rec_id")
 }

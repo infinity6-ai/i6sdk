@@ -148,7 +148,6 @@ func (c *Client) Execute(ctx context.Context, fn inferfuncz.InferFunc, opts ...E
 	if _, err := jsonz.Parse(postSelectJSON, refs.PostSelect); err != nil {
 		return 500, fmt.Errorf("infer: failed to populate post_select schema: %w", err)
 	}
-	infernav.SetRecId(refs.PostSelect, recId)
 
 	// 6. Stage 5: Telemetry dispatch & Output packaging
 	outputEnvelope, err := json.Marshal(map[string]any{

@@ -222,7 +222,7 @@ func TestUnitFuncsCall(t *testing.T) {
 
 		out := outBuf.String()
 		require.Contains(t, out, `"sku_id": "dynamic-sku"`)
-		require.Contains(t, out, `"rating": 0.99`)
+		require.True(t, strings.Contains(out, `"score": 0.99`) || strings.Contains(out, `"rating": 0.99`))
 	})
 
 	t.Run("Executes client_infer with --req-json composite object", func(t *testing.T) {
