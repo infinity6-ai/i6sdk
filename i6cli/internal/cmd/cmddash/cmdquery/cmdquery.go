@@ -124,7 +124,7 @@ executes pre-aggregated analytical named queries (e.g. funnel, coverage, display
 				queryParams = map[string]any{}
 			}
 
-			cli, err := cliconfig.NewClient(profile, c)
+			cli, err := cliconfig.NewLegacyClient(profile, c)
 			if err != nil {
 				return err
 			}

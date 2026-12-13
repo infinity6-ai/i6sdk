@@ -145,7 +145,7 @@ Renders an interactive terminal progress bar to stderr with non-interactive fall
 				return exitcode.Wrap(exitcode.Usage, err)
 			}
 
-			cli, err := cliconfig.NewClient(profile, c)
+			cli, err := cliconfig.NewLegacyClient(profile, c)
 			if err != nil {
 				return err
 			}

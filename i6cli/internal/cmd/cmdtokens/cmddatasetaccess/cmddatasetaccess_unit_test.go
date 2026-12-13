@@ -17,7 +17,7 @@ func TestUnitCmdDatasetAccess(t *testing.T) {
 		ctx := cliconfig.WithConfigDir(t.Context(), t.TempDir())
 		profile := "cached-tokens-profile"
 
-		cli, err := cliconfig.NewClient(profile, ctx)
+		cli, err := cliconfig.NewLegacyClient(profile, ctx)
 		require.NoError(t, err)
 
 		exp := time.Now().Add(2 * time.Hour).UnixMilli()
@@ -53,7 +53,7 @@ func TestUnitCmdDatasetAccess(t *testing.T) {
 		ctx := cliconfig.WithConfigDir(t.Context(), t.TempDir())
 		profile := "safe-get-profile"
 
-		cli, err := cliconfig.NewClient(profile, ctx)
+		cli, err := cliconfig.NewLegacyClient(profile, ctx)
 		require.NoError(t, err)
 
 		exp := time.Now().Add(1 * time.Hour).UnixMilli()
@@ -84,7 +84,7 @@ func TestUnitCmdDatasetAccess(t *testing.T) {
 		ctx := cliconfig.WithConfigDir(t.Context(), t.TempDir())
 		profile := "expose-profile"
 
-		cli, err := cliconfig.NewClient(profile, ctx)
+		cli, err := cliconfig.NewLegacyClient(profile, ctx)
 		require.NoError(t, err)
 
 		require.NoError(t, cli.Tokens().SetDatasetToken(ctx, "target-ds", &tokens.DatasetToken{
@@ -107,7 +107,7 @@ func TestUnitCmdDatasetAccess(t *testing.T) {
 		ctx := cliconfig.WithConfigDir(t.Context(), t.TempDir())
 		profile := "evict-profile"
 
-		cli, err := cliconfig.NewClient(profile, ctx)
+		cli, err := cliconfig.NewLegacyClient(profile, ctx)
 		require.NoError(t, err)
 
 		require.NoError(t, cli.Tokens().SetDatasetToken(ctx, "evict-ds", &tokens.DatasetToken{

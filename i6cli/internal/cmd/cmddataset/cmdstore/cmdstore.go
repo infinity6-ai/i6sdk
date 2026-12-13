@@ -65,7 +65,7 @@ func newListCmd(ctx context.Context) *cobra.Command {
 				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("invalid dataset %q: %w", dsName, err))
 			}
 
-			cli, err := cliconfig.NewClient(profile, c)
+			cli, err := cliconfig.NewLegacyClient(profile, c)
 			if err != nil {
 				return err
 			}
@@ -199,7 +199,7 @@ func newCreateCmd(ctx context.Context) *cobra.Command {
 				solDomains = append(solDomains, sd)
 			}
 
-			cli, err := cliconfig.NewClient(profile, c)
+			cli, err := cliconfig.NewLegacyClient(profile, c)
 			if err != nil {
 				return err
 			}

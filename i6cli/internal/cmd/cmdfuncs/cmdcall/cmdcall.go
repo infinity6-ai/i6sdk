@@ -263,7 +263,7 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("failed to unmarshal request into function %q: %w", funcId, err))
 			}
 
-			cli, err := cliconfig.NewClient(profile, c)
+			cli, err := cliconfig.NewLegacyClient(profile, c)
 			if err != nil {
 				return err
 			}

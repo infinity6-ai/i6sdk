@@ -31,7 +31,7 @@ and clears all cached tokens and credentials from the active profile's tokens.db
 			profileFlag, _ := cmd.Flags().GetString("profile")
 			profile := cliconfig.ResolveProfile(profileFlag, c)
 
-			cli, err := cliconfig.NewClient(profile, c)
+			cli, err := cliconfig.NewLegacyClient(profile, c)
 			if err != nil {
 				return err
 			}

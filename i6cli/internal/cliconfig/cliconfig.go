@@ -15,6 +15,7 @@ import (
 	"github.com/infinity6-ai/gox/commonz/urlz"
 	"github.com/infinity6-ai/gox/httpz/httpzclient"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
+	legacyclient "github.com/infinity6-ai/i6sdk/sdkgo/client"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/client"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/tokens"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
@@ -511,6 +512,70 @@ func NewClient(profile string, ctx ...context.Context) (*client.Client, error) {
 	cli, err := client.New(c, clientOpts...)
 	if err != nil {
 		return nil, fmt.Errorf("failed to initialize i6 client: %w", err)
+	}
+	return cli, nil
+}
+
+// NewLegacyClient initializes a legacy *legacyclient.Sdk configured for the specified profile.
+// Deprecated: Migrating to NewClient (*client.Client from sdkgov2).
+func NewLegacyClient(profile string, ctx ...context.Context) (*legacyclient.Sdk, error) {
+	c := getCtx(ctx...)
+	p := ResolveProfile(profile, c)
+
+	cfg, err := ResolveConfig(p, c)
+	if err != nil {
+		return nil, fmt.Errorf("failed to resolve profile config: %w", err)
+	}
+
+	store, err := ResolveTokenStore(p, c)
+	if err != nil {
+		return nil, fmt.Errorf("failed to resolve profile token store: %w", err)
+	}
+
+	cacheDir, err := ResolveCacheDir(p, c)
+	if err != nil {
+		return nil, fmt.Errorf("failed to resolve profile cache dir: %w", err)
+	}
+
+	urls := ResolveUrls(cfg)
+
+	sdkCfg := sdkspecz.SdkConfig{
+		Urls:     urls,
+		CacheUrl: "file://" + filepath.Clean(cacheDir),
+	}
+
+	var clientOpts []legacyclient.Option
+	if store != nil {
+		clientOpts = append(clientOpts, legacyclient.WithTokenStore(store))
+	}
+
+	dumpDir := os.Getenv("I6_CLI_HTTP_TRACE_DIR")
+	if prop, err := PropHttpTraceDir.Get(c); err == nil && prop != "" {
+		dumpDir = prop
+	}
+	execCmd := os.Getenv("I6_CLI_HTTP_EXEC")
+	if prop, err := PropHttpExec.Get(c); err == nil && prop != "" {
+		execCmd = prop
+	}
+
+	dumpDir = strings.TrimSpace(dumpDir)
+	execCmd = strings.TrimSpace(execCmd)
+
+	if dumpDir != "" || execCmd != "" {
+		execOpts := httpexecz.Options{
+			Command:   execCmd,
+			OutScript: dumpDir,
+		}
+		clientOpts = append(clientOpts, legacyclient.WithHttpOptions(httpzclient.Options{
+			GetClient: func(ctx context.Context) *http.Client {
+				return httpexecz.NewClient(execOpts)
+			},
+		}))
+	}
+
+	cli, err := legacyclient.New(c, sdkCfg, clientOpts...)
+	if err != nil {
+		return nil, fmt.Errorf("failed to initialize legacy i6 client: %w", err)
 	}
 	return cli, nil
 }

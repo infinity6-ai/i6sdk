@@ -81,7 +81,7 @@ func newListCmd(ctx context.Context) *cobra.Command {
 				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("invalid dataset %q: %w", dsName, err))
 			}
 
-			cli, err := cliconfig.NewClient(profile, c)
+			cli, err := cliconfig.NewLegacyClient(profile, c)
 			if err != nil {
 				return err
 			}
@@ -227,7 +227,7 @@ Store it securely or pass --save to automatically persist it to the active profi
 				parsedGrants = g
 			}
 
-			cli, err := cliconfig.NewClient(profile, c)
+			cli, err := cliconfig.NewLegacyClient(profile, c)
 			if err != nil {
 				return err
 			}
@@ -365,7 +365,7 @@ If omitted, signs using the active profile's stored machine robot key.`,
 				return err
 			}
 
-			cli, err := cliconfig.NewClient(profile, c)
+			cli, err := cliconfig.NewLegacyClient(profile, c)
 			if err != nil {
 				return err
 			}
@@ -522,7 +522,7 @@ func newDeleteCmd(ctx context.Context) *cobra.Command {
 				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("invalid dataset %q: %w", dsName, err))
 			}
 
-			cli, err := cliconfig.NewClient(profile, c)
+			cli, err := cliconfig.NewLegacyClient(profile, c)
 			if err != nil {
 				return err
 			}
