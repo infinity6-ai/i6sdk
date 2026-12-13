@@ -63,6 +63,28 @@ func (m *Manager) DeleteDatasetToken(ctx context.Context, dataset string) error 
 	return nil
 }
 
+// RemoveDatasetToken deletes the stored token for the given dataset (alias for DeleteDatasetToken).
+func (m *Manager) RemoveDatasetToken(ctx context.Context, dataset string) error {
+	return m.DeleteDatasetToken(ctx, dataset)
+}
+
+// GetDatasetTokensMap returns a map of dataset IDs to cached DatasetToken objects.
+func (m *Manager) GetDatasetTokensMap(ctx context.Context) (map[string]*DatasetToken, error) {
+	rawMap, err := m.store.ListPrefix(ctx, DatasetTokenPrefix)
+	if err != nil {
+		return nil, fmt.Errorf("failed to list dataset tokens: %w", err)
+	}
+	res := make(map[string]*DatasetToken, len(rawMap))
+	for k, v := range rawMap {
+		ds := strings.TrimPrefix(k, DatasetTokenPrefix)
+		var token DatasetToken
+		if err := json.Unmarshal([]byte(v), &token); err == nil {
+			res[ds] = &token
+		}
+	}
+	return res, nil
+}
+
 // GetDatasetRefreshToken retrieves a machine robot Ed25519 refresh key for a dataset.
 func (m *Manager) GetDatasetRefreshToken(ctx context.Context, dataset string) (string, error) {
 	val, err := m.store.Get(ctx, datasetRefreshKey(dataset))
@@ -70,6 +92,14 @@ func (m *Manager) GetDatasetRefreshToken(ctx context.Context, dataset string) (s
 		return "", fmt.Errorf("failed to get dataset refresh token for %q: %w", dataset, err)
 	}
 	return val, nil
+}
+
+// RemoveDatasetRefreshToken deletes the stored refresh key for the given dataset.
+func (m *Manager) RemoveDatasetRefreshToken(ctx context.Context, dataset string) error {
+	if err := m.store.Delete(ctx, datasetRefreshKey(dataset)); err != nil {
+		return fmt.Errorf("failed to delete dataset refresh token for %q: %w", dataset, err)
+	}
+	return nil
 }
 
 // SetDatasetRefreshToken stores a machine robot Ed25519 refresh key and clears human user tokens (mutual exclusivity).

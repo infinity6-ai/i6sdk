@@ -40,7 +40,7 @@ func TestUnitCmdDatasetRefresh(t *testing.T) {
 		require.NoError(t, err)
 		require.Contains(t, outBuf.String(), "fashion-ds")
 
-		cli, err := cliconfig.NewClient(profile, ctx)
+		cli, err := cliconfig.NewLegacyClient(profile, ctx)
 		require.NoError(t, err)
 		key, err := cli.Tokens().GetDatasetRefreshToken(ctx, "fashion-ds")
 		require.NoError(t, err)
@@ -51,7 +51,7 @@ func TestUnitCmdDatasetRefresh(t *testing.T) {
 		ctx := cliconfig.WithConfigDir(t.Context(), t.TempDir())
 		profile := "human-prof"
 
-		cli, err := cliconfig.NewClient(profile, ctx)
+		cli, err := cliconfig.NewLegacyClient(profile, ctx)
 		require.NoError(t, err)
 
 		err = cli.Tokens().SetUserToken(ctx, &tokens.UserToken{
@@ -74,7 +74,7 @@ func TestUnitCmdDatasetRefresh(t *testing.T) {
 		ctx := cliconfig.WithConfigDir(t.Context(), t.TempDir())
 		profile := "robot-prof"
 
-		cli, err := cliconfig.NewClient(profile, ctx)
+		cli, err := cliconfig.NewLegacyClient(profile, ctx)
 		require.NoError(t, err)
 
 		err = cli.Tokens().SetDatasetRefreshToken(ctx, "safe-ds", privKeyB64)
@@ -101,7 +101,7 @@ func TestUnitCmdDatasetRefresh(t *testing.T) {
 		ctx := cliconfig.WithConfigDir(t.Context(), t.TempDir())
 		profile := "export-prof"
 
-		cli, err := cliconfig.NewClient(profile, ctx)
+		cli, err := cliconfig.NewLegacyClient(profile, ctx)
 		require.NoError(t, err)
 
 		err = cli.Tokens().SetDatasetRefreshToken(ctx, "export-ds", privKeyB64)
@@ -123,7 +123,7 @@ func TestUnitCmdDatasetRefresh(t *testing.T) {
 		ctx := cliconfig.WithConfigDir(t.Context(), t.TempDir())
 		profile := "del-prof"
 
-		cli, err := cliconfig.NewClient(profile, ctx)
+		cli, err := cliconfig.NewLegacyClient(profile, ctx)
 		require.NoError(t, err)
 
 		err = cli.Tokens().SetDatasetRefreshToken(ctx, "del-ds", privKeyB64)

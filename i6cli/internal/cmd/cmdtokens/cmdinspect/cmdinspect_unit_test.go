@@ -60,7 +60,7 @@ func TestUnitCmdInspect(t *testing.T) {
 		profile := "inspect-user"
 		require.NoError(t, cliconfig.SaveConfig(profile, &cliconfig.Config{UserzUrl: srv.URL}, ctx))
 
-		cli, err := cliconfig.NewClient(profile, ctx)
+		cli, err := cliconfig.NewLegacyClient(profile, ctx)
 		require.NoError(t, err)
 
 		rfExp := time.Now().Add(30 * 24 * time.Hour).UnixMilli()

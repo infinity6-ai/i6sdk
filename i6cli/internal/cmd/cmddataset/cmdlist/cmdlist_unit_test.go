@@ -43,7 +43,7 @@ func TestUnitCmdDatasetList(t *testing.T) {
 			DecsuiteUrl: srv.URL,
 		}, ctx))
 
-		cli, err := cliconfig.NewClient(profile, ctx)
+		cli, err := cliconfig.NewLegacyClient(profile, ctx)
 		require.NoError(t, err)
 
 		err = cli.Tokens().SetUserToken(ctx, &tokens.UserToken{

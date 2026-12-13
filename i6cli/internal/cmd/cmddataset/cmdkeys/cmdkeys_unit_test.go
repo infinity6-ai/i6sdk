@@ -140,7 +140,7 @@ func TestUnitCmdKeys(t *testing.T) {
 			DefaultDataset: "ds-keys-test",
 		}, ctx))
 
-		cli, err := cliconfig.NewClient(profile, ctx)
+		cli, err := cliconfig.NewLegacyClient(profile, ctx)
 		require.NoError(t, err)
 
 		err = cli.Tokens().SetUserToken(ctx, &tokens.UserToken{

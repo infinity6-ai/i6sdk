@@ -46,7 +46,7 @@ With --refreshed, automatically refreshes an expired session before inspecting.`
 			profileFlag, _ := cmd.Flags().GetString("profile")
 			profile := cliconfig.ResolveProfile(profileFlag, c)
 
-			cli, err := cliconfig.NewClient(profile, c)
+			cli, err := cliconfig.NewLegacyClient(profile, c)
 			if err != nil {
 				return err
 			}

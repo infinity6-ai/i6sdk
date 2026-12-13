@@ -111,7 +111,7 @@ func New(ctx context.Context) *cobra.Command {
 				queryParams = map[string]any{"skus": []any{}}
 			}
 
-			cli, err := cliconfig.NewClient(profile, c)
+			cli, err := cliconfig.NewLegacyClient(profile, c)
 			if err != nil {
 				return err
 			}

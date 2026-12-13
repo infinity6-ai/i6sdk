@@ -18,7 +18,7 @@ func TestUnitCmdUser(t *testing.T) {
 		ctx := cliconfig.WithConfigDir(t.Context(), t.TempDir())
 		profile := "meta-user"
 
-		cli, err := cliconfig.NewClient(profile, ctx)
+		cli, err := cliconfig.NewLegacyClient(profile, ctx)
 		require.NoError(t, err)
 
 		exp := time.Now().Add(1 * time.Hour).UnixMilli()
@@ -54,7 +54,7 @@ func TestUnitCmdUser(t *testing.T) {
 		ctx := cliconfig.WithConfigDir(t.Context(), t.TempDir())
 		profile := "expose-user"
 
-		cli, err := cliconfig.NewClient(profile, ctx)
+		cli, err := cliconfig.NewLegacyClient(profile, ctx)
 		require.NoError(t, err)
 
 		err = cli.Tokens().SetUserToken(ctx, &tokens.UserToken{
@@ -79,7 +79,7 @@ func TestUnitCmdUser(t *testing.T) {
 		ctx := cliconfig.WithConfigDir(t.Context(), t.TempDir())
 		profile := "export-user"
 
-		cli, err := cliconfig.NewClient(profile, ctx)
+		cli, err := cliconfig.NewLegacyClient(profile, ctx)
 		require.NoError(t, err)
 
 		err = cli.Tokens().SetUserToken(ctx, &tokens.UserToken{
@@ -105,7 +105,7 @@ func TestUnitCmdUser(t *testing.T) {
 		ctx := cliconfig.WithConfigDir(t.Context(), t.TempDir())
 		profile := "delete-user"
 
-		cli, err := cliconfig.NewClient(profile, ctx)
+		cli, err := cliconfig.NewLegacyClient(profile, ctx)
 		require.NoError(t, err)
 
 		err = cli.Tokens().SetUserToken(ctx, &tokens.UserToken{

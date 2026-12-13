@@ -72,7 +72,7 @@ func newGetCmd(ctx context.Context) *cobra.Command {
 				return err
 			}
 
-			cli, err := cliconfig.NewClient(profile, c)
+			cli, err := cliconfig.NewLegacyClient(profile, c)
 			if err != nil {
 				return err
 			}
@@ -156,7 +156,7 @@ func newExportCmd(ctx context.Context) *cobra.Command {
 				return err
 			}
 
-			cli, err := cliconfig.NewClient(profile, c)
+			cli, err := cliconfig.NewLegacyClient(profile, c)
 			if err != nil {
 				return err
 			}
@@ -213,7 +213,7 @@ func newSetCmd(ctx context.Context) *cobra.Command {
 			profileFlag, _ := cmd.Flags().GetString("profile")
 			profile := cliconfig.ResolveProfile(profileFlag, c)
 
-			cli, err := cliconfig.NewClient(profile, c)
+			cli, err := cliconfig.NewLegacyClient(profile, c)
 			if err != nil {
 				return err
 			}
@@ -302,7 +302,7 @@ func newAttenuationCmd(ctx context.Context) *cobra.Command {
 				return err
 			}
 
-			cli, err := cliconfig.NewClient(profile, c)
+			cli, err := cliconfig.NewLegacyClient(profile, c)
 			if err != nil {
 				return err
 			}
@@ -385,7 +385,7 @@ func newDeleteCmd(ctx context.Context) *cobra.Command {
 				return err
 			}
 
-			cli, err := cliconfig.NewClient(profile, c)
+			cli, err := cliconfig.NewLegacyClient(profile, c)
 			if err != nil {
 				return err
 			}
@@ -467,7 +467,7 @@ func newBoundedCmd(ctx context.Context) *cobra.Command {
 				return err
 			}
 
-			cli, err := cliconfig.NewClient(profile, c)
+			cli, err := cliconfig.NewLegacyClient(profile, c)
 			if err != nil {
 				return err
 			}

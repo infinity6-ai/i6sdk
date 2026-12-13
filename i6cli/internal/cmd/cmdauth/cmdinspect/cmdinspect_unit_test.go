@@ -107,7 +107,7 @@ func TestUnitCmdAuthInspect(t *testing.T) {
 			UserzUrl: srv.URL,
 		}, ctx))
 
-		cli, err := cliconfig.NewClient(profile, ctx)
+		cli, err := cliconfig.NewLegacyClient(profile, ctx)
 		require.NoError(t, err)
 
 		err = cli.Tokens().SetUserToken(ctx, &tokens.UserToken{

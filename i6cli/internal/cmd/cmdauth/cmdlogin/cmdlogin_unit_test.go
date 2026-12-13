@@ -20,7 +20,7 @@ func TestUnitCmdLogin(t *testing.T) {
 		ctx := cliconfig.WithConfigDir(t.Context(), t.TempDir())
 
 		profile := "worker-profile"
-		cli, err := cliconfig.NewClient(profile, ctx)
+		cli, err := cliconfig.NewLegacyClient(profile, ctx)
 		require.NoError(t, err)
 
 		// Seed a robot refresh key
@@ -87,7 +87,7 @@ func TestUnitCmdLogin(t *testing.T) {
 		require.Contains(t, out, "user_12345")
 
 		// Verify tokens were saved in store
-		cli, err := cliconfig.NewClient(profile, ctx)
+		cli, err := cliconfig.NewLegacyClient(profile, ctx)
 		require.NoError(t, err)
 		ut, err := cli.Tokens().GetUserToken(ctx)
 		require.NoError(t, err)

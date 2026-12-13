@@ -25,7 +25,7 @@ var registry = []Comp{
 	{Name: "forgez", Deps: []string{"sdkspecz", "apidatasetz", "apiuserz", "sdkcorez", "versionz"}},
 	{Name: "sdkgo", Deps: []string{"sdkspecz", "sdkcorez", "apidatasetz", "apiingestz", "apitfz", "apiuserz", "versionz"}},
 	{Name: "sdkgov2", Deps: []string{"sdkspecz", "sdkcorez", "apidatasetz", "apiingestz", "apitfz", "apiuserz", "versionz"}},
-	{Name: "i6cli", Deps: []string{"sdkgo", "forgez", "sdkspecz", "sdkcorez", "apidatasetz", "apiingestz", "apipipez", "apitfz", "apiuserz", "versionz"}},
+	{Name: "i6cli", Deps: []string{"sdkgov2", "sdkgo", "forgez", "sdkspecz", "sdkcorez", "apidatasetz", "apiingestz", "apipipez", "apitfz", "apiuserz", "versionz"}},
 	{Name: "sdkweb", Deps: []string{"forgez", "sdkspecz", "versionz"}},
 	{Name: "sdkpy", Deps: []string{"forgez", "sdkspecz", "versionz"}},
 	{Name: "sdkdocs", Deps: []string{"forgez", "versionz"}},

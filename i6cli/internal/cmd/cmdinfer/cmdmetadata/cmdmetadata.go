@@ -37,7 +37,7 @@ func New(ctx context.Context) *cobra.Command {
 			version := versionFlag
 
 			profile, _ := cmd.Flags().GetString("profile")
-			cli, err := cliconfig.NewClient(profile, c)
+			cli, err := cliconfig.NewLegacyClient(profile, c)
 			if err != nil {
 				return err
 			}

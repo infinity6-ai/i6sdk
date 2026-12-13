@@ -70,7 +70,7 @@ With --offline, network verification is bypassed and the token is parsed and sto
 				)
 			}
 
-			cli, err := cliconfig.NewClient(profile, c)
+			cli, err := cliconfig.NewLegacyClient(profile, c)
 			if err != nil {
 				return err
 			}

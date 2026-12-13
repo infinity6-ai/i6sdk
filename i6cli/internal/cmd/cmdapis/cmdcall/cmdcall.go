@@ -165,7 +165,7 @@ automatically resolving target service, path parameters, and authorization token
 				return err
 			}
 
-			cli, err := cliconfig.NewClient(profile, c)
+			cli, err := cliconfig.NewLegacyClient(profile, c)
 			if err != nil {
 				return err
 			}

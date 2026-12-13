@@ -48,7 +48,7 @@ func TestUnitCmdLogout(t *testing.T) {
 		cfg := &cliconfig.Config{UserzUrl: srv.URL}
 		require.NoError(t, cliconfig.SaveConfig(profile, cfg, ctx))
 
-		cli, err := cliconfig.NewClient(profile, ctx)
+		cli, err := cliconfig.NewLegacyClient(profile, ctx)
 		require.NoError(t, err)
 
 		err = cli.Tokens().SetUserToken(ctx, &tokens.UserToken{
@@ -78,7 +78,7 @@ func TestUnitCmdLogout(t *testing.T) {
 		ctx := cliconfig.WithConfigDir(t.Context(), t.TempDir())
 
 		profile := "robot-profile"
-		cli, err := cliconfig.NewClient(profile, ctx)
+		cli, err := cliconfig.NewLegacyClient(profile, ctx)
 		require.NoError(t, err)
 
 		err = cli.Tokens().SetDatasetRefreshToken(ctx, "ds-to-clear", "key123")

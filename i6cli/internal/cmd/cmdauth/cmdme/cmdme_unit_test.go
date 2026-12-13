@@ -46,7 +46,7 @@ func TestUnitCmdAuthMe(t *testing.T) {
 		}, ctx))
 
 		if setToken {
-			cli, err := cliconfig.NewClient(profile, ctx)
+			cli, err := cliconfig.NewLegacyClient(profile, ctx)
 			require.NoError(t, err)
 			err = cli.Tokens().SetUserToken(ctx, &tokens.UserToken{
 				UserId:          "usr_me_777",
