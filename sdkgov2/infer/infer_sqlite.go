@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"fmt"
 
-	"github.com/infinity6-ai/gox/commonz/jsonz"
 	_ "modernc.org/sqlite"
 )
 
@@ -21,20 +20,9 @@ func sqliteExec(ctx context.Context, db *sql.DB, queryName string, params ...any
 		return nil, fmt.Errorf("infer: failed to lookup named query %q: %w", queryName, err)
 	}
 
-	// 2. Bind parameters
-	boundParams := make([]any, len(params))
-	for i, p := range params {
-		switch v := p.(type) {
-		case int, int64, float64, string, nil:
-			boundParams[i] = v
-		default:
-			boundParams[i] = string(jsonz.MustFormat(v).Bytes())
-		}
-	}
-
-	// 3. Execute query and scan the 'ret' column directly
+	// 2. Execute query and scan the 'ret' column directly
 	var ret *string
-	err = db.QueryRowContext(ctx, "SELECT ret FROM ("+query+")", boundParams...).Scan(&ret)
+	err = db.QueryRowContext(ctx, "SELECT ret FROM ("+query+")", params...).Scan(&ret)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return nil, nil

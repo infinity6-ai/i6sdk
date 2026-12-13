@@ -4,7 +4,6 @@ import (
 	"database/sql"
 	"testing"
 
-	"github.com/infinity6-ai/gox/schemaz/schemaz"
 	"github.com/stretchr/testify/require"
 )
 
@@ -52,7 +51,7 @@ func TestUnitInferSqliteExec(t *testing.T) {
 	t.Run("Single parameter query for feature tensors", func(t *testing.T) {
 		check(t, testScenario{
 			queryName: "input_query",
-			params:    []any{map[string]any{"skus": []string{"sku_1"}}},
+			params:    []any{`{"skus": ["sku_1"]}`},
 			wantRaw:   []byte(`{"inputs": {"skus": ["sku_1"]}}`),
 		})
 	})
@@ -62,32 +61,6 @@ func TestUnitInferSqliteExec(t *testing.T) {
 			queryName: "output_query",
 			params:    []any{`[{"sku_id":"sku_cand_1","score":0.95}]`, 10},
 			wantRaw:   []byte(`{"candidates": [{"sku_id":"sku_cand_1","score":0.95}], "limit": 10}`),
-		})
-	})
-
-	t.Run("Parameter binding with schemaz.Schema pointer", func(t *testing.T) {
-		sku := "sku_schema_test"
-		schema := &schemaz.Schema{
-			Object: func(_ bool) map[string]*schemaz.Schema {
-				return map[string]*schemaz.Schema{
-					"sku_id": {Field: func() any { return &sku }},
-				}
-			},
-		}
-
-		check(t, testScenario{
-			queryName: "input_query",
-			params:    []any{schema},
-			wantRaw:   []byte(`{"inputs": {"sku_id": "sku_schema_test"}}`),
-		})
-	})
-
-	t.Run("Nil schema parameter formats to null", func(t *testing.T) {
-		var schema *schemaz.Schema
-		check(t, testScenario{
-			queryName: "input_query",
-			params:    []any{schema},
-			wantRaw:   []byte(`{"inputs": null}`),
 		})
 	})
 
