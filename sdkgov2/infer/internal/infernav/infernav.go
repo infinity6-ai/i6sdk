@@ -1,7 +1,6 @@
 package infernav
 
 import (
-	"github.com/infinity6-ai/gox/commonz/jsonz"
 	"github.com/infinity6-ai/gox/schemaz/navz"
 	"github.com/infinity6-ai/gox/schemaz/schemaz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
@@ -29,15 +28,6 @@ func GetPartitions(refs *inferfuncz.InferDataRefs) map[string]string {
 		}
 	}
 	return res
-}
-
-// GetParamsJSON formats dynamic parameter arguments directly to JSON string using jsonz.MustFormat.
-func GetParamsJSON(refs *inferfuncz.InferDataRefs) string {
-	s := navz.Nav(refs.Input, "params")
-	if s == nil {
-		return "{}"
-	}
-	return string(jsonz.MustFormat(s).Bytes())
 }
 
 // GetLimit extracts the candidate limit from the params schema, falling back to defaultLimit if <= 0.

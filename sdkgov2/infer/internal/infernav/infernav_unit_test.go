@@ -147,13 +147,6 @@ func TestUnitInferNavExtractors(t *testing.T) {
 		require.Equal(t, "v1", parts["version"])
 	})
 
-	t.Run("GetParamsJSON formats parameters", func(t *testing.T) {
-		jsonStr := infernav.GetParamsJSON(refs)
-		require.Contains(t, jsonStr, "sku_target_1")
-		require.Contains(t, jsonStr, "sku_target_2")
-		require.Contains(t, jsonStr, "sess_999")
-	})
-
 	t.Run("GetLimit resolves custom limit", func(t *testing.T) {
 		limit := infernav.GetLimit(refs, 20)
 		require.Equal(t, 15, limit)
