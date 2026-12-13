@@ -4,11 +4,11 @@ package relevancefashiondashfunnel
 
 import (
 	"github.com/infinity6-ai/gox/schemaz/schemaz"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/dashfuncz"
 )
 
-func (d *Func) SdkFuncDataRefs() *sdkfuncz.DataRefs {
-	return &sdkfuncz.DataRefs{
+func (d *Func) DashDataRefs() *dashfuncz.DashDataRefs {
+	return &dashfuncz.DashDataRefs{
 		Input: &schemaz.Schema{
 			Object: func(read bool) map[string]*schemaz.Schema {
 				if read && d.Req == nil {

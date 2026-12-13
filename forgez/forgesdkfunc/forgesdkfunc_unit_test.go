@@ -11,7 +11,9 @@ import (
 	"github.com/infinity6-ai/gox/schemaz/schemaz"
 	"github.com/infinity6-ai/gox/schemaz/typeastz"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/product/relevancefashion/dash/relevancefashiondashfunnel"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/inferz/inferzrelevancefashionfbt"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/dashfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/stretchr/testify/require"
@@ -160,4 +162,25 @@ func TestUnitParseSdkFuncs(t *testing.T) {
 			},
 		})
 	})
+}
+
+func TestUnitParseDashFunc(t *testing.T) {
+	ctx := t.Context()
+	parser := forgesdkfunc.New(newSchemaParser())
+
+	fn := &relevancefashiondashfunnel.Func{}
+	parsed := parser.ParseDashFunc(ctx, fn)
+
+	require.NotNil(t, parsed)
+	require.Equal(t, "relevance-fashion-dash-funnel", parsed.Spec.Id)
+	require.Equal(t, "sdkFuncRelevanceFashionDashFunnel", parsed.Spec.CamelId)
+	require.Equal(t, "v1", parsed.Spec.Version)
+	require.Equal(t, sdkfuncz.TypClientQuery, parsed.Spec.Typ)
+	require.Equal(t, "results.relevance-fashion-store-dash", parsed.Spec.Table)
+	require.NotEmpty(t, parsed.Typedefs.All())
+
+	// Test slice parsing
+	parsedFuncs := parser.ParseDashFuncs(ctx, []dashfuncz.DashFunc{fn})
+	require.Len(t, parsedFuncs.Funcs(), 1)
+	require.Equal(t, "relevance-fashion-dash-funnel", parsedFuncs.Funcs()[0].Spec.Id)
 }

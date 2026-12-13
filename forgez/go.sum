@@ -86,8 +86,8 @@ github.com/infinity6-ai/i6sdk/apitfz v0.0.57 h1:Tld8cUQjNeuTBbpk0I0M/HZ8rG/5s0ZY
 github.com/infinity6-ai/i6sdk/apitfz v0.0.57/go.mod h1:NTqvz/uXHgEOiAnU7jhJiOXhKBi+DQZ0ZyHi8GGEuls=
 github.com/infinity6-ai/i6sdk/apiuserz v0.0.57 h1:Ws+KeMrfwU54HOKnL1y8bXPDWtNyv6lZGLSluGx6IbM=
 github.com/infinity6-ai/i6sdk/apiuserz v0.0.57/go.mod h1:s/znZmADx3Zcul8bd6otbBbeDvRNQli6lihSXRCqeTE=
-github.com/infinity6-ai/i6sdk/sdkcorez v0.0.57 h1:E4melovrpZtqIk5AuHl3A66g+bnMtWIH5N745iXjpwk=
-github.com/infinity6-ai/i6sdk/sdkcorez v0.0.57/go.mod h1:nsFOA4jPgw4WlGGLHg2yt9ZGpSTLUqhT3Zf/VR9nyQ0=
+github.com/infinity6-ai/i6sdk/sdkcorez v0.0.58-0.20261213141734-95ddd336ca5f h1:D5MF6nAutS9SEzKh66Z22JWp0xTIqwI/7Zu1Kxc99+g=
+github.com/infinity6-ai/i6sdk/sdkcorez v0.0.58-0.20261213141734-95ddd336ca5f/go.mod h1:nsFOA4jPgw4WlGGLHg2yt9ZGpSTLUqhT3Zf/VR9nyQ0=
 github.com/infinity6-ai/i6sdk/sdkspecz v0.0.57 h1:XbL0OoJlnGne7yRtS3xcPTI8sEQLsTTEwl9lgevxRFs=
 github.com/infinity6-ai/i6sdk/sdkspecz v0.0.57/go.mod h1:OWBuqobNiDfo2UjtPaoPgKs9i1sfPiov3+RvR8FYnJk=
 github.com/infinity6-ai/i6sdk/versionz v0.0.57 h1:4vsksm8ff9OfuXmHLN5MY6kV4iUicgSY4iuv2QD7dIY=

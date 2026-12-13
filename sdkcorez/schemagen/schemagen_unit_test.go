@@ -157,6 +157,101 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 		})
 	})
 
+	t.Run("Generates DashDataRefs for DashFunc", func(t *testing.T) {
+		source := `package sampleapi
+
+import "github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/dashfuncz"
+
+type ReqInput struct {
+	Count int ` + "`json:\"count\"`" + `
+}
+
+type Req struct {
+	Input *ReqInput ` + "`json:\"input\"`" + `
+}
+
+type RespOutput struct {
+	Total int ` + "`json:\"total\"`" + `
+}
+
+type Resp struct {
+	Output *RespOutput ` + "`json:\"output\"`" + `
+}
+
+type Func struct {
+	dashfuncz.UnimplementedDashFunc ` + "`json:\"-\"`" + `
+	Req  *Req  ` + "`json:\"req\"`" + `
+	Resp *Resp ` + "`json:\"resp\"`" + `
+}
+`
+		check(t, testScenario{
+			name:     "Generates DashDataRefs for DashFunc",
+			goSource: source,
+			expectedInGen: []string{
+				"package sampleapi",
+				"func (d *Func) DashDataRefs() *dashfuncz.DashDataRefs {",
+				"Input: &schemaz.Schema{",
+				"Partitions: nil,",
+				"Output: &schemaz.Schema{",
+			},
+		})
+	})
+
+	t.Run("Generates InferDataRefs with Raw and Show for InferFunc", func(t *testing.T) {
+		source := `package sampleapi
+
+import "github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/inferfuncz"
+
+type ReqInput struct {
+	UserId string ` + "`json:\"user_id\"`" + `
+}
+
+type Req struct {
+	Input *ReqInput ` + "`json:\"input\"`" + `
+}
+
+type RawCandidate struct {
+	Sku string ` + "`json:\"sku\"`" + `
+}
+
+type RespRaw struct {
+	Candidates []*RawCandidate ` + "`json:\"candidates\"`" + `
+}
+
+type RespShow struct {
+	Selected []string ` + "`json:\"selected\"`" + `
+}
+
+type RespOutput struct {
+	RecId string ` + "`json:\"rec_id\"`" + `
+}
+
+type Resp struct {
+	Raw    *RespRaw    ` + "`json:\"raw\"`" + `
+	Show   *RespShow   ` + "`json:\"show\"`" + `
+	Output *RespOutput ` + "`json:\"output\"`" + `
+}
+
+type Func struct {
+	inferfuncz.UnimplementedInferFunc ` + "`json:\"-\"`" + `
+	Req  *Req  ` + "`json:\"req\"`" + `
+	Resp *Resp ` + "`json:\"resp\"`" + `
+}
+`
+		check(t, testScenario{
+			name:     "Generates InferDataRefs with Raw and Show for InferFunc",
+			goSource: source,
+			expectedInGen: []string{
+				"package sampleapi",
+				"func (d *Func) InferDataRefs() *inferfuncz.InferDataRefs {",
+				"Input: &schemaz.Schema{",
+				"Raw: &schemaz.Schema{",
+				"Show: &schemaz.Schema{",
+				"Output: &schemaz.Schema{",
+			},
+		})
+	})
+
 	t.Run("GenerateDir writes out .donotedit.go file and ignores it on subsequent runs", func(t *testing.T) {
 		tmpDir, err := os.MkdirTemp("", "schemagen-donotedit-*")
 		require.NoError(t, err)

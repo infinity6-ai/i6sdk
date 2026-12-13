@@ -9,7 +9,7 @@ require (
 	github.com/infinity6-ai/gox/schemaz v0.0.101
 	github.com/infinity6-ai/i6sdk/apidatasetz v0.0.57
 	github.com/infinity6-ai/i6sdk/apiuserz v0.0.57
-	github.com/infinity6-ai/i6sdk/sdkcorez v0.0.57
+	github.com/infinity6-ai/i6sdk/sdkcorez v0.0.58-0.20261213141734-95ddd336ca5f
 	github.com/infinity6-ai/i6sdk/sdkspecz v0.0.57
 	github.com/infinity6-ai/i6sdk/versionz v0.0.57
 	github.com/spf13/cobra v1.10.2
