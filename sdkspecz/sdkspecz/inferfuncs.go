@@ -1,7 +1,6 @@
 package sdkspecz
 
 import (
-	"context"
 	"fmt"
 
 	"github.com/infinity6-ai/gox/commonz/validation/checker"
@@ -9,66 +8,50 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/inferfuncz"
 )
 
-type InferFuncInvokerFunc func(ctx context.Context, fn inferfuncz.InferFunc) (int, error)
-
-// RelevanceInferFuncs groups all recommendation pipelines for fashion & retail.
-type RelevanceInferFuncs struct {
-	relevancefashioninferfbt.RelevanceFashionInferFbtV1Id
-
-	Invoker InferFuncInvokerFunc
-	samples RelevanceInferFuncSamples
-}
-
-// SdkInferFuncs container holding all machine learning recommendation function groups.
-type SdkInferFuncs struct {
-	relevance *RelevanceInferFuncs
-
-	Invoker InferFuncInvokerFunc
-	samples SdkInferFuncSamples
-}
-
-var inferFuncs map[string]inferfuncz.InferFunc
-var inferFuncGroups map[string]string
+var (
+	allInferFuncs   []inferfuncz.InferFunc
+	inferFuncsById  map[string]inferfuncz.InferFunc
+	inferFuncGroups map[string]string
+)
 
 func init() {
-	inferFuncs = make(map[string]inferfuncz.InferFunc)
-	inferFuncGroups = make(map[string]string)
-
-	add := func(grp string, i inferfuncz.InferFunc) {
-		id := i.InferSpec().ModelId
-		old, ok := inferFuncs[id]
-		if ok {
-			panic(fmt.Sprintf("infer func id collision %s: old %T, new %T", id, old, i))
-		}
-		inferFuncs[id] = i
-		inferFuncGroups[id] = grp
+	allInferFuncs = []inferfuncz.InferFunc{
+		&relevancefashioninferfbt.Func{},
 	}
 
-	for _, fn := range (&SdkInferFuncs{}).Relevance().Funcs() {
-		add("relevance", fn)
+	inferFuncsById = make(map[string]inferfuncz.InferFunc, len(allInferFuncs))
+	inferFuncGroups = make(map[string]string, len(allInferFuncs))
+
+	for _, fn := range allInferFuncs {
+		id := fn.InferSpec().ModelId
+		if old, ok := inferFuncsById[id]; ok {
+			panic(fmt.Sprintf("infer func id collision %s: old %T, new %T", id, old, fn))
+		}
+		inferFuncsById[id] = fn
+		inferFuncGroups[id] = "relevance"
 	}
 }
 
-// AllInferFuncs returns all registered recommendation inference functions.
+// AllInferFuncs returns all registered recommendation inference functions as a flat slice.
 func AllInferFuncs() []inferfuncz.InferFunc {
-	return (&SdkInferFuncs{}).List()
+	return allInferFuncs
 }
 
 // InferFuncList returns all registered recommendation inference functions (alias for AllInferFuncs).
 func InferFuncList() []inferfuncz.InferFunc {
-	return AllInferFuncs()
+	return allInferFuncs
 }
 
 // InferFunc looks up a registered infer function by ID and panics if not found.
 func InferFunc(id string) inferfuncz.InferFunc {
-	ret, ok := inferFuncs[id]
+	ret, ok := inferFuncsById[id]
 	checker.True(ok, "infer func not found: %s", id)
 	return ret
 }
 
 // FindInferFunc looks up a registered infer function by ID safely.
 func FindInferFunc(id string) (inferfuncz.InferFunc, bool) {
-	ret, ok := inferFuncs[id]
+	ret, ok := inferFuncsById[id]
 	return ret, ok
 }
 

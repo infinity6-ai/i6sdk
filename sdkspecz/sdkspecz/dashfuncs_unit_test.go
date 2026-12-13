@@ -1,12 +1,8 @@
 package sdkspecz_test
 
 import (
-	"context"
 	"testing"
 
-	"github.com/infinity6-ai/i6sdk/sdkcorez/product/relevancefashion/dash/relevancefashiondashattachedrevenue"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/product/relevancefashion/dash/relevancefashiondashfunnel"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/dashfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/stretchr/testify/require"
 )
@@ -123,36 +119,4 @@ func TestUnitDashFuncsLookupsNotFound(t *testing.T) {
 	require.Panics(t, func() {
 		_ = sdkspecz.DashFuncGroup("non-existent-dash-query")
 	})
-}
-
-func TestUnitDashFuncsInvocation(t *testing.T) {
-	calledId := ""
-	funcs := sdkspecz.NewDashFuncs(func(ctx context.Context, fn dashfuncz.DashFunc) (int, error) {
-		calledId = fn.DashSpec().Id
-		return 200, nil
-	})
-
-	require.NotNil(t, funcs.Relevance())
-	relFuncs := funcs.Relevance().Funcs()
-	require.Len(t, relFuncs, 7)
-
-	code, err := funcs.Relevance().FashionDashFunnelV1(context.Background(), &relevancefashiondashfunnel.Func{})
-	require.NoError(t, err)
-	require.Equal(t, 200, code)
-	require.Equal(t, "relevance-fashion-dash-funnel", calledId)
-
-	// Flat accessor on SdkDashFuncs
-	code, err = funcs.RelevanceFashionDashAttachedRevenueV1(context.Background(), &relevancefashiondashattachedrevenue.Func{})
-	require.NoError(t, err)
-	require.Equal(t, 200, code)
-	require.Equal(t, "relevance-fashion-dash-attached-revenue", calledId)
-
-	// Samples on RelevanceDashFuncs and SdkDashFuncs
-	sampleFromGroup := funcs.Relevance().Samples().FashionDashFunnelV1()
-	require.NotEmpty(t, sampleFromGroup)
-	require.Contains(t, sampleFromGroup, "input")
-
-	sampleFromRoot := funcs.Samples().RelevanceFashionDashFunnelV1()
-	require.NotEmpty(t, sampleFromRoot)
-	require.Contains(t, sampleFromRoot, "input")
 }

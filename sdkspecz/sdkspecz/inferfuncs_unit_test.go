@@ -1,11 +1,8 @@
 package sdkspecz_test
 
 import (
-	"context"
 	"testing"
 
-	"github.com/infinity6-ai/i6sdk/sdkcorez/product/relevancefashion/infer/relevancefashioninferfbt"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/inferfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/stretchr/testify/require"
 )
@@ -74,36 +71,4 @@ func TestUnitInferFuncsLookupsNotFound(t *testing.T) {
 	require.Panics(t, func() {
 		_ = sdkspecz.InferFuncGroup("non-existent-infer-model")
 	})
-}
-
-func TestUnitInferFuncsInvocation(t *testing.T) {
-	calledId := ""
-	funcs := sdkspecz.NewInferFuncs(func(ctx context.Context, fn inferfuncz.InferFunc) (int, error) {
-		calledId = fn.InferSpec().ModelId
-		return 200, nil
-	})
-
-	require.NotNil(t, funcs.Relevance())
-	relFuncs := funcs.Relevance().Funcs()
-	require.Len(t, relFuncs, 1)
-
-	code, err := funcs.Relevance().FashionInferFbtV1(context.Background(), &relevancefashioninferfbt.Func{})
-	require.NoError(t, err)
-	require.Equal(t, 200, code)
-	require.Equal(t, "relevance-fashion-fbt", calledId)
-
-	// Flat accessor on SdkInferFuncs
-	code, err = funcs.RelevanceFashionInferFbtV1(context.Background(), &relevancefashioninferfbt.Func{})
-	require.NoError(t, err)
-	require.Equal(t, 200, code)
-	require.Equal(t, "relevance-fashion-fbt", calledId)
-
-	// Samples on RelevanceInferFuncs and SdkInferFuncs
-	sampleFromGroup := funcs.Relevance().Samples().FashionInferFbtV1()
-	require.NotEmpty(t, sampleFromGroup)
-	require.Contains(t, sampleFromGroup, "input")
-
-	sampleFromRoot := funcs.Samples().RelevanceFashionInferFbtV1()
-	require.NotEmpty(t, sampleFromRoot)
-	require.Contains(t, sampleFromRoot, "input")
 }

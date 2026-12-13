@@ -1,7 +1,6 @@
 package sdkspecz
 
 import (
-	"context"
 	"fmt"
 
 	"github.com/infinity6-ai/gox/commonz/validation/checker"
@@ -15,72 +14,56 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/dashfuncz"
 )
 
-type DashFuncInvokerFunc func(ctx context.Context, fn dashfuncz.DashFunc) (int, error)
-
-// RelevanceDashFuncs groups all analytical SQLite dashboard queries for fashion & retail.
-type RelevanceDashFuncs struct {
-	relevancefashiondashattachedrevenue.RelevanceFashionDashAttachedRevenueV1Id
-	relevancefashiondashcoverage.RelevanceFashionDashCoverageV1Id
-	relevancefashiondashdisplaymetricsstatus.RelevanceFashionDashDisplayMetricsStatusV1Id
-	relevancefashiondashfunnel.RelevanceFashionDashFunnelV1Id
-	relevancefashiondashimpactedmetricsbyshowcasecategory.RelevanceFashionDashImpactedMetricsByShowcaseCategoryV1Id
-	relevancefashiondashimpactedmetricsbysku.RelevanceFashionDashImpactedMetricsBySkuV1Id
-	relevancefashiondashlistshowcasecategories.RelevanceFashionDashListShowcaseCategoriesV1Id
-
-	Invoker DashFuncInvokerFunc
-	samples RelevanceDashFuncSamples
-}
-
-// SdkDashFuncs container holding all analytical dashboard function groups.
-type SdkDashFuncs struct {
-	relevance *RelevanceDashFuncs
-
-	Invoker DashFuncInvokerFunc
-	samples SdkDashFuncSamples
-}
-
-var dashFuncs map[string]dashfuncz.DashFunc
-var dashFuncGroups map[string]string
+var (
+	allDashFuncs   []dashfuncz.DashFunc
+	dashFuncsById  map[string]dashfuncz.DashFunc
+	dashFuncGroups map[string]string
+)
 
 func init() {
-	dashFuncs = make(map[string]dashfuncz.DashFunc)
-	dashFuncGroups = make(map[string]string)
-
-	add := func(grp string, i dashfuncz.DashFunc) {
-		id := i.DashSpec().Id
-		old, ok := dashFuncs[id]
-		if ok {
-			panic(fmt.Sprintf("dash func id collision %s: old %T, new %T", id, old, i))
-		}
-		dashFuncs[id] = i
-		dashFuncGroups[id] = grp
+	allDashFuncs = []dashfuncz.DashFunc{
+		&relevancefashiondashattachedrevenue.Func{},
+		&relevancefashiondashcoverage.Func{},
+		&relevancefashiondashdisplaymetricsstatus.Func{},
+		&relevancefashiondashfunnel.Func{},
+		&relevancefashiondashimpactedmetricsbyshowcasecategory.Func{},
+		&relevancefashiondashimpactedmetricsbysku.Func{},
+		&relevancefashiondashlistshowcasecategories.Func{},
 	}
 
-	for _, fn := range (&SdkDashFuncs{}).Relevance().Funcs() {
-		add("relevance", fn)
+	dashFuncsById = make(map[string]dashfuncz.DashFunc, len(allDashFuncs))
+	dashFuncGroups = make(map[string]string, len(allDashFuncs))
+
+	for _, fn := range allDashFuncs {
+		id := fn.DashSpec().Id
+		if old, ok := dashFuncsById[id]; ok {
+			panic(fmt.Sprintf("dash func id collision %s: old %T, new %T", id, old, fn))
+		}
+		dashFuncsById[id] = fn
+		dashFuncGroups[id] = "relevance"
 	}
 }
 
-// AllDashFuncs returns all registered analytical dashboard functions.
+// AllDashFuncs returns all registered analytical dashboard functions as a flat slice.
 func AllDashFuncs() []dashfuncz.DashFunc {
-	return (&SdkDashFuncs{}).List()
+	return allDashFuncs
 }
 
 // DashFuncList returns all registered analytical dashboard functions (alias for AllDashFuncs).
 func DashFuncList() []dashfuncz.DashFunc {
-	return AllDashFuncs()
+	return allDashFuncs
 }
 
 // DashFunc looks up a registered dash function by ID and panics if not found.
 func DashFunc(id string) dashfuncz.DashFunc {
-	ret, ok := dashFuncs[id]
+	ret, ok := dashFuncsById[id]
 	checker.True(ok, "dash func not found: %s", id)
 	return ret
 }
 
 // FindDashFunc looks up a registered dash function by ID safely.
 func FindDashFunc(id string) (dashfuncz.DashFunc, bool) {
-	ret, ok := dashFuncs[id]
+	ret, ok := dashFuncsById[id]
 	return ret, ok
 }
 

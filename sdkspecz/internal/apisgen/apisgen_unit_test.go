@@ -11,15 +11,11 @@ import (
 
 func TestUnitApisgenGrouping(t *testing.T) {
 	type testScenario struct {
-		name              string
-		apisContent       string
-		funcsContent      string
-		dashFuncsContent  string
-		inferFuncsContent string
-		wantInApis        []string
-		wantInFuncs       []string
-		wantInDashFuncs   []string
-		wantInInferFuncs  []string
+		name         string
+		apisContent  string
+		funcsContent string
+		wantInApis   []string
+		wantInFuncs  []string
 	}
 
 	check := func(t *testing.T, s testScenario) {
@@ -35,18 +31,6 @@ func TestUnitApisgenGrouping(t *testing.T) {
 		if s.funcsContent != "" {
 			funcsFile := filepath.Join(tmpDir, "sdkfuncs.go")
 			err = os.WriteFile(funcsFile, []byte(s.funcsContent), 0644)
-			require.NoError(t, err)
-		}
-
-		if s.dashFuncsContent != "" {
-			dashFuncsFile := filepath.Join(tmpDir, "dashfuncs.go")
-			err = os.WriteFile(dashFuncsFile, []byte(s.dashFuncsContent), 0644)
-			require.NoError(t, err)
-		}
-
-		if s.inferFuncsContent != "" {
-			inferFuncsFile := filepath.Join(tmpDir, "inferfuncs.go")
-			err = os.WriteFile(inferFuncsFile, []byte(s.inferFuncsContent), 0644)
 			require.NoError(t, err)
 		}
 
@@ -73,26 +57,6 @@ func TestUnitApisgenGrouping(t *testing.T) {
 				require.Contains(t, funcsStr, want)
 			}
 			require.NotContains(t, funcsStr, "func (a *RelevanceFuncs) ProductRelevanceFashionFbtV1")
-		}
-
-		if s.dashFuncsContent != "" {
-			dashGenerated, err := os.ReadFile(filepath.Join(tmpDir, "dashfuncs.donotedit.go"))
-			require.NoError(t, err)
-			dashStr := string(dashGenerated)
-
-			for _, want := range s.wantInDashFuncs {
-				require.Contains(t, dashStr, want)
-			}
-		}
-
-		if s.inferFuncsContent != "" {
-			inferGenerated, err := os.ReadFile(filepath.Join(tmpDir, "inferfuncs.donotedit.go"))
-			require.NoError(t, err)
-			inferStr := string(inferGenerated)
-
-			for _, want := range s.wantInInferFuncs {
-				require.Contains(t, inferStr, want)
-			}
 		}
 	}
 
@@ -146,46 +110,6 @@ type SdkFuncs struct {
 	Invoker   SdkFuncInvokerFunc
 }
 `,
-			dashFuncsContent: `package testapis
-
-import (
-	"context"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/product/relevancefashion/dash/relevancefashiondashfunnel"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/dashfuncz"
-)
-
-type DashFuncInvokerFunc func(ctx context.Context, fn dashfuncz.DashFunc) (int, error)
-
-type RelevanceDashFuncs struct {
-	relevancefashiondashfunnel.RelevanceFashionDashFunnelV1Id
-	Invoker DashFuncInvokerFunc
-}
-
-type SdkDashFuncs struct {
-	relevance *RelevanceDashFuncs
-	Invoker   DashFuncInvokerFunc
-}
-`,
-			inferFuncsContent: `package testapis
-
-import (
-	"context"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/product/relevancefashion/infer/relevancefashioninferfbt"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/inferfuncz"
-)
-
-type InferFuncInvokerFunc func(ctx context.Context, fn inferfuncz.InferFunc) (int, error)
-
-type RelevanceInferFuncs struct {
-	relevancefashioninferfbt.RelevanceFashionInferFbtV1Id
-	Invoker InferFuncInvokerFunc
-}
-
-type SdkInferFuncs struct {
-	relevance *RelevanceInferFuncs
-	Invoker   InferFuncInvokerFunc
-}
-`,
 			wantInApis: []string{
 				"func (a *UserApis) AuthMe(ctx context.Context, api *userapiauthme.Api) (int, error)",
 				"func (a *DatasetApis) ListDatasets(ctx context.Context, api *dszapidatasetlist.Api) (int, error)",
@@ -209,26 +133,6 @@ type SdkInferFuncs struct {
 				"func (a *RelevanceFuncs) Samples() RelevanceFuncSamples",
 				"func (s *SdkFuncs) Samples() FuncSamples",
 				"func (s *SdkFuncs) List() []sdkfuncz.Func",
-			},
-			wantInDashFuncs: []string{
-				"func (a *RelevanceDashFuncs) FashionDashFunnelV1(ctx context.Context, fn *relevancefashiondashfunnel.Func) (int, error)",
-				"func (s *SdkDashFuncs) Relevance() *RelevanceDashFuncs",
-				"func NewDashFuncs(invoker DashFuncInvokerFunc) *SdkDashFuncs",
-				"func (a *SdkDashFuncs) RelevanceFashionDashFunnelV1(ctx context.Context, fn *relevancefashiondashfunnel.Func) (int, error)",
-				"func (a *RelevanceDashFuncs) Funcs() []dashfuncz.DashFunc",
-				"func (a *RelevanceDashFuncs) Samples() RelevanceDashFuncSamples",
-				"func (s *SdkDashFuncs) Samples() SdkDashFuncSamples",
-				"func (s *SdkDashFuncs) List() []dashfuncz.DashFunc",
-			},
-			wantInInferFuncs: []string{
-				"func (a *RelevanceInferFuncs) FashionInferFbtV1(ctx context.Context, fn *relevancefashioninferfbt.Func) (int, error)",
-				"func (s *SdkInferFuncs) Relevance() *RelevanceInferFuncs",
-				"func NewInferFuncs(invoker InferFuncInvokerFunc) *SdkInferFuncs",
-				"func (a *SdkInferFuncs) RelevanceFashionInferFbtV1(ctx context.Context, fn *relevancefashioninferfbt.Func) (int, error)",
-				"func (a *RelevanceInferFuncs) Funcs() []inferfuncz.InferFunc",
-				"func (a *RelevanceInferFuncs) Samples() RelevanceInferFuncSamples",
-				"func (s *SdkInferFuncs) Samples() SdkInferFuncSamples",
-				"func (s *SdkInferFuncs) List() []inferfuncz.InferFunc",
 			},
 		})
 	})

@@ -306,85 +306,19 @@ func GenerateDir(dir string) (string, error) {
 		fmt.Printf("Generated %s\n", filepath.Base(genFile))
 	}
 
-	if genFile, err := generateDashFuncs(dir); err != nil {
-		return "", fmt.Errorf("failed to generate dashfuncs: %w", err)
-	} else if genFile != "" {
-		fmt.Printf("Generated %s\n", filepath.Base(genFile))
-	}
-
-	if genFile, err := generateInferFuncs(dir); err != nil {
-		return "", fmt.Errorf("failed to generate inferfuncs: %w", err)
-	} else if genFile != "" {
-		fmt.Printf("Generated %s\n", filepath.Base(genFile))
-	}
-
 	return outFile, nil
 }
 
-type domainFuncConfig struct {
-	sourceFile   string
-	outFile      string
-	structSuffix string
-	contractPkg  string
-	contractType string
-	invokerType  string
-	rootStruct   string
-	rootSamples  string
-	rootCtor     string
-}
-
 func generateSdkFuncs(dir string) (string, error) {
-	return generateDomainFuncs(dir, domainFuncConfig{
-		sourceFile:   "sdkfuncs.go",
-		outFile:      "sdkfuncs.donotedit.go",
-		structSuffix: "Funcs",
-		contractPkg:  "github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz",
-		contractType: "sdkfuncz.Func",
-		invokerType:  "SdkFuncInvokerFunc",
-		rootStruct:   "SdkFuncs",
-		rootSamples:  "FuncSamples",
-		rootCtor:     "NewFuncs",
-	})
-}
-
-func generateDashFuncs(dir string) (string, error) {
-	return generateDomainFuncs(dir, domainFuncConfig{
-		sourceFile:   "dashfuncs.go",
-		outFile:      "dashfuncs.donotedit.go",
-		structSuffix: "DashFuncs",
-		contractPkg:  "github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/dashfuncz",
-		contractType: "dashfuncz.DashFunc",
-		invokerType:  "DashFuncInvokerFunc",
-		rootStruct:   "SdkDashFuncs",
-		rootSamples:  "SdkDashFuncSamples",
-		rootCtor:     "NewDashFuncs",
-	})
-}
-
-func generateInferFuncs(dir string) (string, error) {
-	return generateDomainFuncs(dir, domainFuncConfig{
-		sourceFile:   "inferfuncs.go",
-		outFile:      "inferfuncs.donotedit.go",
-		structSuffix: "InferFuncs",
-		contractPkg:  "github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/inferfuncz",
-		contractType: "inferfuncz.InferFunc",
-		invokerType:  "InferFuncInvokerFunc",
-		rootStruct:   "SdkInferFuncs",
-		rootSamples:  "SdkInferFuncSamples",
-		rootCtor:     "NewInferFuncs",
-	})
-}
-
-func generateDomainFuncs(dir string, cfg domainFuncConfig) (string, error) {
-	funcsFile := filepath.Join(dir, cfg.sourceFile)
-	if _, err := os.Stat(funcsFile); err != nil {
+	sdkfuncsFile := filepath.Join(dir, "sdkfuncs.go")
+	if _, err := os.Stat(sdkfuncsFile); err != nil {
 		return "", nil
 	}
 
 	fset := token.NewFileSet()
-	node, err := parser.ParseFile(fset, funcsFile, nil, parser.ParseComments)
+	node, err := parser.ParseFile(fset, sdkfuncsFile, nil, parser.ParseComments)
 	if err != nil {
-		return "", fmt.Errorf("failed to parse %s: %w", funcsFile, err)
+		return "", fmt.Errorf("failed to parse %s: %w", sdkfuncsFile, err)
 	}
 
 	importMap := make(map[string]string)
@@ -418,7 +352,7 @@ func generateDomainFuncs(dir string, cfg domainFuncConfig) (string, error) {
 			}
 
 			structName := ts.Name.Name
-			if !strings.HasSuffix(structName, cfg.structSuffix) {
+			if !strings.HasSuffix(structName, "Funcs") {
 				continue
 			}
 
@@ -447,7 +381,7 @@ func generateDomainFuncs(dir string, cfg domainFuncConfig) (string, error) {
 				continue
 			}
 
-			accessor := strings.TrimSuffix(structName, cfg.structSuffix)
+			accessor := strings.TrimSuffix(structName, "Funcs")
 			for i := range entries {
 				entries[i].cleanName = cleanMethodName(accessor, entries[i].methodName)
 			}
@@ -456,14 +390,14 @@ func generateDomainFuncs(dir string, cfg domainFuncConfig) (string, error) {
 				return entries[i].cleanName < entries[j].cleanName
 			})
 
-			if structName == cfg.rootStruct {
+			if structName == "SdkFuncs" {
 				allEntries = append(allEntries, entries...)
 			} else {
 				group := &groupDef{
 					structName:   structName,
 					accessorName: accessor,
 					fieldName:    lowerFirst(accessor),
-					samplesName:  accessor + strings.TrimSuffix(cfg.structSuffix, "s") + "Samples",
+					samplesName:  accessor + "FuncSamples",
 					entries:      entries,
 				}
 				groups = append(groups, group)
@@ -486,8 +420,7 @@ func generateDomainFuncs(dir string, cfg domainFuncConfig) (string, error) {
 
 	neededImports := make(map[string]string)
 	neededImports["context"] = "context"
-	contractPkgBase := filepath.Base(cfg.contractPkg)
-	neededImports[contractPkgBase] = cfg.contractPkg
+	neededImports["sdkfuncz"] = "github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
 	for _, e := range allEntries {
 		if path, ok := importMap[e.pkgAlias]; ok {
 			neededImports[e.pkgAlias] = path
@@ -537,8 +470,8 @@ func generateDomainFuncs(dir string, cfg domainFuncConfig) (string, error) {
 		buf.WriteString("}\n\n")
 
 		// Funcs() method for group
-		buf.WriteString(fmt.Sprintf("func (a *%s) Funcs() []%s {\n", g.structName, cfg.contractType))
-		buf.WriteString(fmt.Sprintf("\treturn []%s{\n", cfg.contractType))
+		buf.WriteString(fmt.Sprintf("func (a *%s) Funcs() []sdkfuncz.Func {\n", g.structName))
+		buf.WriteString("\treturn []sdkfuncz.Func{\n")
 		for _, e := range g.entries {
 			buf.WriteString(fmt.Sprintf("\t\t&%s{},\n", e.apiType))
 		}
@@ -546,20 +479,20 @@ func generateDomainFuncs(dir string, cfg domainFuncConfig) (string, error) {
 		buf.WriteString("}\n\n")
 	}
 
-	// 2. Generate root struct constructor and group accessors if groups exist
+	// 2. Generate SdkFuncs constructor and group accessors if groups exist
 	if len(groups) > 0 {
-		buf.WriteString(fmt.Sprintf("func %s(invoker %s) *%s {\n", cfg.rootCtor, cfg.invokerType, cfg.rootStruct))
-		buf.WriteString(fmt.Sprintf("\treturn &%s{\n", cfg.rootStruct))
+		buf.WriteString("func NewFuncs(invoker SdkFuncInvokerFunc) *SdkFuncs {\n")
+		buf.WriteString("\treturn &SdkFuncs{\n")
 		for _, g := range groups {
 			buf.WriteString(fmt.Sprintf("\t\t%s: &%s{Invoker: invoker, samples: %s{}},\n", g.fieldName, g.structName, g.samplesName))
 		}
 		buf.WriteString("\t\tInvoker: invoker,\n")
-		buf.WriteString(fmt.Sprintf("\t\tsamples: %s{},\n", cfg.rootSamples))
+		buf.WriteString("\t\tsamples: FuncSamples{},\n")
 		buf.WriteString("\t}\n")
 		buf.WriteString("}\n\n")
 
 		for _, g := range groups {
-			buf.WriteString(fmt.Sprintf("func (s *%s) %s() *%s {\n", cfg.rootStruct, g.accessorName, g.structName))
+			buf.WriteString(fmt.Sprintf("func (s *SdkFuncs) %s() *%s {\n", g.accessorName, g.structName))
 			buf.WriteString(fmt.Sprintf("\tif s.%s == nil {\n", g.fieldName))
 			buf.WriteString(fmt.Sprintf("\t\ts.%s = &%s{Invoker: s.Invoker, samples: %s{}}\n", g.fieldName, g.structName, g.samplesName))
 			buf.WriteString(fmt.Sprintf("\t} else if s.%s.Invoker == nil && s.Invoker != nil {\n", g.fieldName))
@@ -569,14 +502,14 @@ func generateDomainFuncs(dir string, cfg domainFuncConfig) (string, error) {
 			buf.WriteString("}\n\n")
 		}
 
-		// rootStruct.Samples() method
-		buf.WriteString(fmt.Sprintf("func (s *%s) Samples() %s {\n", cfg.rootStruct, cfg.rootSamples))
+		// SdkFuncs.Samples() method
+		buf.WriteString("func (s *SdkFuncs) Samples() FuncSamples {\n")
 		buf.WriteString("\treturn s.samples\n")
 		buf.WriteString("}\n\n")
 
-		// rootStruct.List() aggregating groups
-		buf.WriteString(fmt.Sprintf("func (s *%s) List() []%s {\n", cfg.rootStruct, cfg.contractType))
-		buf.WriteString(fmt.Sprintf("\tvar list []%s\n", cfg.contractType))
+		// SdkFuncs.List() aggregating groups
+		buf.WriteString("func (s *SdkFuncs) List() []sdkfuncz.Func {\n")
+		buf.WriteString("\tvar list []sdkfuncz.Func\n")
 		for _, g := range groups {
 			buf.WriteString(fmt.Sprintf("\tif s.%s() != nil {\n", g.accessorName))
 			buf.WriteString(fmt.Sprintf("\t\tlist = append(list, s.%s().Funcs()...)\n", g.accessorName))
@@ -586,26 +519,26 @@ func generateDomainFuncs(dir string, cfg domainFuncConfig) (string, error) {
 		buf.WriteString("}\n\n")
 	}
 
-	// 3. Backward-compatible flat methods on root struct
+	// 3. Backward-compatible flat methods on SdkFuncs
 	for _, g := range groups {
 		for _, e := range g.entries {
-			buf.WriteString(fmt.Sprintf("func (a *%s) %s(ctx context.Context, fn *%s) (int, error) {\n", cfg.rootStruct, e.methodName, e.apiType))
+			buf.WriteString(fmt.Sprintf("func (a *SdkFuncs) %s(ctx context.Context, fn *%s) (int, error) {\n", e.methodName, e.apiType))
 			buf.WriteString(fmt.Sprintf("\treturn a.%s().%s(ctx, fn)\n", g.accessorName, e.cleanName))
 			buf.WriteString("}\n\n")
 		}
 	}
 	if len(groups) == 0 {
 		for _, e := range allEntries {
-			buf.WriteString(fmt.Sprintf("func (a *%s) %s(ctx context.Context, fn *%s) (int, error) {\n", cfg.rootStruct, e.methodName, e.apiType))
+			buf.WriteString(fmt.Sprintf("func (a *SdkFuncs) %s(ctx context.Context, fn *%s) (int, error) {\n", e.methodName, e.apiType))
 			buf.WriteString("\treturn a.Invoker(ctx, fn)\n")
 			buf.WriteString("}\n\n")
 		}
 	}
 
-	// 4. rootSamples struct
-	buf.WriteString(fmt.Sprintf("type %s struct{}\n\n", cfg.rootSamples))
+	// 4. FuncSamples struct
+	buf.WriteString("type FuncSamples struct{}\n\n")
 	for _, e := range allEntries {
-		buf.WriteString(fmt.Sprintf("func (s %s) %s() map[string]any {\n", cfg.rootSamples, e.methodName))
+		buf.WriteString(fmt.Sprintf("func (s FuncSamples) %s() map[string]any {\n", e.methodName))
 		buf.WriteString(fmt.Sprintf("\tres, _ := Sample(&%s{}).(map[string]any)\n", e.apiType))
 		buf.WriteString("\treturn res\n")
 		buf.WriteString("}\n\n")
@@ -613,10 +546,10 @@ func generateDomainFuncs(dir string, cfg domainFuncConfig) (string, error) {
 
 	formatted, err := format.Source(buf.Bytes())
 	if err != nil {
-		return "", fmt.Errorf("failed to format generated %s: %w\nCode:\n%s", cfg.sourceFile, err, buf.String())
+		return "", fmt.Errorf("failed to format generated sdkfuncs: %w\nCode:\n%s", err, buf.String())
 	}
 
-	outFile := filepath.Join(dir, cfg.outFile)
+	outFile := filepath.Join(dir, "sdkfuncs.donotedit.go")
 	if err := os.WriteFile(outFile, formatted, 0644); err != nil {
 		return "", fmt.Errorf("failed to write %s: %w", outFile, err)
 	}
