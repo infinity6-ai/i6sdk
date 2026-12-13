@@ -241,6 +241,78 @@ func TestUnitEventSerialization(t *testing.T) {
 		})
 	})
 
+	t.Run("InferPreSelect event payload", func(t *testing.T) {
+		check(t, testScenario{
+			jsonStr: `{
+				"id": "evt_123",
+				"store_id": "ABC",
+				"session_id": "sess_456",
+				"user_id": "usr_789",
+				"created_at": "2026-10-08T12:00:00Z",
+				"infer_pre_select": {
+					"rec_id": "rec_01",
+					"model_id": "relevance-fashion-fbt",
+					"model_version": "v1",
+					"candidates": [
+						{"sku_id": "sku-1", "score": 0.95}
+					]
+				}
+			}`,
+			event: relevancefashiondataz.Event{
+				ID:        "evt_123",
+				StoreId:   "ABC",
+				SessionId: "sess_456",
+				UserId:    new("usr_789"),
+				CreatedAt: time.Date(2026, 10, 8, 12, 0, 0, 0, time.UTC),
+				InferPreSelect: &relevancefashiondataz.InferPreSelect{
+					RecId:        "rec_01",
+					ModelId:      "relevance-fashion-fbt",
+					ModelVersion: "v1",
+					Candidates: []*relevancefashiondataz.InferCandidate{
+						{SkuId: "sku-1", Score: 0.95},
+					},
+				},
+			},
+		})
+	})
+
+	t.Run("InferPostSelect event payload", func(t *testing.T) {
+		check(t, testScenario{
+			jsonStr: `{
+				"id": "evt_123",
+				"store_id": "ABC",
+				"session_id": "sess_456",
+				"user_id": "usr_789",
+				"created_at": "2026-10-08T12:00:00Z",
+				"infer_post_select": {
+					"rec_id": "rec_01",
+					"model_id": "relevance-fashion-fbt",
+					"model_version": "v1",
+					"selected_skus": [
+						{"sku_id": "sku-1", "score": 0.95}
+					],
+					"unavailable_sku_ids": ["sku-2"]
+				}
+			}`,
+			event: relevancefashiondataz.Event{
+				ID:        "evt_123",
+				StoreId:   "ABC",
+				SessionId: "sess_456",
+				UserId:    new("usr_789"),
+				CreatedAt: time.Date(2026, 10, 8, 12, 0, 0, 0, time.UTC),
+				InferPostSelect: &relevancefashiondataz.InferPostSelect{
+					RecId:        "rec_01",
+					ModelId:      "relevance-fashion-fbt",
+					ModelVersion: "v1",
+					SelectedSkus: []*relevancefashiondataz.InferCandidate{
+						{SkuId: "sku-1", Score: 0.95},
+					},
+					UnavailableSkuIds: []string{"sku-2"},
+				},
+			},
+		})
+	})
+
 	t.Run("Recshow event payload", func(t *testing.T) {
 		check(t, testScenario{
 			jsonStr: `{
@@ -339,6 +411,25 @@ func TestUnitEventSchema(t *testing.T) {
 		require.NotNil(t, s.Object)
 		require.NotEmpty(t, s.Object(true))
 	})
+	t.Run("InferCandidate Schema", func(t *testing.T) {
+		s := (&relevancefashiondataz.InferCandidate{}).Schema()
+		require.NotNil(t, s)
+		require.NotNil(t, s.Object)
+		require.NotEmpty(t, s.Object(true))
+	})
+	t.Run("InferPreSelect Schema", func(t *testing.T) {
+		s := (&relevancefashiondataz.InferPreSelect{}).Schema()
+		require.NotNil(t, s)
+		require.NotNil(t, s.Object)
+		require.NotEmpty(t, s.Object(true))
+	})
+	t.Run("InferPostSelect Schema", func(t *testing.T) {
+		s := (&relevancefashiondataz.InferPostSelect{}).Schema()
+		require.NotNil(t, s)
+		require.NotNil(t, s.Object)
+		require.NotEmpty(t, s.Object(true))
+	})
+
 	t.Run("Event Schema", func(t *testing.T) {
 		s := (&relevancefashiondataz.Event{}).Schema()
 		require.NotNil(t, s)
@@ -539,6 +630,30 @@ func TestUnitEventValidation(t *testing.T) {
 		check(t, testScenario{event: evt})
 	})
 
+	t.Run("Valid event with InferPreSelect only", func(t *testing.T) {
+		evt := validBaseEvent()
+		evt.InferPreSelect = &relevancefashiondataz.InferPreSelect{
+			RecId:   "rec_1",
+			ModelId: "model_a",
+			Candidates: []*relevancefashiondataz.InferCandidate{
+				{SkuId: "sku_1", Score: 0.9},
+			},
+		}
+		check(t, testScenario{event: evt})
+	})
+
+	t.Run("Valid event with InferPostSelect only", func(t *testing.T) {
+		evt := validBaseEvent()
+		evt.InferPostSelect = &relevancefashiondataz.InferPostSelect{
+			RecId:   "rec_1",
+			ModelId: "model_a",
+			SelectedSkus: []*relevancefashiondataz.InferCandidate{
+				{SkuId: "sku_1", Score: 0.9},
+			},
+		}
+		check(t, testScenario{event: evt})
+	})
+
 	t.Run("Invalid: No payload set", func(t *testing.T) {
 		evt := validBaseEvent()
 		check(t, testScenario{
@@ -579,6 +694,34 @@ func TestUnitEventValidation(t *testing.T) {
 		check(t, testScenario{
 			event:  evt,
 			errMsg: "failed to validate id",
+		})
+	})
+
+	t.Run("Invalid: Multiple payloads set (InferPreSelect and InferPostSelect)", func(t *testing.T) {
+		evt := validBaseEvent()
+		evt.InferPreSelect = &relevancefashiondataz.InferPreSelect{
+			RecId:   "rec_1",
+			ModelId: "model_a",
+		}
+		evt.InferPostSelect = &relevancefashiondataz.InferPostSelect{
+			RecId:   "rec_1",
+			ModelId: "model_a",
+		}
+		check(t, testScenario{
+			event:  evt,
+			errMsg: "failed to validate event payload",
+		})
+	})
+
+	t.Run("Invalid: Invalid nested InferPreSelect payload", func(t *testing.T) {
+		evt := validBaseEvent()
+		evt.InferPreSelect = &relevancefashiondataz.InferPreSelect{
+			RecId:   "",
+			ModelId: "model_a",
+		}
+		check(t, testScenario{
+			event:  evt,
+			errMsg: "failed to validate infer_pre_select",
 		})
 	})
 
