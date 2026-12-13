@@ -68,8 +68,8 @@ In `sdkgov2`, we introduce a clean **Retrieve $\to$ Score $\to$ Hydrate $\to$ Bu
    - Binds dynamic parameters as a JSON string.
    - Scans the `ret` JSON column to retrieve tensor input features (e.g. `{"input_1": [...]}`).
 4. **Stage 2 Model Predict**: Invokes the prediction model via `c.predictor.Predict(ctx, dataset, spec.ModelId, spec.Version, partitions, string(inputTensorsJSON))` (remote TensorFlow service via `apitfz` or local engine) using the tensor inputs.
-5. **Stage 3 SQLite Query (`{modelId}-output`)**: Executes on the same open database connection via `sqliteExec(ctx, db, spec.ModelId+"-output", map[string]any{"outputs": outputsJSON, "rec_id": recId})`:
-   - Looks up the named query in `namedqueries` and scans candidate IDs and association scores from the `ret` JSON column.
+5. **Stage 3 SQLite Query (`{modelId}-output`)**: Resolves the candidate limit (from `opts.Limit` or `infernav.GetLimit(refs)`, defaulting to 20 if `<= 0`), and executes on the same open database connection via `sqliteExec(ctx, db, spec.ModelId+"-output", map[string]any{"outputs": outputsJSON, "rec_id": recId, "limit": limit})`:
+   - Looks up the named query in `namedqueries` and scans candidate IDs and association scores from the `ret` JSON column (capped by `limit`).
    - Populates `refs.Raw` directly with zero reflection via `jsonz.Parse(candidatesJSON, refs.Raw)`.
 6. **Stage 4 Callback (Client Business Rules)**: A user-defined or default post-processing function that receives `(Input.Params, Raw)` and returns **`Show`**:
    - Checks real-time inventory and marks missing items as `unavailable_sku_ids`.
@@ -185,7 +185,8 @@ Attaches carousel or campaign-level display metadata:
   "params": {
     "session_id": "sess_88291",
     "user_id": "usr_7712",
-    "skus": [{ "sku_id": "SKU_JACKET_01" }]
+    "skus": [{ "sku_id": "SKU_JACKET_01" }],
+    "limit": 10
   }
 }
 ```
@@ -409,11 +410,19 @@ func (c *Client) Execute(ctx context.Context, fn inferfuncz.InferFunc, opts ...E
 
 ```go
 type ExecuteOptions struct {
+    Limit     int
     Callback  InferCallback
     EventSink EventSink
 }
 
 type ExecuteOption func(*ExecuteOptions)
+
+// WithLimit overrides the maximum number of recommendation candidates to return.
+func WithLimit(limit int) ExecuteOption {
+    return func(o *ExecuteOptions) {
+        o.Limit = limit
+    }
+}
 
 // WithCallback attaches a custom post-processing callback to filter inventory and enrich items.
 func WithCallback(cb InferCallback) ExecuteOption {
@@ -441,7 +450,7 @@ sdkgov2/
 └── infer/
     ├── infer_client.go              # Primary entrypoint: Execute(ctx, fn, opts...) (int, error)
     ├── infer_client_unit_test.go    # E2E pipeline unit test with in-memory SQLite and mock predictor
-    ├── infer_options.go             # Options, DBProvider, ModelPredictor, EventSink
+    ├── infer_options.go             # Options, DBProvider, ModelPredictor, EventSink, WithLimit
     ├── infer_options_unit_test.go
     ├── infer_sqlite.go              # sqliteExec querying namedqueries and scanning ret column (matches dash)
     ├── infer_sqlite_unit_test.go
@@ -449,7 +458,7 @@ sdkgov2/
     ├── infer_telemetry_unit_test.go
     └── internal/
         └── infernav/                # Pure schema extraction via gox/schemaz/navz
-            ├── infernav.go          # GetDataset, GetPartitions, GetParams, GetRaw, GetShow
+            ├── infernav.go          # GetDataset, GetPartitions, GetParams, GetLimit, GetRaw, GetShow
             └── infernav_unit_test.go
 ```
 
