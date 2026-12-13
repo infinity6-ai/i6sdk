@@ -67,17 +67,20 @@ In `sdkgov2`, we introduce a clean **Retrieve $\to$ Score $\to$ Hydrate $\to$ Bu
    - Scans the `ret` JSON column to retrieve tensor input features (e.g. `{"input_1": [...]}`).
    - *Safety Note (Gap F)*: Unlike `dash` where params were flat primitive strings, `infer` parameters contain nested structs and slices (e.g. `Skus []*Sku`). To prevent nil pointer dereferences on array fields where `child.Field == nil`, `infernav` does not manually reflect on child fields—it uses `jsonz.FormatBytes(navz.Nav(refs.Input, "params"))` to serialize the schema node directly.
 4. **Stage 2 Model Predict**: Invokes the prediction model via `c.predictor.Predict(ctx, dataset, spec.ModelId, spec.Version, partitions, string(inputTensorsJSON))` (remote TensorFlow service via `apitfz` or local engine) using the tensor inputs.
-5. **Stage 3 SQLite Query (`{modelId}-output`)**: Resolves the candidate limit (from `opts.Limit` or `infernav.GetLimit(refs)`, defaulting to 20 if `<= 0`), and executes on the same open database connection via `sqliteExec(ctx, db, spec.ModelId+"-output", outputsJSON, limit)`:
+5. **Stage 3 SQLite Query (`{modelId}-output`) & `rec_id` Generation**:
+   - Resolves the candidate limit (from `opts.Limit` or `infernav.GetLimit(refs)`, defaulting to 20 if `<= 0`), and executes on the same open database connection via `sqliteExec(ctx, db, spec.ModelId+"-output", outputsJSON, limit)`.
    - *Positional Parameter Binding*: In SQLite model bundles, `{modelId}-output` queries use positional placeholders (`WHERE ?1 IS NOT NULL AND ?2 > 0`), where `?1` binds to the model outputs JSON string, and `?2` binds to `limit`.
    - Looks up the named query in `namedqueries` and scans candidate IDs and association scores from the `ret` JSON column (capped by `limit`).
-   - Populates `refs.PreSelect` directly with zero reflection via `jsonz.Parse(candidatesJSON, refs.PreSelect)`.
+   - *Generating `rec_id`*: Immediately upon candidate retrieval, `infer.Client` generates a unique recommendation batch ID (`recId := uuid.NewString()`). This `recId` serves as the universal correlation key across all subsequent stages.
+   - Populates `refs.PreSelect` (including `rec_id`) directly with zero reflection via `jsonz.Parse(candidatesJSON, refs.PreSelect)`.
 6. **Stage 4 Callback (Client Business Rules)**: A user-defined or default post-processing function that receives `(Input.Params, PreSelect)` and returns **`PostSelect`**:
    - Checks real-time inventory and marks missing items as `unavailable_sku_ids`.
    - Filters out items already present in the shopper's active cart.
    - Attaches item-level and showcase-level presentation metadata (`enrich`).
+   - Attaches the batch `rec_id` to `PostSelect`.
 7. **Stage 5 Telemetry & Output Packaging**:
-   - Emits an `InferPreSelect` telemetry event using `PreSelect`.
-   - Emits an `InferPostSelect` telemetry event using `PostSelect` (natively mapped to a telemetry struct without `enrich`).
+   - Emits an `InferPreSelect` telemetry event containing `rec_id` and `PreSelect` candidate scores.
+   - Emits an `InferPostSelect` telemetry event containing the same `rec_id` and `PostSelect` displayed items.
    - Populates the canonical response envelope in `fn.Resp.Output` containing `rec_id` and `post_select` via `jsonz.Parse`.
 
 ---
