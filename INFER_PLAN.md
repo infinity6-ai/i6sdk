@@ -63,10 +63,11 @@ In `sdkgov2`, we introduce a clean **Retrieve $\to$ Score $\to$ Hydrate $\to$ Bu
    - In `sdkgov2/dash`, analytical queries run against Lake tables (`Table`, e.g. `results.relevance-fashion-store-dash`).
    - In `sdkgov2/infer`, the SQLite bundle is an ML model artifact (`sqlite.bin`) generated during training and registered under `ModelId` (e.g. `relevance-fashion-fbt`). Thus, `infer` is keyed by `ModelId` rather than `Table`.
    - The connection is opened once via `c.dbProvider.GetDB(ctx, dataset, spec.ModelId, partitions)`. It executes both Stage 1 and Stage 3 queries on the same connection, and closes when finished (`defer conn.Close()`) to isolate resources across model bundles.
-3. **Stage 1 SQLite Query (`{modelId}-input`)**: Executes via `sqliteExec(ctx, db, spec.ModelId+"-input", params)`. Following the exact same mechanism as `sdkgov2/dash`:
+3. **Stage 1 SQLite Query (`{modelId}-input`)**: Extracts query parameters safely via `infernav.GetParamsJSON(refs)` and executes via `sqliteExec(ctx, db, spec.ModelId+"-input", paramsJSON)`. Following the exact same mechanism as `sdkgov2/dash`:
    - Looks up the SQL query in `namedqueries`: `SELECT query FROM namedqueries WHERE name = ?`
    - Binds dynamic parameters as a JSON string.
    - Scans the `ret` JSON column to retrieve tensor input features (e.g. `{"input_1": [...]}`).
+   - *Safety Note (Gap F)*: Unlike `dash` where params were flat primitive strings, `infer` parameters contain nested structs and slices (e.g. `Skus []*Sku`). To prevent nil pointer dereferences on array fields where `child.Field == nil`, `infernav` does not manually reflect on child fields—it uses `jsonz.FormatBytes(navz.Nav(refs.Input, "params"))` to serialize the schema node directly.
 4. **Stage 2 Model Predict**: Invokes the prediction model via `c.predictor.Predict(ctx, dataset, spec.ModelId, spec.Version, partitions, string(inputTensorsJSON))` (remote TensorFlow service via `apitfz` or local engine) using the tensor inputs.
 5. **Stage 3 SQLite Query (`{modelId}-output`)**: Resolves the candidate limit (from `opts.Limit` or `infernav.GetLimit(refs)`, defaulting to 20 if `<= 0`), and executes on the same open database connection via `sqliteExec(ctx, db, spec.ModelId+"-output", map[string]any{"outputs": outputsJSON, "rec_id": recId, "limit": limit})`:
    - Looks up the named query in `namedqueries` and scans candidate IDs and association scores from the `ret` JSON column (capped by `limit`).
@@ -512,7 +513,7 @@ sdkgov2/
     ├── infer_telemetry_unit_test.go
     └── internal/
         └── infernav/                # Pure schema extraction via gox/schemaz/navz
-            ├── infernav.go          # GetDataset, GetPartitions, GetParams, GetLimit, GetPreSelect, GetPostSelect
+            ├── infernav.go          # GetDataset, GetPartitions, GetParamsJSON, GetLimit, GetPreSelect, GetPostSelect
             └── infernav_unit_test.go
 ```
 
