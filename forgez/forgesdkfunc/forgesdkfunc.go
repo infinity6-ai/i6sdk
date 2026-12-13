@@ -11,6 +11,7 @@ import (
 	"github.com/infinity6-ai/gox/schemaz/schemaz"
 	"github.com/infinity6-ai/gox/schemaz/typeastz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/dashfuncz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/inferfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
 )
 
@@ -20,7 +21,9 @@ type Req struct {
 }
 
 type Resp struct {
-	Output typeastz.Typedef `json:"output"`
+	PreSelect  typeastz.Typedef `json:"pre_select,omitempty"`
+	PostSelect typeastz.Typedef `json:"post_select,omitempty"`
+	Output     typeastz.Typedef `json:"output"`
 }
 
 type SdkFunc struct {
@@ -176,6 +179,72 @@ func (p *Parser) ParseDashFuncs(ctx context.Context, funcs []dashfuncz.DashFunc)
 	}
 	for idx, fn := range funcs {
 		parsed := p.ParseDashFunc(ctx, fn)
+		ret.Typedefs.Merge(parsed.Typedefs)
+		ret.SdkFuncs[idx] = parsed
+	}
+	return &ret
+}
+
+func (p *Parser) ParseInferFunc(ctx context.Context, fn inferfuncz.InferFunc) *SdkFunc {
+	refs := fn.InferDataRefs()
+	spec := fn.InferSpec()
+
+	funcId := ""
+	if spec.ModelId != "" {
+		funcId = "sdkFunc" + camelz.P(spec.ModelId).P()
+	}
+
+	ret := &SdkFunc{
+		Spec: SdkFuncSpec{
+			Id:       spec.ModelId,
+			CamelId:  funcId,
+			Version:  spec.Version,
+			Typ:      sdkfuncz.TypClientInfer,
+			EventApi: spec.EventApi,
+		},
+	}
+
+	xxx := typeastz.BasicTypes()
+	ret.Typedefs.ExtractFrom(xxx)
+
+	if refs != nil {
+		validateDataRef(refs.Input, "Input")
+		validateDataRef(refs.Partitions, "Partitions")
+		validateDataRef(refs.PreSelect, "PreSelect")
+		validateDataRef(refs.PostSelect, "PostSelect")
+		validateDataRef(refs.Output, "Output")
+
+		parseRefsV2 := func(out *typeastz.Typedef, suffix string, s *schemaz.Schema) {
+			if s == nil {
+				return
+			}
+			fieldName := ret.Spec.CamelId + strings.ToUpper(suffix[0:1]) + suffix[1:]
+			td, tdfs := p.schemaParser.ParseSchema(ctx, fieldName, s)
+			checker.Equal("object", td.Head.Typ, "must be object")
+			out.Properties = &typeastz.Tuples{}
+			out.Head = &typeastz.Tuple{Typ: fieldName, JsonTyp: typeastz.JsonTypObject, Name: suffix}
+			td.Head.Summary = fmt.Sprintf("%s %s", ret.Spec.CamelId, suffix)
+			ret.Typedefs.ExtractFrom(tdfs)
+			ret.Typedefs.Add(td)
+		}
+
+		parseRefsV2(&ret.Req.Input, "input", refs.Input)
+		parseRefsV2(&ret.Req.Partitions, "partitions", refs.Partitions)
+		parseRefsV2(&ret.Resp.PreSelect, "pre_select", refs.PreSelect)
+		parseRefsV2(&ret.Resp.PostSelect, "post_select", refs.PostSelect)
+		parseRefsV2(&ret.Resp.Output, "output", refs.Output)
+	}
+
+	return ret
+}
+
+func (p *Parser) ParseInferFuncs(ctx context.Context, funcs []inferfuncz.InferFunc) *SdkFuncs {
+	ret := SdkFuncs{
+		SdkFuncs: make([]*SdkFunc, len(funcs)),
+		Typedefs: typeastz.NewTypedefs(nil),
+	}
+	for idx, fn := range funcs {
+		parsed := p.ParseInferFunc(ctx, fn)
 		ret.Typedefs.Merge(parsed.Typedefs)
 		ret.SdkFuncs[idx] = parsed
 	}
