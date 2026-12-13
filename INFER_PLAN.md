@@ -287,26 +287,40 @@ Because `PreSelect` and `PostSelect` are preserved separately:
 
 ## 6. Telemetry Specification (`relevancefashiondataz.Event`)
 
-### 6.1 Extending `Event` with `InferPreSelect` and `InferPostSelect`
+### 6.1 Modernizing `Event` with `Partitions`, `Params`, and Inference Payloads
 
-Rather than introducing a separate `EventV2` table and triggering complex migration overhead in BigQuery and `apiingestz`, we extend the existing `relevancefashiondataz.Event` with modern typed payloads: `InferPreSelect` and `InferPostSelect`.
+Rather than maintaining flat, fragmented identity fields, `relevancefashiondataz.Event` adopts modern `Partitions` and `Params` sub-structs that match the `Func.Req` schema structure 1:1. 
 
-*Task note: We will add `InferPreSelect` and `InferPostSelect` to `sdkcorez/tabledataz/relevancefashiondataz/relevancefashiondataz_event.go` and update `Event.Validate()` so that `InferPreSelect` and `InferPostSelect` satisfy the single-payload check alongside existing event types.*
-
-The legacy stringified fields `Recraw` and `Recshow` remain for backward compatibility and will be gradually phased out.
+The legacy top-level fields `StoreId`, `SessionId`, and `UserId` remain alongside them temporarily during the transition and will be dropped before release without requiring any masking or sync gymnastics in `Validate()`.
 
 ```go
+type EventPartitions struct {
+    StoreId string  `json:"store_id" bigquery:"store_id"`
+    Version *string `json:"version,omitempty" bigquery:"version,nullable"`
+}
+
+type EventParams struct {
+    SessionId string  `json:"session_id,omitempty" bigquery:"session_id,nullable"`
+    UserId    *string `json:"user_id,omitempty" bigquery:"user_id,nullable"`
+}
+
 type Event struct {
     tabledataz.UnimplementedTableData `json:"-"`
 
     ID         string     `json:"id" bigquery:"id"`
     Dataset    *string    `json:"dataset" bigquery:"dataset"`
-    StoreId    string     `json:"store_id" bigquery:"store_id"`
-    SessionId  string     `json:"session_id" bigquery:"session_id"`
-    DisplayId  *string    `json:"display_id" bigquery:"display_id"`
-    UserId     *string    `json:"user_id" bigquery:"user_id"`
     CreatedAt  time.Time  `json:"created_at" bigquery:"created_at"`
     IngestedAt string     `json:"ingested_at" bigquery:"ingested_at"`
+
+    // Modern envelopes matching Func.Req:
+    Partitions *EventPartitions `json:"partitions,omitempty" bigquery:"partitions,nullable"`
+    Params     *EventParams     `json:"params,omitempty" bigquery:"params,nullable"`
+
+    // Legacy fields (kept temporarily for transition; to be dropped with v1):
+    StoreId   string  `json:"store_id,omitempty" bigquery:"store_id,nullable"`
+    SessionId string  `json:"session_id,omitempty" bigquery:"session_id,nullable"`
+    UserId    *string `json:"user_id,omitempty" bigquery:"user_id,nullable"`
+    DisplayId *string `json:"display_id,omitempty" bigquery:"display_id,nullable"`
 
     // Standard user interactions:
     Click          *Click          `json:"click,omitempty" bigquery:"click,nullable"`
@@ -382,49 +396,49 @@ WHERE r.infer_pre_select IS NOT NULL AND s.infer_post_select IS NOT NULL;
 
 ### 6.4 Domain-Agnostic Client vs Domain-Specific Telemetry (Gap E)
 
-`sdkgov2/infer` is a **generic, domain-agnostic recommendation orchestrator**. It must **NEVER directly import `relevancefashiondataz`**, because doing so would tightly couple the generic engine to a single product domain.
+`sdkgov2/infer` is a **generic, domain-agnostic recommendation orchestrator**. It must **NEVER directly import `relevancefashiondataz`**, nor should it know about retail concepts like `SkuId`, `SelectedSkus`, or `StoreId`.
 
-Instead, `sdkgov2/infer` defines its own domain-agnostic telemetry data structures:
+Instead, `sdkgov2/infer` works with `Partitions`, `Params`, `PreSelect`, and `PostSelect` as opaque schema/JSON nodes:
 
 ```go
-type Candidate struct {
-    SkuId string  `json:"sku_id"`
-    Score float64 `json:"score"`
-}
-
-type PreSelectEvent struct {
+// TelemetryEvent carries raw JSON payloads across domain boundaries without hardcoded types.
+type TelemetryEvent struct {
     Dataset      string
-    StoreId      string
-    SessionId    string
-    UserId       string
     ModelId      string
     ModelVersion string
     RecId        string
-    Candidates   []Candidate
-}
-
-type PostSelectEvent struct {
-    Dataset           string
-    StoreId           string
-    SessionId         string
-    UserId            string
-    ModelId           string
-    ModelVersion      string
-    RecId             string
-    SelectedSkus      []Candidate
-    UnavailableSkuIds []string
+    Partitions   string // serialized Partitions JSON
+    Params       string // serialized Params JSON
+    Payload      string // serialized PreSelect or PostSelect JSON
 }
 
 type EventSink interface {
-    EmitPreSelect(ctx context.Context, eventApi string, evt PreSelectEvent) error
-    EmitPostSelect(ctx context.Context, eventApi string, evt PostSelectEvent) error
+    EmitPreSelect(ctx context.Context, eventApi string, evt TelemetryEvent) error
+    EmitPostSelect(ctx context.Context, eventApi string, evt TelemetryEvent) error
 }
 ```
 
 #### How the Wiring Works:
-- **`sdkgov2/infer`**: Extracts `PreSelectEvent` and `PostSelectEvent` generically via `infernav`, and passes them to `c.eventSink.EmitPreSelect(...)` and `c.eventSink.EmitPostSelect(...)`. If `SessionId` or `EventApi` are empty, or if `c.eventSink` is unconfigured, telemetry is cleanly skipped without errors.
-- **`sdkgov2/client` (Domain Adapter)**: When `sdkgov2.NewClient(...)` initializes `infer.Client`, it provides the `EventSink` implementation that maps `PreSelectEvent` $\to$ `relevancefashiondataz.Event{ InferPreSelect: ... }` and `PostSelectEvent` $\to$ `relevancefashiondataz.Event{ InferPostSelect: ... }` and dispatches via `apiingestz.StreamEvent`.
-- **Unit Testing**: Unit tests in `sdkgov2/infer` pass a mock `EventSink` that records emitted events in-memory, with zero network calls and zero coupling to `relevancefashiondataz`.
+- **`sdkgov2/infer`**: Extracts `partitionsJSON`, `paramsJSON`, and the respective `preSelectJSON` / `postSelectJSON` via `infernav`, and passes them to `c.eventSink.EmitPreSelect(...)` and `c.eventSink.EmitPostSelect(...)`. It has zero knowledge of `SkuId` or retail fields. If `EventApi` is empty or if `c.eventSink` is unconfigured, telemetry is cleanly skipped without errors.
+- **`sdkgov2/client` (Domain Adapter)**: When `sdkgov2.NewClient(...)` initializes `infer.Client`, it provides the `EventSink` implementation that unmarshals `Partitions`, `Params`, and `Payload` directly into `relevancefashiondataz.Event`:
+  ```go
+  event := &relevancefashiondataz.Event{
+      ID:        uuid.NewString(),
+      CreatedAt: time.Now().UTC(),
+  }
+  _ = json.Unmarshal([]byte(evt.Partitions), &event.Partitions)
+  _ = json.Unmarshal([]byte(evt.Params),     &event.Params)
+  _ = json.Unmarshal([]byte(evt.Payload),    &event.InferPreSelect) // or InferPostSelect
+
+  // Auto-populate RecId, ModelId, and ModelVersion if not present in payload
+  if event.InferPreSelect != nil {
+      event.InferPreSelect.RecId = evt.RecId
+      event.InferPreSelect.ModelId = evt.ModelId
+      event.InferPreSelect.ModelVersion = evt.ModelVersion
+  }
+  return c.apis.Ingest().StreamEvent(ctx, event)
+  ```
+- **Unit Testing**: Unit tests in `sdkgov2/infer` pass a mock `EventSink` that records emitted `TelemetryEvent` structs in-memory, with zero network calls and zero coupling to `relevancefashiondataz`.
 
 ---
 
@@ -461,8 +475,8 @@ type ModelPredictor interface {
 
 // EventSink abstracts domain-specific telemetry event dispatching.
 type EventSink interface {
-    EmitPreSelect(ctx context.Context, eventApi string, evt PreSelectEvent) error
-    EmitPostSelect(ctx context.Context, eventApi string, evt PostSelectEvent) error
+    EmitPreSelect(ctx context.Context, eventApi string, evt TelemetryEvent) error
+    EmitPostSelect(ctx context.Context, eventApi string, evt TelemetryEvent) error
 }
 
 // Options configures the recommendation inference client.
