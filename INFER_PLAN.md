@@ -59,7 +59,10 @@ In `sdkgov2`, we introduce a clean **Retrieve $\to$ Score $\to$ Hydrate $\to$ Bu
 
 ### Pipeline Breakdown
 1. **Input & Partitions**: Provides the request parameters (`user_id`, `session_id`, target items, filters) and partition filters (`store_id`, `version`) extracted cleanly via `infernav`.
-2. **Open SQLite Connection**: The SQLite bundle for the target model and partitions is resolved and opened via `c.dbProvider.GetDB(ctx, dataset, modelTable, partitions)` (matching `sdkgov2/dash`). The connection is opened once for the inference execution, runs both queries, and closes when finished (`defer conn.Close()`) to isolate resources across model bundles.
+2. **Open SQLite Connection (`ModelId` vs `Table`)**:
+   - In `sdkgov2/dash`, analytical queries run against Lake tables (`Table`, e.g. `results.relevance-fashion-store-dash`).
+   - In `sdkgov2/infer`, the SQLite bundle is an ML model artifact (`sqlite.bin`) generated during training and registered under `ModelId` (e.g. `relevance-fashion-fbt`). Thus, `infer` is keyed by `ModelId` rather than `Table`.
+   - The connection is opened once via `c.dbProvider.GetDB(ctx, dataset, spec.ModelId, partitions)`. It executes both Stage 1 and Stage 3 queries on the same connection, and closes when finished (`defer conn.Close()`) to isolate resources across model bundles.
 3. **Stage 1 SQLite Query (`{modelId}-input`)**: Executes via `sqliteExec(ctx, db, spec.ModelId+"-input", params)`. Following the exact same mechanism as `sdkgov2/dash`:
    - Looks up the SQL query in `namedqueries`: `SELECT query FROM namedqueries WHERE name = ?`
    - Binds dynamic parameters as a JSON string.
@@ -353,14 +356,14 @@ import (
 
 // DBProvider resolves and opens a SQLite database connection for model feature and candidate lookups.
 type DBProvider interface {
-    GetDB(ctx context.Context, dataset, table string, partitions map[string]string) (*sql.DB, error)
+    GetDB(ctx context.Context, dataset, modelId string, partitions map[string]string) (*sql.DB, error)
 }
 
 // DBProviderFunc is an adapter allowing functions to act as DBProvider.
-type DBProviderFunc func(ctx context.Context, dataset, table string, partitions map[string]string) (*sql.DB, error)
+type DBProviderFunc func(ctx context.Context, dataset, modelId string, partitions map[string]string) (*sql.DB, error)
 
-func (f DBProviderFunc) GetDB(ctx context.Context, dataset, table string, partitions map[string]string) (*sql.DB, error) {
-    return f(ctx, dataset, table, partitions)
+func (f DBProviderFunc) GetDB(ctx context.Context, dataset, modelId string, partitions map[string]string) (*sql.DB, error) {
+    return f(ctx, dataset, modelId, partitions)
 }
 
 // ModelPredictor abstracts model inference (remote apitfz.TfModelPredict or local engine).
