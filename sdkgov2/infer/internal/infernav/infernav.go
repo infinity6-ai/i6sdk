@@ -1,33 +1,12 @@
 package infernav
 
 import (
-	"encoding/json"
-
 	"github.com/infinity6-ai/gox/commonz/jsonz"
 	"github.com/infinity6-ai/gox/schemaz/navz"
 	"github.com/infinity6-ai/gox/schemaz/schemaz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/inferfuncz"
 )
-
-// Candidate represents a domain-agnostic recommendation candidate item.
-type Candidate struct {
-	SkuId string  `json:"sku_id"`
-	Score float64 `json:"score"`
-}
-
-// PreSelectInfo encapsulates extracted candidate predictions prior to business selection.
-type PreSelectInfo struct {
-	RecId      string      `json:"rec_id"`
-	Candidates []Candidate `json:"candidates"`
-}
-
-// PostSelectInfo encapsulates surviving items and stockouts post selection (without enrich).
-type PostSelectInfo struct {
-	RecId             string      `json:"rec_id"`
-	SelectedSkus      []Candidate `json:"selected_skus"`
-	UnavailableSkuIds []string    `json:"unavailable_sku_ids"`
-}
 
 // GetDataset retrieves the lakedsz.Dataset from an inference function's schema data refs.
 func GetDataset(refs *inferfuncz.InferDataRefs) lakedsz.Dataset {
@@ -52,7 +31,7 @@ func GetPartitions(refs *inferfuncz.InferDataRefs) map[string]string {
 	return res
 }
 
-// GetParamsJSON formats dynamic parameter arguments directly to JSON string using jsonz.FormatBytes.
+// GetParamsJSON formats dynamic parameter arguments directly to JSON string using jsonz.MustFormat.
 func GetParamsJSON(refs *inferfuncz.InferDataRefs) string {
 	s := navz.Nav(refs.Input, "params")
 	if s == nil {
@@ -83,26 +62,4 @@ func GetUserId(refs *inferfuncz.InferDataRefs) string {
 // SetRecId assigns the recommendation batch rec_id to a schema node.
 func SetRecId(s *schemaz.Schema, recId string) {
 	navz.SetField(s, recId, "rec_id")
-}
-
-// GetPreSelect extracts candidate scores and rec_id from the PreSelect schema.
-func GetPreSelect(refs *inferfuncz.InferDataRefs) PreSelectInfo {
-	var info PreSelectInfo
-	raw := jsonz.MustFormat(refs.PreSelect).Bytes()
-	if len(raw) == 0 {
-		return info
-	}
-	_ = json.Unmarshal(raw, &info)
-	return info
-}
-
-// GetPostSelect extracts selected SKUs and unavailable SKU IDs from the PostSelect schema.
-func GetPostSelect(refs *inferfuncz.InferDataRefs) PostSelectInfo {
-	var info PostSelectInfo
-	raw := jsonz.MustFormat(refs.PostSelect).Bytes()
-	if len(raw) == 0 {
-		return info
-	}
-	_ = json.Unmarshal(raw, &info)
-	return info
 }

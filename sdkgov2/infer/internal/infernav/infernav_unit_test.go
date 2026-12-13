@@ -31,34 +31,11 @@ type testReqPartitions struct {
 	Version string `json:"version,omitempty"`
 }
 
-type testCandidate struct {
-	SkuId string  `json:"sku_id"`
-	Score float64 `json:"score"`
-}
-
-type testPreSelect struct {
-	RecId      string           `json:"rec_id"`
-	Candidates []*testCandidate `json:"candidates"`
-}
-
-type testPostSelectSku struct {
-	SkuId  string  `json:"sku_id"`
-	Score  float64 `json:"score"`
-	Enrich any     `json:"enrich,omitempty"`
-}
-
-type testPostSelect struct {
-	SelectedSkus      []*testPostSelectSku `json:"selected_skus,omitempty"`
-	UnavailableSkuIds []string             `json:"unavailable_sku_ids,omitempty"`
-	Enrich            any                  `json:"enrich,omitempty"`
-}
-
 type testFunc struct {
 	inferfuncz.UnimplementedInferFunc
 	input      *testReqInput
 	partitions *testReqPartitions
-	preSelect  *testPreSelect
-	postSelect *testPostSelect
+	recId      string
 }
 
 func (f *testFunc) InferDataRefs() *inferfuncz.InferDataRefs {
@@ -120,65 +97,7 @@ func (f *testFunc) InferDataRefs() *inferfuncz.InferDataRefs {
 			Object: func(read bool) map[string]*schemaz.Schema {
 				return map[string]*schemaz.Schema{
 					"rec_id": {
-						Field: func() any { return &f.preSelect.RecId },
-					},
-					"candidates": {
-						Array: schemaz.NewArray(schemaz.ArrayOptions[[]*testCandidate, *testCandidate]{
-							Slice: func() *[]*testCandidate { return &f.preSelect.Candidates },
-							NewElement: func(idx int) *testCandidate { return &testCandidate{} },
-							Get: func(idx int, element **testCandidate) *schemaz.Schema {
-								return &schemaz.Schema{
-									Object: func(_ bool) map[string]*schemaz.Schema {
-										return map[string]*schemaz.Schema{
-											"sku_id": {
-												Field: func() any { return &(*element).SkuId },
-											},
-											"score": {
-												Field: func() any { return &(*element).Score },
-											},
-										}
-									},
-								}
-							},
-						}),
-					},
-				}
-			},
-		},
-		PostSelect: &schemaz.Schema{
-			Object: func(read bool) map[string]*schemaz.Schema {
-				return map[string]*schemaz.Schema{
-					"rec_id": {
-						Field: func() any { return &f.preSelect.RecId },
-					},
-					"selected_skus": {
-						Array: schemaz.NewArray(schemaz.ArrayOptions[[]*testPostSelectSku, *testPostSelectSku]{
-							Slice: func() *[]*testPostSelectSku { return &f.postSelect.SelectedSkus },
-							NewElement: func(idx int) *testPostSelectSku { return &testPostSelectSku{} },
-							Get: func(idx int, element **testPostSelectSku) *schemaz.Schema {
-								return &schemaz.Schema{
-									Object: func(_ bool) map[string]*schemaz.Schema {
-										return map[string]*schemaz.Schema{
-											"sku_id": {
-												Field: func() any { return &(*element).SkuId },
-											},
-											"score": {
-												Field: func() any { return &(*element).Score },
-											},
-											"enrich": {
-												Field: func() any { return &(*element).Enrich },
-											},
-										}
-									},
-								}
-							},
-						}),
-					},
-					"unavailable_sku_ids": {
-						Field: func() any { return &f.postSelect.UnavailableSkuIds },
-					},
-					"enrich": {
-						Field: func() any { return &f.postSelect.Enrich },
+						Field: func() any { return &f.recId },
 					},
 				}
 			},
@@ -206,29 +125,7 @@ func TestUnitInferNavExtractors(t *testing.T) {
 			StoreId: "store_soho",
 			Version: "v1",
 		},
-		preSelect: &testPreSelect{
-			RecId: "rec_alpha",
-			Candidates: []*testCandidate{
-				{SkuId: "sku_c1", Score: 0.98},
-				{SkuId: "sku_c2", Score: 0.89},
-			},
-		},
-		postSelect: &testPostSelect{
-			SelectedSkus: []*testPostSelectSku{
-				{
-					SkuId: "sku_c1",
-					Score: 0.98,
-					Enrich: map[string]any{
-						"title": "Jeans",
-						"price": 49.99,
-					},
-				},
-			},
-			UnavailableSkuIds: []string{"sku_c2"},
-			Enrich: map[string]any{
-				"headline": "Special Picks",
-			},
-		},
+		recId: "rec_alpha",
 	}
 
 	refs := fn.InferDataRefs()
@@ -269,24 +166,7 @@ func TestUnitInferNavExtractors(t *testing.T) {
 
 	t.Run("SetRecId assigns rec_id to schema", func(t *testing.T) {
 		infernav.SetRecId(refs.PreSelect, "rec_updated")
-		pre := infernav.GetPreSelect(refs)
-		require.Equal(t, "rec_updated", pre.RecId)
+		require.Equal(t, "rec_updated", fn.recId)
 		infernav.SetRecId(refs.PreSelect, "rec_alpha") // restore
-	})
-
-	t.Run("GetPreSelect extracts candidates and rec_id", func(t *testing.T) {
-		pre := infernav.GetPreSelect(refs)
-		require.Equal(t, "rec_alpha", pre.RecId)
-		require.Len(t, pre.Candidates, 2)
-		require.Equal(t, "sku_c1", pre.Candidates[0].SkuId)
-		require.Equal(t, 0.98, pre.Candidates[0].Score)
-	})
-
-	t.Run("GetPostSelect extracts selected skus and unavailables omitting enrich", func(t *testing.T) {
-		post := infernav.GetPostSelect(refs)
-		require.Len(t, post.SelectedSkus, 1)
-		require.Equal(t, "sku_c1", post.SelectedSkus[0].SkuId)
-		require.Equal(t, 0.98, post.SelectedSkus[0].Score)
-		require.Equal(t, []string{"sku_c2"}, post.UnavailableSkuIds)
 	})
 }
