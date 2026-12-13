@@ -1,15 +1,14 @@
 package tasks
 
 import (
-	"fmt"
-	"os"
 	"path/filepath"
 
 	"github.com/infinity6-ai/execllel/execllel"
+	"github.com/infinity6-ai/execllel/shs/shsgo"
 	"github.com/infinity6-ai/i6sdk/_build/internal/comps"
 )
 
-// WorkInit cleanly removes existing go.work files and generates a new go.work containing . and all components.
+// WorkInit initializes or updates go.work containing . and all components, or validates against an active external go.work.
 func WorkInit(r *execllel.Runner, repoDir string, compNames ...string) {
 	if repoDir == "" {
 		repoDir = "."
@@ -18,17 +17,11 @@ func WorkInit(r *execllel.Runner, repoDir string, compNames ...string) {
 		compNames = comps.Names()
 	}
 
-	if err := os.Remove(filepath.Join(repoDir, "go.work")); err != nil && !os.IsNotExist(err) {
-		panic(fmt.Errorf("failed removing go.work: %w", err))
-	}
-	if err := os.Remove(filepath.Join(repoDir, "go.work.sum")); err != nil && !os.IsNotExist(err) {
-		panic(fmt.Errorf("failed removing go.work.sum: %w", err))
-	}
-
-	args := []string{"go", "work", "init", "."}
+	workPath := filepath.Join(repoDir, "go.work")
+	args := []string{"id:work-init", "--work", workPath, "--dir", repoDir, "."}
 	for _, name := range compNames {
 		args = append(args, "./"+name)
 	}
 
-	r.Push(r.Command("id:work-init", args...).WithDir(repoDir).WithEnv("GOWORK=off")).MustWait()
+	shsgo.WorkInit.Cmd(r, args...).MustWait()
 }
