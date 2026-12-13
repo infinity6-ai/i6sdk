@@ -58,17 +58,21 @@ In `sdkgov2`, we introduce a clean **Retrieve $\to$ Score $\to$ Hydrate $\to$ Bu
 ```
 
 ### Pipeline Breakdown
-1. **Input & Partitions**: Provides the request parameters (`user_id`, `session_id`, target items, filters) and partition filters (`store_id`, `version`).
-2. **Open SQLite Connection**: The SQLite bundle for the target model and partitions is resolved and opened via `DBProvider`. Because an application can serve multiple different models or partition databases, opening the database for the inference execution and closing it when both queries complete (`defer conn.Close()`) ensures clean resource isolation without handle leakage.
-3. **First Query (`{model}-input`)**: Executes on the open connection to transform input parameters into tensor inputs and feature vectors.
-4. **Infer (`ModelPredict`)**: Invokes the prediction model via `ModelPredictor` (remote TensorFlow service via `apitfz` or local engine) using the tensor inputs.
-5. **Second Query (`{model}-output`)**: Takes model output logits and queries the same open SQLite bundle for candidate SKU IDs, ratings, and catalog metadata. The result is stored in **`Raw`**.
-6. **Close SQLite Connection**: The database connection is closed after both queries are done.
-7. **Callback (Client Business Rules)**: A user-defined or default post-processing function that receives `(Input.Params, Raw)` and returns **`Show`**:
+1. **Input & Partitions**: Provides the request parameters (`user_id`, `session_id`, target items, filters) and partition filters (`store_id`, `version`) extracted cleanly via `infernav`.
+2. **Open SQLite Connection**: The SQLite bundle for the target model and partitions is resolved and opened via `c.dbProvider.GetDB(ctx, dataset, modelTable, partitions)` (matching `sdkgov2/dash`). The connection is opened once for the inference execution, runs both queries, and closes when finished (`defer conn.Close()`) to isolate resources across model bundles.
+3. **Stage 1 SQLite Query (`{modelId}-input`)**: Executes via `sqliteExec(ctx, db, spec.ModelId+"-input", params)`. Following the exact same mechanism as `sdkgov2/dash`:
+   - Looks up the SQL query in `namedqueries`: `SELECT query FROM namedqueries WHERE name = ?`
+   - Binds dynamic parameters as a JSON string.
+   - Scans the `ret` JSON column to retrieve tensor input features (e.g. `{"input_1": [...]}`).
+4. **Stage 2 Model Predict**: Invokes the prediction model via `c.predictor.Predict(ctx, dataset, spec.ModelId, spec.Version, partitions, string(inputTensorsJSON))` (remote TensorFlow service via `apitfz` or local engine) using the tensor inputs.
+5. **Stage 3 SQLite Query (`{modelId}-output`)**: Executes on the same open database connection via `sqliteExec(ctx, db, spec.ModelId+"-output", map[string]any{"outputs": outputsJSON, "rec_id": recId})`:
+   - Looks up the named query in `namedqueries` and scans candidate IDs and association scores from the `ret` JSON column.
+   - Populates `refs.Raw` directly with zero reflection via `jsonz.Parse(candidatesJSON, refs.Raw)`.
+6. **Stage 4 Callback (Client Business Rules)**: A user-defined or default post-processing function that receives `(Input.Params, Raw)` and returns **`Show`**:
    - Checks real-time inventory and marks missing items as `unavailable_sku_ids`.
    - Filters out items already present in the shopper's active cart.
    - Attaches item-level and showcase-level presentation metadata (`enrich`).
-8. **Telemetry & Output Packaging**:
+7. **Stage 5 Telemetry & Output Packaging**:
    - Emits an `InferRaw` telemetry event using `Raw`.
    - Emits an `InferShow` telemetry event using `Show` (natively mapped to a telemetry struct without `enrich`).
    - Populates the final typed `Resp.Output` containing `Show` and execution metadata.
@@ -433,10 +437,10 @@ This ensures callers who only want raw ML predictions without store inventory fi
 sdkgov2/
 └── infer/
     ├── infer_client.go              # Primary entrypoint: Execute(ctx, fn, opts...) (int, error)
-    ├── infer_client_unit_test.go
+    ├── infer_client_unit_test.go    # E2E pipeline unit test with in-memory SQLite and mock predictor
     ├── infer_options.go             # Options, DBProvider, ModelPredictor, EventSink
     ├── infer_options_unit_test.go
-    ├── infer_sqlite.go              # Open-execute-close SQLite lifecycle for steps 1 & 3
+    ├── infer_sqlite.go              # sqliteExec querying namedqueries and scanning ret column (matches dash)
     ├── infer_sqlite_unit_test.go
     ├── infer_telemetry.go           # Decoupled InferRaw and InferShow event dispatch
     ├── infer_telemetry_unit_test.go
