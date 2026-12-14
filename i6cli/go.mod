@@ -18,7 +18,7 @@ require (
 	github.com/infinity6-ai/i6sdk/apiuserz v0.0.57
 	github.com/infinity6-ai/i6sdk/forgez v0.0.57
 	github.com/infinity6-ai/i6sdk/sdkcorez v0.0.58-0.20261213185416-4cfb50871880
-	github.com/infinity6-ai/i6sdk/sdkgov2 v0.0.0-20261214172314-924d0c8c894a
+	github.com/infinity6-ai/i6sdk/sdkgo v0.0.57
 	github.com/infinity6-ai/i6sdk/sdkspecz v0.0.57
 	github.com/infinity6-ai/i6sdk/versionz v0.0.57
 	github.com/spf13/cobra v1.10.2

@@ -9,7 +9,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
-	"github.com/infinity6-ai/i6sdk/sdkgov2/ingest"
+	"github.com/infinity6-ai/i6sdk/sdkgo/ingest"
 	"github.com/spf13/cobra"
 )
 

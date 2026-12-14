@@ -15,8 +15,8 @@ import (
 	"github.com/infinity6-ai/gox/commonz/urlz"
 	"github.com/infinity6-ai/gox/httpz/httpzclient"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
-	"github.com/infinity6-ai/i6sdk/sdkgov2/client"
-	"github.com/infinity6-ai/i6sdk/sdkgov2/tokens"
+	"github.com/infinity6-ai/i6sdk/sdkgo/client"
+	"github.com/infinity6-ai/i6sdk/sdkgo/tokens"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
 

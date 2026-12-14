@@ -1,7 +1,7 @@
 // Package dashzquery provides legacy untyped analytical SQL query sdkfuncs.
 //
-// Deprecated: dashzquery is deprecated and will be removed. sdkgov2 gets rid of
-// dashzquery in favor of sdkgov2/dash.Client.Run(ctx, opts).
+// Deprecated: dashzquery is deprecated and will be removed. sdkgo gets rid of
+// dashzquery in favor of sdkgo/dash.Client.Run(ctx, opts).
 package dashzquery
 
 import (

@@ -2,7 +2,7 @@
 
 ## 1. Executive Summary & Motivation
 
-Across the Infinity6 SDK ecosystem (`sdkgov2`, `sdkpy`, `sdkweb`), developers currently face multiple overlapping and competing ways to execute the exact same operation:
+Across the Infinity6 SDK ecosystem (`sdkgo`, `sdkpy`, `sdkweb`), developers currently face multiple overlapping and competing ways to execute the exact same operation:
 
 ```
                                   Current API Fragmentation
@@ -30,7 +30,7 @@ Across the Infinity6 SDK ecosystem (`sdkgov2`, `sdkpy`, `sdkweb`), developers cu
 
 Every SDK establishes a single, idiomatic, canonical path for each kind of operation:
 
-| Category | What It Represents | Go (`sdkgov2`) | Python (`sdkpy`) | JS/TS (`sdkweb`) |
+| Category | What It Represents | Go (`sdkgo`) | Python (`sdkpy`) | JS/TS (`sdkweb`) |
 | :--- | :--- | :--- | :--- | :--- |
 | **Domain Operations** | Business workflows (Dashboards, ML models, Recommenders) | Direct `&pkg.Func{}` passed to `cli.Dash().Execute()` or `cli.Infer().Execute()` | `client.<domain>.<method>()` | `client.<domain>.<method>()` |
 | **REST APIs** | Raw service endpoints (Auth, Ingest, Lake control) | `cli.Do(ctx, &api)` | `client.apis.<service>.<endpoint>()` | `client.apis.<service>.<endpoint>()` |
@@ -40,7 +40,7 @@ Every SDK establishes a single, idiomatic, canonical path for each kind of opera
 
 ## 3. Language-by-Language Canonical Specification
 
-### 3.1 Go (`sdkgov2`)
+### 3.1 Go (`sdkgo`)
 
 #### The Canonical Path:
 1. **Dashboards (`cli.Dash().Execute`)**:
@@ -198,7 +198,7 @@ The client unification roadmap has been fully executed across the monorepo:
 
 ### Phase 1: Generator Architecture in `forgez/forgesdk` [COMPLETED]
 1. `SdkModel` populated with flat registries `DashFuncs` and `InferFuncs` alongside domain workflows.
-2. Verified AST extraction against `sdkgov2`.
+2. Verified AST extraction against `sdkgo`.
 
 ### Phase 2: Python Client Unification (`sdkpy`) [COMPLETED]
 1. Root `Sdk` exposes `client.relevance` as a first-class property.

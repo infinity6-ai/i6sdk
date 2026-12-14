@@ -30,7 +30,7 @@ Rather than overloading the legacy generic `sdkfuncz.Func`, we define **domain-n
 - `sdkcorez/sdkfunc/dashfuncz`: Analytical query contract (`DashFunc`).
 - `sdkcorez/sdkfunc/inferfuncz`: 5-stage ML pipeline contract (`InferFunc`, `InferDataRefs`, `InferSpec`).
 
-Legacy `sdkcorez/sdkfuncz` remains untouched to guarantee backward compatibility with v1 while `sdkgov2`, `schemagen`, and modern generators adopt the specialized contracts.
+Legacy `sdkcorez/sdkfuncz` remains untouched to guarantee backward compatibility with v1 while `sdkgo`, `schemagen`, and modern generators adopt the specialized contracts.
 
 ---
 
@@ -84,7 +84,7 @@ type DashFunc interface {
 type UnimplementedDashFunc struct{}
 ```
 
-In `sdkgov2/dash`, execution delegates directly to `Run` via `dashnav`:
+In `sdkgo/dash`, execution delegates directly to `Run` via `dashnav`:
 ```go
 func (c *Client) Execute(ctx context.Context, fn dashfuncz.DashFunc) (int, error) {
     refs := fn.DashDataRefs()
@@ -283,8 +283,8 @@ To ensure continuous CI green builds across the monorepo, we execute the migrati
 │ Phase 1: Foundation & Coexistence [COMPLETED]                   │
 │ - Implement sdkcorez/sdkfunc/dashfuncz/                         │
 │ - Implement sdkcorez/sdkfunc/inferfuncz/                        │
-│ - Implement sdkgov2/infer against inferfuncz.InferFunc          │
-│ - Wire into sdkgov2/client (cli.Infer())                        │
+│ - Implement sdkgo/infer against inferfuncz.InferFunc          │
+│ - Wire into sdkgo/client (cli.Infer())                        │
 │ - Keep sdkfuncz untouched while v2 matures                      │
 └────────────────────────────────┬────────────────────────────────┘
                                  │
@@ -300,8 +300,8 @@ To ensure continuous CI green builds across the monorepo, we execute the migrati
                                  ▼
 ┌─────────────────────────────────────────────────────────────────┐
 │ Phase 3: Generator Splitting & Legacy sdkgo Dropped [COMPLETED] │
-│ - Port downloader and ingest services to sdkgov2                │
-│ - Migrate all i6cli commands to sdkgov2/client                  │
+│ - Port downloader and ingest services to sdkgo                │
+│ - Migrate all i6cli commands to sdkgo/client                  │
 │ - Delete legacy sdkgo (v1) and remove from go.work              │
 │ - Retire Go nested entrypoint generators in apisgen.go          │
 └────────────────────────────────┬────────────────────────────────┘
@@ -320,8 +320,8 @@ To ensure continuous CI green builds across the monorepo, we execute the migrati
 ## 6. Architecture Status & Verification
 
 The domain-specific function refactoring and client unification are fully implemented and verified across the monorepo:
-1. **Go (`sdkgov2`)**: Sole official Go client, completely decoupled from v1 `sdkfuncz`. Built-in SQLite caching via `sdkgov2/downloader` and streaming ingestion via `sdkgov2/ingest`.
+1. **Go (`sdkgo`)**: Sole official Go client, completely decoupled from v1 `sdkfuncz`. Built-in SQLite caching via `sdkgo/downloader` and streaming ingestion via `sdkgo/ingest`.
 2. **JavaScript / TypeScript (`sdkweb`)**: Direct domain workflows on root client (`await client.relevance.fashionFbtV1(...)`) passing 100% of browser unit tests.
 3. **Python (`sdkpy`)**: Direct domain workflows on root client (`client.relevance.fashion_fbt_v1(...)`) passing all 78 test cases.
 4. **Documentation (`sdkdocs` / `forgedoc`)**: Snippets rendered directly against the canonical `client.<domain>.<method>()` syntax.
-5. **CLI (`i6cli`)**: Fully unified on `sdkgov2/client` with zero references to legacy `sdkgo`.
+5. **CLI (`i6cli`)**: Fully unified on `sdkgo/client` with zero references to legacy `sdkgo`.

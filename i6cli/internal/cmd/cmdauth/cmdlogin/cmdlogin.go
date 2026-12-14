@@ -10,7 +10,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapiauthdevicetoken"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
-	"github.com/infinity6-ai/i6sdk/sdkgov2/tokens"
+	"github.com/infinity6-ai/i6sdk/sdkgo/tokens"
 	"github.com/spf13/cobra"
 )
 

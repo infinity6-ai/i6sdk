@@ -20,7 +20,7 @@ i6sdk/
 ├── apitfz/                   # ML Model metadata & prediction APIs
 ├── sdkspecz/                 # Contract specification & registry of all service APIs & flat function registries
 ├── forgez/                   # Multi-language client AST generator, verifier & bundler (forgesdk, forgesdkfunc, forgejs, forgepy)
-├── sdkgov2/                  # Official Go client SDK (v2)
+├── sdkgo/                    # Official Go client SDK
 ├── i6cli/                    # Official cross-platform CLI tool
 ├── sdkweb/                   # Official Web JS/TS client SDK (ES modules & browser bundle via jsDelivr)
 └── sdkpy/                    # Official Python client SDK (Python >= 3.10)
@@ -59,7 +59,7 @@ graph TD
     Forge[forgez] --> Spec
 
     %% Client SDKs & CLI
-    GoSDK[sdkgov2] --> Spec
+    GoSDK[sdkgo] --> Spec
     GoSDK --> Core
     CLI[i6cli] --> GoSDK
     CLI --> Forge
@@ -221,19 +221,19 @@ cd sdkpy && go generate .
 
 ---
 
-## Go SDK (`sdkgov2`)
+## Go SDK (`sdkgo`)
 
 High-performance, concurrency-safe Go client SDK built natively for Go applications and backend microservices:
 
 - **Root `Client`**: Single, unified client instance organizing all platform capabilities into clean, domain-specific functional groups (`sdk.Infer()`, `sdk.Dash()`, `sdk.Ingest()`, `sdk.Tokens()`, `sdk.Auth()`, `sdk.Apis()`, `sdk.Downloader()`).
 - **Direct Package Workflows**: Product functions (e.g. `relevancefashioninferfbt`) are imported and instantiated directly as typed Go structs, with execution delegated to `sdk.Infer().Execute(ctx, fn)` or `sdk.Dash().Execute(ctx, fn)`.
-- **Automatic SQLite Caching**: Transparently downloads and caches versioned SQLite bundles for analytical queries and local ML candidate ranking via `sdkgov2/downloader`.
+- **Automatic SQLite Caching**: Transparently downloads and caches versioned SQLite bundles for analytical queries and local ML candidate ranking via `sdkgo/downloader`.
 - **Pluggable Token Storage**: Pure in-memory caching and persistent WAL-mode SQLite database storage (`tokens.NewMemoryStore()`, `tokens.NewSqliteStore()`).
 - **Zero CGO**: Pure Go implementation using `modernc.org/sqlite` with zero external C dependencies.
 
 ### Test
 ```bash
-./comp.sh sdkgov2 test
+./comp.sh sdkgo test
 ```
 
 ### Quickstart
@@ -246,7 +246,7 @@ import (
 	"log"
 
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapidatasetlist"
-	"github.com/infinity6-ai/i6sdk/sdkgov2/client"
+	"github.com/infinity6-ai/i6sdk/sdkgo/client"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
 
@@ -279,7 +279,7 @@ func main() {
 }
 ```
 
-See [sdkgov2/README.md](sdkgov2/README.md) for detailed capability groups, query options, and token storage.
+See [sdkgo/README.md](sdkgo/README.md) for detailed capability groups, query options, and token storage.
 
 ---
 

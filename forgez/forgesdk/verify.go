@@ -59,7 +59,7 @@ func Verify(ctx context.Context, repoRoots ...string) ([]ConformanceResult, erro
 }
 
 func verifyGoSdk(repoRoot string, model *SdkModel) ConformanceResult {
-	res := ConformanceResult{Language: "Go (sdkgov2)", Passed: true}
+	res := ConformanceResult{Language: "Go (sdkgo)", Passed: true}
 
 	addCheck := func(name string, passed bool, msg string) {
 		if !passed {
@@ -68,10 +68,10 @@ func verifyGoSdk(repoRoot string, model *SdkModel) ConformanceResult {
 		res.Checks = append(res.Checks, CheckResult{Name: name, Passed: passed, Message: msg})
 	}
 
-	clientPath := filepath.Join(repoRoot, "sdkgov2/client/client.go")
+	clientPath := filepath.Join(repoRoot, "sdkgo/client/client.go")
 	clientContent, err := os.ReadFile(clientPath)
 	if err != nil {
-		addCheck("sdkgov2/client/client.go", false, "file missing")
+		addCheck("sdkgo/client/client.go", false, "file missing")
 		return res
 	}
 	clientStr := string(clientContent)

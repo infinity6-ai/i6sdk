@@ -20,7 +20,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/solution"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/grants"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/reqsign"
-	"github.com/infinity6-ai/i6sdk/sdkgov2/tokens"
+	"github.com/infinity6-ai/i6sdk/sdkgo/tokens"
 	"github.com/spf13/cobra"
 )
 
