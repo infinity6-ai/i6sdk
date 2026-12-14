@@ -59,7 +59,7 @@ func Verify(ctx context.Context, repoRoots ...string) ([]ConformanceResult, erro
 }
 
 func verifyGoSdk(repoRoot string, model *SdkModel) ConformanceResult {
-	res := ConformanceResult{Language: "Go (sdkgo)", Passed: true}
+	res := ConformanceResult{Language: "Go (sdkgov2)", Passed: true}
 
 	addCheck := func(name string, passed bool, msg string) {
 		if !passed {
@@ -68,24 +68,22 @@ func verifyGoSdk(repoRoot string, model *SdkModel) ConformanceResult {
 		res.Checks = append(res.Checks, CheckResult{Name: name, Passed: passed, Message: msg})
 	}
 
-	clientPath := filepath.Join(repoRoot, "sdkgo/client/client.go")
+	clientPath := filepath.Join(repoRoot, "sdkgov2/client/client.go")
 	clientContent, err := os.ReadFile(clientPath)
 	if err != nil {
-		addCheck("sdkgo/client/client.go", false, "file missing")
+		addCheck("sdkgov2/client/client.go", false, "file missing")
 		return res
 	}
 	clientStr := string(clientContent)
 
-	addCheck("Sdk struct exists", strings.Contains(clientStr, "type Sdk struct"), "Sdk struct definition in client.go")
-	addCheck("Infer() capability", strings.Contains(clientStr, "func (s *Sdk) Infer()"), "Infer() getter on Sdk")
-	addCheck("Dash() capability", strings.Contains(clientStr, "func (s *Sdk) Dash()"), "Dash() getter on Sdk")
-	addCheck("Ingest() capability", strings.Contains(clientStr, "func (s *Sdk) Ingest()"), "Ingest() getter on Sdk")
-	addCheck("Tokens() capability", strings.Contains(clientStr, "func (s *Sdk) Tokens()"), "Tokens() getter on Sdk")
-	addCheck("Auth() capability", strings.Contains(clientStr, "func (s *Sdk) Auth()"), "Auth() getter on Sdk")
-	addCheck("Relevance() capability", strings.Contains(clientStr, "func (s *Sdk) Relevance()"), "Relevance() getter on Sdk")
-	addCheck("Funcs() capability", strings.Contains(clientStr, "func (s *Sdk) Funcs()"), "Funcs() getter on Sdk")
-	addCheck("Apis() capability", strings.Contains(clientStr, "func (s *Sdk) Apis()"), "Apis() getter on Sdk")
-	addCheck("Zero I6Client aliases", !strings.Contains(clientStr, "type I6Client = Sdk"), "no deprecated I6Client aliases")
+	addCheck("Client struct exists", strings.Contains(clientStr, "type Client struct"), "Client struct definition in client.go")
+	addCheck("Infer() capability", strings.Contains(clientStr, "func (c *Client) Infer()"), "Infer() getter on Client")
+	addCheck("Dash() capability", strings.Contains(clientStr, "func (c *Client) Dash()"), "Dash() getter on Client")
+	addCheck("Ingest() capability", strings.Contains(clientStr, "func (c *Client) Ingest()"), "Ingest() getter on Client")
+	addCheck("Tokens() capability", strings.Contains(clientStr, "func (c *Client) Tokens()"), "Tokens() getter on Client")
+	addCheck("Auth() capability", strings.Contains(clientStr, "func (c *Client) Auth()"), "Auth() getter on Client")
+	addCheck("Apis() capability", strings.Contains(clientStr, "func (c *Client) Apis()"), "Apis() getter on Client")
+	addCheck("Downloader() capability", strings.Contains(clientStr, "func (c *Client) Downloader()"), "Downloader() getter on Client")
 
 	return res
 }

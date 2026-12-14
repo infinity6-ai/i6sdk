@@ -18,7 +18,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/solution"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/grants"
-	"github.com/infinity6-ai/i6sdk/sdkgo/tokens"
+	"github.com/infinity6-ai/i6sdk/sdkgov2/tokens"
 	"github.com/stretchr/testify/require"
 )
 
@@ -140,7 +140,7 @@ func TestUnitCmdKeys(t *testing.T) {
 			DefaultDataset: "ds-keys-test",
 		}, ctx))
 
-		cli, err := cliconfig.NewLegacyClient(profile, ctx)
+		cli, err := cliconfig.NewClient(profile, ctx)
 		require.NoError(t, err)
 
 		err = cli.Tokens().SetUserToken(ctx, &tokens.UserToken{

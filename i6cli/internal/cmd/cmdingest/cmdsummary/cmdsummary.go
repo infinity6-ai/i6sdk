@@ -74,7 +74,7 @@ func New(ctx context.Context) *cobra.Command {
 				}
 			}
 
-			cli, err := cliconfig.NewLegacyClient(profile, c)
+			cli, err := cliconfig.NewClient(profile, c)
 			if err != nil {
 				return err
 			}

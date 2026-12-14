@@ -274,6 +274,14 @@ func (c *Client) Downloader() *downloader.Downloader {
 	return c.downloader
 }
 
+// IngestToken inspects, classifies, and activates a credential token into the client's token manager.
+func (c *Client) IngestToken(ctx context.Context, tokenStr string, opts tokens.IngestOptions) (*tokens.IngestResult, error) {
+	if c.tokens == nil {
+		return nil, fmt.Errorf("client: token manager is not configured")
+	}
+	return c.tokens.IngestToken(ctx, tokenStr, opts)
+}
+
 // NewWithConfig creates a Client initialized with a specific Config struct and optional Option overrides.
 func NewWithConfig(ctx context.Context, cfg config.Config, opts ...Option) (*Client, error) {
 	allOpts := append([]Option{WithConfig(cfg)}, opts...)

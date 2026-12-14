@@ -14,6 +14,7 @@ import (
 )
 
 func TestUnitCmdcli(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
 	ctx := t.Context()
 	rev, err := cliconfig.PropConfigProfile.Set(ctx, "%s", "main")
 	require.NoError(t, err)

@@ -54,6 +54,11 @@ type RunOptions struct {
 	Params any
 }
 
+// Query executes a named SQLite analytical query against the local SQLite bundle.
+func (c *Client) Query(ctx context.Context, opts RunOptions) ([]byte, error) {
+	return c.Run(ctx, opts)
+}
+
 // Run executes a named analytical query directly against the resolved SQLite bundle and returns raw JSON bytes.
 func (c *Client) Run(ctx context.Context, opts RunOptions) ([]byte, error) {
 	if c.dbProvider == nil {

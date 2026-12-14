@@ -1,0 +1,131 @@
+package infer
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"strings"
+
+	"github.com/google/uuid"
+)
+
+// QueryOptions configures dynamic model inference queries.
+type QueryOptions struct {
+	// Dataset is the target dataset name.
+	Dataset string `json:"dataset"`
+	// ModelName is the registered ML model identifier.
+	ModelName string `json:"model_name"`
+	// Partitions filters the query to specific key-value partition values.
+	Partitions map[string]string `json:"partitions,omitempty"`
+	// Params provides dynamic model feature input parameters.
+	Params any `json:"params,omitempty"`
+	// SessionId is the active user session identifier.
+	SessionId string `json:"session_id,omitempty"`
+	// UserId is the active end-user identifier.
+	UserId string `json:"user_id,omitempty"`
+	// EventApi specifies an optional telemetry event API endpoint.
+	EventApi string `json:"event_api,omitempty"`
+	// Limit specifies the maximum number of recommendation candidates.
+	Limit int `json:"limit,omitempty"`
+}
+
+// Run executes the 3-step inference pipeline:
+// Step 1: Pre-select SQLite query '{name}-input' generates candidate tensors.
+// Step 2: Remote predictor evaluates candidate tensors.
+// Step 3: Post-select SQLite query '{name}-output' hydrates and ranks recommendations.
+func (c *Client) Run(ctx context.Context, opts QueryOptions) (map[string]any, error) {
+	if opts.ModelName == "" {
+		return nil, fmt.Errorf("infer: model_name is required")
+	}
+	if opts.Dataset == "" {
+		return nil, fmt.Errorf("infer: dataset is required")
+	}
+	if c.dbProvider == nil {
+		return nil, fmt.Errorf("infer: DBProvider is not configured")
+	}
+	if c.predictor == nil {
+		return nil, fmt.Errorf("infer: ModelPredictor is not configured")
+	}
+
+	limit := opts.Limit
+	if limit <= 0 {
+		limit = 20
+	}
+
+	db, err := c.dbProvider.GetDB(ctx, opts.Dataset, opts.ModelName, opts.Partitions)
+	if err != nil {
+		return nil, fmt.Errorf("infer: failed to resolve sqlite db: %w", err)
+	}
+	defer db.Close()
+
+	// 1. Run Step 1: Input query
+	queryInput := fmt.Sprintf("%s-input", opts.ModelName)
+	paramsBytes, err := json.Marshal(opts.Params)
+	if err != nil {
+		return nil, fmt.Errorf("infer: failed to marshal params: %w", err)
+	}
+
+	inputsBytes, err := sqliteExec(ctx, db, queryInput, string(paramsBytes))
+	if err != nil || len(inputsBytes) == 0 {
+		return nil, fmt.Errorf("infer: input query %q returned no inputs: %w", queryInput, err)
+	}
+
+	// Unmarshal string-encoded "data" arrays if needed
+	var rawTensors map[string]any
+	inputsStr := string(inputsBytes)
+	if err := json.Unmarshal(inputsBytes, &rawTensors); err == nil {
+		modified := false
+		for _, v := range rawTensors {
+			if tMap, ok := v.(map[string]any); ok {
+				if dataStr, ok := tMap["data"].(string); ok && strings.HasPrefix(strings.TrimSpace(dataStr), "[") {
+					var arr []any
+					if err := json.Unmarshal([]byte(dataStr), &arr); err == nil {
+						tMap["data"] = arr
+						modified = true
+					}
+				}
+			}
+		}
+		if modified {
+			if fixedBytes, err := json.Marshal(rawTensors); err == nil {
+				inputsStr = string(fixedBytes)
+			}
+		}
+	}
+
+	// 2. Run Step 2: Prediction
+	predictVersion := ""
+	if opts.Partitions != nil {
+		predictVersion = opts.Partitions["version"]
+	}
+	if predictVersion == "" {
+		return nil, fmt.Errorf("infer: partitions['version'] is required")
+	}
+
+	rawOutputs, err := c.predictor.Predict(ctx, opts.Dataset, opts.ModelName, predictVersion, opts.Partitions, inputsStr)
+	if err != nil {
+		return nil, fmt.Errorf("infer: model prediction failed: %w", err)
+	}
+
+	// 3. Run Step 3: Output query
+	queryOutput := fmt.Sprintf("%s-output", opts.ModelName)
+	rawResult, err := sqliteExec(ctx, db, queryOutput, rawOutputs, limit)
+	if err != nil {
+		return nil, fmt.Errorf("infer: output query %q failed: %w", queryOutput, err)
+	}
+
+	var results map[string]any
+	if len(rawResult) > 0 {
+		if err := json.Unmarshal(rawResult, &results); err != nil {
+			return nil, fmt.Errorf("infer: failed to unmarshal output query results: %w", err)
+		}
+	}
+	if results == nil {
+		results = make(map[string]any)
+	}
+
+	recId := uuid.NewString()
+	results["rec_id"] = recId
+
+	return results, nil
+}

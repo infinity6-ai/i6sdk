@@ -10,7 +10,7 @@ import (
 	"time"
 
 	"github.com/dustin/go-humanize"
-	"github.com/infinity6-ai/i6sdk/sdkgo/ingest"
+	"github.com/infinity6-ai/i6sdk/sdkgov2/ingest"
 	"golang.org/x/term"
 )
 

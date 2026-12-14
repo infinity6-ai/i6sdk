@@ -7,7 +7,7 @@ import (
 
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdauth/cmdstatus"
-	"github.com/infinity6-ai/i6sdk/sdkgo/tokens"
+	"github.com/infinity6-ai/i6sdk/sdkgov2/tokens"
 	"github.com/stretchr/testify/require"
 )
 
@@ -34,7 +34,7 @@ func TestUnitCmdStatus(t *testing.T) {
 		ctx := cliconfig.WithConfigDir(t.Context(), t.TempDir())
 
 		profile := "logged-in-user"
-		cli, err := cliconfig.NewLegacyClient(profile, ctx)
+		cli, err := cliconfig.NewClient(profile, ctx)
 		require.NoError(t, err)
 
 		exp := time.Now().Add(1 * time.Hour).UnixMilli()
@@ -69,7 +69,7 @@ func TestUnitCmdStatus(t *testing.T) {
 		ctx := cliconfig.WithConfigDir(t.Context(), t.TempDir())
 
 		profile := "service-account"
-		cli, err := cliconfig.NewLegacyClient(profile, ctx)
+		cli, err := cliconfig.NewClient(profile, ctx)
 		require.NoError(t, err)
 
 		err = cli.Tokens().SetDatasetRefreshToken(ctx, "fashion-prod", "robot-privkey-123")

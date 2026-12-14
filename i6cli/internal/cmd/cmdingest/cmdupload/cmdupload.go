@@ -16,7 +16,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/ui"
-	"github.com/infinity6-ai/i6sdk/sdkgo/ingest"
+	"github.com/infinity6-ai/i6sdk/sdkgov2/ingest"
 	"github.com/spf13/cobra"
 )
 
@@ -145,7 +145,7 @@ Renders an interactive terminal progress bar to stderr with non-interactive fall
 				return exitcode.Wrap(exitcode.Usage, err)
 			}
 
-			cli, err := cliconfig.NewLegacyClient(profile, c)
+			cli, err := cliconfig.NewClient(profile, c)
 			if err != nil {
 				return err
 			}

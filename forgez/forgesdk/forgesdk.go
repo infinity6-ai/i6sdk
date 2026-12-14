@@ -267,21 +267,24 @@ func (p *Parser) parseApis() []ApiGroupModel {
 
 func (p *Parser) parseEngines() ([]EngineGroupModel, error) {
 	// 1. Dash
-	dashPkg, err := ParsePackageDir(filepath.Join(p.repoRoot, "sdkgo/dash"))
+	dashPkg, err := ParsePackageDir(filepath.Join(p.repoRoot, "sdkgov2/dash"))
 	if err != nil {
-		return nil, fmt.Errorf("failed to parse sdkgo/dash: %w", err)
+		return nil, fmt.Errorf("failed to parse sdkgov2/dash: %w", err)
 	}
 	dashMethods, err := dashPkg.ExtractMethods("Client")
 	if err != nil {
 		return nil, fmt.Errorf("failed to extract dash methods: %w", err)
 	}
-	dashOpts, err := dashPkg.ExtractStruct("QueryOptions")
+	dashOpts, err := dashPkg.ExtractStruct("RunOptions")
 	if err != nil {
-		return nil, fmt.Errorf("failed to extract dash QueryOptions: %w", err)
+		dashOpts, err = dashPkg.ExtractStruct("QueryOptions")
+	}
+	if err != nil {
+		return nil, fmt.Errorf("failed to extract dash options: %w", err)
 	}
 	dashOpts.Name = "DashQueryOptions"
 	for i := range dashMethods {
-		if dashMethods[i].Name == "Query" || dashMethods[i].Name == "QueryRaw" {
+		if dashMethods[i].Name == "Query" || dashMethods[i].Name == "QueryRaw" || dashMethods[i].Name == "Run" {
 			dashMethods[i].Options = dashOpts
 		}
 	}
@@ -291,9 +294,9 @@ func (p *Parser) parseEngines() ([]EngineGroupModel, error) {
 	}
 
 	// 2. Infer
-	inferPkg, err := ParsePackageDir(filepath.Join(p.repoRoot, "sdkgo/infer"))
+	inferPkg, err := ParsePackageDir(filepath.Join(p.repoRoot, "sdkgov2/infer"))
 	if err != nil {
-		return nil, fmt.Errorf("failed to parse sdkgo/infer: %w", err)
+		return nil, fmt.Errorf("failed to parse sdkgov2/infer: %w", err)
 	}
 	inferMethods, err := inferPkg.ExtractMethods("Client")
 	if err != nil {
@@ -315,9 +318,9 @@ func (p *Parser) parseEngines() ([]EngineGroupModel, error) {
 	}
 
 	// 3. Ingest
-	ingestPkg, err := ParsePackageDir(filepath.Join(p.repoRoot, "sdkgo/ingest"))
+	ingestPkg, err := ParsePackageDir(filepath.Join(p.repoRoot, "sdkgov2/ingest"))
 	if err != nil {
-		return nil, fmt.Errorf("failed to parse sdkgo/ingest: %w", err)
+		return nil, fmt.Errorf("failed to parse sdkgov2/ingest: %w", err)
 	}
 	ingestMethods, err := ingestPkg.ExtractMethods("Client")
 	if err != nil {
@@ -339,9 +342,9 @@ func (p *Parser) parseEngines() ([]EngineGroupModel, error) {
 	}
 
 	// 4. Tokens
-	tokensPkg, err := ParsePackageDir(filepath.Join(p.repoRoot, "sdkgo/tokens"))
+	tokensPkg, err := ParsePackageDir(filepath.Join(p.repoRoot, "sdkgov2/tokens"))
 	if err != nil {
-		return nil, fmt.Errorf("failed to parse sdkgo/tokens: %w", err)
+		return nil, fmt.Errorf("failed to parse sdkgov2/tokens: %w", err)
 	}
 	tokensMethods, err := tokensPkg.ExtractMethods("Manager")
 	if err != nil {

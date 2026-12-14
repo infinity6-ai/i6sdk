@@ -245,7 +245,7 @@ import (
 	"log"
 
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapidatasetlist"
-	"github.com/infinity6-ai/i6sdk/sdkgo/client"
+	"github.com/infinity6-ai/i6sdk/sdkgov2/client"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
 

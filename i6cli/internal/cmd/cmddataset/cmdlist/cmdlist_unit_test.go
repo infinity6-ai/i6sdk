@@ -11,7 +11,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmddataset/cmdlist"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/grants"
-	"github.com/infinity6-ai/i6sdk/sdkgo/tokens"
+	"github.com/infinity6-ai/i6sdk/sdkgov2/tokens"
 	"github.com/stretchr/testify/require"
 )
 
@@ -43,7 +43,7 @@ func TestUnitCmdDatasetList(t *testing.T) {
 			DecsuiteUrl: srv.URL,
 		}, ctx))
 
-		cli, err := cliconfig.NewLegacyClient(profile, ctx)
+		cli, err := cliconfig.NewClient(profile, ctx)
 		require.NoError(t, err)
 
 		err = cli.Tokens().SetUserToken(ctx, &tokens.UserToken{

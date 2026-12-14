@@ -10,7 +10,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapiauthdevicetoken"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
-	"github.com/infinity6-ai/i6sdk/sdkgo/tokens"
+	"github.com/infinity6-ai/i6sdk/sdkgov2/tokens"
 	"github.com/spf13/cobra"
 )
 
@@ -42,7 +42,7 @@ login fails to prevent identity and privilege ambiguity.`,
 			profileFlag, _ := cmd.Flags().GetString("profile")
 			profile := cliconfig.ResolveProfile(profileFlag, c)
 
-			cli, err := cliconfig.NewLegacyClient(profile, c)
+			cli, err := cliconfig.NewClient(profile, c)
 			if err != nil {
 				return err
 			}

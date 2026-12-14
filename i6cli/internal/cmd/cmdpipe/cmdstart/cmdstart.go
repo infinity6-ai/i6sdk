@@ -85,7 +85,7 @@ func newStartBatchIngestCmd(ctx context.Context) *cobra.Command {
 				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("invalid table name %q: %w", tableFlag, err))
 			}
 
-			cli, err := cliconfig.NewLegacyClient(profile, c)
+			cli, err := cliconfig.NewClient(profile, c)
 			if err != nil {
 				return err
 			}
@@ -205,7 +205,7 @@ func newStartMainCmd(ctx context.Context) *cobra.Command {
 				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("invalid dataset name %q: %w", targetDataset, err))
 			}
 
-			cli, err := cliconfig.NewLegacyClient(profile, c)
+			cli, err := cliconfig.NewClient(profile, c)
 			if err != nil {
 				return err
 			}

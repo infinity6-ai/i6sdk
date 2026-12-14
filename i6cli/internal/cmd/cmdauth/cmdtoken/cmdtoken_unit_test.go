@@ -47,7 +47,7 @@ func TestUnitCmdToken(t *testing.T) {
 		require.Contains(t, outBuf.String(), "test-fashion")
 
 		// Verify key was saved in profile
-		cli, err := cliconfig.NewLegacyClient(profile, ctx)
+		cli, err := cliconfig.NewClient(profile, ctx)
 		require.NoError(t, err)
 		rkeys, err := cli.Tokens().GetDatasetRefreshTokensMap(ctx)
 		require.NoError(t, err)

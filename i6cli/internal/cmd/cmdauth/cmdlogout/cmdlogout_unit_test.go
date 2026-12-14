@@ -10,7 +10,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapiauthlogout"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdauth/cmdlogout"
-	"github.com/infinity6-ai/i6sdk/sdkgo/tokens"
+	"github.com/infinity6-ai/i6sdk/sdkgov2/tokens"
 	"github.com/stretchr/testify/require"
 )
 
@@ -48,7 +48,7 @@ func TestUnitCmdLogout(t *testing.T) {
 		cfg := &cliconfig.Config{UserzUrl: srv.URL}
 		require.NoError(t, cliconfig.SaveConfig(profile, cfg, ctx))
 
-		cli, err := cliconfig.NewLegacyClient(profile, ctx)
+		cli, err := cliconfig.NewClient(profile, ctx)
 		require.NoError(t, err)
 
 		err = cli.Tokens().SetUserToken(ctx, &tokens.UserToken{
@@ -78,7 +78,7 @@ func TestUnitCmdLogout(t *testing.T) {
 		ctx := cliconfig.WithConfigDir(t.Context(), t.TempDir())
 
 		profile := "robot-profile"
-		cli, err := cliconfig.NewLegacyClient(profile, ctx)
+		cli, err := cliconfig.NewClient(profile, ctx)
 		require.NoError(t, err)
 
 		err = cli.Tokens().SetDatasetRefreshToken(ctx, "ds-to-clear", "key123")

@@ -15,7 +15,7 @@ import (
 	"github.com/infinity6-ai/gox/commonz/stringz/camelz"
 )
 
-// FindRepoRoot traverses upwards until it finds a directory containing go.work or sdkgo.
+// FindRepoRoot traverses upwards until it finds a directory containing go.work or sdkgov2.
 func FindRepoRoot(startDir ...string) (string, error) {
 	dir := "."
 	if len(startDir) > 0 && startDir[0] != "" {
@@ -30,7 +30,7 @@ func FindRepoRoot(startDir ...string) (string, error) {
 		if _, err := os.Stat(filepath.Join(curr, "go.work")); err == nil {
 			return curr, nil
 		}
-		if _, err := os.Stat(filepath.Join(curr, "sdkgo")); err == nil {
+		if _, err := os.Stat(filepath.Join(curr, "sdkgov2")); err == nil {
 			return curr, nil
 		}
 		parent := filepath.Dir(curr)

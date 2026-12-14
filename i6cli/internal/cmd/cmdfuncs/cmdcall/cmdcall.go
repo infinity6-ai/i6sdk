@@ -15,9 +15,9 @@ import (
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/clipartitions"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/authz/authzsignout"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/dashfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/inferfuncz"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
 	"github.com/spf13/cobra"
 )
 
@@ -109,7 +109,7 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 			}
 
 			var targetDataset string
-			needsDataset := fnTemplate.Type != string(sdkfuncz.TypClientAuth) && fnTemplate.Id != "tokens-access"
+			needsDataset := fnTemplate.Type != "client_auth" && fnTemplate.Id != "tokens-access"
 			if needsDataset {
 				ds, err := cliconfig.ResolveDataset(datasetFlag, cfg, c)
 				if err != nil && reqJsonFlag == "" {
@@ -191,7 +191,7 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 				inputMap["dataset"] = targetDataset
 			}
 
-			if fnTemplate.Type == string(sdkfuncz.TypClientInfer) {
+			if fnTemplate.Kind == clifuncs.KindInfer {
 				if _, ok := inputMap["user_id"]; !ok {
 					inputMap["user_id"] = "u-anon-" + uuid.New().String()[:8]
 				}
@@ -238,18 +238,17 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 				}
 				code, err = cli.Infer().Execute(c, inferFn)
 			case clifuncs.KindLegacy:
-				legacyCli, lErr := cliconfig.NewLegacyClient(profile, c)
-				if lErr != nil {
-					return lErr
+				if so, ok := fnInstance.(*authzsignout.Func); ok {
+					_ = cli.Tokens().RemoveUserToken(c)
+					so.Resp = &authzsignout.Resp{
+						Output: &authzsignout.RespOutput{
+							Ok: true,
+						},
+					}
+					code = 200
+					break
 				}
-				if legacyCli.Funcs() == nil || legacyCli.Funcs().Invoker == nil {
-					return exitcode.Wrap(exitcode.General, fmt.Errorf("sdk func invoker is not configured in client"))
-				}
-				legacyFn, ok := fnInstance.(sdkfuncz.Func)
-				if !ok {
-					return exitcode.Wrap(exitcode.General, fmt.Errorf("function %q does not implement legacy Func", funcId))
-				}
-				code, err = legacyCli.Funcs().Invoker(c, legacyFn)
+				return exitcode.Wrap(exitcode.General, fmt.Errorf("legacy function %q is no longer supported in v2 (use dash or infer)", funcId))
 			default:
 				return exitcode.Wrap(exitcode.General, fmt.Errorf("unsupported function kind %q", fnTemplate.Kind))
 			}

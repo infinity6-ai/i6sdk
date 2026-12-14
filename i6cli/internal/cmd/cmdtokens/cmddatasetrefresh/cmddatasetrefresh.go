@@ -20,6 +20,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/solution"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/grants"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/reqsign"
+	"github.com/infinity6-ai/i6sdk/sdkgov2/tokens"
 	"github.com/spf13/cobra"
 )
 
@@ -72,7 +73,7 @@ func newGetCmd(ctx context.Context) *cobra.Command {
 				return err
 			}
 
-			cli, err := cliconfig.NewLegacyClient(profile, c)
+			cli, err := cliconfig.NewClient(profile, c)
 			if err != nil {
 				return err
 			}
@@ -156,7 +157,7 @@ func newExportCmd(ctx context.Context) *cobra.Command {
 				return err
 			}
 
-			cli, err := cliconfig.NewLegacyClient(profile, c)
+			cli, err := cliconfig.NewClient(profile, c)
 			if err != nil {
 				return err
 			}
@@ -213,7 +214,7 @@ func newSetCmd(ctx context.Context) *cobra.Command {
 			profileFlag, _ := cmd.Flags().GetString("profile")
 			profile := cliconfig.ResolveProfile(profileFlag, c)
 
-			cli, err := cliconfig.NewLegacyClient(profile, c)
+			cli, err := cliconfig.NewClient(profile, c)
 			if err != nil {
 				return err
 			}
@@ -302,12 +303,12 @@ func newAttenuationCmd(ctx context.Context) *cobra.Command {
 				return err
 			}
 
-			cli, err := cliconfig.NewLegacyClient(profile, c)
+			cli, err := cliconfig.NewClient(profile, c)
 			if err != nil {
 				return err
 			}
 
-			parentTok, err := cli.Tokens().RefreshDatasetAccessToken(c, targetDs)
+			parentTok, err := cli.Tokens().RefreshDatasetAccessToken(c, targetDs, tokens.DatasetTokenOptions{})
 			if err != nil {
 				return exitcode.Wrap(exitcode.Auth, fmt.Errorf("failed to obtain parent token using robot key: %w", err))
 			}
@@ -385,7 +386,7 @@ func newDeleteCmd(ctx context.Context) *cobra.Command {
 				return err
 			}
 
-			cli, err := cliconfig.NewLegacyClient(profile, c)
+			cli, err := cliconfig.NewClient(profile, c)
 			if err != nil {
 				return err
 			}
@@ -467,7 +468,7 @@ func newBoundedCmd(ctx context.Context) *cobra.Command {
 				return err
 			}
 
-			cli, err := cliconfig.NewLegacyClient(profile, c)
+			cli, err := cliconfig.NewClient(profile, c)
 			if err != nil {
 				return err
 			}
