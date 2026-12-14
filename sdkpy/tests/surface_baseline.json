@@ -844,7 +844,8 @@
       "opts": {
         "labels": {
           "flat": "1",
-          "servname": "userz"
+          "servname": "userz",
+          "token_types": "none"
         }
       },
       "url": "https://userz.test/api/userz/auth/device/code"
@@ -857,7 +858,8 @@
       "opts": {
         "labels": {
           "flat": "1",
-          "servname": "userz"
+          "servname": "userz",
+          "token_types": "none"
         }
       },
       "url": "https://userz.test/api/userz/auth/device/token"
@@ -872,7 +874,8 @@
       "opts": {
         "labels": {
           "flat": "1",
-          "servname": "userz"
+          "servname": "userz",
+          "token_types": "none"
         }
       },
       "url": "https://userz.test/api/userz/auth/exchange"
@@ -887,7 +890,8 @@
       "opts": {
         "labels": {
           "flat": "1",
-          "servname": "userz"
+          "servname": "userz",
+          "token_types": "none"
         }
       },
       "url": "https://userz.test/api/userz/auth/google"
@@ -900,7 +904,8 @@
       "opts": {
         "labels": {
           "flat": "1",
-          "servname": "userz"
+          "servname": "userz",
+          "token_types": "none"
         }
       },
       "url": "https://userz.test/api/userz/auth/logout"
@@ -913,7 +918,8 @@
       "opts": {
         "labels": {
           "flat": "1",
-          "servname": "userz"
+          "servname": "userz",
+          "token_types": "user"
         }
       },
       "url": "https://userz.test/api/userz/auth/me"
@@ -926,7 +932,8 @@
       "opts": {
         "labels": {
           "flat": "1",
-          "servname": "userz"
+          "servname": "userz",
+          "token_types": "none"
         }
       },
       "url": "https://userz.test/api/userz/auth/password/reset"
@@ -942,7 +949,8 @@
       "opts": {
         "labels": {
           "flat": "1",
-          "servname": "userz"
+          "servname": "userz",
+          "token_types": "none"
         }
       },
       "url": "https://userz.test/api/userz/auth/signin/password"
@@ -958,7 +966,8 @@
       "opts": {
         "labels": {
           "flat": "1",
-          "servname": "userz"
+          "servname": "userz",
+          "token_types": "none"
         }
       },
       "url": "https://userz.test/api/userz/auth/signup/password"
@@ -971,7 +980,8 @@
       "opts": {
         "labels": {
           "flat": "1",
-          "servname": "userz"
+          "servname": "userz",
+          "token_types": "none"
         }
       },
       "url": "https://userz.test/api/userz/refresh-user"
@@ -981,7 +991,8 @@
       "opts": {
         "labels": {
           "flat": "1",
-          "servname": "userz"
+          "servname": "userz",
+          "token_types": "user"
         }
       },
       "url": "https://userz.test/api/userz/conf/settings.json"
@@ -1002,7 +1013,8 @@
       "opts": {
         "labels": {
           "flat": "1",
-          "servname": "userz"
+          "servname": "userz",
+          "token_types": "dataset"
         }
       },
       "url": "https://userz.test/api/userz/attenuate"
@@ -1024,7 +1036,8 @@
       "opts": {
         "labels": {
           "flat": "1",
-          "servname": "userz"
+          "servname": "userz",
+          "token_types": "user"
         }
       },
       "url": "https://userz.test/api/userz/dataset-access-token/"
@@ -1047,7 +1060,8 @@
       "opts": {
         "labels": {
           "flat": "1",
-          "servname": "userz"
+          "servname": "userz",
+          "token_types": "none"
         }
       },
       "url": "https://userz.test/api/userz/refresh-dataset"
@@ -1069,7 +1083,8 @@
       "opts": {
         "labels": {
           "flat": "1",
-          "servname": "userz"
+          "servname": "userz",
+          "token_types": "user"
         }
       },
       "url": "https://userz.test/api/userz/dataset-refresh-token/"
@@ -1082,7 +1097,8 @@
       "opts": {
         "labels": {
           "flat": "1",
-          "servname": "userz"
+          "servname": "userz",
+          "token_types": "user"
         }
       },
       "url": "https://userz.test/api/userz/dataset-refresh-token//jti/"
@@ -1095,7 +1111,8 @@
       "opts": {
         "labels": {
           "flat": "1",
-          "servname": "userz"
+          "servname": "userz",
+          "token_types": "user"
         }
       },
       "url": "https://userz.test/api/userz/dataset-refresh-token/"
@@ -1117,7 +1134,8 @@
       "opts": {
         "labels": {
           "flat": "1",
-          "servname": "userz"
+          "servname": "userz",
+          "token_types": "none"
         }
       },
       "url": "https://userz.test/api/userz/token/check"
@@ -1372,7 +1390,8 @@
       "opts": {
         "labels": {
           "servname": "userz",
-          "test_opt": "1"
+          "test_opt": "1",
+          "token_types": "none"
         }
       },
       "url": "https://userz.test/api/userz/auth/device/code"
@@ -1385,7 +1404,8 @@
       "opts": {
         "labels": {
           "servname": "userz",
-          "test_opt": "1"
+          "test_opt": "1",
+          "token_types": "none"
         }
       },
       "url": "https://userz.test/api/userz/auth/device/token"
@@ -1400,7 +1420,8 @@
       "opts": {
         "labels": {
           "servname": "userz",
-          "test_opt": "1"
+          "test_opt": "1",
+          "token_types": "none"
         }
       },
       "url": "https://userz.test/api/userz/auth/exchange"
@@ -1415,7 +1436,8 @@
       "opts": {
         "labels": {
           "servname": "userz",
-          "test_opt": "1"
+          "test_opt": "1",
+          "token_types": "none"
         }
       },
       "url": "https://userz.test/api/userz/auth/google"
@@ -1428,7 +1450,8 @@
       "opts": {
         "labels": {
           "servname": "userz",
-          "test_opt": "1"
+          "test_opt": "1",
+          "token_types": "none"
         }
       },
       "url": "https://userz.test/api/userz/auth/logout"
@@ -1441,7 +1464,8 @@
       "opts": {
         "labels": {
           "servname": "userz",
-          "test_opt": "1"
+          "test_opt": "1",
+          "token_types": "user"
         }
       },
       "url": "https://userz.test/api/userz/auth/me"
@@ -1454,7 +1478,8 @@
       "opts": {
         "labels": {
           "servname": "userz",
-          "test_opt": "1"
+          "test_opt": "1",
+          "token_types": "none"
         }
       },
       "url": "https://userz.test/api/userz/auth/password/reset"
@@ -1470,7 +1495,8 @@
       "opts": {
         "labels": {
           "servname": "userz",
-          "test_opt": "1"
+          "test_opt": "1",
+          "token_types": "none"
         }
       },
       "url": "https://userz.test/api/userz/auth/signin/password"
@@ -1486,7 +1512,8 @@
       "opts": {
         "labels": {
           "servname": "userz",
-          "test_opt": "1"
+          "test_opt": "1",
+          "token_types": "none"
         }
       },
       "url": "https://userz.test/api/userz/auth/signup/password"
@@ -1499,7 +1526,8 @@
       "opts": {
         "labels": {
           "servname": "userz",
-          "test_opt": "1"
+          "test_opt": "1",
+          "token_types": "none"
         }
       },
       "url": "https://userz.test/api/userz/refresh-user"
@@ -1509,7 +1537,8 @@
       "opts": {
         "labels": {
           "servname": "userz",
-          "test_opt": "1"
+          "test_opt": "1",
+          "token_types": "user"
         }
       },
       "url": "https://userz.test/api/userz/conf/settings.json"
@@ -1530,7 +1559,8 @@
       "opts": {
         "labels": {
           "servname": "userz",
-          "test_opt": "1"
+          "test_opt": "1",
+          "token_types": "dataset"
         }
       },
       "url": "https://userz.test/api/userz/attenuate"
@@ -1552,7 +1582,8 @@
       "opts": {
         "labels": {
           "servname": "userz",
-          "test_opt": "1"
+          "test_opt": "1",
+          "token_types": "user"
         }
       },
       "url": "https://userz.test/api/userz/dataset-access-token/"
@@ -1575,7 +1606,8 @@
       "opts": {
         "labels": {
           "servname": "userz",
-          "test_opt": "1"
+          "test_opt": "1",
+          "token_types": "none"
         }
       },
       "url": "https://userz.test/api/userz/refresh-dataset"
@@ -1597,7 +1629,8 @@
       "opts": {
         "labels": {
           "servname": "userz",
-          "test_opt": "1"
+          "test_opt": "1",
+          "token_types": "user"
         }
       },
       "url": "https://userz.test/api/userz/dataset-refresh-token/"
@@ -1610,7 +1643,8 @@
       "opts": {
         "labels": {
           "servname": "userz",
-          "test_opt": "1"
+          "test_opt": "1",
+          "token_types": "user"
         }
       },
       "url": "https://userz.test/api/userz/dataset-refresh-token//jti/"
@@ -1623,7 +1657,8 @@
       "opts": {
         "labels": {
           "servname": "userz",
-          "test_opt": "1"
+          "test_opt": "1",
+          "token_types": "user"
         }
       },
       "url": "https://userz.test/api/userz/dataset-refresh-token/"
@@ -1645,7 +1680,8 @@
       "opts": {
         "labels": {
           "servname": "userz",
-          "test_opt": "1"
+          "test_opt": "1",
+          "token_types": "none"
         }
       },
       "url": "https://userz.test/api/userz/token/check"
