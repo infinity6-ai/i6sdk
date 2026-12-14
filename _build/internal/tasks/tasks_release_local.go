@@ -52,6 +52,11 @@ func LocalReleaseComp(r *execllel.Runner, repoDir string, comp string, version s
 		}
 	}
 
+	// Update non-Go manifest versions (e.g. pyproject.toml, package.json)
+	if err := SetCompManifestVersion(compDir, comp, version); err != nil {
+		return fmt.Errorf("failed updating manifest version for %s: %w", comp, err)
+	}
+
 	// Tidy under LocalGitEnv
 	env := LocalGitEnv(repoDir)
 	r.Push(r.Command("id:local-release:tidy:"+comp, "go", "mod", "tidy").WithDir(compDir).WithEnv(env...)).MustWait()
@@ -84,6 +89,28 @@ func LocalReleaseComp(r *execllel.Runner, repoDir string, comp string, version s
 
 	// Warm local Go module cache
 	r.Push(r.Command("id:local-release:warm:"+comp, "go", "mod", "download", fmt.Sprintf("github.com/infinity6-ai/i6sdk/%s@%s", comp, version)).WithDir(repoDir).WithEnv(env...)).MustWait()
+	return nil
+}
+
+// SetCompManifestVersion updates manifest files (e.g. pyproject.toml, package.json) for components that use them.
+func SetCompManifestVersion(compDir string, comp string, version string) error {
+	rawVer := strings.TrimPrefix(version, "v")
+	switch comp {
+	case "sdkpy":
+		pyprojectPath := filepath.Join(compDir, "pyproject.toml")
+		if _, err := os.Stat(pyprojectPath); err == nil {
+			if err := SetPyprojectVersion(pyprojectPath, rawVer); err != nil {
+				return fmt.Errorf("failed setting sdkpy pyproject.toml version to %s: %w", rawVer, err)
+			}
+		}
+	case "sdkweb":
+		pkgJsonPath := filepath.Join(compDir, "package.json")
+		if _, err := os.Stat(pkgJsonPath); err == nil {
+			if err := SetPackageJsonVersion(pkgJsonPath, rawVer); err != nil {
+				return fmt.Errorf("failed setting sdkweb package.json version to %s: %w", rawVer, err)
+			}
+		}
+	}
 	return nil
 }
 
