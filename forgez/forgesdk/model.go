@@ -7,11 +7,13 @@ import (
 
 // SdkModel is the unified language-agnostic representation of the Infinity6 SDK.
 type SdkModel struct {
-	Version   string               `json:"version"`
-	Config    ConfigModel          `json:"config"`
-	Engines   []EngineGroupModel   `json:"engines"`
-	Workflows []WorkflowGroupModel `json:"workflows"`
-	Apis      []ApiGroupModel      `json:"apis"`
+	Version    string                  `json:"version"`
+	Config     ConfigModel             `json:"config"`
+	Engines    []EngineGroupModel      `json:"engines"`
+	Workflows  []WorkflowGroupModel    `json:"workflows"`
+	Apis       []ApiGroupModel         `json:"apis"`
+	DashFuncs  []*forgesdkfunc.SdkFunc `json:"dash_funcs,omitempty"`
+	InferFuncs []*forgesdkfunc.SdkFunc `json:"infer_funcs,omitempty"`
 }
 
 // ConfigModel defines the SdkConfig and UrlConfig schemas with default environment presets.

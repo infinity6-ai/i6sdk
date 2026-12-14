@@ -102,8 +102,30 @@ func Generate(ctx context.Context, outDir string) error {
 	apis := sdkspecz.Apis()
 	parsedApis := apiParser.ParseApis(ctx, apis)
 
-	funcs := sdkspecz.Funcs()
-	parsedSdkFuncs := sdkFuncParser.ParseSdkFuncs(ctx, funcs)
+	var allSdkFuncs []*forgesdkfunc.SdkFunc
+	seenIds := make(map[string]bool)
+
+	for _, fn := range sdkspecz.AllDashFuncs() {
+		if parsed := sdkFuncParser.ParseDashFunc(ctx, fn); parsed != nil {
+			allSdkFuncs = append(allSdkFuncs, parsed)
+			seenIds[parsed.Spec.Id] = true
+		}
+	}
+	for _, fn := range sdkspecz.AllInferFuncs() {
+		if parsed := sdkFuncParser.ParseInferFunc(ctx, fn); parsed != nil {
+			allSdkFuncs = append(allSdkFuncs, parsed)
+			seenIds[parsed.Spec.Id] = true
+		}
+	}
+	for _, fn := range sdkspecz.Funcs() {
+		id := fn.SdkFuncSpec().Id
+		if !seenIds[id] {
+			if parsed := sdkFuncParser.ParseSdkFunc(ctx, fn); parsed != nil {
+				allSdkFuncs = append(allSdkFuncs, parsed)
+				seenIds[id] = true
+			}
+		}
+	}
 
 	sdkModel, err := forgesdk.New().Parse(ctx)
 	if err != nil {
@@ -112,7 +134,7 @@ func Generate(ctx context.Context, outDir string) error {
 
 	return WriteDir(ctx, outDir, Options{
 		Apis:     parsedApis.Apis,
-		SdkFuncs: parsedSdkFuncs.SdkFuncs,
+		SdkFuncs: allSdkFuncs,
 		SdkModel: sdkModel,
 	})
 }

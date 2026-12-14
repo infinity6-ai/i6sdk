@@ -161,4 +161,27 @@ func TestUnitSdkModelParser(t *testing.T) {
 		require.True(t, apiGroups["pipe"])
 		require.True(t, apiGroups["tf"])
 	})
+
+	t.Run("DashFuncs and InferFuncs are populated in model", func(t *testing.T) {
+		require.NotEmpty(t, model.DashFuncs)
+		require.NotEmpty(t, model.InferFuncs)
+
+		var foundFunnel bool
+		for _, fn := range model.DashFuncs {
+			if fn.Spec.Id == "relevance-fashion-dash-funnel" {
+				foundFunnel = true
+				require.Equal(t, "v1", fn.Spec.Version)
+			}
+		}
+		require.True(t, foundFunnel)
+
+		var foundFbt bool
+		for _, fn := range model.InferFuncs {
+			if fn.Spec.Id == "relevance-fashion-fbt" {
+				foundFbt = true
+				require.Equal(t, "v1", fn.Spec.Version)
+			}
+		}
+		require.True(t, foundFbt)
+	})
 }

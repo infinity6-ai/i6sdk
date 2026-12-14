@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"path/filepath"
+	"sort"
 	"strings"
 
 	"github.com/infinity6-ai/gox/commonz/stringz/camelz"
@@ -11,7 +12,6 @@ import (
 	"github.com/infinity6-ai/gox/schemaz/schemamold"
 	"github.com/infinity6-ai/gox/schemaz/typeastz"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/infinity6-ai/i6sdk/versionz/version"
 )
@@ -63,12 +63,28 @@ func (p *Parser) Parse(ctx context.Context) (*SdkModel, error) {
 		return nil, fmt.Errorf("failed to parse engine models: %w", err)
 	}
 
+	var dashFuncs []*forgesdkfunc.SdkFunc
+	for _, fn := range sdkspecz.AllDashFuncs() {
+		if parsed := p.funcParser.ParseDashFunc(ctx, fn); parsed != nil {
+			dashFuncs = append(dashFuncs, parsed)
+		}
+	}
+
+	var inferFuncs []*forgesdkfunc.SdkFunc
+	for _, fn := range sdkspecz.AllInferFuncs() {
+		if parsed := p.funcParser.ParseInferFunc(ctx, fn); parsed != nil {
+			inferFuncs = append(inferFuncs, parsed)
+		}
+	}
+
 	return &SdkModel{
-		Version:   version.Version(),
-		Config:    configModel,
-		Engines:   engineModels,
-		Workflows: workflowModels,
-		Apis:      apiModels,
+		Version:    version.Version(),
+		Config:     configModel,
+		Engines:    engineModels,
+		Workflows:  workflowModels,
+		Apis:       apiModels,
+		DashFuncs:  dashFuncs,
+		InferFuncs: inferFuncs,
 	}, nil
 }
 
@@ -116,35 +132,75 @@ func (p *Parser) parseConfig() (ConfigModel, error) {
 func (p *Parser) parseWorkflows(ctx context.Context) []WorkflowGroupModel {
 	var results []WorkflowGroupModel
 
-	funcsObj := &sdkspecz.SdkFuncs{}
-	workflowGroups := []struct {
-		name  string
-		doc   string
-		funcs []sdkfuncz.Func
-	}{
-		{
-			name:  "relevance",
-			doc:   "Relevance product workflow capabilities (recommendations and dashboard analytics)",
-			funcs: funcsObj.Relevance().Funcs(),
-		},
+	groupFuncs := make(map[string][]*forgesdkfunc.SdkFunc)
+	seenIds := make(map[string]bool)
+
+	// 1. Modern analytical dashboard queries (DashFunc)
+	for _, fn := range sdkspecz.AllDashFuncs() {
+		grp := sdkspecz.DashFuncGroup(fn.DashSpec().Id)
+		if grp == "" {
+			grp = "relevance"
+		}
+		if parsed := p.funcParser.ParseDashFunc(ctx, fn); parsed != nil {
+			groupFuncs[grp] = append(groupFuncs[grp], parsed)
+			seenIds[parsed.Spec.Id] = true
+		}
 	}
 
-	for _, g := range workflowGroups {
-		var funcs []*forgesdkfunc.SdkFunc
+	// 2. Modern ML recommendation pipelines (InferFunc)
+	for _, fn := range sdkspecz.AllInferFuncs() {
+		grp := sdkspecz.InferFuncGroup(fn.InferSpec().ModelId)
+		if grp == "" {
+			grp = "relevance"
+		}
+		if parsed := p.funcParser.ParseInferFunc(ctx, fn); parsed != nil {
+			groupFuncs[grp] = append(groupFuncs[grp], parsed)
+			seenIds[parsed.Spec.Id] = true
+		}
+	}
+
+	// 3. Any remaining legacy workflow functions
+	for _, fn := range sdkspecz.Funcs() {
+		id := fn.SdkFuncSpec().Id
+		if !seenIds[id] {
+			grp := sdkspecz.FuncGroup(id)
+			if grp == "" {
+				grp = "relevance"
+			}
+			if parsed := p.funcParser.ParseSdkFunc(ctx, fn); parsed != nil {
+				groupFuncs[grp] = append(groupFuncs[grp], parsed)
+				seenIds[id] = true
+			}
+		}
+	}
+
+	var grpNames []string
+	for grp := range groupFuncs {
+		grpNames = append(grpNames, grp)
+	}
+	sort.Strings(grpNames)
+
+	docs := map[string]string{
+		"relevance": "Relevance product workflow capabilities (recommendations and dashboard analytics)",
+	}
+
+	for _, grp := range grpNames {
+		funcs := groupFuncs[grp]
 		var groupTypedefs typeastz.Typedefs
 		groupTypedefs.ExtractFrom(typeastz.BasicTypes())
 
-		for _, fn := range g.funcs {
-			parsed := p.funcParser.ParseSdkFunc(ctx, fn)
-			if parsed != nil {
-				funcs = append(funcs, parsed)
-				groupTypedefs.ExtractFrom(&parsed.Typedefs)
-			}
+		for _, fn := range funcs {
+			groupTypedefs.ExtractFrom(&fn.Typedefs)
+		}
+
+		doc := docs[grp]
+		if doc == "" {
+			doc = fmt.Sprintf("%s product workflow capabilities", grp)
 		}
 
 		results = append(results, WorkflowGroupModel{
-			Name:     g.name,
-			Doc:      g.doc,
+			Name:     grp,
+			Doc:      doc,
 			Funcs:    funcs,
 			Typedefs: groupTypedefs,
 		})
