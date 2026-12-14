@@ -132,11 +132,14 @@
             assert.deepEqual(fbtSample, {
                 input: {
                     dataset: "",
-                    session_id: "",
-                    skus: [{ sku_id: "" }],
-                    user_id: ""
+                    params: {
+                        limit: 0,
+                        session_id: "",
+                        skus: [{ sku_id: "" }],
+                        user_id: ""
+                    }
                 },
-                partitions: { store_id: "" }
+                partitions: { store_id: "", version: "" }
             })
 
             // 4. Funcs method access: sdk.funcs().samples.<func>()
@@ -186,11 +189,14 @@
             assert.deepEqual(fbtSample, {
                 input: {
                     dataset: "",
-                    session_id: "",
-                    skus: [{ sku_id: "" }],
-                    user_id: ""
+                    params: {
+                        limit: 0,
+                        session_id: "",
+                        skus: [{ sku_id: "" }],
+                        user_id: ""
+                    }
                 },
-                partitions: { store_id: "" }
+                partitions: { store_id: "", version: "" }
             })
             assert.deepEqual(sdk.funcs().relevance().samples.fashionFbtV1(), fbtSample)
         })
@@ -224,7 +230,7 @@
             assert.strictEqual(capturedOpts.dataset, "fashion_ds")
             assert.strictEqual(capturedOpts.dashName, "relevance-fashion-dash-attached-revenue")
             assert.strictEqual(capturedOpts.table, "results.relevance-fashion-store-dash")
-            assert.deepEqual(capturedOpts.params, req.input, "req.input passed as params to dash.query")
+            assert.deepEqual(capturedOpts.params, req.input.params, "req.input.params passed as params to dash.query")
             assert.strictEqual(capturedOpts.partitions.version, "v1")
             assert.strictEqual(capturedOpts.partitions.store_id, "store_123")
         })
