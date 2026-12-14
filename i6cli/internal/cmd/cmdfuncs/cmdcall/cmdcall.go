@@ -15,7 +15,6 @@ import (
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/clipartitions"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/authz/authzsignout"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/dashfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/inferfuncz"
 	"github.com/spf13/cobra"
@@ -237,18 +236,6 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 					return exitcode.Wrap(exitcode.General, fmt.Errorf("function %q does not implement InferFunc", funcId))
 				}
 				code, err = cli.Infer().Execute(c, inferFn)
-			case clifuncs.KindLegacy:
-				if so, ok := fnInstance.(*authzsignout.Func); ok {
-					_ = cli.Tokens().RemoveUserToken(c)
-					so.Resp = &authzsignout.Resp{
-						Output: &authzsignout.RespOutput{
-							Ok: true,
-						},
-					}
-					code = 200
-					break
-				}
-				return exitcode.Wrap(exitcode.General, fmt.Errorf("legacy function %q is no longer supported in v2 (use dash or infer)", funcId))
 			default:
 				return exitcode.Wrap(exitcode.General, fmt.Errorf("unsupported function kind %q", fnTemplate.Kind))
 			}

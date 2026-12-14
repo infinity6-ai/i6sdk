@@ -60,36 +60,36 @@ func TestUnitFuncsDescribe(t *testing.T) {
 		require.Contains(t, out, "client_infer")
 	})
 
-	t.Run("Describes auth/sign-in with scoped syntax", func(t *testing.T) {
+	t.Run("Describes relevance/fashion-fbt with scoped syntax", func(t *testing.T) {
 		cmd := cmddescribe.New(t.Context())
 		cmd.PersistentFlags().String("format", "", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"auth/sign-in"})
+		cmd.SetArgs([]string{"relevance/fashion-fbt"})
 
 		err := cmd.ExecuteContext(t.Context())
 		require.NoError(t, err)
 
 		out := outBuf.String()
-		require.Contains(t, out, "auth-sign-in")
-		require.Contains(t, out, "client_auth")
+		require.Contains(t, out, "relevance-fashion-fbt")
+		require.Contains(t, out, "client_infer")
 	})
 
-	t.Run("Describes infer/run with scoped syntax", func(t *testing.T) {
+	t.Run("Describes relevance/fashion-dash-funnel with scoped syntax", func(t *testing.T) {
 		cmd := cmddescribe.New(t.Context())
 		cmd.PersistentFlags().String("format", "", "Format")
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)
-		cmd.SetArgs([]string{"infer/run"})
+		cmd.SetArgs([]string{"relevance/fashion-dash-funnel"})
 
 		err := cmd.ExecuteContext(t.Context())
 		require.NoError(t, err)
 
 		out := outBuf.String()
-		require.Contains(t, out, "infer-run")
-		require.Contains(t, out, "client_infer")
+		require.Contains(t, out, "relevance-fashion-dash-funnel")
+		require.Contains(t, out, "client_query")
 	})
 
 	t.Run("Fails with NotFound for unknown function", func(t *testing.T) {

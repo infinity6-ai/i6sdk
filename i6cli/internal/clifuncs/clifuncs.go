@@ -12,13 +12,12 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
 
-// FuncKind discriminates between analytical queries, ML inference pipelines, and legacy functions.
+// FuncKind discriminates between analytical queries and ML inference pipelines.
 type FuncKind string
 
 const (
-	KindDash   FuncKind = "dash"
-	KindInfer  FuncKind = "infer"
-	KindLegacy FuncKind = "legacy"
+	KindDash  FuncKind = "dash"
+	KindInfer FuncKind = "infer"
 )
 
 // CliFunc provides a normalized catalog descriptor for SDK workflow functions.
@@ -59,19 +58,13 @@ func (f *CliFunc) DataRefs() (input, partitions, preSelect, postSelect, output *
 		if refs != nil {
 			return refs.Input, refs.Partitions, refs.PreSelect, refs.PostSelect, refs.Output
 		}
-	case sdkfuncz.Func:
-		refs := v.SdkFuncDataRefs()
-		if refs != nil {
-			return refs.Input, refs.Partitions, nil, nil, refs.Output
-		}
 	}
 	return nil, nil, nil, nil, nil
 }
 
-// All returns all registered workflow functions across modern domain contracts and legacy registries.
+// All returns all registered workflow functions across modern domain contracts.
 func All() []*CliFunc {
 	var res []*CliFunc
-	seen := make(map[string]bool)
 
 	// 1. DashFuncs
 	for _, fn := range sdkspecz.AllDashFuncs() {
@@ -95,7 +88,6 @@ func All() []*CliFunc {
 			Raw:     fn,
 		}
 		res = append(res, cf)
-		seen[spec.Id] = true
 	}
 
 	// 2. InferFuncs
@@ -120,41 +112,6 @@ func All() []*CliFunc {
 			Raw:      fn,
 		}
 		res = append(res, cf)
-		seen[spec.ModelId] = true
-	}
-
-	// 3. Fallback to legacy Funcs for non-dash/infer funcs (e.g. auth, tokens, ingest)
-	for _, fn := range sdkspecz.Funcs() {
-		if fn == nil {
-			continue
-		}
-		spec := fn.SdkFuncSpec()
-		if seen[spec.Id] {
-			continue
-		}
-		grp := sdkspecz.FuncGroup(spec.Id)
-		if grp == "" {
-			grp = "relevance"
-		}
-		summary := ""
-		if spec.Desc != nil {
-			if d := spec.Desc(); d != nil {
-				summary = d.Summary
-			}
-		}
-		cf := &CliFunc{
-			Id:       spec.Id,
-			Group:    grp,
-			Type:     string(spec.Typ),
-			Version:  spec.Version,
-			Table:    spec.Table,
-			EventApi: spec.EventApi,
-			Summary:  summary,
-			Kind:     KindLegacy,
-			Raw:      fn,
-		}
-		res = append(res, cf)
-		seen[spec.Id] = true
 	}
 
 	return res

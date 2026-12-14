@@ -18,19 +18,17 @@ func TestUnitCmdFuncs(t *testing.T) {
 			subCmds[c.Name()] = true
 		}
 
-		// Legacy commands
+		// Root action commands
 		require.True(t, subCmds["list"])
 		require.True(t, subCmds["describe"])
 		require.True(t, subCmds["call"])
 		require.True(t, subCmds["sample"])
 
-		// Group commands
+		// Product group commands
 		require.True(t, subCmds["relevance"])
-		require.True(t, subCmds["infer"])
-		require.True(t, subCmds["dash"])
-		require.True(t, subCmds["ingest"])
-		require.True(t, subCmds["tokens"])
-		require.True(t, subCmds["auth"])
+		require.False(t, subCmds["auth"])
+		require.False(t, subCmds["tokens"])
+		require.False(t, subCmds["ingest"])
 	})
 
 	t.Run("Relevance group lists functions with action subcommands", func(t *testing.T) {

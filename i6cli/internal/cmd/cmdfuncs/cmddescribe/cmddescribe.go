@@ -15,7 +15,6 @@ import (
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/dashfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/inferfuncz"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/spf13/cobra"
 )
@@ -58,16 +57,6 @@ func NewDescribeCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 
 			summary := fn.Summary
 			desc := ""
-			if fn.Kind == clifuncs.KindLegacy {
-				if leg, ok := fn.Raw.(sdkfuncz.Func); ok {
-					if sp := leg.SdkFuncSpec(); sp.Desc != nil {
-						if d := sp.Desc(); d != nil {
-							summary = d.Summary
-							desc = d.Markdown
-						}
-					}
-				}
-			}
 
 			formatFlag, _ := cmd.Flags().GetString("format")
 			format, err := outfmt.ParseFormat(formatFlag, outfmt.FormatTable)
@@ -118,8 +107,6 @@ func NewDescribeCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 				parsed = parser.ParseDashFunc(c, fn.Raw.(dashfuncz.DashFunc))
 			case clifuncs.KindInfer:
 				parsed = parser.ParseInferFunc(c, fn.Raw.(inferfuncz.InferFunc))
-			case clifuncs.KindLegacy:
-				parsed = parser.ParseSdkFunc(c, fn.Raw.(sdkfuncz.Func))
 			}
 
 			if parsed != nil {
