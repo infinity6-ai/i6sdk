@@ -1,5 +1,5 @@
 /**
- * @fileoverview Main entry point for the i6 Web Legacy SDK.
+ * @fileoverview Main entry point for the Infinity6 Web SDK.
  */
 
 import { Services, Apis, SdkFuncs } from "./services/services.js";

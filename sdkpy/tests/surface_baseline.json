@@ -2161,7 +2161,7 @@
       "doc": "SDK workflow functions for dash services.",
       "methods": {
         "query": {
-          "doc": "Dash Query\n\n        Executes pre-aggregated analytical SQL queries against local SQLite dashboard bundles.  Deprecated: dashzquery.Func is deprecated and will be removed. sdkgov2 gets rid of dashzquery in favor of executing arbitrary queries directly via sdkgov2/dash.Client.Run(ctx, opts).\n\n        :param req: sdkFuncDashQueryReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncDashQueryOutput query result.",
+          "doc": "Dash Query\n\n        Executes pre-aggregated analytical SQL queries against local SQLite dashboard bundles.  Deprecated: dashzquery.Func is deprecated and will be removed. sdkgo gets rid of dashzquery in favor of executing arbitrary queries directly via sdkgo/dash.Client.Run(ctx, opts).\n\n        :param req: sdkFuncDashQueryReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncDashQueryOutput query result.",
           "signature": "(self, req: 'sdkFuncDashQueryReq', opts: 'Optional[ServiceOptions]' = None) -> 'sdkFuncDashQueryOutput'"
         }
       }
@@ -2673,7 +2673,7 @@
           "signature": "(self, req: 'sdkFuncAuthSignUpReq') -> 'Any'"
         },
         "dash_query_v1": {
-          "doc": "Dash Query\n\n        Executes pre-aggregated analytical SQL queries against local SQLite dashboard bundles.  Deprecated: dashzquery.Func is deprecated and will be removed. sdkgov2 gets rid of dashzquery in favor of executing arbitrary queries directly via sdkgov2/dash.Client.Run(ctx, opts).\n\n        :param req: sdkFuncDashQueryReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncDashQueryOutput query result.",
+          "doc": "Dash Query\n\n        Executes pre-aggregated analytical SQL queries against local SQLite dashboard bundles.  Deprecated: dashzquery.Func is deprecated and will be removed. sdkgo gets rid of dashzquery in favor of executing arbitrary queries directly via sdkgo/dash.Client.Run(ctx, opts).\n\n        :param req: sdkFuncDashQueryReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncDashQueryOutput query result.",
           "signature": "(self, req: 'sdkFuncDashQueryReq', opts: 'Optional[ServiceOptions]' = None) -> 'sdkFuncDashQueryOutput'"
         },
         "infer_metadata_v1": {

@@ -37,7 +37,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/infinity6-ai/i6sdk/sdkgov2/client"
+	"github.com/infinity6-ai/i6sdk/sdkgo/client"
 )
 
 func main() {
@@ -157,7 +157,7 @@ fmt.Printf("Funnel metrics: %+v\n", fn.Resp.Output)
 Stream JSONL datasets with in-flight gzip compression and concurrent worker pool execution.
 
 ```go
-import "github.com/infinity6-ai/i6sdk/sdkgov2/ingest"
+import "github.com/infinity6-ai/i6sdk/sdkgo/ingest"
 
 err := cli.Ingest().Upload(ctx, ingest.UploadOptions{
 	Dataset: "my-dataset",

@@ -46,8 +46,8 @@ type Resp struct {
 // Dash Query
 // Executes pre-aggregated analytical SQL queries against local SQLite dashboard bundles.
 //
-// Deprecated: dashzquery.Func is deprecated and will be removed. sdkgov2 gets rid of
-// dashzquery in favor of executing arbitrary queries directly via sdkgov2/dash.Client.Run(ctx, opts).
+// Deprecated: dashzquery.Func is deprecated and will be removed. sdkgo gets rid of
+// dashzquery in favor of executing arbitrary queries directly via sdkgo/dash.Client.Run(ctx, opts).
 type Func struct {
 	sdkfuncz.UnimplementedFunc `json:"-"`
 	Req                        *Req  `json:"req,omitempty"`
