@@ -2,6 +2,8 @@ package sdkspecz
 
 import (
 	"context"
+	"fmt"
+	"reflect"
 	"sync"
 
 	"github.com/infinity6-ai/gox/routez/apiz"
@@ -231,6 +233,24 @@ func Api(id string) apiz.Api {
 func FindApi(id string) (apiz.Api, bool) {
 	ret, ok := defaultApis.Map()[id]
 	return ret, ok
+}
+
+// New creates a new instance of an API by ID ready for use.
+func (a *SdkApis) New(id string) (apiz.Api, error) {
+	tpl, ok := a.Map()[id]
+	if !ok {
+		return nil, fmt.Errorf("api not found: %s", id)
+	}
+	t := reflect.TypeOf(tpl)
+	if t.Kind() == reflect.Ptr {
+		t = t.Elem()
+	}
+	return reflect.New(t).Interface().(apiz.Api), nil
+}
+
+// NewApi creates a new instance of an API by ID ready for use using defaultApis.
+func NewApi(id string) (apiz.Api, error) {
+	return defaultApis.New(id)
 }
 
 func ApiGroup(id string) string {

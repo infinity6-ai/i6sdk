@@ -2,13 +2,9 @@ package client
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
-	"reflect"
 	"strings"
-	"time"
 
-	"github.com/google/uuid"
 	"github.com/infinity6-ai/gox/commonz/urlz"
 	"github.com/infinity6-ai/gox/httpz/httpzclient"
 	"github.com/infinity6-ai/gox/httpz/httpzrequest"
@@ -20,6 +16,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkgov2/config"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/dash"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/infer"
+	"github.com/infinity6-ai/i6sdk/sdkgov2/internal/eventz"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/tokens"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
@@ -188,73 +185,10 @@ func New(ctx context.Context, opts ...Option) (*Client, error) {
 
 	inferEventSink := optState.inferEventSink
 	if inferEventSink == nil {
-		emitTelemetry := func(ctx context.Context, eventApi string, evt infer.TelemetryEvent, kind string) error {
-			if eventApi == "" || eventApi == "none" {
-				return nil
-			}
-
-			targetApi, ok := sdkspecz.FindApi(eventApi)
-			if !ok || targetApi == nil {
-				return fmt.Errorf("client: unrecognized inference telemetry event api %q", eventApi)
-			}
-
-			apiType := reflect.TypeOf(targetApi)
-			if apiType.Kind() == reflect.Ptr {
-				apiType = apiType.Elem()
-			}
-			apiInstance, ok := reflect.New(apiType).Interface().(apiz.Api)
-			if !ok {
-				return fmt.Errorf("client: failed to instantiate api %T", targetApi)
-			}
-
-			evtMap := map[string]any{
-				"id":         uuid.NewString(),
-				"created_at": time.Now().UTC().Format(time.RFC3339Nano),
-				kind: map[string]any{
-					"model": map[string]any{
-						"id":      evt.ModelId,
-						"version": evt.ModelVersion,
-					},
-					"payload": evt.Payload,
-				},
-			}
-			if evt.Partitions != nil {
-				evtMap["partitions"] = evt.Partitions
-			}
-			if evt.Params != nil {
-				evtMap["params"] = evt.Params
-			}
-			envelope := map[string]any{
-				"req": map[string]any{
-					"params": map[string]any{
-						"dataset": evt.Dataset,
-					},
-					"payload": map[string]any{
-						"data": []any{evtMap},
-					},
-				},
-			}
-
-			envelopeBytes, err := json.Marshal(envelope)
-			if err != nil {
-				return fmt.Errorf("client: failed to marshal telemetry envelope: %w", err)
-			}
-
-			if err := json.Unmarshal(envelopeBytes, apiInstance); err != nil {
-				return fmt.Errorf("client: failed to unmarshal telemetry into api instance %T: %w", apiInstance, err)
-			}
-
-			_, err = c.Do(ctx, apiInstance)
-			return err
-		}
-
+		emitter := eventz.NewEmitter(c)
 		inferEventSink = infer.EventSinkFunc{
-			OnPreSelect: func(ctx context.Context, eventApi string, evt infer.TelemetryEvent) error {
-				return emitTelemetry(ctx, eventApi, evt, "infer_pre_select")
-			},
-			OnPostSelect: func(ctx context.Context, eventApi string, evt infer.TelemetryEvent) error {
-				return emitTelemetry(ctx, eventApi, evt, "infer_post_select")
-			},
+			OnPreSelect:  emitter.EmitPreSelect,
+			OnPostSelect: emitter.EmitPostSelect,
 		}
 	}
 
@@ -319,6 +253,11 @@ func (c *Client) Token(ctx context.Context) (string, error) {
 // Apis returns the typed API endpoint catalog from sdkspecz.
 func (c *Client) Apis() *sdkspecz.SdkApis {
 	return c.apis
+}
+
+// NewApi instantiates a fresh, typed API request struct by ID ready for execution.
+func (c *Client) NewApi(id string) (apiz.Api, error) {
+	return c.apis.New(id)
 }
 
 // Do executes an individual API specification call through the appropriate service client.

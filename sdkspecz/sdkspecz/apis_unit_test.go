@@ -156,3 +156,33 @@ func TestUnitApiGroup(t *testing.T) {
 		require.NotEmpty(t, grp, "api %s must have a registered group", spec.Id)
 	}
 }
+
+func TestUnitNewApi(t *testing.T) {
+	t.Run("Successfully creates fresh api instance by ID", func(t *testing.T) {
+		api1, err := sdkspecz.NewApi("user-auth-me-get")
+		require.NoError(t, err)
+		require.NotNil(t, api1)
+
+		api2, err := sdkspecz.NewApi("user-auth-me-get")
+		require.NoError(t, err)
+		require.NotNil(t, api2)
+
+		require.False(t, api1 == api2)
+		require.Equal(t, "user-auth-me-get", api1.ApiSpec().Id)
+	})
+
+	t.Run("SdkApis.New creates fresh api instance by ID", func(t *testing.T) {
+		apis := sdkspecz.NewApis(nil)
+		api, err := apis.New("dataset-datasets-list")
+		require.NoError(t, err)
+		require.NotNil(t, api)
+		require.Equal(t, "dataset-datasets-list", api.ApiSpec().Id)
+	})
+
+	t.Run("Returns error when api ID is not found", func(t *testing.T) {
+		api, err := sdkspecz.NewApi("non-existent-api-id")
+		require.Error(t, err)
+		require.Nil(t, api)
+		require.Contains(t, err.Error(), "api not found")
+	})
+}

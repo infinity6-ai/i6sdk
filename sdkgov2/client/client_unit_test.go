@@ -277,3 +277,36 @@ func TestUnitClientInferIntegration(t *testing.T) {
 		require.False(t, sinkCalled)
 	})
 }
+
+func TestUnitClientNewApi(t *testing.T) {
+	ctx := t.Context()
+	cfg := config.Config{
+		Urls: config.Urls{
+			Decsuite: "http://localhost:8080",
+			Tfinfer:  "http://localhost:8081",
+			Userz:    "http://localhost:8082",
+		},
+	}
+	cli, err := client.NewWithConfig(ctx, cfg)
+	require.NoError(t, err)
+
+	t.Run("c.NewApi creates fresh API instance", func(t *testing.T) {
+		api, err := cli.NewApi("user-auth-me-get")
+		require.NoError(t, err)
+		require.NotNil(t, api)
+		require.Equal(t, "user-auth-me-get", api.ApiSpec().Id)
+	})
+
+	t.Run("c.Apis().New creates fresh API instance", func(t *testing.T) {
+		api, err := cli.Apis().New("dataset-datasets-list")
+		require.NoError(t, err)
+		require.NotNil(t, api)
+		require.Equal(t, "dataset-datasets-list", api.ApiSpec().Id)
+	})
+
+	t.Run("c.NewApi returns error for non-existent API", func(t *testing.T) {
+		api, err := cli.NewApi("non-existent-api")
+		require.Error(t, err)
+		require.Nil(t, api)
+	})
+}
