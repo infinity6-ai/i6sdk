@@ -18,8 +18,15 @@ type Downloader struct {
 	mu         sync.Mutex
 }
 
-// NewDownloader creates a new Downloader using the provided Fs store and optional custom HTTP client (nil for default).
-func NewDownloader(fs *Fs, httpClient *http.Client) *Downloader {
+// NewDownloader creates a new Downloader using the provided Fs store (or default if nil) and custom HTTP client (or default if nil).
+func NewDownloader(fs *Fs, httpClient *http.Client) (*Downloader, error) {
+	if fs == nil {
+		var err error
+		fs, err = NewFs(nil)
+		if err != nil {
+			return nil, err
+		}
+	}
 	client := httpClient
 	if client == nil {
 		client = http.DefaultClient
@@ -27,16 +34,7 @@ func NewDownloader(fs *Fs, httpClient *http.Client) *Downloader {
 	return &Downloader{
 		fs:         fs,
 		httpClient: client,
-	}
-}
-
-// DefaultDownloader creates a Downloader using the default filesystem cache path.
-func DefaultDownloader(httpClient *http.Client) (*Downloader, error) {
-	fs, err := NewFs(nil)
-	if err != nil {
-		return nil, err
-	}
-	return NewDownloader(fs, httpClient), nil
+	}, nil
 }
 
 // Fs returns the underlying versioned Fs store.
@@ -50,12 +48,11 @@ func (d *Downloader) Update(
 	name string,
 	rawUrl string,
 	minPreloadTime float64,
-	timeout time.Duration,
 ) (string, error) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 
-	current, err := d.fs.Get(ctx, name, "")
+	current, err := d.fs.Get(ctx, name)
 	if err != nil {
 		return "", fmt.Errorf("failed to get cached version for %s: %w", name, err)
 	}
@@ -64,12 +61,12 @@ func (d *Downloader) Update(
 	if minPreloadTime > 0 && current != nil && current.CheckedAt != "" {
 		if t, err := time.Parse(time.RFC3339, current.CheckedAt); err == nil {
 			if time.Since(t).Seconds() < minPreloadTime {
-				return d.fs.Resolve(ctx, name, current.Version), nil
+				return d.fs.Resolve(ctx, name), nil
 			}
 		}
 	}
 
-	return d.fetchAndUpdate(ctx, name, rawUrl, current, timeout)
+	return d.fetchAndUpdate(ctx, name, rawUrl, current)
 }
 
 func (d *Downloader) fetchAndUpdate(
@@ -77,19 +74,11 @@ func (d *Downloader) fetchAndUpdate(
 	name string,
 	rawUrl string,
 	current *FileRef,
-	timeout time.Duration,
 ) (string, error) {
-	reqCtx := ctx
-	if timeout > 0 {
-		var cancel context.CancelFunc
-		reqCtx, cancel = context.WithTimeout(ctx, timeout)
-		defer cancel()
-	}
-
-	req, err := http.NewRequestWithContext(reqCtx, http.MethodGet, rawUrl, nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawUrl, nil)
 	if err != nil {
 		if current != nil {
-			return d.fs.Resolve(ctx, name, current.Version), nil
+			return d.fs.Resolve(ctx, name), nil
 		}
 		return "", fmt.Errorf("failed to create http request for %s: %w", rawUrl, err)
 	}
@@ -101,9 +90,8 @@ func (d *Downloader) fetchAndUpdate(
 
 	resp, err := d.httpClient.Do(req)
 	if err != nil {
-		// Network failure: fallback to stale cached version if available
 		if current != nil {
-			return d.fs.Resolve(ctx, name, current.Version), nil
+			return d.fs.Resolve(ctx, name), nil
 		}
 		return "", fmt.Errorf("download failed for %s (%s): %w", name, rawUrl, err)
 	}
@@ -111,12 +99,12 @@ func (d *Downloader) fetchAndUpdate(
 
 	if resp.StatusCode == http.StatusNotModified && current != nil {
 		_ = d.fs.Touch(ctx, name)
-		return d.fs.Resolve(ctx, name, current.Version), nil
+		return d.fs.Resolve(ctx, name), nil
 	}
 
 	if resp.StatusCode != http.StatusOK {
 		if current != nil {
-			return d.fs.Resolve(ctx, name, current.Version), nil
+			return d.fs.Resolve(ctx, name), nil
 		}
 		return "", fmt.Errorf("download failed for %s (%s): HTTP %d", name, rawUrl, resp.StatusCode)
 	}
@@ -127,7 +115,7 @@ func (d *Downloader) fetchAndUpdate(
 		return "", fmt.Errorf("failed to create version for %s: %w", name, err)
 	}
 
-	targetUrl := d.fs.ResolveUrl(ctx, name, newRef.Version)
+	targetUrl := d.fs.ResolveVersionUrl(ctx, name, newRef.Version)
 	tmpUrl, err := urlz.Parse(targetUrl.String() + ".tmp")
 	if err != nil {
 		_ = d.fs.Discard(ctx, name, newRef.Version)
@@ -144,10 +132,9 @@ func (d *Downloader) fetchAndUpdate(
 		return "", fmt.Errorf("failed to atomically move %s to %s: %w", tmpUrl, targetUrl, err)
 	}
 
-	released, err := d.fs.Release(ctx, name, newRef.Version)
-	if err != nil {
+	if _, err := d.fs.Release(ctx, name, newRef.Version); err != nil {
 		return "", fmt.Errorf("failed to release version %s for %s: %w", newRef.Version, name, err)
 	}
 
-	return d.fs.Resolve(ctx, name, released.Version), nil
+	return d.fs.Resolve(ctx, name), nil
 }

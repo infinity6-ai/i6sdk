@@ -41,20 +41,12 @@ func (c *Client) Tokens() *tokens.Manager {
 	return c.tokens
 }
 
-// GetValidAccessToken retrieves an active user access token from the token manager using the default skew.
+// GetValidAccessToken retrieves an active user access token from the token manager.
 func (c *Client) GetValidAccessToken(ctx context.Context) (string, error) {
 	if c.tokens == nil {
 		return "", fmt.Errorf("token manager is not configured")
 	}
 	return c.tokens.GetValidAccessToken(ctx)
-}
-
-// GetValidAccessTokenWithSkew retrieves an active user access token applying a custom refresh skew window in seconds.
-func (c *Client) GetValidAccessTokenWithSkew(ctx context.Context, skewSeconds float64) (string, error) {
-	if c.tokens == nil {
-		return "", fmt.Errorf("token manager is not configured")
-	}
-	return c.tokens.GetValidAccessTokenWithSkew(ctx, skewSeconds)
 }
 
 // SignIn authenticates with email and password using standard PKCE authorization code exchange.

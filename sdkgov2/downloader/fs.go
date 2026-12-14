@@ -79,44 +79,46 @@ func (f *Fs) fileUrl(name string) *urlz.Url {
 	return f.baseUrl.MustJoinPathString(safeName)
 }
 
-// ResolveUrl returns the *urlz.Url for a version's blob.bin (if version is empty, uses released version).
-func (f *Fs) ResolveUrl(ctx context.Context, name string, version string) *urlz.Url {
+// ResolveUrl returns the *urlz.Url for the released version's blob.bin.
+func (f *Fs) ResolveUrl(ctx context.Context, name string) *urlz.Url {
 	f.mu.RLock()
 	defer f.mu.RUnlock()
 
 	fileUrl := f.fileUrl(name)
-	ver := version
-	if ver == "" {
-		verText, _ := f.readText(ctx, fileUrl.MustJoinPathString("version.txt"))
-		ver = strings.TrimSpace(verText)
-	}
+	verText, _ := f.readText(ctx, fileUrl.MustJoinPathString("version.txt"))
+	ver := strings.TrimSpace(verText)
 	return fileUrl.MustJoinPathString("v"+ver, "blob.bin")
 }
 
-// Resolve returns the filesystem path string for a version's blob.bin (if version is empty, uses released version).
-func (f *Fs) Resolve(ctx context.Context, name string, version string) string {
-	u := f.ResolveUrl(ctx, name, version)
+// ResolveVersionUrl returns the *urlz.Url for a specific version's blob.bin.
+func (f *Fs) ResolveVersionUrl(ctx context.Context, name string, version string) *urlz.Url {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+
+	return f.fileUrl(name).MustJoinPathString("v"+version, "blob.bin")
+}
+
+// Resolve returns the filesystem path string for the released version's blob.bin.
+func (f *Fs) Resolve(ctx context.Context, name string) string {
+	u := f.ResolveUrl(ctx, name)
 	if u.Scheme == "file" && u.Path != nil {
 		return filepath.Clean(u.Path.String())
 	}
 	return u.String()
 }
 
-// Get resolves a version of a file (if version is empty, gets released version), or returns nil if not found.
-func (f *Fs) Get(ctx context.Context, name string, version string) (*FileRef, error) {
+// Get resolves the released version of a file, or returns nil if not found.
+func (f *Fs) Get(ctx context.Context, name string) (*FileRef, error) {
 	f.mu.RLock()
 	defer f.mu.RUnlock()
 
 	fileUrl := f.fileUrl(name)
 
-	ver := version
-	if ver == "" {
-		releasedVersion, err := f.readText(ctx, fileUrl.MustJoinPathString("version.txt"))
-		if err != nil {
-			return nil, fmt.Errorf("fs: failed to read version.txt for %s: %w", name, err)
-		}
-		ver = strings.TrimSpace(releasedVersion)
+	releasedVersion, err := f.readText(ctx, fileUrl.MustJoinPathString("version.txt"))
+	if err != nil {
+		return nil, fmt.Errorf("fs: failed to read version.txt for %s: %w", name, err)
 	}
+	ver := strings.TrimSpace(releasedVersion)
 	if ver == "" {
 		return nil, nil
 	}

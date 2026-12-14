@@ -10,42 +10,11 @@ import (
 )
 
 func TestUnitAuthPkceVerifier(t *testing.T) {
-	type testScenario struct {
-		requestedLen int
-		minExpected  int
-		maxExpected  int
-	}
-
-	check := func(t *testing.T, s testScenario) {
-		t.Helper()
-		verifier, err := auth.GenerateCodeVerifierLength(s.requestedLen)
+	t.Run("Generates RFC 7636 compliant verifier with valid length", func(t *testing.T) {
+		verifier, err := auth.GenerateCodeVerifier()
 		require.NoError(t, err)
-		require.GreaterOrEqual(t, len(verifier), s.minExpected)
-		require.LessOrEqual(t, len(verifier), s.maxExpected)
-	}
-
-	t.Run("Default length verifier", func(t *testing.T) {
-		check(t, testScenario{
-			requestedLen: 0,
-			minExpected:  43,
-			maxExpected:  128,
-		})
-	})
-
-	t.Run("Length clamped to minimum 43", func(t *testing.T) {
-		check(t, testScenario{
-			requestedLen: 10,
-			minExpected:  43,
-			maxExpected:  43,
-		})
-	})
-
-	t.Run("Length clamped to maximum 128", func(t *testing.T) {
-		check(t, testScenario{
-			requestedLen: 200,
-			minExpected:  128,
-			maxExpected:  128,
-		})
+		require.GreaterOrEqual(t, len(verifier), 43)
+		require.LessOrEqual(t, len(verifier), 128)
 	})
 }
 

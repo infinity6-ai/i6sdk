@@ -121,13 +121,8 @@ func (m *Manager) RemoveUserToken(ctx context.Context) error {
 	return nil
 }
 
-// IsAccessTokenExpired checks whether the user access token is expired using the default skew.
+// IsAccessTokenExpired checks whether the user access token is expired or expiring within DefaultSkewSeconds.
 func (m *Manager) IsAccessTokenExpired(token *UserToken) bool {
-	return m.IsAccessTokenExpiredWithSkew(token, DefaultSkewSeconds)
-}
-
-// IsAccessTokenExpiredWithSkew checks whether the user access token is expired or expiring within skewSeconds.
-func (m *Manager) IsAccessTokenExpiredWithSkew(token *UserToken, skewSeconds float64) bool {
 	if token == nil || token.UserAccessToken == "" {
 		return true
 	}
@@ -135,7 +130,7 @@ func (m *Manager) IsAccessTokenExpiredWithSkew(token *UserToken, skewSeconds flo
 		return false
 	}
 	nowMs := time.Now().UnixMilli()
-	return nowMs >= (token.ExpiresAt - int64(skewSeconds*1000))
+	return nowMs >= (token.ExpiresAt - int64(DefaultSkewSeconds*1000))
 }
 
 // IsRefreshTokenExpired checks whether the user refresh token is missing or expired.
@@ -151,17 +146,12 @@ func (m *Manager) IsRefreshTokenExpired(token *UserToken) bool {
 
 // GetValidAccessToken returns an active user access token, silently refreshing via refresh token if expired.
 func (m *Manager) GetValidAccessToken(ctx context.Context) (string, error) {
-	return m.GetValidAccessTokenWithSkew(ctx, DefaultSkewSeconds)
-}
-
-// GetValidAccessTokenWithSkew returns an active user access token, applying a custom expiration skew in seconds.
-func (m *Manager) GetValidAccessTokenWithSkew(ctx context.Context, skewSeconds float64) (string, error) {
 	// 1. Fast path without lock
 	ut, err := m.GetUserToken(ctx)
 	if err != nil {
 		return "", err
 	}
-	if ut != nil && !m.IsAccessTokenExpiredWithSkew(ut, skewSeconds) {
+	if ut != nil && !m.IsAccessTokenExpired(ut) {
 		return ut.UserAccessToken, nil
 	}
 
@@ -181,7 +171,7 @@ func (m *Manager) GetValidAccessTokenWithSkew(ctx context.Context, skewSeconds f
 	if err != nil {
 		return "", err
 	}
-	if ut != nil && !m.IsAccessTokenExpiredWithSkew(ut, skewSeconds) {
+	if ut != nil && !m.IsAccessTokenExpired(ut) {
 		return ut.UserAccessToken, nil
 	}
 

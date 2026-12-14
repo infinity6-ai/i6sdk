@@ -52,7 +52,7 @@ func DashDBProvider(apis *sdkspecz.SdkApis, d *Downloader) dash.DBProvider {
 		pkey := dash.PartitionsKey(partitions)
 		cacheName := fmt.Sprintf("%s-%s-%s-sqlite", dataset, table, pkey)
 
-		sqlitePath, err := d.Update(ctx, cacheName, sqliteUrl, 300.0, 0)
+		sqlitePath, err := d.Update(ctx, cacheName, sqliteUrl, 300.0)
 		if err != nil {
 			return nil, fmt.Errorf("downloader: failed to download/update sqlite bundle: %w", err)
 		}
@@ -101,7 +101,7 @@ func InferDBProvider(apis *sdkspecz.SdkApis, d *Downloader) infer.DBProvider {
 		pkey := dash.PartitionsKey(partitions)
 		cacheName := fmt.Sprintf("%s-%s-%s-sqlite", dataset, modelId, pkey)
 
-		sqlitePath, err := d.Update(ctx, cacheName, sqliteUrl, 300.0, 0)
+		sqlitePath, err := d.Update(ctx, cacheName, sqliteUrl, 300.0)
 		if err != nil {
 			return nil, fmt.Errorf("downloader: failed to download/update model sqlite bundle: %w", err)
 		}

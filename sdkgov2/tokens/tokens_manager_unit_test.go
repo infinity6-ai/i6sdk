@@ -104,13 +104,12 @@ func TestUnitTokensManagerExpirationCheck(t *testing.T) {
 
 	type testScenario struct {
 		token       *tokens.UserToken
-		skewSeconds float64
 		wantExpired bool
 	}
 
 	check := func(t *testing.T, s testScenario) {
 		t.Helper()
-		got := mgr.IsAccessTokenExpiredWithSkew(s.token, s.skewSeconds)
+		got := mgr.IsAccessTokenExpired(s.token)
 		require.Equal(t, s.wantExpired, got)
 	}
 
@@ -120,7 +119,6 @@ func TestUnitTokensManagerExpirationCheck(t *testing.T) {
 				UserAccessToken: "valid",
 				ExpiresAt:       time.Now().Add(10 * time.Minute).UnixMilli(),
 			},
-			skewSeconds: 30,
 			wantExpired: false,
 		})
 	})
@@ -131,7 +129,6 @@ func TestUnitTokensManagerExpirationCheck(t *testing.T) {
 				UserAccessToken: "expiring-soon",
 				ExpiresAt:       time.Now().Add(10 * time.Second).UnixMilli(),
 			},
-			skewSeconds: 30,
 			wantExpired: true,
 		})
 	})
@@ -139,7 +136,6 @@ func TestUnitTokensManagerExpirationCheck(t *testing.T) {
 	t.Run("Nil token is considered expired", func(t *testing.T) {
 		check(t, testScenario{
 			token:       nil,
-			skewSeconds: 30,
 			wantExpired: true,
 		})
 	})

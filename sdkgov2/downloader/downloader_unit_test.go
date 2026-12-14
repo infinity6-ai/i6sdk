@@ -31,8 +31,9 @@ func TestUnitDownloader(t *testing.T) {
 		}))
 		defer ts.Close()
 
-		dl := downloader.NewDownloader(fs, nil)
-		path, err := dl.Update(ctx, "test-asset", ts.URL, 0, 0)
+		dl, err := downloader.NewDownloader(fs, nil)
+		require.NoError(t, err)
+		path, err := dl.Update(ctx, "test-asset", ts.URL, 0)
 		require.NoError(t, err)
 		require.NotEmpty(t, path)
 
@@ -55,11 +56,12 @@ func TestUnitDownloader(t *testing.T) {
 		}))
 		defer ts.Close()
 
-		dl := downloader.NewDownloader(fs, nil)
-		path1, err := dl.Update(ctx, "asset-reval", ts.URL, 0, 0)
+		dl, err := downloader.NewDownloader(fs, nil)
+		require.NoError(t, err)
+		path1, err := dl.Update(ctx, "asset-reval", ts.URL, 0)
 		require.NoError(t, err)
 
-		path2, err := dl.Update(ctx, "asset-reval", ts.URL, 0, 0)
+		path2, err := dl.Update(ctx, "asset-reval", ts.URL, 0)
 		require.NoError(t, err)
 		require.Equal(t, path1, path2)
 		require.Equal(t, 2, calls)
@@ -74,13 +76,14 @@ func TestUnitDownloader(t *testing.T) {
 		}))
 		defer ts.Close()
 
-		dl := downloader.NewDownloader(fs, nil)
-		_, err := dl.Update(ctx, "asset-ttl", ts.URL, 0, 0)
+		dl, err := downloader.NewDownloader(fs, nil)
+		require.NoError(t, err)
+		_, err = dl.Update(ctx, "asset-ttl", ts.URL, 0)
 		require.NoError(t, err)
 		require.Equal(t, 1, calls)
 
 		// Second call with high TTL (300 seconds) must bypass network call
-		_, err = dl.Update(ctx, "asset-ttl", ts.URL, 300.0, 0)
+		_, err = dl.Update(ctx, "asset-ttl", ts.URL, 300.0)
 		require.NoError(t, err)
 		require.Equal(t, 1, calls)
 	})

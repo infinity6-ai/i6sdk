@@ -170,7 +170,11 @@ func New(ctx context.Context, opts ...Option) (*Client, error) {
 		if fsErr != nil {
 			return nil, fmt.Errorf("client: failed to initialize cache store: %w", fsErr)
 		}
-		dl = downloader.NewDownloader(fs, nil)
+		var dlErr error
+		dl, dlErr = downloader.NewDownloader(fs, nil)
+		if dlErr != nil {
+			return nil, fmt.Errorf("client: failed to initialize downloader: %w", dlErr)
+		}
 	}
 	c.downloader = dl
 
