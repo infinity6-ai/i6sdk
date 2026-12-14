@@ -385,6 +385,20 @@ func TestUnitExtractDatasetFromPath(t *testing.T) {
 		})
 	})
 
+	t.Run("Returns empty when path has 3 parts ending in dataset", func(t *testing.T) {
+		check(t, testScenario{
+			path: "/api/ds/dataset",
+			want: "",
+		})
+	})
+
+	t.Run("Returns empty for empty path", func(t *testing.T) {
+		check(t, testScenario{
+			path: "",
+			want: "",
+		})
+	})
+
 	t.Run("Returns empty for short paths", func(t *testing.T) {
 		check(t, testScenario{
 			path: "/api/userz/auth/me",

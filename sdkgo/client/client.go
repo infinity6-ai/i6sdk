@@ -7,6 +7,7 @@ import (
 
 	"github.com/infinity6-ai/gox/commonz/pathz"
 	"github.com/infinity6-ai/gox/commonz/urlz"
+	"github.com/infinity6-ai/gox/commonz/validation/checker"
 	"github.com/infinity6-ai/gox/httpz/httpzclient"
 	"github.com/infinity6-ai/gox/httpz/httpzrequest"
 	"github.com/infinity6-ai/gox/routez/apiclientz"
@@ -393,7 +394,10 @@ func ExtractDatasetFromPath(path string) string {
 		Absolute: new(true),
 	})
 	if p.PartsLen() >= 3 && p.Part(2) == "dataset" {
-		return p.Part(3)
+		checker.Greater(p.PartsLen(), 3, "/dataset not followed by /{dataset}")
+		ret := p.Part(3)
+		checker.StrNotEmpty(ret, "/dataset/ not followed by /{dataset}")
+		return ret
 	}
 	return ""
 }
