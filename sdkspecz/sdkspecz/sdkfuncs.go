@@ -29,78 +29,26 @@ import (
 
 type SdkFuncInvokerFunc func(ctx context.Context, fn sdkfuncz.Func) (int, error)
 
-// IngestFuncs groups all lake streaming and file ingestion functions.
-type IngestFuncs struct {
-	ingestzupload.IngestUploadId
-
-	Invoker SdkFuncInvokerFunc
-	samples IngestFuncSamples
-}
-
-// TokensFuncs groups all token access and dataset grant retrieval functions.
-type TokensFuncs struct {
-	tokenzaccess.TokensAccessId
-	tokenzingest.TokensIngestId
-	tokenzregister.TokensRegisterId
-
-	Invoker SdkFuncInvokerFunc
-	samples TokensFuncSamples
-}
-
-// AuthFuncs groups all human user authentication, registration, and profile functions.
-type AuthFuncs struct {
-	authzsignin.AuthSignInId
-	authzsignup.AuthSignUpId
-	authzsignout.AuthSignOutId
-	authzme.AuthMeId
-
-	Invoker SdkFuncInvokerFunc
-	samples AuthFuncSamples
-}
-
-// InferFuncs groups all machine learning model inference and inspection functions.
-type InferFuncs struct {
-	inferzrun.InferRunId
-	inferzmetadata.InferMetadataId
-
-	Invoker SdkFuncInvokerFunc
-	samples InferFuncSamples
-}
-
-// DashFuncs groups all analytical SQLite dashboard queries.
-type DashFuncs struct {
-	dashzquery.DashQueryId
-
-	Invoker SdkFuncInvokerFunc
-	samples DashFuncSamples
-}
-
-// RelevanceFuncs groups all recommendation and dashboard analytics for fashion & retail.
-type RelevanceFuncs struct {
-	inferzrelevancefashionfbt.RelevanceFashionFbtV1Id
-	relevancefashiondashattachedrevenue.RelevanceFashionDashAttachedRevenueV1Id
-	relevancefashiondashcoverage.RelevanceFashionDashCoverageV1Id
-	relevancefashiondashdisplaymetricsstatus.RelevanceFashionDashDisplayMetricsStatusV1Id
-	relevancefashiondashfunnel.RelevanceFashionDashFunnelV1Id
-	relevancefashiondashimpactedmetricsbyshowcasecategory.RelevanceFashionDashImpactedMetricsByShowcaseCategoryV1Id
-	relevancefashiondashimpactedmetricsbysku.RelevanceFashionDashImpactedMetricsBySkuV1Id
-	relevancefashiondashlistshowcasecategories.RelevanceFashionDashListShowcaseCategoriesV1Id
-
-	Invoker SdkFuncInvokerFunc
-	samples RelevanceFuncSamples
-}
-
-// SdkFuncs container holding all product workflow function groups.
-type SdkFuncs struct {
-	relevance *RelevanceFuncs
-	infer     *InferFuncs
-	dash      *DashFuncs
-	ingest    *IngestFuncs
-	tokens    *TokensFuncs
-	auth      *AuthFuncs
-
-	Invoker SdkFuncInvokerFunc
-	samples FuncSamples
+var allFuncs = []sdkfuncz.Func{
+	&inferzrelevancefashionfbt.Func{},
+	&relevancefashiondashattachedrevenue.Func{},
+	&relevancefashiondashcoverage.Func{},
+	&relevancefashiondashdisplaymetricsstatus.Func{},
+	&relevancefashiondashfunnel.Func{},
+	&relevancefashiondashimpactedmetricsbyshowcasecategory.Func{},
+	&relevancefashiondashimpactedmetricsbysku.Func{},
+	&relevancefashiondashlistshowcasecategories.Func{},
+	&inferzmetadata.Func{},
+	&inferzrun.Func{},
+	&dashzquery.Func{},
+	&ingestzupload.Func{},
+	&tokenzaccess.Func{},
+	&tokenzingest.Func{},
+	&tokenzregister.Func{},
+	&authzme.Func{},
+	&authzsignin.Func{},
+	&authzsignout.Func{},
+	&authzsignup.Func{},
 }
 
 var sdkFuncs map[string]sdkfuncz.Func
@@ -120,47 +68,81 @@ func init() {
 		sdkFuncGroups[id] = grp
 	}
 
-	for _, fn := range (&SdkFuncs{}).Relevance().Funcs() {
+	for _, fn := range []sdkfuncz.Func{
+		&inferzrelevancefashionfbt.Func{},
+		&relevancefashiondashattachedrevenue.Func{},
+		&relevancefashiondashcoverage.Func{},
+		&relevancefashiondashdisplaymetricsstatus.Func{},
+		&relevancefashiondashfunnel.Func{},
+		&relevancefashiondashimpactedmetricsbyshowcasecategory.Func{},
+		&relevancefashiondashimpactedmetricsbysku.Func{},
+		&relevancefashiondashlistshowcasecategories.Func{},
+	} {
 		add("relevance", fn)
 	}
-	for _, fn := range (&SdkFuncs{}).Infer().Funcs() {
+	for _, fn := range []sdkfuncz.Func{
+		&inferzmetadata.Func{},
+		&inferzrun.Func{},
+	} {
 		add("infer", fn)
 	}
-	for _, fn := range (&SdkFuncs{}).Dash().Funcs() {
+	for _, fn := range []sdkfuncz.Func{
+		&dashzquery.Func{},
+	} {
 		add("dash", fn)
 	}
-	for _, fn := range (&SdkFuncs{}).Ingest().Funcs() {
+	for _, fn := range []sdkfuncz.Func{
+		&ingestzupload.Func{},
+	} {
 		add("ingest", fn)
 	}
-	for _, fn := range (&SdkFuncs{}).Tokens().Funcs() {
+	for _, fn := range []sdkfuncz.Func{
+		&tokenzaccess.Func{},
+		&tokenzingest.Func{},
+		&tokenzregister.Func{},
+	} {
 		add("tokens", fn)
 	}
-	for _, fn := range (&SdkFuncs{}).Auth().Funcs() {
+	for _, fn := range []sdkfuncz.Func{
+		&authzme.Func{},
+		&authzsignin.Func{},
+		&authzsignout.Func{},
+		&authzsignup.Func{},
+	} {
 		add("auth", fn)
 	}
 }
 
+// Funcs returns a copy of all registered functions.
 func Funcs() []sdkfuncz.Func {
-	return (&SdkFuncs{}).List()
+	res := make([]sdkfuncz.Func, len(allFuncs))
+	copy(res, allFuncs)
+	return res
 }
 
+// SdkFunc retrieves a function by id, panicking if not found.
 func SdkFunc(id string) sdkfuncz.Func {
 	ret, ok := sdkFuncs[id]
 	checker.True(ok, "sdkfunc not found: %s", id)
 	return ret
 }
 
+// FindFunc retrieves a function by id safely.
 func FindFunc(id string) (sdkfuncz.Func, bool) {
 	ret, ok := sdkFuncs[id]
 	return ret, ok
 }
 
+// FuncGroup returns the group name for a function id.
 func FuncGroup(id string) string {
 	grp, ok := sdkFuncGroups[id]
-	checker.True(ok, "sdkfunc group not found: %s", id)
+	if !ok {
+		panic(fmt.Sprintf("sdkspecz: func %s has no registered group", id))
+	}
 	return grp
 }
 
+// FindFuncGroup safely returns the group name for a function id.
 func FindFuncGroup(id string) (string, bool) {
 	grp, ok := sdkFuncGroups[id]
 	return grp, ok

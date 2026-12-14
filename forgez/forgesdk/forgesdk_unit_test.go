@@ -118,8 +118,7 @@ func TestUnitSdkModelParser(t *testing.T) {
 		}
 		require.True(t, tokensMethodNames["GetValidAccessToken"])
 		require.True(t, tokensMethodNames["GetValidDatasetAccessToken"])
-		require.True(t, tokensMethodNames["GetValidDatasetAccessToken"])
-		require.True(t, tokensMethodNames["IngestToken"])
+		require.True(t, tokensMethodNames["ImportToken"])
 	})
 
 	t.Run("Product workflow groups are extracted", func(t *testing.T) {
