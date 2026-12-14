@@ -3,6 +3,7 @@ package client_test
 import (
 	"context"
 	"database/sql"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -347,12 +348,22 @@ func TestUnitClientNewApi(t *testing.T) {
 
 func TestUnitExtractDatasetFromPath(t *testing.T) {
 	type testScenario struct {
-		path string
-		want string
+		path     string
+		want     string
+		panicMsg string
 	}
 
 	check := func(t *testing.T, s testScenario) {
 		t.Helper()
+		if s.panicMsg != "" {
+			defer func() {
+				r := recover()
+				require.NotNil(t, r, "expected panic for path: %s", s.path)
+				require.Contains(t, fmt.Sprint(r), s.panicMsg)
+			}()
+			client.ExtractDatasetFromPath(s.path)
+			return
+		}
 		got := client.ExtractDatasetFromPath(s.path)
 		require.Equal(t, s.want, got)
 	}
@@ -385,21 +396,28 @@ func TestUnitExtractDatasetFromPath(t *testing.T) {
 		})
 	})
 
-	t.Run("Returns empty when path has 3 parts ending in dataset", func(t *testing.T) {
+	t.Run("Panics when parts[2] is dataset but next part is missing", func(t *testing.T) {
 		check(t, testScenario{
-			path: "/api/ds/dataset",
-			want: "",
+			path:     "/api/ds/dataset",
+			panicMsg: "/dataset not followed by /{dataset}",
 		})
 	})
 
-	t.Run("Returns empty for empty path", func(t *testing.T) {
+	t.Run("Panics when path is empty", func(t *testing.T) {
 		check(t, testScenario{
-			path: "",
-			want: "",
+			path:     "",
+			panicMsg: "path absolute flag",
 		})
 	})
 
-	t.Run("Returns empty for short paths", func(t *testing.T) {
+	t.Run("Panics when path is not absolute", func(t *testing.T) {
+		check(t, testScenario{
+			path:     "api/ds/dataset/dectest",
+			panicMsg: "path absolute flag",
+		})
+	})
+
+	t.Run("Returns empty for short paths without dataset at parts[2]", func(t *testing.T) {
 		check(t, testScenario{
 			path: "/api/userz/auth/me",
 			want: "",

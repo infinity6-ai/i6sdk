@@ -118,7 +118,9 @@ def extract_dataset_from_url(url_str: str) -> Optional[str]:
     """Extracts the dataset segment when parts[2] is 'dataset' (returning parts[3])."""
     parsed = urllib.parse.urlparse(url_str)
     parts = [p for p in parsed.path.split("/") if p]
-    if len(parts) > 3 and parts[2] == "dataset":
+    if len(parts) >= 3 and parts[2] == "dataset":
+        if len(parts) <= 3 or not parts[3]:
+            raise ValueError("/dataset not followed by /{dataset}")
         return parts[3]
     return None
 
