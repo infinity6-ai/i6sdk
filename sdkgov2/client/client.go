@@ -2,22 +2,20 @@ package client
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
+	"reflect"
 	"strings"
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/infinity6-ai/gox/commonz/jsonz"
 	"github.com/infinity6-ai/gox/commonz/urlz"
 	"github.com/infinity6-ai/gox/httpz/httpzclient"
 	"github.com/infinity6-ai/gox/httpz/httpzrequest"
 	"github.com/infinity6-ai/gox/routez/apiclientz"
 	"github.com/infinity6-ai/gox/routez/apiz"
-	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapistreamevent"
 	"github.com/infinity6-ai/i6sdk/apitfz/tfzapimodelpredict"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/speclabels/speclabeltokentype"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/tabledataz/relevancefashiondataz"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/auth"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/config"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/dash"
@@ -190,111 +188,109 @@ func New(ctx context.Context, opts ...Option) (*Client, error) {
 
 	inferEventSink := optState.inferEventSink
 	if inferEventSink == nil {
+		emitTelemetry := func(ctx context.Context, eventApi string, evt infer.TelemetryEvent, kind string) error {
+			if eventApi == "" || eventApi == "none" {
+				return nil
+			}
+
+			targetApi, ok := sdkspecz.FindApi(eventApi)
+			if !ok {
+				cleanEventApi := strings.ReplaceAll(strings.ToLower(eventApi), "_", "-")
+				for _, a := range sdkspecz.Apis() {
+					id := strings.ToLower(a.ApiSpec().Id)
+					if id == cleanEventApi ||
+						strings.EqualFold(strings.ReplaceAll(id, "-", ""), strings.ReplaceAll(cleanEventApi, "-", "")) ||
+						strings.HasSuffix(id, cleanEventApi) {
+						targetApi = a
+						ok = true
+						break
+					}
+				}
+			}
+			if !ok || targetApi == nil {
+				return fmt.Errorf("client: unrecognized inference telemetry event api %q", eventApi)
+			}
+
+			apiType := reflect.TypeOf(targetApi)
+			if apiType.Kind() == reflect.Ptr {
+				apiType = apiType.Elem()
+			}
+			apiInstance, ok := reflect.New(apiType).Interface().(apiz.Api)
+			if !ok {
+				return fmt.Errorf("client: failed to instantiate api %T", targetApi)
+			}
+
+			evtMap := map[string]any{
+				"id":         uuid.NewString(),
+				"created_at": time.Now().UTC().Format(time.RFC3339Nano),
+				kind: map[string]any{
+					"model": map[string]any{
+						"id":      evt.ModelId,
+						"version": evt.ModelVersion,
+					},
+					"payload": evt.Payload,
+				},
+			}
+			if evt.Partitions != nil {
+				evtMap["partitions"] = evt.Partitions
+				var partMap map[string]any
+				partBytes, _ := json.Marshal(evt.Partitions)
+				if json.Unmarshal(partBytes, &partMap) == nil {
+					if storeId, ok := partMap["store_id"].(string); ok && storeId != "" {
+						evtMap["store_id"] = storeId
+					}
+				}
+			}
+			if evt.Params != nil {
+				evtMap["params"] = evt.Params
+				var paramsMap map[string]any
+				paramBytes, _ := json.Marshal(evt.Params)
+				if json.Unmarshal(paramBytes, &paramsMap) == nil {
+					if sessionId, ok := paramsMap["session_id"].(string); ok && sessionId != "" {
+						evtMap["session_id"] = sessionId
+					}
+					if userId, ok := paramsMap["user_id"].(string); ok && userId != "" {
+						evtMap["user_id"] = userId
+					}
+				}
+			}
+			if _, ok := evtMap["store_id"]; !ok {
+				evtMap["store_id"] = "1"
+			}
+			if _, ok := evtMap["session_id"]; !ok {
+				evtMap["session_id"] = "sess-" + uuid.NewString()[:8]
+			}
+
+			envelope := map[string]any{
+				"req": map[string]any{
+					"params": map[string]any{
+						"dataset": evt.Dataset,
+					},
+					"payload": map[string]any{
+						"data": []any{evtMap},
+					},
+				},
+			}
+
+			envelopeBytes, err := json.Marshal(envelope)
+			if err != nil {
+				return fmt.Errorf("client: failed to marshal telemetry envelope: %w", err)
+			}
+
+			if err := json.Unmarshal(envelopeBytes, apiInstance); err != nil {
+				return fmt.Errorf("client: failed to unmarshal telemetry into api instance %T: %w", apiInstance, err)
+			}
+
+			_, err = c.Do(ctx, apiInstance)
+			return err
+		}
+
 		inferEventSink = infer.EventSinkFunc{
 			OnPreSelect: func(ctx context.Context, eventApi string, evt infer.TelemetryEvent) error {
-				event := &relevancefashiondataz.Event{
-					ID:        uuid.NewString(),
-					CreatedAt: time.Now().UTC(),
-				}
-				if evt.Partitions != nil {
-					event.Partitions = jsonz.MustCopy(evt.Partitions, &relevancefashiondataz.EventPartitions{})
-				}
-				if evt.Params != nil {
-					event.Params = jsonz.MustCopy(evt.Params, &relevancefashiondataz.EventParams{})
-				}
-				inferPrePayload := jsonz.MustCopy(evt.Payload, &relevancefashiondataz.InferPreSelectPayload{})
-				if inferPrePayload != nil {
-					if inferPrePayload.RecId == "" {
-						inferPrePayload.RecId = evt.RecId
-					}
-					if len(inferPrePayload.Results) == 0 {
-						var rawMap map[string]any
-						_, _ = jsonz.Copy(evt.Payload, &rawMap)
-						if candList, ok := rawMap["candidates"].([]any); ok {
-							for _, c := range candList {
-								if cMap, ok := c.(map[string]any); ok {
-									skuId, _ := cMap["sku_id"].(string)
-									score, _ := cMap["score"].(float64)
-									inferPrePayload.Results = append(inferPrePayload.Results, &relevancefashiondataz.InferResult{
-										Rating: score,
-										Skus: []*relevancefashiondataz.InferSku{
-											{SkuId: skuId},
-										},
-									})
-								}
-							}
-						}
-					}
-				}
-				event.InferPreSelect = &relevancefashiondataz.InferPreSelect{
-					Model: &relevancefashiondataz.InferModel{
-						Id:      evt.ModelId,
-						Version: evt.ModelVersion,
-					},
-					Payload: inferPrePayload,
-				}
-				api := &ingestzapistreamevent.Api{
-					Req: &ingestzapistreamevent.Req{
-						Params: &ingestzapistreamevent.ReqParams{
-							Dataset: lakedsz.MustParse(evt.Dataset),
-						},
-						Payload: &ingestzapistreamevent.ReqPayload{
-							Data: []*relevancefashiondataz.Event{event},
-						},
-					},
-				}
-				_, err := c.apis.Ingest().StreamRelevanceFashionEvent(ctx, api)
-				return err
+				return emitTelemetry(ctx, eventApi, evt, "infer_pre_select")
 			},
 			OnPostSelect: func(ctx context.Context, eventApi string, evt infer.TelemetryEvent) error {
-				event := &relevancefashiondataz.Event{
-					ID:        uuid.NewString(),
-					CreatedAt: time.Now().UTC(),
-				}
-				if evt.Partitions != nil {
-					event.Partitions = jsonz.MustCopy(evt.Partitions, &relevancefashiondataz.EventPartitions{})
-				}
-				if evt.Params != nil {
-					event.Params = jsonz.MustCopy(evt.Params, &relevancefashiondataz.EventParams{})
-				}
-				inferPostPayload := jsonz.MustCopy(evt.Payload, &relevancefashiondataz.InferPostSelectPayload{})
-				if inferPostPayload != nil {
-					if inferPostPayload.RecId == "" {
-						inferPostPayload.RecId = evt.RecId
-					}
-					if len(inferPostPayload.SelectedSkuIds) == 0 {
-						var rawMap map[string]any
-						_, _ = jsonz.Copy(evt.Payload, &rawMap)
-						if skus, ok := rawMap["selected_skus"].([]any); ok {
-							for _, s := range skus {
-								if sMap, ok := s.(map[string]any); ok {
-									if skuId, ok := sMap["sku_id"].(string); ok {
-										inferPostPayload.SelectedSkuIds = append(inferPostPayload.SelectedSkuIds, skuId)
-									}
-								}
-							}
-						}
-					}
-				}
-				event.InferPostSelect = &relevancefashiondataz.InferPostSelect{
-					Model: &relevancefashiondataz.InferModel{
-						Id:      evt.ModelId,
-						Version: evt.ModelVersion,
-					},
-					Payload: inferPostPayload,
-				}
-				api := &ingestzapistreamevent.Api{
-					Req: &ingestzapistreamevent.Req{
-						Params: &ingestzapistreamevent.ReqParams{
-							Dataset: lakedsz.MustParse(evt.Dataset),
-						},
-						Payload: &ingestzapistreamevent.ReqPayload{
-							Data: []*relevancefashiondataz.Event{event},
-						},
-					},
-				}
-				_, err := c.apis.Ingest().StreamRelevanceFashionEvent(ctx, api)
-				return err
+				return emitTelemetry(ctx, eventApi, evt, "infer_post_select")
 			},
 		}
 	}
