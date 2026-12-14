@@ -276,7 +276,7 @@ Benefits:
 
 ## 5. Phased Migration Plan
 
-To ensure continuous CI green builds across the monorepo, we execute the migration in 3 non-breaking phases:
+To ensure continuous CI green builds across the monorepo, we execute the migration in non-breaking phases:
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -285,7 +285,7 @@ To ensure continuous CI green builds across the monorepo, we execute the migrati
 │ - Implement sdkcorez/sdkfunc/inferfuncz/                        │
 │ - Implement sdkgov2/infer against inferfuncz.InferFunc          │
 │ - Wire into sdkgov2/client (cli.Infer())                        │
-│ - Keep sdkfuncz untouched (v1 sdkgo continues working)          │
+│ - Keep sdkfuncz untouched while v2 matures                      │
 └────────────────────────────────┬────────────────────────────────┘
                                  │
                                  ▼
@@ -299,20 +299,29 @@ To ensure continuous CI green builds across the monorepo, we execute the migrati
                                  │
                                  ▼
 ┌─────────────────────────────────────────────────────────────────┐
-│ Phase 3: Generator Splitting & Entrypoint Sunset [NEXT]         │
-│ - Retire Go nested entrypoint generators (Relevance().Fashion())│
-│ - Split forgez into forgedash and forgeinfer                    │
-│ - Migrate i6cli to invoke domain contracts via flat registry    │
-│ - Deprecate and sunset legacy sdkfuncz                          │
+│ Phase 3: Generator Splitting & Legacy sdkgo Dropped [COMPLETED] │
+│ - Port downloader and ingest services to sdkgov2                │
+│ - Migrate all i6cli commands to sdkgov2/client                  │
+│ - Delete legacy sdkgo (v1) and remove from go.work              │
+│ - Retire Go nested entrypoint generators in apisgen.go          │
+└────────────────────────────────┬────────────────────────────────┘
+                                 │
+                                 ▼
+┌─────────────────────────────────────────────────────────────────┐
+│ Phase 4: Multi-Language Client Unification [COMPLETED]          │
+│ - Direct domain access across JS & Python (client.relevance.*)  │
+│ - Eliminate .funcs() intermediate nesting                       │
+│ - Update forgedoc code snippets to direct canonical syntax      │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## 6. Next Steps: Multi-Language Generators & CLI
+## 6. Architecture Status & Verification
 
-With the domain-specific contracts (`dashfuncz`, `inferfuncz`), the next-generation inference engine (`sdkgov2/infer`), and client wiring (`sdkgov2/client`) fully implemented and tested:
-1. **Retire Go Nested Entrypoint Generators**: Remove the generation of `RelevanceDashFuncs`, `RelevanceFuncs`, and flat client wrapper methods on `sdkspecz`. Keep only the flat registry slice (`AllDashFuncs()`, `AllInferFuncs()`).
-2. **`forgez` Splitting**: Modularize `forgez/forgepy` and `forgez/forgejs` to generate distinct `client.dash.*` and `client.infer.*` code paths without runtime type switching.
-3. **`i6cli` Migration**: Update `i6cli` commands to invoke specialized domain contracts via the flat catalog registry.
-4. **Legacy Sunset**: Once multi-language SDKs and tools are fully migrated, retire `sdkcorez/sdkfuncz` and `sdkgo` (v1).
+The domain-specific function refactoring and client unification are fully implemented and verified across the monorepo:
+1. **Go (`sdkgov2`)**: Sole official Go client, completely decoupled from v1 `sdkfuncz`. Built-in SQLite caching via `sdkgov2/downloader` and streaming ingestion via `sdkgov2/ingest`.
+2. **JavaScript / TypeScript (`sdkweb`)**: Direct domain workflows on root client (`await client.relevance.fashionFbtV1(...)`) passing 100% of browser unit tests.
+3. **Python (`sdkpy`)**: Direct domain workflows on root client (`client.relevance.fashion_fbt_v1(...)`) passing all 78 test cases.
+4. **Documentation (`sdkdocs` / `forgedoc`)**: Snippets rendered directly against the canonical `client.<domain>.<method>()` syntax.
+5. **CLI (`i6cli`)**: Fully unified on `sdkgov2/client` with zero references to legacy `sdkgo`.

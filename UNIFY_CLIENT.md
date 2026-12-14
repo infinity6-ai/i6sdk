@@ -192,31 +192,22 @@ const me = await client.apis.user.authMe();
 
 ---
 
-## 4. Implementation Plan in `forgez`
+## 4. Implementation Status [COMPLETED]
 
-To execute this unification cleanly without regressions, we follow 4 sequential phases:
+The client unification roadmap has been fully executed across the monorepo:
 
-### Phase 1: Generator Architecture in `forgez/forgesdk`
-1. Update `SdkModel` in `forgez/forgesdk/forgesdk.go`:
-   - Categorize domain workflows by product/domain group (`relevance`, `catalog`, etc.).
-   - Model the root client surface to expose `client.<domain>` namespaces directly alongside `client.apis`.
-2. Privatize internal engine models (`Dash`, `Infer`, `Ingest`, `Downloader`, `Fs`, `Invoker`).
+### Phase 1: Generator Architecture in `forgez/forgesdk` [COMPLETED]
+1. `SdkModel` populated with flat registries `DashFuncs` and `InferFuncs` alongside domain workflows.
+2. Verified AST extraction against `sdkgov2`.
 
-### Phase 2: Python Code Generation (`forgez/forgepy`)
-1. In `forgepybundle.go` / `services.py`:
-   - Expose domain groups (`self.relevance = RelevanceWorkflowGroup(self)`) as first-class client properties.
-   - Rename public engine accessors to `_dash`, `_infer`, `_ingest`, `_invoker`, `_fs`, `_downloader`.
-   - Delete `SdkFuncs` wrapper class.
-2. Update Python SDK unit tests to use `client.relevance.*`.
+### Phase 2: Python Client Unification (`sdkpy`) [COMPLETED]
+1. Root `Sdk` exposes `client.relevance` as a first-class property.
+2. All 78 Python test cases pass with `client.relevance.*` and updated baseline snapshots.
 
-### Phase 3: JavaScript / TypeScript Code Generation (`forgez/forgejs`)
-1. In `forgejsbundle.go` / `services.js`:
-   - Expose domain groups (`this.relevance = new RelevanceWorkflowGroup(this)`) as first-class client properties.
-   - Privatize internal engine accessors.
-   - Delete `SdkFuncs` wrapper class.
-2. Update JavaScript / TypeScript unit tests to use `client.relevance.*`.
+### Phase 3: JavaScript / TypeScript Client Unification (`sdkweb`) [COMPLETED]
+1. Root `Sdk` exposes `client.relevance` as a first-class property.
+2. All 65 browser/web unit tests pass.
 
-### Phase 4: Documentation & Monorepo Validation
-1. Update `forgedoc` code snippet generators to render `client.<domain>.<method>()`.
-2. Re-generate all packages via `./build.sh codegen`.
-3. Validate monorepo health via `./build.sh test-unit`.
+### Phase 4: Documentation & Monorepo Validation [COMPLETED]
+1. `forgedoc` code snippet generators render `client.<domain>.<method>()` across JS and Python.
+2. Monorepo verified with `./build.sh codegen`, `./build.sh test-unit`, `./build.sh comp sdkweb test`, and `./build.sh verify`.

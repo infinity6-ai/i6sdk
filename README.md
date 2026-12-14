@@ -12,15 +12,15 @@ i6sdk/
 ├── comp.sh                   # Component runner: ./comp.sh <comp> <cmd> (test, fmt, update, clean, run)
 ├── go.mod                    # Root module definition
 ├── versionz/                 # Central version management (v0.0.1)
-├── sdkcorez/                 # Foundational domain entities (dsz, grants, logzinit, productz, pipez, reqsign, resultz, sdkfuncz, speclabels, tabledataz)
+├── sdkcorez/                 # Foundational domain entities (dsz, grants, logzinit, product, pipez, reqsign, resultz, speclabels, tabledataz)
 ├── apiuserz/                 # User, Auth, Token, Password & Settings APIs
 ├── apidatasetz/              # Dataset, Store, Table, Model, Payment, Plan & Stripe APIs
 ├── apiingestz/               # Ingestion Streaming, Events, & Batch Summary APIs
 ├── apipipez/                 # Pipeline execution & Scheduler APIs
 ├── apitfz/                   # ML Model metadata & prediction APIs
-├── sdkspecz/                 # Contract specification & registry of all service APIs & SdkFuncs (SdkApis & SdkFuncs, apisgen)
+├── sdkspecz/                 # Contract specification & registry of all service APIs & flat function registries
 ├── forgez/                   # Multi-language client AST generator, verifier & bundler (forgesdk, forgesdkfunc, forgejs, forgepy)
-├── sdkgo/                    # Official Go client SDK
+├── sdkgov2/                  # Official Go client SDK (v2)
 ├── i6cli/                    # Official cross-platform CLI tool
 ├── sdkweb/                   # Official Web JS/TS client SDK (ES modules & browser bundle via jsDelivr)
 └── sdkpy/                    # Official Python client SDK (Python >= 3.10)
@@ -59,7 +59,7 @@ graph TD
     Forge[forgez] --> Spec
 
     %% Client SDKs & CLI
-    GoSDK[sdkgo] --> Spec
+    GoSDK[sdkgov2] --> Spec
     GoSDK --> Core
     CLI[i6cli] --> GoSDK
     CLI --> Forge
@@ -221,18 +221,19 @@ cd sdkpy && go generate .
 
 ---
 
-## Go SDK (`sdkgo`)
+## Go SDK (`sdkgov2`)
 
 High-performance, concurrency-safe Go client SDK built natively for Go applications and backend microservices:
 
-- **Root `Sdk` Container**: Single, unified client instance organizing all platform capabilities into clean, domain-specific functional groups (`sdk.Infer()`, `sdk.Dash()`, `sdk.Ingest()`, `sdk.Tokens()`, `sdk.Relevance()`, `sdk.Apis()`).
-- **Contract Specification (`sdkspecz`)**: Strictly configured via `sdkspecz.SdkConfig` with zero type-aliasing. Built-in environment presets (`sdkspecz.DefaultConfig()`, `sdkspecz.SandboxConfig()`, `sdkspecz.StagingConfig()`).
-- **Pluggable Token Storage**: Pure in-memory caching (`tokenstore.NewMemory()`) and persistent WAL-mode SQLite database storage (`tokenstore.NewSqlite()`).
+- **Root `Client`**: Single, unified client instance organizing all platform capabilities into clean, domain-specific functional groups (`sdk.Infer()`, `sdk.Dash()`, `sdk.Ingest()`, `sdk.Tokens()`, `sdk.Auth()`, `sdk.Apis()`, `sdk.Downloader()`).
+- **Direct Package Workflows**: Product functions (e.g. `relevancefashioninferfbt`) are imported and instantiated directly as typed Go structs, with execution delegated to `sdk.Infer().Execute(ctx, fn)` or `sdk.Dash().Execute(ctx, fn)`.
+- **Automatic SQLite Caching**: Transparently downloads and caches versioned SQLite bundles for analytical queries and local ML candidate ranking via `sdkgov2/downloader`.
+- **Pluggable Token Storage**: Pure in-memory caching and persistent WAL-mode SQLite database storage (`tokens.NewMemoryStore()`, `tokens.NewSqliteStore()`).
 - **Zero CGO**: Pure Go implementation using `modernc.org/sqlite` with zero external C dependencies.
 
 ### Test
 ```bash
-./comp.sh sdkgo test
+./comp.sh sdkgov2 test
 ```
 
 ### Quickstart
@@ -252,11 +253,11 @@ import (
 func main() {
 	ctx := context.Background()
 
-	// Initialize Sdk container using default configuration presets
+	// Initialize Client using default configuration presets
 	cfg := sdkspecz.DefaultConfig()
 	cfg.Token = "my_access_token"
 
-	sdk, err := client.New(ctx, cfg)
+	sdk, err := client.New(ctx, client.WithSpecConfig(cfg))
 	if err != nil {
 		log.Fatalf("failed to create sdk: %v", err)
 	}
@@ -264,21 +265,21 @@ func main() {
 	// Prepare typed request envelope
 	api := &dszapidatasetlist.Api{
 		Req: &dszapidatasetlist.Req{
-			Params: &dszapidatasetlist.Params{UserId: "usr_123"},
+			Params: &dszapidatasetlist.ReqParams{Dataset: "my-dataset"},
 		},
 	}
 
 	// Dispatch call via SdkApis
-	status, err := sdk.Apis().Dataset().ListDatasets(ctx, api)
+	status, err := sdk.Apis().Dataset().DatasetList(ctx, api)
 	if err != nil {
 		log.Fatalf("api call failed: %v", err)
 	}
 
-	fmt.Printf("HTTP Status: %d, Datasets: %d\n", status, len(api.Resp.Payload.Datasets))
+	fmt.Printf("HTTP Status: %d\n", status)
 }
 ```
 
-See [sdkgo/README.md](sdkgo/README.md) for detailed capability groups, query options, and token storage.
+See [sdkgov2/README.md](sdkgov2/README.md) for detailed capability groups, query options, and token storage.
 
 ---
 
