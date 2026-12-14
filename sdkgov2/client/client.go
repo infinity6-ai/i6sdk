@@ -105,14 +105,35 @@ func New(ctx context.Context, opts ...Option) (*Client, error) {
 			return next(reqCtx, req)
 		}
 
-		if c.tokenProvider != nil {
+		var tokenToInject string
+		targetDataset := sdkspecz.DatasetFromContext(reqCtx)
+		if targetDataset == "" {
+			var pathStr string
+			if req.Path != nil {
+				pathStr = req.Path.String()
+			} else if req.Url != nil && req.Url.Path != nil {
+				pathStr = req.Url.Path.String()
+			}
+			targetDataset = extractDatasetFromPath(pathStr)
+		}
+
+		if targetDataset != "" && c.tokens != nil {
+			dsTok, err := c.tokens.GetValidDatasetAccessToken(reqCtx, targetDataset)
+			if err == nil && dsTok != "" {
+				tokenToInject = dsTok
+			}
+		}
+
+		if tokenToInject == "" && c.tokenProvider != nil {
 			tok, err := c.tokenProvider.Token(reqCtx)
 			if err != nil {
 				return nil, fmt.Errorf("failed to retrieve authorization token: %w", err)
 			}
-			if tok != "" {
-				req.Headers.Set("Authorization", "Bearer "+tok)
-			}
+			tokenToInject = tok
+		}
+
+		if tokenToInject != "" {
+			req.Headers.Set("Authorization", "Bearer "+tokenToInject)
 		}
 
 		return next(reqCtx, req)
@@ -362,6 +383,16 @@ func (c *Client) TfinferUrl() *urlz.Url {
 // UserzUrl returns the Userz base endpoint URL.
 func (c *Client) UserzUrl() *urlz.Url {
 	return c.userzUrl
+}
+
+func extractDatasetFromPath(path string) string {
+	parts := strings.Split(strings.Trim(path, "/"), "/")
+	for i, p := range parts {
+		if (p == "dataset" || p == "ds") && i+1 < len(parts) {
+			return parts[i+1]
+		}
+	}
+	return ""
 }
 
 // DecsuiteClient returns the underlying httpzclient.Client for Decsuite.

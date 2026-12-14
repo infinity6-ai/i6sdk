@@ -256,3 +256,18 @@ func NewApi(id string) (apiz.Api, error) {
 func ApiGroup(id string) string {
 	return defaultApis.GroupMap()[id]
 }
+
+type datasetCtxKey struct{}
+
+// WithDataset attaches a target dataset identifier to context.Context for dataset token resolution.
+func WithDataset(ctx context.Context, dataset string) context.Context {
+	return context.WithValue(ctx, datasetCtxKey{}, dataset)
+}
+
+// DatasetFromContext extracts a target dataset identifier from context.Context if present.
+func DatasetFromContext(ctx context.Context) string {
+	if val, ok := ctx.Value(datasetCtxKey{}).(string); ok {
+		return val
+	}
+	return ""
+}

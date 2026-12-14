@@ -74,7 +74,7 @@ func TestUnitInferSqliteExec(t *testing.T) {
 	t.Run("Fails if no ret column present", func(t *testing.T) {
 		check(t, testScenario{
 			queryName: "no_ret_col",
-			wantErr:   "no such column: ret",
+			wantErr:   "returned no 'ret' column",
 		})
 	})
 

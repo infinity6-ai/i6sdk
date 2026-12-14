@@ -43,7 +43,8 @@ func DashDBProvider(apis *sdkspecz.SdkApis, d *Downloader) dash.DBProvider {
 			},
 		}
 
-		status, err := apis.Dataset().SignedUrlCreate(ctx, signApi)
+		signCtx := sdkspecz.WithDataset(ctx, dataset)
+		status, err := apis.Dataset().SignedUrlCreate(signCtx, signApi)
 		if err != nil || status < 200 || status >= 300 || signApi.Resp == nil || signApi.Resp.Payload == nil || len(signApi.Resp.Payload.Urls) == 0 {
 			return nil, fmt.Errorf("downloader: failed to resolve signed url for table %s (status %d): %w", table, status, err)
 		}
@@ -82,7 +83,8 @@ func InferDBProvider(apis *sdkspecz.SdkApis, d *Downloader) infer.DBProvider {
 			},
 		}
 
-		status, err := apis.Dataset().ModelGet(ctx, api)
+		signCtx := sdkspecz.WithDataset(ctx, dataset)
+		status, err := apis.Dataset().ModelGet(signCtx, api)
 		if err != nil || status < 200 || status >= 300 || api.Resp == nil || api.Resp.Payload == nil {
 			return nil, fmt.Errorf("downloader: failed to resolve model %s (status %d): %w", modelId, status, err)
 		}

@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/google/uuid"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
 
 // QueryOptions configures dynamic model inference queries.
@@ -102,7 +103,8 @@ func (c *Client) Run(ctx context.Context, opts QueryOptions) (map[string]any, er
 		return nil, fmt.Errorf("infer: partitions['version'] is required")
 	}
 
-	rawOutputs, err := c.predictor.Predict(ctx, opts.Dataset, opts.ModelName, predictVersion, opts.Partitions, inputsStr)
+	predictCtx := sdkspecz.WithDataset(ctx, opts.Dataset)
+	rawOutputs, err := c.predictor.Predict(predictCtx, opts.Dataset, opts.ModelName, predictVersion, opts.Partitions, inputsStr)
 	if err != nil {
 		return nil, fmt.Errorf("infer: model prediction failed: %w", err)
 	}

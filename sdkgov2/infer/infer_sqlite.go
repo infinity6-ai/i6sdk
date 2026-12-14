@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"strings"
 
 	_ "modernc.org/sqlite"
 )
@@ -20,18 +21,57 @@ func sqliteExec(ctx context.Context, db *sql.DB, queryName string, params ...any
 		return nil, fmt.Errorf("infer: failed to lookup named query %q: %w", queryName, err)
 	}
 
-	// 2. Execute query and scan the 'ret' column directly
-	var ret *string
-	err = db.QueryRowContext(ctx, "SELECT ret FROM ("+query+")", params...).Scan(&ret)
+	cleanQuery := strings.TrimSpace(query)
+	cleanQuery = strings.TrimSuffix(cleanQuery, ";")
+
+	// 2. Execute the query directly
+	rows, err := db.QueryContext(ctx, cleanQuery, params...)
 	if err != nil {
-		if err == sql.ErrNoRows {
-			return nil, nil
-		}
 		return nil, fmt.Errorf("infer: failed to execute sql query for %q: %w", queryName, err)
 	}
+	defer rows.Close()
 
-	if ret == nil {
+	if !rows.Next() {
 		return nil, nil
 	}
-	return []byte(*ret), nil
+
+	cols, err := rows.Columns()
+	if err != nil {
+		return nil, fmt.Errorf("infer: failed to read column metadata: %w", err)
+	}
+
+	retIndex := -1
+	for i, c := range cols {
+		if strings.EqualFold(c, "ret") {
+			retIndex = i
+			break
+		}
+	}
+	if retIndex == -1 {
+		return nil, fmt.Errorf("infer: query %q returned no 'ret' column", queryName)
+	}
+
+	dest := make([]any, len(cols))
+	for i := range dest {
+		var val any
+		dest[i] = &val
+	}
+
+	if err := rows.Scan(dest...); err != nil {
+		return nil, fmt.Errorf("infer: failed to scan query result: %w", err)
+	}
+
+	retVal := *(dest[retIndex].(*any))
+	if retVal == nil {
+		return nil, nil
+	}
+
+	switch v := retVal.(type) {
+	case []byte:
+		return v, nil
+	case string:
+		return []byte(v), nil
+	default:
+		return []byte(fmt.Sprintf("%v", v)), nil
+	}
 }
