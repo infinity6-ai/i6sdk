@@ -119,7 +119,7 @@ func TestUnitFunc(t *testing.T) {
   },
 };
 
-const res = await sdk.funcs.auth.meV1(req);
+const res = await sdk.auth.meV1(req);
 console.log(res);
 `, got.Js)
 
@@ -129,7 +129,7 @@ console.log(res);
     },
 }
 
-res = client.funcs.auth.me(req)
+res = client.auth.me(req)
 print(res)
 `, got.Py)
 }
@@ -145,8 +145,8 @@ func TestUnitAllItems(t *testing.T) {
 	}
 	for _, f := range fns {
 		s := c.Func(f)
-		require.Contains(t, s.Js, "sdk.funcs.", f.Spec.Id)
-		require.Contains(t, s.Py, "client.funcs.", f.Spec.Id)
+		require.Contains(t, s.Js, "sdk.", f.Spec.Id)
+		require.Contains(t, s.Py, "client.", f.Spec.Id)
 	}
 	require.NoError(t, c.Err())
 }

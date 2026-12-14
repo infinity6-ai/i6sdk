@@ -135,8 +135,8 @@ func (c *Collector) Func(fn *forgesdkfunc.SdkFunc) Snippets {
 	}
 
 	return Snippets{
-		Js: jsCall("sdk.funcs."+grp+"."+forgejssdkfunc.MethodName(fn), req),
-		Py: pyCall("client.funcs."+grp+"."+forgepysdkfunc.MethodName(fn), req),
+		Js: jsCall("sdk."+grp+"."+forgejssdkfunc.MethodName(fn), req),
+		Py: pyCall("client."+grp+"."+forgepysdkfunc.MethodName(fn), req),
 	}
 }
 

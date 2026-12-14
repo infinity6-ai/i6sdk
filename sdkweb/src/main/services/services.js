@@ -65,6 +65,10 @@ class Services {
             get: () => origFuncs().relevance,
         });
         this.funcs = funcsFn;
+
+        Object.defineProperty(this, 'relevance', {
+            get: () => origFuncs().relevance,
+        });
     }
 
     /**

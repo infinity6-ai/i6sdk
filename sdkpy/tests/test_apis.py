@@ -164,11 +164,14 @@ class TestApis(unittest.TestCase):
             {
                 "input": {
                     "dataset": "",
-                    "session_id": "",
-                    "skus": [{"sku_id": ""}],
-                    "user_id": "",
+                    "params": {
+                        "limit": 0,
+                        "session_id": "",
+                        "skus": [{"sku_id": ""}],
+                        "user_id": "",
+                    },
                 },
-                "partitions": {"store_id": ""},
+                "partitions": {"store_id": "", "version": ""},
             },
         )
 
@@ -203,12 +206,18 @@ class TestApis(unittest.TestCase):
         self.assertTrue(hasattr(client.apis.tf, "model_predict"))
         self.assertTrue(hasattr(client.apis.dummy, "sample_fraction"))
 
-        # 4. Relevance group on client.funcs
+        # 4. Relevance group on client.funcs and root client
         self.assertIsNotNone(client.funcs.relevance)
         self.assertTrue(callable(client.funcs.relevance))
         self.assertIs(client.funcs().relevance(), client.funcs.relevance)
         self.assertTrue(hasattr(client.funcs.relevance, "fashion_fbt_v1"))
         self.assertTrue(hasattr(client.funcs.relevance, "fashion_dash_attached_revenue_v1"))
+
+        # 5. Direct root client domain group (client.relevance)
+        self.assertIsNotNone(client.relevance)
+        self.assertIs(client.relevance, client.funcs.relevance)
+        self.assertTrue(hasattr(client.relevance, "fashion_fbt_v1"))
+        self.assertTrue(hasattr(client.relevance, "fashion_dash_attached_revenue_v1"))
 
     def test_grouped_samples(self) -> None:
         client = Sdk(SdkConfig())
@@ -229,11 +238,14 @@ class TestApis(unittest.TestCase):
             {
                 "input": {
                     "dataset": "",
-                    "session_id": "",
-                    "skus": [{"sku_id": ""}],
-                    "user_id": "",
+                    "params": {
+                        "limit": 0,
+                        "session_id": "",
+                        "skus": [{"sku_id": ""}],
+                        "user_id": "",
+                    },
                 },
-                "partitions": {"store_id": ""},
+                "partitions": {"store_id": "", "version": ""},
             },
         )
         self.assertEqual(client.funcs().relevance().samples().fashion_fbt_v1(), fbt_sample)

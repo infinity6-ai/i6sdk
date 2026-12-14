@@ -598,7 +598,49 @@
             "dataset": "",
             "display_id": "",
             "id": "",
+            "infer_post_select": {
+              "model": {
+                "id": "",
+                "version": ""
+              },
+              "payload": {
+                "rec_id": "",
+                "selected_sku_ids": [
+                  ""
+                ],
+                "unavailable_sku_ids": [
+                  ""
+                ]
+              }
+            },
+            "infer_pre_select": {
+              "model": {
+                "id": "",
+                "version": ""
+              },
+              "payload": {
+                "rec_id": "",
+                "results": [
+                  {
+                    "rating": 0,
+                    "skus": [
+                      {
+                        "sku_id": ""
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
             "ingested_at": "",
+            "params": {
+              "session_id": "",
+              "user_id": ""
+            },
+            "partitions": {
+              "store_id": "",
+              "version": ""
+            },
             "purchase": {
               "order_id": "",
               "skus": [
@@ -1110,7 +1152,49 @@
             "dataset": "",
             "display_id": "",
             "id": "",
+            "infer_post_select": {
+              "model": {
+                "id": "",
+                "version": ""
+              },
+              "payload": {
+                "rec_id": "",
+                "selected_sku_ids": [
+                  ""
+                ],
+                "unavailable_sku_ids": [
+                  ""
+                ]
+              }
+            },
+            "infer_pre_select": {
+              "model": {
+                "id": "",
+                "version": ""
+              },
+              "payload": {
+                "rec_id": "",
+                "results": [
+                  {
+                    "rating": 0,
+                    "skus": [
+                      {
+                        "sku_id": ""
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
             "ingested_at": "",
+            "params": {
+              "session_id": "",
+              "user_id": ""
+            },
+            "partitions": {
+              "store_id": "",
+              "version": ""
+            },
             "purchase": {
               "order_id": "",
               "skus": [
@@ -2041,7 +2125,7 @@
       "doc": "SDK workflow functions for dash services.",
       "methods": {
         "query": {
-          "doc": "Dash Query\n\n        Executes pre-aggregated analytical SQL queries against local SQLite dashboard bundles.\n\n        :param req: sdkFuncDashQueryReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncDashQueryOutput query result.",
+          "doc": "Dash Query\n\n        Executes pre-aggregated analytical SQL queries against local SQLite dashboard bundles.  Deprecated: dashzquery.Func is deprecated and will be removed. sdkgov2 gets rid of dashzquery in favor of executing arbitrary queries directly via sdkgov2/dash.Client.Run(ctx, opts).\n\n        :param req: sdkFuncDashQueryReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncDashQueryOutput query result.",
           "signature": "(self, req: 'sdkFuncDashQueryReq', opts: 'Optional[ServiceOptions]' = None) -> 'sdkFuncDashQueryOutput'"
         }
       }
@@ -2500,35 +2584,35 @@
       "doc": "SDK workflow functions for relevance services.",
       "methods": {
         "fashion_dash_attached_revenue_v1": {
-          "doc": "Get Attached Revenue\n\n        Gets the revenue attached to recommendations for a store and period.\n\n        :param req: sdkFuncRelevanceFashionDashAttachedRevenueReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionDashAttachedRevenueOutput query result.",
+          "doc": ":param req: sdkFuncRelevanceFashionDashAttachedRevenueReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionDashAttachedRevenueOutput query result.",
           "signature": "(self, req: 'sdkFuncRelevanceFashionDashAttachedRevenueReq', opts: 'Optional[ServiceOptions]' = None) -> 'sdkFuncRelevanceFashionDashAttachedRevenueOutput'"
         },
         "fashion_dash_coverage_v1": {
-          "doc": "Get Coverage\n\n        Gets the recommendation coverage of the catalog for a store and period.\n\n        :param req: sdkFuncRelevanceFashionDashCoverageReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionDashCoverageOutput query result.",
+          "doc": ":param req: sdkFuncRelevanceFashionDashCoverageReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionDashCoverageOutput query result.",
           "signature": "(self, req: 'sdkFuncRelevanceFashionDashCoverageReq', opts: 'Optional[ServiceOptions]' = None) -> 'sdkFuncRelevanceFashionDashCoverageOutput'"
         },
         "fashion_dash_display_metrics_status_v1": {
-          "doc": "Get Display Metrics Status\n\n        Gets recommendation metrics, revenue, session counts, and uplift status by display for a store and period.\n\n        :param req: sdkFuncRelevanceFashionDashDisplayMetricsStatusReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionDashDisplayMetricsStatusOutput query result.",
+          "doc": ":param req: sdkFuncRelevanceFashionDashDisplayMetricsStatusReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionDashDisplayMetricsStatusOutput query result.",
           "signature": "(self, req: 'sdkFuncRelevanceFashionDashDisplayMetricsStatusReq', opts: 'Optional[ServiceOptions]' = None) -> 'sdkFuncRelevanceFashionDashDisplayMetricsStatusOutput'"
         },
         "fashion_dash_funnel_v1": {
-          "doc": "Get Funnel\n\n        Gets the event counts of the recommendation funnel for a store and period.\n\n        :param req: sdkFuncRelevanceFashionDashFunnelReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionDashFunnelOutput query result.",
+          "doc": ":param req: sdkFuncRelevanceFashionDashFunnelReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionDashFunnelOutput query result.",
           "signature": "(self, req: 'sdkFuncRelevanceFashionDashFunnelReq', opts: 'Optional[ServiceOptions]' = None) -> 'sdkFuncRelevanceFashionDashFunnelOutput'"
         },
         "fashion_dash_impacted_metrics_by_showcase_category_v1": {
-          "doc": "Get Metrics by Category\n\n        Gets the metrics impacted by recommendations by showcase category for a store and period.\n\n        :param req: sdkFuncRelevanceFashionDashImpactedMetricsByShowcaseCategoryReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionDashImpactedMetricsByShowcaseCategoryOutput query result.",
+          "doc": ":param req: sdkFuncRelevanceFashionDashImpactedMetricsByShowcaseCategoryReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionDashImpactedMetricsByShowcaseCategoryOutput query result.",
           "signature": "(self, req: 'sdkFuncRelevanceFashionDashImpactedMetricsByShowcaseCategoryReq', opts: 'Optional[ServiceOptions]' = None) -> 'sdkFuncRelevanceFashionDashImpactedMetricsByShowcaseCategoryOutput'"
         },
         "fashion_dash_impacted_metrics_by_sku_v1": {
-          "doc": "Get Metrics by SKU\n\n        Gets the metrics impacted by recommendations by SKU for a store and period.\n\n        :param req: sdkFuncRelevanceFashionDashImpactedMetricsBySkuReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionDashImpactedMetricsBySkuOutput query result.",
+          "doc": ":param req: sdkFuncRelevanceFashionDashImpactedMetricsBySkuReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionDashImpactedMetricsBySkuOutput query result.",
           "signature": "(self, req: 'sdkFuncRelevanceFashionDashImpactedMetricsBySkuReq', opts: 'Optional[ServiceOptions]' = None) -> 'sdkFuncRelevanceFashionDashImpactedMetricsBySkuOutput'"
         },
         "fashion_dash_list_showcase_categories_v1": {
-          "doc": "List Showcase Categories\n\n        Lists the showcase categories of a store.\n\n        :param req: sdkFuncRelevanceFashionDashListShowcaseCategoriesReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionDashListShowcaseCategoriesOutput query result.",
+          "doc": ":param req: sdkFuncRelevanceFashionDashListShowcaseCategoriesReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionDashListShowcaseCategoriesOutput query result.",
           "signature": "(self, req: 'sdkFuncRelevanceFashionDashListShowcaseCategoriesReq', opts: 'Optional[ServiceOptions]' = None) -> 'sdkFuncRelevanceFashionDashListShowcaseCategoriesOutput'"
         },
         "fashion_fbt_v1": {
-          "doc": "Get Bought Together\n\n        Infers the SKUs frequently bought together with the given SKUs for a store.\n\n        :param req: sdkFuncRelevanceFashionFbtReq request parameters.\n\n        :param select_results: Optional custom scoring/filtering callback.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionFbtSelected with recommendation results.",
+          "doc": ":param req: sdkFuncRelevanceFashionFbtReq request parameters.\n\n        :param select_results: Optional custom scoring/filtering callback.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionFbtSelected with recommendation results.",
           "signature": "(self, req: 'sdkFuncRelevanceFashionFbtReq', select_results: 'Optional[Callable[[sdkFuncRelevanceFashionFbtReq, sdkFuncRelevanceFashionFbtOutput], sdkFuncRelevanceFashionFbtSelected]]' = None, opts: 'Optional[ServiceOptions]' = None) -> 'sdkFuncRelevanceFashionFbtSelected'"
         }
       }
@@ -2553,7 +2637,7 @@
           "signature": "(self, req: 'sdkFuncAuthSignUpReq') -> 'Any'"
         },
         "dash_query_v1": {
-          "doc": "Dash Query\n\n        Executes pre-aggregated analytical SQL queries against local SQLite dashboard bundles.\n\n        :param req: sdkFuncDashQueryReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncDashQueryOutput query result.",
+          "doc": "Dash Query\n\n        Executes pre-aggregated analytical SQL queries against local SQLite dashboard bundles.  Deprecated: dashzquery.Func is deprecated and will be removed. sdkgov2 gets rid of dashzquery in favor of executing arbitrary queries directly via sdkgov2/dash.Client.Run(ctx, opts).\n\n        :param req: sdkFuncDashQueryReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncDashQueryOutput query result.",
           "signature": "(self, req: 'sdkFuncDashQueryReq', opts: 'Optional[ServiceOptions]' = None) -> 'sdkFuncDashQueryOutput'"
         },
         "infer_metadata_v1": {
@@ -2569,35 +2653,35 @@
           "signature": "(self, req: 'sdkFuncIngestUploadReq') -> 'Any'"
         },
         "relevance_fashion_dash_attached_revenue_v1": {
-          "doc": "Get Attached Revenue\n\n        Gets the revenue attached to recommendations for a store and period.\n\n        :param req: sdkFuncRelevanceFashionDashAttachedRevenueReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionDashAttachedRevenueOutput query result.",
+          "doc": ":param req: sdkFuncRelevanceFashionDashAttachedRevenueReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionDashAttachedRevenueOutput query result.",
           "signature": "(self, req: 'sdkFuncRelevanceFashionDashAttachedRevenueReq', opts: 'Optional[ServiceOptions]' = None) -> 'sdkFuncRelevanceFashionDashAttachedRevenueOutput'"
         },
         "relevance_fashion_dash_coverage_v1": {
-          "doc": "Get Coverage\n\n        Gets the recommendation coverage of the catalog for a store and period.\n\n        :param req: sdkFuncRelevanceFashionDashCoverageReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionDashCoverageOutput query result.",
+          "doc": ":param req: sdkFuncRelevanceFashionDashCoverageReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionDashCoverageOutput query result.",
           "signature": "(self, req: 'sdkFuncRelevanceFashionDashCoverageReq', opts: 'Optional[ServiceOptions]' = None) -> 'sdkFuncRelevanceFashionDashCoverageOutput'"
         },
         "relevance_fashion_dash_display_metrics_status_v1": {
-          "doc": "Get Display Metrics Status\n\n        Gets recommendation metrics, revenue, session counts, and uplift status by display for a store and period.\n\n        :param req: sdkFuncRelevanceFashionDashDisplayMetricsStatusReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionDashDisplayMetricsStatusOutput query result.",
+          "doc": ":param req: sdkFuncRelevanceFashionDashDisplayMetricsStatusReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionDashDisplayMetricsStatusOutput query result.",
           "signature": "(self, req: 'sdkFuncRelevanceFashionDashDisplayMetricsStatusReq', opts: 'Optional[ServiceOptions]' = None) -> 'sdkFuncRelevanceFashionDashDisplayMetricsStatusOutput'"
         },
         "relevance_fashion_dash_funnel_v1": {
-          "doc": "Get Funnel\n\n        Gets the event counts of the recommendation funnel for a store and period.\n\n        :param req: sdkFuncRelevanceFashionDashFunnelReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionDashFunnelOutput query result.",
+          "doc": ":param req: sdkFuncRelevanceFashionDashFunnelReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionDashFunnelOutput query result.",
           "signature": "(self, req: 'sdkFuncRelevanceFashionDashFunnelReq', opts: 'Optional[ServiceOptions]' = None) -> 'sdkFuncRelevanceFashionDashFunnelOutput'"
         },
         "relevance_fashion_dash_impacted_metrics_by_showcase_category_v1": {
-          "doc": "Get Metrics by Category\n\n        Gets the metrics impacted by recommendations by showcase category for a store and period.\n\n        :param req: sdkFuncRelevanceFashionDashImpactedMetricsByShowcaseCategoryReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionDashImpactedMetricsByShowcaseCategoryOutput query result.",
+          "doc": ":param req: sdkFuncRelevanceFashionDashImpactedMetricsByShowcaseCategoryReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionDashImpactedMetricsByShowcaseCategoryOutput query result.",
           "signature": "(self, req: 'sdkFuncRelevanceFashionDashImpactedMetricsByShowcaseCategoryReq', opts: 'Optional[ServiceOptions]' = None) -> 'sdkFuncRelevanceFashionDashImpactedMetricsByShowcaseCategoryOutput'"
         },
         "relevance_fashion_dash_impacted_metrics_by_sku_v1": {
-          "doc": "Get Metrics by SKU\n\n        Gets the metrics impacted by recommendations by SKU for a store and period.\n\n        :param req: sdkFuncRelevanceFashionDashImpactedMetricsBySkuReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionDashImpactedMetricsBySkuOutput query result.",
+          "doc": ":param req: sdkFuncRelevanceFashionDashImpactedMetricsBySkuReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionDashImpactedMetricsBySkuOutput query result.",
           "signature": "(self, req: 'sdkFuncRelevanceFashionDashImpactedMetricsBySkuReq', opts: 'Optional[ServiceOptions]' = None) -> 'sdkFuncRelevanceFashionDashImpactedMetricsBySkuOutput'"
         },
         "relevance_fashion_dash_list_showcase_categories_v1": {
-          "doc": "List Showcase Categories\n\n        Lists the showcase categories of a store.\n\n        :param req: sdkFuncRelevanceFashionDashListShowcaseCategoriesReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionDashListShowcaseCategoriesOutput query result.",
+          "doc": ":param req: sdkFuncRelevanceFashionDashListShowcaseCategoriesReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionDashListShowcaseCategoriesOutput query result.",
           "signature": "(self, req: 'sdkFuncRelevanceFashionDashListShowcaseCategoriesReq', opts: 'Optional[ServiceOptions]' = None) -> 'sdkFuncRelevanceFashionDashListShowcaseCategoriesOutput'"
         },
         "relevance_fashion_fbt_v1": {
-          "doc": "Get Bought Together\n\n        Infers the SKUs frequently bought together with the given SKUs for a store.\n\n        :param req: sdkFuncRelevanceFashionFbtReq request parameters.\n\n        :param select_results: Optional custom scoring/filtering callback.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionFbtSelected with recommendation results.",
+          "doc": ":param req: sdkFuncRelevanceFashionFbtReq request parameters.\n\n        :param select_results: Optional custom scoring/filtering callback.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionFbtSelected with recommendation results.",
           "signature": "(self, req: 'sdkFuncRelevanceFashionFbtReq', select_results: 'Optional[Callable[[sdkFuncRelevanceFashionFbtReq, sdkFuncRelevanceFashionFbtOutput], sdkFuncRelevanceFashionFbtSelected]]' = None, opts: 'Optional[ServiceOptions]' = None) -> 'sdkFuncRelevanceFashionFbtSelected'"
         },
         "tokens_access_v1": {
@@ -3037,6 +3121,18 @@
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElement",
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElementAddToCart",
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElementClick",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPostSelect",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPostSelectModel",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPostSelectPayload",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPostSelectPayloadSelectedSkuIdsElement",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPostSelectPayloadUnavailableSkuIdsElement",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPreSelect",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPreSelectModel",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPreSelectPayload",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPreSelectPayloadResultsElement",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPreSelectPayloadResultsElementSkusElement",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementParams",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementPartitions",
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElementPurchase",
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElementPurchaseSkusElement",
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElementRecraw",
@@ -3339,12 +3435,24 @@
       "sdkFuncRelevanceFashionDashListShowcaseCategoriesReq",
       "sdkFuncRelevanceFashionDashListShowcaseCategoriesResp",
       "sdkFuncRelevanceFashionFbtInput",
-      "sdkFuncRelevanceFashionFbtInputSkusElement",
+      "sdkFuncRelevanceFashionFbtInputParams",
+      "sdkFuncRelevanceFashionFbtInputParamsSkusElement",
       "sdkFuncRelevanceFashionFbtOutput",
-      "sdkFuncRelevanceFashionFbtOutputResultsElement",
-      "sdkFuncRelevanceFashionFbtOutputResultsElementSkusElement",
+      "sdkFuncRelevanceFashionFbtOutputPostSelect",
+      "sdkFuncRelevanceFashionFbtOutputPostSelectResultsElement",
+      "sdkFuncRelevanceFashionFbtOutputPostSelectResultsElementSkusElement",
+      "sdkFuncRelevanceFashionFbtOutputPostSelectSelectedSkuIdsElement",
+      "sdkFuncRelevanceFashionFbtOutputPostSelectUnavailableSkuIdsElement",
       "sdkFuncRelevanceFashionFbtOutputResultsElementSkusElementEnriched",
       "sdkFuncRelevanceFashionFbtPartitions",
+      "sdkFuncRelevanceFashionFbtPost_select",
+      "sdkFuncRelevanceFashionFbtPost_selectResultsElement",
+      "sdkFuncRelevanceFashionFbtPost_selectResultsElementSkusElement",
+      "sdkFuncRelevanceFashionFbtPost_selectSelectedSkuIdsElement",
+      "sdkFuncRelevanceFashionFbtPost_selectUnavailableSkuIdsElement",
+      "sdkFuncRelevanceFashionFbtPre_select",
+      "sdkFuncRelevanceFashionFbtPre_selectResultsElement",
+      "sdkFuncRelevanceFashionFbtPre_selectResultsElementSkusElement",
       "sdkFuncRelevanceFashionFbtReq",
       "sdkFuncRelevanceFashionFbtResp",
       "sdkFuncRelevanceFashionFbtSelected",
@@ -3513,6 +3621,18 @@
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElement",
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElementAddToCart",
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElementClick",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPostSelect",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPostSelectModel",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPostSelectPayload",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPostSelectPayloadSelectedSkuIdsElement",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPostSelectPayloadUnavailableSkuIdsElement",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPreSelect",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPreSelectModel",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPreSelectPayload",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPreSelectPayloadResultsElement",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPreSelectPayloadResultsElementSkusElement",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementParams",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementPartitions",
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElementPurchase",
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElementPurchaseSkusElement",
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElementRecraw",
@@ -3814,12 +3934,24 @@
       "sdkFuncRelevanceFashionDashListShowcaseCategoriesReq",
       "sdkFuncRelevanceFashionDashListShowcaseCategoriesResp",
       "sdkFuncRelevanceFashionFbtInput",
-      "sdkFuncRelevanceFashionFbtInputSkusElement",
+      "sdkFuncRelevanceFashionFbtInputParams",
+      "sdkFuncRelevanceFashionFbtInputParamsSkusElement",
       "sdkFuncRelevanceFashionFbtOutput",
-      "sdkFuncRelevanceFashionFbtOutputResultsElement",
-      "sdkFuncRelevanceFashionFbtOutputResultsElementSkusElement",
+      "sdkFuncRelevanceFashionFbtOutputPostSelect",
+      "sdkFuncRelevanceFashionFbtOutputPostSelectResultsElement",
+      "sdkFuncRelevanceFashionFbtOutputPostSelectResultsElementSkusElement",
+      "sdkFuncRelevanceFashionFbtOutputPostSelectSelectedSkuIdsElement",
+      "sdkFuncRelevanceFashionFbtOutputPostSelectUnavailableSkuIdsElement",
       "sdkFuncRelevanceFashionFbtOutputResultsElementSkusElementEnriched",
       "sdkFuncRelevanceFashionFbtPartitions",
+      "sdkFuncRelevanceFashionFbtPost_select",
+      "sdkFuncRelevanceFashionFbtPost_selectResultsElement",
+      "sdkFuncRelevanceFashionFbtPost_selectResultsElementSkusElement",
+      "sdkFuncRelevanceFashionFbtPost_selectSelectedSkuIdsElement",
+      "sdkFuncRelevanceFashionFbtPost_selectUnavailableSkuIdsElement",
+      "sdkFuncRelevanceFashionFbtPre_select",
+      "sdkFuncRelevanceFashionFbtPre_selectResultsElement",
+      "sdkFuncRelevanceFashionFbtPre_selectResultsElementSkusElement",
       "sdkFuncRelevanceFashionFbtReq",
       "sdkFuncRelevanceFashionFbtResp",
       "sdkFuncRelevanceFashionFbtSelected",
@@ -3988,6 +4120,18 @@
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElement",
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElementAddToCart",
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElementClick",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPostSelect",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPostSelectModel",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPostSelectPayload",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPostSelectPayloadSelectedSkuIdsElement",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPostSelectPayloadUnavailableSkuIdsElement",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPreSelect",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPreSelectModel",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPreSelectPayload",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPreSelectPayloadResultsElement",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPreSelectPayloadResultsElementSkusElement",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementParams",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementPartitions",
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElementPurchase",
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElementPurchaseSkusElement",
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElementRecraw",
@@ -4290,12 +4434,24 @@
       "sdkFuncRelevanceFashionDashListShowcaseCategoriesReq",
       "sdkFuncRelevanceFashionDashListShowcaseCategoriesResp",
       "sdkFuncRelevanceFashionFbtInput",
-      "sdkFuncRelevanceFashionFbtInputSkusElement",
+      "sdkFuncRelevanceFashionFbtInputParams",
+      "sdkFuncRelevanceFashionFbtInputParamsSkusElement",
       "sdkFuncRelevanceFashionFbtOutput",
-      "sdkFuncRelevanceFashionFbtOutputResultsElement",
-      "sdkFuncRelevanceFashionFbtOutputResultsElementSkusElement",
+      "sdkFuncRelevanceFashionFbtOutputPostSelect",
+      "sdkFuncRelevanceFashionFbtOutputPostSelectResultsElement",
+      "sdkFuncRelevanceFashionFbtOutputPostSelectResultsElementSkusElement",
+      "sdkFuncRelevanceFashionFbtOutputPostSelectSelectedSkuIdsElement",
+      "sdkFuncRelevanceFashionFbtOutputPostSelectUnavailableSkuIdsElement",
       "sdkFuncRelevanceFashionFbtOutputResultsElementSkusElementEnriched",
       "sdkFuncRelevanceFashionFbtPartitions",
+      "sdkFuncRelevanceFashionFbtPost_select",
+      "sdkFuncRelevanceFashionFbtPost_selectResultsElement",
+      "sdkFuncRelevanceFashionFbtPost_selectResultsElementSkusElement",
+      "sdkFuncRelevanceFashionFbtPost_selectSelectedSkuIdsElement",
+      "sdkFuncRelevanceFashionFbtPost_selectUnavailableSkuIdsElement",
+      "sdkFuncRelevanceFashionFbtPre_select",
+      "sdkFuncRelevanceFashionFbtPre_selectResultsElement",
+      "sdkFuncRelevanceFashionFbtPre_selectResultsElementSkusElement",
       "sdkFuncRelevanceFashionFbtReq",
       "sdkFuncRelevanceFashionFbtResp",
       "sdkFuncRelevanceFashionFbtSelected",
@@ -4447,6 +4603,18 @@
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElement",
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElementAddToCart",
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElementClick",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPostSelect",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPostSelectModel",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPostSelectPayload",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPostSelectPayloadSelectedSkuIdsElement",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPostSelectPayloadUnavailableSkuIdsElement",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPreSelect",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPreSelectModel",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPreSelectPayload",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPreSelectPayloadResultsElement",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPreSelectPayloadResultsElementSkusElement",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementParams",
+      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementPartitions",
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElementPurchase",
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElementPurchaseSkusElement",
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElementRecraw",
@@ -4744,12 +4912,24 @@
       "sdkFuncRelevanceFashionDashListShowcaseCategoriesReq",
       "sdkFuncRelevanceFashionDashListShowcaseCategoriesResp",
       "sdkFuncRelevanceFashionFbtInput",
-      "sdkFuncRelevanceFashionFbtInputSkusElement",
+      "sdkFuncRelevanceFashionFbtInputParams",
+      "sdkFuncRelevanceFashionFbtInputParamsSkusElement",
       "sdkFuncRelevanceFashionFbtOutput",
-      "sdkFuncRelevanceFashionFbtOutputResultsElement",
-      "sdkFuncRelevanceFashionFbtOutputResultsElementSkusElement",
+      "sdkFuncRelevanceFashionFbtOutputPostSelect",
+      "sdkFuncRelevanceFashionFbtOutputPostSelectResultsElement",
+      "sdkFuncRelevanceFashionFbtOutputPostSelectResultsElementSkusElement",
+      "sdkFuncRelevanceFashionFbtOutputPostSelectSelectedSkuIdsElement",
+      "sdkFuncRelevanceFashionFbtOutputPostSelectUnavailableSkuIdsElement",
       "sdkFuncRelevanceFashionFbtOutputResultsElementSkusElementEnriched",
       "sdkFuncRelevanceFashionFbtPartitions",
+      "sdkFuncRelevanceFashionFbtPost_select",
+      "sdkFuncRelevanceFashionFbtPost_selectResultsElement",
+      "sdkFuncRelevanceFashionFbtPost_selectResultsElementSkusElement",
+      "sdkFuncRelevanceFashionFbtPost_selectSelectedSkuIdsElement",
+      "sdkFuncRelevanceFashionFbtPost_selectUnavailableSkuIdsElement",
+      "sdkFuncRelevanceFashionFbtPre_select",
+      "sdkFuncRelevanceFashionFbtPre_selectResultsElement",
+      "sdkFuncRelevanceFashionFbtPre_selectResultsElementSkusElement",
       "sdkFuncRelevanceFashionFbtReq",
       "sdkFuncRelevanceFashionFbtResp",
       "sdkFuncRelevanceFashionFbtSelected",

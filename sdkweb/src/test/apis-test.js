@@ -171,6 +171,11 @@
             assert.strictEqual(sdk.funcs().relevance().fashionFbtV1, sdk.funcs.relevance.fashionFbtV1)
             assert.strictEqual(typeof sdk.funcs.relevance.fashionFbtV1, "function")
             assert.strictEqual(typeof sdk.funcs.relevance.fashionDashFunnelV1, "function")
+
+            // 4. Direct root client domain group (sdk.relevance)
+            assert.ok(sdk.relevance)
+            assert.strictEqual(sdk.relevance.fashionFbtV1, sdk.funcs.relevance.fashionFbtV1)
+            assert.strictEqual(sdk.relevance.fashionDashFunnelV1, sdk.funcs.relevance.fashionDashFunnelV1)
         })
 
         QUnit.test("grouped samples provide clean method names and dual syntax", async function (assert) {
