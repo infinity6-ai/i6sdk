@@ -125,4 +125,37 @@ func TestUnitDefaultCallback(t *testing.T) {
 		require.Equal(t, "sku_1", post.Candidates[0].SkuId)
 		require.Equal(t, 0.95, post.Candidates[0].Score)
 	})
+
+	t.Run("Copies preSelect results into postSelect results in-place", func(t *testing.T) {
+		type sku struct {
+			SkuId string `json:"sku_id"`
+		}
+		type result struct {
+			Rating float64 `json:"rating"`
+			Skus   []sku   `json:"skus"`
+		}
+		type preSelect struct {
+			RecId   string   `json:"rec_id"`
+			Results []result `json:"results"`
+		}
+		type postSelect struct {
+			RecId   string   `json:"rec_id"`
+			Results []result `json:"results"`
+		}
+
+		pre := preSelect{
+			RecId: "rec_456",
+			Results: []result{
+				{Rating: 0.99, Skus: []sku{{SkuId: "sku_100"}}},
+			},
+		}
+		var post postSelect
+
+		err := infer.DefaultCallback(ctx, nil, pre, &post)
+		require.NoError(t, err)
+		require.Equal(t, "rec_456", post.RecId)
+		require.Len(t, post.Results, 1)
+		require.Equal(t, 0.99, post.Results[0].Rating)
+		require.Equal(t, "sku_100", post.Results[0].Skus[0].SkuId)
+	})
 }
