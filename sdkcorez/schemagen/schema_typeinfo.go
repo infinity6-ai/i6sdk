@@ -125,7 +125,7 @@ func collectTypeInfo(pkg *ast.Package, docPkg *doc.Package, dir string) *typeInf
 							} else if strings.HasSuffix(typeName, "UnimplementedInferFunc") {
 								info.embeddedFuncTyp = "infer"
 							} else if strings.HasSuffix(typeName, "UnimplementedFunc") {
-								info.embeddedFuncTyp = "legacy"
+								info.embeddedFuncTyp = "sdkfunc"
 							}
 						}
 						for _, ident := range f.Names {

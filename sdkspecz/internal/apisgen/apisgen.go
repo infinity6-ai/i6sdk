@@ -91,7 +91,7 @@ func GenerateDir(dir string) (string, error) {
 			}
 
 			// We are looking for group structs like UserApis, DatasetApis, etc.,
-			// or legacy SdkApis with embedded stubs.
+			// or root SdkApis with embedded stubs.
 			structName := ts.Name.Name
 			if !strings.HasSuffix(structName, "Apis") {
 				continue
@@ -133,7 +133,7 @@ func GenerateDir(dir string) (string, error) {
 			})
 
 			if structName == "SdkApis" {
-				// Legacy flat SdkApis
+				// Root flat SdkApis
 				allEntries = append(allEntries, entries...)
 			} else {
 				group := &groupDef{
@@ -272,7 +272,7 @@ func GenerateDir(dir string) (string, error) {
 			buf.WriteString("}\n\n")
 		}
 	}
-	// Also for legacy flat entries if SdkApis had stubs directly
+	// Also for flat entries if SdkApis had stubs directly
 	if len(groups) == 0 {
 		for _, e := range allEntries {
 			buf.WriteString(fmt.Sprintf("func (a *SdkApis) %s(ctx context.Context, api *%s) (int, error) {\n", e.methodName, e.apiType))

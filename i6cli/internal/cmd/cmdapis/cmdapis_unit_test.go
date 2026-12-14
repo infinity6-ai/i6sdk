@@ -9,7 +9,7 @@ import (
 )
 
 func TestUnitCmdApis(t *testing.T) {
-	t.Run("Root apis command lists all groups and legacy commands", func(t *testing.T) {
+	t.Run("Root apis command lists all groups and action commands", func(t *testing.T) {
 		cmd := cmdapis.New(t.Context())
 		require.NotNil(t, cmd)
 
@@ -18,7 +18,7 @@ func TestUnitCmdApis(t *testing.T) {
 			subCmds[c.Name()] = true
 		}
 
-		// Legacy commands
+		// Action commands
 		require.True(t, subCmds["list"])
 		require.True(t, subCmds["describe"])
 		require.True(t, subCmds["call"])

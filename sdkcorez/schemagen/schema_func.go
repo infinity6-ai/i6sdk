@@ -78,9 +78,9 @@ func generateFuncDataRefs(pkgName string, funcStruct *ast.StructType, info *type
 	}
 
 	normalizedDir := filepath.ToSlash(info.dir)
-	isLegacy := info.embeddedFuncTyp == "legacy" || info.hasSdkFuncRoute || info.hasSdkFuncSpec
-	isDash := !isLegacy && (info.embeddedFuncTyp == "dash" || info.hasDashRoute || info.hasDashSpec || strings.Contains(normalizedDir, "/dash/") || strings.HasSuffix(normalizedDir, "/dash"))
-	isInfer := !isLegacy && (info.embeddedFuncTyp == "infer" || info.hasInferRoute || info.hasInferSpec || strings.Contains(normalizedDir, "/infer/") || strings.HasSuffix(normalizedDir, "/infer"))
+	isSdkFunc := info.embeddedFuncTyp == "sdkfunc" || info.hasSdkFuncRoute || info.hasSdkFuncSpec
+	isDash := !isSdkFunc && (info.embeddedFuncTyp == "dash" || info.hasDashRoute || info.hasDashSpec || strings.Contains(normalizedDir, "/dash/") || strings.HasSuffix(normalizedDir, "/dash"))
+	isInfer := !isSdkFunc && (info.embeddedFuncTyp == "infer" || info.hasInferRoute || info.hasInferSpec || strings.Contains(normalizedDir, "/infer/") || strings.HasSuffix(normalizedDir, "/infer"))
 
 	if isDash {
 		if info.hasDashRoute && !info.hasDashSpec {

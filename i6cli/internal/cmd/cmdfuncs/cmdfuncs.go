@@ -34,7 +34,7 @@ func New(ctx context.Context) *cobra.Command {
   i6 funcs list`,
 	}
 
-	// Legacy / flat commands
+	// Action commands
 	cmd.AddCommand(cmdlist.New(ctx))
 	cmd.AddCommand(cmddescribe.New(ctx))
 	cmd.AddCommand(cmdcall.New(ctx))

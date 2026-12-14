@@ -159,7 +159,7 @@ func (p *Parser) parseWorkflows(ctx context.Context) []WorkflowGroupModel {
 		}
 	}
 
-	// 3. Any remaining legacy workflow functions
+	// 3. Generic sdkfunc workflow functions
 	for _, fn := range sdkspecz.Funcs() {
 		id := fn.SdkFuncSpec().Id
 		if !seenIds[id] {

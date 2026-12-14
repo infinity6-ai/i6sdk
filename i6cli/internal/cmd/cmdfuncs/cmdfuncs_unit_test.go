@@ -9,7 +9,7 @@ import (
 )
 
 func TestUnitCmdFuncs(t *testing.T) {
-	t.Run("Root funcs command lists all groups and legacy commands", func(t *testing.T) {
+	t.Run("Root funcs command lists all groups and action commands", func(t *testing.T) {
 		cmd := cmdfuncs.New(t.Context())
 		require.NotNil(t, cmd)
 
