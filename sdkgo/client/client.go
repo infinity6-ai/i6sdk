@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/infinity6-ai/gox/commonz/pathz"
 	"github.com/infinity6-ai/gox/commonz/urlz"
 	"github.com/infinity6-ai/gox/httpz/httpzclient"
 	"github.com/infinity6-ai/gox/httpz/httpzrequest"
@@ -387,14 +388,12 @@ func (c *Client) UserzUrl() *urlz.Url {
 
 // ExtractDatasetFromPath extracts the dataset identifier from an API path when parts[2] is "dataset" (returning parts[3]).
 func ExtractDatasetFromPath(path string) string {
-	var parts []string
-	for _, p := range strings.Split(path, "/") {
-		if p != "" {
-			parts = append(parts, p)
-		}
-	}
-	if len(parts) > 3 && parts[2] == "dataset" {
-		return parts[3]
+	p := pathz.MustParse(path)
+	p.Check(pathz.ValidateOptions{
+		Absolute: new(true),
+	})
+	if p.PartsLen() >= 3 && p.Part(2) == "dataset" {
+		return p.Part(3)
 	}
 	return ""
 }
