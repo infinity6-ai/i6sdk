@@ -44,11 +44,11 @@ var AllFormats = []Format{
 }
 
 // ParseFormat validates and parses the format string. If empty, defaultFormat is used.
-func ParseFormat(s string, defaultFormat ...Format) (Format, error) {
+func ParseFormat(s string, defaultFormat Format) (Format, error) {
 	trimmed := strings.ToLower(strings.TrimSpace(s))
 	if trimmed == "" {
-		if len(defaultFormat) > 0 && defaultFormat[0] != "" {
-			return defaultFormat[0], nil
+		if defaultFormat != "" {
+			return defaultFormat, nil
 		}
 		return FormatTable, nil
 	}

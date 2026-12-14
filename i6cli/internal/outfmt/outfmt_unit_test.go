@@ -20,11 +20,7 @@ func TestUnitParseFormat(t *testing.T) {
 
 	check := func(t *testing.T, s testScenario) {
 		t.Helper()
-		var opts []outfmt.Format
-		if s.defaultFmt != "" {
-			opts = append(opts, s.defaultFmt)
-		}
-		got, err := outfmt.ParseFormat(s.input, opts...)
+		got, err := outfmt.ParseFormat(s.input, s.defaultFmt)
 		if s.wantErrCode != 0 {
 			require.Error(t, err)
 			require.Equal(t, s.wantErrCode, exitcode.Code(err))

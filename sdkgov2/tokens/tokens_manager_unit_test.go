@@ -110,7 +110,7 @@ func TestUnitTokensManagerExpirationCheck(t *testing.T) {
 
 	check := func(t *testing.T, s testScenario) {
 		t.Helper()
-		got := mgr.IsAccessTokenExpired(s.token, s.skewSeconds)
+		got := mgr.IsAccessTokenExpiredWithSkew(s.token, s.skewSeconds)
 		require.Equal(t, s.wantExpired, got)
 	}
 

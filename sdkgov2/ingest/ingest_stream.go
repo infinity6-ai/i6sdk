@@ -14,15 +14,11 @@ type StreamItem struct {
 	Size   int64
 }
 
-// FromReader wraps an io.Reader into a StreamItem with optional size.
-func FromReader(r io.Reader, size ...int64) StreamItem {
-	s := int64(0)
-	if len(size) > 0 && size[0] > 0 {
-		s = size[0]
-	}
+// FromReader wraps an io.Reader into a StreamItem with a known byte size (pass 0 if unknown).
+func FromReader(r io.Reader, size int64) StreamItem {
 	return StreamItem{
 		Reader: r,
-		Size:   s,
+		Size:   size,
 	}
 }
 

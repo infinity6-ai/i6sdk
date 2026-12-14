@@ -7,11 +7,16 @@ import (
 	"fmt"
 )
 
-// GenerateCodeVerifier generates an RFC 7636 compliant PKCE code verifier string.
-func GenerateCodeVerifier(length ...int) (string, error) {
-	n := 64
-	if len(length) > 0 && length[0] > 0 {
-		n = length[0]
+// GenerateCodeVerifier generates an RFC 7636 compliant PKCE code verifier string of default length 64.
+func GenerateCodeVerifier() (string, error) {
+	return GenerateCodeVerifierLength(64)
+}
+
+// GenerateCodeVerifierLength generates an RFC 7636 compliant PKCE code verifier of specified length (clamped between 43 and 128).
+func GenerateCodeVerifierLength(length int) (string, error) {
+	n := length
+	if n <= 0 {
+		n = 64
 	}
 	if n < 43 {
 		n = 43

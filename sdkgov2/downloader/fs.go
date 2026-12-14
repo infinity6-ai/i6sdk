@@ -79,45 +79,43 @@ func (f *Fs) fileUrl(name string) *urlz.Url {
 	return f.baseUrl.MustJoinPathString(safeName)
 }
 
-// ResolveUrl returns the *urlz.Url for a version's blob.bin (defaults to released version).
-func (f *Fs) ResolveUrl(ctx context.Context, name string, version ...string) *urlz.Url {
+// ResolveUrl returns the *urlz.Url for a version's blob.bin (if version is empty, uses released version).
+func (f *Fs) ResolveUrl(ctx context.Context, name string, version string) *urlz.Url {
 	f.mu.RLock()
 	defer f.mu.RUnlock()
 
 	fileUrl := f.fileUrl(name)
-	ver := ""
-	if len(version) > 0 && version[0] != "" {
-		ver = version[0]
-	} else {
+	ver := version
+	if ver == "" {
 		verText, _ := f.readText(ctx, fileUrl.MustJoinPathString("version.txt"))
 		ver = strings.TrimSpace(verText)
 	}
 	return fileUrl.MustJoinPathString("v"+ver, "blob.bin")
 }
 
-// Resolve returns the filesystem path string for a version's blob.bin.
-func (f *Fs) Resolve(ctx context.Context, name string, version ...string) string {
-	u := f.ResolveUrl(ctx, name, version...)
+// Resolve returns the filesystem path string for a version's blob.bin (if version is empty, uses released version).
+func (f *Fs) Resolve(ctx context.Context, name string, version string) string {
+	u := f.ResolveUrl(ctx, name, version)
 	if u.Scheme == "file" && u.Path != nil {
 		return filepath.Clean(u.Path.String())
 	}
 	return u.String()
 }
 
-// Get resolves a version of a file, or returns nil if not found.
-func (f *Fs) Get(ctx context.Context, name string, version ...string) (*FileRef, error) {
+// Get resolves a version of a file (if version is empty, gets released version), or returns nil if not found.
+func (f *Fs) Get(ctx context.Context, name string, version string) (*FileRef, error) {
 	f.mu.RLock()
 	defer f.mu.RUnlock()
 
 	fileUrl := f.fileUrl(name)
 
-	releasedVersion, err := f.readText(ctx, fileUrl.MustJoinPathString("version.txt"))
-	if err != nil {
-		return nil, fmt.Errorf("fs: failed to read version.txt for %s: %w", name, err)
-	}
-	ver := strings.TrimSpace(releasedVersion)
-	if len(version) > 0 && version[0] != "" {
-		ver = version[0]
+	ver := version
+	if ver == "" {
+		releasedVersion, err := f.readText(ctx, fileUrl.MustJoinPathString("version.txt"))
+		if err != nil {
+			return nil, fmt.Errorf("fs: failed to read version.txt for %s: %w", name, err)
+		}
+		ver = strings.TrimSpace(releasedVersion)
 	}
 	if ver == "" {
 		return nil, nil
@@ -223,20 +221,16 @@ func (f *Fs) Release(ctx context.Context, name string, version string) (*FileRef
 	}, nil
 }
 
-// Touch updates checkedat.txt to now (or custom ISO timestamp).
-func (f *Fs) Touch(ctx context.Context, name string, checkedAt ...string) string {
+// Touch updates checkedat.txt with the current timestamp.
+func (f *Fs) Touch(ctx context.Context, name string) string {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	return f.touchLocked(ctx, name, checkedAt...)
+	return f.touchLocked(ctx, name)
 }
 
-func (f *Fs) touchLocked(ctx context.Context, name string, checkedAt ...string) string {
+func (f *Fs) touchLocked(ctx context.Context, name string) string {
 	fileUrl := f.fileUrl(name)
 	ts := time.Now().UTC().Format("2006-01-02T15:04:05.000Z")
-	if len(checkedAt) > 0 && checkedAt[0] != "" {
-		ts = checkedAt[0]
-	}
-
 	checkedUrl := fileUrl.MustJoinPathString("checkedat.txt")
 	err := fsz.Upload(ctx, checkedUrl, nil, strings.NewReader(ts))
 	errorz.Check(err)

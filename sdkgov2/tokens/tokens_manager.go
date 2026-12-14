@@ -121,20 +121,21 @@ func (m *Manager) RemoveUserToken(ctx context.Context) error {
 	return nil
 }
 
-// IsAccessTokenExpired checks whether the user access token is expired or expiring within skewSeconds.
-func (m *Manager) IsAccessTokenExpired(token *UserToken, skewSeconds ...float64) bool {
+// IsAccessTokenExpired checks whether the user access token is expired using the default skew.
+func (m *Manager) IsAccessTokenExpired(token *UserToken) bool {
+	return m.IsAccessTokenExpiredWithSkew(token, DefaultSkewSeconds)
+}
+
+// IsAccessTokenExpiredWithSkew checks whether the user access token is expired or expiring within skewSeconds.
+func (m *Manager) IsAccessTokenExpiredWithSkew(token *UserToken, skewSeconds float64) bool {
 	if token == nil || token.UserAccessToken == "" {
 		return true
 	}
 	if token.ExpiresAt == 0 {
 		return false
 	}
-	skew := DefaultSkewSeconds
-	if len(skewSeconds) > 0 {
-		skew = skewSeconds[0]
-	}
 	nowMs := time.Now().UnixMilli()
-	return nowMs >= (token.ExpiresAt - int64(skew*1000))
+	return nowMs >= (token.ExpiresAt - int64(skewSeconds*1000))
 }
 
 // IsRefreshTokenExpired checks whether the user refresh token is missing or expired.
@@ -149,13 +150,18 @@ func (m *Manager) IsRefreshTokenExpired(token *UserToken) bool {
 }
 
 // GetValidAccessToken returns an active user access token, silently refreshing via refresh token if expired.
-func (m *Manager) GetValidAccessToken(ctx context.Context, skewSeconds ...float64) (string, error) {
+func (m *Manager) GetValidAccessToken(ctx context.Context) (string, error) {
+	return m.GetValidAccessTokenWithSkew(ctx, DefaultSkewSeconds)
+}
+
+// GetValidAccessTokenWithSkew returns an active user access token, applying a custom expiration skew in seconds.
+func (m *Manager) GetValidAccessTokenWithSkew(ctx context.Context, skewSeconds float64) (string, error) {
 	// 1. Fast path without lock
 	ut, err := m.GetUserToken(ctx)
 	if err != nil {
 		return "", err
 	}
-	if ut != nil && !m.IsAccessTokenExpired(ut, skewSeconds...) {
+	if ut != nil && !m.IsAccessTokenExpiredWithSkew(ut, skewSeconds) {
 		return ut.UserAccessToken, nil
 	}
 
@@ -175,7 +181,7 @@ func (m *Manager) GetValidAccessToken(ctx context.Context, skewSeconds ...float6
 	if err != nil {
 		return "", err
 	}
-	if ut != nil && !m.IsAccessTokenExpired(ut, skewSeconds...) {
+	if ut != nil && !m.IsAccessTokenExpiredWithSkew(ut, skewSeconds) {
 		return ut.UserAccessToken, nil
 	}
 
@@ -251,16 +257,12 @@ func (m *Manager) GetValidAccessToken(ctx context.Context, skewSeconds ...float6
 
 // IngestToken inspects a token string, automatically determines its type,
 // stores it in the token store following mutual exclusivity rules, and returns metadata.
-func (m *Manager) IngestToken(ctx context.Context, tokenStr string, options ...IngestOptions) (*IngestResult, error) {
+func (m *Manager) IngestToken(ctx context.Context, tokenStr string, opts IngestOptions) (*IngestResult, error) {
 	tokenStr = strings.TrimSpace(tokenStr)
 	if tokenStr == "" {
 		return nil, fmt.Errorf("token string cannot be empty")
 	}
 
-	var opts IngestOptions
-	if len(options) > 0 {
-		opts = options[0]
-	}
 	targetDs := strings.TrimSpace(opts.Dataset)
 
 	// 1. Check if token is an Ed25519 dataset refresh key

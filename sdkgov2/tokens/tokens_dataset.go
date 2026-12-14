@@ -135,24 +135,25 @@ func (m *Manager) GetDatasetRefreshTokensMap(ctx context.Context) (map[string]st
 	return res, nil
 }
 
-// IsDatasetTokenExpired checks whether a dataset token is expired or expiring within skewSeconds.
-func (m *Manager) IsDatasetTokenExpired(token *DatasetToken, skewSeconds ...float64) bool {
+// IsDatasetTokenExpired checks whether a dataset token is expired using the default skew.
+func (m *Manager) IsDatasetTokenExpired(token *DatasetToken) bool {
+	return m.IsDatasetTokenExpiredWithSkew(token, DefaultSkewSeconds)
+}
+
+// IsDatasetTokenExpiredWithSkew checks whether a dataset token is expired or expiring within skewSeconds.
+func (m *Manager) IsDatasetTokenExpiredWithSkew(token *DatasetToken, skewSeconds float64) bool {
 	if token == nil || token.AccessToken == "" {
 		return true
 	}
 	if token.ExpiresAt == 0 {
 		return false
 	}
-	skew := DefaultSkewSeconds
-	if len(skewSeconds) > 0 {
-		skew = skewSeconds[0]
-	}
 	nowMs := time.Now().UnixMilli()
-	return nowMs >= (token.ExpiresAt - int64(skew*1000))
+	return nowMs >= (token.ExpiresAt - int64(skewSeconds*1000))
 }
 
 // RefreshDatasetAccessToken derives a new dataset access token using a machine robot Ed25519 private key.
-func (m *Manager) RefreshDatasetAccessToken(ctx context.Context, dataset string, opts ...DatasetTokenOptions) (*DatasetToken, error) {
+func (m *Manager) RefreshDatasetAccessToken(ctx context.Context, dataset string, opts DatasetTokenOptions) (*DatasetToken, error) {
 	if dataset == "" {
 		return nil, fmt.Errorf("dataset identifier cannot be empty")
 	}
@@ -169,12 +170,7 @@ func (m *Manager) RefreshDatasetAccessToken(ctx context.Context, dataset string,
 		return nil, fmt.Errorf("failed to parse ed25519 private key for dataset %q: %w", dataset, err)
 	}
 
-	var opt DatasetTokenOptions
-	if len(opts) > 0 {
-		opt = opts[0]
-	}
-
-	expSeconds := opt.ExpSeconds
+	expSeconds := opts.ExpSeconds
 	if expSeconds <= 0 {
 		expSeconds = 300
 	}
@@ -192,9 +188,9 @@ func (m *Manager) RefreshDatasetAccessToken(ctx context.Context, dataset string,
 	}
 
 	var subSol solution.Solution
-	if opt.Subsolution != "" {
-		if err := checked.Set(&subSol, opt.Subsolution); err != nil {
-			return nil, fmt.Errorf("invalid subsolution %q: %w", opt.Subsolution, err)
+	if opts.Subsolution != "" {
+		if err := checked.Set(&subSol, opts.Subsolution); err != nil {
+			return nil, fmt.Errorf("invalid subsolution %q: %w", opts.Subsolution, err)
 		}
 	}
 
@@ -211,7 +207,7 @@ func (m *Manager) RefreshDatasetAccessToken(ctx context.Context, dataset string,
 			Payload: &userapidatasettokenrefresh.ReqPayload{
 				Dataset:     ds,
 				Subsolution: subSol,
-				Subgrants:   opt.Subgrants,
+				Subgrants:   opts.Subgrants,
 				ExpSeconds:  expSeconds,
 			},
 		},
@@ -243,8 +239,13 @@ func (m *Manager) RefreshDatasetAccessToken(ctx context.Context, dataset string,
 	return dt, nil
 }
 
-// GetValidDatasetAccessToken returns an active dataset access token, silently deriving or renewing if expired.
-func (m *Manager) GetValidDatasetAccessToken(ctx context.Context, dataset string, skewSeconds ...float64) (string, error) {
+// GetValidDatasetAccessToken returns an active dataset access token, silently deriving or renewing if expired using default skew.
+func (m *Manager) GetValidDatasetAccessToken(ctx context.Context, dataset string) (string, error) {
+	return m.GetValidDatasetAccessTokenWithSkew(ctx, dataset, DefaultSkewSeconds)
+}
+
+// GetValidDatasetAccessTokenWithSkew returns an active dataset access token, silently deriving or renewing if expired within skewSeconds.
+func (m *Manager) GetValidDatasetAccessTokenWithSkew(ctx context.Context, dataset string, skewSeconds float64) (string, error) {
 	if dataset == "" {
 		return "", fmt.Errorf("dataset identifier cannot be empty")
 	}
@@ -254,7 +255,7 @@ func (m *Manager) GetValidDatasetAccessToken(ctx context.Context, dataset string
 	if err != nil {
 		return "", err
 	}
-	if dt != nil && !m.IsDatasetTokenExpired(dt, skewSeconds...) {
+	if dt != nil && !m.IsDatasetTokenExpiredWithSkew(dt, skewSeconds) {
 		return dt.AccessToken, nil
 	}
 
@@ -267,14 +268,14 @@ func (m *Manager) GetValidDatasetAccessToken(ctx context.Context, dataset string
 	if err != nil {
 		return "", err
 	}
-	if dt != nil && !m.IsDatasetTokenExpired(dt, skewSeconds...) {
+	if dt != nil && !m.IsDatasetTokenExpiredWithSkew(dt, skewSeconds) {
 		return dt.AccessToken, nil
 	}
 
 	// Mode A: Machine robot Ed25519 refresh token
 	rfToken, err := m.GetDatasetRefreshToken(ctx, dataset)
 	if err == nil && strings.TrimSpace(rfToken) != "" {
-		refreshed, err := m.RefreshDatasetAccessToken(ctx, dataset)
+		refreshed, err := m.RefreshDatasetAccessToken(ctx, dataset, DatasetTokenOptions{})
 		if err != nil {
 			return "", fmt.Errorf("failed to refresh dataset token using robot key for %q: %w", dataset, err)
 		}
@@ -285,7 +286,7 @@ func (m *Manager) GetValidDatasetAccessToken(ctx context.Context, dataset string
 	}
 
 	// Mode B: Derive via user access token
-	userToken, err := m.GetValidAccessToken(ctx, skewSeconds...)
+	userToken, err := m.GetValidAccessTokenWithSkew(ctx, skewSeconds)
 	if err != nil {
 		return "", fmt.Errorf("failed to obtain user token for dataset derivation: %w", err)
 	}

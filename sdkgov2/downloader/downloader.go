@@ -18,11 +18,11 @@ type Downloader struct {
 	mu         sync.Mutex
 }
 
-// NewDownloader creates a new Downloader using the provided Fs store and optional custom HTTP client.
-func NewDownloader(fs *Fs, httpClient ...*http.Client) *Downloader {
-	client := http.DefaultClient
-	if len(httpClient) > 0 && httpClient[0] != nil {
-		client = httpClient[0]
+// NewDownloader creates a new Downloader using the provided Fs store and optional custom HTTP client (nil for default).
+func NewDownloader(fs *Fs, httpClient *http.Client) *Downloader {
+	client := httpClient
+	if client == nil {
+		client = http.DefaultClient
 	}
 	return &Downloader{
 		fs:         fs,
@@ -31,12 +31,12 @@ func NewDownloader(fs *Fs, httpClient ...*http.Client) *Downloader {
 }
 
 // DefaultDownloader creates a Downloader using the default filesystem cache path.
-func DefaultDownloader(httpClient ...*http.Client) (*Downloader, error) {
+func DefaultDownloader(httpClient *http.Client) (*Downloader, error) {
 	fs, err := NewFs(nil)
 	if err != nil {
 		return nil, err
 	}
-	return NewDownloader(fs, httpClient...), nil
+	return NewDownloader(fs, httpClient), nil
 }
 
 // Fs returns the underlying versioned Fs store.
@@ -50,12 +50,12 @@ func (d *Downloader) Update(
 	name string,
 	rawUrl string,
 	minPreloadTime float64,
-	timeout ...time.Duration,
+	timeout time.Duration,
 ) (string, error) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 
-	current, err := d.fs.Get(ctx, name)
+	current, err := d.fs.Get(ctx, name, "")
 	if err != nil {
 		return "", fmt.Errorf("failed to get cached version for %s: %w", name, err)
 	}
@@ -69,7 +69,7 @@ func (d *Downloader) Update(
 		}
 	}
 
-	return d.fetchAndUpdate(ctx, name, rawUrl, current, timeout...)
+	return d.fetchAndUpdate(ctx, name, rawUrl, current, timeout)
 }
 
 func (d *Downloader) fetchAndUpdate(
@@ -77,12 +77,12 @@ func (d *Downloader) fetchAndUpdate(
 	name string,
 	rawUrl string,
 	current *FileRef,
-	timeout ...time.Duration,
+	timeout time.Duration,
 ) (string, error) {
 	reqCtx := ctx
-	if len(timeout) > 0 && timeout[0] > 0 {
+	if timeout > 0 {
 		var cancel context.CancelFunc
-		reqCtx, cancel = context.WithTimeout(ctx, timeout[0])
+		reqCtx, cancel = context.WithTimeout(ctx, timeout)
 		defer cancel()
 	}
 

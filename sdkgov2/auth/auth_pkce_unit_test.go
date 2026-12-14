@@ -18,7 +18,7 @@ func TestUnitAuthPkceVerifier(t *testing.T) {
 
 	check := func(t *testing.T, s testScenario) {
 		t.Helper()
-		verifier, err := auth.GenerateCodeVerifier(s.requestedLen)
+		verifier, err := auth.GenerateCodeVerifierLength(s.requestedLen)
 		require.NoError(t, err)
 		require.GreaterOrEqual(t, len(verifier), s.minExpected)
 		require.LessOrEqual(t, len(verifier), s.maxExpected)
