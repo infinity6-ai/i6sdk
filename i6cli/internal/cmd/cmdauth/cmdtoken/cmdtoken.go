@@ -75,12 +75,12 @@ With --offline, network verification is bypassed and the token is parsed and sto
 				return err
 			}
 
-			res, err := cli.IngestToken(c, tokenStr, tokens.IngestOptions{
+			res, err := cli.ImportToken(c, tokenStr, tokens.ImportOptions{
 				Offline: offline,
 				Dataset: strings.TrimSpace(dataset),
 			})
 			if err != nil {
-				return exitcode.Wrap(exitcode.General, fmt.Errorf("token ingestion failed: %w", err))
+				return exitcode.Wrap(exitcode.General, fmt.Errorf("token import failed: %w", err))
 			}
 
 			target := res.Dataset
@@ -91,7 +91,7 @@ With --offline, network verification is bypassed and the token is parsed and sto
 				target = profile
 			}
 
-			logger.Info(c, "token-ingested", map[string]any{
+			logger.Info(c, "token-imported", map[string]any{
 				"type":    string(res.Type),
 				"target":  target,
 				"profile": profile,

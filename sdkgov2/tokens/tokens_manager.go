@@ -245,9 +245,9 @@ func (m *Manager) GetValidAccessToken(ctx context.Context) (string, error) {
 	return refreshed.UserAccessToken, nil
 }
 
-// IngestToken inspects a token string, automatically determines its type,
+// ImportToken inspects a token string, automatically determines its type,
 // stores it in the token store following mutual exclusivity rules, and returns metadata.
-func (m *Manager) IngestToken(ctx context.Context, tokenStr string, opts IngestOptions) (*IngestResult, error) {
+func (m *Manager) ImportToken(ctx context.Context, tokenStr string, opts ImportOptions) (*TokenInfo, error) {
 	tokenStr = strings.TrimSpace(tokenStr)
 	if tokenStr == "" {
 		return nil, fmt.Errorf("token string cannot be empty")
@@ -271,7 +271,7 @@ func (m *Manager) IngestToken(ctx context.Context, tokenStr string, opts IngestO
 		if err := m.SetDatasetRefreshToken(ctx, targetDs, tokenStr); err != nil {
 			return nil, fmt.Errorf("failed to store dataset refresh token: %w", err)
 		}
-		return &IngestResult{
+		return &TokenInfo{
 			Type:    TokenTypeDatasetRefresh,
 			Dataset: targetDs,
 		}, nil
@@ -303,7 +303,7 @@ func (m *Manager) IngestToken(ctx context.Context, tokenStr string, opts IngestO
 				if err := m.SetUserToken(ctx, ut); err != nil {
 					return nil, fmt.Errorf("failed to store verified user token: %w", err)
 				}
-				return &IngestResult{
+				return &TokenInfo{
 					Type:      TokenTypeUserAccess,
 					UserId:    diag.UserId,
 					ExpiresAt: expAt,
@@ -319,7 +319,7 @@ func (m *Manager) IngestToken(ctx context.Context, tokenStr string, opts IngestO
 				if err := m.SetDatasetToken(ctx, dt); err != nil {
 					return nil, fmt.Errorf("failed to store verified dataset token: %w", err)
 				}
-				return &IngestResult{
+				return &TokenInfo{
 					Type:      TokenTypeDatasetBearer,
 					Dataset:   diag.Dataset,
 					ExpiresAt: expAt,
@@ -336,7 +336,7 @@ func (m *Manager) IngestToken(ctx context.Context, tokenStr string, opts IngestO
 		return nil, fmt.Errorf("failed to store fallback user token: %w", err)
 	}
 
-	return &IngestResult{
+	return &TokenInfo{
 		Type: TokenTypeUserAccess,
 	}, nil
 }

@@ -18,14 +18,14 @@ const (
 	DefaultSkewSeconds = 30.0
 )
 
-// IngestTokenType represents the identified category of an ingested token.
-type IngestTokenType string
+// TokenType represents the identified category of an imported token.
+type TokenType string
 
 const (
-	TokenTypeUserAccess     IngestTokenType = "user_access"
-	TokenTypeUserRefresh    IngestTokenType = "user_refresh"
-	TokenTypeDatasetRefresh IngestTokenType = "dataset_refresh"
-	TokenTypeDatasetBearer  IngestTokenType = "dataset_bearer"
+	TokenTypeUserAccess     TokenType = "user_access"
+	TokenTypeUserRefresh    TokenType = "user_refresh"
+	TokenTypeDatasetRefresh TokenType = "dataset_refresh"
+	TokenTypeDatasetBearer  TokenType = "dataset_bearer"
 )
 
 // UserToken represents human user authentication credentials.
@@ -54,16 +54,16 @@ type DatasetTokenOptions struct {
 	Unbound     bool
 }
 
-// IngestResult represents the metadata outcome of a token ingestion operation.
-type IngestResult struct {
-	Type      IngestTokenType `json:"type"`
-	Dataset   string          `json:"dataset,omitempty"`
-	UserId    string          `json:"user_id,omitempty"`
-	ExpiresAt int64           `json:"expires_at,omitempty"`
+// TokenInfo represents the metadata outcome of an imported token credential.
+type TokenInfo struct {
+	Type      TokenType `json:"type"`
+	Dataset   string    `json:"dataset,omitempty"`
+	UserId    string    `json:"user_id,omitempty"`
+	ExpiresAt int64     `json:"expires_at,omitempty"`
 }
 
-// IngestOptions configures token ingestion behavior.
-type IngestOptions struct {
+// ImportOptions configures token import behavior.
+type ImportOptions struct {
 	Dataset string
 	Offline bool
 }
