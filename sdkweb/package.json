@@ -1,7 +1,7 @@
 {
   "name": "i6sdkweb",
   "private": true,
-  "version": "0.0.58",
+  "version": "0.0.59",
   "type": "module",
   "description": "i6 SDK for the web",
   "scripts": {
