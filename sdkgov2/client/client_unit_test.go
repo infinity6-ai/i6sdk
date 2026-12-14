@@ -11,6 +11,7 @@ import (
 	"github.com/infinity6-ai/gox/httpz/httpzclient"
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapidatasetlist"
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapiauthme"
+	"github.com/infinity6-ai/i6sdk/apiuserz/userapiauthrefresh"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/client"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/config"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/infer"
@@ -232,6 +233,34 @@ func TestUnitClientRequestExecution(t *testing.T) {
 		require.NoError(t, err)
 		sample := cli.Sample(&userapiauthme.Api{})
 		require.NotNil(t, sample)
+	})
+
+	t.Run("Auth refresh requests automatically skip auth injection", func(t *testing.T) {
+		providerCalled := false
+		provider := client.TokenFunc(func(c context.Context) (string, error) {
+			providerCalled = true
+			return "should-not-be-called", nil
+		})
+
+		cli, err := client.New(ctx,
+			client.WithUrls(customUrls),
+			client.WithTokenProvider(provider),
+		)
+		require.NoError(t, err)
+
+		refreshApi := &userapiauthrefresh.Api{
+			Req: &userapiauthrefresh.Req{
+				Payload: &userapiauthrefresh.ReqPayload{
+					RefreshToken: "my-refresh-token",
+				},
+			},
+		}
+
+		receivedAuthHeader = ""
+		_, _ = cli.Do(ctx, refreshApi)
+
+		require.False(t, providerCalled, "TokenProvider should not be called for refresh requests")
+		require.Empty(t, receivedAuthHeader, "Authorization header should be omitted for refresh requests")
 	})
 }
 
