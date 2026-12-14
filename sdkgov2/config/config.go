@@ -63,6 +63,7 @@ type Config struct {
 	App         string        `json:"app,omitempty"`
 	Environment Environment   `json:"environment,omitempty"`
 	Urls        Urls          `json:"urls,omitempty"`
+	CacheUrl    string        `json:"cache_url,omitempty"`
 	Timeout     time.Duration `json:"timeout,omitempty"`
 }
 
@@ -161,6 +162,9 @@ func FromSpec(spec sdkspecz.SdkConfig) Config {
 	if spec.Urls.Userz != "" {
 		cfg.Urls.Userz = spec.Urls.Userz
 	}
+	if spec.CacheUrl != "" {
+		cfg.CacheUrl = spec.CacheUrl
+	}
 
 	return cfg
 }
@@ -168,8 +172,9 @@ func FromSpec(spec sdkspecz.SdkConfig) Config {
 // ToSpec converts the Config to an sdkspecz.SdkConfig.
 func (c Config) ToSpec() sdkspecz.SdkConfig {
 	return sdkspecz.SdkConfig{
-		Token: c.Token,
-		App:   c.App,
+		Token:    c.Token,
+		App:      c.App,
+		CacheUrl: c.CacheUrl,
 		Urls: sdkspecz.UrlConfig{
 			Decsuite: c.Urls.Decsuite,
 			Tfinfer:  c.Urls.Tfinfer,

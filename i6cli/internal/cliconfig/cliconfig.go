@@ -2,7 +2,6 @@ package cliconfig
 
 import (
 	"context"
-	"database/sql"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -17,14 +16,9 @@ import (
 	"github.com/infinity6-ai/gox/httpz/httpzclient"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	legacyclient "github.com/infinity6-ai/i6sdk/sdkgo/client"
-	legacydash "github.com/infinity6-ai/i6sdk/sdkgo/dash"
-	legacyinfer "github.com/infinity6-ai/i6sdk/sdkgo/infer"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/client"
-	"github.com/infinity6-ai/i6sdk/sdkgov2/dash"
-	"github.com/infinity6-ai/i6sdk/sdkgov2/infer"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/tokens"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
-	_ "modernc.org/sqlite"
 )
 
 const (
@@ -488,47 +482,6 @@ func NewClient(profile string, ctx ...context.Context) (*client.Client, error) {
 	}
 	if store != nil {
 		clientOpts = append(clientOpts, client.WithTokenStore(store))
-	}
-
-	if legacyCli, err := NewLegacyClient(profile, c); err == nil {
-		clientOpts = append(clientOpts,
-			client.WithDashDBProvider(dash.DBProviderFunc(func(ctx context.Context, dataset, table string, partitions map[string]string) (*sql.DB, error) {
-				opts := legacydash.QueryOptions{
-					Dataset:    dataset,
-					Table:      table,
-					Partitions: partitions,
-				}
-				sqliteUrl, err := legacyCli.Dash().ResolveSqliteUrl(ctx, opts)
-				if err != nil {
-					return nil, err
-				}
-				pkey := legacydash.PartitionsKey(partitions)
-				cacheName := fmt.Sprintf("%s-%s-%s-sqlite", dataset, table, pkey)
-				sqlitePath, err := legacyCli.Dash().Downloader().Update(ctx, cacheName, sqliteUrl, 300.0)
-				if err != nil {
-					return nil, err
-				}
-				return sql.Open("sqlite", sqlitePath)
-			})),
-			client.WithInferDBProvider(infer.DBProviderFunc(func(ctx context.Context, dataset, modelId string, partitions map[string]string) (*sql.DB, error) {
-				opts := legacyinfer.QueryOptions{
-					Dataset:    dataset,
-					ModelName:  modelId,
-					Partitions: partitions,
-				}
-				sqliteUrl, err := legacyCli.Infer().ResolveSqliteUrl(ctx, opts)
-				if err != nil {
-					return nil, err
-				}
-				pkey := legacydash.PartitionsKey(partitions)
-				cacheName := fmt.Sprintf("%s-%s-%s-sqlite", dataset, modelId, pkey)
-				sqlitePath, err := legacyCli.Infer().Downloader().Update(ctx, cacheName, sqliteUrl, 300.0)
-				if err != nil {
-					return nil, err
-				}
-				return sql.Open("sqlite", sqlitePath)
-			})),
-		)
 	}
 
 	// Support external HTTP execution and request dumps via httpexecz

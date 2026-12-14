@@ -1,0 +1,111 @@
+package downloader
+
+import (
+	"context"
+	"database/sql"
+	"fmt"
+
+	"github.com/infinity6-ai/gox/fsz/fsz/fszsignmethod"
+	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapimodelget"
+	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapisignedurl"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/laketbpathz"
+	"github.com/infinity6-ai/i6sdk/sdkgov2/dash"
+	"github.com/infinity6-ai/i6sdk/sdkgov2/infer"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
+	_ "modernc.org/sqlite"
+)
+
+// DashDBProvider returns a dash.DBProviderFunc that downloads and caches SQLite bundles for analytical queries.
+func DashDBProvider(apis *sdkspecz.SdkApis, d *Downloader) dash.DBProvider {
+	return dash.DBProviderFunc(func(ctx context.Context, dataset, table string, partitions map[string]string) (*sql.DB, error) {
+		partStr := dash.PartitionPath(partitions)
+		var pathStr string
+		if partStr != "" {
+			pathStr = fmt.Sprintf("i6tb://%s/%s/sqlite.bin", table, partStr)
+		} else {
+			pathStr = fmt.Sprintf("i6tb://%s/sqlite.bin", table)
+		}
+
+		signApi := &dszapisignedurl.Api{
+			Req: &dszapisignedurl.Req{
+				Params: &dszapisignedurl.ReqParams{
+					Dataset: lakedsz.MustParse(dataset),
+				},
+				Payload: &dszapisignedurl.ReqPayload{
+					Paths: []*dszapisignedurl.Path{
+						{
+							Method: fszsignmethod.SignMethodGet,
+							Path:   laketbpathz.MustParse(pathStr),
+						},
+					},
+				},
+			},
+		}
+
+		status, err := apis.Dataset().SignedUrlCreate(ctx, signApi)
+		if err != nil || status < 200 || status >= 300 || signApi.Resp == nil || signApi.Resp.Payload == nil || len(signApi.Resp.Payload.Urls) == 0 {
+			return nil, fmt.Errorf("downloader: failed to resolve signed url for table %s (status %d): %w", table, status, err)
+		}
+
+		sqliteUrl := signApi.Resp.Payload.Urls[0].Url
+		pkey := dash.PartitionsKey(partitions)
+		cacheName := fmt.Sprintf("%s-%s-%s-sqlite", dataset, table, pkey)
+
+		sqlitePath, err := d.Update(ctx, cacheName, sqliteUrl, 300.0)
+		if err != nil {
+			return nil, fmt.Errorf("downloader: failed to download/update sqlite bundle: %w", err)
+		}
+
+		return sql.Open("sqlite", sqlitePath)
+	})
+}
+
+// InferDBProvider returns an infer.DBProviderFunc that downloads and caches SQLite bundles for ML models.
+func InferDBProvider(apis *sdkspecz.SdkApis, d *Downloader) infer.DBProvider {
+	return infer.DBProviderFunc(func(ctx context.Context, dataset, modelId string, partitions map[string]string) (*sql.DB, error) {
+		modelVer := ""
+		if partitions != nil {
+			modelVer = partitions["version"]
+		}
+
+		api := &dszapimodelget.Api{
+			Req: &dszapimodelget.Req{
+				Params: &dszapimodelget.ReqParams{
+					Dataset:   lakedsz.MustParse(dataset),
+					ModelName: modelId,
+				},
+				Payload: &dszapimodelget.ReqPayload{
+					ModelVersion:    modelVer,
+					ModelPartitions: partitions,
+				},
+			},
+		}
+
+		status, err := apis.Dataset().ModelGet(ctx, api)
+		if err != nil || status < 200 || status >= 300 || api.Resp == nil || api.Resp.Payload == nil {
+			return nil, fmt.Errorf("downloader: failed to resolve model %s (status %d): %w", modelId, status, err)
+		}
+
+		var sqliteUrl string
+		for _, file := range api.Resp.Payload.Urls {
+			if file.Name == "sqlite.bin" && file.Url != "" {
+				sqliteUrl = file.Url
+				break
+			}
+		}
+		if sqliteUrl == "" {
+			return nil, fmt.Errorf("downloader: model %s has no sqlite.bin file available in metadata", modelId)
+		}
+
+		pkey := dash.PartitionsKey(partitions)
+		cacheName := fmt.Sprintf("%s-%s-%s-sqlite", dataset, modelId, pkey)
+
+		sqlitePath, err := d.Update(ctx, cacheName, sqliteUrl, 300.0)
+		if err != nil {
+			return nil, fmt.Errorf("downloader: failed to download/update model sqlite bundle: %w", err)
+		}
+
+		return sql.Open("sqlite", sqlitePath)
+	})
+}

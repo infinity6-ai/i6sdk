@@ -8,7 +8,9 @@ import (
 	"github.com/infinity6-ai/gox/httpz/httpzclient"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/config"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/dash"
+	"github.com/infinity6-ai/i6sdk/sdkgov2/downloader"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/infer"
+	"github.com/infinity6-ai/i6sdk/sdkgov2/ingest"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/tokens"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
@@ -25,12 +27,28 @@ type options struct {
 	inferDBProvider infer.DBProvider
 	inferPredictor  infer.ModelPredictor
 	inferEventSink  infer.EventSink
+	downloader      *downloader.Downloader
+	ingestClient    *ingest.Client
 	httpOptions     httpzclient.Options
 }
 
 func defaultOptions() options {
 	return options{
 		config: config.Default(),
+	}
+}
+
+// WithDownloader configures the SQLite bundle cache downloader for Dash and Infer.
+func WithDownloader(dl *downloader.Downloader) Option {
+	return func(o *options) {
+		o.downloader = dl
+	}
+}
+
+// WithIngestClient wires a custom Ingest client into the Client.
+func WithIngestClient(cli *ingest.Client) Option {
+	return func(o *options) {
+		o.ingestClient = cli
 	}
 }
 

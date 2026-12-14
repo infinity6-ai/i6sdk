@@ -15,7 +15,9 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkgov2/auth"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/config"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/dash"
+	"github.com/infinity6-ai/i6sdk/sdkgov2/downloader"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/infer"
+	"github.com/infinity6-ai/i6sdk/sdkgov2/ingest"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/internal/eventz"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/tokens"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
@@ -42,6 +44,8 @@ type Client struct {
 	auth          *auth.Client
 	dash          *dash.Client
 	infer         *infer.Client
+	ingest        *ingest.Client
+	downloader    *downloader.Downloader
 
 	decsuiteUrl *urlz.Url
 	tfinferUrl  *urlz.Url
@@ -152,8 +156,30 @@ func New(ctx context.Context, opts ...Option) (*Client, error) {
 		App:    optState.config.App,
 	})
 
+	dl := optState.downloader
+	if dl == nil {
+		var cacheBaseUrl *urlz.Url
+		if optState.config.CacheUrl != "" {
+			var parseErr error
+			cacheBaseUrl, parseErr = urlz.Parse(optState.config.CacheUrl)
+			if parseErr != nil {
+				return nil, fmt.Errorf("client: invalid cache url %q: %w", optState.config.CacheUrl, parseErr)
+			}
+		}
+		fs, fsErr := downloader.NewFs(cacheBaseUrl)
+		if fsErr != nil {
+			return nil, fmt.Errorf("client: failed to initialize cache store: %w", fsErr)
+		}
+		dl = downloader.NewDownloader(fs)
+	}
+	c.downloader = dl
+
+	dashProvider := optState.dashDBProvider
+	if dashProvider == nil {
+		dashProvider = downloader.DashDBProvider(c.apis, dl)
+	}
 	c.dash = dash.NewClient(dash.Options{
-		DBProvider: optState.dashDBProvider,
+		DBProvider: dashProvider,
 	})
 
 	inferPredictor := optState.inferPredictor
@@ -192,11 +218,24 @@ func New(ctx context.Context, opts ...Option) (*Client, error) {
 		}
 	}
 
+	inferProvider := optState.inferDBProvider
+	if inferProvider == nil {
+		inferProvider = downloader.InferDBProvider(c.apis, dl)
+	}
 	c.infer = infer.NewClient(infer.Options{
-		DBProvider: optState.inferDBProvider,
+		DBProvider: inferProvider,
 		Predictor:  inferPredictor,
 		EventSink:  inferEventSink,
 	})
+
+	if optState.ingestClient != nil {
+		c.ingest = optState.ingestClient
+	} else {
+		c.ingest = ingest.New(ctx, ingest.Options{
+			Apis:   c.apis,
+			Client: c.decsuiteClient,
+		})
+	}
 
 	return c, nil
 }
@@ -219,6 +258,16 @@ func (c *Client) Dash() *dash.Client {
 // Infer returns the recommendation inference client.
 func (c *Client) Infer() *infer.Client {
 	return c.infer
+}
+
+// Ingest returns the lake data ingestion client.
+func (c *Client) Ingest() *ingest.Client {
+	return c.ingest
+}
+
+// Downloader returns the SQLite bundle cache downloader.
+func (c *Client) Downloader() *downloader.Downloader {
+	return c.downloader
 }
 
 // NewWithConfig creates a Client initialized with a specific Config struct and optional Option overrides.

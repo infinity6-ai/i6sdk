@@ -309,4 +309,9 @@ func TestUnitClientNewApi(t *testing.T) {
 		require.Error(t, err)
 		require.Nil(t, api)
 	})
+
+	t.Run("c.Ingest and c.Downloader are initialized by default", func(t *testing.T) {
+		require.NotNil(t, cli.Ingest())
+		require.NotNil(t, cli.Downloader())
+	})
 }
