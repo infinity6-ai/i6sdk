@@ -33,15 +33,27 @@ func (f PredictorFunc) Predict(ctx context.Context, dataset, modelId, version st
 	return f(ctx, dataset, modelId, version, partitions, inputs)
 }
 
-// TelemetryEvent carries native schema nodes across domain boundaries without hardcoded types.
+// TelemetryModel identifies the model specification in a telemetry event.
+type TelemetryModel struct {
+	Id      string `json:"id"`
+	Version string `json:"version"`
+}
+
+// TelemetryInfer wraps the model identity and the concrete inference payload.
+type TelemetryInfer struct {
+	Model   TelemetryModel  `json:"model"`
+	Payload *schemaz.Schema `json:"payload"`
+}
+
+// TelemetryEvent represents the typed event item envelope sent to lake streaming ingestion.
 type TelemetryEvent struct {
-	Dataset      string
-	ModelId      string
-	ModelVersion string
-	RecId        string
-	Partitions   *schemaz.Schema
-	Params       *schemaz.Schema
-	Payload      *schemaz.Schema // PreSelect or PostSelect schema node
+	Dataset         string          `json:"-"`
+	Id              string          `json:"id"`
+	CreatedAt       string          `json:"created_at"`
+	Partitions      *schemaz.Schema `json:"partitions,omitempty"`
+	Params          *schemaz.Schema `json:"params,omitempty"`
+	InferPreSelect  *TelemetryInfer `json:"infer_pre_select,omitempty"`
+	InferPostSelect *TelemetryInfer `json:"infer_post_select,omitempty"`
 }
 
 // EventSink abstracts domain-specific telemetry event dispatching.

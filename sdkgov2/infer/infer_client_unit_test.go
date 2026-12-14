@@ -241,20 +241,22 @@ func TestUnitInferClientExecute(t *testing.T) {
 	defer db.Close()
 
 	var emittedPre, emittedPost bool
-	var emittedRecId string
 
 	mockSink := infer.EventSinkFunc{
 		OnPreSelect: func(_ context.Context, api string, evt infer.TelemetryEvent) error {
 			emittedPre = true
 			require.Equal(t, "ingest_stream_event", api)
-			require.NotEmpty(t, evt.RecId)
-			emittedRecId = evt.RecId
+			require.NotEmpty(t, evt.Id)
+			require.NotNil(t, evt.InferPreSelect)
+			require.Equal(t, "relevance-fashion-fbt", evt.InferPreSelect.Model.Id)
 			return nil
 		},
 		OnPostSelect: func(_ context.Context, api string, evt infer.TelemetryEvent) error {
 			emittedPost = true
 			require.Equal(t, "ingest_stream_event", api)
-			require.Equal(t, emittedRecId, evt.RecId)
+			require.NotEmpty(t, evt.Id)
+			require.NotNil(t, evt.InferPostSelect)
+			require.Equal(t, "relevance-fashion-fbt", evt.InferPostSelect.Model.Id)
 			return nil
 		},
 	}
@@ -316,7 +318,6 @@ func TestUnitInferClientExecute(t *testing.T) {
 		// 3. Verify Telemetry emission
 		require.True(t, emittedPre)
 		require.True(t, emittedPost)
-		require.Equal(t, fn.resp.PreSelect.RecId, emittedRecId)
 	})
 
 	t.Run("Executes pipeline with custom business callback and enrich passthrough", func(t *testing.T) {

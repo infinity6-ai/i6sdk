@@ -53,22 +53,22 @@ func TestUnitInferOptionsAdapters(t *testing.T) {
 			OnPreSelect: func(ctx context.Context, eventApi string, evt infer.TelemetryEvent) error {
 				preCalled = true
 				require.Equal(t, "api_pre", eventApi)
-				require.Equal(t, "rec_1", evt.RecId)
+				require.Equal(t, "evt_1", evt.Id)
 				return nil
 			},
 			OnPostSelect: func(ctx context.Context, eventApi string, evt infer.TelemetryEvent) error {
 				postCalled = true
 				require.Equal(t, "api_post", eventApi)
-				require.Equal(t, "rec_1", evt.RecId)
+				require.Equal(t, "evt_1", evt.Id)
 				return nil
 			},
 		}
 
-		err := sink.EmitPreSelect(ctx, "api_pre", infer.TelemetryEvent{RecId: "rec_1"})
+		err := sink.EmitPreSelect(ctx, "api_pre", infer.TelemetryEvent{Id: "evt_1"})
 		require.NoError(t, err)
 		require.True(t, preCalled)
 
-		err = sink.EmitPostSelect(ctx, "api_post", infer.TelemetryEvent{RecId: "rec_1"})
+		err = sink.EmitPostSelect(ctx, "api_post", infer.TelemetryEvent{Id: "evt_1"})
 		require.NoError(t, err)
 		require.True(t, postCalled)
 	})

@@ -28,10 +28,15 @@ func TestUnitEventzEmitter(t *testing.T) {
 		emitter := eventz.NewEmitter(doer)
 
 		err := emitter.EmitPreSelect(t.Context(), "ingest-stream-relevance-fashion-event", infer.TelemetryEvent{
-			Dataset:      "fashion-test",
-			ModelId:      "model-test",
-			ModelVersion: "v1",
-			Payload:      nil,
+			Dataset:   "fashion-test",
+			Id:        "ev_test_1",
+			CreatedAt: "2026-12-14T12:00:00Z",
+			InferPreSelect: &infer.TelemetryInfer{
+				Model: infer.TelemetryModel{
+					Id:      "model-test",
+					Version: "v1",
+				},
+			},
 		})
 		require.NoError(t, err)
 		require.True(t, doer.called)
@@ -44,10 +49,15 @@ func TestUnitEventzEmitter(t *testing.T) {
 		emitter := eventz.NewEmitter(doer)
 
 		err := emitter.EmitPostSelect(t.Context(), "ingest-stream-relevance-fashion-event", infer.TelemetryEvent{
-			Dataset:      "fashion-test",
-			ModelId:      "model-test",
-			ModelVersion: "v1",
-			Payload:      nil,
+			Dataset:   "fashion-test",
+			Id:        "ev_test_2",
+			CreatedAt: "2026-12-14T12:00:00Z",
+			InferPostSelect: &infer.TelemetryInfer{
+				Model: infer.TelemetryModel{
+					Id:      "model-test",
+					Version: "v1",
+				},
+			},
 		})
 		require.NoError(t, err)
 		require.True(t, doer.called)

@@ -4,9 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"time"
 
-	"github.com/google/uuid"
 	"github.com/infinity6-ai/gox/routez/apiz"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/infer"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
@@ -31,16 +29,16 @@ func NewEmitter(doer Doer) *Emitter {
 
 // EmitPreSelect sends a pre-select telemetry event to the target eventApi.
 func (e *Emitter) EmitPreSelect(ctx context.Context, eventApi string, evt infer.TelemetryEvent) error {
-	return e.Emit(ctx, eventApi, evt, "infer_pre_select")
+	return e.Emit(ctx, eventApi, evt)
 }
 
 // EmitPostSelect sends a post-select telemetry event to the target eventApi.
 func (e *Emitter) EmitPostSelect(ctx context.Context, eventApi string, evt infer.TelemetryEvent) error {
-	return e.Emit(ctx, eventApi, evt, "infer_post_select")
+	return e.Emit(ctx, eventApi, evt)
 }
 
 // Emit serializes and sends a generic telemetry event envelope to the target event API.
-func (e *Emitter) Emit(ctx context.Context, eventApi string, evt infer.TelemetryEvent, kind string) error {
+func (e *Emitter) Emit(ctx context.Context, eventApi string, evt infer.TelemetryEvent) error {
 	if eventApi == "" || eventApi == "none" || e.doer == nil {
 		return nil
 	}
@@ -50,31 +48,13 @@ func (e *Emitter) Emit(ctx context.Context, eventApi string, evt infer.Telemetry
 		return fmt.Errorf("eventz: unrecognized inference telemetry event api %q: %w", eventApi, err)
 	}
 
-	evtMap := map[string]any{
-		"id":         uuid.NewString(),
-		"created_at": time.Now().UTC().Format(time.RFC3339Nano),
-		kind: map[string]any{
-			"model": map[string]any{
-				"id":      evt.ModelId,
-				"version": evt.ModelVersion,
-			},
-			"payload": evt.Payload,
-		},
-	}
-	if evt.Partitions != nil {
-		evtMap["partitions"] = evt.Partitions
-	}
-	if evt.Params != nil {
-		evtMap["params"] = evt.Params
-	}
-
 	envelope := map[string]any{
 		"req": map[string]any{
 			"params": map[string]any{
 				"dataset": evt.Dataset,
 			},
 			"payload": map[string]any{
-				"data": []any{evtMap},
+				"data": []any{evt},
 			},
 		},
 	}

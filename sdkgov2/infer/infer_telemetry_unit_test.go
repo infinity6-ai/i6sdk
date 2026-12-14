@@ -16,10 +16,7 @@ func TestUnitInferTelemetry(t *testing.T) {
 	postSchema := &schemaz.Schema{}
 
 	baseEvt := TelemetryEvent{
-		Dataset:      "test_ds",
-		ModelId:      "model_1",
-		ModelVersion: "v1",
-		RecId:        "rec_100",
+		Dataset: "test_ds",
 	}
 
 	t.Run("Dispatches both pre and post events when configured", func(t *testing.T) {
@@ -30,27 +27,35 @@ func TestUnitInferTelemetry(t *testing.T) {
 			OnPreSelect: func(ctx context.Context, eventApi string, evt TelemetryEvent) error {
 				preCalled = true
 				require.Equal(t, "ingest_api", eventApi)
-				require.Equal(t, "rec_100", evt.RecId)
-				require.Equal(t, preSchema, evt.Payload)
+				require.NotEmpty(t, evt.Id)
+				require.NotEmpty(t, evt.CreatedAt)
+				require.NotNil(t, evt.InferPreSelect)
+				require.Equal(t, "model_1", evt.InferPreSelect.Model.Id)
+				require.Equal(t, "v1", evt.InferPreSelect.Model.Version)
+				require.Equal(t, preSchema, evt.InferPreSelect.Payload)
 				return nil
 			},
 			OnPostSelect: func(ctx context.Context, eventApi string, evt TelemetryEvent) error {
 				postCalled = true
 				require.Equal(t, "ingest_api", eventApi)
-				require.Equal(t, "rec_100", evt.RecId)
-				require.Equal(t, postSchema, evt.Payload)
+				require.NotEmpty(t, evt.Id)
+				require.NotEmpty(t, evt.CreatedAt)
+				require.NotNil(t, evt.InferPostSelect)
+				require.Equal(t, "model_1", evt.InferPostSelect.Model.Id)
+				require.Equal(t, "v1", evt.InferPostSelect.Model.Version)
+				require.Equal(t, postSchema, evt.InferPostSelect.Payload)
 				return nil
 			},
 		}
 
-		err := dispatchTelemetry(ctx, sink, "ingest_api", baseEvt, preSchema, postSchema)
+		err := dispatchTelemetry(ctx, sink, "ingest_api", baseEvt, "model_1", "v1", preSchema, postSchema)
 		require.NoError(t, err)
 		require.True(t, preCalled)
 		require.True(t, postCalled)
 	})
 
 	t.Run("Cleanly skips when sink is nil", func(t *testing.T) {
-		err := dispatchTelemetry(ctx, nil, "ingest_api", baseEvt, preSchema, postSchema)
+		err := dispatchTelemetry(ctx, nil, "ingest_api", baseEvt, "model_1", "v1", preSchema, postSchema)
 		require.NoError(t, err)
 	})
 
@@ -62,7 +67,7 @@ func TestUnitInferTelemetry(t *testing.T) {
 				return nil
 			},
 		}
-		err := dispatchTelemetry(ctx, sink, "", baseEvt, preSchema, postSchema)
+		err := dispatchTelemetry(ctx, sink, "", baseEvt, "model_1", "v1", preSchema, postSchema)
 		require.NoError(t, err)
 		require.False(t, called)
 	})
@@ -75,7 +80,7 @@ func TestUnitInferTelemetry(t *testing.T) {
 				return nil
 			},
 		}
-		err := dispatchTelemetry(ctx, sink, "none", baseEvt, preSchema, postSchema)
+		err := dispatchTelemetry(ctx, sink, "none", baseEvt, "model_1", "v1", preSchema, postSchema)
 		require.NoError(t, err)
 		require.False(t, called)
 	})
@@ -86,7 +91,7 @@ func TestUnitInferTelemetry(t *testing.T) {
 				return errors.New("network timeout")
 			},
 		}
-		err := dispatchTelemetry(ctx, sinkPreErr, "ingest_api", baseEvt, preSchema, postSchema)
+		err := dispatchTelemetry(ctx, sinkPreErr, "ingest_api", baseEvt, "model_1", "v1", preSchema, postSchema)
 		require.ErrorContains(t, err, "failed to emit pre_select telemetry")
 
 		sinkPostErr := EventSinkFunc{
@@ -94,7 +99,7 @@ func TestUnitInferTelemetry(t *testing.T) {
 				return errors.New("500 internal server error")
 			},
 		}
-		err = dispatchTelemetry(ctx, sinkPostErr, "ingest_api", baseEvt, preSchema, postSchema)
+		err = dispatchTelemetry(ctx, sinkPostErr, "ingest_api", baseEvt, "model_1", "v1", preSchema, postSchema)
 		require.ErrorContains(t, err, "failed to emit post_select telemetry")
 	})
 }
