@@ -385,14 +385,22 @@ func (c *Client) UserzUrl() *urlz.Url {
 	return c.userzUrl
 }
 
-func extractDatasetFromPath(path string) string {
-	parts := strings.Split(strings.Trim(path, "/"), "/")
-	for i, p := range parts {
-		if (p == "dataset" || p == "ds") && i+1 < len(parts) {
-			return parts[i+1]
+// ExtractDatasetFromPath extracts the dataset identifier from an API path when parts[2] is "dataset" (returning parts[3]).
+func ExtractDatasetFromPath(path string) string {
+	var parts []string
+	for _, p := range strings.Split(path, "/") {
+		if p != "" {
+			parts = append(parts, p)
 		}
 	}
+	if len(parts) > 3 && parts[2] == "dataset" {
+		return parts[3]
+	}
 	return ""
+}
+
+func extractDatasetFromPath(path string) string {
+	return ExtractDatasetFromPath(path)
 }
 
 // DecsuiteClient returns the underlying httpzclient.Client for Decsuite.

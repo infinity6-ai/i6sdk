@@ -344,3 +344,51 @@ func TestUnitClientNewApi(t *testing.T) {
 		require.NotNil(t, cli.Downloader())
 	})
 }
+
+func TestUnitExtractDatasetFromPath(t *testing.T) {
+	type testScenario struct {
+		path string
+		want string
+	}
+
+	check := func(t *testing.T, s testScenario) {
+		t.Helper()
+		got := client.ExtractDatasetFromPath(s.path)
+		require.Equal(t, s.want, got)
+	}
+
+	t.Run("Extracts dataset when parts[2] is dataset", func(t *testing.T) {
+		check(t, testScenario{
+			path: "/api/ds/dataset/dectest/store/list",
+			want: "dectest",
+		})
+	})
+
+	t.Run("Extracts dataset for model path when parts[2] is dataset", func(t *testing.T) {
+		check(t, testScenario{
+			path: "/api/model/dataset/dectest/relevance-fashion-fbt/v1/predict",
+			want: "dectest",
+		})
+	})
+
+	t.Run("Extracts dataset for pipe path when parts[2] is dataset", func(t *testing.T) {
+		check(t, testScenario{
+			path: "/api/pipe/dataset/dectest/start/main",
+			want: "dectest",
+		})
+	})
+
+	t.Run("Returns empty when parts[2] is not dataset", func(t *testing.T) {
+		check(t, testScenario{
+			path: "/api/dataset/model-signed-get",
+			want: "",
+		})
+	})
+
+	t.Run("Returns empty for short paths", func(t *testing.T) {
+		check(t, testScenario{
+			path: "/api/userz/auth/me",
+			want: "",
+		})
+	})
+}

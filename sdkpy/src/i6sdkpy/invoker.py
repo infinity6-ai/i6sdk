@@ -115,12 +115,11 @@ class Resp(Generic[T]):
 
 
 def extract_dataset_from_url(url_str: str) -> Optional[str]:
-    """Extracts the dataset segment following '/dataset/' in an API path or URL."""
+    """Extracts the dataset segment when parts[2] is 'dataset' (returning parts[3])."""
     parsed = urllib.parse.urlparse(url_str)
     parts = [p for p in parsed.path.split("/") if p]
-    for i, p in enumerate(parts):
-        if p == "dataset" and i + 1 < len(parts):
-            return parts[i + 1]
+    if len(parts) > 3 and parts[2] == "dataset":
+        return parts[3]
     return None
 
 
