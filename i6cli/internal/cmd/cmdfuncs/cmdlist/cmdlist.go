@@ -6,8 +6,8 @@ import (
 	"strings"
 
 	"github.com/infinity6-ai/gox/commonz/logz"
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/clifuncs"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
-	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/spf13/cobra"
 )
 
@@ -35,7 +35,7 @@ func New(ctx context.Context) *cobra.Command {
 				return err
 			}
 
-			funcs := sdkspecz.Funcs()
+			funcs := clifuncs.All()
 			headers := []string{"Group", "Function ID", "Type", "Version", "Description"}
 			var rows [][]string
 			var quietIds []string
@@ -45,8 +45,7 @@ func New(ctx context.Context) *cobra.Command {
 				if fn == nil {
 					continue
 				}
-				spec := fn.SdkFuncSpec()
-				group := sdkspecz.FuncGroup(spec.Id)
+				group := fn.Group
 				if group == "" {
 					group = "unknown"
 				}
@@ -54,32 +53,25 @@ func New(ctx context.Context) *cobra.Command {
 				if groupFilter != "" && !strings.EqualFold(group, groupFilter) {
 					continue
 				}
-				if typeFilter != "" && !strings.EqualFold(string(spec.Typ), typeFilter) {
+				if typeFilter != "" && !strings.EqualFold(fn.Type, typeFilter) {
 					continue
-				}
-
-				summary := ""
-				if spec.Desc != nil {
-					if desc := spec.Desc(); desc != nil {
-						summary = desc.Summary
-					}
 				}
 
 				rows = append(rows, []string{
 					group,
-					spec.Id,
-					string(spec.Typ),
-					spec.Version,
-					summary,
+					fn.Id,
+					fn.Type,
+					fn.Version,
+					fn.Summary,
 				})
-				quietIds = append(quietIds, spec.Id)
+				quietIds = append(quietIds, fn.Id)
 				jsonList = append(jsonList, map[string]any{
 					"group":       group,
-					"id":          spec.Id,
-					"type":        spec.Typ,
-					"version":     spec.Version,
-					"event_api":   spec.EventApi,
-					"description": summary,
+					"id":          fn.Id,
+					"type":        fn.Type,
+					"version":     fn.Version,
+					"event_api":   fn.EventApi,
+					"description": fn.Summary,
 				})
 			}
 

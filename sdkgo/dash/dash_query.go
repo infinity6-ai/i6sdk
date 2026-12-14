@@ -25,27 +25,41 @@ type QueryOptions struct {
 	SqliteUrl string `json:"sqlite_url,omitempty"`
 }
 
+// Update downloads or updates the SQLite database bundle for a dashboard query and returns the local file path.
+func (c *Client) Update(ctx context.Context, opts QueryOptions) (string, error) {
+	if c.downloader == nil {
+		return "", fmt.Errorf("dash: downloader not configured")
+	}
+
+	key := opts.DashName
+	if key == "" {
+		key = opts.Table
+	}
+	pkey := PartitionsKey(opts.Partitions)
+	cacheName := fmt.Sprintf("%s-%s-sqlite", key, pkey)
+
+	sqliteUrl, err := c.ResolveSqliteUrl(ctx, opts)
+	if err != nil {
+		return "", err
+	}
+
+	sqlitePath, err := c.downloader.Update(ctx, cacheName, sqliteUrl, 300.0)
+	if err != nil {
+		return "", fmt.Errorf("dash: failed to download/update sqlite bundle: %w", err)
+	}
+
+	return sqlitePath, nil
+}
+
 // QueryRaw downloads the SQLite database bundle, executes the named query, and returns the raw JSON bytes of the 'ret' column.
 func (c *Client) QueryRaw(ctx context.Context, opts QueryOptions) ([]byte, error) {
 	if opts.DashName == "" {
 		return nil, fmt.Errorf("dash: dash_name is required")
 	}
 
-	if c.downloader == nil {
-		return nil, fmt.Errorf("dash: downloader not configured")
-	}
-
-	pkey := PartitionsKey(opts.Partitions)
-	cacheName := fmt.Sprintf("%s-%s-sqlite", opts.DashName, pkey)
-
-	sqliteUrl, err := c.ResolveSqliteUrl(ctx, opts)
+	sqlitePath, err := c.Update(ctx, opts)
 	if err != nil {
 		return nil, err
-	}
-
-	sqlitePath, err := c.downloader.Update(ctx, cacheName, sqliteUrl, 300.0)
-	if err != nil {
-		return nil, fmt.Errorf("dash: failed to download/update sqlite bundle: %w", err)
 	}
 
 	conn, err := sqlitez.Open(sqlitePath)

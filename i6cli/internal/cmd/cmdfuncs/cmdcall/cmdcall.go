@@ -6,133 +6,24 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"reflect"
 	"strings"
 
 	"github.com/google/uuid"
 	"github.com/infinity6-ai/gox/commonz/logz"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/clifuncs"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/clipartitions"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/dashfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/inferfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
-	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/spf13/cobra"
 )
 
 type tlogger logz.Type
 
 var logger = logz.Create(tlogger(true))
-
-type resolvedFunc struct {
-	id           string
-	target       any
-	isInfer      bool
-	needsDataset bool
-}
-
-func resolveFunc(query string) (*resolvedFunc, error) {
-	if strings.Contains(query, "/") {
-		parts := strings.SplitN(query, "/", 2)
-		grp, action := strings.ToLower(parts[0]), strings.ToLower(parts[1])
-
-		for _, fn := range sdkspecz.AllDashFuncs() {
-			id := fn.DashSpec().Id
-			if sdkspecz.DashFuncGroup(id) == grp {
-				cleanAction := strings.TrimPrefix(strings.TrimPrefix(id, "product-"), grp+"-")
-				if strings.EqualFold(id, action) ||
-					strings.EqualFold(cleanAction, action) ||
-					strings.HasSuffix(strings.ToLower(id), action) {
-					return &resolvedFunc{id: id, target: fn, isInfer: false, needsDataset: true}, nil
-				}
-			}
-		}
-
-		for _, fn := range sdkspecz.AllInferFuncs() {
-			id := fn.InferSpec().ModelId
-			if sdkspecz.InferFuncGroup(id) == grp {
-				cleanAction := strings.TrimPrefix(strings.TrimPrefix(id, "product-"), grp+"-")
-				if strings.EqualFold(id, action) ||
-					strings.EqualFold(cleanAction, action) ||
-					strings.HasSuffix(strings.ToLower(id), action) {
-					return &resolvedFunc{id: id, target: fn, isInfer: true, needsDataset: true}, nil
-				}
-			}
-		}
-
-		for _, fn := range sdkspecz.Funcs() {
-			id := fn.SdkFuncSpec().Id
-			if sdkspecz.FuncGroup(id) == grp {
-				cleanAction := strings.TrimPrefix(strings.TrimPrefix(id, "product-"), grp+"-")
-				if strings.EqualFold(id, action) ||
-					strings.EqualFold(cleanAction, action) ||
-					strings.HasSuffix(strings.ToLower(id), action) {
-					isInfer := fn.SdkFuncSpec().Typ == sdkfuncz.TypClientInfer
-					needsDataset := fn.SdkFuncSpec().Typ != sdkfuncz.TypClientAuth && id != "tokens-access"
-					return &resolvedFunc{id: id, target: fn, isInfer: isInfer, needsDataset: needsDataset}, nil
-				}
-			}
-		}
-	}
-
-	if fn, ok := sdkspecz.FindDashFunc(query); ok {
-		return &resolvedFunc{id: fn.DashSpec().Id, target: fn, isInfer: false, needsDataset: true}, nil
-	}
-
-	if fn, ok := sdkspecz.FindInferFunc(query); ok {
-		return &resolvedFunc{id: fn.InferSpec().ModelId, target: fn, isInfer: true, needsDataset: true}, nil
-	}
-
-	for _, fn := range sdkspecz.Funcs() {
-		if fn.SdkFuncSpec().Id == query {
-			isInfer := fn.SdkFuncSpec().Typ == sdkfuncz.TypClientInfer
-			needsDataset := fn.SdkFuncSpec().Typ != sdkfuncz.TypClientAuth && fn.SdkFuncSpec().Id != "tokens-access"
-			return &resolvedFunc{id: fn.SdkFuncSpec().Id, target: fn, isInfer: isInfer, needsDataset: needsDataset}, nil
-		}
-	}
-
-	var matches []*resolvedFunc
-	for _, fn := range sdkspecz.AllDashFuncs() {
-		if strings.HasSuffix(fn.DashSpec().Id, query) {
-			matches = append(matches, &resolvedFunc{id: fn.DashSpec().Id, target: fn, isInfer: false, needsDataset: true})
-		}
-	}
-	for _, fn := range sdkspecz.AllInferFuncs() {
-		if strings.HasSuffix(fn.InferSpec().ModelId, query) {
-			matches = append(matches, &resolvedFunc{id: fn.InferSpec().ModelId, target: fn, isInfer: true, needsDataset: true})
-		}
-	}
-	for _, fn := range sdkspecz.Funcs() {
-		if strings.HasSuffix(fn.SdkFuncSpec().Id, query) {
-			already := false
-			for _, m := range matches {
-				if m.id == fn.SdkFuncSpec().Id {
-					already = true
-					break
-				}
-			}
-			if !already {
-				isInfer := fn.SdkFuncSpec().Typ == sdkfuncz.TypClientInfer
-				needsDataset := fn.SdkFuncSpec().Typ != sdkfuncz.TypClientAuth && fn.SdkFuncSpec().Id != "tokens-access"
-				matches = append(matches, &resolvedFunc{id: fn.SdkFuncSpec().Id, target: fn, isInfer: isInfer, needsDataset: needsDataset})
-			}
-		}
-	}
-
-	if len(matches) == 1 {
-		return matches[0], nil
-	}
-	if len(matches) > 1 {
-		var ids []string
-		for _, m := range matches {
-			ids = append(ids, m.id)
-		}
-		return nil, fmt.Errorf("ambiguous function alias %q, matches: %s", query, strings.Join(ids, ", "))
-	}
-	return nil, fmt.Errorf("function %q not found", query)
-}
 
 // readJsonOrFile reads inline JSON string, @filepath content, or @- stdin into a map.
 func readJsonOrFile(input string) (map[string]any, error) {
@@ -203,10 +94,10 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 				funcId = args[0]
 			}
 			if funcId == "" {
-				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("function id or alias is required (e.g. 'relevance/fashion-fbt', 'infer/run')"))
+				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("function id or alias is required (e.g. 'relevance/fashion-fbt', 'relevance/fashion-dash-funnel')"))
 			}
 
-			resolved, err := resolveFunc(funcId)
+			fnTemplate, err := clifuncs.Resolve(funcId)
 			if err != nil {
 				return exitcode.Wrap(exitcode.NotFound, err)
 			}
@@ -218,7 +109,8 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 			}
 
 			var targetDataset string
-			if resolved.needsDataset {
+			needsDataset := fnTemplate.Type != string(sdkfuncz.TypClientAuth) && fnTemplate.Id != "tokens-access"
+			if needsDataset {
 				ds, err := cliconfig.ResolveDataset(datasetFlag, cfg, c)
 				if err != nil && reqJsonFlag == "" {
 					return err
@@ -299,7 +191,7 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 				inputMap["dataset"] = targetDataset
 			}
 
-			if resolved.isInfer {
+			if fnTemplate.Type == string(sdkfuncz.TypClientInfer) {
 				if _, ok := inputMap["user_id"]; !ok {
 					inputMap["user_id"] = "u-anon-" + uuid.New().String()[:8]
 				}
@@ -321,8 +213,8 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 			}
 
 			// 4. Instantiate typed function and load envelope
-			fn := reflect.New(reflect.TypeOf(resolved.target).Elem()).Interface()
-			if err := json.Unmarshal(envelopeBytes, fn); err != nil {
+			fnInstance := fnTemplate.NewInstance()
+			if err := json.Unmarshal(envelopeBytes, fnInstance); err != nil {
 				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("failed to unmarshal request into function %q: %w", funcId, err))
 			}
 
@@ -332,28 +224,38 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 			}
 
 			var code int
-			var execErr error
-
-			switch f := fn.(type) {
-			case dashfuncz.DashFunc:
-				code, execErr = cli.Dash().Execute(c, f)
-			case inferfuncz.InferFunc:
-				code, execErr = cli.Infer().Execute(c, f)
-			case sdkfuncz.Func:
-				legacyCli, err := cliconfig.NewLegacyClient(profile, c)
-				if err != nil {
-					return err
+			switch fnTemplate.Kind {
+			case clifuncs.KindDash:
+				dashFn, ok := fnInstance.(dashfuncz.DashFunc)
+				if !ok {
+					return exitcode.Wrap(exitcode.General, fmt.Errorf("function %q does not implement DashFunc", funcId))
+				}
+				code, err = cli.Dash().Execute(c, dashFn)
+			case clifuncs.KindInfer:
+				inferFn, ok := fnInstance.(inferfuncz.InferFunc)
+				if !ok {
+					return exitcode.Wrap(exitcode.General, fmt.Errorf("function %q does not implement InferFunc", funcId))
+				}
+				code, err = cli.Infer().Execute(c, inferFn)
+			case clifuncs.KindLegacy:
+				legacyCli, lErr := cliconfig.NewLegacyClient(profile, c)
+				if lErr != nil {
+					return lErr
 				}
 				if legacyCli.Funcs() == nil || legacyCli.Funcs().Invoker == nil {
 					return exitcode.Wrap(exitcode.General, fmt.Errorf("sdk func invoker is not configured in client"))
 				}
-				code, execErr = legacyCli.Funcs().Invoker(c, f)
+				legacyFn, ok := fnInstance.(sdkfuncz.Func)
+				if !ok {
+					return exitcode.Wrap(exitcode.General, fmt.Errorf("function %q does not implement legacy Func", funcId))
+				}
+				code, err = legacyCli.Funcs().Invoker(c, legacyFn)
 			default:
-				return exitcode.Wrap(exitcode.General, fmt.Errorf("unsupported function type %T", fn))
+				return exitcode.Wrap(exitcode.General, fmt.Errorf("unsupported function kind %q", fnTemplate.Kind))
 			}
 
-			if execErr != nil {
-				return exitcode.Wrap(exitcode.FromHttpStatus(code), fmt.Errorf("function execution failed: %w", execErr))
+			if err != nil {
+				return exitcode.Wrap(exitcode.FromHttpStatus(code), fmt.Errorf("function execution failed: %w", err))
 			}
 
 			formatFlag, _ := cmd.Flags().GetString("format")
@@ -363,7 +265,7 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 			}
 
 			// Re-serialize the fully executed function to extract resp.output
-			resultBytes, err := json.Marshal(fn)
+			resultBytes, err := json.Marshal(fnInstance)
 			if err != nil {
 				return exitcode.Wrap(exitcode.General, fmt.Errorf("failed to serialize execution result: %w", err))
 			}
@@ -377,6 +279,9 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 					output = out
 				}
 			}
+			if output == nil {
+				output = fullMap
+			}
 
 			data := outfmt.Data{
 				Headers: []string{"Property", "Value"},
@@ -389,7 +294,7 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 
 			logger.Debug(c, "funcs-run-complete", map[string]any{
 				"dataset": targetDataset,
-				"func_id": resolved.id,
+				"func_id": fnTemplate.Id,
 			})
 
 			return outfmt.Render(cmd.OutOrStdout(), format, data)

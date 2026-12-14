@@ -8,9 +8,13 @@ import (
 
 	"github.com/infinity6-ai/gox/commonz/logz"
 	"github.com/infinity6-ai/gox/schemaz/schemamold"
-	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejssdkfunc"
+	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsschema"
+	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/clifuncs"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/dashfuncz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/inferfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/spf13/cobra"
@@ -19,53 +23,6 @@ import (
 type tlogger logz.Type
 
 var logger = logz.Create(tlogger(true))
-
-func resolveFuncId(query string) (sdkfuncz.Func, error) {
-	funcs := sdkspecz.Funcs()
-
-	if strings.Contains(query, "/") {
-		parts := strings.SplitN(query, "/", 2)
-		grp, action := strings.ToLower(parts[0]), strings.ToLower(parts[1])
-		for _, fn := range funcs {
-			id := fn.SdkFuncSpec().Id
-			if sdkspecz.FuncGroup(id) == grp {
-				cleanAction := strings.TrimPrefix(strings.TrimPrefix(id, "product-"), grp+"-")
-				if strings.EqualFold(id, action) ||
-					strings.EqualFold(cleanAction, action) ||
-					strings.HasSuffix(strings.ToLower(id), action) {
-					return fn, nil
-				}
-			}
-		}
-	}
-
-	// 1. Exact match
-	for _, fn := range funcs {
-		if fn.SdkFuncSpec().Id == query {
-			return fn, nil
-		}
-	}
-
-	// 2. Suffix match (e.g. 'funnel' -> 'product-relevance-fashion-dash-funnel')
-	var matches []sdkfuncz.Func
-	for _, fn := range funcs {
-		if strings.HasSuffix(fn.SdkFuncSpec().Id, query) {
-			matches = append(matches, fn)
-		}
-	}
-	if len(matches) == 1 {
-		return matches[0], nil
-	}
-	if len(matches) > 1 {
-		var ids []string
-		for _, m := range matches {
-			ids = append(ids, m.SdkFuncSpec().Id)
-		}
-		return nil, fmt.Errorf("ambiguous function alias %q, matches: %s", query, strings.Join(ids, ", "))
-	}
-
-	return nil, fmt.Errorf("function %q not found", query)
-}
 
 // New constructs the 'describe' command under 'i6 funcs'.
 func New(ctx context.Context) *cobra.Command {
@@ -94,20 +51,21 @@ func NewDescribeCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("function id is required"))
 			}
 
-			fn, err := resolveFuncId(funcId)
+			fn, err := clifuncs.Resolve(funcId)
 			if err != nil {
 				return exitcode.Wrap(exitcode.NotFound, err)
 			}
 
-			spec := fn.SdkFuncSpec()
-			refs := fn.SdkFuncDataRefs()
-
-			summary := ""
+			summary := fn.Summary
 			desc := ""
-			if spec.Desc != nil {
-				if d := spec.Desc(); d != nil {
-					summary = d.Summary
-					desc = d.Markdown
+			if fn.Kind == clifuncs.KindLegacy {
+				if leg, ok := fn.Raw.(sdkfuncz.Func); ok {
+					if sp := leg.SdkFuncSpec(); sp.Desc != nil {
+						if d := sp.Desc(); d != nil {
+							summary = d.Summary
+							desc = d.Markdown
+						}
+					}
 				}
 			}
 
@@ -118,35 +76,34 @@ func NewDescribeCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 			}
 
 			rows := [][]string{
-				{"ID", spec.Id},
-				{"Type", string(spec.Typ)},
-				{"Version", spec.Version},
+				{"ID", fn.Id},
+				{"Type", fn.Type},
+				{"Version", fn.Version},
 				{"Summary", summary},
 				{"Description", desc},
 			}
-			if spec.EventApi != "" {
-				rows = append(rows, []string{"Event API", spec.EventApi})
+			if fn.EventApi != "" {
+				rows = append(rows, []string{"Event API", fn.EventApi})
 			}
 
 			jsonOut := map[string]any{
-				"id":          spec.Id,
-				"type":        spec.Typ,
-				"version":     spec.Version,
-				"event_api":   spec.EventApi,
+				"id":          fn.Id,
+				"type":        fn.Type,
+				"version":     fn.Version,
+				"event_api":   fn.EventApi,
 				"summary":     summary,
 				"description": desc,
 			}
 
-			if refs != nil {
-				if refs.Input != nil {
-					jsonOut["schema_input"] = refs.Input
-				}
-				if refs.Partitions != nil {
-					jsonOut["schema_partitions"] = refs.Partitions
-				}
-				if refs.Output != nil {
-					jsonOut["schema_output"] = refs.Output
-				}
+			input, partitions, _, _, output := fn.DataRefs()
+			if input != nil {
+				jsonOut["schema_input"] = input
+			}
+			if partitions != nil {
+				jsonOut["schema_partitions"] = partitions
+			}
+			if output != nil {
+				jsonOut["schema_output"] = output
 			}
 
 			c := cmd.Context()
@@ -154,36 +111,46 @@ func NewDescribeCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 				c = ctx
 			}
 
-			parser := forgejssdkfunc.NewSdk()
-			parsed := parser.ParseSdkFunc(c, fn)
-
-			var jsdoc strings.Builder
-			jsdoc.WriteString("/**\n")
-			if summary != "" {
-				jsdoc.WriteString(fmt.Sprintf(" * %s\n", summary))
+			parser := forgesdkfunc.New(forgejsschema.NewSdk())
+			var parsed *forgesdkfunc.SdkFunc
+			switch fn.Kind {
+			case clifuncs.KindDash:
+				parsed = parser.ParseDashFunc(c, fn.Raw.(dashfuncz.DashFunc))
+			case clifuncs.KindInfer:
+				parsed = parser.ParseInferFunc(c, fn.Raw.(inferfuncz.InferFunc))
+			case clifuncs.KindLegacy:
+				parsed = parser.ParseSdkFunc(c, fn.Raw.(sdkfuncz.Func))
 			}
-			if desc != "" && desc != summary {
-				jsdoc.WriteString(" *\n")
-				for _, line := range strings.Split(desc, "\n") {
-					jsdoc.WriteString(fmt.Sprintf(" * %s\n", line))
+
+			if parsed != nil {
+				var jsdoc strings.Builder
+				jsdoc.WriteString("/**\n")
+				if summary != "" {
+					jsdoc.WriteString(fmt.Sprintf(" * %s\n", summary))
 				}
-			}
-			jsdoc.WriteString(" *\n")
-			camelId := parsed.Spec.CamelId
-			hasReqVal := parsed.Req.Input.Head != nil || parsed.Req.Partitions.Head != nil
-			if hasReqVal {
-				jsdoc.WriteString(fmt.Sprintf(" * @param {%sReq} req\n", camelId))
-			}
-			jsdoc.WriteString(fmt.Sprintf(" * @returns {Promise<%sOutput>}\n", camelId))
-			jsdoc.WriteString(" */\n\n")
-			jsdoc.WriteString(schemamold.FormatTypedefs(&parsed.Typedefs))
-			jsdocStr := strings.TrimSpace(jsdoc.String())
+				if desc != "" && desc != summary {
+					jsdoc.WriteString(" *\n")
+					for _, line := range strings.Split(desc, "\n") {
+						jsdoc.WriteString(fmt.Sprintf(" * %s\n", line))
+					}
+				}
+				jsdoc.WriteString(" *\n")
+				camelId := parsed.Spec.CamelId
+				hasReqVal := parsed.Req.Input.Head != nil || parsed.Req.Partitions.Head != nil
+				if hasReqVal {
+					jsdoc.WriteString(fmt.Sprintf(" * @param {%sReq} req\n", camelId))
+				}
+				jsdoc.WriteString(fmt.Sprintf(" * @returns {Promise<%sOutput>}\n", camelId))
+				jsdoc.WriteString(" */\n\n")
+				jsdoc.WriteString(schemamold.FormatTypedefs(&parsed.Typedefs))
+				jsdocStr := strings.TrimSpace(jsdoc.String())
 
-			rows = append(rows, []string{"JSDoc", "\n" + jsdocStr})
-			jsonOut["jsdoc"] = jsdocStr
-			jsonOut["typedefs"] = parsed.Typedefs.All()
+				rows = append(rows, []string{"JSDoc", "\n" + jsdocStr})
+				jsonOut["jsdoc"] = jsdocStr
+				jsonOut["typedefs"] = parsed.Typedefs.All()
+			}
 
-			sample := sdkspecz.Sample(fn)
+			sample := sdkspecz.Sample(fn.Raw)
 			if sample != nil {
 				sampleBytes, _ := json.MarshalIndent(sample, "", "  ")
 				rows = append(rows, []string{"Sample Request", "\n" + string(sampleBytes)})
@@ -193,7 +160,7 @@ func NewDescribeCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 			data := outfmt.Data{
 				Headers: []string{"Property", "Value"},
 				Rows:    rows,
-				QuietId: []string{spec.Id},
+				QuietId: []string{fn.Id},
 				JSON:    jsonOut,
 			}
 

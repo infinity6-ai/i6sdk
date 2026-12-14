@@ -24,6 +24,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkgov2/infer"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/tokens"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
+	_ "modernc.org/sqlite"
 )
 
 const (

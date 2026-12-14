@@ -6,12 +6,11 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/clifuncs"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdfuncs/cmdcall"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdfuncs/cmddescribe"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdfuncs/cmdlist"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdfuncs/cmdsample"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
-	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/spf13/cobra"
 )
 
@@ -42,18 +41,7 @@ func New(ctx context.Context) *cobra.Command {
 	cmd.AddCommand(cmdsample.New(ctx))
 
 	// Hierarchical group commands
-	funcs := sdkspecz.Funcs()
-	groups := make(map[string][]sdkfuncz.Func)
-	for _, fn := range funcs {
-		if fn == nil {
-			continue
-		}
-		grp := sdkspecz.FuncGroup(fn.SdkFuncSpec().Id)
-		if grp == "" {
-			grp = "relevance"
-		}
-		groups[grp] = append(groups[grp], fn)
-	}
+	groups := clifuncs.Groups()
 
 	var groupNames []string
 	for grp := range groups {
@@ -70,21 +58,15 @@ func New(ctx context.Context) *cobra.Command {
 
 		fns := groups[grpName]
 		sort.Slice(fns, func(i, j int) bool {
-			return fns[i].SdkFuncSpec().Id < fns[j].SdkFuncSpec().Id
+			return fns[i].Id < fns[j].Id
 		})
 
 		for _, fn := range fns {
 			fnCopy := fn
-			spec := fnCopy.SdkFuncSpec()
-			fnId := spec.Id
+			fnId := fnCopy.Id
 			actionName := cleanFuncActionName(grpName, fnId)
 
-			summary := ""
-			if spec.Desc != nil {
-				if d := spec.Desc(); d != nil {
-					summary = d.Summary
-				}
-			}
+			summary := fnCopy.Summary
 
 			specCmd := &cobra.Command{
 				Use:   actionName,

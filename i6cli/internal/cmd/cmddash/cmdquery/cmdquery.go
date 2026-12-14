@@ -13,7 +13,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/clipartitions"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
-	"github.com/infinity6-ai/i6sdk/sdkgo/dash"
+	"github.com/infinity6-ai/i6sdk/sdkgov2/dash"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/spf13/cobra"
 )
@@ -78,6 +78,7 @@ executes pre-aggregated analytical named queries (e.g. funnel, coverage, display
 
 			rawQueryName := args[0]
 			queryName := CanonicalQueryName(rawQueryName)
+			cleanQuery := strings.TrimPrefix(queryName, "product-")
 
 			profile, _ := cmd.Flags().GetString("profile")
 			cfg, err := cliconfig.ResolveConfig(profile, c)
@@ -124,15 +125,23 @@ executes pre-aggregated analytical named queries (e.g. funnel, coverage, display
 				queryParams = map[string]any{}
 			}
 
-			cli, err := cliconfig.NewLegacyClient(profile, c)
+			cli, err := cliconfig.NewClient(profile, c)
 			if err != nil {
 				return err
 			}
 
 			resolvedTable := tableFlag
 			if resolvedTable == "" {
+				for _, fn := range sdkspecz.AllDashFuncs() {
+					if fn.DashSpec().Id == queryName || fn.DashSpec().Id == cleanQuery {
+						resolvedTable = fn.DashSpec().Table
+						break
+					}
+				}
+			}
+			if resolvedTable == "" {
 				for _, fn := range sdkspecz.Funcs() {
-					if fn.SdkFuncSpec().Id == queryName {
+					if fn.SdkFuncSpec().Id == queryName || fn.SdkFuncSpec().Id == cleanQuery {
 						resolvedTable = fn.SdkFuncSpec().Table
 						break
 					}
@@ -142,7 +151,7 @@ executes pre-aggregated analytical named queries (e.g. funnel, coverage, display
 				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("table is required for query %q; specify --table", queryName))
 			}
 
-			opts := dash.QueryOptions{
+			opts := dash.RunOptions{
 				Dataset:    targetDataset,
 				DashName:   queryName,
 				Table:      resolvedTable,
@@ -150,7 +159,7 @@ executes pre-aggregated analytical named queries (e.g. funnel, coverage, display
 				Params:     queryParams,
 			}
 
-			rawBytes, err := cli.Dash().QueryRaw(c, opts)
+			rawBytes, err := cli.Dash().Run(c, opts)
 			if err != nil {
 				return exitcode.Wrap(exitcode.General, fmt.Errorf("dash query %q failed: %w", queryName, err))
 			}

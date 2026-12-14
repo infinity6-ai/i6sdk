@@ -112,6 +112,21 @@ func DefaultCallback(_ context.Context, _, preSelect, postSelect any) error {
 	if _, err := jsonz.Copy(preSelect, postSelect); err != nil {
 		return fmt.Errorf("error in default callback: %w", err)
 	}
+	if psMap, ok := postSelect.(*any); ok {
+		if m, ok := (*psMap).(map[string]any); ok {
+			if _, ok := m["selected_skus"]; !ok {
+				if cands, ok := m["candidates"]; ok {
+					m["selected_skus"] = cands
+				}
+			}
+		}
+	} else if psMap, ok := postSelect.(map[string]any); ok {
+		if _, ok := psMap["selected_skus"]; !ok {
+			if cands, ok := psMap["candidates"]; ok {
+				psMap["selected_skus"] = cands
+			}
+		}
+	}
 	return nil
 }
 

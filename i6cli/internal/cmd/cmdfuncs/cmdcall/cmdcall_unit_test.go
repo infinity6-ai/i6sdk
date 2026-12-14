@@ -34,7 +34,7 @@ func createTestSqliteDb(t *testing.T, dir string) string {
 			'SELECT json_object("results", json_object("rows", json_array())) AS ret'
 		),
 		('relevance-fashion-fbt-input', 'SELECT json_object("tensors", json_array()) AS ret'),
-		('relevance-fashion-fbt-output', 'SELECT json_object("results", json_array(json_object("rating", 0.99, "skus", json_array(json_object("sku_id", "dynamic-sku"))))) AS ret')
+		('relevance-fashion-fbt-output', 'SELECT json_object("candidates", json_array(json_object("score", 0.99, "sku_id", "dynamic-sku"))) AS ret')
 	`)
 	require.NoError(t, err)
 	return dbPath
@@ -157,7 +157,7 @@ func TestUnitFuncsCall(t *testing.T) {
 		_, err = db.Exec(`
 			INSERT INTO namedqueries (name, query) VALUES 
 			('relevance-fashion-fbt-input', 'SELECT json_object("tensors", json_array()) AS ret'),
-			('relevance-fashion-fbt-output', 'SELECT json_object("results", json_array(json_object("rating", 0.99, "skus", json_array(json_object("sku_id", "dynamic-sku"))))) AS ret')
+			('relevance-fashion-fbt-output', 'SELECT json_object("candidates", json_array(json_object("score", 0.99, "sku_id", "dynamic-sku"))) AS ret')
 		`)
 		require.NoError(t, err)
 		db.Close()
@@ -222,7 +222,7 @@ func TestUnitFuncsCall(t *testing.T) {
 
 		out := outBuf.String()
 		require.Contains(t, out, `"sku_id": "dynamic-sku"`)
-		require.True(t, strings.Contains(out, `"score": 0.99`) || strings.Contains(out, `"rating": 0.99`))
+		require.Contains(t, out, `"score": 0.99`)
 	})
 
 	t.Run("Executes client_infer with --req-json composite object", func(t *testing.T) {
