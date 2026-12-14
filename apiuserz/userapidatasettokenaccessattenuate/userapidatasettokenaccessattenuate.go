@@ -66,7 +66,7 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 		Desc: func() *schemaz.Desc {
 			return &schemaz.Desc{
 				Labels: map[string]string{
-					"servname":              "userz",
+					"servname":             "userz",
 					speclabeltokentype.Key: speclabeltokentype.Dataset,
 				},
 			}
