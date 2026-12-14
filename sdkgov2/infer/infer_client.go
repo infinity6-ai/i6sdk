@@ -4,11 +4,13 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"strings"
 
 	"github.com/google/uuid"
 	"github.com/infinity6-ai/gox/commonz/jsonz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/inferfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkgov2/infer/internal/infernav"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
 
 // Client coordinates local candidate generation, model prediction, and hydration.
@@ -78,7 +80,8 @@ func (c *Client) Execute(ctx context.Context, fn inferfuncz.InferFunc, opts ...E
 	}
 
 	// 1. Resolve SQLite DB bundle for the model
-	db, err := c.dbProvider.GetDB(ctx, dataset, spec.ModelId, partitions)
+	signCtx := sdkspecz.WithDataset(ctx, dataset)
+	db, err := c.dbProvider.GetDB(signCtx, dataset, spec.ModelId, partitions)
 	if err != nil {
 		return 500, fmt.Errorf("infer: failed to resolve model database for %q: %w", spec.ModelId, err)
 	}
@@ -101,7 +104,9 @@ func (c *Client) Execute(ctx context.Context, fn inferfuncz.InferFunc, opts ...E
 	}
 
 	// 3. Stage 2: ML Model prediction
-	modelOutputs, err := c.predictor.Predict(ctx, dataset, spec.ModelId, version, partitions, string(inputTensorsJSON))
+	inputTensorsStr := normalizeTensorData(inputTensorsJSON)
+	predictCtx := sdkspecz.WithDataset(ctx, dataset)
+	modelOutputs, err := c.predictor.Predict(predictCtx, dataset, spec.ModelId, version, partitions, inputTensorsStr)
 	if err != nil {
 		return 500, fmt.Errorf("infer: model prediction failed: %w", err)
 	}
@@ -172,4 +177,29 @@ func (c *Client) Execute(ctx context.Context, fn inferfuncz.InferFunc, opts ...E
 	}
 
 	return 200, nil
+}
+
+func normalizeTensorData(inputsBytes []byte) string {
+	inputsStr := string(inputsBytes)
+	var rawTensors map[string]any
+	if err := json.Unmarshal(inputsBytes, &rawTensors); err == nil {
+		modified := false
+		for _, v := range rawTensors {
+			if tMap, ok := v.(map[string]any); ok {
+				if dataStr, ok := tMap["data"].(string); ok && strings.HasPrefix(strings.TrimSpace(dataStr), "[") {
+					var arr []any
+					if err := json.Unmarshal([]byte(dataStr), &arr); err == nil {
+						tMap["data"] = arr
+						modified = true
+					}
+				}
+			}
+		}
+		if modified {
+			if fixedBytes, err := json.Marshal(rawTensors); err == nil {
+				inputsStr = string(fixedBytes)
+			}
+		}
+	}
+	return inputsStr
 }

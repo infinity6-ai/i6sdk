@@ -6,7 +6,7 @@ import (
 	"github.com/infinity6-ai/gox/routez/apiz"
 	"github.com/infinity6-ai/gox/schemaz/schemaz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/pipez/relevancefashionpipez"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/product/relevancefashion/pipe/relevancefashionpipez"
 )
 
 func (d *Api) ApiSpec() apiz.ApiSpec {
