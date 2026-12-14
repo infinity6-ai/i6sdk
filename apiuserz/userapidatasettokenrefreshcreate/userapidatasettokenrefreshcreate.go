@@ -2,11 +2,13 @@ package userapidatasettokenrefreshcreate
 
 import (
 	"context"
+
 	"github.com/infinity6-ai/gox/routez/apiz"
 	"github.com/infinity6-ai/gox/schemaz/schemaz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/solution"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/grants"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/speclabels/speclabeltokentype"
 )
 
 type ReqParams struct {
@@ -75,7 +77,10 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 		Path:   "/api/userz/dataset-refresh-token/{dataset}",
 		Desc: func() *schemaz.Desc {
 			return &schemaz.Desc{
-				Labels: map[string]string{"servname": "userz"},
+				Labels: map[string]string{
+					"servname":              "userz",
+					speclabeltokentype.Key: speclabeltokentype.User,
+				},
 			}
 		},
 	}

@@ -46,8 +46,8 @@ Content-Type: application/json
 		var c forgedocsnippet.Collector
 		got := c.Api(findApi(t, apis, "user-auth-me-get"))
 		require.NoError(t, c.Err())
-		require.Equal(t, "curl -X GET 'https://userz.app.rs.infinity6.ai/api/userz/auth/me' \\\n  -H \"Authorization: Bearer $I6_TOKEN\"\n", got.Curl)
-		require.Equal(t, "GET /api/userz/auth/me HTTP/1.1\nHost: userz.app.rs.infinity6.ai\nAuthorization: Bearer $I6_TOKEN\n", got.Http)
+		require.Equal(t, "curl -X GET 'https://userz.app.rs.infinity6.ai/api/userz/auth/me' \\\n  -H \"Authorization: Bearer $I6_USER_TOKEN\"\n", got.Curl)
+		require.Equal(t, "GET /api/userz/auth/me HTTP/1.1\nHost: userz.app.rs.infinity6.ai\nAuthorization: Bearer $I6_USER_TOKEN\n", got.Http)
 	})
 
 	t.Run("tf-model-predict: tfinfer host, dataset token, empty path params as placeholders", func(t *testing.T) {

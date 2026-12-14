@@ -330,13 +330,6 @@ func (c *Client) Do(ctx context.Context, api apiz.Api) (int, error) {
 			ctx = WithAuthSkip(ctx)
 		}
 	}
-	if strings.HasPrefix(spec.Path, "/api/userz/refresh-") ||
-		strings.HasPrefix(spec.Path, "/api/userz/sign") ||
-		strings.HasPrefix(spec.Path, "/api/userz/device-") ||
-		strings.HasPrefix(spec.Path, "/api/userz/google") ||
-		strings.HasPrefix(spec.Path, "/api/userz/password-") {
-		ctx = WithAuthSkip(ctx)
-	}
 	return apiclientz.Do(ctx, targetClient, api)
 }
 

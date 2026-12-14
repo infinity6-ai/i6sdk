@@ -2,8 +2,10 @@ package userapiauthgoogle
 
 import (
 	"context"
+
 	"github.com/infinity6-ai/gox/routez/apiz"
 	"github.com/infinity6-ai/gox/schemaz/schemaz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/speclabels/speclabeltokentype"
 )
 
 type ReqPayload struct {
@@ -42,7 +44,10 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 		Path:   "/api/userz/auth/google",
 		Desc: func() *schemaz.Desc {
 			return &schemaz.Desc{
-				Labels: map[string]string{"servname": "userz"},
+				Labels: map[string]string{
+					"servname":              "userz",
+					speclabeltokentype.Key: speclabeltokentype.None,
+				},
 			}
 		},
 	}
