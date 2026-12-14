@@ -194,19 +194,6 @@ func New(ctx context.Context, opts ...Option) (*Client, error) {
 			}
 
 			targetApi, ok := sdkspecz.FindApi(eventApi)
-			if !ok {
-				cleanEventApi := strings.ReplaceAll(strings.ToLower(eventApi), "_", "-")
-				for _, a := range sdkspecz.Apis() {
-					id := strings.ToLower(a.ApiSpec().Id)
-					if id == cleanEventApi ||
-						strings.EqualFold(strings.ReplaceAll(id, "-", ""), strings.ReplaceAll(cleanEventApi, "-", "")) ||
-						strings.HasSuffix(id, cleanEventApi) {
-						targetApi = a
-						ok = true
-						break
-					}
-				}
-			}
 			if !ok || targetApi == nil {
 				return fmt.Errorf("client: unrecognized inference telemetry event api %q", eventApi)
 			}
@@ -233,34 +220,10 @@ func New(ctx context.Context, opts ...Option) (*Client, error) {
 			}
 			if evt.Partitions != nil {
 				evtMap["partitions"] = evt.Partitions
-				var partMap map[string]any
-				partBytes, _ := json.Marshal(evt.Partitions)
-				if json.Unmarshal(partBytes, &partMap) == nil {
-					if storeId, ok := partMap["store_id"].(string); ok && storeId != "" {
-						evtMap["store_id"] = storeId
-					}
-				}
 			}
 			if evt.Params != nil {
 				evtMap["params"] = evt.Params
-				var paramsMap map[string]any
-				paramBytes, _ := json.Marshal(evt.Params)
-				if json.Unmarshal(paramBytes, &paramsMap) == nil {
-					if sessionId, ok := paramsMap["session_id"].(string); ok && sessionId != "" {
-						evtMap["session_id"] = sessionId
-					}
-					if userId, ok := paramsMap["user_id"].(string); ok && userId != "" {
-						evtMap["user_id"] = userId
-					}
-				}
 			}
-			if _, ok := evtMap["store_id"]; !ok {
-				evtMap["store_id"] = "1"
-			}
-			if _, ok := evtMap["session_id"]; !ok {
-				evtMap["session_id"] = "sess-" + uuid.NewString()[:8]
-			}
-
 			envelope := map[string]any{
 				"req": map[string]any{
 					"params": map[string]any{
