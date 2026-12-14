@@ -81,11 +81,21 @@ func DefaultCallback(_ context.Context, _, preSelect, postSelect any) error {
 			for k, v := range preMap {
 				outMap[k] = v
 			}
-			if candidates, ok := preMap["candidates"]; ok {
-				outMap["selected_skus"] = candidates
+			var selectedSkuIds []string
+			var selectedSkus []map[string]any
+
+			if candidates, ok := preMap["candidates"].([]any); ok {
+				for _, c := range candidates {
+					if cMap, ok := c.(map[string]any); ok {
+						selectedSkus = append(selectedSkus, cMap)
+						if skuId, ok := cMap["sku_id"].(string); ok {
+							selectedSkuIds = append(selectedSkuIds, skuId)
+						}
+					}
+				}
 			}
+
 			if results, ok := preMap["results"].([]any); ok {
-				var selectedSkus []map[string]any
 				for _, r := range results {
 					if rMap, ok := r.(map[string]any); ok {
 						rating := rMap["rating"]
@@ -96,14 +106,21 @@ func DefaultCallback(_ context.Context, _, preSelect, postSelect any) error {
 										"sku_id": sMap["sku_id"],
 										"score":  rating,
 									})
+									if skuId, ok := sMap["sku_id"].(string); ok {
+										selectedSkuIds = append(selectedSkuIds, skuId)
+									}
 								}
 							}
 						}
 					}
 				}
-				if len(selectedSkus) > 0 {
-					outMap["selected_skus"] = selectedSkus
-				}
+			}
+
+			if len(selectedSkus) > 0 {
+				outMap["selected_skus"] = selectedSkus
+			}
+			if len(selectedSkuIds) > 0 {
+				outMap["selected_sku_ids"] = selectedSkuIds
 			}
 			*postMapPtr = outMap
 			return nil
@@ -119,11 +136,41 @@ func DefaultCallback(_ context.Context, _, preSelect, postSelect any) error {
 					m["selected_skus"] = cands
 				}
 			}
+			if _, ok := m["selected_sku_ids"]; !ok {
+				if cands, ok := m["candidates"].([]any); ok {
+					var ids []string
+					for _, c := range cands {
+						if cm, ok := c.(map[string]any); ok {
+							if id, ok := cm["sku_id"].(string); ok {
+								ids = append(ids, id)
+							}
+						}
+					}
+					if len(ids) > 0 {
+						m["selected_sku_ids"] = ids
+					}
+				}
+			}
 		}
 	} else if psMap, ok := postSelect.(map[string]any); ok {
 		if _, ok := psMap["selected_skus"]; !ok {
 			if cands, ok := psMap["candidates"]; ok {
 				psMap["selected_skus"] = cands
+			}
+		}
+		if _, ok := psMap["selected_sku_ids"]; !ok {
+			if cands, ok := psMap["candidates"].([]any); ok {
+				var ids []string
+				for _, c := range cands {
+					if cm, ok := c.(map[string]any); ok {
+						if id, ok := cm["sku_id"].(string); ok {
+							ids = append(ids, id)
+						}
+					}
+				}
+				if len(ids) > 0 {
+					psMap["selected_sku_ids"] = ids
+				}
 			}
 		}
 	}

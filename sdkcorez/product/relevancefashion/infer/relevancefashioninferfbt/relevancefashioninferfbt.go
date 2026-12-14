@@ -56,18 +56,13 @@ type PreSelect struct {
 	Results []*Result `json:"results"`
 }
 
-type PostSelectSku struct {
-	// Selected SKU identifier.
-	SkuId string `json:"sku_id"`
-	// Model association score.
-	Score float64 `json:"score"`
-	// Presentation or showcase enrich metadata.
-	Enrich any `json:"enrich,omitempty"`
-}
-
 type PostSelect struct {
-	// Selected SKU items displayed to the user.
-	SelectedSkus []*PostSelectSku `json:"selected_skus,omitempty"`
+	// Recommendation generation identifier.
+	RecId string `json:"rec_id"`
+	// Raw candidate results evaluated by the model.
+	Results []*Result `json:"results,omitempty"`
+	// Selected SKU IDs displayed to the user.
+	SelectedSkuIds []string `json:"selected_sku_ids,omitempty"`
 	// Recommendation SKU IDs filtered out due to inventory or business rules.
 	UnavailableSkuIds []string `json:"unavailable_sku_ids,omitempty"`
 	// Showcase-level display enrich metadata.

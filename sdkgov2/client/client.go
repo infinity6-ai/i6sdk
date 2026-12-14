@@ -202,20 +202,12 @@ func New(ctx context.Context, opts ...Option) (*Client, error) {
 				if evt.Params != nil {
 					event.Params = jsonz.MustCopy(evt.Params, &relevancefashiondataz.EventParams{})
 				}
-				if evt.Payload != nil {
-					event.InferPreSelect = jsonz.MustCopy(evt.Payload, &relevancefashiondataz.InferPreSelect{})
-				}
-				if event.InferPreSelect != nil {
-					if event.InferPreSelect.RecId == "" {
-						event.InferPreSelect.RecId = evt.RecId
+				inferPrePayload := jsonz.MustCopy(evt.Payload, &relevancefashiondataz.InferPreSelectPayload{})
+				if inferPrePayload != nil {
+					if inferPrePayload.RecId == "" {
+						inferPrePayload.RecId = evt.RecId
 					}
-					if event.InferPreSelect.ModelId == "" {
-						event.InferPreSelect.ModelId = evt.ModelId
-					}
-					if event.InferPreSelect.ModelVersion == "" {
-						event.InferPreSelect.ModelVersion = evt.ModelVersion
-					}
-					if len(event.InferPreSelect.Results) == 0 {
+					if len(inferPrePayload.Results) == 0 {
 						var rawMap map[string]any
 						_, _ = jsonz.Copy(evt.Payload, &rawMap)
 						if candList, ok := rawMap["candidates"].([]any); ok {
@@ -223,7 +215,7 @@ func New(ctx context.Context, opts ...Option) (*Client, error) {
 								if cMap, ok := c.(map[string]any); ok {
 									skuId, _ := cMap["sku_id"].(string)
 									score, _ := cMap["score"].(float64)
-									event.InferPreSelect.Results = append(event.InferPreSelect.Results, &relevancefashiondataz.InferResult{
+									inferPrePayload.Results = append(inferPrePayload.Results, &relevancefashiondataz.InferResult{
 										Rating: score,
 										Skus: []*relevancefashiondataz.InferSku{
 											{SkuId: skuId},
@@ -233,6 +225,13 @@ func New(ctx context.Context, opts ...Option) (*Client, error) {
 							}
 						}
 					}
+				}
+				event.InferPreSelect = &relevancefashiondataz.InferPreSelect{
+					Model: &relevancefashiondataz.InferModel{
+						Id:      evt.ModelId,
+						Version: evt.ModelVersion,
+					},
+					Payload: inferPrePayload,
 				}
 				api := &ingestzapistreamevent.Api{
 					Req: &ingestzapistreamevent.Req{
@@ -258,19 +257,31 @@ func New(ctx context.Context, opts ...Option) (*Client, error) {
 				if evt.Params != nil {
 					event.Params = jsonz.MustCopy(evt.Params, &relevancefashiondataz.EventParams{})
 				}
-				if evt.Payload != nil {
-					event.InferPostSelect = jsonz.MustCopy(evt.Payload, &relevancefashiondataz.InferPostSelect{})
+				inferPostPayload := jsonz.MustCopy(evt.Payload, &relevancefashiondataz.InferPostSelectPayload{})
+				if inferPostPayload != nil {
+					if inferPostPayload.RecId == "" {
+						inferPostPayload.RecId = evt.RecId
+					}
+					if len(inferPostPayload.SelectedSkuIds) == 0 {
+						var rawMap map[string]any
+						_, _ = jsonz.Copy(evt.Payload, &rawMap)
+						if skus, ok := rawMap["selected_skus"].([]any); ok {
+							for _, s := range skus {
+								if sMap, ok := s.(map[string]any); ok {
+									if skuId, ok := sMap["sku_id"].(string); ok {
+										inferPostPayload.SelectedSkuIds = append(inferPostPayload.SelectedSkuIds, skuId)
+									}
+								}
+							}
+						}
+					}
 				}
-				if event.InferPostSelect != nil {
-					if event.InferPostSelect.RecId == "" {
-						event.InferPostSelect.RecId = evt.RecId
-					}
-					if event.InferPostSelect.ModelId == "" {
-						event.InferPostSelect.ModelId = evt.ModelId
-					}
-					if event.InferPostSelect.ModelVersion == "" {
-						event.InferPostSelect.ModelVersion = evt.ModelVersion
-					}
+				event.InferPostSelect = &relevancefashiondataz.InferPostSelect{
+					Model: &relevancefashiondataz.InferModel{
+						Id:      evt.ModelId,
+						Version: evt.ModelVersion,
+					},
+					Payload: inferPostPayload,
 				}
 				api := &ingestzapistreamevent.Api{
 					Req: &ingestzapistreamevent.Req{

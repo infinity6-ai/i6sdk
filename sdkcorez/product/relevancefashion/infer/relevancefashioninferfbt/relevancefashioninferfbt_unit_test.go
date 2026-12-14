@@ -48,16 +48,16 @@ func TestUnitRelevanceFashionInferFbt(t *testing.T) {
 				},
 			},
 			PostSelect: &relevancefashioninferfbt.PostSelect{
-				SelectedSkus: []*relevancefashioninferfbt.PostSelectSku{
+				RecId: "rec_123",
+				Results: []*relevancefashioninferfbt.Result{
 					{
-						SkuId: "sku_cand_1",
-						Score: 0.95,
-						Enrich: map[string]any{
-							"title": "Jeans",
-							"price": 49.99,
+						Rating: 0.95,
+						Skus: []*relevancefashioninferfbt.Sku{
+							{SkuId: "sku_cand_1"},
 						},
 					},
 				},
+				SelectedSkuIds:    []string{"sku_cand_1"},
 				UnavailableSkuIds: []string{"sku_cand_2"},
 				Enrich: map[string]any{
 					"headline": "Frequently Bought Together",
@@ -66,16 +66,16 @@ func TestUnitRelevanceFashionInferFbt(t *testing.T) {
 			Output: &relevancefashioninferfbt.RespOutput{
 				RecId: "rec_123",
 				PostSelect: &relevancefashioninferfbt.PostSelect{
-					SelectedSkus: []*relevancefashioninferfbt.PostSelectSku{
+					RecId: "rec_123",
+					Results: []*relevancefashioninferfbt.Result{
 						{
-							SkuId: "sku_cand_1",
-							Score: 0.95,
-							Enrich: map[string]any{
-								"title": "Jeans",
-								"price": 49.99,
+							Rating: 0.95,
+							Skus: []*relevancefashioninferfbt.Sku{
+								{SkuId: "sku_cand_1"},
 							},
 						},
 					},
+					SelectedSkuIds:    []string{"sku_cand_1"},
 					UnavailableSkuIds: []string{"sku_cand_2"},
 					Enrich: map[string]any{
 						"headline": "Frequently Bought Together",
@@ -115,10 +115,9 @@ func TestUnitRelevanceFashionInferFbt(t *testing.T) {
 		require.Len(t, fnCopy.Resp.PreSelect.Results, 2)
 		require.Equal(t, 0.95, fnCopy.Resp.PreSelect.Results[0].Rating)
 		require.Equal(t, "sku_cand_1", fnCopy.Resp.PreSelect.Results[0].Skus[0].SkuId)
-		require.Len(t, fnCopy.Resp.PostSelect.SelectedSkus, 1)
+		require.Equal(t, []string{"sku_cand_1"}, fnCopy.Resp.PostSelect.SelectedSkuIds)
 		require.Equal(t, []string{"sku_cand_2"}, fnCopy.Resp.PostSelect.UnavailableSkuIds)
 		require.Equal(t, "rec_123", fnCopy.Resp.Output.RecId)
-		require.NotNil(t, fnCopy.Resp.PostSelect.SelectedSkus[0].Enrich)
 		require.NotNil(t, fnCopy.Resp.PostSelect.Enrich)
 	})
 }

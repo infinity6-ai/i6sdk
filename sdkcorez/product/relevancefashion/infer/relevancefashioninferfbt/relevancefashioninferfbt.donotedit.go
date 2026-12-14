@@ -191,37 +191,61 @@ func (d *Func) InferDataRefs() *inferfuncz.InferDataRefs {
 					d.Resp.PostSelect = &PostSelect{}
 				}
 				return map[string]*schemaz.Schema{
-					"selected_skus": {
-						Desc: &schemaz.Desc{Summary: "Selected SKU items displayed to the user."},
-						Array: schemaz.NewArray(schemaz.ArrayOptions[[]*PostSelectSku, *PostSelectSku]{
-							Slice: func() *[]*PostSelectSku {
-								if d.Resp.PostSelect.SelectedSkus == nil {
-									d.Resp.PostSelect.SelectedSkus = []*PostSelectSku{}
+					"rec_id": {
+						Desc:  &schemaz.Desc{Summary: "Recommendation generation identifier."},
+						Field: func() any { return &d.Resp.PostSelect.RecId },
+					},
+					"results": {
+						Desc: &schemaz.Desc{Summary: "Raw candidate results evaluated by the model."},
+						Array: schemaz.NewArray(schemaz.ArrayOptions[[]*Result, *Result]{
+							Slice: func() *[]*Result {
+								if d.Resp.PostSelect.Results == nil {
+									d.Resp.PostSelect.Results = []*Result{}
 								}
-								return &d.Resp.PostSelect.SelectedSkus
+								return &d.Resp.PostSelect.Results
 							},
-							NewElement: func(idx int) *PostSelectSku { return &PostSelectSku{} },
-							Get: func(idx int, element **PostSelectSku) *schemaz.Schema {
+							NewElement: func(idx int) *Result { return &Result{} },
+							Get: func(idx int, element **Result) *schemaz.Schema {
 								return &schemaz.Schema{
 									Object: func(_ bool) map[string]*schemaz.Schema {
 										return map[string]*schemaz.Schema{
-											"sku_id": {
-												Desc:  &schemaz.Desc{Summary: "Selected SKU identifier."},
-												Field: func() any { return &(*element).SkuId },
+											"rating": {
+												Desc:  &schemaz.Desc{Summary: "Result rating."},
+												Field: func() any { return &(*element).Rating },
 											},
-											"score": {
-												Desc:  &schemaz.Desc{Summary: "Model association score."},
-												Field: func() any { return &(*element).Score },
-											},
-											"enrich": {
-												Desc:  &schemaz.Desc{Summary: "Presentation or showcase enrich metadata."},
-												Field: func() any { return &(*element).Enrich },
+											"skus": {
+												Desc: &schemaz.Desc{Summary: "Matching SKUs."},
+												Array: schemaz.NewArray(schemaz.ArrayOptions[[]*Sku, *Sku]{
+													Slice: func() *[]*Sku {
+														if (*element).Skus == nil {
+															(*element).Skus = []*Sku{}
+														}
+														return &(*element).Skus
+													},
+													NewElement: func(idx int) *Sku { return &Sku{} },
+													Get: func(idx int, element **Sku) *schemaz.Schema {
+														return &schemaz.Schema{
+															Object: func(_ bool) map[string]*schemaz.Schema {
+																return map[string]*schemaz.Schema{
+																	"sku_id": {
+																		Desc:  &schemaz.Desc{Summary: "SKU identifier."},
+																		Field: func() any { return &(*element).SkuId },
+																	},
+																}
+															},
+														}
+													},
+												}),
 											},
 										}
 									},
 								}
 							},
 						}),
+					},
+					"selected_sku_ids": {
+						Desc:  &schemaz.Desc{Summary: "Selected SKU IDs displayed to the user."},
+						Field: func() any { return &d.Resp.PostSelect.SelectedSkuIds },
 					},
 					"unavailable_sku_ids": {
 						Desc:  &schemaz.Desc{Summary: "Recommendation SKU IDs filtered out due to inventory or business rules."},
@@ -263,37 +287,61 @@ func (d *Func) InferDataRefs() *inferfuncz.InferDataRefs {
 								d.Resp.Output.PostSelect = &PostSelect{}
 							}
 							return map[string]*schemaz.Schema{
-								"selected_skus": {
-									Desc: &schemaz.Desc{Summary: "Selected SKU items displayed to the user."},
-									Array: schemaz.NewArray(schemaz.ArrayOptions[[]*PostSelectSku, *PostSelectSku]{
-										Slice: func() *[]*PostSelectSku {
-											if d.Resp.Output.PostSelect.SelectedSkus == nil {
-												d.Resp.Output.PostSelect.SelectedSkus = []*PostSelectSku{}
+								"rec_id": {
+									Desc:  &schemaz.Desc{Summary: "Recommendation generation identifier."},
+									Field: func() any { return &d.Resp.Output.PostSelect.RecId },
+								},
+								"results": {
+									Desc: &schemaz.Desc{Summary: "Raw candidate results evaluated by the model."},
+									Array: schemaz.NewArray(schemaz.ArrayOptions[[]*Result, *Result]{
+										Slice: func() *[]*Result {
+											if d.Resp.Output.PostSelect.Results == nil {
+												d.Resp.Output.PostSelect.Results = []*Result{}
 											}
-											return &d.Resp.Output.PostSelect.SelectedSkus
+											return &d.Resp.Output.PostSelect.Results
 										},
-										NewElement: func(idx int) *PostSelectSku { return &PostSelectSku{} },
-										Get: func(idx int, element **PostSelectSku) *schemaz.Schema {
+										NewElement: func(idx int) *Result { return &Result{} },
+										Get: func(idx int, element **Result) *schemaz.Schema {
 											return &schemaz.Schema{
 												Object: func(_ bool) map[string]*schemaz.Schema {
 													return map[string]*schemaz.Schema{
-														"sku_id": {
-															Desc:  &schemaz.Desc{Summary: "Selected SKU identifier."},
-															Field: func() any { return &(*element).SkuId },
+														"rating": {
+															Desc:  &schemaz.Desc{Summary: "Result rating."},
+															Field: func() any { return &(*element).Rating },
 														},
-														"score": {
-															Desc:  &schemaz.Desc{Summary: "Model association score."},
-															Field: func() any { return &(*element).Score },
-														},
-														"enrich": {
-															Desc:  &schemaz.Desc{Summary: "Presentation or showcase enrich metadata."},
-															Field: func() any { return &(*element).Enrich },
+														"skus": {
+															Desc: &schemaz.Desc{Summary: "Matching SKUs."},
+															Array: schemaz.NewArray(schemaz.ArrayOptions[[]*Sku, *Sku]{
+																Slice: func() *[]*Sku {
+																	if (*element).Skus == nil {
+																		(*element).Skus = []*Sku{}
+																	}
+																	return &(*element).Skus
+																},
+																NewElement: func(idx int) *Sku { return &Sku{} },
+																Get: func(idx int, element **Sku) *schemaz.Schema {
+																	return &schemaz.Schema{
+																		Object: func(_ bool) map[string]*schemaz.Schema {
+																			return map[string]*schemaz.Schema{
+																				"sku_id": {
+																					Desc:  &schemaz.Desc{Summary: "SKU identifier."},
+																					Field: func() any { return &(*element).SkuId },
+																				},
+																			}
+																		},
+																	}
+																},
+															}),
 														},
 													}
 												},
 											}
 										},
 									}),
+								},
+								"selected_sku_ids": {
+									Desc:  &schemaz.Desc{Summary: "Selected SKU IDs displayed to the user."},
+									Field: func() any { return &d.Resp.Output.PostSelect.SelectedSkuIds },
 								},
 								"unavailable_sku_ids": {
 									Desc:  &schemaz.Desc{Summary: "Recommendation SKU IDs filtered out due to inventory or business rules."},
