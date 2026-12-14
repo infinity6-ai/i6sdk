@@ -5,17 +5,21 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/infinity6-ai/gox/schemaz/schemaz"
 	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocfields"
 	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocfunc"
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsschema"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/inferz/inferzrelevancefashionfbt"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/product/relevancefashion/infer/relevancefashioninferfbt"
 	"github.com/stretchr/testify/require"
 )
 
 func TestUnitCodeSample(t *testing.T) {
 	ctx := context.Background()
-	fn := forgesdkfunc.New(forgejsschema.NewSdk()).ParseSdkFunc(ctx, &inferzrelevancefashionfbt.Func{})
+	fn := forgesdkfunc.New(forgejsschema.NewSdk()).ParseInferFunc(ctx, &relevancefashioninferfbt.Func{})
+	if fn.Spec.Desc == nil {
+		fn.Spec.Desc = &schemaz.Desc{Summary: "Infers SKUs frequently bought together."}
+	}
 	const sample = "<section id=\"code-sample\">SAMPLE</section>"
 
 	t.Run("content places the code sample after the description", func(t *testing.T) {

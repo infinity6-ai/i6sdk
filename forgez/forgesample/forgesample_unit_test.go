@@ -9,13 +9,13 @@ import (
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapicustomerportalcreate"
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapidatasettokenaccesscreate"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesample"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/inferz/inferzrelevancefashionfbt"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/authz/authzsignin"
 	"github.com/stretchr/testify/require"
 )
 
 func TestUnitSampleFromFunc(t *testing.T) {
 	ctx := context.Background()
-	fn := &inferzrelevancefashionfbt.Func{}
+	fn := &authzsignin.Func{}
 
 	sample := forgesample.SampleFromFunc(ctx, fn)
 	require.NotNil(t, sample)
@@ -25,11 +25,8 @@ func TestUnitSampleFromFunc(t *testing.T) {
 	jsonStr := string(jsonBytes)
 
 	// Verify exact structure
-	require.Contains(t, jsonStr, `"dataset":""`)
-	require.Contains(t, jsonStr, `"session_id":""`)
-	require.Contains(t, jsonStr, `"skus":[{"sku_id":""}]`)
-	require.Contains(t, jsonStr, `"user_id":""`)
-	require.Contains(t, jsonStr, `"store_id":""`)
+	require.Contains(t, jsonStr, `"email":""`)
+	require.Contains(t, jsonStr, `"password":""`)
 }
 
 func TestUnitSampleFromApi(t *testing.T) {

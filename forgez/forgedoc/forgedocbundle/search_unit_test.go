@@ -10,7 +10,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocbundle"
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsschema"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/inferz/inferzrelevancefashionfbt"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/product/relevancefashion/infer/relevancefashioninferfbt"
 	"github.com/stretchr/testify/require"
 )
 
@@ -18,7 +18,7 @@ func TestUnitSearchIndex(t *testing.T) {
 	ctx := context.Background()
 	schemaParser := forgejsschema.NewSdk()
 	api := apispecz.New(schemaParser).ParseApi(ctx, &dszapidomainsolutionget.Api{})
-	fn := forgesdkfunc.New(schemaParser).ParseSdkFunc(ctx, &inferzrelevancefashionfbt.Func{})
+	fn := forgesdkfunc.New(schemaParser).ParseInferFunc(ctx, &relevancefashioninferfbt.Func{})
 	opts := forgedocbundle.Options{Apis: []*apispecz.Api{api}, SdkFuncs: []*forgesdkfunc.SdkFunc{fn}}
 
 	entries := forgedocbundle.SearchIndex(opts)
@@ -41,7 +41,7 @@ func TestUnitSearchIndex(t *testing.T) {
 		if e.Kind == "Function" && e.Title == "relevance-fashion-fbt" && e.Url == "docfuncs/relevance/relevance-fashion-fbt.html" && e.Context == "relevance" {
 			fnPage = true
 		}
-		if e.Kind == "Field" && e.Title == "skus[].sku_id" && e.Url == "docfuncs/relevance/relevance-fashion-fbt.html#input" {
+		if e.Kind == "Field" && e.Title == "params.skus[].sku_id" && e.Url == "docfuncs/relevance/relevance-fashion-fbt.html#input" {
 			fnInput = true
 		}
 	}

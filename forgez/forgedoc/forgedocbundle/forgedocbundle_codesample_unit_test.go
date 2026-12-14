@@ -10,7 +10,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocbundle"
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsschema"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/inferz/inferzrelevancefashionfbt"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/product/relevancefashion/infer/relevancefashioninferfbt"
 	"github.com/stretchr/testify/require"
 )
 
@@ -18,7 +18,7 @@ func TestUnitWriteFilesCodeSample(t *testing.T) {
 	ctx := context.Background()
 	schemaParser := forgejsschema.NewSdk()
 	api := apispecz.New(schemaParser).ParseApi(ctx, routezsamplefraction.NewService().Api())
-	fn := forgesdkfunc.New(schemaParser).ParseSdkFunc(ctx, &inferzrelevancefashionfbt.Func{})
+	fn := forgesdkfunc.New(schemaParser).ParseInferFunc(ctx, &relevancefashioninferfbt.Func{})
 
 	t.Run("pages get a code sample, the index gets the setup", func(t *testing.T) {
 		files, _, err := forgedocbundle.WriteFiles(ctx, forgedocbundle.Options{

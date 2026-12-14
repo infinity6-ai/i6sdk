@@ -11,14 +11,14 @@ import (
 	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepybundle"
 	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepysdkfunc"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/inferz/inferzrelevancefashionfbt"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/product/relevancefashion/infer/relevancefashioninferfbt"
 	"github.com/stretchr/testify/require"
 )
 
 func TestUnitWriteFiles(t *testing.T) {
 	ctx := t.Context()
 	api := forgepyapi.NewSdk().ParseApi(ctx, routezsamplefraction.NewService().Api())
-	fn := forgepysdkfunc.NewSdk().ParseSdkFunc(ctx, &inferzrelevancefashionfbt.Func{})
+	fn := forgepysdkfunc.NewSdk().ParseInferFunc(ctx, &relevancefashioninferfbt.Func{})
 
 	files := forgepybundle.WriteFiles(ctx, forgepybundle.Options{
 		Apis:     []*apispecz.Api{api},
@@ -49,7 +49,7 @@ func TestUnitWriteDir(t *testing.T) {
 	defer os.RemoveAll(tmpDir)
 
 	api := forgepyapi.NewSdk().ParseApi(ctx, routezsamplefraction.NewService().Api())
-	fn := forgepysdkfunc.NewSdk().ParseSdkFunc(ctx, &inferzrelevancefashionfbt.Func{})
+	fn := forgepysdkfunc.NewSdk().ParseInferFunc(ctx, &relevancefashioninferfbt.Func{})
 
 	err = forgepybundle.WriteDir(ctx, tmpDir, forgepybundle.Options{
 		Apis:     []*apispecz.Api{api},
@@ -83,7 +83,7 @@ func TestUnitWriteDirCleansStaleFiles(t *testing.T) {
 	require.NoError(t, os.WriteFile(staleApiPath, []byte("# stale"), 0644))
 
 	api := forgepyapi.NewSdk().ParseApi(ctx, routezsamplefraction.NewService().Api())
-	fn := forgepysdkfunc.NewSdk().ParseSdkFunc(ctx, &inferzrelevancefashionfbt.Func{})
+	fn := forgepysdkfunc.NewSdk().ParseInferFunc(ctx, &relevancefashioninferfbt.Func{})
 
 	err = forgepybundle.WriteDir(ctx, tmpDir, forgepybundle.Options{
 		Apis:     []*apispecz.Api{api},

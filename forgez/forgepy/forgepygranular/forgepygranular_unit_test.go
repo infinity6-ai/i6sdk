@@ -77,5 +77,5 @@ func TestUnitRootInitDataDriven(t *testing.T) {
 
 	// Dynamic exports for funcs
 	require.Contains(t, rootInit, "AuthFuncs,")
-	require.Contains(t, rootInit, "RelevanceFuncs,")
+	require.Contains(t, rootInit, "InferFuncs,")
 }

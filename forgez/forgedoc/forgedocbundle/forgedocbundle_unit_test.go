@@ -12,7 +12,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocbundle"
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsschema"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/inferz/inferzrelevancefashionfbt"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/product/relevancefashion/infer/relevancefashioninferfbt"
 	"github.com/stretchr/testify/require"
 )
 
@@ -24,7 +24,7 @@ func TestUnitWriteFiles(t *testing.T) {
 
 	api := apiParser.ParseApi(ctx, &dszapidomainsolutionget.Api{})
 	sampleApi := apiParser.ParseApi(ctx, routezsamplefraction.NewService().Api())
-	fn := funcParser.ParseSdkFunc(ctx, &inferzrelevancefashionfbt.Func{})
+	fn := funcParser.ParseInferFunc(ctx, &relevancefashioninferfbt.Func{})
 
 	type testScenario struct {
 		opts         forgedocbundle.Options
@@ -76,7 +76,7 @@ func TestUnitWriteDir(t *testing.T) {
 	funcParser := forgesdkfunc.New(schemaParser)
 
 	api := apiParser.ParseApi(ctx, &dszapidomainsolutionget.Api{})
-	fn := funcParser.ParseSdkFunc(ctx, &inferzrelevancefashionfbt.Func{})
+	fn := funcParser.ParseInferFunc(ctx, &relevancefashioninferfbt.Func{})
 
 	tmpDir, err := os.MkdirTemp("", "forgedocbundle_test_*")
 	require.NoError(t, err)

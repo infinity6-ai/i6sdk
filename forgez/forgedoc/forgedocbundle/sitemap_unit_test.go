@@ -12,7 +12,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocnav"
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsschema"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/inferz/inferzrelevancefashionfbt"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/product/relevancefashion/infer/relevancefashioninferfbt"
 	"github.com/stretchr/testify/require"
 )
 
@@ -39,7 +39,7 @@ func TestUnitWriteFilesSeo(t *testing.T) {
 	ctx := context.Background()
 	schemaParser := forgejsschema.NewSdk()
 	api := apispecz.New(schemaParser).ParseApi(ctx, &dszapidomainsolutionget.Api{})
-	fn := forgesdkfunc.New(schemaParser).ParseSdkFunc(ctx, &inferzrelevancefashionfbt.Func{})
+	fn := forgesdkfunc.New(schemaParser).ParseInferFunc(ctx, &relevancefashioninferfbt.Func{})
 	files, _, err := forgedocbundle.WriteFiles(ctx, forgedocbundle.Options{Apis: []*apispecz.Api{api}, SdkFuncs: []*forgesdkfunc.SdkFunc{fn}})
 	require.NoError(t, err)
 

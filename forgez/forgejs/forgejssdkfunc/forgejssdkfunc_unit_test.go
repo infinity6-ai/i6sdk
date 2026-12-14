@@ -5,7 +5,7 @@ import (
 
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejssdkfunc"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/inferz/inferzrelevancefashionfbt"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/product/relevancefashion/infer/relevancefashioninferfbt"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/stretchr/testify/require"
 )
@@ -25,7 +25,7 @@ func TestUnitAllSdkFuncs(t *testing.T) {
 
 func TestUnitWriteFuncFile(t *testing.T) {
 	ctx := t.Context()
-	fn := forgejssdkfunc.NewSdk().ParseSdkFunc(ctx, &inferzrelevancefashionfbt.Func{})
+	fn := forgejssdkfunc.NewSdk().ParseInferFunc(ctx, &relevancefashioninferfbt.Func{})
 
 	code := forgejssdkfunc.WriteFuncFile(ctx, fn)
 	require.Contains(t, code, "export async function call(services, req, selectResults, opts) {")
@@ -37,7 +37,7 @@ func TestUnitWriteFuncFile(t *testing.T) {
 
 func TestUnitWriteGroupPackage(t *testing.T) {
 	ctx := t.Context()
-	fn := forgejssdkfunc.NewSdk().ParseSdkFunc(ctx, &inferzrelevancefashionfbt.Func{})
+	fn := forgejssdkfunc.NewSdk().ParseInferFunc(ctx, &relevancefashioninferfbt.Func{})
 
 	code := forgejssdkfunc.WriteGroupPackage(ctx, "relevance", []*forgesdkfunc.SdkFunc{fn})
 	require.Contains(t, code, "import * as fashionFbtV1Module from \"./fashionFbtV1.js\";")
@@ -54,7 +54,7 @@ func TestUnitWriteGroupPackage(t *testing.T) {
 
 func TestUnitWriteRootAggregator(t *testing.T) {
 	ctx := t.Context()
-	fn := forgejssdkfunc.NewSdk().ParseSdkFunc(ctx, &inferzrelevancefashionfbt.Func{})
+	fn := forgejssdkfunc.NewSdk().ParseInferFunc(ctx, &relevancefashioninferfbt.Func{})
 
 	code := forgejssdkfunc.WriteRootAggregator(ctx, []*forgesdkfunc.SdkFunc{fn})
 	require.Contains(t, code, "import { RelevanceFuncs, RelevanceFuncSamples } from \"./relevance/index.js\";")

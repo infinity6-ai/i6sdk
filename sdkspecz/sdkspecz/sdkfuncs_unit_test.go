@@ -12,9 +12,9 @@ func TestUnitSdkFuncs(t *testing.T) {
 	funcs := sdkspecz.Funcs()
 	require.NotEmpty(t, funcs)
 
-	f := sdkspecz.SdkFunc("relevance-fashion-fbt")
+	f := sdkspecz.SdkFunc("infer-run")
 	require.NotNil(t, f)
-	require.Equal(t, "relevance-fashion-fbt", f.SdkFuncSpec().Id)
+	require.Equal(t, "infer-run", f.SdkFuncSpec().Id)
 	require.Equal(t, "v1", f.SdkFuncSpec().Version)
 	require.Equal(t, sdkfuncz.TypClientInfer, f.SdkFuncSpec().Typ)
 
@@ -22,10 +22,10 @@ func TestUnitSdkFuncs(t *testing.T) {
 	sdkFuncs := sdkspecz.Funcs()
 	require.Equal(t, len(funcs), len(sdkFuncs))
 
-	sdkFunc := sdkspecz.SdkFunc("relevance-fashion-fbt")
+	sdkFunc := sdkspecz.SdkFunc("infer-run")
 	require.Equal(t, f, sdkFunc)
 
-	foundFn, ok := sdkspecz.FindFunc("relevance-fashion-fbt")
+	foundFn, ok := sdkspecz.FindFunc("infer-run")
 	require.True(t, ok)
 	require.Equal(t, f, foundFn)
 
@@ -34,8 +34,6 @@ func TestUnitSdkFuncs(t *testing.T) {
 }
 
 func TestUnitFuncGroup(t *testing.T) {
-	require.Equal(t, "relevance", sdkspecz.FuncGroup("relevance-fashion-fbt"))
-	require.Equal(t, "relevance", sdkspecz.FuncGroup("relevance-fashion-dash-funnel"))
 	require.Equal(t, "infer", sdkspecz.FuncGroup("infer-run"))
 	require.Equal(t, "infer", sdkspecz.FuncGroup("infer-metadata"))
 	require.Equal(t, "dash", sdkspecz.FuncGroup("dash-query"))

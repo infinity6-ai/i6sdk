@@ -10,7 +10,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsschema"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/authz/authzsignin"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/inferz/inferzrelevancefashionfbt"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/product/relevancefashion/infer/relevancefashioninferfbt"
 	"github.com/stretchr/testify/require"
 )
 
@@ -39,7 +39,7 @@ func TestUnitRenderContent(t *testing.T) {
 	}
 
 	t.Run("Relevance fashion FBT generates semantic sections", func(t *testing.T) {
-		fn := parser.ParseSdkFunc(ctx, &inferzrelevancefashionfbt.Func{})
+		fn := parser.ParseInferFunc(ctx, &relevancefashioninferfbt.Func{})
 		check(t, testScenario{
 			fn:    fn,
 			group: "relevance",
@@ -54,8 +54,8 @@ func TestUnitRenderContent(t *testing.T) {
 				"<section id=\"input\">",
 				"<section id=\"partitions\">",
 				"<section id=\"output\">",
-				"<code>skus[].sku_id</code>",
-				"<code>results[].skus[].sku_id</code>",
+				"<code>params.skus[].sku_id</code>",
+				"<code>post_select.results[].skus[].sku_id</code>",
 				"<section id=\"request-sample\">",
 				"<section id=\"response-sample\">",
 				"</article>",
@@ -86,7 +86,7 @@ func TestUnitRenderContent(t *testing.T) {
 func TestUnitRenderPage(t *testing.T) {
 	ctx := context.Background()
 	parser := forgesdkfunc.New(forgejsschema.NewSdk())
-	fn := parser.ParseSdkFunc(ctx, &inferzrelevancefashionfbt.Func{})
+	fn := parser.ParseInferFunc(ctx, &relevancefashioninferfbt.Func{})
 
 	type testScenario struct {
 		template string
@@ -109,7 +109,7 @@ func TestUnitRenderPage(t *testing.T) {
 			template: template,
 			group:    "relevance",
 			want: []string{
-				"<title>Get Bought Together – relevance Function | infinity6 SDK Reference</title>",
+				"<title>relevance-fashion-fbt – relevance Function | infinity6 SDK Reference</title>",
 				"<h1>relevance-fashion-fbt (relevance)</h1>",
 				"<p>v=v1 typ=client_infer</p>",
 				"<article class=\"func-doc\">",

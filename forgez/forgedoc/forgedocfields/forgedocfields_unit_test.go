@@ -11,7 +11,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsschema"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesample"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/inferz/inferzrelevancefashionfbt"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/product/relevancefashion/infer/relevancefashioninferfbt"
 	"github.com/stretchr/testify/require"
 )
 
@@ -164,16 +164,16 @@ func TestUnitFlattenModel(t *testing.T) {
 	schemaParser := forgejsschema.NewSdk()
 
 	t.Run("Relevance fashion FBT input and output", func(t *testing.T) {
-		fn := forgesdkfunc.New(schemaParser).ParseSdkFunc(ctx, &inferzrelevancefashionfbt.Func{})
+		fn := forgesdkfunc.New(schemaParser).ParseInferFunc(ctx, &relevancefashioninferfbt.Func{})
 		tdfs := forgesample.IndexTypedefs(&fn.Typedefs)
 		var c forgedocfields.Collector
 
 		input := c.Flatten("fbt input", fn.Req.Input.Head.Typ, tdfs)
-		require.Contains(t, input, forgedocfields.Row{Path: "skus", Type: "Array<object>", Summary: "SKUs to find matches for."})
-		require.Contains(t, input, forgedocfields.Row{Path: "skus[].sku_id", Type: "string", Summary: "SKU identifier."})
+		require.Contains(t, input, forgedocfields.Row{Path: "params.skus", Type: "Array<object>", Summary: "Target SKUs to find matches for."})
+		require.Contains(t, input, forgedocfields.Row{Path: "params.skus[].sku_id", Type: "string", Summary: "SKU identifier."})
 
 		output := c.Flatten("fbt output", fn.Resp.Output.Head.Typ, tdfs)
-		require.Contains(t, output, forgedocfields.Row{Path: "results[].skus[].sku_id", Type: "string", Summary: "SKU identifier."})
+		require.Contains(t, output, forgedocfields.Row{Path: "post_select.results[].skus[].sku_id", Type: "string", Summary: "SKU identifier."})
 		require.NoError(t, c.Err())
 	})
 

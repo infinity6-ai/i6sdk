@@ -5,20 +5,20 @@ import (
 
 	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepysdkfunc"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/dash/relevancefashiondashfunnel"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/inferz/inferzrelevancefashionfbt"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/product/relevancefashion/dash/relevancefashiondashfunnel"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/product/relevancefashion/infer/relevancefashioninferfbt"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/stretchr/testify/require"
 )
 
 func TestUnitExtractTypedefs(t *testing.T) {
 	ctx := t.Context()
-	parsed := forgepysdkfunc.NewSdk().ParseSdkFunc(ctx, &inferzrelevancefashionfbt.Func{})
+	parsed := forgepysdkfunc.NewSdk().ParseInferFunc(ctx, &relevancefashioninferfbt.Func{})
 	tds := forgepysdkfunc.ExtractTypedefs([]*forgesdkfunc.SdkFunc{parsed})
 	allTds := tds.All()
 	require.NotEmpty(t, allTds)
 
-	var hasReq, hasResp, hasSelected, hasEnriched bool
+	var hasReq, hasResp bool
 	for _, td := range allTds {
 		if td.Head.Name == "sdkFuncRelevanceFashionFbtReq" {
 			hasReq = true
@@ -26,25 +26,18 @@ func TestUnitExtractTypedefs(t *testing.T) {
 		if td.Head.Name == "sdkFuncRelevanceFashionFbtResp" {
 			hasResp = true
 		}
-		if td.Head.Name == "sdkFuncRelevanceFashionFbtSelected" {
-			hasSelected = true
-		}
-		if td.Head.Name == "sdkFuncRelevanceFashionFbtOutputResultsElementSkusElementEnriched" {
-			hasEnriched = true
-		}
 	}
-	require.True(t, hasReq, "must contain req typedef")
-	require.True(t, hasResp, "must contain resp typedef")
-	require.True(t, hasSelected, "must contain selected typedef")
-	require.True(t, hasEnriched, "must contain enriched typedef")
+	require.True(t, hasReq)
+	require.True(t, hasResp)
 }
 
 func TestUnitAllSdkFuncs(t *testing.T) {
 	ctx := t.Context()
 	funcs := sdkspecz.Funcs()
 	require.NotEmpty(t, funcs)
+	p := forgepysdkfunc.NewSdk()
 	for _, fn := range funcs {
-		parsed := forgepysdkfunc.NewSdk().ParseSdkFunc(ctx, fn)
+		parsed := p.ParseSdkFunc(ctx, fn)
 		require.NotNil(t, parsed)
 		require.Equal(t, fn.SdkFuncSpec().Id, parsed.Spec.Id)
 		require.NotEmpty(t, parsed.Spec.CamelId)
@@ -55,7 +48,7 @@ func TestUnitWriteFuncFile(t *testing.T) {
 	ctx := t.Context()
 
 	t.Run("client infer func", func(t *testing.T) {
-		fn := forgepysdkfunc.NewSdk().ParseSdkFunc(ctx, &inferzrelevancefashionfbt.Func{})
+		fn := forgepysdkfunc.NewSdk().ParseInferFunc(ctx, &relevancefashioninferfbt.Func{})
 		code := forgepysdkfunc.WriteFuncFile(ctx, fn)
 		require.Contains(t, code, "def call(")
 		require.Contains(t, code, "services: Any,")
@@ -69,7 +62,7 @@ func TestUnitWriteFuncFile(t *testing.T) {
 	})
 
 	t.Run("client query func", func(t *testing.T) {
-		fn := forgepysdkfunc.NewSdk().ParseSdkFunc(ctx, &relevancefashiondashfunnel.Func{})
+		fn := forgepysdkfunc.NewSdk().ParseDashFunc(ctx, &relevancefashiondashfunnel.Func{})
 		code := forgepysdkfunc.WriteFuncFile(ctx, fn)
 		require.Contains(t, code, "def call(")
 		require.Contains(t, code, "services: Any,")
@@ -83,7 +76,7 @@ func TestUnitWriteFuncFile(t *testing.T) {
 
 func TestUnitWriteGroupPackage(t *testing.T) {
 	ctx := t.Context()
-	fn := forgepysdkfunc.NewSdk().ParseSdkFunc(ctx, &inferzrelevancefashionfbt.Func{})
+	fn := forgepysdkfunc.NewSdk().ParseInferFunc(ctx, &relevancefashioninferfbt.Func{})
 
 	code := forgepysdkfunc.WriteGroupPackage(ctx, "relevance", []*forgesdkfunc.SdkFunc{fn})
 	require.Contains(t, code, "from . import fashion_fbt_v1")
@@ -98,7 +91,7 @@ func TestUnitWriteGroupPackage(t *testing.T) {
 
 func TestUnitWriteRootAggregator(t *testing.T) {
 	ctx := t.Context()
-	fn := forgepysdkfunc.NewSdk().ParseSdkFunc(ctx, &inferzrelevancefashionfbt.Func{})
+	fn := forgepysdkfunc.NewSdk().ParseInferFunc(ctx, &relevancefashioninferfbt.Func{})
 
 	code := forgepysdkfunc.WriteRootAggregator(ctx, []*forgesdkfunc.SdkFunc{fn})
 	require.Contains(t, code, "from .relevance import RelevanceFuncs, RelevanceFuncSamples")

@@ -13,14 +13,6 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkcorez/inferz/inferzmetadata"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/inferz/inferzrun"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/ingestz/ingestzupload"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/dash/relevancefashiondashattachedrevenue"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/dash/relevancefashiondashcoverage"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/dash/relevancefashiondashdisplaymetricsstatus"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/dash/relevancefashiondashfunnel"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/dash/relevancefashiondashimpactedmetricsbyshowcasecategory"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/dash/relevancefashiondashimpactedmetricsbysku"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/dash/relevancefashiondashlistshowcasecategories"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/productz/relevance/inferz/inferzrelevancefashionfbt"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/tokenz/tokenzaccess"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/tokenz/tokenzingest"
@@ -30,14 +22,6 @@ import (
 type SdkFuncInvokerFunc func(ctx context.Context, fn sdkfuncz.Func) (int, error)
 
 var allFuncs = []sdkfuncz.Func{
-	&inferzrelevancefashionfbt.Func{},
-	&relevancefashiondashattachedrevenue.Func{},
-	&relevancefashiondashcoverage.Func{},
-	&relevancefashiondashdisplaymetricsstatus.Func{},
-	&relevancefashiondashfunnel.Func{},
-	&relevancefashiondashimpactedmetricsbyshowcasecategory.Func{},
-	&relevancefashiondashimpactedmetricsbysku.Func{},
-	&relevancefashiondashlistshowcasecategories.Func{},
 	&inferzmetadata.Func{},
 	&inferzrun.Func{},
 	&dashzquery.Func{},
@@ -68,18 +52,6 @@ func init() {
 		sdkFuncGroups[id] = grp
 	}
 
-	for _, fn := range []sdkfuncz.Func{
-		&inferzrelevancefashionfbt.Func{},
-		&relevancefashiondashattachedrevenue.Func{},
-		&relevancefashiondashcoverage.Func{},
-		&relevancefashiondashdisplaymetricsstatus.Func{},
-		&relevancefashiondashfunnel.Func{},
-		&relevancefashiondashimpactedmetricsbyshowcasecategory.Func{},
-		&relevancefashiondashimpactedmetricsbysku.Func{},
-		&relevancefashiondashlistshowcasecategories.Func{},
-	} {
-		add("relevance", fn)
-	}
 	for _, fn := range []sdkfuncz.Func{
 		&inferzmetadata.Func{},
 		&inferzrun.Func{},
@@ -135,7 +107,7 @@ func FindFunc(id string) (sdkfuncz.Func, bool) {
 
 // FuncGroup returns the group name for a function id.
 func FuncGroup(id string) string {
-	grp, ok := sdkFuncGroups[id]
+	grp, ok := FindFuncGroup(id)
 	if !ok {
 		panic(fmt.Sprintf("sdkspecz: func %s has no registered group", id))
 	}
@@ -144,6 +116,14 @@ func FuncGroup(id string) string {
 
 // FindFuncGroup safely returns the group name for a function id.
 func FindFuncGroup(id string) (string, bool) {
-	grp, ok := sdkFuncGroups[id]
-	return grp, ok
+	if grp, ok := sdkFuncGroups[id]; ok {
+		return grp, true
+	}
+	if grp, ok := dashFuncGroups[id]; ok {
+		return grp, true
+	}
+	if grp, ok := inferFuncGroups[id]; ok {
+		return grp, true
+	}
+	return "", false
 }

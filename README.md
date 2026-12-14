@@ -115,7 +115,7 @@ Every API definition across `apiuserz/`, `apidatasetz/`, `apiingestz/`, `apipipe
 - **Zero Custom Tag DSL**: Standard `json:"..."` tags handle naming and serialization natively without risk of path parameters polluting JSON request bodies.
 - **Clean Checkout Compilation (`<MethodName>Id` Stubs)**: Every API package defines a compile-time stub struct `type <MethodName>Id struct{}` with an actionable panic. Group structs (`UserApis`, `DatasetApis`, `IngestApis`, `PipeApis`, `TfApis`) in `sdkspecz` embed these stubs so that fresh checkouts compile cleanly without requiring `.donotedit.go` files on disk.
 - **Domain & Product Grouping**: Endpoints and functions are grouped into clean namespaces by module (`User`, `Dataset`, `Ingest`, `Pipe`, `Tf`) and product domain (`Relevance`), providing clean method names and `Samples()` accessors across Go (`sdk.Apis().User().AuthMe(...)`), Python (`sdk.apis.user.auth_me()`), Web/JS (`sdk.apis.user.authMe()`), and the CLI (`i6 apis user call auth-me`).
-- **Client Workflow Symmetry (`sdkfuncz`)**: Client workflow functions in `sdkcorez/productz/` mirror the envelope architecture with `{Input, Partitions, Output}` sub-structs and stub promotion into product groups in `sdkspecz.SdkFuncs`.
+- **Client Workflow Symmetry (`dashfuncz`, `inferfuncz`)**: Client workflow functions in `sdkcorez/product/` mirror the envelope architecture with `{Input, Partitions, Output}` sub-structs and direct domain access.
 
 ---
 
@@ -195,7 +195,7 @@ Examples:
 
 Running `./build.sh codegen` executes the complete generation pipeline across all tiers:
 
-1. **Schema Generation (`sdkcorez/schemagen`)**: Inspects Go AST and doc comments across all `api*z` and `sdkcorez/productz` packages to emit `<endpoint>.donotedit.go` (`ApiDataRefs()` and `SdkFuncDataRefs()`) in a fast in-memory batch pass.
+1. **Schema Generation (`sdkcorez/schemagen`)**: Inspects Go AST and doc comments across all `api*z` and `sdkcorez/product` packages to emit `<endpoint>.donotedit.go` in a fast in-memory batch pass.
 2. **Catalog & Stubs Generation (`sdkspecz/internal/apisgen`)**: Emits `apis.donotedit.go` and `sdkfuncs.donotedit.go` in `sdkspecz`, shadowing compile-time stubs with runtime delegating methods.
 3. **Unified SdkModel & Verification (`forgez`)**: Extracts all Go AST schemas, engine options, methods, and doc comments into a language-agnostic `SdkModel` (`forgez sdkmodel`) and verifies multi-language API conformance (`forgez verify`).
 4. **Multi-Language SDK Bundles (`forgez`)**:
