@@ -32,9 +32,19 @@ func TestUnitRelevanceFashionInferFbt(t *testing.T) {
 		Resp: &relevancefashioninferfbt.Resp{
 			PreSelect: &relevancefashioninferfbt.PreSelect{
 				RecId: "rec_123",
-				Candidates: []*relevancefashioninferfbt.Candidate{
-					{SkuId: "sku_cand_1", Score: 0.95},
-					{SkuId: "sku_cand_2", Score: 0.85},
+				Results: []*relevancefashioninferfbt.Result{
+					{
+						Rating: 0.95,
+						Skus: []*relevancefashioninferfbt.Sku{
+							{SkuId: "sku_cand_1"},
+						},
+					},
+					{
+						Rating: 0.85,
+						Skus: []*relevancefashioninferfbt.Sku{
+							{SkuId: "sku_cand_2"},
+						},
+					},
 				},
 			},
 			PostSelect: &relevancefashioninferfbt.PostSelect{
@@ -102,8 +112,9 @@ func TestUnitRelevanceFashionInferFbt(t *testing.T) {
 		require.Equal(t, fn.Req.Input.Dataset, fnCopy.Req.Input.Dataset)
 		require.Equal(t, fn.Req.Input.Params.SessionId, fnCopy.Req.Input.Params.SessionId)
 		require.Equal(t, fn.Req.Partitions.StoreId, fnCopy.Req.Partitions.StoreId)
-		require.Len(t, fnCopy.Resp.PreSelect.Candidates, 2)
-		require.Equal(t, "sku_cand_1", fnCopy.Resp.PreSelect.Candidates[0].SkuId)
+		require.Len(t, fnCopy.Resp.PreSelect.Results, 2)
+		require.Equal(t, 0.95, fnCopy.Resp.PreSelect.Results[0].Rating)
+		require.Equal(t, "sku_cand_1", fnCopy.Resp.PreSelect.Results[0].Skus[0].SkuId)
 		require.Len(t, fnCopy.Resp.PostSelect.SelectedSkus, 1)
 		require.Equal(t, []string{"sku_cand_2"}, fnCopy.Resp.PostSelect.UnavailableSkuIds)
 		require.Equal(t, "rec_123", fnCopy.Resp.Output.RecId)

@@ -215,6 +215,24 @@ func New(ctx context.Context, opts ...Option) (*Client, error) {
 					if event.InferPreSelect.ModelVersion == "" {
 						event.InferPreSelect.ModelVersion = evt.ModelVersion
 					}
+					if len(event.InferPreSelect.Results) == 0 {
+						var rawMap map[string]any
+						_, _ = jsonz.Copy(evt.Payload, &rawMap)
+						if candList, ok := rawMap["candidates"].([]any); ok {
+							for _, c := range candList {
+								if cMap, ok := c.(map[string]any); ok {
+									skuId, _ := cMap["sku_id"].(string)
+									score, _ := cMap["score"].(float64)
+									event.InferPreSelect.Results = append(event.InferPreSelect.Results, &relevancefashiondataz.InferResult{
+										Rating: score,
+										Skus: []*relevancefashiondataz.InferSku{
+											{SkuId: skuId},
+										},
+									})
+								}
+							}
+						}
+					}
 				}
 				api := &ingestzapistreamevent.Api{
 					Req: &ingestzapistreamevent.Req{

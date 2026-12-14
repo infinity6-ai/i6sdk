@@ -253,8 +253,8 @@ func TestUnitEventSerialization(t *testing.T) {
 					"rec_id": "rec_01",
 					"model_id": "relevance-fashion-fbt",
 					"model_version": "v1",
-					"candidates": [
-						{"sku_id": "sku-1", "score": 0.95}
+					"results": [
+						{"rating": 0.95, "skus": [{"sku_id": "sku-1"}]}
 					]
 				}
 			}`,
@@ -268,8 +268,13 @@ func TestUnitEventSerialization(t *testing.T) {
 					RecId:        "rec_01",
 					ModelId:      "relevance-fashion-fbt",
 					ModelVersion: "v1",
-					Candidates: []*relevancefashiondataz.InferCandidate{
-						{SkuId: "sku-1", Score: 0.95},
+					Results: []*relevancefashiondataz.InferResult{
+						{
+							Rating: 0.95,
+							Skus: []*relevancefashiondataz.InferSku{
+								{SkuId: "sku-1"},
+							},
+						},
 					},
 				},
 			},
@@ -635,8 +640,13 @@ func TestUnitEventValidation(t *testing.T) {
 		evt.InferPreSelect = &relevancefashiondataz.InferPreSelect{
 			RecId:   "rec_1",
 			ModelId: "model_a",
-			Candidates: []*relevancefashiondataz.InferCandidate{
-				{SkuId: "sku_1", Score: 0.9},
+			Results: []*relevancefashiondataz.InferResult{
+				{
+					Rating: 0.9,
+					Skus: []*relevancefashiondataz.InferSku{
+						{SkuId: "sku_1"},
+					},
+				},
 			},
 		}
 		check(t, testScenario{event: evt})

@@ -125,27 +125,47 @@ func (d *Func) InferDataRefs() *inferfuncz.InferDataRefs {
 						Desc:  &schemaz.Desc{Summary: "Recommendation generation identifier."},
 						Field: func() any { return &d.Resp.PreSelect.RecId },
 					},
-					"candidates": {
-						Desc: &schemaz.Desc{Summary: "Evaluated candidate recommendations."},
-						Array: schemaz.NewArray(schemaz.ArrayOptions[[]*Candidate, *Candidate]{
-							Slice: func() *[]*Candidate {
-								if d.Resp.PreSelect.Candidates == nil {
-									d.Resp.PreSelect.Candidates = []*Candidate{}
+					"results": {
+						Desc: &schemaz.Desc{Summary: "Raw model recommendation results."},
+						Array: schemaz.NewArray(schemaz.ArrayOptions[[]*Result, *Result]{
+							Slice: func() *[]*Result {
+								if d.Resp.PreSelect.Results == nil {
+									d.Resp.PreSelect.Results = []*Result{}
 								}
-								return &d.Resp.PreSelect.Candidates
+								return &d.Resp.PreSelect.Results
 							},
-							NewElement: func(idx int) *Candidate { return &Candidate{} },
-							Get: func(idx int, element **Candidate) *schemaz.Schema {
+							NewElement: func(idx int) *Result { return &Result{} },
+							Get: func(idx int, element **Result) *schemaz.Schema {
 								return &schemaz.Schema{
 									Object: func(_ bool) map[string]*schemaz.Schema {
 										return map[string]*schemaz.Schema{
-											"sku_id": {
-												Desc:  &schemaz.Desc{Summary: "SKU identifier."},
-												Field: func() any { return &(*element).SkuId },
+											"rating": {
+												Desc:  &schemaz.Desc{Summary: "Result rating."},
+												Field: func() any { return &(*element).Rating },
 											},
-											"score": {
-												Desc:  &schemaz.Desc{Summary: "Association or prediction score."},
-												Field: func() any { return &(*element).Score },
+											"skus": {
+												Desc: &schemaz.Desc{Summary: "Matching SKUs."},
+												Array: schemaz.NewArray(schemaz.ArrayOptions[[]*Sku, *Sku]{
+													Slice: func() *[]*Sku {
+														if (*element).Skus == nil {
+															(*element).Skus = []*Sku{}
+														}
+														return &(*element).Skus
+													},
+													NewElement: func(idx int) *Sku { return &Sku{} },
+													Get: func(idx int, element **Sku) *schemaz.Schema {
+														return &schemaz.Schema{
+															Object: func(_ bool) map[string]*schemaz.Schema {
+																return map[string]*schemaz.Schema{
+																	"sku_id": {
+																		Desc:  &schemaz.Desc{Summary: "SKU identifier."},
+																		Field: func() any { return &(*element).SkuId },
+																	},
+																}
+															},
+														}
+													},
+												}),
 											},
 										}
 									},

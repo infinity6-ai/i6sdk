@@ -42,18 +42,18 @@ type Req struct {
 	Partitions *ReqPartitions `json:"partitions,omitempty"`
 }
 
-type Candidate struct {
-	// SKU identifier.
-	SkuId string `json:"sku_id"`
-	// Association or prediction score.
-	Score float64 `json:"score"`
+type Result struct {
+	// Result rating.
+	Rating float64 `json:"rating"`
+	// Matching SKUs.
+	Skus []*Sku `json:"skus"`
 }
 
 type PreSelect struct {
 	// Recommendation generation identifier.
 	RecId string `json:"rec_id"`
-	// Evaluated candidate recommendations.
-	Candidates []*Candidate `json:"candidates"`
+	// Raw model recommendation results.
+	Results []*Result `json:"results"`
 }
 
 type PostSelectSku struct {
