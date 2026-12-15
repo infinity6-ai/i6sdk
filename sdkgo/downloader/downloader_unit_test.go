@@ -125,6 +125,37 @@ func TestUnitDownloader(t *testing.T) {
 		require.Equal(t, "second-data", string(content))
 	})
 
+	t.Run("Release prunes older version directories, keeping only the released one", func(t *testing.T) {
+		ts1 := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("ETag", `"etag-v1"`)
+			w.WriteHeader(http.StatusOK)
+			_, _ = w.Write([]byte("version-1"))
+		}))
+		defer ts1.Close()
+
+		dl, err := downloader.NewDownloader(fs, nil)
+		require.NoError(t, err)
+
+		path1, err := dl.Update(ctx, "prune-asset", ts1.URL, 0, nil)
+		require.NoError(t, err)
+		require.FileExists(t, path1)
+
+		ts2 := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("ETag", `"etag-v2"`)
+			w.WriteHeader(http.StatusOK)
+			_, _ = w.Write([]byte("version-2"))
+		}))
+		defer ts2.Close()
+
+		path2, err := dl.Update(ctx, "prune-asset", ts2.URL, 0, nil)
+		require.NoError(t, err)
+		require.FileExists(t, path2)
+		require.NotEqual(t, path1, path2)
+
+		// Older version path must be pruned from disk
+		require.NoFileExists(t, path1)
+	})
+
 	t.Run("Downloads SQLite bundle and automatically runs bootstrap named query before release", func(t *testing.T) {
 		dbPath := filepath.Join(t.TempDir(), "source.db")
 		sourceDb, err := sql.Open("sqlite", dbPath)

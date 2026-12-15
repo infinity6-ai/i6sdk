@@ -109,6 +109,6 @@ A comparative architectural review revealed additional performance optimizations
 * **`sdkweb` behavior**: Recommendation telemetry (`infer_pre_select` and `infer_post_select`) is dispatched asynchronously in the background (`.then(..., ...)` without `await`). The user receives recommendation results immediately.
 * **`sdkgo` / `sdkpy` opportunity**: `sdkgo` (`dispatchTelemetry`) and `sdkpy` (`_send_rec_event`) block synchronously on data lake event streaming before returning results. Dispatching in the background would save 100ms–500ms per inference invocation.
 
-### 4. Automatic Version Pruning (`cleanFile` on release)
-* **`sdkweb` & `sdkpy` behavior**: On every successful version release, `cleanFile()` scans the asset directory and removes older `v<timestamp>` directories.
-* **`sdkgo` opportunity**: `sdkgo/downloader/fs.go` currently never cleans old versions, allowing cache folders (`~/.config/i6/<profile>/cache/...`) to grow indefinitely as models update. Adding version pruning to `sdkgo/downloader/fs.go` prevents disk leakage.
+### 4. Automatic Version Pruning (`cleanFile` on release) — Implemented
+* **Status**: Implemented across `sdkweb`, `sdkpy`, and `sdkgo`.
+* **Behavior**: On every successful version release, `Fs` scans the asset directory and removes older `v<timestamp>` directories, keeping only the newly released version directory. This prevents cache directories (`~/.config/i6/<profile>/cache/...`) from growing indefinitely as models and analytical tables update.
