@@ -87,4 +87,36 @@ func TestUnitDownloader(t *testing.T) {
 		require.NoError(t, err)
 		require.Equal(t, 1, calls)
 	})
+
+	t.Run("Existing version.txt does not collide with version directories", func(t *testing.T) {
+		ts1 := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("ETag", `"etag-first"`)
+			w.WriteHeader(http.StatusOK)
+			_, _ = w.Write([]byte("first-data"))
+		}))
+		defer ts1.Close()
+
+		dl, err := downloader.NewDownloader(fs, nil)
+		require.NoError(t, err)
+
+		path1, err := dl.Update(ctx, "asset-vcollision", ts1.URL, 0)
+		require.NoError(t, err)
+		require.NotEmpty(t, path1)
+
+		// Update with new ETag forces Create() to scan directory containing existing version.txt
+		ts2 := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("ETag", `"etag-second"`)
+			w.WriteHeader(http.StatusOK)
+			_, _ = w.Write([]byte("second-data"))
+		}))
+		defer ts2.Close()
+
+		path2, err := dl.Update(ctx, "asset-vcollision", ts2.URL, 0)
+		require.NoError(t, err)
+		require.NotEmpty(t, path2)
+
+		content, err := os.ReadFile(path2)
+		require.NoError(t, err)
+		require.Equal(t, "second-data", string(content))
+	})
 }

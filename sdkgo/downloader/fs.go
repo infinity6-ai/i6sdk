@@ -151,7 +151,7 @@ func (f *Fs) Create(ctx context.Context, name string, etag string) (*FileRef, er
 			for _, item := range page {
 				if item.Url != nil {
 					baseName := filepath.Base(item.Url.Path.String())
-					if strings.HasPrefix(baseName, "v") {
+					if strings.HasPrefix(baseName, "v") && !strings.HasSuffix(baseName, ".txt") && len(baseName) > 1 && (baseName[1] >= '0' && baseName[1] <= '9') {
 						vDirs = append(vDirs, baseName)
 					}
 				}
