@@ -310,6 +310,10 @@ class FS {
     const ref = await this.get(opts)
     if (!ref) throw new Error(`fs: version ${opts.version} of ${opts.name} does not exist`)
 
+    if (typeof opts.beforeRelease === 'function') {
+      await opts.beforeRelease(ref)
+    }
+
     const dir = await (await baseDir()).getDirectoryHandle(opts.name)
     await writeFile(dir, 'version.txt', opts.version)
     const checkedAt = await this.touch(opts)

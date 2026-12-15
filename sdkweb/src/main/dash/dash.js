@@ -6,7 +6,7 @@
  */
 
 import { fs } from "../internal/fs/fs.js";
-import { sqlitez } from "../internal/sqlitez/sqlitez.js";
+import { sqlitez, bootstrapSqlite } from "../internal/sqlitez/sqlitez.js";
 import { downloadFile, isPartitions, partitionsKey } from "../internal/assets/assets.js";
 import { debugLogger } from "../internal/debug/debug.js";
 
@@ -67,7 +67,7 @@ class Dash {
     const table = opts.table
     const pkey = partitionsKey(opts.partitions)
     const cacheName = `${opts.dataset}-${table}-${pkey}-sqlite`
-    const ref = await downloadFile(cacheName, url)
+    const ref = await downloadFile(cacheName, url, undefined, bootstrapSqlite)
 
     const conn = await sqlitez.open({ path: await fs.resolve(ref) })
     try {

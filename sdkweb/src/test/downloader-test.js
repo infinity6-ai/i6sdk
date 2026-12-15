@@ -213,6 +213,47 @@
             assert.strictEqual(await readBlob(backgroundRef), 'updated')
         })
 
+        QUnit.test("update with beforeRelease callback executes before releasing", async function (assert) {
+            serve({ etag: 'e1', body: 'content' })
+            let hookRan = false
+            let hookRef = null
+
+            const ref = await downloader.update({
+                name,
+                url,
+                beforeRelease: async (r) => {
+                    hookRan = true
+                    hookRef = r
+                    // Confirm version is not released yet when hook runs
+                    const current = await fs.get({ name })
+                    assert.strictEqual(current, null)
+                }
+            })
+
+            assert.strictEqual(hookRan, true)
+            assert.strictEqual(hookRef.name, name)
+            assert.strictEqual(ref.etag, 'e1')
+            assert.deepEqual(await fs.get({ name }), ref)
+        })
+
+        QUnit.test("update with failing beforeRelease discards unreleased version", async function (assert) {
+            serve({ etag: 'e1', body: 'content' })
+
+            await assert.rejects(
+                downloader.update({
+                    name,
+                    url,
+                    beforeRelease: async () => {
+                        throw new Error('hook failure')
+                    }
+                }),
+                /hook failure/
+            )
+
+            // Confirm version was discarded and never released
+            assert.strictEqual(await fs.get({ name }), null)
+        })
+
     })
 
 })(QUnit)

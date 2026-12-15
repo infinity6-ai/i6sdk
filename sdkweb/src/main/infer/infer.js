@@ -11,7 +11,7 @@
 
 import { downloadFile, isPartitions, partitionsKey } from "../internal/assets/assets.js";
 import { fs } from "../internal/fs/fs.js";
-import { sqlitez } from "../internal/sqlitez/sqlitez.js";
+import { sqlitez, bootstrapSqlite } from "../internal/sqlitez/sqlitez.js";
 import { debugLogger } from "../internal/debug/debug.js";
 import { Emitter } from "../internal/eventz/eventz.js";
 
@@ -131,7 +131,7 @@ class Infer {
     const promise = (async () => {
       const urls = await this._assetUrls(opts)
       debug("model files located for preload", { sqlite: withoutQuery(urls.sqlite) })
-      return downloadFile(cacheName, urls.sqlite, UPDATE_INTERVAL)
+      return downloadFile(cacheName, urls.sqlite, UPDATE_INTERVAL, bootstrapSqlite)
     })().finally(() => {
       this._preloads.delete(cacheName)
     })

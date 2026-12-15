@@ -35,10 +35,16 @@ function isPartitions(partitions) {
  * @param {string} name - Name of the cached file.
  * @param {string} url - URL of the file.
  * @param {number} [minPreloadTime] - Optional seconds before triggering a background update check.
+ * @param {Function} [beforeRelease] - Optional hook called before releasing the version.
  * @returns {Promise<FileRef>} The cached file.
  */
-async function downloadFile(name, url, minPreloadTime) {
-  const ref = await downloader.update({ name, url, minPreloadTime })
+async function downloadFile(name, url, minPreloadTime, beforeRelease) {
+  const ref = await downloader.update({
+    name,
+    url,
+    minPreloadTime,
+    beforeRelease,
+  })
   debug(`${name} is ready`, ref)
   return ref
 }

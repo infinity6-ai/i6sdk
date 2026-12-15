@@ -144,7 +144,11 @@ class Downloader {
                     : await dir.getDirectoryHandle(segment)
             }
             await response.body.pipeTo(await dir.createWritable())
+
+            const released = await fs.release({ ...ref, beforeRelease: opts.beforeRelease })
             success = true
+            debug(`${opts.name}: released new version`, released)
+            return released
         } finally {
             if (!success) {
                 // Do not leave a half-written version behind
@@ -152,10 +156,6 @@ class Downloader {
                 await fs.discard(ref)
             }
         }
-
-        const released = await fs.release(ref)
-        debug(`${opts.name}: released new version`, released)
-        return released
     }
 }
 
