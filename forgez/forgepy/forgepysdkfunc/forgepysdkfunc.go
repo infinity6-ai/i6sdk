@@ -457,6 +457,8 @@ func WriteRootAggregator(ctx context.Context, funcs []*forgesdkfunc.SdkFunc) str
 	writeln(&b, "")
 	writeln(&b, "from __future__ import annotations")
 	writeln(&b, "")
+	writeln(&b, "from typing import Any")
+	writeln(&b, "")
 
 	for _, grpId := range groupIds {
 		className := groupClassName(grpId)
@@ -464,7 +466,43 @@ func WriteRootAggregator(ctx context.Context, funcs []*forgesdkfunc.SdkFunc) str
 		writeln(&b, "from .%s import %s, %s", grpId, className, samplesName)
 	}
 	writeln(&b, "")
+	writeln(&b, "")
+
+	// 1. ProductSamples class
+	writeln(&b, "class ProductSamples:")
+	writeln(&b, "    \"\"\"Sample request templates for product domain workflows.\"\"\"")
+	writeln(&b, "")
+	writeln(&b, "    def __init__(self) -> None:")
+	for _, grpId := range groupIds {
+		samplesName := groupSamplesName(grpId)
+		writeln(&b, "        self.%s = %s()", grpId, samplesName)
+	}
+	writeln(&b, "")
+	writeln(&b, "    def __call__(self) -> \"ProductSamples\":")
+	writeln(&b, "        return self")
+	writeln(&b, "")
+	writeln(&b, "")
+
+	// 2. Product container class
+	writeln(&b, "class Product:")
+	writeln(&b, "    \"\"\"Product domain workflow capabilities.\"\"\"")
+	writeln(&b, "")
+	writeln(&b, "    def __init__(self, services: Any) -> None:")
+	writeln(&b, "        self._services = services")
+	for _, grpId := range groupIds {
+		className := groupClassName(grpId)
+		writeln(&b, "        self.%s = %s(services)", grpId, className)
+	}
+	writeln(&b, "        self.samples = ProductSamples()")
+	writeln(&b, "")
+	writeln(&b, "    def __call__(self) -> \"Product\":")
+	writeln(&b, "        return self")
+	writeln(&b, "")
+	writeln(&b, "")
+
 	writeln(&b, "__all__ = [")
+	writeln(&b, "    \"Product\",")
+	writeln(&b, "    \"ProductSamples\",")
 	for _, grpId := range groupIds {
 		className := groupClassName(grpId)
 		samplesName := groupSamplesName(grpId)

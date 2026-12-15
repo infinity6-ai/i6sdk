@@ -125,6 +125,7 @@ func verifyPythonSdk(repoRoot string, model *SdkModel) ConformanceResult {
 	servicesStr := string(servicesBytes)
 
 	addCheck("class Sdk definition", strings.Contains(servicesStr, "class Sdk:"), "canonical Sdk class")
+	addCheck("sdk.product capability", strings.Contains(servicesStr, "def product(self)"), "sdk.product accessor")
 	addCheck("sdk.relevance capability", strings.Contains(servicesStr, "def relevance(self)"), "sdk.relevance accessor")
 	addCheck("sdk.ingest capability", strings.Contains(servicesStr, "def ingest(self)"), "sdk.ingest accessor")
 	addCheck("sdk.tokens capability", strings.Contains(servicesStr, "def tokens(self)"), "sdk.tokens accessor")
@@ -184,6 +185,7 @@ func verifyWebSdk(repoRoot string, model *SdkModel) ConformanceResult {
 	indexStr := string(indexBytes)
 
 	addCheck("class Sdk definition", strings.Contains(indexStr, "class Sdk"), "canonical Sdk class")
+	addCheck("sdk.product capability", strings.Contains(indexStr, "'product'"), "direct product getter")
 	addCheck("sdk.relevance capability", strings.Contains(indexStr, "'relevance'"), "direct relevance getter")
 	addCheck("sdk.apis capability", strings.Contains(indexStr, "this.apis = apisFn"), "direct apis getter")
 	addCheck("sdk.ingest capability", strings.Contains(indexStr, "ingest() {"), "direct ingest method")

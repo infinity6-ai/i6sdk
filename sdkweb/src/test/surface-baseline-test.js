@@ -286,9 +286,11 @@
             assert.strictEqual(capturedOpts.url, "https://decsuite.test/api/ds/dataset/modular-ds/portal");
         });
 
-        QUnit.test("Direct import from sdkapis/sdkfuncs/index.js conforms to RelevanceFuncs surface and callable contracts", async function (assert) {
-            const { RelevanceFuncs, RelevanceFuncSamples } = await import("../main/sdkapis/sdkfuncs/index.js");
+        QUnit.test("Direct import from sdkapis/sdkfuncs/index.js conforms to Product and RelevanceFuncs surface and callable contracts", async function (assert) {
+            const { Product, ProductSamples, RelevanceFuncs, RelevanceFuncSamples } = await import("../main/sdkapis/sdkfuncs/index.js");
 
+            assert.strictEqual(typeof Product, "function", "Product class exported");
+            assert.strictEqual(typeof ProductSamples, "function", "ProductSamples class exported");
             assert.strictEqual(typeof RelevanceFuncs, "function", "RelevanceFuncs class exported");
             assert.strictEqual(typeof RelevanceFuncSamples, "function", "RelevanceFuncSamples class exported");
 

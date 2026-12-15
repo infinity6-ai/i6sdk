@@ -37,8 +37,10 @@ func TestUnitWriteFiles(t *testing.T) {
 	require.Contains(t, files["types/__init__.py"], "class ServiceOptions(TypedDict, total=False):")
 	require.Contains(t, files["apis/__init__.py"], "class Apis:")
 	require.Contains(t, files["apis/__init__.py"], "def sample_fraction(")
+	require.Contains(t, files["sdkfuncs/__init__.py"], "\"Product\"")
 	require.Contains(t, files["sdkfuncs/__init__.py"], "\"RelevanceFuncs\"")
 	require.Contains(t, files["__init__.py"], "\"Apis\"")
+	require.Contains(t, files["__init__.py"], "\"Product\"")
 	require.Contains(t, files["__init__.py"], "\"RelevanceFuncs\"")
 	require.NotContains(t, files["__init__.py"], "\"SdkFuncs\"")
 }

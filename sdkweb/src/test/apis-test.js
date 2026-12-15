@@ -166,7 +166,10 @@
             assert.strictEqual(typeof sdk.apis.tf.modelPredict, "function")
             assert.strictEqual(typeof sdk.apis.dummy.sampleFraction, "function")
 
-            // 3. Direct root client domain group (sdk.relevance)
+            // 3. Product domain container and group (sdk.product.relevance and sdk.relevance)
+            assert.ok(sdk.product)
+            assert.ok(sdk.product.relevance)
+            assert.strictEqual(typeof sdk.product.relevance.fashionFbtV1, "function")
             assert.ok(sdk.relevance)
             assert.strictEqual(typeof sdk.relevance.fashionFbtV1, "function")
             assert.strictEqual(typeof sdk.relevance.fashionDashFunnelV1, "function")

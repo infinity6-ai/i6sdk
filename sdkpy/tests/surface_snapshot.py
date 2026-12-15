@@ -124,6 +124,8 @@ def run_snapshot():
         getattr(sdkapis.apis, "DummyApiSamples", None),
     ]
     func_classes = [
+        getattr(sdkapis, "Product", None),
+        getattr(sdkapis, "ProductSamples", None),
         getattr(sdkapis, "RelevanceFuncs", None),
         getattr(sdkapis, "RelevanceFuncSamples", None),
     ]

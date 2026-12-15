@@ -2372,6 +2372,14 @@
         }
       }
     },
+    "Product": {
+      "doc": "Product domain workflow capabilities.",
+      "methods": {}
+    },
+    "ProductSamples": {
+      "doc": "Sample request templates for product domain workflows.",
+      "methods": {}
+    },
     "RelevanceFuncSamples": {
       "doc": "Sample request dictionaries for relevance SDK functions.",
       "methods": {
@@ -2643,6 +2651,8 @@
       "TfApiSamples",
       "UserApis",
       "UserApiSamples",
+      "Product",
+      "ProductSamples",
       "RelevanceFuncs",
       "RelevanceFuncSamples",
       "Sdk",
@@ -2675,6 +2685,8 @@
       "Optional",
       "PipeApiSamples",
       "PipeApis",
+      "Product",
+      "ProductSamples",
       "RelevanceFuncSamples",
       "RelevanceFuncs",
       "Sdk",
@@ -3523,6 +3535,9 @@
       "user"
     ],
     "sdkapis.sdkfuncs": [
+      "Any",
+      "Product",
+      "ProductSamples",
       "RelevanceFuncSamples",
       "RelevanceFuncs",
       "annotations",

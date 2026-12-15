@@ -5,24 +5,28 @@ This document outlines the complete feature tree and operational access paths av
 ```
 client (from i6sdkpy import create_client; client = create_client())
 │
-├─── 1. DOMAIN WORKFLOWS (Product Capabilities)
+├─── 1. PRODUCT DOMAIN WORKFLOWS
 │    │
-│    └── .relevance ───────────────► Relevance Product Workflows (RelevanceFuncs)
-│        │   # Analytical Dashboards:
-│        ├── .fashion_dash_funnel_v1(req, opts)
-│        ├── .fashion_dash_attached_revenue_v1(req, opts)
-│        ├── .fashion_dash_coverage_v1(req, opts)
-│        ├── .fashion_dash_display_metrics_status_v1(req, opts)
-│        ├── .fashion_dash_impacted_metrics_by_showcase_category_v1(req, opts)
-│        ├── .fashion_dash_impacted_metrics_by_sku_v1(req, opts)
-│        ├── .fashion_dash_list_showcase_categories_v1(req, opts)
+│    └── .product ─────────────────► Product Domain Workflows Container
 │        │
-│        │   # ML Recommendation Pipelines (with in-place hydration callback):
-│        ├── .fashion_fbt_v1(req, select_results=..., opts=...)
-│        │
-│        └── .samples ─────────────► Pre-filled request template dictionaries
-│            ├── .fashion_dash_funnel_v1()
-│            └── .fashion_fbt_v1()
+│        └── .relevance ───────────► Relevance Product Workflows (RelevanceFuncs)
+│            │   # Analytical Dashboards:
+│            ├── .fashion_dash_funnel_v1(req, opts)
+│            ├── .fashion_dash_attached_revenue_v1(req, opts)
+│            ├── .fashion_dash_coverage_v1(req, opts)
+│            ├── .fashion_dash_display_metrics_status_v1(req, opts)
+│            ├── .fashion_dash_impacted_metrics_by_showcase_category_v1(req, opts)
+│            ├── .fashion_dash_impacted_metrics_by_sku_v1(req, opts)
+│            ├── .fashion_dash_list_showcase_categories_v1(req, opts)
+│            │
+│            │   # ML Recommendation Pipelines (with in-place hydration callback):
+│            ├── .fashion_fbt_v1(req, select_results=..., opts=...)
+│            │
+│            └── .samples ─────────► Pre-filled request template dictionaries
+│                ├── .fashion_dash_funnel_v1()
+│                └── .fashion_fbt_v1()
+│
+│    # Note: client.relevance is also available as a direct convenience alias
 │
 ├─── 2. PLATFORM SERVICES (No "Func" Abstraction)
 │    │

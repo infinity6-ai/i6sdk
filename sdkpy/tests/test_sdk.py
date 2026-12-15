@@ -55,6 +55,10 @@ class TestSdk(unittest.TestCase):
 
         # Domain Workflows
         self.assertFalse(hasattr(sdk, "funcs"))
+        self.assertIsNotNone(sdk.product)
+        self.assertIsNotNone(sdk.product.relevance)
+        self.assertTrue(callable(sdk.product.relevance.fashion_fbt_v1))
+        self.assertTrue(callable(sdk.product.relevance.fashion_dash_funnel_v1))
         self.assertIsNotNone(sdk.relevance)
         self.assertTrue(callable(sdk.relevance.fashion_fbt_v1))
         self.assertTrue(callable(sdk.relevance.fashion_dash_funnel_v1))

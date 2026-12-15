@@ -123,6 +123,10 @@ class Sdk {
     apisFn.api = (id) => this._service.apis().api(id)
     this.apis = apisFn
 
+    Object.defineProperty(this, 'product', {
+      get: () => this._service.product,
+    })
+
     Object.defineProperty(this, 'relevance', {
       get: () => this._service.relevance,
     })

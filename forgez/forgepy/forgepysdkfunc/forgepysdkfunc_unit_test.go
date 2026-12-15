@@ -95,6 +95,11 @@ func TestUnitWriteRootAggregator(t *testing.T) {
 
 	code := forgepysdkfunc.WriteRootAggregator(ctx, []*forgesdkfunc.SdkFunc{fn})
 	require.Contains(t, code, "from .relevance import RelevanceFuncs, RelevanceFuncSamples")
+	require.Contains(t, code, "class ProductSamples:")
+	require.Contains(t, code, "class Product:")
+	require.Contains(t, code, "self.relevance = RelevanceFuncs(services)")
+	require.Contains(t, code, "\"Product\"")
+	require.Contains(t, code, "\"ProductSamples\"")
 	require.Contains(t, code, "\"RelevanceFuncs\"")
 	require.Contains(t, code, "\"RelevanceFuncSamples\"")
 	require.NotContains(t, code, "class SdkFuncs:")

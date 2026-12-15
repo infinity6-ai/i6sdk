@@ -5,24 +5,28 @@ This document outlines the complete feature tree and operational access paths av
 ```
 client (import { Sdk } from "@infinity6/sdk"; const client = new Sdk())
 │
-├─── 1. DOMAIN WORKFLOWS (Product Capabilities)
+├─── 1. PRODUCT DOMAIN WORKFLOWS
 │    │
-│    └── .relevance ───────────────► Relevance Product Workflows (RelevanceFuncs)
-│        │   # Analytical Dashboards:
-│        ├── .fashionDashFunnelV1(req, opts)
-│        ├── .fashionDashAttachedRevenueV1(req, opts)
-│        ├── .fashionDashCoverageV1(req, opts)
-│        ├── .fashionDashDisplayMetricsStatusV1(req, opts)
-│        ├── .fashionDashImpactedMetricsByShowcaseCategoryV1(req, opts)
-│        ├── .fashionDashImpactedMetricsBySkuV1(req, opts)
-│        ├── .fashionDashListShowcaseCategoriesV1(req, opts)
+│    └── .product ─────────────────► Product Domain Workflows Container
 │        │
-│        │   # ML Recommendation Pipelines (with in-place hydration callback):
-│        ├── .fashionFbtV1(req, selectResults, opts)
-│        │
-│        └── .samples ─────────────► Pre-filled request template objects
-│            ├── .fashionDashFunnelV1()
-│            └── .fashionFbtV1()
+│        └── .relevance ───────────► Relevance Product Workflows (RelevanceFuncs)
+│            │   # Analytical Dashboards:
+│            ├── .fashionDashFunnelV1(req, opts)
+│            ├── .fashionDashAttachedRevenueV1(req, opts)
+│            ├── .fashionDashCoverageV1(req, opts)
+│            ├── .fashionDashDisplayMetricsStatusV1(req, opts)
+│            ├── .fashionDashImpactedMetricsByShowcaseCategoryV1(req, opts)
+│            ├── .fashionDashImpactedMetricsBySkuV1(req, opts)
+│            ├── .fashionDashListShowcaseCategoriesV1(req, opts)
+│            │
+│            │   # ML Recommendation Pipelines (with in-place hydration callback):
+│            ├── .fashionFbtV1(req, selectResults, opts)
+│            │
+│            └── .samples ─────────► Pre-filled request template objects
+│                ├── .fashionDashFunnelV1()
+│                └── .fashionFbtV1()
+│
+│    # Note: client.relevance is also available as a direct convenience alias
 │
 ├─── 2. PLATFORM SERVICES (No "Func" Abstraction)
 │    │

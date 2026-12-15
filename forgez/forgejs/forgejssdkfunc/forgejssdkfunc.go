@@ -423,8 +423,53 @@ func WriteRootAggregator(ctx context.Context, funcs []*forgesdkfunc.SdkFunc) str
 	for _, grpId := range groupIds {
 		className := GroupClassName(grpId)
 		samplesName := GroupSamplesName(grpId)
-		writeln(&b, "export { %s, %s } from \"./%s/index.js\";", className, samplesName, grpId)
+		writeln(&b, "import { %s, %s } from \"./%s/index.js\";", className, samplesName, grpId)
 	}
+	writeln(&b, "")
+
+	writeln(&b, "function _wrapCallable(instance) {")
+	writeln(&b, "  const fn = () => instance;")
+	writeln(&b, "  Object.setPrototypeOf(fn, instance);")
+	writeln(&b, "  return fn;")
+	writeln(&b, "}")
+	writeln(&b, "")
+
+	// 1. ProductSamples class
+	writeln(&b, "export class ProductSamples {")
+	writeln(&b, "  constructor() {")
+	for _, grpId := range groupIds {
+		samplesName := GroupSamplesName(grpId)
+		writeln(&b, "    this.%s = _wrapCallable(new %s());", grpId, samplesName)
+	}
+	writeln(&b, "  }")
+	writeln(&b, "}")
+	writeln(&b, "")
+
+	// 2. Product class
+	writeln(&b, "export class Product {")
+	writeln(&b, "  /**")
+	writeln(&b, "   * Constructs a Product domain workflows container.")
+	writeln(&b, "   * @param {any} services - The services manager instance.")
+	writeln(&b, "   */")
+	writeln(&b, "  constructor(services) {")
+	writeln(&b, "    this._services = services;")
+	for _, grpId := range groupIds {
+		className := GroupClassName(grpId)
+		writeln(&b, "    this.%s = _wrapCallable(new %s(services));", grpId, className)
+	}
+	writeln(&b, "    this.samples = _wrapCallable(new ProductSamples());")
+	writeln(&b, "  }")
+	writeln(&b, "}")
+	writeln(&b, "")
+
+	writeln(&b, "export {")
+	for _, grpId := range groupIds {
+		className := GroupClassName(grpId)
+		samplesName := GroupSamplesName(grpId)
+		writeln(&b, "  %s, %s,", className, samplesName)
+	}
+	writeln(&b, "};")
+	writeln(&b, "export default Product;")
 
 	return b.String()
 }

@@ -136,9 +136,15 @@ class TestApis(unittest.TestCase):
         # Verify camelCase alias is removed
         self.assertFalse(hasattr(client.apis(), "sampleFraction"))
 
-    def test_relevance_accessor(self) -> None:
+    def test_product_and_relevance_accessor(self) -> None:
         client = Sdk(SdkConfig())
-        # client.relevance must return a RelevanceFuncs instance
+        # client.product must return a Product container with relevance
+        self.assertIsNotNone(client.product)
+        self.assertIsNotNone(client.product.relevance)
+        self.assertTrue(callable(client.product.relevance.fashion_fbt_v1))
+        self.assertTrue(callable(client.product.relevance.fashion_dash_funnel_v1))
+
+        # client.relevance alias
         self.assertIsNotNone(client.relevance)
         self.assertTrue(callable(client.relevance.fashion_fbt_v1))
         self.assertTrue(callable(client.relevance.fashion_dash_funnel_v1))

@@ -7,7 +7,7 @@ import { Auth } from "../auth/auth.js";
 import { Tokens } from "../tokens/tokens.js";
 import { Ingest } from "../ingest/ingest.js";
 import { Apis } from "../sdkapis/apis/index.js";
-import { RelevanceFuncs } from "../sdkapis/sdkfuncs/index.js";
+import { Product, RelevanceFuncs } from "../sdkapis/sdkfuncs/index.js";
 import { Infer } from "../infer/infer.js";
 import { Dash } from "../dash/dash.js";
 
@@ -61,6 +61,9 @@ class Services {
             get: () => origApis().user,
         });
         this.apis = apisFn;
+
+        const origProduct = this.product.bind(this);
+        this.product = origProduct();
 
         const origRelevance = this.relevance.bind(this);
         this.relevance = origRelevance();
@@ -207,17 +210,25 @@ class Services {
     }
 
     /**
+     * Creates and returns a Product domain workflows container.
+     * @returns {Product} An instance of the generated Product client.
+     */
+    product() {
+        if (!this._product_inst) {
+            const ret = new Product(this)
+            this._product_inst = _wrapCallable(ret)
+        }
+        return this._product_inst
+    }
+
+    /**
      * Creates and returns a Relevance product workflow instance.
      * @returns {RelevanceFuncs} An instance of the generated RelevanceFuncs client.
      */
     relevance() {
-        const ret = new RelevanceFuncs(this)
-        if (ret.prepare) {
-            ret.prepare()
-        }
-        return _wrapCallable(ret)
+        return this.product().relevance
     }
 }
 
-export { Services, Apis, RelevanceFuncs };
+export { Services, Apis, Product, RelevanceFuncs };
 

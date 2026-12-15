@@ -57,7 +57,10 @@ func TestUnitWriteRootAggregator(t *testing.T) {
 	fn := forgejssdkfunc.NewSdk().ParseInferFunc(ctx, &relevancefashioninferfbt.Func{})
 
 	code := forgejssdkfunc.WriteRootAggregator(ctx, []*forgesdkfunc.SdkFunc{fn})
-	require.Contains(t, code, "export { RelevanceFuncs, RelevanceFuncSamples } from \"./relevance/index.js\";")
+	require.Contains(t, code, "export class ProductSamples {")
+	require.Contains(t, code, "export class Product {")
+	require.Contains(t, code, "this.relevance = _wrapCallable(new RelevanceFuncs(services));")
+	require.Contains(t, code, "RelevanceFuncs, RelevanceFuncSamples")
 	require.NotContains(t, code, "class SdkFuncs {")
 	require.NotContains(t, code, "class FuncSamples {")
 }
