@@ -262,7 +262,7 @@ func TestUnitWriteEndpointFile(t *testing.T) {
 
 	code := forgejsapi.WriteEndpointFile(ctx, api)
 	require.Contains(t, code, "export async function call(services, req, opts) {")
-	require.Contains(t, code, "const invoker = typeof services.invoker === \"function\" ? services.invoker() : services;")
+	require.Contains(t, code, "const invoker = typeof services._invoker === \"function\" ? services._invoker() : (typeof services.invoker === \"function\" ? services.invoker() : services);")
 	require.Contains(t, code, "const config = typeof services.config === \"function\" ? services.config() : (services._services ? services._services.config() : {});")
 	require.Contains(t, code, "return invoker.invokeResult({")
 	require.Contains(t, code, "method: \"POST\",")

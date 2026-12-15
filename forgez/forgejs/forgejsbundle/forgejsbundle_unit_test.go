@@ -33,8 +33,8 @@ func TestUnitWriteFiles(t *testing.T) {
 	require.Contains(t, files["sdkapis.js"], "export * from \"./sdkfuncs/index.js\";")
 	require.Contains(t, files["apis/index.js"], "class Apis")
 	require.Contains(t, files["apis/index.js"], "sampleFraction")
-	require.Contains(t, files["sdkfuncs/index.js"], "class SdkFuncs")
-	require.Contains(t, files["sdkfuncs/index.js"], "relevanceFashionFbtV1")
+	require.Contains(t, files["sdkfuncs/index.js"], "RelevanceFuncs")
+	require.NotContains(t, files["sdkfuncs/index.js"], "class SdkFuncs")
 	require.Contains(t, files["sdkfuncs/relevance/index.js"], "fashionFbtV1")
 }
 

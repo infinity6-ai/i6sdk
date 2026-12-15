@@ -64,7 +64,7 @@ func WriteCallBodyJs(b *strings.Builder, fn *forgesdkfunc.SdkFunc, servicesVar, 
 		modelLiteral = fmt.Sprintf("req?.input?.model_name || %q", modelName)
 	}
 
-	writeln(b, "%sconst infer = %s.infer();", indentStr, servicesVar)
+	writeln(b, "%sconst infer = %s._infer();", indentStr, servicesVar)
 	writeln(b, "%sconst partitions = {", indentStr)
 	if fn.Spec.Version != "" {
 		writeln(b, "%s  version: %q,", indentStr, fn.Spec.Version)

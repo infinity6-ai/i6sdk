@@ -24,7 +24,7 @@ func TestUnitWriteFuncFileJs(t *testing.T) {
 	require.Contains(t, code, "selectResults?: (req: sdkFuncRelevanceFashionFbtReq, output: sdkFuncRelevanceFashionFbtOutput) => Promise<sdkFuncRelevanceFashionFbtSelected> | sdkFuncRelevanceFashionFbtSelected,")
 	require.Contains(t, code, "opts?: ServiceOptions,")
 	require.Contains(t, code, "): Promise<sdkFuncRelevanceFashionFbtSelected> {")
-	require.Contains(t, code, "const infer = services.infer();")
+	require.Contains(t, code, "const infer = services._infer();")
 	require.Contains(t, code, "const results = await infer.run({")
 	require.Contains(t, code, "modelName: \"relevance-fashion-fbt\",")
 	require.Contains(t, code, "eventApi: \"ingestStreamRelevanceFashionEvent\",")
@@ -49,6 +49,6 @@ func TestUnitWriteInferClassJs(t *testing.T) {
 	require.Contains(t, code, "async relevanceFashionFbt(")
 	require.Contains(t, code, "req?: Types.sdkFuncRelevanceFashionFbtReq,")
 	require.Contains(t, code, "selectResults?: (req: Types.sdkFuncRelevanceFashionFbtReq, output: Types.sdkFuncRelevanceFashionFbtOutput) => Promise<Types.sdkFuncRelevanceFashionFbtSelected> | Types.sdkFuncRelevanceFashionFbtSelected,")
-	require.Contains(t, code, "const infer = this.services.infer();")
+	require.Contains(t, code, "const infer = this.services._infer();")
 	require.Contains(t, code, "return await infer.selectResults({")
 }

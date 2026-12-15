@@ -217,7 +217,7 @@ func WriteFuncFile(ctx context.Context, fn *forgesdkfunc.SdkFunc) string {
 	switch fn.Spec.Typ {
 	case sdkfuncz.TypClientInfer:
 		if fn.Spec.Id == "infer-metadata" {
-			writeln(&b, "  const infer = services.infer();")
+			writeln(&b, "  const infer = services._infer();")
 			writeln(&b, "  return await infer.metadata(req?.input?.model_name, req?.partitions?.version || \"v1\");")
 		} else {
 			forgeinfer.WriteCallBodyJs(&b, fn, "services", "opts", "  ")
@@ -392,7 +392,7 @@ func WriteGroupPackage(ctx context.Context, groupName string, funcs []*forgesdkf
 	return b.String()
 }
 
-// WriteRootAggregator generates the JavaScript code for the root SdkFuncs aggregator (sdkfuncs/index.js).
+// WriteRootAggregator generates the JavaScript code for the root sdkfuncs aggregator (sdkfuncs/index.js).
 func WriteRootAggregator(ctx context.Context, funcs []*forgesdkfunc.SdkFunc) string {
 	if len(funcs) == 0 {
 		return ""
@@ -423,138 +423,8 @@ func WriteRootAggregator(ctx context.Context, funcs []*forgesdkfunc.SdkFunc) str
 	for _, grpId := range groupIds {
 		className := GroupClassName(grpId)
 		samplesName := GroupSamplesName(grpId)
-		writeln(&b, "import { %s, %s } from \"./%s/index.js\";", className, samplesName, grpId)
+		writeln(&b, "export { %s, %s } from \"./%s/index.js\";", className, samplesName, grpId)
 	}
-	writeln(&b, "")
-
-	writeln(&b, "function _wrapCallable(instance) {")
-	writeln(&b, "  const fn = () => instance;")
-	writeln(&b, "  Object.setPrototypeOf(fn, instance);")
-	writeln(&b, "  return fn;")
-	writeln(&b, "}")
-	writeln(&b, "")
-
-	// 1. FuncSamples class
-	writeln(&b, "export class FuncSamples {")
-	writeln(&b, "  constructor() {")
-	for _, grpId := range groupIds {
-		samplesName := GroupSamplesName(grpId)
-		writeln(&b, "    this.%s = _wrapCallable(new %s());", grpId, samplesName)
-	}
-	writeln(&b, "  }")
-
-	// Flat sample methods on FuncSamples
-	for _, fn := range funcs {
-		grpId := sdkspecz.FuncGroup(fn.Spec.Id)
-		if grpId == "" {
-			panic(fmt.Sprintf("forgejs: func %s has empty group", fn.Spec.Id))
-		}
-		flatName := FlatMethodName(fn)
-		groupMethodName := MethodName(fn)
-
-		writeln(&b, "")
-		writeln(&b, "  /**")
-		writeln(&b, "   * Sample request for %s", flatName)
-		writeln(&b, "   * @returns {%sReq}", fn.Spec.CamelId)
-		writeln(&b, "   */")
-		writeln(&b, "  %s() {", flatName)
-		writeln(&b, "    return this.%s.%s();", grpId, groupMethodName)
-		writeln(&b, "  }")
-	}
-	writeln(&b, "}")
-	writeln(&b, "")
-
-	// 2. SdkFuncs class
-	writeln(&b, "export class SdkFuncs {")
-	writeln(&b, "  /**")
-	writeln(&b, "   * Constructs an SdkFuncs instance.")
-	writeln(&b, "   * @param {Services} services - The services manager instance.")
-	writeln(&b, "   */")
-	writeln(&b, "  constructor(services) {")
-	writeln(&b, "    /**")
-	writeln(&b, "     * @private")
-	writeln(&b, "     * @type {Services}")
-	writeln(&b, "     */")
-	writeln(&b, "    this._services = services;")
-	writeln(&b, "    this.samples = _wrapCallable(new FuncSamples());")
-	for _, grpId := range groupIds {
-		className := GroupClassName(grpId)
-		writeln(&b, "    this.%s = _wrapCallable(new %s(services));", grpId, className)
-	}
-	writeln(&b, "  }")
-
-	// Flat workflow methods on SdkFuncs
-	for _, fn := range funcs {
-		grpId := sdkspecz.FuncGroup(fn.Spec.Id)
-		if grpId == "" {
-			panic(fmt.Sprintf("forgejs: func %s has empty group", fn.Spec.Id))
-		}
-		flatName := FlatMethodName(fn)
-		groupMethodName := MethodName(fn)
-		funcId := fn.Spec.CamelId
-
-		hasInput := fn.Req.Input.Head != nil
-		hasPartitions := fn.Req.Partitions.Head != nil
-		hasReq := hasInput || hasPartitions
-
-		isInfer := fn.Spec.Typ == sdkfuncz.TypClientInfer
-
-		writeln(&b, "")
-		writeln(&b, "  /**")
-		if fn.Spec.Desc != nil {
-			writeln(&b, "   * %s", schemamold.DescName(fn.Spec.Desc))
-			writeln(&b, "   * ")
-			writeln(&b, "   * %s", schemamold.DescSummary(fn.Spec.Desc))
-			writeln(&b, "   * ")
-		}
-		if hasReq {
-			paramDesc := ""
-			if fn.Req.Input.Head != nil && fn.Req.Input.Head.GoTyp != "" {
-				paramDesc = fmt.Sprintf(" - [Go: %s]", fn.Req.Input.Head.GoTyp)
-			}
-			writeln(&b, "   * @param {%sReq} [req]%s", funcId, paramDesc)
-		}
-		if isInfer {
-			writeln(&b, "   * @param {(req: %sReq, results: %sOutput) => Promise<%sSelected>} [selectResults]", funcId, funcId, funcId)
-			writeln(&b, "   * @param {ServiceOptions} [opts]")
-			writeln(&b, "   * @returns {Promise<%sSelected>}", funcId)
-		} else {
-			returnDesc := ""
-			if fn.Resp.Output.Head != nil && fn.Resp.Output.Head.GoTyp != "" {
-				returnDesc = fmt.Sprintf(" - [Go: %s]", fn.Resp.Output.Head.GoTyp)
-			}
-			writeln(&b, "   * @param {ServiceOptions} [opts]")
-			writeln(&b, "   * @returns {Promise<%sOutput>}%s", funcId, returnDesc)
-		}
-		writeln(&b, "   */")
-
-		if isInfer {
-			writeln(&b, "  async %s(req, selectResults, opts) {", flatName)
-			writeln(&b, "    return this.%s.%s(req, selectResults, opts);", grpId, groupMethodName)
-			writeln(&b, "  }")
-		} else if hasReq {
-			writeln(&b, "  async %s(req, opts) {", flatName)
-			writeln(&b, "    return this.%s.%s(req, opts);", grpId, groupMethodName)
-			writeln(&b, "  }")
-		} else {
-			writeln(&b, "  async %s(opts) {", flatName)
-			writeln(&b, "    return this.%s.%s(opts);", grpId, groupMethodName)
-			writeln(&b, "  }")
-		}
-	}
-	writeln(&b, "}")
-	writeln(&b, "")
-
-	// Re-exports
-	writeln(&b, "export {")
-	for _, grpId := range groupIds {
-		className := GroupClassName(grpId)
-		samplesName := GroupSamplesName(grpId)
-		writeln(&b, "  %s, %s,", className, samplesName)
-	}
-	writeln(&b, "  _wrapCallable,")
-	writeln(&b, "};")
-	writeln(&b, "export default SdkFuncs;")
 
 	return b.String()
 }
