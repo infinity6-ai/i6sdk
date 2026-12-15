@@ -1,6 +1,7 @@
 package downloader_test
 
 import (
+	"database/sql"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -10,6 +11,7 @@ import (
 	"github.com/infinity6-ai/gox/commonz/urlz"
 	"github.com/infinity6-ai/i6sdk/sdkgo/downloader"
 	"github.com/stretchr/testify/require"
+	_ "modernc.org/sqlite"
 )
 
 func TestUnitDownloader(t *testing.T) {
@@ -118,5 +120,45 @@ func TestUnitDownloader(t *testing.T) {
 		content, err := os.ReadFile(path2)
 		require.NoError(t, err)
 		require.Equal(t, "second-data", string(content))
+	})
+
+	t.Run("Downloads SQLite bundle and automatically runs bootstrap named query before release", func(t *testing.T) {
+		dbPath := filepath.Join(t.TempDir(), "source.db")
+		sourceDb, err := sql.Open("sqlite", dbPath)
+		require.NoError(t, err)
+		_, err = sourceDb.Exec(`
+			CREATE TABLE items (id INTEGER PRIMARY KEY, val TEXT);
+			CREATE TABLE namedqueries (name TEXT PRIMARY KEY, query TEXT);
+			INSERT INTO namedqueries (name, query) VALUES ('bootstrap', 'CREATE INDEX idx_items_val ON items(val);');
+		`)
+		require.NoError(t, err)
+		require.NoError(t, sourceDb.Close())
+
+		dbBytes, err := os.ReadFile(dbPath)
+		require.NoError(t, err)
+
+		ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("ETag", `"sqlite-etag-1"`)
+			w.WriteHeader(http.StatusOK)
+			_, _ = w.Write(dbBytes)
+		}))
+		defer ts.Close()
+
+		dl, err := downloader.NewDownloader(fs, nil)
+		require.NoError(t, err)
+
+		downloadedPath, err := dl.Update(ctx, "sqlite-asset", ts.URL, 0)
+		require.NoError(t, err)
+		require.NotEmpty(t, downloadedPath)
+
+		// Verify the released SQLite file already has the index created
+		db, err := sql.Open("sqlite", downloadedPath)
+		require.NoError(t, err)
+		defer db.Close()
+
+		var indexName string
+		err = db.QueryRowContext(ctx, "SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'idx_items_val'").Scan(&indexName)
+		require.NoError(t, err)
+		require.Equal(t, "idx_items_val", indexName)
 	})
 }

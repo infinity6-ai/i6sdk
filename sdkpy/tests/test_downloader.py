@@ -1,0 +1,66 @@
+"""Unit tests for internal downloader and sqlite bootstrap."""
+
+import http.server
+import sqlite3
+import tempfile
+import threading
+from pathlib import Path
+import unittest
+
+from i6sdkpy.internal.downloader import Downloader
+from i6sdkpy.internal.fs import Fs
+from i6sdkpy.internal.sqlitez import Sqlitez
+
+
+class TestDownloader(unittest.TestCase):
+    def test_downloader_sqlite_bootstrap(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            source_db = Path(tmpdir) / "source.db"
+            conn = sqlite3.connect(str(source_db))
+            cur = conn.cursor()
+            cur.execute("CREATE TABLE products (sku TEXT PRIMARY KEY, title TEXT)")
+            cur.execute("INSERT INTO products VALUES ('sku-1', 'Shirt'), ('sku-2', 'Pants')")
+            cur.execute("CREATE TABLE namedqueries (name TEXT PRIMARY KEY, query TEXT)")
+            cur.execute(
+                "INSERT INTO namedqueries VALUES ('bootstrap', 'CREATE INDEX idx_products_title ON products(title);')"
+            )
+            conn.commit()
+            conn.close()
+
+            with open(source_db, "rb") as f:
+                db_bytes = f.read()
+
+            class SimpleHandler(http.server.BaseHTTPRequestHandler):
+                def do_GET(self) -> None:
+                    self.send_response(200)
+                    self.send_header("ETag", '"etag-sqlite-test"')
+                    self.send_header("Content-Length", str(len(db_bytes)))
+                    self.end_headers()
+                    self.wfile.write(db_bytes)
+
+                def log_message(self, format: str, *args: object) -> None:
+                    pass
+
+            httpd = http.server.HTTPServer(("127.0.0.1", 0), SimpleHandler)
+            port = httpd.server_port
+            server_thread = threading.Thread(target=httpd.handle_request, daemon=True)
+            server_thread.start()
+
+            cache_root = Path(tmpdir) / "cache"
+            dl = Downloader(Fs(cache_root))
+            try:
+                downloaded = dl.update("products-model", f"http://127.0.0.1:{port}/source.db")
+            finally:
+                httpd.server_close()
+
+            self.assertTrue(downloaded.is_file())
+
+            # Verify in read-only mode (matching inference usage) that index exists
+            with Sqlitez.open(downloaded) as client_conn:
+                rows = client_conn.query("SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'idx_products_title'")
+                self.assertEqual(len(rows), 1)
+                self.assertEqual(rows[0]["name"], "idx_products_title")
+
+
+if __name__ == "__main__":
+    unittest.main()
