@@ -12,12 +12,17 @@ import (
 
 // EventPartitions models partition filters for lake events matching Func.Req.
 type EventPartitions struct {
+	// StoreId is the identifier of the store where the event occurred.
 	StoreId string `json:"store_id" bigquery:"store_id"`
 }
 
 // EventParams models interaction parameters matching Func.Req.
 type EventParams struct {
+	// SessionId is the user browsing session identifier.
 	SessionId string  `json:"session_id,omitempty" bigquery:"session_id,nullable"`
+	// DisplayId is the optional showcase or display identifier where recommendations were presented.
+	DisplayId *string `json:"display_id,omitempty" bigquery:"display_id,nullable"`
+	// UserId is the optional identifier of the user who performed the action.
 	UserId    *string `json:"user_id,omitempty" bigquery:"user_id,nullable"`
 }
 
@@ -29,6 +34,7 @@ type EventParams struct {
 //   - DisplayId and UserId are optional.
 //   - Dataset and IngestedAt are read-only fields populated by the system during ingestion.
 type Event struct {
+	// UnimplementedTableData can be embedded to satisfy the TableData interface.
 	tabledataz.UnimplementedTableData `json:"-"`
 	// ID is the unique identifier for the event.
 	ID string `json:"id" bigquery:"id"`
@@ -48,7 +54,7 @@ type Event struct {
 	SessionId string `json:"session_id,omitempty" bigquery:"session_id,nullable"`
 	// DisplayId is the optional showcase or display identifier where recommendations were presented.
 	//
-	// Deprecated: DisplayId is deprecated.
+	// Deprecated: Use Params.DisplayId instead.
 	DisplayId *string `json:"display_id,omitempty" bigquery:"display_id,nullable"`
 	// UserId is the optional identifier of the user who performed the action.
 	//
