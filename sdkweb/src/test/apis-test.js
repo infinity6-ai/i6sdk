@@ -114,7 +114,7 @@
             assert.strictEqual(getHeader("Authorization"), "Bearer mock-ds-token-abc")
         })
 
-        QUnit.test("apis and funcs samples provide empty request templates", async function (assert) {
+        QUnit.test("apis and relevance samples provide empty request templates", async function (assert) {
             const sdk = new Sdk()
 
             // 1. Property access: sdk.apis.samples.<endpoint>()
@@ -127,8 +127,8 @@
             // 2. Method access: sdk.apis().samples.<endpoint>()
             assert.deepEqual(sdk.apis().samples.datasetCustomerPortalCreate(), portalSample)
 
-            // 3. Funcs property access: sdk.funcs.samples.<func>()
-            const fbtSample = sdk.funcs.samples.relevanceFashionFbtV1()
+            // 3. Relevance property access: sdk.relevance.samples.<func>()
+            const fbtSample = sdk.relevance.samples.fashionFbtV1()
             assert.deepEqual(fbtSample, {
                 input: {
                     dataset: "",
@@ -142,11 +142,11 @@
                 partitions: { store_id: "", version: "" }
             })
 
-            // 4. Funcs method access: sdk.funcs().samples.<func>()
-            assert.deepEqual(sdk.funcs().samples.relevanceFashionFbtV1(), fbtSample)
+            // 4. Relevance method access: sdk.relevance.samples().<func>()
+            assert.deepEqual(sdk.relevance.samples().fashionFbtV1(), fbtSample)
         })
 
-        QUnit.test("grouped apis and funcs provide clean method names and dual syntax", async function (assert) {
+        QUnit.test("grouped apis and relevance provide clean method names and dual syntax", async function (assert) {
             const sdk = new Sdk()
 
             // 1. Groups exist on sdk.apis via both method and property
@@ -166,16 +166,11 @@
             assert.strictEqual(typeof sdk.apis.tf.modelPredict, "function")
             assert.strictEqual(typeof sdk.apis.dummy.sampleFraction, "function")
 
-            // 3. Relevance group on sdk.funcs
-            assert.ok(sdk.funcs().relevance())
-            assert.strictEqual(sdk.funcs().relevance().fashionFbtV1, sdk.funcs.relevance.fashionFbtV1)
-            assert.strictEqual(typeof sdk.funcs.relevance.fashionFbtV1, "function")
-            assert.strictEqual(typeof sdk.funcs.relevance.fashionDashFunnelV1, "function")
-
-            // 4. Direct root client domain group (sdk.relevance)
+            // 3. Direct root client domain group (sdk.relevance)
             assert.ok(sdk.relevance)
-            assert.strictEqual(sdk.relevance.fashionFbtV1, sdk.funcs.relevance.fashionFbtV1)
-            assert.strictEqual(sdk.relevance.fashionDashFunnelV1, sdk.funcs.relevance.fashionDashFunnelV1)
+            assert.strictEqual(typeof sdk.relevance.fashionFbtV1, "function")
+            assert.strictEqual(typeof sdk.relevance.fashionDashFunnelV1, "function")
+            assert.strictEqual(sdk.funcs, undefined, "sdk.funcs is removed")
         })
 
         QUnit.test("grouped samples provide clean method names and dual syntax", async function (assert) {
@@ -190,7 +185,7 @@
             assert.deepEqual(sdk.apis().dataset().samples.customerPortalCreate(), portalSample)
 
             // 2. Grouped Func samples via property and method
-            const fbtSample = sdk.funcs.relevance.samples.fashionFbtV1()
+            const fbtSample = sdk.relevance.samples.fashionFbtV1()
             assert.deepEqual(fbtSample, {
                 input: {
                     dataset: "",
@@ -203,13 +198,13 @@
                 },
                 partitions: { store_id: "", version: "" }
             })
-            assert.deepEqual(sdk.funcs().relevance().samples.fashionFbtV1(), fbtSample)
+            assert.deepEqual(sdk.relevance.samples().fashionFbtV1(), fbtSample)
         })
 
         QUnit.test("fashionDashAttachedRevenueV1 passes input as params to dash.query", async function (assert) {
             const sdk = new Sdk()
             let capturedOpts = null
-            sdk._service.dash = () => ({
+            sdk._service._dash = () => ({
                 query: async (opts) => {
                     capturedOpts = opts
                     return { rows: [] }
@@ -229,7 +224,7 @@
                 }
             }
 
-            const res = await sdk.funcs().relevance().fashionDashAttachedRevenueV1(req)
+            const res = await sdk.relevance.fashionDashAttachedRevenueV1(req)
             assert.deepEqual(res, { rows: [] })
             assert.ok(capturedOpts, "dash.query was called")
             assert.strictEqual(capturedOpts.dataset, "fashion_ds")
@@ -246,7 +241,7 @@
 
             let capturedRunOpts = null
             let capturedSelectOpts = null
-            sdk._service.infer = () => ({
+            sdk._service._infer = () => ({
                 run: async (opts) => {
                     capturedRunOpts = opts
                     return { rec_id: "rec_123", rating: 0.9, skus: [] }
@@ -269,7 +264,7 @@
                 }
             }
 
-            const res = await sdk.funcs().relevance().fashionFbtV1(req)
+            const res = await sdk.relevance.fashionFbtV1(req)
             assert.deepEqual(res, { enriched: [], selected: [] })
             assert.ok(capturedRunOpts, "infer.run called")
             assert.strictEqual(capturedRunOpts.eventApi, "ingestStreamRelevanceFashionEvent")

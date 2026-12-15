@@ -1,7 +1,6 @@
 ((QUnit) => {
 
     const EXPECTED_API_GROUPS = ["dataset", "dummy", "ingest", "pipe", "samples", "tf", "user"];
-    const EXPECTED_FUNC_GROUPS = ["auth", "dash", "infer", "ingest", "relevance", "samples", "tokens"];
 
     const EXPECTED_DATASET_METHODS = [
         "customerPortalCreate", "datasetsList", "domainGet", "modelGet",
@@ -35,10 +34,6 @@
         "tokenCheck"
     ];
 
-    const EXPECTED_AUTH_FUNCS = ["meV1", "signInV1", "signOutV1", "signUpV1"];
-    const EXPECTED_DASH_FUNCS = ["queryV1"];
-    const EXPECTED_INFER_FUNCS = ["metadataV1", "runV1"];
-    const EXPECTED_INGEST_FUNCS = ["uploadV1"];
     const EXPECTED_RELEVANCE_FUNCS = [
         "fashionDashAttachedRevenueV1", "fashionDashCoverageV1",
         "fashionDashDisplayMetricsStatusV1", "fashionDashFunnelV1",
@@ -46,7 +41,6 @@
         "fashionDashImpactedMetricsBySkuV1", "fashionDashListShowcaseCategoriesV1",
         "fashionFbtV1"
     ];
-    const EXPECTED_TOKENS_FUNCS = ["accessV1", "ingestV1", "registerV1"];
 
     QUnit.module("i6sdkweb Surface Baseline & Parity Freeze", function (hooks) {
 
@@ -66,7 +60,11 @@
 
         const mockFetch = (responseBody = { ok: true }, status = 200) => {
             globalThis.fetch = async (url, init) => {
-                lastRequest = { url: url.toString(), init };
+                const urlStr = url ? url.toString() : "";
+                if (urlStr.endsWith(".js") || urlStr.includes("/src/")) {
+                    return realFetch(url, init);
+                }
+                lastRequest = { url: urlStr, init };
                 return new Response(JSON.stringify(responseBody), {
                     status,
                     headers: { "content-type": "application/json" },
@@ -117,15 +115,11 @@
             }
         });
 
-        QUnit.test("SdkFuncs service container exposes expected groups", function (assert) {
+        QUnit.test("Sdk exposes relevance domain workflows directly", function (assert) {
             const sdk = createTestSdk();
-            const funcs = sdk.funcs();
-
-            for (const grp of EXPECTED_FUNC_GROUPS) {
-                assert.ok(funcs[grp], `sdk.funcs().${grp} exists`);
-                assert.strictEqual(typeof funcs[grp], "function", `sdk.funcs().${grp} is callable`);
-                assert.ok(sdk.funcs[grp], `sdk.funcs.${grp} exists as property`);
-            }
+            assert.ok(sdk.relevance, "sdk.relevance exists");
+            assert.strictEqual(typeof sdk.relevance, "function", "sdk.relevance is callable");
+            assert.strictEqual(sdk.funcs, undefined, "sdk.funcs is removed");
         });
 
         QUnit.test("Apis groups contain exact canonical methods", function (assert) {
@@ -146,22 +140,13 @@
             checkGroup("user", EXPECTED_USER_METHODS);
         });
 
-        QUnit.test("SdkFuncs groups contain exact canonical methods", function (assert) {
+        QUnit.test("Relevance domain workflows contain exact canonical methods", function (assert) {
             const sdk = createTestSdk();
-
-            const checkGroup = (grpName, expectedMethods) => {
-                const grp = sdk.funcs()[grpName]();
-                const proto = Object.getPrototypeOf(grp);
-                const actual = Object.getOwnPropertyNames(proto).filter(m => m !== "constructor").sort();
-                assert.deepEqual(actual, [...expectedMethods].sort(), `Funcs group ${grpName} methods match canonical inventory`);
-            };
-
-            checkGroup("auth", EXPECTED_AUTH_FUNCS);
-            checkGroup("dash", EXPECTED_DASH_FUNCS);
-            checkGroup("infer", EXPECTED_INFER_FUNCS);
-            checkGroup("ingest", EXPECTED_INGEST_FUNCS);
-            checkGroup("relevance", EXPECTED_RELEVANCE_FUNCS);
-            checkGroup("tokens", EXPECTED_TOKENS_FUNCS);
+            const grp = sdk.relevance();
+            const proto = Object.getPrototypeOf(grp);
+            const actual = Object.getOwnPropertyNames(proto).filter(m => m !== "constructor").sort();
+            assert.deepEqual(actual, [...EXPECTED_RELEVANCE_FUNCS].sort(), "Relevance methods match canonical inventory");
+            assert.strictEqual(sdk.funcs, undefined, "sdk.funcs is removed");
         });
 
         QUnit.test("_wrapCallable enables 4-way dual syntax for API groups", function (assert) {
@@ -191,47 +176,28 @@
             }
         });
 
-        QUnit.test("_wrapCallable enables 4-way dual syntax for Funcs groups", function (assert) {
+        QUnit.test("Relevance domain workflows support dual syntax", function (assert) {
             const sdk = createTestSdk();
 
-            const groups = ["auth", "dash", "infer", "ingest", "relevance", "tokens"];
-            for (const grp of groups) {
-                const funcsInst = sdk.funcs();
-                const instance = funcsInst[grp]();
-                assert.ok(instance, `funcs().${grp}() returned instance`);
-
-                // On the same SdkFuncs instance, callable returns the instance itself
-                assert.strictEqual(funcsInst[grp](), instance, `funcsInst.${grp}() returns exact instance`);
-
-                // 4-way syntax can all invoke methods:
-                // 1. sdk.funcs().<grp>().<method>
-                // 2. sdk.funcs().<grp>.<method>
-                // 3. sdk.funcs.<grp>().<method>
-                // 4. sdk.funcs.<grp>.<method>
-                const firstMethod = Object.getOwnPropertyNames(Object.getPrototypeOf(instance)).find(m => m !== "constructor");
-                if (firstMethod) {
-                    assert.strictEqual(typeof sdk.funcs()[grp]()[firstMethod], "function", `1. sdk.funcs().${grp}().${firstMethod}`);
-                    assert.strictEqual(typeof sdk.funcs()[grp][firstMethod], "function", `2. sdk.funcs().${grp}.${firstMethod}`);
-                    assert.strictEqual(typeof sdk.funcs[grp]()[firstMethod], "function", `3. sdk.funcs.${grp}().${firstMethod}`);
-                    assert.strictEqual(typeof sdk.funcs[grp][firstMethod], "function", `4. sdk.funcs.${grp}.${firstMethod}`);
-                }
-            }
+            const rel = sdk.relevance;
+            assert.ok(rel, "sdk.relevance exists");
+            assert.strictEqual(typeof rel.fashionFbtV1, "function", "sdk.relevance.fashionFbtV1 is callable");
+            assert.strictEqual(typeof sdk.relevance().fashionFbtV1, "function", "sdk.relevance().fashionFbtV1 is callable");
+            assert.strictEqual(sdk.relevance().fashionFbtV1, rel.fashionFbtV1, "both access methods share function");
         });
 
-        QUnit.test("_wrapCallable preserves samples dual syntax across apis and funcs", function (assert) {
+        QUnit.test("_wrapCallable preserves samples dual syntax across apis and relevance", function (assert) {
             const sdk = createTestSdk();
 
             // 1. Root samples
             assert.strictEqual(typeof sdk.apis.samples, "function");
             assert.strictEqual(typeof sdk.apis().samples, "function");
-            assert.strictEqual(typeof sdk.funcs.samples, "function");
-            assert.strictEqual(typeof sdk.funcs().samples, "function");
 
             // 2. Group samples
             assert.strictEqual(typeof sdk.apis.dataset.samples.customerPortalCreate, "function");
             assert.strictEqual(typeof sdk.apis().dataset().samples.customerPortalCreate, "function");
-            assert.strictEqual(typeof sdk.funcs.relevance.samples.fashionFbtV1, "function");
-            assert.strictEqual(typeof sdk.funcs().relevance().samples.fashionFbtV1, "function");
+            assert.strictEqual(typeof sdk.relevance.samples.fashionFbtV1, "function");
+            assert.strictEqual(typeof sdk.relevance().samples().fashionFbtV1, "function");
 
             const sample1 = sdk.apis.dataset.samples.customerPortalCreate();
             const sample2 = sdk.apis().dataset().samples.customerPortalCreate();
@@ -320,17 +286,16 @@
             assert.strictEqual(capturedOpts.url, "https://decsuite.test/api/ds/dataset/modular-ds/portal");
         });
 
-        QUnit.test("Direct import from sdkapis/sdkfuncs/index.js conforms to SdkFuncs surface and callable contracts", async function (assert) {
-            const { SdkFuncs, FuncSamples, RelevanceFuncs } = await import("../main/sdkapis/sdkfuncs/index.js");
+        QUnit.test("Direct import from sdkapis/sdkfuncs/index.js conforms to RelevanceFuncs surface and callable contracts", async function (assert) {
+            const { RelevanceFuncs, RelevanceFuncSamples } = await import("../main/sdkapis/sdkfuncs/index.js");
 
-            assert.strictEqual(typeof SdkFuncs, "function", "SdkFuncs class exported");
-            assert.strictEqual(typeof FuncSamples, "function", "FuncSamples class exported");
             assert.strictEqual(typeof RelevanceFuncs, "function", "RelevanceFuncs class exported");
+            assert.strictEqual(typeof RelevanceFuncSamples, "function", "RelevanceFuncSamples class exported");
 
             let capturedRun = null;
             let capturedSelect = null;
             const mockServices = {
-                infer: () => ({
+                _infer: () => ({
                     run: async (opts) => {
                         capturedRun = opts;
                         return { rec_id: "rec-123", results: [] };
@@ -342,27 +307,14 @@
                 })
             };
 
-            const funcs = new SdkFuncs(mockServices);
+            const relevance = new RelevanceFuncs(mockServices);
 
-            // Test 1: callable dual syntax on modular group
-            assert.strictEqual(typeof funcs.relevance, "function", "funcs.relevance is callable");
-            assert.strictEqual(typeof funcs.relevance.fashionFbtV1, "function", "property access works");
-            assert.strictEqual(typeof funcs.relevance().fashionFbtV1, "function", "invocation access works");
+            // Test execution via method
+            assert.strictEqual(typeof relevance.fashionFbtV1, "function", "property access works");
 
-            // Test 2: execution via property, callable, and flat delegation
-            await funcs.relevance.fashionFbtV1({ input: { dataset: "modular-ds" } });
+            await relevance.fashionFbtV1({ input: { dataset: "modular-ds" } });
             assert.strictEqual(capturedRun.dataset, "modular-ds");
             assert.strictEqual(capturedSelect.recId, "rec-123");
-
-            capturedRun = null;
-            capturedSelect = null;
-            await funcs.relevance().fashionFbtV1({ input: { dataset: "modular-ds" } });
-            assert.strictEqual(capturedRun.dataset, "modular-ds");
-
-            capturedRun = null;
-            capturedSelect = null;
-            await funcs.relevanceFashionFbtV1({ input: { dataset: "modular-ds" } });
-            assert.strictEqual(capturedRun.dataset, "modular-ds");
         });
 
     });

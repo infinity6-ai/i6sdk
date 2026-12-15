@@ -70,25 +70,31 @@ graph TD
 
 ---
 
-## Two-Pillar Grand Unified Architecture
+## The Single-Path SDK Architecture ("One Operation, One Path")
 
-The SDK ecosystem is organized around two complementary, fully symmetric architectural pillars:
+The SDK ecosystem (`sdkgo`, `sdkpy`, `sdkweb`) is organized around a clean 4-tier taxonomy:
 
-1. **`Apis()` — Stateless HTTP RPC Transport**:
-   Direct, type-safe access to Infinity6 platform backend microservices (`User`, `Dataset`, `Ingest`, `Pipe`, `Tf`).
-   - Go: `sdk.Apis().User().AuthMe(...)`
-   - Python: `sdk.apis.user.auth_me(...)`
-   - Web/JS: `sdk.apis.user.authMe(...)`
+1. **Tier 1: Domain Workflows (`relevance`, etc.)**:
+   Business workflows combining local SQLite analytics and machine learning recommendation pipelines:
+   - Go: Typed `&pkg.Func{}` executed via `cli.Dash().Execute(ctx, fn)` or `cli.Infer().Execute(ctx, inferFn)`
+   - Python: `client.relevance.fashion_dash_funnel_v1(...)` and `client.relevance.fashion_fbt_v1(...)`
+   - Web/JS: `client.relevance.fashionDashFunnelV1(...)` and `client.relevance.fashionFbtV1(...)`
+
+2. **Tier 2: Platform Services (`ingest`, `auth`, `tokens`)**:
+   Core platform capabilities that operate as first-class client services without "func" wrappers:
+   - **`Ingest`**: High-throughput parallel multipart chunked lake streaming (`cli.Ingest().Upload(...)`, `client.ingest.upload(...)`).
+   - **`Auth`**: PKCE OAuth2 authentication, device code flows, login, and session revocation (`client.auth`).
+   - **`Tokens`**: Background token persistence, automatic silent renewal, and attenuation (`client.tokens`).
+
+3. **Tier 3: REST APIs (`apis`)**:
+   Direct, type-safe RPC access to Infinity6 platform backend microservices (`User`, `Dataset`, `Ingest`, `Pipe`, `Tf`).
+   - Go: `cli.Do(ctx, &api)`
+   - Python: `client.apis.<service>.<endpoint>(...)`
+   - Web/JS: `client.apis.<service>.<endpoint>(...)`
    - CLI: `i6 apis user call auth-me`
 
-2. **`Funcs()` — Universal Stateful Capability Engine**:
-   Introspectable, portable execution contracts combining local caching, SQLite storage, cryptography, and server orchestration:
-   - **`Infer`**: Generic model scoring pipeline and tensor metadata inspection (`sdk.Funcs().Infer().Run(...)`, `Metadata(...)`).
-   - **`Dash`**: Analytical queries against local SQLite dashboard bundles (`sdk.Funcs().Dash().Query(...)`).
-   - **`Ingest`**: Parallel multi-stream file and record streaming into the lake (`sdk.Funcs().Ingest().Upload(...)`).
-   - **`Tokens`**: Silent background token refresh, caching, and attenuation (`sdk.Funcs().Tokens().Access(...)`, `Ingest(...)`).
-   - **`Auth`**: PKCE OAuth2 authentication, signup, session revocation, and profile metadata (`sdk.Funcs().Auth().SignIn(...)`, `SignOut(...)`, `Me(...)`).
-   - **`Relevance`**: Specialized retail recommendation pipelines and dashboard funnels (`sdk.Funcs().Relevance().FashionFbtV1(...)`).
+4. **Tier 4: Internal Execution Engines**:
+   Low-level execution engines (`_dash`, `_infer`, `_invoker`, `_fs`, `_downloader`) are privatized inside the client, keeping public surfaces clean while Go retains `Run(...)` for dynamic CLI execution (`i6 dash query`, `i6 infer run`).
 
 Every function across all groups is introspectable with zero-codegen in the CLI (`i6 funcs list`, `describe`, `sample`, `call`), as well as via the hierarchical `i6 beta` interface:
 

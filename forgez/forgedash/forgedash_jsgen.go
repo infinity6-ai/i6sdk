@@ -56,7 +56,7 @@ func WriteCallBodyJs(b *strings.Builder, fn *forgesdkfunc.SdkFunc, servicesVar, 
 	if fn.Spec.Id == "dash-query" {
 		dashLiteral = fmt.Sprintf("req?.input?.dash_name || %q", fn.Spec.Id)
 	}
-	writeln(b, "%sconst dash = %s.dash();", indentStr, servicesVar)
+	writeln(b, "%sconst dash = %s._dash();", indentStr, servicesVar)
 	writeln(b, "%sreturn await dash.query({", indentStr)
 	writeln(b, "%s  dataset: req?.input?.dataset,", indentStr)
 	writeln(b, "%s  dashName: %s,", indentStr, dashLiteral)

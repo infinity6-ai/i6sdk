@@ -165,7 +165,7 @@ func WriteEndpointFile(ctx context.Context, api *apispecz.Api) string {
 		writeln(&b, "export async function call(services, opts) {")
 	}
 
-	writeln(&b, "  const invoker = typeof services.invoker === \"function\" ? services.invoker() : services;")
+	writeln(&b, "  const invoker = typeof services._invoker === \"function\" ? services._invoker() : (typeof services.invoker === \"function\" ? services.invoker() : services);")
 	writeln(&b, "  const config = typeof services.config === \"function\" ? services.config() : (services._services ? services._services.config() : {});")
 	if hasReq {
 		writeln(&b, "  const request = req || {};")

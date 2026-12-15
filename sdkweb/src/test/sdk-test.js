@@ -26,16 +26,21 @@
             const sdk = new Sdk(defaultConfig())
             assert.ok(sdk, "Sdk instance created")
 
-            // Core runtime engine capability groups
-            assert.ok(typeof sdk.infer === 'function', "sdk.infer is callable")
-            assert.ok(typeof sdk.dash === 'function', "sdk.dash is callable")
+            // Internal runtime engine clients (private)
+            assert.ok(typeof sdk._infer === 'function', "sdk._infer is callable")
+            assert.ok(typeof sdk._dash === 'function', "sdk._dash is callable")
+            assert.ok(typeof sdk._invoker === 'function', "sdk._invoker is callable")
+            assert.ok(sdk._infer(), "sdk._infer() returns infer client")
+            assert.ok(sdk._dash(), "sdk._dash() returns dash client")
+            assert.ok(sdk._invoker(), "sdk._invoker() returns invoker client")
+
+            // Public platform services
             assert.ok(typeof sdk.ingest === 'function', "sdk.ingest is callable")
             assert.ok(typeof sdk.tokens === 'function', "sdk.tokens is callable")
-
-            assert.ok(sdk.infer(), "sdk.infer() returns infer client")
-            assert.ok(sdk.dash(), "sdk.dash() returns dash client")
+            assert.ok(typeof sdk.auth === 'function', "sdk.auth is callable")
             assert.ok(sdk.ingest(), "sdk.ingest() returns ingest client")
             assert.ok(sdk.tokens(), "sdk.tokens() returns tokens client")
+            assert.ok(sdk.auth(), "sdk.auth() returns auth client")
 
             // Raw APIs escape hatch
             assert.ok(sdk.apis, "sdk.apis is available")
@@ -46,7 +51,7 @@
             assert.ok(sdk.apis.tf, "sdk.apis.tf is available")
 
             // Product workflows (relevance)
-            assert.ok(sdk.funcs, "sdk.funcs is available")
+            assert.strictEqual(sdk.funcs, undefined, "sdk.funcs is removed")
             assert.ok(sdk.relevance, "sdk.relevance is available directly on Sdk")
             assert.ok(typeof sdk.relevance.fashionFbtV1 === 'function', "fashionFbtV1 is callable")
             assert.ok(typeof sdk.relevance.fashionDashFunnelV1 === 'function', "fashionDashFunnelV1 is callable")

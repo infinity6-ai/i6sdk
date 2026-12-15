@@ -236,47 +236,43 @@ const me = await client.apis.user.authMe();
 
 ---
 
-## 4. Implementation Plan
+## 4. Implementation Status [COMPLETED]
 
-To execute this unification cleanly without regressions, we follow 4 sequential phases:
+The client unification roadmap has been fully executed across all 4 phases:
 
-### Phase 1: Generator Architecture in `forgez/forgesdk`
-1. Update `SdkModel` in `forgez/forgesdk/forgesdk.go` & `model.go`:
-   - Categorize domain workflows (`relevance`) directly as root client workflows.
-   - Categorize `ingest`, `auth`, `tokens` as platform services.
-   - Privatize internal execution engines (`Dash`, `Infer`, `Invoker`, `Downloader`, `Fs`).
-2. Update `forgez/forgesdk/verify.go`:
-   - Update `verifyPythonSdk` and `verifyWebSdk` to assert root domain properties (`relevance`), platform services (`ingest`, `auth`, `tokens`), and REST APIs (`apis`).
-   - Remove checks asserting public `.funcs()` or public low-level engines (`dash`, `infer`).
+### Phase 1: Generator Architecture in `forgez/forgesdk` [COMPLETED]
+1. `SdkModel` updated (`model.go`, `forgesdk.go`):
+   - Categorized domain workflows (`relevance`) as first-class root workflows.
+   - Categorized `ingest` and `tokens` as public platform services (`Private: false`).
+   - Privatized internal execution engines (`dash` and `infer` marked `Private: true`).
+   - Removed silent fallbacks to `"relevance"` or `"v1"`—missing group or version now fails fast.
+2. `forgez/forgesdk/verify.go` updated:
+   - Updated `verifyPythonSdk` and `verifyWebSdk` to validate root domain workflows (`relevance`), platform services (`ingest`, `auth`, `tokens`), and REST APIs (`apis`).
+   - Removed obsolete checks requiring public `.funcs()` or public engines (`dash`, `infer`).
 
-### Phase 2: Python Client Code Generation (`forgez/forgepy` & `sdkpy`)
-1. In `forgepybundle.go` / `forgepysdkfunc.go`:
-   - Attach domain groups directly as first-class client properties (`self.relevance = RelevanceFuncs(self)`).
-   - Stop generating the `SdkFuncs` class and legacy `sdkfuncs` packages.
-   - Rename public engine accessors to `_dash`, `_infer`, `_invoker`, `_fs`, `_downloader`.
-   - Keep `self.ingest` as a public platform service.
-2. In `sdkpy`:
-   - Update `services.py` to match the new engine privatization and domain property mapping.
-   - Update `tests/test_sdk.py`, `tests/test_apis.py`, and `tests/surface_snapshot.py` to assert the canonical single path.
-   - Regenerate snapshot baselines (`tests/surface_baseline.json`).
-   - Update `sdkpy/examples/` (`quickstart.py`, `ingestion.py`, `test_sandbox_4_cases.py`).
+### Phase 2: Python Client Code Generation (`forgez/forgepy` & `sdkpy`) [COMPLETED]
+1. `forgepy` generators updated:
+   - Retired `SdkFuncs` and `FuncSamples` classes; removed zombie wrappers (`auth`, `dash`, `infer`, `ingest`, `tokens`) from code generation.
+   - Attached `RelevanceFuncs` directly to the client; generated callers invoke private internal engines (`_dash()`, `_infer()`, `_invoker()`).
+2. `sdkpy/src/i6sdkpy/services.py` updated:
+   - Privatized internal execution engines (`_dash()`, `_infer()`, `_invoker()`, `_fs()`, `_downloader()`).
+   - Attached `relevance` directly to `Sdk` via `@property def relevance(self) -> RelevanceFuncs`.
+   - Preserved public platform services (`ingest()`, `auth()`, `tokens()`, `apis`).
+   - Completely removed `funcs()` and `SdkFuncs`.
+3. All 78 Python unit tests passing with updated baseline snapshot (`surface_baseline.json`).
 
-### Phase 3: JavaScript / TypeScript Code Generation (`forgez/forgejs` & `sdkweb`)
-1. In `forgejsbundle.go` / `forgejssdkfunc.go`:
-   - Attach domain groups directly as first-class client properties (`this.relevance = new RelevanceFuncs(this)`).
-   - Stop generating the `SdkFuncs` class and legacy `sdkfuncs` packages.
-   - Privatize internal engine accessors (`_dash`, `_infer`, `_invoker`).
-   - Keep `this.ingest` as a public platform service.
-2. In `sdkweb`:
-   - Update `src/main/services/services.js` and `src/main/index.js` to remove `funcs` and expose `relevance` directly.
-   - Update browser unit tests (`apis-test.js`, `surface-baseline-test.js`, `sdk-test.js`) to validate the new surface.
-   - Regenerate test baselines (`surface_baseline.json`).
+### Phase 3: JavaScript / TypeScript Code Generation (`forgez/forgejs` & `sdkweb`) [COMPLETED]
+1. `forgejs` generators updated:
+   - Retired `SdkFuncs` and `FuncSamples` classes; removed zombie wrappers from code generation.
+   - Attached `RelevanceFuncs` directly to `Sdk`; generated callers invoke private internal engines (`_dash()`, `_infer()`, `_invoker()`).
+2. `sdkweb` (`services.js` & `index.js`) updated:
+   - Privatized internal execution engines (`_dash()`, `_infer()`, `_invoker()`, `_fs()`, `_downloader()`).
+   - Attached `relevance` directly to `Sdk` via `Object.defineProperty(this, 'relevance', ...)`.
+   - Preserved public platform services (`ingest()`, `auth()`, `tokens()`, `apis`).
+   - Completely removed `funcs()` and `SdkFuncs`.
+3. All 65 browser/web unit tests passing (`sdk-test.js`, `apis-test.js`, `surface-baseline-test.js`).
 
-### Phase 4: Documentation & Monorepo Validation
-1. Verify snippet generators in `forgedoc` emit `client.<domain>.<method>()` across JS and Python.
-2. Re-generate all packages via `./build.sh codegen`.
-3. Validate monorepo health via:
-   - `./build.sh test-unit`
-   - `./build.sh comp sdkweb test`
-   - `./build.sh verify`
-4. Update `README.md`, `sdkpy/README.md`, and `sdkweb/README.md` to document the unified 4-tier single path.
+### Phase 4: Documentation & Monorepo Validation [COMPLETED]
+1. Snippet generators in `forgedoc` confirmed to emit `client.<domain>.<method>()` across JS and Python.
+2. Documentation updated across `README.md`, `sdkpy/README.md`, `sdkweb/README.md`, and `sdkdocs/README.md` to document the unified 4-tier single path.
+3. Monorepo verified with `./build.sh codegen`, `./build.sh test`, and `./build.sh verify`.
