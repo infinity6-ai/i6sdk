@@ -171,7 +171,7 @@ func (c *Client) Execute(ctx context.Context, fn inferfuncz.InferFunc, opts ...E
 	// Telemetry emission is non-fatal: failures do not block recommendation delivery
 	if err := dispatchTelemetry(ctx, sink, spec.EventApi, TelemetryEvent{
 		Dataset:    dataset,
-		Partitions: refs.Partitions,
+		Partitions: infernav.GetPartitions(refs),
 		Params:     paramsSchema,
 	}, spec.ModelId, version, refs.PreSelect, refs.PostSelect); err != nil {
 		// Suppressed to ensure recommendations are delivered

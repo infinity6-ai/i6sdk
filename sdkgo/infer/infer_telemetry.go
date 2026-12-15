@@ -6,11 +6,10 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/infinity6-ai/gox/schemaz/schemaz"
 )
 
 // dispatchTelemetry sends both PreSelect and PostSelect telemetry events via the configured sink.
-func dispatchTelemetry(ctx context.Context, sink EventSink, eventApi string, baseEvt TelemetryEvent, modelId, modelVersion string, preSelect, postSelect *schemaz.Schema) error {
+func dispatchTelemetry(ctx context.Context, sink EventSink, eventApi string, baseEvt TelemetryEvent, modelId, modelVersion string, preSelect, postSelect any) error {
 	if sink == nil || eventApi == "" || eventApi == "none" {
 		return nil
 	}

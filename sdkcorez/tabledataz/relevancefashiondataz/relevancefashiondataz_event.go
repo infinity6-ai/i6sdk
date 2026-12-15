@@ -19,7 +19,7 @@ type EventPartitions struct {
 // EventParams models interaction parameters matching Func.Req.
 type EventParams struct {
 	// SessionId is the user browsing session identifier.
-	SessionId string  `json:"session_id,omitempty" bigquery:"session_id,nullable"`
+	SessionId *string `json:"session_id,omitempty" bigquery:"session_id,nullable"`
 	// DisplayId is the optional showcase or display identifier where recommendations were presented.
 	DisplayId *string `json:"display_id,omitempty" bigquery:"display_id,nullable"`
 	// UserId is the optional identifier of the user who performed the action.
@@ -29,9 +29,9 @@ type EventParams struct {
 // Event represents an interaction event in the Relevance Fashion domain.
 //
 // Validation rules:
-//   - ID, StoreId, SessionId, and CreatedAt are required.
+//   - ID and CreatedAt are required.
 //   - Exactly one event payload (Click, AddToCart, RemoveFromCart, Search, Purchase, Recraw, Recshow, InferPreSelect, InferPostSelect) must be set.
-//   - DisplayId and UserId are optional.
+//   - StoreId, SessionId, DisplayId, and UserId are optional.
 //   - Dataset and IngestedAt are read-only fields populated by the system during ingestion.
 type Event struct {
 	// UnimplementedTableData can be embedded to satisfy the TableData interface.
@@ -47,11 +47,11 @@ type Event struct {
 	// StoreId is the identifier of the store where the event occurred.
 	//
 	// Deprecated: Use Partitions.StoreId instead.
-	StoreId string `json:"store_id,omitempty" bigquery:"store_id,nullable"`
+	StoreId *string `json:"store_id,omitempty" bigquery:"store_id,nullable"`
 	// SessionId is the user browsing session identifier.
 	//
 	// Deprecated: Use Params.SessionId instead.
-	SessionId string `json:"session_id,omitempty" bigquery:"session_id,nullable"`
+	SessionId *string `json:"session_id,omitempty" bigquery:"session_id,nullable"`
 	// DisplayId is the optional showcase or display identifier where recommendations were presented.
 	//
 	// Deprecated: Use Params.DisplayId instead.
@@ -92,22 +92,6 @@ type Event struct {
 func (e *Event) Validate() error {
 	if err := validation.StrNotEmpty(e.ID, "id is required"); err != nil {
 		return fmt.Errorf("failed to validate id: %w", err)
-	}
-
-	storeId := e.StoreId
-	if storeId == "" && e.Partitions != nil {
-		storeId = e.Partitions.StoreId
-	}
-	if err := validation.StrNotEmpty(storeId, "store_id is required"); err != nil {
-		return fmt.Errorf("failed to validate store_id: %w", err)
-	}
-
-	sessionId := e.SessionId
-	if sessionId == "" && e.Params != nil {
-		sessionId = e.Params.SessionId
-	}
-	if err := validation.StrNotEmpty(sessionId, "session_id is required"); err != nil {
-		return fmt.Errorf("failed to validate session_id: %w", err)
 	}
 
 	if err := validation.False(e.CreatedAt.IsZero(), "created_at is required"); err != nil {

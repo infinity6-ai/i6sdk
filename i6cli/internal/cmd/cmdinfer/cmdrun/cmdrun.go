@@ -119,7 +119,7 @@ func New(ctx context.Context) *cobra.Command {
 			eventApi := eventApiFlag
 			if eventApi == "" {
 				if modelName == "relevance-fashion-fbt" {
-					eventApi = "IngestStreamRelevanceFashionEvent"
+					eventApi = "ingest-stream-relevance-fashion-event"
 				} else {
 					eventApi = "none"
 				}

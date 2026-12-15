@@ -6,7 +6,6 @@ import (
 	"fmt"
 
 	"github.com/infinity6-ai/gox/commonz/jsonz"
-	"github.com/infinity6-ai/gox/schemaz/schemaz"
 )
 
 // DBProvider resolves and opens a SQLite database connection for a specific model partition.
@@ -41,19 +40,19 @@ type TelemetryModel struct {
 
 // TelemetryInfer wraps the model identity and the concrete inference payload.
 type TelemetryInfer struct {
-	Model   TelemetryModel  `json:"model"`
-	Payload *schemaz.Schema `json:"payload"`
+	Model   TelemetryModel `json:"model"`
+	Payload any            `json:"payload"`
 }
 
 // TelemetryEvent represents the typed event item envelope sent to lake streaming ingestion.
 type TelemetryEvent struct {
-	Dataset         string          `json:"-"`
-	Id              string          `json:"id"`
-	CreatedAt       string          `json:"created_at"`
-	Partitions      *schemaz.Schema `json:"partitions,omitempty"`
-	Params          *schemaz.Schema `json:"params,omitempty"`
-	InferPreSelect  *TelemetryInfer `json:"infer_pre_select,omitempty"`
-	InferPostSelect *TelemetryInfer `json:"infer_post_select,omitempty"`
+	Dataset         string            `json:"-"`
+	Id              string            `json:"id"`
+	CreatedAt       string            `json:"created_at"`
+	Partitions      map[string]string `json:"partitions,omitempty"`
+	Params          any               `json:"params,omitempty"`
+	InferPreSelect  *TelemetryInfer   `json:"infer_pre_select,omitempty"`
+	InferPostSelect *TelemetryInfer   `json:"infer_post_select,omitempty"`
 }
 
 // EventSink abstracts domain-specific telemetry event dispatching.

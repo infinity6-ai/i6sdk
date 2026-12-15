@@ -19,10 +19,14 @@ func SetDataset(refs *inferfuncz.InferDataRefs, ds lakedsz.Dataset) {
 
 // GetPartitions extracts the partition key-value map from an inference function's schema data refs.
 func GetPartitions(refs *inferfuncz.InferDataRefs) map[string]string {
-	obj := refs.Partitions.Object(true)
+	partitions := refs.Partitions
+	if partitions == nil {
+		return nil
+	}
+	obj := partitions.Object(true)
 	res := make(map[string]string, len(obj))
-	for k := range obj {
-		f := navz.GetField(refs.Partitions, k)
+	for k, v := range obj {
+		f := navz.GetField(v)
 		if strPtr, ok := f.(*string); ok && *strPtr != "" {
 			res[k] = *strPtr
 		}

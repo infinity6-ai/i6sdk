@@ -59,8 +59,8 @@ func TestUnitEventSerialization(t *testing.T) {
 			}`,
 			event: relevancefashiondataz.Event{
 				ID:        "evt_123",
-				StoreId:   "ABC",
-				SessionId: "sess_456",
+				StoreId:   new("ABC"),
+				SessionId: new("sess_456"),
 				UserId:    new("usr_789"),
 				CreatedAt: time.Date(2026, 10, 8, 12, 0, 0, 0, time.UTC),
 			},
@@ -82,8 +82,8 @@ func TestUnitEventSerialization(t *testing.T) {
 			}`,
 			event: relevancefashiondataz.Event{
 				ID:        "evt_123",
-				StoreId:   "ABC",
-				SessionId: "sess_456",
+				StoreId:   new("ABC"),
+				SessionId: new("sess_456"),
 				UserId:    new("usr_789"),
 				CreatedAt: time.Date(2026, 10, 8, 12, 0, 0, 0, time.UTC),
 				Click: &relevancefashiondataz.Click{
@@ -109,8 +109,8 @@ func TestUnitEventSerialization(t *testing.T) {
 			}`,
 			event: relevancefashiondataz.Event{
 				ID:        "evt_123",
-				StoreId:   "ABC",
-				SessionId: "sess_456",
+				StoreId:   new("ABC"),
+				SessionId: new("sess_456"),
 				UserId:    new("usr_789"),
 				CreatedAt: time.Date(2026, 10, 8, 12, 0, 0, 0, time.UTC),
 				AddToCart: &relevancefashiondataz.AddToCart{
@@ -136,8 +136,8 @@ func TestUnitEventSerialization(t *testing.T) {
 			}`,
 			event: relevancefashiondataz.Event{
 				ID:        "evt_123",
-				StoreId:   "ABC",
-				SessionId: "sess_456",
+				StoreId:   new("ABC"),
+				SessionId: new("sess_456"),
 				UserId:    new("usr_789"),
 				CreatedAt: time.Date(2026, 10, 8, 12, 0, 0, 0, time.UTC),
 				RemoveFromCart: &relevancefashiondataz.RemoveFromCart{
@@ -162,8 +162,8 @@ func TestUnitEventSerialization(t *testing.T) {
 			}`,
 			event: relevancefashiondataz.Event{
 				ID:        "evt_123",
-				StoreId:   "ABC",
-				SessionId: "sess_456",
+				StoreId:   new("ABC"),
+				SessionId: new("sess_456"),
 				UserId:    new("usr_789"),
 				CreatedAt: time.Date(2026, 10, 8, 12, 0, 0, 0, time.UTC),
 				Search: &relevancefashiondataz.Search{
@@ -194,8 +194,8 @@ func TestUnitEventSerialization(t *testing.T) {
 			}`,
 			event: relevancefashiondataz.Event{
 				ID:        "evt_123",
-				StoreId:   "ABC",
-				SessionId: "sess_456",
+				StoreId:   new("ABC"),
+				SessionId: new("sess_456"),
 				UserId:    new("usr_789"),
 				CreatedAt: time.Date(2026, 10, 8, 12, 0, 0, 0, time.UTC),
 				Purchase: &relevancefashiondataz.Purchase{
@@ -228,8 +228,8 @@ func TestUnitEventSerialization(t *testing.T) {
 			}`,
 			event: relevancefashiondataz.Event{
 				ID:        "evt_123",
-				StoreId:   "ABC",
-				SessionId: "sess_456",
+				StoreId:   new("ABC"),
+				SessionId: new("sess_456"),
 				UserId:    new("usr_789"),
 				CreatedAt: time.Date(2026, 10, 8, 12, 0, 0, 0, time.UTC),
 				Recraw: &relevancefashiondataz.Recraw{
@@ -264,8 +264,8 @@ func TestUnitEventSerialization(t *testing.T) {
 			}`,
 			event: relevancefashiondataz.Event{
 				ID:        "evt_123",
-				StoreId:   "ABC",
-				SessionId: "sess_456",
+				StoreId:   new("ABC"),
+				SessionId: new("sess_456"),
 				UserId:    new("usr_789"),
 				CreatedAt: time.Date(2026, 10, 8, 12, 0, 0, 0, time.UTC),
 				InferPreSelect: &relevancefashiondataz.InferPreSelect{
@@ -311,8 +311,8 @@ func TestUnitEventSerialization(t *testing.T) {
 			}`,
 			event: relevancefashiondataz.Event{
 				ID:        "evt_123",
-				StoreId:   "ABC",
-				SessionId: "sess_456",
+				StoreId:   new("ABC"),
+				SessionId: new("sess_456"),
 				UserId:    new("usr_789"),
 				CreatedAt: time.Date(2026, 10, 8, 12, 0, 0, 0, time.UTC),
 				InferPostSelect: &relevancefashiondataz.InferPostSelect{
@@ -345,8 +345,8 @@ func TestUnitEventSerialization(t *testing.T) {
 			}`,
 			event: relevancefashiondataz.Event{
 				ID:        "evt_123",
-				StoreId:   "ABC",
-				SessionId: "sess_456",
+				StoreId:   new("ABC"),
+				SessionId: new("sess_456"),
 				UserId:    new("usr_789"),
 				CreatedAt: time.Date(2026, 10, 8, 12, 0, 0, 0, time.UTC),
 				Recshow: &relevancefashiondataz.Recshow{
@@ -369,8 +369,8 @@ func TestUnitEventSerialization(t *testing.T) {
 			}`,
 			event: relevancefashiondataz.Event{
 				ID:         "evt_123",
-				StoreId:    "ABC",
-				SessionId:  "sess_456",
+				StoreId:    new("ABC"),
+				SessionId:  new("sess_456"),
 				UserId:     new("usr_789"),
 				CreatedAt:  time.Date(2026, 10, 8, 12, 0, 0, 0, time.UTC),
 				IngestedAt: "custom_param",
@@ -403,7 +403,7 @@ func TestUnitEventSerialization(t *testing.T) {
 					StoreId: "ABC",
 				},
 				Params: &relevancefashiondataz.EventParams{
-					SessionId: "sess_456",
+					SessionId: new("sess_456"),
 					DisplayId: func(s string) *string { return &s }("disp_789"),
 				},
 				Click: &relevancefashiondataz.Click{
@@ -630,8 +630,8 @@ func TestUnitEventValidation(t *testing.T) {
 	validBaseEvent := func() relevancefashiondataz.Event {
 		return relevancefashiondataz.Event{
 			ID:        "evt_123",
-			StoreId:   "store_abc",
-			SessionId: "sess_xyz",
+			StoreId:   new("store_abc"),
+			SessionId: new("sess_xyz"),
 			CreatedAt: time.Date(2026, 10, 8, 12, 0, 0, 0, time.UTC),
 		}
 	}
@@ -741,9 +741,28 @@ func TestUnitEventValidation(t *testing.T) {
 		evt := relevancefashiondataz.Event{
 			ID:         "evt_123",
 			Partitions: &relevancefashiondataz.EventPartitions{StoreId: "store_abc"},
-			Params:     &relevancefashiondataz.EventParams{SessionId: "sess_xyz"},
+			Params:     &relevancefashiondataz.EventParams{SessionId: new("sess_xyz")},
 			CreatedAt:  time.Date(2026, 10, 8, 12, 0, 0, 0, time.UTC),
 			Click:      &relevancefashiondataz.Click{Price: 10.5, SkuId: "sku_1"},
+		}
+		check(t, testScenario{event: evt})
+	})
+
+	t.Run("Valid event without SessionId", func(t *testing.T) {
+		evt := relevancefashiondataz.Event{
+			ID:         "evt_123",
+			Partitions: &relevancefashiondataz.EventPartitions{StoreId: "store_abc"},
+			CreatedAt:  time.Date(2026, 10, 8, 12, 0, 0, 0, time.UTC),
+			Click:      &relevancefashiondataz.Click{Price: 10.5, SkuId: "sku_1"},
+		}
+		check(t, testScenario{event: evt})
+	})
+
+	t.Run("Valid event without StoreId", func(t *testing.T) {
+		evt := relevancefashiondataz.Event{
+			ID:        "evt_123",
+			CreatedAt: time.Date(2026, 10, 8, 12, 0, 0, 0, time.UTC),
+			Click:     &relevancefashiondataz.Click{Price: 10.5, SkuId: "sku_1"},
 		}
 		check(t, testScenario{event: evt})
 	})

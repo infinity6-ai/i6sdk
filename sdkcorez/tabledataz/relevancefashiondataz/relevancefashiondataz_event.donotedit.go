@@ -53,7 +53,7 @@ func (s *Event) Schema() *schemaz.Schema {
 		s = &Event{}
 	}
 	return &schemaz.Schema{
-		Desc: &schemaz.Desc{Summary: "Event represents an interaction event in the Relevance Fashion domain. Validation rules: - ID, StoreId, SessionId, and CreatedAt are required. - Exactly one event payload (Click, AddToCart, RemoveFromCart, Search, Purchase, Recraw, Recshow, InferPreSelect, InferPostSelect) must be set. - DisplayId and UserId are optional. - Dataset and IngestedAt are read-only fields populated by the system during ingestion."},
+		Desc: &schemaz.Desc{Summary: "Event represents an interaction event in the Relevance Fashion domain. Validation rules: - ID and CreatedAt are required. - Exactly one event payload (Click, AddToCart, RemoveFromCart, Search, Purchase, Recraw, Recshow, InferPreSelect, InferPostSelect) must be set. - StoreId, SessionId, DisplayId, and UserId are optional. - Dataset and IngestedAt are read-only fields populated by the system during ingestion."},
 		Object: func(read bool) map[string]*schemaz.Schema {
 			return map[string]*schemaz.Schema{
 				"id": {

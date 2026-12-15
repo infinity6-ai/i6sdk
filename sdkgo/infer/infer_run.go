@@ -5,8 +5,10 @@ import (
 	"encoding/json"
 	"fmt"
 	"strings"
+	"time"
 
 	"github.com/google/uuid"
+	"github.com/infinity6-ai/gox/commonz/errorz"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
 
@@ -128,6 +130,25 @@ func (c *Client) Run(ctx context.Context, opts QueryOptions) (map[string]any, er
 
 	recId := uuid.NewString()
 	results["rec_id"] = recId
+
+	if c.eventSink != nil && opts.EventApi != "" && opts.EventApi != "none" {
+		evt := TelemetryEvent{
+			Dataset:    opts.Dataset,
+			Id:         uuid.NewString(),
+			CreatedAt:  time.Now().UTC().Format(time.RFC3339Nano),
+			Partitions: opts.Partitions,
+			Params:     opts.Params,
+			InferPreSelect: &TelemetryInfer{
+				Model: TelemetryModel{
+					Id:      opts.ModelName,
+					Version: predictVersion,
+				},
+				Payload: results,
+			},
+		}
+		err = c.eventSink.EmitPreSelect(ctx, opts.EventApi, evt)
+		errorz.Check(err)
+	}
 
 	return results, nil
 }

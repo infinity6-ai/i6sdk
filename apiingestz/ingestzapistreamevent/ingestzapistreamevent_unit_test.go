@@ -20,8 +20,8 @@ func TestUnitIngestzStreamEventApi(t *testing.T) {
 				Data: []*relevancefashiondataz.Event{
 					{
 						ID:        "ev_1",
-						StoreId:   "store_1",
-						SessionId: "sess_1",
+						StoreId:   new("store_1"),
+						SessionId: new("sess_1"),
 						Click: &relevancefashiondataz.Click{
 							SkuId: "sku_1",
 						},

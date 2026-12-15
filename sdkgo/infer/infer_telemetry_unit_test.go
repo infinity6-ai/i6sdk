@@ -5,15 +5,14 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/infinity6-ai/gox/schemaz/schemaz"
 	"github.com/stretchr/testify/require"
 )
 
 func TestUnitInferTelemetry(t *testing.T) {
 	ctx := t.Context()
 
-	preSchema := &schemaz.Schema{}
-	postSchema := &schemaz.Schema{}
+	preSchema := map[string]any{"mock": "pre"}
+	postSchema := map[string]any{"mock": "post"}
 
 	baseEvt := TelemetryEvent{
 		Dataset: "test_ds",
