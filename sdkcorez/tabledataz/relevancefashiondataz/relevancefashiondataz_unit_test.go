@@ -212,35 +212,6 @@ func TestUnitEventSerialization(t *testing.T) {
 		})
 	})
 
-	t.Run("Recraw event payload", func(t *testing.T) {
-		check(t, testScenario{
-			jsonStr: `{
-				"id": "evt_123",
-				"store_id": "ABC",
-				"session_id": "sess_456",
-				"user_id": "usr_789",
-				"created_at": "2026-10-08T12:00:00Z",
-				"recraw": {
-					"rec_id": "xpto",
-					"model_id": "relevance-fashion-fbt",
-					"payload": "{\"results\":[{\"skus\":[{\"sku_id\":\"28\"}],\"rating\":0.0726400166749954}]}"
-				}
-			}`,
-			event: relevancefashiondataz.Event{
-				ID:        "evt_123",
-				StoreId:   "ABC",
-				SessionId: "sess_456",
-				UserId:    new("usr_789"),
-				CreatedAt: time.Date(2026, 10, 8, 12, 0, 0, 0, time.UTC),
-				Recraw: &relevancefashiondataz.Recraw{
-					RecId:   "xpto",
-					ModelId: "relevance-fashion-fbt",
-					Payload: `{"results":[{"skus":[{"sku_id":"28"}],"rating":0.0726400166749954}]}`,
-				},
-			},
-		})
-	})
-
 	t.Run("InferPreSelect event payload", func(t *testing.T) {
 		check(t, testScenario{
 			jsonStr: `{
@@ -330,33 +301,6 @@ func TestUnitEventSerialization(t *testing.T) {
 		})
 	})
 
-	t.Run("Recshow event payload", func(t *testing.T) {
-		check(t, testScenario{
-			jsonStr: `{
-				"id": "evt_123",
-				"store_id": "ABC",
-				"session_id": "sess_456",
-				"user_id": "usr_789",
-				"created_at": "2026-10-08T12:00:00Z",
-				"recshow": {
-					"rec_id": "xpto",
-					"payload": "{\"skus\":[{\"sku_id\":\"107\"}]}"
-				}
-			}`,
-			event: relevancefashiondataz.Event{
-				ID:        "evt_123",
-				StoreId:   "ABC",
-				SessionId: "sess_456",
-				UserId:    new("usr_789"),
-				CreatedAt: time.Date(2026, 10, 8, 12, 0, 0, 0, time.UTC),
-				Recshow: &relevancefashiondataz.Recshow{
-					RecId:   "xpto",
-					Payload: `{"skus":[{"sku_id":"107"}]}`,
-				},
-			},
-		})
-	})
-
 	t.Run("Event fields with optional property P", func(t *testing.T) {
 		check(t, testScenario{
 			jsonStr: `{
@@ -412,18 +356,6 @@ func TestUnitEventSchema(t *testing.T) {
 	})
 	t.Run("Purchase Schema", func(t *testing.T) {
 		s := (&relevancefashiondataz.Purchase{}).Schema()
-		require.NotNil(t, s)
-		require.NotNil(t, s.Object)
-		require.NotEmpty(t, s.Object(true))
-	})
-	t.Run("Recraw Schema", func(t *testing.T) {
-		s := (&relevancefashiondataz.Recraw{}).Schema()
-		require.NotNil(t, s)
-		require.NotNil(t, s.Object)
-		require.NotEmpty(t, s.Object(true))
-	})
-	t.Run("Recshow Schema", func(t *testing.T) {
-		s := (&relevancefashiondataz.Recshow{}).Schema()
 		require.NotNil(t, s)
 		require.NotNil(t, s.Object)
 		require.NotEmpty(t, s.Object(true))
@@ -626,29 +558,10 @@ func TestUnitEventValidation(t *testing.T) {
 	t.Run("Valid event with Purchase only", func(t *testing.T) {
 		evt := validBaseEvent()
 		evt.Purchase = &relevancefashiondataz.Purchase{
-			OrderId: "ord_1",
+			OrderId: "order_1",
 			Skus: []*relevancefashiondataz.PurchaseSku{
-				{SkuId: "sku_1", UnitPrice: 10.0, Qtty: 1},
+				{SkuId: "sku_1", Qtty: 1, UnitPrice: 10.0},
 			},
-		}
-		check(t, testScenario{event: evt})
-	})
-
-	t.Run("Valid event with Recraw only", func(t *testing.T) {
-		evt := validBaseEvent()
-		evt.Recraw = &relevancefashiondataz.Recraw{
-			RecId:   "rec_1",
-			ModelId: "model_a",
-			Payload: "{}",
-		}
-		check(t, testScenario{event: evt})
-	})
-
-	t.Run("Valid event with Recshow only", func(t *testing.T) {
-		evt := validBaseEvent()
-		evt.Recshow = &relevancefashiondataz.Recshow{
-			RecId:   "rec_2",
-			Payload: "{}",
 		}
 		check(t, testScenario{event: evt})
 	})

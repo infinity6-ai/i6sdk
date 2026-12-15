@@ -651,18 +651,6 @@
                 }
               ]
             },
-            "recraw": {
-              "model_id": "",
-              "model_version": "",
-              "payload": "",
-              "rec_id": ""
-            },
-            "recshow": {
-              "model_id": "",
-              "model_version": "",
-              "payload": "",
-              "rec_id": ""
-            },
             "remove_from_cart": {
               "price": 0,
               "sku_id": ""
@@ -1222,18 +1210,6 @@
                   "unit_price": 0
                 }
               ]
-            },
-            "recraw": {
-              "model_id": "",
-              "model_version": "",
-              "payload": "",
-              "rec_id": ""
-            },
-            "recshow": {
-              "model_id": "",
-              "model_version": "",
-              "payload": "",
-              "rec_id": ""
             },
             "remove_from_cart": {
               "price": 0,
@@ -3171,8 +3147,6 @@
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElementPartitions",
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElementPurchase",
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElementPurchaseSkusElement",
-      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementRecraw",
-      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementRecshow",
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElementRemoveFromCart",
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElementSearch",
       "apiIngestStreamRelevanceFashionEventResp",
@@ -3671,8 +3645,6 @@
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElementPartitions",
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElementPurchase",
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElementPurchaseSkusElement",
-      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementRecraw",
-      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementRecshow",
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElementRemoveFromCart",
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElementSearch",
       "apiIngestStreamRelevanceFashionEventResp",
@@ -4170,8 +4142,6 @@
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElementPartitions",
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElementPurchase",
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElementPurchaseSkusElement",
-      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementRecraw",
-      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementRecshow",
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElementRemoveFromCart",
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElementSearch",
       "apiIngestStreamRelevanceFashionEventResp",
@@ -4653,8 +4623,6 @@
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElementPartitions",
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElementPurchase",
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElementPurchaseSkusElement",
-      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementRecraw",
-      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementRecshow",
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElementRemoveFromCart",
       "apiIngestStreamRelevanceFashionEventReqPayloadDataElementSearch",
       "apiIngestStreamRelevanceFashionEventResp",
