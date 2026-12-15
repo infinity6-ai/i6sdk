@@ -24,6 +24,7 @@ if TYPE_CHECKING:
 
 from ..exceptions import I6ApiError, I6ValidationError
 from ..internal.downloader import Downloader
+from ..internal.eventz import Emitter
 from ..internal.fs import Fs
 from ..internal.sqlitez import sqlitez
 
@@ -35,8 +36,6 @@ class InferQueryOptions(TypedDict, total=False):
     model_name: str
     partitions: Optional[Dict[str, str]]
     params: Optional[Dict[str, Any]]
-    session_id: str
-    user_id: str
     event_api: str
     limit: Optional[int]
     sqlite_url: Optional[str]
@@ -49,51 +48,16 @@ def partitions_key(partitions: Dict[str, str]) -> str:
     return "-".join(parts) or "default"
 
 
+def json_copy(data: Any) -> Any:
+    """Creates a deep copy of JSON-compatible data matching sdkgo jsonz.Copy."""
+    if data is None:
+        return None
+    return json.loads(json.dumps(data))
+
+
 def default_select_results(req: Any, results: Any) -> Any:
-    """Default recommendation filter selecting the top SKUs not already in the cart if applicable."""
-    if not isinstance(results, dict):
-        return results or {}
-
-    raw_results = results.get("results")
-    if not isinstance(raw_results, list):
-        return results
-
-    cart_skus = set()
-    if isinstance(req, dict):
-        input_skus = (req.get("input") or {}).get("skus") or []
-        for s in input_skus:
-            if isinstance(s, dict):
-                if s.get("sku_id"):
-                    cart_skus.add(str(s["sku_id"]))
-            elif isinstance(s, str):
-                cart_skus.add(s)
-
-    selected: List[Dict[str, Any]] = []
-    seen_skus = set()
-
-    for item in raw_results:
-        if not isinstance(item, dict):
-            continue
-        item_skus = item.get("skus") or []
-        if not item_skus and item.get("sku_id"):
-            item_skus = [{"sku_id": item["sku_id"]}]
-
-        for sku_obj in item_skus:
-            sku_id = sku_obj.get("sku_id") if isinstance(sku_obj, dict) else str(sku_obj)
-            if sku_id and sku_id not in cart_skus and sku_id not in seen_skus:
-                seen_skus.add(sku_id)
-                res_entry: Dict[str, Any] = {
-                    "sku_id": sku_id,
-                    "rating": item.get("rating", 0.0),
-                }
-                if item.get("enriched") is not None:
-                    res_entry["enriched"] = item["enriched"]
-                selected.append(res_entry)
-                break
-
-    if selected:
-        return {"results": selected}
-    return results
+    """Default recommendation callback executing passthrough JSON copy matching sdkgo DefaultCallback."""
+    return json_copy(results)
 
 
 class Infer:
@@ -104,78 +68,37 @@ class Infer:
         services: Sdk,
         fs: Optional[Fs] = None,
         downloader: Optional[Downloader] = None,
+        emitter: Optional[Emitter] = None,
     ) -> None:
         self._services = services
         self._fs = fs or Fs()
         self._downloader = downloader or Downloader(self._fs)
+        self._emitter = emitter or Emitter(self._services)
 
     def _send_rec_event(
         self,
         dataset: str,
         model_name: str,
         model_version: str,
-        store_id: str,
-        session_id: str,
-        user_id: str,
-        rec_id: str,
         kind: str,
         payload: Any,
         event_api: str,
-        service_options: Optional[Union[ServiceOptions, Dict[str, Any]]] = None,
         partitions: Optional[Dict[str, str]] = None,
+        params: Optional[Any] = None,
+        service_options: Optional[Union[ServiceOptions, Dict[str, Any]]] = None,
     ) -> None:
         """Sends a recommendation telemetry event (infer_pre_select or infer_post_select) to the data lake."""
-        if event_api == "none":
-            return
-
-        api_fn = getattr(self._services.apis(), event_api, None)
-        if not callable(api_fn):
-            raise I6ValidationError(f"infer: unknown event_api {event_api!r}")
-
-        event_id = str(uuid.uuid4())
-        created_at = (
-            datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        self._emitter.emit(
+            event_api=event_api,
+            kind=kind,
+            dataset=dataset,
+            model_id=model_name,
+            model_version=model_version,
+            partitions=partitions,
+            params=params,
+            payload=payload,
+            service_options=service_options,
         )
-        parts = dict(partitions or {})
-        if store_id and "store_id" not in parts:
-            parts["store_id"] = str(store_id)
-        if model_version and "version" not in parts:
-            parts["version"] = str(model_version)
-
-        event_payload: Dict[str, Any] = {
-            "id": event_id,
-            "store_id": str(store_id),
-            "session_id": str(session_id),
-            "created_at": created_at,
-            "partitions": parts,
-            "params": {
-                "session_id": str(session_id),
-            },
-        }
-        if user_id:
-            event_payload["user_id"] = str(user_id)
-            event_payload["params"]["user_id"] = str(user_id)
-
-        telemetry_item = {
-            "model": {
-                "id": str(model_name),
-                "version": str(model_version),
-            },
-            "payload": payload,
-        }
-        event_payload[kind] = telemetry_item
-
-        try:
-            api_fn(
-                req={
-                    "params": {"dataset": dataset},
-                    "payload": {"data": [event_payload]},
-                },
-                opts=service_options,
-            )
-        except Exception:
-            # Telemetry dispatch should be non-fatal to the inference call
-            pass
 
     def _sqlite_url(self, opts: Union[InferQueryOptions, Dict[str, Any]]) -> str:
         """Retrieves the signed download URL for the model SQLite database."""
@@ -239,11 +162,6 @@ class Infer:
         dataset = opts.get("dataset")
         if not dataset:
             raise I6ValidationError("infer: dataset is required")
-
-        session_id = opts.get("session_id")
-        user_id = opts.get("user_id")
-        if not session_id or not user_id:
-            raise I6ValidationError("infer: session_id and user_id are required")
 
         event_api = opts.get("event_api")
         if not event_api:
@@ -314,15 +232,12 @@ class Infer:
             dataset=dataset,
             model_name=model_name,
             model_version=str(partitions.get("version", "")),
-            store_id=str(partitions.get("store_id", "1")),
-            session_id=str(session_id),
-            user_id=str(user_id),
-            rec_id=rec_id,
             kind="infer_pre_select",
             payload=results,
             event_api=event_api,
-            service_options=service_options,
             partitions=partitions,
+            params=params,
+            service_options=service_options,
         )
 
         return results
@@ -339,11 +254,6 @@ class Infer:
         rec_id = opts.get("rec_id")
         if not rec_id:
             raise I6ValidationError("infer: rec_id is required")
-
-        session_id = opts.get("session_id")
-        user_id = opts.get("user_id")
-        if not session_id or not user_id:
-            raise I6ValidationError("infer: session_id and user_id are required")
 
         event_api = opts.get("event_api")
         if not event_api:
@@ -365,23 +275,20 @@ class Infer:
         dataset = opts.get("dataset") or req_input.get("dataset") or ""
         model_name = opts.get("model_name") or ""
         partitions = opts.get("partitions") or {}
-        store_id = str(partitions.get("store_id") or req_input.get("store_id") or "1")
         model_version = str(partitions.get("version") or opts.get("model_version") or "")
+        params = opts.get("params") or req_input.get("params", req_input)
         service_options = opts.get("service_options")
 
         self._send_rec_event(
             dataset=dataset,
             model_name=model_name,
             model_version=model_version,
-            store_id=store_id,
-            session_id=str(session_id),
-            user_id=str(user_id),
-            rec_id=str(rec_id),
             kind="infer_post_select",
             payload=selected,
             event_api=event_api,
-            service_options=service_options,
             partitions=partitions,
+            params=params,
+            service_options=service_options,
         )
 
         return selected

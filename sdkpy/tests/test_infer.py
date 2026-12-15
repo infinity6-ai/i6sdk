@@ -63,15 +63,13 @@ class TestInfer(unittest.TestCase):
             "dataset": "dectest",
             "model_name": "relevance-fashion-fbt",
             "partitions": {"store_id": "1", "version": "v1"},
-            "session_id": "sess-1",
-            "user_id": "u-1",
             "event_api": "ingest_stream_relevance_fashion_event",
             "params": {},
         }
         with self.assertRaises(I6ValidationError):
             client._infer().run({})
 
-        for key in ["dataset", "model_name", "session_id", "user_id", "event_api"]:
+        for key in ["dataset", "model_name", "event_api"]:
             invalid = dict(base)
             invalid[key] = ""
             with self.assertRaises(I6ValidationError):
@@ -100,8 +98,6 @@ class TestInfer(unittest.TestCase):
             "req": {},
             "results": {"results": []},
             "rec_id": "rec-1",
-            "session_id": "sess-1",
-            "user_id": "user-1",
         }
 
         with self.assertRaises(I6ValidationError):
@@ -115,12 +111,6 @@ class TestInfer(unittest.TestCase):
 
         with self.assertRaises(I6ValidationError):
             client._infer().select_results({**valid, "rec_id": ""})
-
-        with self.assertRaises(I6ValidationError):
-            client._infer().select_results({**valid, "session_id": ""})
-
-        with self.assertRaises(I6ValidationError):
-            client._infer().select_results({**valid, "user_id": ""})
 
         with self.assertRaises(TypeError):
             client._infer().select_results({**valid, "select_results": "not-callable"})
@@ -145,7 +135,7 @@ class TestInfer(unittest.TestCase):
             fetcher=mock_fetcher,
         ))
 
-        req = {"input": {"dataset": "dectest", "skus": [{"sku_id": "cart-1"}]}}
+        req = {"input": {"dataset": "dectest", "params": {"skus": [{"sku_id": "cart-1"}]}}}
         results = {
             "results": [
                 {"skus": [{"sku_id": "cart-1"}, {"sku_id": "rec-1"}], "rating": 0.9},
@@ -157,23 +147,19 @@ class TestInfer(unittest.TestCase):
             "dataset": "dectest",
             "model_name": "relevance-fashion-fbt",
             "partitions": {"store_id": "1", "version": "v1"},
+            "params": {"session_id": "sess-abc", "user_id": "user-xyz"},
             "event_api": "ingest_stream_relevance_fashion_event",
             "req": req,
             "results": results,
             "rec_id": "rec-123",
-            "session_id": "sess-abc",
-            "user_id": "user-xyz",
         })
 
-        self.assertEqual(selected["results"], [
-            {"sku_id": "rec-1", "rating": 0.9},
-            {"sku_id": "rec-2", "rating": 0.8},
-        ])
+        self.assertEqual(selected["results"], results["results"])
+        self.assertEqual(selected["rec_id"], "rec-123")
         self.assertEqual(len(events), 1)
         event = events[0]["data"][0]
-        self.assertEqual(event["store_id"], "1")
-        self.assertEqual(event["session_id"], "sess-abc")
-        self.assertEqual(event["user_id"], "user-xyz")
+        self.assertEqual(event["partitions"], {"store_id": "1", "version": "v1"})
+        self.assertEqual(event["params"], {"session_id": "sess-abc", "user_id": "user-xyz"})
         self.assertIn("infer_post_select", event)
         post_select = event["infer_post_select"]
         self.assertEqual(post_select["model"]["id"], "relevance-fashion-fbt")
@@ -285,9 +271,8 @@ class TestInfer(unittest.TestCase):
             rec_id = results["rec_id"]
             self.assertEqual(len(events), 1)
             event = events[0]["data"][0]
-            self.assertEqual(event["store_id"], "1")
-            self.assertEqual(event["session_id"], "sess-test")
-            self.assertEqual(event["user_id"], "user-test")
+            self.assertEqual(event["partitions"], {"store_id": "1", "version": "v1"})
+            self.assertEqual(event["params"], {"cart": []})
             self.assertIn("infer_pre_select", event)
             pre_select = event["infer_pre_select"]
             self.assertEqual(pre_select["model"]["id"], "relevance-fashion-fbt")
