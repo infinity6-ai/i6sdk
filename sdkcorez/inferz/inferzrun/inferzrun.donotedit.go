@@ -13,7 +13,7 @@ func (d *Func) SdkFuncSpec() sdkfuncz.Spec {
 		spec.Id = "infer-run"
 	}
 	if spec.Version == "" {
-		spec.Version = "v1"
+		panic("SdkFuncRoute: spec.Version is required")
 	}
 	origDesc := spec.Desc
 	spec.Desc = func() *schemaz.Desc {

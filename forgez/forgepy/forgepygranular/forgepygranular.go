@@ -85,9 +85,12 @@ func generateGranularFuncs(ctx context.Context, funcs []*forgesdkfunc.SdkFunc) m
 	groups := make(map[string][]*forgesdkfunc.SdkFunc)
 
 	for _, fn := range funcs {
+		if fn.Spec.Version == "" {
+			panic(fmt.Sprintf("forgepy: func %s has empty version", fn.Spec.Id))
+		}
 		grp := sdkspecz.FuncGroup(fn.Spec.Id)
 		if grp == "" {
-			grp = "relevance"
+			panic(fmt.Sprintf("forgepy: func %s has empty group", fn.Spec.Id))
 		}
 		groups[grp] = append(groups[grp], fn)
 
@@ -129,7 +132,7 @@ func generateRootInit(
 	for _, fn := range funcs {
 		grp := sdkspecz.FuncGroup(fn.Spec.Id)
 		if grp == "" {
-			grp = "relevance"
+			panic(fmt.Sprintf("forgepy: func %s has empty group", fn.Spec.Id))
 		}
 		funcGroupsMap[grp] = true
 	}

@@ -400,9 +400,12 @@ func WriteRootAggregator(ctx context.Context, funcs []*forgesdkfunc.SdkFunc) str
 
 	groupsMap := make(map[string][]*forgesdkfunc.SdkFunc)
 	for _, fn := range funcs {
+		if fn.Spec.Version == "" {
+			panic(fmt.Sprintf("forgejs: func %s has empty version", fn.Spec.Id))
+		}
 		grp := sdkspecz.FuncGroup(fn.Spec.Id)
 		if grp == "" {
-			grp = "relevance"
+			panic(fmt.Sprintf("forgejs: func %s has empty group", fn.Spec.Id))
 		}
 		groupsMap[grp] = append(groupsMap[grp], fn)
 	}
@@ -444,7 +447,7 @@ func WriteRootAggregator(ctx context.Context, funcs []*forgesdkfunc.SdkFunc) str
 	for _, fn := range funcs {
 		grpId := sdkspecz.FuncGroup(fn.Spec.Id)
 		if grpId == "" {
-			grpId = "relevance"
+			panic(fmt.Sprintf("forgejs: func %s has empty group", fn.Spec.Id))
 		}
 		flatName := FlatMethodName(fn)
 		groupMethodName := MethodName(fn)
@@ -484,7 +487,7 @@ func WriteRootAggregator(ctx context.Context, funcs []*forgesdkfunc.SdkFunc) str
 	for _, fn := range funcs {
 		grpId := sdkspecz.FuncGroup(fn.Spec.Id)
 		if grpId == "" {
-			grpId = "relevance"
+			panic(fmt.Sprintf("forgejs: func %s has empty group", fn.Spec.Id))
 		}
 		flatName := FlatMethodName(fn)
 		groupMethodName := MethodName(fn)

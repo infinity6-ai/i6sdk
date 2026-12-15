@@ -137,9 +137,16 @@ func (p *Parser) parseWorkflows(ctx context.Context) []WorkflowGroupModel {
 
 	// 1. Modern analytical dashboard queries (DashFunc)
 	for _, fn := range sdkspecz.AllDashFuncs() {
-		grp := sdkspecz.DashFuncGroup(fn.DashSpec().Id)
+		spec := fn.DashSpec()
+		if spec.Id == "" {
+			panic("forgesdk: dash func has empty id")
+		}
+		if spec.Version == "" {
+			panic(fmt.Sprintf("forgesdk: dash func %s has empty version", spec.Id))
+		}
+		grp := sdkspecz.DashFuncGroup(spec.Id)
 		if grp == "" {
-			grp = "relevance"
+			panic(fmt.Sprintf("forgesdk: dash func %s has empty group", spec.Id))
 		}
 		if parsed := p.funcParser.ParseDashFunc(ctx, fn); parsed != nil {
 			groupFuncs[grp] = append(groupFuncs[grp], parsed)
@@ -149,9 +156,16 @@ func (p *Parser) parseWorkflows(ctx context.Context) []WorkflowGroupModel {
 
 	// 2. Modern ML recommendation pipelines (InferFunc)
 	for _, fn := range sdkspecz.AllInferFuncs() {
-		grp := sdkspecz.InferFuncGroup(fn.InferSpec().ModelId)
+		spec := fn.InferSpec()
+		if spec.ModelId == "" {
+			panic("forgesdk: infer func has empty model id")
+		}
+		if spec.Version == "" {
+			panic(fmt.Sprintf("forgesdk: infer func %s has empty version", spec.ModelId))
+		}
+		grp := sdkspecz.InferFuncGroup(spec.ModelId)
 		if grp == "" {
-			grp = "relevance"
+			panic(fmt.Sprintf("forgesdk: infer func %s has empty group", spec.ModelId))
 		}
 		if parsed := p.funcParser.ParseInferFunc(ctx, fn); parsed != nil {
 			groupFuncs[grp] = append(groupFuncs[grp], parsed)
@@ -159,13 +173,20 @@ func (p *Parser) parseWorkflows(ctx context.Context) []WorkflowGroupModel {
 		}
 	}
 
-	// 3. Generic sdkfunc workflow functions
+	// 3. Generic sdkfunc workflow functions (excluding platform engine/service wrappers)
 	for _, fn := range sdkspecz.Funcs() {
-		id := fn.SdkFuncSpec().Id
+		spec := fn.SdkFuncSpec()
+		id := spec.Id
 		if !seenIds[id] {
 			grp := sdkspecz.FuncGroup(id)
+			if grp == "infer" || grp == "dash" || grp == "ingest" || grp == "tokens" || grp == "auth" {
+				continue
+			}
+			if spec.Version == "" {
+				panic(fmt.Sprintf("forgesdk: func %s has empty version", id))
+			}
 			if grp == "" {
-				grp = "relevance"
+				panic(fmt.Sprintf("forgesdk: func %s has empty group", id))
 			}
 			if parsed := p.funcParser.ParseSdkFunc(ctx, fn); parsed != nil {
 				groupFuncs[grp] = append(groupFuncs[grp], parsed)
@@ -359,21 +380,25 @@ func (p *Parser) parseEngines() ([]EngineGroupModel, error) {
 		{
 			Name:    "infer",
 			Doc:     inferDoc,
+			Private: true,
 			Methods: inferMethods,
 		},
 		{
 			Name:    "dash",
 			Doc:     dashDoc,
+			Private: true,
 			Methods: dashMethods,
 		},
 		{
 			Name:    "ingest",
 			Doc:     ingestDoc,
+			Private: false,
 			Methods: ingestMethods,
 		},
 		{
 			Name:    "tokens",
 			Doc:     tokensDoc,
+			Private: false,
 			Methods: tokensMethods,
 		},
 	}, nil

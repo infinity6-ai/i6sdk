@@ -36,6 +36,7 @@ type FieldModel struct {
 type EngineGroupModel struct {
 	Name    string              `json:"name"`
 	Doc     string              `json:"doc,omitempty"`
+	Private bool                `json:"private,omitempty"`
 	Methods []EngineMethodModel `json:"methods"`
 }
 

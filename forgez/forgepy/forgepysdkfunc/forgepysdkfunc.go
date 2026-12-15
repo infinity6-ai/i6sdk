@@ -435,9 +435,12 @@ func WriteGroupPackage(ctx context.Context, groupName string, funcs []*forgesdkf
 func WriteRootAggregator(ctx context.Context, funcs []*forgesdkfunc.SdkFunc) string {
 	groupsMap := make(map[string][]*forgesdkfunc.SdkFunc)
 	for _, fn := range funcs {
+		if fn.Spec.Version == "" {
+			panic(fmt.Sprintf("forgepy: func %s has empty version", fn.Spec.Id))
+		}
 		grpId := sdkspecz.FuncGroup(fn.Spec.Id)
 		if grpId == "" {
-			grpId = "relevance"
+			panic(fmt.Sprintf("forgepy: func %s has empty group", fn.Spec.Id))
 		}
 		groupsMap[grpId] = append(groupsMap[grpId], fn)
 	}
@@ -484,7 +487,7 @@ func WriteRootAggregator(ctx context.Context, funcs []*forgesdkfunc.SdkFunc) str
 	for _, fn := range funcs {
 		grpId := sdkspecz.FuncGroup(fn.Spec.Id)
 		if grpId == "" {
-			grpId = "relevance"
+			panic(fmt.Sprintf("forgepy: func %s has empty group", fn.Spec.Id))
 		}
 		flatName := funcName(fn.Spec.CamelId, fn.Spec.Version)
 		cleanName := MethodName(fn)
@@ -515,7 +518,7 @@ func WriteRootAggregator(ctx context.Context, funcs []*forgesdkfunc.SdkFunc) str
 	for _, fn := range funcs {
 		grpId := sdkspecz.FuncGroup(fn.Spec.Id)
 		if grpId == "" {
-			grpId = "relevance"
+			panic(fmt.Sprintf("forgepy: func %s has empty group", fn.Spec.Id))
 		}
 		flatName := funcName(fn.Spec.CamelId, fn.Spec.Version)
 		cleanName := MethodName(fn)

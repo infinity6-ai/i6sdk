@@ -56,6 +56,7 @@ func TestUnitSdkModelParser(t *testing.T) {
 		// 1. Dash
 		dashEngine, hasDash := engines["dash"]
 		require.True(t, hasDash)
+		require.True(t, dashEngine.Private, "dash engine must be private")
 		var queryMethod *forgesdk.EngineMethodModel
 		for i := range dashEngine.Methods {
 			if dashEngine.Methods[i].Name == "Query" {
@@ -79,6 +80,7 @@ func TestUnitSdkModelParser(t *testing.T) {
 		// 2. Infer
 		inferEngine, hasInfer := engines["infer"]
 		require.True(t, hasInfer)
+		require.True(t, inferEngine.Private, "infer engine must be private")
 		var runMethod *forgesdk.EngineMethodModel
 		for i := range inferEngine.Methods {
 			if inferEngine.Methods[i].Name == "Run" {
@@ -102,6 +104,7 @@ func TestUnitSdkModelParser(t *testing.T) {
 		// 3. Ingest
 		ingestEngine, hasIngest := engines["ingest"]
 		require.True(t, hasIngest)
+		require.False(t, ingestEngine.Private, "ingest service must be public")
 		ingestMethodNames := make(map[string]bool)
 		for _, m := range ingestEngine.Methods {
 			ingestMethodNames[m.Name] = true
@@ -112,6 +115,7 @@ func TestUnitSdkModelParser(t *testing.T) {
 		// 4. Tokens
 		tokensEngine, hasTokens := engines["tokens"]
 		require.True(t, hasTokens)
+		require.False(t, tokensEngine.Private, "tokens service must be public")
 		tokensMethodNames := make(map[string]bool)
 		for _, m := range tokensEngine.Methods {
 			tokensMethodNames[m.Name] = true

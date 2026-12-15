@@ -69,9 +69,15 @@ func All() []*CliFunc {
 	// 1. DashFuncs
 	for _, fn := range sdkspecz.AllDashFuncs() {
 		spec := fn.DashSpec()
+		if spec.Id == "" {
+			panic("clifuncs: dash func has empty id")
+		}
+		if spec.Version == "" {
+			panic(fmt.Sprintf("clifuncs: dash func %s has empty version", spec.Id))
+		}
 		grp := sdkspecz.DashFuncGroup(spec.Id)
 		if grp == "" {
-			grp = "relevance"
+			panic(fmt.Sprintf("clifuncs: dash func %s has empty group", spec.Id))
 		}
 		summary := ""
 		if refs := fn.DashDataRefs(); refs != nil && refs.Output != nil && refs.Output.Desc != nil {
@@ -93,9 +99,15 @@ func All() []*CliFunc {
 	// 2. InferFuncs
 	for _, fn := range sdkspecz.AllInferFuncs() {
 		spec := fn.InferSpec()
+		if spec.ModelId == "" {
+			panic("clifuncs: infer func has empty model id")
+		}
+		if spec.Version == "" {
+			panic(fmt.Sprintf("clifuncs: infer func %s has empty version", spec.ModelId))
+		}
 		grp := sdkspecz.InferFuncGroup(spec.ModelId)
 		if grp == "" {
-			grp = "relevance"
+			panic(fmt.Sprintf("clifuncs: infer func %s has empty group", spec.ModelId))
 		}
 		summary := ""
 		if refs := fn.InferDataRefs(); refs != nil && refs.Output != nil && refs.Output.Desc != nil {

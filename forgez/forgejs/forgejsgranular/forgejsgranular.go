@@ -111,9 +111,12 @@ func generateGranularFuncs(ctx context.Context, funcs []*forgesdkfunc.SdkFunc) m
 	var groupNames []string
 
 	for _, fn := range funcs {
+		if fn.Spec.Version == "" {
+			panic(fmt.Sprintf("forgejs: func %s has empty version", fn.Spec.Id))
+		}
 		grp := sdkspecz.FuncGroup(fn.Spec.Id)
 		if grp == "" {
-			grp = "relevance"
+			panic(fmt.Sprintf("forgejs: func %s has empty group", fn.Spec.Id))
 		}
 		cName := forgejssdkfunc.MethodName(fn)
 
