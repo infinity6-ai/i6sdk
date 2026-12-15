@@ -17,8 +17,9 @@ var logger = logz.Create(tlogger(true))
 func New(ctx context.Context) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "wipe",
-		Short: "Wipe all local cached SQLite bundles and assets",
-		Long:  `Wipes all cached data and versioned SQLite bundles from the local cache directory.`,
+		Short: "Unconditionally wipe all local cached SQLite bundles across all datasets",
+		Long: `Unconditionally wipes the entire local cache directory for the profile,
+removing all cached assets, models, and SQLite bundles across all datasets.`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {

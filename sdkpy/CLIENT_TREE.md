@@ -56,7 +56,13 @@ client (from i6sdkpy import create_client; client = create_client())
 │        ├── .tf ──────────────────► Model inference RPCs
 │        └── .samples ─────────────► Request sample templates for every endpoint
 │
-└─── 4. CONFIG & UTILITIES
+├─── 4. CACHE & STORAGE
+│    │
+│    └── .cache ───────────────────► Local SQLite Bundle & Asset Cache
+│        ├── .wipe()               ──► Unconditionally wipe all local cached bundles
+│        └── .path()               ──► Local filesystem cache directory path
+│
+└─── 5. CONFIG & UTILITIES
      ├── .config() ────────────────► Get active SdkConfig
      └── .set_config({...}) ───────► Overwrite config (urls, storage, timeouts)
 

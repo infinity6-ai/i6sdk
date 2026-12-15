@@ -7,6 +7,7 @@ from typing import Any, Dict, Optional, Union
 import pathlib
 
 from .auth.auth import Auth
+from .cache import Cache
 from .config import DEFAULT_CONFIG, SdkConfig
 from .dash.dash import Dash
 from .grants import Grants
@@ -53,6 +54,7 @@ class Sdk:
         self._infer_inst: Optional[Infer] = None
         self._dash_inst: Optional[Dash] = None
         self._ingest_inst: Optional[Ingest] = None
+        self._cache_inst: Optional[Cache] = None
 
     def config(self) -> SdkConfig:
         """Returns the active SDK configuration."""
@@ -120,6 +122,13 @@ class Sdk:
         if self._ingest_inst is None:
             self._ingest_inst = Ingest(self)
         return self._ingest_inst
+
+    @property
+    def cache(self) -> Cache:
+        """Returns the Cache management client."""
+        if self._cache_inst is None:
+            self._cache_inst = Cache(self._downloader())
+        return self._cache_inst
 
     @property
     def apis(self) -> Apis:

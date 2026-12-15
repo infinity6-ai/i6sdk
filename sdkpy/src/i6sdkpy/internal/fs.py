@@ -36,6 +36,13 @@ class Fs:
         safe_name = name.replace("/", "_").replace("\\", "_")
         return self.base_dir / safe_name
 
+    def wipe(self) -> None:
+        """Unconditionally removes all cached assets across all datasets from the filesystem store."""
+        with self._lock:
+            if self.base_dir.exists():
+                shutil.rmtree(self.base_dir, ignore_errors=True)
+            self.base_dir.mkdir(parents=True, exist_ok=True)
+
     def resolve(self, name: str, version: Optional[str] = None) -> pathlib.Path:
         """Returns the absolute file path for a version's blob.bin (defaults to released version)."""
         file_dir = self._file_dir(name)

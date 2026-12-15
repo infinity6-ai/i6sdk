@@ -5,6 +5,7 @@ from __future__ import annotations
 import pathlib
 from typing import Any, Optional, Union
 
+from .cache import Cache
 from .config import (
     DEFAULT_CONFIG,
     PROD_SERV_URLS,
@@ -62,6 +63,7 @@ def create_client(
 
 __all__ = [
     "Sdk",
+    "Cache",
     "SdkConfig",
     "Format",
     "UrlConfig",

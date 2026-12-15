@@ -365,6 +365,25 @@ class FS {
     await removeEntryIfExists(dir, 'v' + opts.version, { recursive: true })
     debug(`discarded unreleased version ${opts.name} v${opts.version}`)
   }
+
+  /**
+   * Unconditionally removes all cached assets across all datasets from the OPFS store.
+   * @returns {Promise<void>}
+   */
+  async wipe() {
+    let root = await navigator.storage.getDirectory()
+    const segments = base.split('/')
+    if (segments.length === 0) return
+
+    let parent = root
+    for (let i = 0; i < segments.length - 1; i++) {
+      parent = await getDirIfExists(parent, segments[i])
+      if (!parent) return
+    }
+    const last = segments[segments.length - 1]
+    await removeEntryIfExists(parent, last, { recursive: true })
+    debug(`wiped all files under ${base}`)
+  }
 }
 
 /** Shared FS instance. */

@@ -26,7 +26,8 @@ func New(opts Options) *Client {
 	}
 }
 
-// Wipe removes all cached assets from the local filesystem store.
+// Wipe unconditionally removes all cached assets and SQLite bundles across all datasets
+// from the local filesystem cache store.
 func (c *Client) Wipe(ctx context.Context) error {
 	if c.downloader == nil {
 		return nil

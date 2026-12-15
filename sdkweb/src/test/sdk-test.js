@@ -97,6 +97,17 @@
             assert.throws(() => sdk.api("non-existent-api"), /api not found/)
         })
 
+        QUnit.test("Sdk exposes cache management client and supports wipe", async function (assert) {
+            const sdk = new Sdk(defaultConfig())
+            assert.ok(sdk.cache, "sdk.cache is available")
+            assert.strictEqual(typeof sdk.cache.wipe, "function", "sdk.cache.wipe is a function")
+            assert.strictEqual(typeof sdk.cache().wipe, "function", "sdk.cache().wipe is callable")
+
+            // Calling wipe does not throw
+            await sdk.cache.wipe()
+            assert.ok(true, "sdk.cache.wipe() executed without error")
+        })
+
         QUnit.test("window.I6Sdk is exposed globally and window.Sdk is not polluted", async function (assert) {
             const { I6Sdk } = await import('../main/index.js')
             assert.strictEqual(I6Sdk, Sdk, "I6Sdk alias exported from index.js")

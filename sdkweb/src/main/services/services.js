@@ -10,6 +10,7 @@ import { Apis } from "../sdkapis/apis/index.js";
 import { Product } from "../sdkapis/sdkfuncs/index.js";
 import { Infer } from "../infer/infer.js";
 import { Dash } from "../dash/dash.js";
+import { Cache } from "../cache/cache.js";
 
 /**
  * @typedef {import("../index.js").SdkConfig} SdkConfig
@@ -64,6 +65,9 @@ class Services {
 
         const origProduct = this.product.bind(this);
         this.product = origProduct();
+
+        const origCache = this.cache.bind(this);
+        this.cache = origCache();
     }
 
     /**
@@ -217,7 +221,19 @@ class Services {
         }
         return this._product_inst
     }
+
+    /**
+     * Creates and returns a Cache management service instance.
+     * @returns {Cache}
+     */
+    cache() {
+        if (!this._cache_inst) {
+            const ret = new Cache()
+            this._cache_inst = _wrapCallable(ret)
+        }
+        return this._cache_inst
+    }
 }
 
-export { Services, Apis, Product };
+export { Services, Apis, Product, Cache };
 

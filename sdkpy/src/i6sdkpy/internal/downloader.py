@@ -18,7 +18,31 @@ class Downloader:
 
     def __init__(self, fs: Optional[Fs] = None) -> None:
         self.fs = fs or Fs()
-        self._lock = threading.RLock()
+        self._lock = threading.Lock()
+
+    def wipe(self) -> None:
+        """Unconditionally clears all cached files from the underlying Fs store."""
+        self.fs.wipe()
+
+    def get_fresh(
+        self,
+        name: str,
+        min_preload_time: float = 300.0,
+    ) -> Optional[pathlib.Path]:
+        """Returns the cached path if present and checked within min_preload_time seconds."""
+        current = self.fs.get(name)
+        if min_preload_time is not None and current is not None:
+            last_checked = 0.0
+            if current.checked_at:
+                try:
+                    dt = datetime.datetime.fromisoformat(current.checked_at.replace("Z", "+00:00"))
+                    last_checked = dt.timestamp()
+                except Exception:
+                    pass
+            age = time.time() - last_checked
+            if age < min_preload_time:
+                return self.fs.resolve(name, current.version)
+        return None
 
     def update(
         self,

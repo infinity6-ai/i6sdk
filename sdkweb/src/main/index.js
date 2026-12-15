@@ -2,7 +2,7 @@
  * @fileoverview Main entry point for the Infinity6 Web SDK.
  */
 
-import { Services, Apis, Product } from "./services/services.js";
+import { Services, Apis, Product, Cache } from "./services/services.js";
 import { Resp } from "./invoker/invoker.js";
 import { bitmapz } from "./internal/bitmapz/bitmapz.js";
 import { Format } from "./ingest/ingest.js";
@@ -126,6 +126,10 @@ class Sdk {
     Object.defineProperty(this, 'product', {
       get: () => this._service.product,
     })
+
+    Object.defineProperty(this, 'cache', {
+      get: () => this._service.cache,
+    })
   }
 
   /**
@@ -192,6 +196,14 @@ class Sdk {
    */
   tokens() {
     return this._service.tokens()
+  }
+
+  /**
+   * Returns the Cache service instance.
+   * @returns {import("./cache/cache.js").Cache} An instance of the Cache client.
+   */
+  cache() {
+    return this._service.cache()
   }
 
   /**
@@ -269,5 +281,5 @@ if (typeof window !== "undefined") {
   window.I6Sdk = Sdk;
 }
 
-export { Sdk, Sdk as I6Sdk, Resp, bitmapz, Grants, Format, defaultConfig, sandboxConfig, stagingConfig };
+export { Sdk, Sdk as I6Sdk, Cache, Resp, bitmapz, Grants, Format, defaultConfig, sandboxConfig, stagingConfig };
 

@@ -83,6 +83,25 @@ class TestSdk(unittest.TestCase):
         }
         self.assertEqual(ingest_opts["table"], "catalog")
 
+    def test_sdk_cache_wipe(self) -> None:
+        import tempfile
+        import pathlib
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            sdk = Sdk({"cache_dir": tmpdir})
+            self.assertIsNotNone(sdk.cache)
+            self.assertTrue(callable(sdk.cache.wipe))
+
+            # Create dummy file in cache
+            sample_file = pathlib.Path(sdk.cache.path()) / "test.txt"
+            sample_file.write_text("hello", encoding="utf-8")
+            self.assertTrue(sample_file.exists())
+
+            # Wipe via property or callable
+            sdk.cache.wipe()
+            self.assertFalse(sample_file.exists())
+            self.assertTrue(pathlib.Path(sdk.cache.path()).exists())
+
 
 if __name__ == "__main__":
     unittest.main()

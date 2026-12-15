@@ -91,11 +91,15 @@ class Dash:
         if not dash_name:
             raise I6ValidationError("dash_name is required")
 
+        table = opts.get("table") or "results.relevance-fashion-store-dash"
+        dataset = opts.get("dataset", "")
         pkey = partitions_key(opts.get("partitions") or {})
-        cache_name = f"{dash_name}-{pkey}-sqlite"
-        url = self._sqlite_url(opts)
+        cache_name = f"{dataset}-{table}-{pkey}-sqlite"
 
-        sqlite_path = self._downloader.update(name=cache_name, url=url, min_preload_time=300.0)
+        sqlite_path = self._downloader.get_fresh(name=cache_name, min_preload_time=300.0)
+        if sqlite_path is None:
+            url = self._sqlite_url(opts)
+            sqlite_path = self._downloader.update(name=cache_name, url=url, min_preload_time=300.0)
 
         with sqlitez.open(sqlite_path) as conn:
             params = opts.get("params")

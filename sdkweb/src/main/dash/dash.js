@@ -64,7 +64,10 @@ class Dash {
     validate(opts)
 
     const url = await this._sqliteUrl(opts)
-    const ref = await downloadFile(`${opts.dashName}-${partitionsKey(opts.partitions)}-sqlite`, url)
+    const table = opts.table || "results.relevance-fashion-store-dash"
+    const pkey = partitionsKey(opts.partitions)
+    const cacheName = `${opts.dataset}-${table}-${pkey}-sqlite`
+    const ref = await downloadFile(cacheName, url)
 
     const conn = await sqlitez.open({ path: await fs.resolve(ref) })
     try {
