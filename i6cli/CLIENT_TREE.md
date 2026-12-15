@@ -62,17 +62,34 @@ i6
 │
 ├─── 4. DYNAMIC SDK INTROSPECTION & DISPATCH
 │    │
-│    ├── funcs ────────────────────► Dynamic SDK function reflection and execution
-│    │   ├── list                  ──► List registered SDK functions (Dash & Infer)
-│    │   ├── describe              ──► Print schema definitions for an SDK function
-│    │   ├── sample                ──► Generate pre-filled JSON request sample
-│    │   └── call                  ──► Execute an SDK function with JSON payload
+│    ├── funcs ────────────────────► SDK workflow functions (hierarchical & reflection)
+│    │   ├── list                  ──► List all registered SDK functions
+│    │   ├── describe <id>         ──► Print schema definitions for an SDK function
+│    │   ├── sample <id>           ──► Generate pre-filled JSON request sample
+│    │   ├── call <id>             ──► Execute an SDK function with JSON payload
+│    │   │
+│    │   └── relevance             ──► Relevance product domain command group
+│    │       ├── fashion-fbt       ──► ML recommendation pipeline (call, describe, sample)
+│    │       ├── fashion-dash-funnel
+│    │       ├── fashion-dash-attached-revenue
+│    │       ├── fashion-dash-coverage
+│    │       ├── fashion-dash-display-metrics-status
+│    │       ├── fashion-dash-impacted-metrics-by-showcase-category
+│    │       ├── fashion-dash-impacted-metrics-by-sku
+│    │       └── fashion-dash-list-showcase-categories
 │    │
-│    └── apis ─────────────────────► Platform REST RPC reflection and execution
+│    └── apis ─────────────────────► Platform REST RPC endpoints (hierarchical & reflection)
 │        ├── list                  ──► List all 51 registered platform RPC endpoints
-│        ├── describe              ──► Print request/response schema for an API
-│        ├── sample                ──► Generate pre-filled JSON request sample
-│        └── call                  ──► Execute an API call directly over HTTP
+│        ├── describe <id>         ──► Print request/response schema for an API
+│        ├── sample <id>           ──► Generate pre-filled JSON request sample
+│        ├── call <id>             ──► Execute an API call directly over HTTP
+│        │
+│        ├── dataset               ──► Dataset & Store APIs (datasets-list, domain-get, etc.)
+│        ├── user                  ──► User & Identity APIs (auth-me, password-signin, etc.)
+│        ├── ingest                ──► Lake Ingest APIs (get-url, batch-summary, stream-event)
+│        ├── pipe                  ──► Pipeline & Scheduler APIs (main-start, etc.)
+│        ├── tf                    ──► Model inference APIs (model-predict, metadata-get)
+│        └── dummy                 ──► Platform test endpoints (sample-fraction)
 │
 └─── 5. CLI CONFIGURATION & SYSTEM
      │
