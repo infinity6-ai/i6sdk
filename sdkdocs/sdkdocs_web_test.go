@@ -35,7 +35,7 @@ func findSdkDocsDir(startDir string) string {
 
 func TestWebSdkDocs(t *testing.T) {
 	// docs-test.js loads Monaco from the CDN, so the browser needs more than the sample tests.
-	ctx, cancel := context.WithTimeout(t.Context(), 60*time.Second)
+	ctx, cancel := context.WithTimeout(t.Context(), 25*time.Second)
 	defer cancel()
 
 	cwd, err := os.Getwd()

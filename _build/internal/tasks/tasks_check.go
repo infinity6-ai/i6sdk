@@ -59,10 +59,10 @@ func CheckUnit(r *execllel.Runner, comp string, env ...string) {
 // CheckWeb runs browser / web tests (`^TestWeb.*$`) inside the component directory.
 // Retries once if the initial execution fails due to transient browser disconnects.
 func CheckWeb(r *execllel.Runner, comp string, env ...string) {
-	job := r.Command("id:web:"+comp, "go", "test", "-v", "-count=1", "-timeout=90s", "-run", "^TestWeb.*$", "./...").WithDir(comp).WithEnv(env...)
+	job := r.Command("id:web:"+comp, "go", "test", "-v", "-count=1", "-timeout=30s", "-run", "^TestWeb.*$", "./...").WithDir(comp).WithEnv(env...)
 	if err := r.Push(job).Wait(); err != nil {
 		fmt.Printf("warning: web tests failed for %s, retrying once due to potential browser disconnect...\n", comp)
-		r.Push(r.Command("id:web-retry:"+comp, "go", "test", "-v", "-count=1", "-timeout=90s", "-run", "^TestWeb.*$", "./...").WithDir(comp).WithEnv(env...)).MustWait()
+		r.Push(r.Command("id:web-retry:"+comp, "go", "test", "-v", "-count=1", "-timeout=30s", "-run", "^TestWeb.*$", "./...").WithDir(comp).WithEnv(env...)).MustWait()
 	}
 }
 

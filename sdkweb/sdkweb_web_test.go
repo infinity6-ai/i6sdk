@@ -33,7 +33,7 @@ func findSdkWebDir(startDir string) string {
 }
 
 func TestWebSdk(t *testing.T) {
-	ctx, cancel := context.WithTimeout(t.Context(), 120*time.Second)
+	ctx, cancel := context.WithTimeout(t.Context(), 25*time.Second)
 	defer cancel()
 
 	cwd, err := os.Getwd()
