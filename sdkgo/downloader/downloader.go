@@ -69,6 +69,27 @@ func (d *Downloader) Update(
 	return d.fetchAndUpdate(ctx, name, rawUrl, current)
 }
 
+// GetFresh returns the local cached file path if the asset exists and was checked within minPreloadTime seconds.
+func (d *Downloader) GetFresh(ctx context.Context, name string, minPreloadTime float64) (string, bool) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+
+	current, err := d.fs.Get(ctx, name)
+	if err != nil || current == nil || current.CheckedAt == "" {
+		return "", false
+	}
+
+	if minPreloadTime > 0 {
+		if t, err := time.Parse(time.RFC3339, current.CheckedAt); err == nil {
+			if time.Since(t).Seconds() < minPreloadTime {
+				p := d.fs.Resolve(ctx, name)
+				return p, true
+			}
+		}
+	}
+	return "", false
+}
+
 func (d *Downloader) fetchAndUpdate(
 	ctx context.Context,
 	name string,

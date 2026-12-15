@@ -17,23 +17,6 @@ import (
 func TestUnitDashClientRun(t *testing.T) {
 	ctx := t.Context()
 
-	db, err := sql.Open("sqlite", ":memory:")
-	require.NoError(t, err)
-	defer db.Close()
-
-	_, err = db.Exec(`CREATE TABLE namedqueries (name TEXT PRIMARY KEY, query TEXT NOT NULL)`)
-	require.NoError(t, err)
-	_, err = db.Exec(`INSERT INTO namedqueries (name, query) VALUES ('test-summary', 'SELECT json_object("count", 42) AS ret')`)
-	require.NoError(t, err)
-
-	provider := dash.DBProviderFunc(func(c context.Context, dataset, table string, partitions map[string]string) (*sql.DB, error) {
-		return db, nil
-	})
-
-	cli := dash.NewClient(dash.Options{
-		DBProvider: provider,
-	})
-
 	type testScenario struct {
 		opts    dash.RunOptions
 		want    string
@@ -42,6 +25,24 @@ func TestUnitDashClientRun(t *testing.T) {
 
 	check := func(t *testing.T, s testScenario) {
 		t.Helper()
+		
+		db, err := sql.Open("sqlite", ":memory:")
+		require.NoError(t, err)
+		defer db.Close()
+
+		_, err = db.Exec(`CREATE TABLE namedqueries (name TEXT PRIMARY KEY, query TEXT NOT NULL)`)
+		require.NoError(t, err)
+		_, err = db.Exec(`INSERT INTO namedqueries (name, query) VALUES ('test-summary', 'SELECT json_object("count", 42) AS ret')`)
+		require.NoError(t, err)
+
+		provider := dash.DBProviderFunc(func(c context.Context, dataset, table string, partitions map[string]string) (*sql.DB, error) {
+			return db, nil
+		})
+
+		cli := dash.NewClient(dash.Options{
+			DBProvider: provider,
+		})
+		
 		got, err := cli.Run(ctx, s.opts)
 		if s.wantErr != "" {
 			require.Error(t, err)
@@ -56,6 +57,7 @@ func TestUnitDashClientRun(t *testing.T) {
 		check(t, testScenario{
 			opts: dash.RunOptions{
 				Dataset:  "demo-fashion",
+				Table:    "dash",
 				DashName: "test-summary",
 			},
 			want: `{"count": 42}`,
@@ -66,6 +68,7 @@ func TestUnitDashClientRun(t *testing.T) {
 		check(t, testScenario{
 			opts: dash.RunOptions{
 				Dataset:  "demo-fashion",
+				Table:    "dash",
 				DashName: "non-existent-query",
 			},
 			wantErr: "named query \"non-existent-query\" not found",
@@ -83,28 +86,6 @@ func TestUnitDashClientRun(t *testing.T) {
 func TestUnitDashClientExecute(t *testing.T) {
 	ctx := t.Context()
 
-	db, err := sql.Open("sqlite", ":memory:")
-	require.NoError(t, err)
-	defer db.Close()
-
-	_, err = db.Exec(`CREATE TABLE namedqueries (name TEXT PRIMARY KEY, query TEXT NOT NULL)`)
-	require.NoError(t, err)
-
-	// Insert named query for relevance-fashion-dash-funnel returning JSON formatted results
-	_, err = db.Exec(`INSERT INTO namedqueries (name, query) VALUES (
-		'relevance-fashion-dash-funnel', 
-		'SELECT json_object("results", json_object("rows", json_array(json_object("event_type", "view", "from_rec", "true", "qt_events", "10")))) AS ret'
-	)`)
-	require.NoError(t, err)
-
-	provider := dash.DBProviderFunc(func(c context.Context, dataset, table string, partitions map[string]string) (*sql.DB, error) {
-		return db, nil
-	})
-
-	cli := dash.NewClient(dash.Options{
-		DBProvider: provider,
-	})
-
 	type testScenario struct {
 		dataset string
 		storeId string
@@ -112,6 +93,29 @@ func TestUnitDashClientExecute(t *testing.T) {
 
 	check := func(t *testing.T, s testScenario) {
 		t.Helper()
+		
+		db, err := sql.Open("sqlite", ":memory:")
+		require.NoError(t, err)
+		defer db.Close()
+
+		_, err = db.Exec(`CREATE TABLE namedqueries (name TEXT PRIMARY KEY, query TEXT NOT NULL)`)
+		require.NoError(t, err)
+
+		// Insert named query for relevance-fashion-dash-funnel returning JSON formatted results
+		_, err = db.Exec(`INSERT INTO namedqueries (name, query) VALUES (
+			'relevance-fashion-dash-funnel', 
+			'SELECT json_object("results", json_object("rows", json_array(json_object("event_type", "view", "from_rec", "true", "qt_events", "10")))) AS ret'
+		)`)
+		require.NoError(t, err)
+
+		provider := dash.DBProviderFunc(func(c context.Context, dataset, table string, partitions map[string]string) (*sql.DB, error) {
+			return db, nil
+		})
+
+		cli := dash.NewClient(dash.Options{
+			DBProvider: provider,
+		})
+		
 		fn := &relevancefashiondashfunnel.Func{
 			Req: &relevancefashiondashfunnel.Req{
 				Input: &relevancefashiondashfunnel.ReqInput{
@@ -186,6 +190,7 @@ func TestUnitDashClientExecute(t *testing.T) {
 	})
 
 	t.Run("Panics if nil func is provided", func(t *testing.T) {
+		cli := dash.NewClient(dash.Options{})
 		require.Panics(t, func() {
 			_, _ = cli.Execute(ctx, nil)
 		})

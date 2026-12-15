@@ -8,6 +8,7 @@ import (
 	"github.com/infinity6-ai/gox/commonz/jsonz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/dashfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkgo/dash/internal/dashnav"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	_ "modernc.org/sqlite"
 )
 
@@ -64,16 +65,46 @@ func (c *Client) Run(ctx context.Context, opts RunOptions) ([]byte, error) {
 	if c.dbProvider == nil {
 		return nil, fmt.Errorf("dash: DBProvider is not configured")
 	}
-
-	table := opts.Table
-	if table == "" {
-		table = "dash"
+	if opts.Dataset == "" {
+		return nil, fmt.Errorf("dash: dataset is required")
 	}
 
-	db, err := c.dbProvider.GetDB(ctx, opts.Dataset, table, opts.Partitions)
+	table := opts.Table
+	partitions := opts.Partitions
+	if partitions == nil {
+		partitions = make(map[string]string)
+	} else {
+		pCopy := make(map[string]string, len(partitions))
+		for k, v := range partitions {
+			pCopy[k] = v
+		}
+		partitions = pCopy
+	}
+
+	if opts.DashName != "" {
+		for _, fn := range sdkspecz.AllDashFuncs() {
+			spec := fn.DashSpec()
+			if spec.Id == opts.DashName {
+				if table == "" {
+					table = spec.Table
+				}
+				if partitions["version"] == "" && spec.Version != "" {
+					partitions["version"] = spec.Version
+				}
+				break
+			}
+		}
+	}
+
+	if table == "" {
+		return nil, fmt.Errorf("dash: table is required")
+	}
+
+	db, err := c.dbProvider.GetDB(ctx, opts.Dataset, table, partitions)
 	if err != nil {
 		return nil, fmt.Errorf("dash: failed to resolve sqlite database: %w", err)
 	}
+	defer db.Close()
 
 	rawBytes, err := sqliteExec(ctx, db, opts.DashName, opts.Params)
 	if err != nil {
@@ -102,6 +133,12 @@ func (c *Client) Execute(ctx context.Context, fn dashfuncz.DashFunc) (int, error
 
 	// 3. Extract partitions and parameters
 	partitions := dashnav.GetPartitions(refs)
+	if partitions == nil {
+		partitions = make(map[string]string)
+	}
+	if partitions["version"] == "" && spec.Version != "" {
+		partitions["version"] = spec.Version
+	}
 	params := dashnav.GetParams(refs)
 
 	rawRet, err := c.Run(ctx, RunOptions{

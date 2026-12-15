@@ -19,6 +19,13 @@ import (
 // DashDBProvider returns a dash.DBProviderFunc that downloads and caches SQLite bundles for analytical queries.
 func DashDBProvider(apis *sdkspecz.SdkApis, d *Downloader) dash.DBProvider {
 	return dash.DBProviderFunc(func(ctx context.Context, dataset, table string, partitions map[string]string) (*sql.DB, error) {
+		pkey := dash.PartitionsKey(partitions)
+		cacheName := fmt.Sprintf("%s-%s-%s-sqlite", dataset, table, pkey)
+
+		if cachedPath, ok := d.GetFresh(ctx, cacheName, 300.0); ok {
+			return sql.Open("sqlite", cachedPath)
+		}
+
 		partStr := dash.PartitionPath(partitions)
 		var pathStr string
 		if partStr != "" {
@@ -50,8 +57,6 @@ func DashDBProvider(apis *sdkspecz.SdkApis, d *Downloader) dash.DBProvider {
 		}
 
 		sqliteUrl := signApi.Resp.Payload.Urls[0].Url
-		pkey := dash.PartitionsKey(partitions)
-		cacheName := fmt.Sprintf("%s-%s-%s-sqlite", dataset, table, pkey)
 
 		sqlitePath, err := d.Update(ctx, cacheName, sqliteUrl, 300.0)
 		if err != nil {
@@ -65,6 +70,13 @@ func DashDBProvider(apis *sdkspecz.SdkApis, d *Downloader) dash.DBProvider {
 // InferDBProvider returns an infer.DBProviderFunc that downloads and caches SQLite bundles for ML models.
 func InferDBProvider(apis *sdkspecz.SdkApis, d *Downloader) infer.DBProvider {
 	return infer.DBProviderFunc(func(ctx context.Context, dataset, modelId string, partitions map[string]string) (*sql.DB, error) {
+		pkey := dash.PartitionsKey(partitions)
+		cacheName := fmt.Sprintf("%s-%s-%s-sqlite", dataset, modelId, pkey)
+
+		if cachedPath, ok := d.GetFresh(ctx, cacheName, 300.0); ok {
+			return sql.Open("sqlite", cachedPath)
+		}
+
 		modelVer := ""
 		if partitions != nil {
 			modelVer = partitions["version"]
@@ -99,9 +111,6 @@ func InferDBProvider(apis *sdkspecz.SdkApis, d *Downloader) infer.DBProvider {
 		if sqliteUrl == "" {
 			return nil, fmt.Errorf("downloader: model %s has no sqlite.bin file available in metadata", modelId)
 		}
-
-		pkey := dash.PartitionsKey(partitions)
-		cacheName := fmt.Sprintf("%s-%s-%s-sqlite", dataset, modelId, pkey)
 
 		sqlitePath, err := d.Update(ctx, cacheName, sqliteUrl, 300.0)
 		if err != nil {
