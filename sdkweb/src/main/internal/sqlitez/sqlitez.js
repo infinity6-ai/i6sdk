@@ -25,6 +25,8 @@ const SQLJS_WASM_URL = `https://cdn.jsdelivr.net/npm/sql.js@${SQLJS_VERSION}/dis
 /** Header every sqlite file starts with. */
 const SQLITE_HEADER = "SQLite format 3\0"
 
+import { fs } from "../fs/fs.js";
+
 /**
  * A value that can be bound to a `?` of a query.
  * @typedef {number|string|null|Uint8Array} SqliteValue
@@ -242,13 +244,60 @@ class Sqlitez {
         }
 
         const SQL = await loadSqlJs()
-        const ret = new SqliteConn(new SQL.Database(bytes))
-        await ret.namedQuery({name: 'bootstrap', ignoreIfNotExist: true})
-        return ret
+        return new SqliteConn(new SQL.Database(bytes))
+    }
+}
+
+/**
+ * Executes the 'bootstrap' named query if present in a downloaded SQLite database and writes back the updated bytes.
+ * @param {import('../fs/fs.js').FileRef} ref
+ */
+async function bootstrapSqlite(ref) {
+    if (!ref || !ref.name || !ref.version) return
+    const path = await fs.resolve(ref)
+    const segments = path.split("/")
+    const fileName = segments.pop()
+    let dir = await navigator.storage.getDirectory()
+
+    for (const segment of segments) dir = await dir.getDirectoryHandle(segment)
+
+    const fileHandle = await dir.getFileHandle(fileName)
+    const file = await fileHandle.getFile()
+
+    const bytes = new Uint8Array(await file.arrayBuffer())
+    if (bytes.length < 16 || new TextDecoder().decode(bytes.subarray(0, 16)) !== SQLITE_HEADER) {
+        return
+    }
+
+    const SQL = await loadSqlJs()
+    const db = new SQL.Database(bytes)
+    try {
+        let stmt
+        let query = null
+        try {
+            stmt = db.prepare("SELECT query FROM namedqueries WHERE name = 'bootstrap'")
+            if (stmt.step()) {
+                query = stmt.getAsObject().query
+            }
+        } catch (e) {
+            // namedqueries table does not exist
+        } finally {
+            if (stmt) stmt.free()
+        }
+
+        if (query && typeof query === "string" && query.trim()) {
+            db.run(query.trim())
+            const updated = db.export()
+            const writable = await fileHandle.createWritable()
+            await writable.write(updated)
+            await writable.close()
+        }
+    } finally {
+        db.close()
     }
 }
 
 /** Shared Sqlitez instance. */
 const sqlitez = new Sqlitez()
 
-export { sqlitez };
+export { sqlitez, bootstrapSqlite };

@@ -7,6 +7,8 @@
 
         /** @type {import('../main/internal/sqlitez/sqlitez.js').sqlitez} */
         let sqlitez
+        let bootstrapSqlite
+        let fs
         let conn
 
         /**
@@ -57,7 +59,8 @@
         }
 
         hooks.beforeEach(async function () {
-            ({ sqlitez } = await import('../main/internal/sqlitez/sqlitez.js'));
+            ({ sqlitez, bootstrapSqlite } = await import('../main/internal/sqlitez/sqlitez.js'));
+            ({ fs } = await import('../main/internal/fs/fs.js'));
             conn = null
         })
 
@@ -330,6 +333,47 @@
             } finally {
                 await other.close()
             }
+        })
+
+        QUnit.test("bootstrapSqlite creates index and saves updated database back to file", async function (assert) {
+            const assetName = `test-bootstrap-${Date.now()}`
+            const ref = await fs.create({ name: assetName, etag: 'e-boot' })
+            const path = await fs.resolve(ref)
+
+            const SQL = await (await import('sql.js')).default({ locateFile: (file) => sqlJsWasmUrl + file })
+            const db = new SQL.Database()
+            db.run('CREATE TABLE t (id INTEGER PRIMARY KEY, val TEXT)')
+            db.run('CREATE TABLE namedqueries (name TEXT PRIMARY KEY, query TEXT)')
+            db.run("INSERT INTO namedqueries VALUES ('bootstrap', 'CREATE INDEX idx_t_val ON t(val);')")
+            const bytes = db.export()
+            db.close()
+
+            // Write into ref's blob.bin
+            const segments = path.split('/')
+            const fileName = segments.pop()
+            let dir = await navigator.storage.getDirectory()
+            for (const segment of segments) dir = await dir.getDirectoryHandle(segment)
+            const writable = await (await dir.getFileHandle(fileName, { create: true })).createWritable()
+            await writable.write(bytes)
+            await writable.close()
+
+            // Run bootstrapSqlite on unreleased ref
+            await bootstrapSqlite(ref)
+
+            // Release version
+            await fs.release(ref)
+
+            // Open via sqlitez and verify the index exists in the file
+            conn = await sqlitez.open({ path })
+            const rows = await conn.query({ query: "SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'idx_t_val'" })
+            assert.strictEqual(rows.length, 1)
+            assert.strictEqual(rows[0].name, 'idx_t_val')
+
+            // Clean up
+            try {
+                const fsDir = await (await (await navigator.storage.getDirectory()).getDirectoryHandle('i6')).getDirectoryHandle('fs')
+                await fsDir.removeEntry(assetName, { recursive: true })
+            } catch (e) { }
         })
     })
 

@@ -226,6 +226,8 @@ func (f *Fs) Release(ctx context.Context, name string, version string, beforeRel
 
 	checkedAt := f.touchLocked(ctx, name)
 
+	_ = f.cleanFileLocked(ctx, name, version)
+
 	etag, err := f.readText(ctx, verDirUrl.MustJoinPathString("etag.txt"))
 	if err != nil {
 		return nil, fmt.Errorf("fs: failed to read etag for %s version %s: %w", name, version, err)
@@ -262,6 +264,49 @@ func (f *Fs) Discard(ctx context.Context, name string, version string) error {
 
 	verDirUrl := f.fileUrl(name).MustJoinPathString("v" + version)
 	return fsz.RmTree(ctx, verDirUrl)
+}
+
+// CleanFile removes older versions of a file, keeping only the released one.
+func (f *Fs) CleanFile(ctx context.Context, name string) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+
+	fileUrl := f.fileUrl(name)
+	releasedVersion, err := f.readText(ctx, fileUrl.MustJoinPathString("version.txt"))
+	if err != nil {
+		return fmt.Errorf("fs: failed to read version.txt for %s: %w", name, err)
+	}
+	ver := strings.TrimSpace(releasedVersion)
+	if ver == "" {
+		return nil
+	}
+	return f.cleanFileLocked(ctx, name, ver)
+}
+
+func (f *Fs) cleanFileLocked(ctx context.Context, name string, keepVersion string) error {
+	keep := "v" + keepVersion
+	fileUrl := f.fileUrl(name)
+
+	var toDelete []*urlz.Url
+	_ = fsz.Lister(ctx, fileUrl, fsz.Walker{
+		Pager: func(page []*fsz.FileStat, _ string) error {
+			for _, item := range page {
+				if item.Url != nil {
+					baseName := filepath.Base(item.Url.Path.String())
+					if item.Url.Path.HasEndingSlash() && strings.HasPrefix(baseName, "v") && baseName != keep {
+						toDelete = append(toDelete, item.Url)
+					}
+				}
+			}
+			return nil
+		},
+	})
+
+	for _, dirUrl := range toDelete {
+		_ = fsz.RmTree(ctx, dirUrl)
+	}
+
+	return nil
 }
 
 // Wipe removes all files and directories from the cache store.
