@@ -2,7 +2,7 @@
  * @fileoverview Main entry point for the Infinity6 Web SDK.
  */
 
-import { Services, Apis, RelevanceFuncs } from "./services/services.js";
+import { Services, Apis, Product } from "./services/services.js";
 import { Resp } from "./invoker/invoker.js";
 import { bitmapz } from "./internal/bitmapz/bitmapz.js";
 import { Format } from "./ingest/ingest.js";
@@ -125,10 +125,6 @@ class Sdk {
 
     Object.defineProperty(this, 'product', {
       get: () => this._service.product,
-    })
-
-    Object.defineProperty(this, 'relevance', {
-      get: () => this._service.relevance,
     })
   }
 

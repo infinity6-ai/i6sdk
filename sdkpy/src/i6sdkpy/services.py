@@ -18,7 +18,6 @@ from .internal.fs import Fs
 from .invoker import Invoker
 from .sdkapis.apis import Apis
 from .sdkapis.sdkfuncs import Product
-from .sdkapis.sdkfuncs.relevance import RelevanceFuncs
 from .tokens.storage import SqliteTokenStorage
 from .tokens.tokens import Tokens
 
@@ -49,7 +48,6 @@ class Sdk:
         self._tokens_inst: Optional[Tokens] = None
         self._apis_inst: Optional[Apis] = None
         self._product_inst: Optional[Product] = None
-        self._relevance_inst: Optional[RelevanceFuncs] = None
         self._fs_inst: Optional[Fs] = None
         self._downloader_inst: Optional[Downloader] = None
         self._infer_inst: Optional[Infer] = None
@@ -140,11 +138,6 @@ class Sdk:
         if self._product_inst is None:
             self._product_inst = Product(self)
         return self._product_inst
-
-    @property
-    def relevance(self) -> RelevanceFuncs:
-        """Returns the Relevance product workflow functions client."""
-        return self.product.relevance
 
 
 __all__ = ["Sdk"]

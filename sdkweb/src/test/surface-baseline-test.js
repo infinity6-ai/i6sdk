@@ -115,10 +115,13 @@
             }
         });
 
-        QUnit.test("Sdk exposes relevance domain workflows directly", function (assert) {
+        QUnit.test("Sdk exposes product domain workflows strictly under sdk.product", function (assert) {
             const sdk = createTestSdk();
-            assert.ok(sdk.relevance, "sdk.relevance exists");
-            assert.strictEqual(typeof sdk.relevance, "function", "sdk.relevance is callable");
+            assert.ok(sdk.product, "sdk.product exists");
+            assert.strictEqual(typeof sdk.product, "function", "sdk.product is callable");
+            assert.ok(sdk.product.relevance, "sdk.product.relevance exists");
+            assert.strictEqual(typeof sdk.product.relevance, "function", "sdk.product.relevance is callable");
+            assert.strictEqual(sdk.relevance, undefined, "sdk.relevance root alias is removed");
             assert.strictEqual(sdk.funcs, undefined, "sdk.funcs is removed");
         });
 
@@ -142,7 +145,7 @@
 
         QUnit.test("Relevance domain workflows contain exact canonical methods", function (assert) {
             const sdk = createTestSdk();
-            const grp = sdk.relevance();
+            const grp = sdk.product.relevance();
             const proto = Object.getPrototypeOf(grp);
             const actual = Object.getOwnPropertyNames(proto).filter(m => m !== "constructor").sort();
             assert.deepEqual(actual, [...EXPECTED_RELEVANCE_FUNCS].sort(), "Relevance methods match canonical inventory");
@@ -179,14 +182,15 @@
         QUnit.test("Relevance domain workflows support dual syntax", function (assert) {
             const sdk = createTestSdk();
 
-            const rel = sdk.relevance;
-            assert.ok(rel, "sdk.relevance exists");
-            assert.strictEqual(typeof rel.fashionFbtV1, "function", "sdk.relevance.fashionFbtV1 is callable");
-            assert.strictEqual(typeof sdk.relevance().fashionFbtV1, "function", "sdk.relevance().fashionFbtV1 is callable");
-            assert.strictEqual(sdk.relevance().fashionFbtV1, rel.fashionFbtV1, "both access methods share function");
+            const rel = sdk.product.relevance;
+            assert.ok(rel, "sdk.product.relevance exists");
+            assert.strictEqual(typeof rel.fashionFbtV1, "function", "sdk.product.relevance.fashionFbtV1 is callable");
+            assert.strictEqual(typeof sdk.product.relevance().fashionFbtV1, "function", "sdk.product.relevance().fashionFbtV1 is callable");
+            assert.strictEqual(typeof sdk.product().relevance().fashionFbtV1, "function", "sdk.product().relevance().fashionFbtV1 is callable");
+            assert.strictEqual(sdk.product.relevance().fashionFbtV1, rel.fashionFbtV1, "both access methods share function");
         });
 
-        QUnit.test("_wrapCallable preserves samples dual syntax across apis and relevance", function (assert) {
+        QUnit.test("_wrapCallable preserves samples dual syntax across apis and product", function (assert) {
             const sdk = createTestSdk();
 
             // 1. Root samples
@@ -196,8 +200,10 @@
             // 2. Group samples
             assert.strictEqual(typeof sdk.apis.dataset.samples.customerPortalCreate, "function");
             assert.strictEqual(typeof sdk.apis().dataset().samples.customerPortalCreate, "function");
-            assert.strictEqual(typeof sdk.relevance.samples.fashionFbtV1, "function");
-            assert.strictEqual(typeof sdk.relevance().samples().fashionFbtV1, "function");
+            assert.strictEqual(typeof sdk.product.relevance.samples.fashionFbtV1, "function");
+            assert.strictEqual(typeof sdk.product.relevance().samples().fashionFbtV1, "function");
+            assert.strictEqual(typeof sdk.product().relevance().samples().fashionFbtV1, "function");
+            assert.strictEqual(typeof sdk.product.samples.relevance.fashionFbtV1, "function");
 
             const sample1 = sdk.apis.dataset.samples.customerPortalCreate();
             const sample2 = sdk.apis().dataset().samples.customerPortalCreate();

@@ -127,8 +127,8 @@
             // 2. Method access: sdk.apis().samples.<endpoint>()
             assert.deepEqual(sdk.apis().samples.datasetCustomerPortalCreate(), portalSample)
 
-            // 3. Relevance property access: sdk.relevance.samples.<func>()
-            const fbtSample = sdk.relevance.samples.fashionFbtV1()
+            // 3. Product relevance property access: sdk.product.relevance.samples.<func>()
+            const fbtSample = sdk.product.relevance.samples.fashionFbtV1()
             assert.deepEqual(fbtSample, {
                 input: {
                     dataset: "",
@@ -142,8 +142,9 @@
                 partitions: { store_id: "", version: "" }
             })
 
-            // 4. Relevance method access: sdk.relevance.samples().<func>()
-            assert.deepEqual(sdk.relevance.samples().fashionFbtV1(), fbtSample)
+            // 4. Product relevance method access: sdk.product().relevance().samples().<func>()
+            assert.deepEqual(sdk.product().relevance().samples().fashionFbtV1(), fbtSample)
+            assert.deepEqual(sdk.product.samples.relevance.fashionFbtV1(), fbtSample)
         })
 
         QUnit.test("grouped apis and relevance provide clean method names and dual syntax", async function (assert) {
@@ -166,13 +167,12 @@
             assert.strictEqual(typeof sdk.apis.tf.modelPredict, "function")
             assert.strictEqual(typeof sdk.apis.dummy.sampleFraction, "function")
 
-            // 3. Product domain container and group (sdk.product.relevance and sdk.relevance)
+            // 3. Product domain container and group (strictly sdk.product.relevance: One Operation, One Path)
             assert.ok(sdk.product)
             assert.ok(sdk.product.relevance)
             assert.strictEqual(typeof sdk.product.relevance.fashionFbtV1, "function")
-            assert.ok(sdk.relevance)
-            assert.strictEqual(typeof sdk.relevance.fashionFbtV1, "function")
-            assert.strictEqual(typeof sdk.relevance.fashionDashFunnelV1, "function")
+            assert.strictEqual(typeof sdk.product.relevance.fashionDashFunnelV1, "function")
+            assert.strictEqual(sdk.relevance, undefined, "sdk.relevance root alias is removed")
             assert.strictEqual(sdk.funcs, undefined, "sdk.funcs is removed")
         })
 
@@ -187,8 +187,8 @@
             })
             assert.deepEqual(sdk.apis().dataset().samples.customerPortalCreate(), portalSample)
 
-            // 2. Grouped Func samples via property and method
-            const fbtSample = sdk.relevance.samples.fashionFbtV1()
+            // 2. Grouped Product samples via property and method
+            const fbtSample = sdk.product.relevance.samples.fashionFbtV1()
             assert.deepEqual(fbtSample, {
                 input: {
                     dataset: "",
@@ -201,7 +201,8 @@
                 },
                 partitions: { store_id: "", version: "" }
             })
-            assert.deepEqual(sdk.relevance.samples().fashionFbtV1(), fbtSample)
+            assert.deepEqual(sdk.product().relevance().samples().fashionFbtV1(), fbtSample)
+            assert.deepEqual(sdk.product.samples.relevance.fashionFbtV1(), fbtSample)
         })
 
         QUnit.test("fashionDashAttachedRevenueV1 passes input as params to dash.query", async function (assert) {
@@ -227,7 +228,7 @@
                 }
             }
 
-            const res = await sdk.relevance.fashionDashAttachedRevenueV1(req)
+            const res = await sdk.product.relevance.fashionDashAttachedRevenueV1(req)
             assert.deepEqual(res, { rows: [] })
             assert.ok(capturedOpts, "dash.query was called")
             assert.strictEqual(capturedOpts.dataset, "fashion_ds")
@@ -267,7 +268,7 @@
                 }
             }
 
-            const res = await sdk.relevance.fashionFbtV1(req)
+            const res = await sdk.product.relevance.fashionFbtV1(req)
             assert.deepEqual(res, { enriched: [], selected: [] })
             assert.ok(capturedRunOpts, "infer.run called")
             assert.strictEqual(capturedRunOpts.eventApi, "ingestStreamRelevanceFashionEvent")

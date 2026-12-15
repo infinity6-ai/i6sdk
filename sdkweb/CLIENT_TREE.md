@@ -26,8 +26,6 @@ client (import { Sdk } from "@infinity6/sdk"; const client = new Sdk())
 │                ├── .fashionDashFunnelV1()
 │                └── .fashionFbtV1()
 │
-│    # Note: client.relevance is also available as a direct convenience alias
-│
 ├─── 2. PLATFORM SERVICES (No "Func" Abstraction)
 │    │
 │    ├── .ingest ──────────────────► Ingest Service Client

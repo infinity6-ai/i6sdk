@@ -7,7 +7,7 @@ import { Auth } from "../auth/auth.js";
 import { Tokens } from "../tokens/tokens.js";
 import { Ingest } from "../ingest/ingest.js";
 import { Apis } from "../sdkapis/apis/index.js";
-import { Product, RelevanceFuncs } from "../sdkapis/sdkfuncs/index.js";
+import { Product } from "../sdkapis/sdkfuncs/index.js";
 import { Infer } from "../infer/infer.js";
 import { Dash } from "../dash/dash.js";
 
@@ -64,9 +64,6 @@ class Services {
 
         const origProduct = this.product.bind(this);
         this.product = origProduct();
-
-        const origRelevance = this.relevance.bind(this);
-        this.relevance = origRelevance();
     }
 
     /**
@@ -220,15 +217,7 @@ class Services {
         }
         return this._product_inst
     }
-
-    /**
-     * Creates and returns a Relevance product workflow instance.
-     * @returns {RelevanceFuncs} An instance of the generated RelevanceFuncs client.
-     */
-    relevance() {
-        return this.product().relevance
-    }
 }
 
-export { Services, Apis, Product, RelevanceFuncs };
+export { Services, Apis, Product };
 

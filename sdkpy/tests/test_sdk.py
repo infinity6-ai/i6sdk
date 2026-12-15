@@ -53,15 +53,13 @@ class TestSdk(unittest.TestCase):
         self.assertIsNotNone(sdk.apis.pipe)
         self.assertIsNotNone(sdk.apis.tf)
 
-        # Domain Workflows
+        # Domain Workflows: strictly under sdk.product (single canonical path)
         self.assertFalse(hasattr(sdk, "funcs"))
+        self.assertFalse(hasattr(sdk, "relevance"))
         self.assertIsNotNone(sdk.product)
         self.assertIsNotNone(sdk.product.relevance)
         self.assertTrue(callable(sdk.product.relevance.fashion_fbt_v1))
         self.assertTrue(callable(sdk.product.relevance.fashion_dash_funnel_v1))
-        self.assertIsNotNone(sdk.relevance)
-        self.assertTrue(callable(sdk.relevance.fashion_fbt_v1))
-        self.assertTrue(callable(sdk.relevance.fashion_dash_funnel_v1))
 
     def test_sdk_typeddict_options(self) -> None:
         infer_opts: InferRunOptions = {

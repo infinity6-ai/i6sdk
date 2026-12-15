@@ -50,14 +50,13 @@
             assert.ok(sdk.apis.pipe, "sdk.apis.pipe is available")
             assert.ok(sdk.apis.tf, "sdk.apis.tf is available")
 
-            // Product workflows (product.relevance)
+            // Product workflows (strictly under sdk.product: One Operation, One Path)
             assert.strictEqual(sdk.funcs, undefined, "sdk.funcs is removed")
+            assert.strictEqual(sdk.relevance, undefined, "sdk.relevance root alias is removed")
             assert.ok(sdk.product, "sdk.product is available")
             assert.ok(sdk.product.relevance, "sdk.product.relevance is available")
             assert.ok(typeof sdk.product.relevance.fashionFbtV1 === 'function', "product.relevance.fashionFbtV1 is callable")
-            assert.ok(sdk.relevance, "sdk.relevance is available as alias directly on Sdk")
-            assert.ok(typeof sdk.relevance.fashionFbtV1 === 'function', "fashionFbtV1 is callable")
-            assert.ok(typeof sdk.relevance.fashionDashFunnelV1 === 'function', "fashionDashFunnelV1 is callable")
+            assert.ok(typeof sdk.product.relevance.fashionDashFunnelV1 === 'function', "product.relevance.fashionDashFunnelV1 is callable")
         })
 
         QUnit.test("Sdk normalizes SdkConfig.urls to internal servUrls", function (assert) {

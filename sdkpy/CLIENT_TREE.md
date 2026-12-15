@@ -26,8 +26,6 @@ client (from i6sdkpy import create_client; client = create_client())
 │                ├── .fashion_dash_funnel_v1()
 │                └── .fashion_fbt_v1()
 │
-│    # Note: client.relevance is also available as a direct convenience alias
-│
 ├─── 2. PLATFORM SERVICES (No "Func" Abstraction)
 │    │
 │    ├── .ingest ──────────────────► Lake Ingestion Client
