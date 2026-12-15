@@ -15,6 +15,7 @@ func (s *EventPartitions) Schema() *schemaz.Schema {
 		Object: func(read bool) map[string]*schemaz.Schema {
 			return map[string]*schemaz.Schema{
 				"store_id": {
+					Desc:  &schemaz.Desc{Summary: "StoreId is the identifier of the store where the event occurred."},
 					Field: func() any { return &s.StoreId },
 				},
 			}
@@ -31,9 +32,15 @@ func (s *EventParams) Schema() *schemaz.Schema {
 		Object: func(read bool) map[string]*schemaz.Schema {
 			return map[string]*schemaz.Schema{
 				"session_id": {
+					Desc:  &schemaz.Desc{Summary: "SessionId is the user browsing session identifier."},
 					Field: func() any { return &s.SessionId },
 				},
+				"display_id": {
+					Desc:  &schemaz.Desc{Summary: "DisplayId is the optional showcase or display identifier where recommendations were presented."},
+					Field: func() any { return &s.DisplayId },
+				},
 				"user_id": {
+					Desc:  &schemaz.Desc{Summary: "UserId is the optional identifier of the user who performed the action."},
 					Field: func() any { return &s.UserId },
 				},
 			}
@@ -68,6 +75,7 @@ func (s *Event) Schema() *schemaz.Schema {
 						}
 						return map[string]*schemaz.Schema{
 							"store_id": {
+								Desc:  &schemaz.Desc{Summary: "StoreId is the identifier of the store where the event occurred."},
 								Field: func() any { return &s.Partitions.StoreId },
 							},
 						}
@@ -84,9 +92,15 @@ func (s *Event) Schema() *schemaz.Schema {
 						}
 						return map[string]*schemaz.Schema{
 							"session_id": {
+								Desc:  &schemaz.Desc{Summary: "SessionId is the user browsing session identifier."},
 								Field: func() any { return &s.Params.SessionId },
 							},
+							"display_id": {
+								Desc:  &schemaz.Desc{Summary: "DisplayId is the optional showcase or display identifier where recommendations were presented."},
+								Field: func() any { return &s.Params.DisplayId },
+							},
 							"user_id": {
+								Desc:  &schemaz.Desc{Summary: "UserId is the optional identifier of the user who performed the action."},
 								Field: func() any { return &s.Params.UserId },
 							},
 						}
@@ -101,7 +115,7 @@ func (s *Event) Schema() *schemaz.Schema {
 					Field: func() any { return &s.SessionId },
 				},
 				"display_id": {
-					Desc:  &schemaz.Desc{Summary: "DisplayId is the optional showcase or display identifier where recommendations were presented. Deprecated: DisplayId is deprecated."},
+					Desc:  &schemaz.Desc{Summary: "DisplayId is the optional showcase or display identifier where recommendations were presented. Deprecated: Use Params.DisplayId instead."},
 					Field: func() any { return &s.DisplayId },
 				},
 				"user_id": {

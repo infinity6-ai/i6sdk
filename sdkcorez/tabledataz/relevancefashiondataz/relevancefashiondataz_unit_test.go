@@ -388,7 +388,8 @@ func TestUnitEventSerialization(t *testing.T) {
 					"version": "v1"
 				},
 				"params": {
-					"session_id": "sess_456"
+					"session_id": "sess_456",
+					"display_id": "disp_789"
 				},
 				"click": {
 					"price": 10.0,
@@ -403,6 +404,7 @@ func TestUnitEventSerialization(t *testing.T) {
 				},
 				Params: &relevancefashiondataz.EventParams{
 					SessionId: "sess_456",
+					DisplayId: func(s string) *string { return &s }("disp_789"),
 				},
 				Click: &relevancefashiondataz.Click{
 					Price: 10.0,
@@ -421,6 +423,15 @@ func TestUnitEventSchema(t *testing.T) {
 		props := s.Object(true)
 		require.Contains(t, props, "store_id")
 		require.NotContains(t, props, "version")
+	})
+	t.Run("EventParams Schema", func(t *testing.T) {
+		s := (&relevancefashiondataz.EventParams{}).Schema()
+		require.NotNil(t, s)
+		require.NotNil(t, s.Object)
+		props := s.Object(true)
+		require.Contains(t, props, "session_id")
+		require.Contains(t, props, "display_id")
+		require.Contains(t, props, "user_id")
 	})
 	t.Run("Click Schema", func(t *testing.T) {
 		s := (&relevancefashiondataz.Click{}).Schema()
