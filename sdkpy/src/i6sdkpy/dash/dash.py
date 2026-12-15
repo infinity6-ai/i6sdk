@@ -21,10 +21,19 @@ class DashQueryOptions(TypedDict, total=False):
 
     dataset: str
     dash_name: str
+    table: Optional[str]
     partitions: Optional[Dict[str, str]]
     params: Optional[Dict[str, Any]]
     sqlite_url: Optional[str]
     service_options: Optional[Union[ServiceOptions, Dict[str, Any]]]
+
+
+def partition_path(partitions: Optional[Dict[str, str]]) -> str:
+    """Builds a canonical hive partition path (e.g. k1=v1/k2=v2) sorted by key."""
+    if not partitions:
+        return ""
+    keys = sorted(partitions.keys())
+    return "/".join(f"{k}={partitions[k]}" for k in keys)
 
 
 class Dash:
@@ -47,15 +56,17 @@ class Dash:
 
         dataset = opts.get("dataset", "")
         dash_name = opts.get("dash_name", "")
+        table = opts.get("table") or "results.relevance-fashion-store-dash"
         partitions = opts.get("partitions") or {}
-        store_id = str(partitions.get("store_id", "1"))
+        part_str = partition_path(partitions)
+        path_str = f"i6tb://{table}/{part_str}/sqlite.bin" if part_str else f"i6tb://{table}/sqlite.bin"
 
         resp = self._services.apis.dataset.signed_url_create(
             req={
                 "params": {"dataset": dataset},
                 "payload": {
                     "paths": [
-                        {"method": "GET", "path": f"i6tb://results.relevance-fashion-store-dash/store_id={store_id}/sqlite.bin"}
+                        {"method": "GET", "path": path_str}
                     ]
                 },
             },
@@ -90,3 +101,7 @@ class Dash:
             params = opts.get("params")
             query_params = [] if params is None else [params]
             return conn.named_json_query(name=dash_name, params=query_params)
+
+    def run(self, opts: Union[DashQueryOptions, Dict[str, Any]]) -> Any:
+        """Executes analytical query matching sdkgo Client.Run."""
+        return self.query(opts)
