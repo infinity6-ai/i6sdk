@@ -58,7 +58,7 @@ func writeDocstringPy(b *strings.Builder, fn *forgesdkfunc.SdkFunc, indentStr st
 
 // WriteCallBodyPy writes the analytical SQLite query runner logic in Python.
 func WriteCallBodyPy(b *strings.Builder, fn *forgesdkfunc.SdkFunc, servicesVar, optsVar, indentStr string) {
-	writeln(b, "%sdash = %s.dash()", indentStr, servicesVar)
+	writeln(b, "%sdash = %s._dash()", indentStr, servicesVar)
 	writeln(b, "%sreq = req or {}", indentStr)
 	writeln(b, "%sreq_input = req.get(\"input\") or {}", indentStr)
 	writeln(b, "%spartitions = dict(req.get(\"partitions\") or {})", indentStr)
