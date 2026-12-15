@@ -159,11 +159,14 @@ func (p *Parser) parseWorkflows(ctx context.Context) []WorkflowGroupModel {
 		}
 	}
 
-	// 3. Generic sdkfunc workflow functions
+	// 3. Generic sdkfunc workflow functions (excluding platform engine/service wrappers)
 	for _, fn := range sdkspecz.Funcs() {
 		id := fn.SdkFuncSpec().Id
 		if !seenIds[id] {
 			grp := sdkspecz.FuncGroup(id)
+			if grp == "infer" || grp == "dash" || grp == "ingest" || grp == "tokens" || grp == "auth" {
+				continue
+			}
 			if grp == "" {
 				grp = "relevance"
 			}
@@ -359,21 +362,25 @@ func (p *Parser) parseEngines() ([]EngineGroupModel, error) {
 		{
 			Name:    "infer",
 			Doc:     inferDoc,
+			Private: true,
 			Methods: inferMethods,
 		},
 		{
 			Name:    "dash",
 			Doc:     dashDoc,
+			Private: true,
 			Methods: dashMethods,
 		},
 		{
 			Name:    "ingest",
 			Doc:     ingestDoc,
+			Private: false,
 			Methods: ingestMethods,
 		},
 		{
 			Name:    "tokens",
 			Doc:     tokensDoc,
+			Private: false,
 			Methods: tokensMethods,
 		},
 	}, nil
