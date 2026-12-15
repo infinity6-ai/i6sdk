@@ -102,6 +102,23 @@ class TestSdk(unittest.TestCase):
             self.assertFalse(sample_file.exists())
             self.assertTrue(pathlib.Path(sdk.cache.path()).exists())
 
+    def test_dash_query_validation(self) -> None:
+        from i6sdkpy import I6ValidationError
+        sdk = Sdk()
+        dash = sdk._dash()
+
+        # Missing dash_name
+        with self.assertRaises(I6ValidationError):
+            dash.query({"dataset": "ds", "table": "tb"})
+
+        # Missing table
+        with self.assertRaises(I6ValidationError):
+            dash.query({"dash_name": "dn", "dataset": "ds"})
+
+        # Missing dataset
+        with self.assertRaises(I6ValidationError):
+            dash.query({"dash_name": "dn", "table": "tb"})
+
 
 if __name__ == "__main__":
     unittest.main()

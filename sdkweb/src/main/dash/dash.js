@@ -64,7 +64,7 @@ class Dash {
     validate(opts)
 
     const url = await this._sqliteUrl(opts)
-    const table = opts.table || "results.relevance-fashion-store-dash"
+    const table = opts.table
     const pkey = partitionsKey(opts.partitions)
     const cacheName = `${opts.dataset}-${table}-${pkey}-sqlite`
     const ref = await downloadFile(cacheName, url)
@@ -98,8 +98,7 @@ class Dash {
   async _sqliteUrl(opts) {
     if (opts.sqliteUrl) return opts.sqliteUrl
 
-    const { dashName, partitions, dataset } = opts
-    const table = opts.table || "results.relevance-fashion-store-dash"
+    const { dashName, partitions, dataset, table } = opts
     const apis = await this._services.apis()
 
     const partStr = partitionPath(partitions)
@@ -133,7 +132,7 @@ class Dash {
  * @param {DashOptions} opts - Options given to `Dash.query`.
  */
 function validate(opts) {
-  for (const key of ["dashName", "dataset"]) {
+  for (const key of ["dashName", "dataset", "table"]) {
     if (!opts || !opts[key]) throw new TypeError(`dash: opts.${key} is required`)
   }
 

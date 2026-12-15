@@ -56,7 +56,11 @@ class Dash:
 
         dataset = opts.get("dataset", "")
         dash_name = opts.get("dash_name", "")
-        table = opts.get("table") or "results.relevance-fashion-store-dash"
+        table = opts.get("table")
+        if not table:
+            raise I6ValidationError("table is required")
+        if not dataset:
+            raise I6ValidationError("dataset is required")
         partitions = opts.get("partitions") or {}
         part_str = partition_path(partitions)
         path_str = f"i6tb://{table}/{part_str}/sqlite.bin" if part_str else f"i6tb://{table}/sqlite.bin"
@@ -91,8 +95,14 @@ class Dash:
         if not dash_name:
             raise I6ValidationError("dash_name is required")
 
-        table = opts.get("table") or "results.relevance-fashion-store-dash"
-        dataset = opts.get("dataset", "")
+        table = opts.get("table")
+        if not table:
+            raise I6ValidationError("table is required")
+
+        dataset = opts.get("dataset")
+        if not dataset:
+            raise I6ValidationError("dataset is required")
+
         pkey = partitions_key(opts.get("partitions") or {})
         cache_name = f"{dataset}-{table}-{pkey}-sqlite"
 

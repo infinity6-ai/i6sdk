@@ -8,6 +8,7 @@
         const base = {
             dashName,
             dataset: 'dectest',
+            table: 'results.relevance-fashion-store-dash',
             partitions: { store_id: 's1', version: 'v1' },
             params: { dataset: 'dectest', params: { min_year_month: '2024-01' } },
         }
@@ -70,7 +71,7 @@
             const dash = new Dash()
             const ok = { ...base, sqliteUrl }
             await assertRejects(assert, dash.query(), /opts.dashName/)
-            for (const key of ['dashName', 'dataset']) {
+            for (const key of ['dashName', 'dataset', 'table']) {
                 await assertRejects(assert, dash.query({ ...ok, [key]: '' }), new RegExp(`opts.${key}`))
             }
             for (const partitions of [undefined, 'x', ['a'], { store_id: 1 }]) {
