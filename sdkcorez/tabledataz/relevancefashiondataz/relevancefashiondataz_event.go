@@ -12,8 +12,7 @@ import (
 
 // EventPartitions models partition filters for lake events matching Func.Req.
 type EventPartitions struct {
-	StoreId string  `json:"store_id" bigquery:"store_id"`
-	Version *string `json:"version,omitempty" bigquery:"version,nullable"`
+	StoreId string `json:"store_id" bigquery:"store_id"`
 }
 
 // EventParams models interaction parameters matching Func.Req.

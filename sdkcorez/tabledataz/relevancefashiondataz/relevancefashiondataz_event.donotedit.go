@@ -17,9 +17,6 @@ func (s *EventPartitions) Schema() *schemaz.Schema {
 				"store_id": {
 					Field: func() any { return &s.StoreId },
 				},
-				"version": {
-					Field: func() any { return &s.Version },
-				},
 			}
 		},
 	}
@@ -72,9 +69,6 @@ func (s *Event) Schema() *schemaz.Schema {
 						return map[string]*schemaz.Schema{
 							"store_id": {
 								Field: func() any { return &s.Partitions.StoreId },
-							},
-							"version": {
-								Field: func() any { return &s.Partitions.Version },
 							},
 						}
 					},

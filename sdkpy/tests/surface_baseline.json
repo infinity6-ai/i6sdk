@@ -638,8 +638,7 @@
               "user_id": ""
             },
             "partitions": {
-              "store_id": "",
-              "version": ""
+              "store_id": ""
             },
             "purchase": {
               "order_id": "",
@@ -1198,8 +1197,7 @@
               "user_id": ""
             },
             "partitions": {
-              "store_id": "",
-              "version": ""
+              "store_id": ""
             },
             "purchase": {
               "order_id": "",
