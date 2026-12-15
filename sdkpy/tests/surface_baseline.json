@@ -1960,10 +1960,6 @@
           "doc": "List Dataset Tables\n\n        Lists files and tables in the specified dataset.\n\n        :param req: apiDatasetTableListReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiDatasetTableListRespPayload.",
           "signature": "(self, req: 'Optional[Union[apiDatasetTableListReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiDatasetTableListRespPayload]'"
         },
-        "get": {
-          "doc": "Retrieves an API endpoint callable by ID, or returns default if not found.",
-          "signature": "(self, id: 'str', default: 'Any' = None) -> 'Any'"
-        },
         "ingest_last_batch_summary_get": {
           "doc": "Get Last Successful Ingestion Data Summary\n\n        Returns the date of ingestion, rows count and distinct and null columns count.\n\n        :param req: apiIngestLastBatchSummaryGetReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiIngestLastBatchSummaryGetRespPayload.",
           "signature": "(self, req: 'Optional[Union[apiIngestLastBatchSummaryGetReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiIngestLastBatchSummaryGetRespPayload]'"

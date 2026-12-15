@@ -86,12 +86,7 @@
             const apiFn4 = sdk.api("user.authMeGet")
             assert.strictEqual(typeof apiFn4, "function", "dot-notation resolves")
 
-            // 5. Via sdk.apis.api / sdk.apis.get
-            assert.strictEqual(typeof sdk.apis.api("user-auth-me-get"), "function")
-            assert.strictEqual(typeof sdk.apis.get("user-auth-me-get"), "function")
-            assert.strictEqual(sdk.apis.get("non-existent-api"), undefined)
-
-            // 6. Non-existent API throws
+            // 5. Non-existent API throws
             assert.throws(() => sdk.api("non-existent-api"), /api not found/)
         })
 

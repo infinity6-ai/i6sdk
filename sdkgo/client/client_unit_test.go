@@ -308,7 +308,7 @@ func TestUnitClientInferIntegration(t *testing.T) {
 	})
 }
 
-func TestUnitClientNewApi(t *testing.T) {
+func TestUnitClientApi(t *testing.T) {
 	ctx := t.Context()
 	cfg := config.Config{
 		Urls: config.Urls{
@@ -320,32 +320,22 @@ func TestUnitClientNewApi(t *testing.T) {
 	cli, err := client.NewWithConfig(ctx, cfg)
 	require.NoError(t, err)
 
-	t.Run("c.NewApi creates fresh API instance", func(t *testing.T) {
-		api, err := cli.NewApi("user-auth-me-get")
+	t.Run("c.Api creates fresh API instance", func(t *testing.T) {
+		api, err := cli.Api("user-auth-me-get")
 		require.NoError(t, err)
 		require.NotNil(t, api)
 		require.Equal(t, "user-auth-me-get", api.ApiSpec().Id)
-
-		api2, err := cli.Api("user-auth-me-get")
-		require.NoError(t, err)
-		require.NotNil(t, api2)
-		require.Equal(t, "user-auth-me-get", api2.ApiSpec().Id)
 	})
 
-	t.Run("c.Apis().New creates fresh API instance", func(t *testing.T) {
-		api, err := cli.Apis().New("dataset-datasets-list")
+	t.Run("c.Apis().Api creates fresh API instance", func(t *testing.T) {
+		api, err := cli.Apis().Api("dataset-datasets-list")
 		require.NoError(t, err)
 		require.NotNil(t, api)
 		require.Equal(t, "dataset-datasets-list", api.ApiSpec().Id)
-
-		api2, err := cli.Apis().Api("dataset-datasets-list")
-		require.NoError(t, err)
-		require.NotNil(t, api2)
-		require.Equal(t, "dataset-datasets-list", api2.ApiSpec().Id)
 	})
 
-	t.Run("c.NewApi returns error for non-existent API", func(t *testing.T) {
-		api, err := cli.NewApi("non-existent-api")
+	t.Run("c.Api returns error for non-existent API", func(t *testing.T) {
+		api, err := cli.Api("non-existent-api")
 		require.Error(t, err)
 		require.Nil(t, api)
 	})

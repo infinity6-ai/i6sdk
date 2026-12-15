@@ -121,7 +121,6 @@ class Sdk {
       get: () => this._service.apis().dummy,
     })
     apisFn.api = (id) => this._service.apis().api(id)
-    apisFn.get = (id) => this._service.apis().get(id)
     this.apis = apisFn
 
     const funcsFn = () => this._service.funcs()

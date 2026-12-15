@@ -89,8 +89,11 @@ class Emitter:
                 pass
         if api_fn is None:
             apis_obj = self._services.apis() if callable(getattr(self._services, "apis", None)) else self._services.apis
-            if hasattr(apis_obj, "get"):
-                api_fn = apis_obj.get(event_api)
+            if hasattr(apis_obj, "api"):
+                try:
+                    api_fn = apis_obj.api(event_api)
+                except Exception:
+                    pass
             if api_fn is None:
                 api_fn = getattr(apis_obj, event_api, None)
 

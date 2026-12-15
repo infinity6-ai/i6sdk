@@ -58,8 +58,12 @@ export class Emitter {
     }
     if (!apiFn) {
       const apis = typeof this._services.apis === "function" ? this._services.apis() : this._services.apis;
-      if (typeof apis.get === "function") {
-        apiFn = apis.get(eventApi);
+      if (typeof apis.api === "function") {
+        try {
+          apiFn = apis.api(eventApi);
+        } catch {
+          // Fallback
+        }
       }
       if (!apiFn && typeof apis[eventApi] === "function") {
         apiFn = apis[eventApi].bind(apis);

@@ -254,16 +254,10 @@ class TestApis(unittest.TestCase):
         api_fn2 = client.api("user_auth_me_get")
         self.assertTrue(callable(api_fn2))
 
-        # 3. Via client.apis.api / client.apis().api / client.apis["..."]
-        self.assertTrue(callable(client.apis.api("user-auth-me-get")))
-        self.assertTrue(callable(client.apis()["user-auth-me-get"]))
-        self.assertTrue(callable(client.apis.get("user-auth-me-get")))
-        self.assertIsNone(client.apis.get("non-existent-api"))
-
-        # 4. Dot-notation (e.g. 'user.auth_me_get')
+        # 3. Dot-notation (e.g. 'user.auth_me_get')
         self.assertTrue(callable(client.api("user.auth_me_get")))
 
-        # 5. Non-existent API raises LookupError
+        # 4. Non-existent API raises LookupError
         with self.assertRaises(LookupError):
             client.api("non-existent-api")
 

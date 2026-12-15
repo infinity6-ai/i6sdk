@@ -460,19 +460,6 @@ func WriteRootAggregator(ctx context.Context, apis []*apispecz.Api) string {
 	writeln(&b, "    }")
 	writeln(&b, "    throw new Error(`api not found: ${id}`);")
 	writeln(&b, "  }")
-	writeln(&b, "")
-	writeln(&b, "  /**")
-	writeln(&b, "   * Retrieves an API endpoint callable by ID, or returns undefined if not found.")
-	writeln(&b, "   * @param {string} id")
-	writeln(&b, "   * @returns {Function|undefined}")
-	writeln(&b, "   */")
-	writeln(&b, "  get(id) {")
-	writeln(&b, "    try {")
-	writeln(&b, "      return this.api(id);")
-	writeln(&b, "    } catch {")
-	writeln(&b, "      return undefined;")
-	writeln(&b, "    }")
-	writeln(&b, "  }")
 
 	// Flat API methods on Apis
 	for _, api := range apis {

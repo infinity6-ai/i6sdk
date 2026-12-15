@@ -462,16 +462,6 @@ func WriteRootAggregator(ctx context.Context, apis []*apispecz.Api) string {
 	writeln(&b, "                    if callable(attr):")
 	writeln(&b, "                        return attr")
 	writeln(&b, "        raise LookupError(f\"api not found: {id}\")")
-	writeln(&b, "")
-	writeln(&b, "    def get(self, id: str, default: Any = None) -> Any:")
-	writeln(&b, "        \"\"\"Retrieves an API endpoint callable by ID, or returns default if not found.\"\"\"")
-	writeln(&b, "        try:")
-	writeln(&b, "            return self.api(id)")
-	writeln(&b, "        except LookupError:")
-	writeln(&b, "            return default")
-	writeln(&b, "")
-	writeln(&b, "    def __getitem__(self, id: str) -> Any:")
-	writeln(&b, "        return self.api(id)")
 
 	for _, api := range apis {
 		grpId := sdkspecz.ApiGroup(api.Spec.Id)
