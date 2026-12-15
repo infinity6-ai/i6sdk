@@ -120,6 +120,8 @@ class Sdk {
     Object.defineProperty(apisFn, 'dummy', {
       get: () => this._service.apis().dummy,
     })
+    apisFn.api = (id) => this._service.apis().api(id)
+    apisFn.get = (id) => this._service.apis().get(id)
     this.apis = apisFn
 
     const funcsFn = () => this._service.funcs()
@@ -224,6 +226,15 @@ class Sdk {
    */
   funcs() {
     return this._service.funcs()
+  }
+
+  /**
+   * Retrieves an API endpoint callable by its string identifier matching sdkgo.
+   * @param {string} id - API identifier.
+   * @returns {Function}
+   */
+  api(id) {
+    return this._service.apis().api(id);
   }
 
   /**

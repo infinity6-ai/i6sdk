@@ -344,6 +344,11 @@ func (c *Client) NewApi(id string) (apiz.Api, error) {
 	return c.apis.New(id)
 }
 
+// Api instantiates a fresh, typed API request struct by ID ready for execution (alias for NewApi).
+func (c *Client) Api(id string) (apiz.Api, error) {
+	return c.NewApi(id)
+}
+
 // Do executes an individual API specification call through the appropriate service client.
 func (c *Client) Do(ctx context.Context, api apiz.Api) (int, error) {
 	spec := api.ApiSpec()

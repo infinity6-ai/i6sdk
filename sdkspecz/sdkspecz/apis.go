@@ -248,6 +248,11 @@ func (a *SdkApis) New(id string) (apiz.Api, error) {
 	return reflect.New(t).Interface().(apiz.Api), nil
 }
 
+// Api creates a new instance of an API by ID ready for use (alias for New).
+func (a *SdkApis) Api(id string) (apiz.Api, error) {
+	return a.New(id)
+}
+
 // NewApi creates a new instance of an API by ID ready for use using defaultApis.
 func NewApi(id string) (apiz.Api, error) {
 	return defaultApis.New(id)

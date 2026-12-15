@@ -67,6 +67,34 @@
             assert.strictEqual(cfg.userzUrl, "https://custom-user.test")
         })
 
+        QUnit.test("Sdk.api retrieves API endpoint by string ID matching sdkgo", function (assert) {
+            const sdk = new Sdk(defaultConfig())
+
+            // 1. Kebab-case API spec ID
+            const apiFn1 = sdk.api("user-auth-me-get")
+            assert.strictEqual(typeof apiFn1, "function", "kebab-case resolves")
+
+            // 2. CamelCase API spec ID
+            const apiFn2 = sdk.api("userAuthMeGet")
+            assert.strictEqual(typeof apiFn2, "function", "camelCase resolves")
+
+            // 3. Snake_case API spec ID
+            const apiFn3 = sdk.api("user_auth_me_get")
+            assert.strictEqual(typeof apiFn3, "function", "snake_case resolves")
+
+            // 4. Dot-notation (e.g. 'user.authMeGet')
+            const apiFn4 = sdk.api("user.authMeGet")
+            assert.strictEqual(typeof apiFn4, "function", "dot-notation resolves")
+
+            // 5. Via sdk.apis.api / sdk.apis.get
+            assert.strictEqual(typeof sdk.apis.api("user-auth-me-get"), "function")
+            assert.strictEqual(typeof sdk.apis.get("user-auth-me-get"), "function")
+            assert.strictEqual(sdk.apis.get("non-existent-api"), undefined)
+
+            // 6. Non-existent API throws
+            assert.throws(() => sdk.api("non-existent-api"), /api not found/)
+        })
+
         QUnit.test("window.I6Sdk is exposed globally and window.Sdk is not polluted", async function (assert) {
             const { I6Sdk } = await import('../main/index.js')
             assert.strictEqual(I6Sdk, Sdk, "I6Sdk alias exported from index.js")

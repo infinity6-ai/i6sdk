@@ -325,6 +325,11 @@ func TestUnitClientNewApi(t *testing.T) {
 		require.NoError(t, err)
 		require.NotNil(t, api)
 		require.Equal(t, "user-auth-me-get", api.ApiSpec().Id)
+
+		api2, err := cli.Api("user-auth-me-get")
+		require.NoError(t, err)
+		require.NotNil(t, api2)
+		require.Equal(t, "user-auth-me-get", api2.ApiSpec().Id)
 	})
 
 	t.Run("c.Apis().New creates fresh API instance", func(t *testing.T) {
@@ -332,6 +337,11 @@ func TestUnitClientNewApi(t *testing.T) {
 		require.NoError(t, err)
 		require.NotNil(t, api)
 		require.Equal(t, "dataset-datasets-list", api.ApiSpec().Id)
+
+		api2, err := cli.Apis().Api("dataset-datasets-list")
+		require.NoError(t, err)
+		require.NotNil(t, api2)
+		require.Equal(t, "dataset-datasets-list", api2.ApiSpec().Id)
 	})
 
 	t.Run("c.NewApi returns error for non-existent API", func(t *testing.T) {

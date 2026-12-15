@@ -243,6 +243,30 @@ class TestApis(unittest.TestCase):
         )
         self.assertEqual(client.relevance.samples().fashion_fbt_v1(), fbt_sample)
 
+    def test_api_by_string_id(self) -> None:
+        client = Sdk(SdkConfig())
+
+        # 1. Kebab-case API spec ID
+        api_fn = client.api("user-auth-me-get")
+        self.assertTrue(callable(api_fn))
+
+        # 2. Snake-case API spec ID
+        api_fn2 = client.api("user_auth_me_get")
+        self.assertTrue(callable(api_fn2))
+
+        # 3. Via client.apis.api / client.apis().api / client.apis["..."]
+        self.assertTrue(callable(client.apis.api("user-auth-me-get")))
+        self.assertTrue(callable(client.apis()["user-auth-me-get"]))
+        self.assertTrue(callable(client.apis.get("user-auth-me-get")))
+        self.assertIsNone(client.apis.get("non-existent-api"))
+
+        # 4. Dot-notation (e.g. 'user.auth_me_get')
+        self.assertTrue(callable(client.api("user.auth_me_get")))
+
+        # 5. Non-existent API raises LookupError
+        with self.assertRaises(LookupError):
+            client.api("non-existent-api")
+
 
 if __name__ == "__main__":
     unittest.main()

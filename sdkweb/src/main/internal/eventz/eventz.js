@@ -48,8 +48,24 @@ export class Emitter {
   async emit(eventApi, kind, opts, payload, serviceOptions) {
     if (!eventApi || eventApi === "none") return;
 
-    const apis = typeof this._services.apis === "function" ? this._services.apis() : this._services.apis;
-    const apiFn = apis[eventApi];
+    let apiFn;
+    if (typeof this._services.api === "function") {
+      try {
+        apiFn = this._services.api(eventApi);
+      } catch {
+        // Fallback
+      }
+    }
+    if (!apiFn) {
+      const apis = typeof this._services.apis === "function" ? this._services.apis() : this._services.apis;
+      if (typeof apis.get === "function") {
+        apiFn = apis.get(eventApi);
+      }
+      if (!apiFn && typeof apis[eventApi] === "function") {
+        apiFn = apis[eventApi].bind(apis);
+      }
+    }
+
     if (typeof apiFn !== "function") {
       throw new TypeError(`eventz: unrecognized telemetry event api "${eventApi}"`);
     }

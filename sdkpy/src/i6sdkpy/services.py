@@ -128,6 +128,10 @@ class Sdk:
             self._apis_inst = Apis(self)
         return self._apis_inst
 
+    def api(self, id: str) -> Any:
+        """Retrieves an API endpoint callable by its string identifier matching sdkgo."""
+        return self.apis.api(id)
+
     @property
     def relevance(self) -> RelevanceFuncs:
         """Returns the Relevance product workflow functions client."""
