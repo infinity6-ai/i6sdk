@@ -72,16 +72,15 @@ else:
 
 ## Architecture
 
-The Python SDK mirrors the architecture of the Infinity6 TypeScript/Web SDK, structured into granular, modular endpoint and workflow packages:
+The Python SDK mirrors the architecture of the Infinity6 TypeScript/Web SDK, structured into a clean single-path client:
 
 - **Aggregated SDK Client**:
-  - `client.apis()`: Auto-generated, type-safe API methods for every platform service (`client.apis.dataset`, `client.apis.user`, etc.).
-  - `client.funcs()`: High-level recommendation and dashboard workflows (`client.funcs.relevance`, `client.funcs.auth`, etc.).
-  - `client.auth()`: PKCE OAuth, device code authentication, and token management.
-  - `client.tokens()`: Token cache and scoped attenuation.
-  - `client.infer()`: Offline SQLite query execution + server-side ML model predictions.
-  - `client.ingest()`: Batch event streaming and data ingestion.
-  - `client.dash()`: Analytics query execution.
+  - `client.relevance`: First-class product workflows (`client.relevance.fashion_fbt_v1`, `fashion_dash_funnel_v1`, etc.).
+  - `client.ingest`: High-throughput parallel multipart chunked lake ingestion (`client.ingest.upload(...)`).
+  - `client.auth`: PKCE OAuth, device code authentication, and token management (`client.auth()`).
+  - `client.tokens`: Token cache and scoped attenuation (`client.tokens()`).
+  - `client.apis`: Auto-generated, type-safe API catalog for every platform service (`client.apis.dataset`, `client.apis.user`, etc.).
+  - Internal execution engines (`_dash`, `_infer`, `_invoker`, `_fs`, `_downloader`) are privatized.
 - **Granular Per-Endpoint Modules (`sdkapis.apis.<group>.<endpoint>`)**:
   - Direct individual endpoint execution via `call(services, req=..., opts=...)` and sample generation via `sample()`.
   - Group packages (`sdkapis.apis.<group>`) providing `<Group>Apis` and `<Group>ApiSamples`.
