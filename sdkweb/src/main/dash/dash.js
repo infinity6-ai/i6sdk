@@ -78,6 +78,15 @@ class Dash {
   }
 
   /**
+   * Executes analytical query matching sdkgo Client.Run.
+   * @param {DashOptions} opts - Dash options.
+   * @returns {Promise<*>} The `ret` of the named query.
+   */
+  async run(opts) {
+    return this.query(opts)
+  }
+
+  /**
    * Finds where the dash sqlite is: the signed URL of the model API (like Infer), unless opts has `sqliteUrl` (tests).
    * @private
    * @param {DashOptions} opts - Dash options.

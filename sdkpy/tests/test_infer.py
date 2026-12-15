@@ -128,7 +128,7 @@ class TestInfer(unittest.TestCase):
         with self.assertRaises(TypeError):
             client.infer().select_results({**valid, "select_results": lambda r, res: None})
 
-    def test_select_results_emits_recshow_event(self) -> None:
+    def test_select_results_emits_infer_post_select_event(self) -> None:
         events = []
 
         def mock_fetcher(
@@ -174,13 +174,11 @@ class TestInfer(unittest.TestCase):
         self.assertEqual(event["store_id"], "1")
         self.assertEqual(event["session_id"], "sess-abc")
         self.assertEqual(event["user_id"], "user-xyz")
-        self.assertIn("recshow", event)
-        recshow = event["recshow"]
-        self.assertEqual(recshow["rec_id"], "rec-123")
-        self.assertEqual(recshow["model_id"], "relevance-fashion-fbt")
-        self.assertEqual(recshow["model_version"], "v1")
-        shown_payload = json.loads(recshow["payload"])
-        self.assertEqual(shown_payload, selected)
+        self.assertIn("infer_post_select", event)
+        post_select = event["infer_post_select"]
+        self.assertEqual(post_select["model"]["id"], "relevance-fashion-fbt")
+        self.assertEqual(post_select["model"]["version"], "v1")
+        self.assertEqual(post_select["payload"], selected)
 
     def test_select_results_generic_and_opt_out(self) -> None:
         events = []
@@ -215,7 +213,7 @@ class TestInfer(unittest.TestCase):
         })
         self.assertEqual(res, generic_selected)
         self.assertEqual(len(events), 1)
-        self.assertEqual(json.loads(events[0]["data"][0]["recshow"]["payload"]), generic_selected)
+        self.assertEqual(events[0]["data"][0]["infer_post_select"]["payload"], generic_selected)
 
         # Opt-out telemetry with event_api: "none"
         events.clear()
@@ -232,7 +230,7 @@ class TestInfer(unittest.TestCase):
         })
         self.assertEqual(len(events), 0)
 
-    def test_run_dispatches_recraw_event(self) -> None:
+    def test_run_dispatches_infer_pre_select_event(self) -> None:
         import sqlite3
         import tempfile
         from pathlib import Path
@@ -290,13 +288,11 @@ class TestInfer(unittest.TestCase):
             self.assertEqual(event["store_id"], "1")
             self.assertEqual(event["session_id"], "sess-test")
             self.assertEqual(event["user_id"], "user-test")
-            self.assertIn("recraw", event)
-            recraw = event["recraw"]
-            self.assertEqual(recraw["rec_id"], rec_id)
-            self.assertEqual(recraw["model_id"], "relevance-fashion-fbt")
-            self.assertEqual(recraw["model_version"], "v1")
-            recraw_payload = json.loads(recraw["payload"])
-            self.assertEqual(recraw_payload["rec_id"], rec_id)
+            self.assertIn("infer_pre_select", event)
+            pre_select = event["infer_pre_select"]
+            self.assertEqual(pre_select["model"]["id"], "relevance-fashion-fbt")
+            self.assertEqual(pre_select["model"]["version"], "v1")
+            self.assertEqual(pre_select["payload"]["rec_id"], rec_id)
 
 
 if __name__ == "__main__":

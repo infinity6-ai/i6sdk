@@ -188,13 +188,13 @@ class Infer {
       // 4. The sqlite turns the outputs into the result
       const result = await conn.namedJsonQuery({ name: queryName("output"), params: modelOutputsAndLimit })
       debug(elapsed(), "output query returned (after namedJsonQuery)", result)
-      // The rec_id ties this run to the recshow event that selectResults sends later
+      // The rec_id ties this run to the recommendation events
       const recId = crypto.randomUUID()
       const results = { ...result, rec_id: recId }
-      this.#sendRecEvent(opts, ids, recId, "recraw", results)
+      this.#sendRecEvent(opts, ids, recId, "infer_pre_select", results)
         .then(
-          () => debug(elapsed(), "recraw event sent", { rec_id: recId, results: results.results?.length }),
-          (err) => debug(elapsed(), "recraw event failed", err)
+          () => debug(elapsed(), "infer_pre_select event sent", { rec_id: recId, results: results.results?.length }),
+          (err) => debug(elapsed(), "infer_pre_select event failed", err)
         )
       const totalSec = +((performance.now() - startedAt) / 1000).toFixed(2)
       debug(elapsed(), "run completed", { rec_id: recId, totalSec })
@@ -224,7 +224,7 @@ class Infer {
   }
 
   /**
-   * Asks `selectResults` which of the results are shown and sends the selected payload as the `recshow` event.
+   * Asks `selectResults` which of the results are shown and sends the selected payload as the `infer_post_select` event.
    * @param {SelectResultsOptions} opts - Select options.
    * @returns {Promise<*>} What `selectResults` returned, as is.
    */
@@ -254,10 +254,10 @@ class Infer {
     }
 
     debug("selectResults picked", { rec_id: recId, selected })
-    this.#sendRecEvent(opts, ids, recId, "recshow", selected)
+    this.#sendRecEvent(opts, ids, recId, "infer_post_select", selected)
       .then(
-        () => debug("recshow event sent", { rec_id: recId }),
-        (err) => debug("recshow event failed", err)
+        () => debug("infer_post_select event sent", { rec_id: recId }),
+        (err) => debug("infer_post_select event failed", err)
       )
 
     return selected
@@ -268,8 +268,8 @@ class Infer {
    * @private
    * @param {SelectResultsOptions|InferOptions} opts - Event options.
    * @param {{sessionId: string, userId: string}} ids - Session and user of the sdk.
-   * @param {string} recId - Id of the recommendation, the same in the recraw and recshow events.
-   * @param {"recraw"|"recshow"} kind - Which event.
+   * @param {string} recId - Id of the recommendation, the same in the pre and post select events.
+   * @param {"infer_pre_select"|"infer_post_select"} kind - Which event.
    * @param {*} payload - What the event carries, any JSON.
    * @returns {Promise<void>}
    */
@@ -284,22 +284,38 @@ class Infer {
     const storeId = opts.partitions?.store_id ?? opts.storeId ?? "1"
     const modelVersion = opts.partitions?.version ?? opts.modelVersion ?? ""
 
+    const partitions = { ...(opts.partitions || {}) }
+    if (storeId && !partitions.store_id) partitions.store_id = storeId
+    if (modelVersion && !partitions.version) partitions.version = modelVersion
+
+    const params = {
+      session_id: ids.sessionId,
+    }
+    if (ids.userId) params.user_id = ids.userId
+
+    const eventPayload = {
+      id: crypto.randomUUID(),
+      store_id: storeId,
+      session_id: ids.sessionId,
+      created_at: new Date().toISOString().split('.')[0] + 'Z',
+      partitions,
+      params,
+      [kind]: {
+        model: {
+          id: opts.modelName,
+          version: modelVersion,
+        },
+        payload,
+      },
+    }
+    if (ids.userId) {
+      eventPayload.user_id = ids.userId
+    }
+
     await apiFn({
       params: { dataset: opts.dataset },
       payload: {
-        data: [{
-          id: crypto.randomUUID(),
-          store_id: storeId,
-          session_id: ids.sessionId,
-          user_id: ids.userId,
-          created_at: new Date().toISOString().split('.')[0] + 'Z',
-          [kind]: {
-            rec_id: recId,
-            model_id: opts.modelName,
-            model_version: modelVersion,
-            payload: JSON.stringify(payload),
-          },
-        }],
+        data: [eventPayload],
       },
     }, opts.serviceOptions)
   }
