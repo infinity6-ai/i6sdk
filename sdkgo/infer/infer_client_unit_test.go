@@ -359,6 +359,7 @@ func TestUnitInferClientExecute(t *testing.T) {
 			resp: &mockResp{},
 			spec: inferfuncz.InferSpec{
 				ModelId: "relevance-fashion-fbt",
+				Version: "v1",
 			},
 		}
 
@@ -442,11 +443,33 @@ func TestUnitInferClientErrorCases(t *testing.T) {
 		})
 		fn := &mockInferFunc{
 			input:      &mockReqInput{Dataset: lakedsz.MustParse("test-ds")},
-			partitions: &mockReqPartitions{},
+			partitions: &mockReqPartitions{Version: "v1"},
 			resp:       &mockResp{},
 		}
 		status, err := c.Execute(ctx, fn)
 		require.Equal(t, 500, status)
 		require.ErrorContains(t, err, "failed to resolve model database")
+	})
+
+	t.Run("Returns 400 when version is missing from partitions and spec", func(t *testing.T) {
+		c := infer.NewClient(infer.Options{
+			DBProvider: infer.DBProviderFunc(func(_ context.Context, _, _ string, _ map[string]string) (*sql.DB, error) {
+				return nil, nil
+			}),
+			Predictor: infer.PredictorFunc(func(_ context.Context, _, _, _ string, _ map[string]string, _ string) (string, error) {
+				return "", nil
+			}),
+		})
+		fn := &mockInferFunc{
+			input:      &mockReqInput{Dataset: lakedsz.MustParse("test-ds")},
+			partitions: &mockReqPartitions{},
+			resp:       &mockResp{},
+			spec: inferfuncz.InferSpec{
+				ModelId: "test-model",
+			},
+		}
+		status, err := c.Execute(ctx, fn)
+		require.Equal(t, 400, status)
+		require.ErrorContains(t, err, "infer: version is required in partitions or model spec")
 	})
 }

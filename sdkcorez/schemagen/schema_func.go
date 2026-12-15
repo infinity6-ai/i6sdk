@@ -95,7 +95,7 @@ func generateFuncDataRefs(pkgName string, funcStruct *ast.StructType, info *type
 				bodyBuf.WriteString("\t}\n")
 			}
 			bodyBuf.WriteString("\tif spec.Version == \"\" {\n")
-			bodyBuf.WriteString("\t\tspec.Version = \"v1\"\n")
+			bodyBuf.WriteString("\t\tpanic(\"DashRoute: spec.Version is required\")\n")
 			bodyBuf.WriteString("\t}\n")
 			bodyBuf.WriteString("\treturn spec\n")
 			bodyBuf.WriteString("}\n\n")
@@ -141,7 +141,7 @@ func generateFuncDataRefs(pkgName string, funcStruct *ast.StructType, info *type
 				bodyBuf.WriteString("\t}\n")
 			}
 			bodyBuf.WriteString("\tif spec.Version == \"\" {\n")
-			bodyBuf.WriteString("\t\tspec.Version = \"v1\"\n")
+			bodyBuf.WriteString("\t\tpanic(\"InferRoute: spec.Version is required\")\n")
 			bodyBuf.WriteString("\t}\n")
 			bodyBuf.WriteString("\treturn spec\n")
 			bodyBuf.WriteString("}\n\n")
@@ -217,7 +217,7 @@ func generateFuncDataRefs(pkgName string, funcStruct *ast.StructType, info *type
 				bodyBuf.WriteString("\t}\n")
 			}
 			bodyBuf.WriteString("\tif spec.Version == \"\" {\n")
-			bodyBuf.WriteString("\t\tspec.Version = \"v1\"\n")
+			bodyBuf.WriteString("\t\tpanic(\"SdkFuncRoute: spec.Version is required\")\n")
 			bodyBuf.WriteString("\t}\n")
 			bodyBuf.WriteString("\torigDesc := spec.Desc\n")
 			bodyBuf.WriteString("\tspec.Desc = func() *schemaz.Desc {\n")

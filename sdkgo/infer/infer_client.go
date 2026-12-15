@@ -76,7 +76,7 @@ func (c *Client) Execute(ctx context.Context, fn inferfuncz.InferFunc, opts ...E
 		version = spec.Version
 	}
 	if version == "" {
-		version = "v1"
+		return 400, fmt.Errorf("infer: version is required in partitions or model spec for %q", spec.ModelId)
 	}
 
 	// 1. Resolve SQLite DB bundle for the model
