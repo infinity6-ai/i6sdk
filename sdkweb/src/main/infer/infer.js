@@ -13,6 +13,7 @@ import { downloadFile, isPartitions, partitionsKey } from "../internal/assets/as
 import { fs } from "../internal/fs/fs.js";
 import { sqlitez } from "../internal/sqlitez/sqlitez.js";
 import { debugLogger } from "../internal/debug/debug.js";
+import { Emitter } from "../internal/eventz/eventz.js";
 
 /**
  * @typedef {import("../services/services.js").Services} Services
@@ -83,12 +84,17 @@ class Infer {
    * Constructs an Infer client instance.
    * @param {Services} services - The services manager instance.
    */
-  constructor(services) {
+  constructor(services, emitter) {
     /**
      * @private
      * @type {Services}
      */
     this._services = services;
+    /**
+     * @private
+     * @type {Emitter}
+     */
+    this._emitter = emitter || new Emitter(services);
     /**
      * In-flight preload/update promises by cache name.
      * @private
@@ -191,7 +197,7 @@ class Infer {
       // The rec_id ties this run to the recommendation events
       const recId = crypto.randomUUID()
       const results = { ...result, rec_id: recId }
-      this.#sendRecEvent(opts, ids, recId, "infer_pre_select", results)
+      this.#sendRecEvent(opts, recId, "infer_pre_select", results)
         .then(
           () => debug(elapsed(), "infer_pre_select event sent", { rec_id: recId, results: results.results?.length }),
           (err) => debug(elapsed(), "infer_pre_select event failed", err)
@@ -234,19 +240,15 @@ class Infer {
       throw new TypeError("infer: opts.selectResults must be a function")
     }
 
-    const { req, results, recId, sessionId, userId, eventApi } = opts ?? {}
+    const { req, results, recId, eventApi } = opts ?? {}
 
     if (!recId) throw new TypeError("infer: opts.recId is required")
-    if (!sessionId || !userId) {
-      throw new TypeError("infer: opts needs sessionId and userId")
-    }
     if (!eventApi) {
       throw new TypeError("infer: opts.eventApi is required")
     }
     if (eventApi !== "none" && typeof this._services.apis()[eventApi] !== "function") {
       throw new TypeError(`infer: unknown eventApi "${eventApi}"`)
     }
-    const ids = { sessionId, userId }
 
     const selected = await selectResults(req, results)
     if (selected === undefined || selected === null) {
@@ -254,7 +256,7 @@ class Infer {
     }
 
     debug("selectResults picked", { rec_id: recId, selected })
-    this.#sendRecEvent(opts, ids, recId, "infer_post_select", selected)
+    this.#sendRecEvent(opts, recId, "infer_post_select", selected)
       .then(
         () => debug("infer_post_select event sent", { rec_id: recId }),
         (err) => debug("infer_post_select event failed", err)
@@ -267,57 +269,14 @@ class Infer {
    * Sends one recommendation event.
    * @private
    * @param {SelectResultsOptions|InferOptions} opts - Event options.
-   * @param {{sessionId: string, userId: string}} ids - Session and user of the sdk.
    * @param {string} recId - Id of the recommendation, the same in the pre and post select events.
    * @param {"infer_pre_select"|"infer_post_select"} kind - Which event.
    * @param {*} payload - What the event carries, any JSON.
    * @returns {Promise<void>}
    */
-  async #sendRecEvent(opts, ids, recId, kind, payload) {
-    if (opts.eventApi === "none") return
-
-    const apiFn = this._services.apis()[opts.eventApi]
-    if (typeof apiFn !== "function") {
-      throw new TypeError(`infer: unknown eventApi "${opts.eventApi}"`)
-    }
-
-    const storeId = opts.partitions?.store_id ?? opts.storeId ?? "1"
-    const modelVersion = opts.partitions?.version ?? opts.modelVersion ?? ""
-
-    const partitions = { ...(opts.partitions || {}) }
-    if (storeId && !partitions.store_id) partitions.store_id = storeId
-    if (modelVersion && !partitions.version) partitions.version = modelVersion
-
-    const params = {
-      session_id: ids.sessionId,
-    }
-    if (ids.userId) params.user_id = ids.userId
-
-    const eventPayload = {
-      id: crypto.randomUUID(),
-      store_id: storeId,
-      session_id: ids.sessionId,
-      created_at: new Date().toISOString().split('.')[0] + 'Z',
-      partitions,
-      params,
-      [kind]: {
-        model: {
-          id: opts.modelName,
-          version: modelVersion,
-        },
-        payload,
-      },
-    }
-    if (ids.userId) {
-      eventPayload.user_id = ids.userId
-    }
-
-    await apiFn({
-      params: { dataset: opts.dataset },
-      payload: {
-        data: [eventPayload],
-      },
-    }, opts.serviceOptions)
+  async #sendRecEvent(opts, recId, kind, payload) {
+    const params = opts.params ?? opts.req?.input?.params ?? opts.req?.input;
+    return this._emitter.emit(opts.eventApi, kind, { ...opts, params }, payload, opts.serviceOptions);
   }
 
   /**
@@ -385,7 +344,7 @@ function validateUpdate(opts) {
  * @param {InferOptions} opts - Options given to `Infer.run`.
  */
 function validate(opts) {
-  for (const key of ["modelName", "dataset", "sessionId", "userId", "eventApi"]) {
+  for (const key of ["modelName", "dataset", "eventApi"]) {
     if (!opts || !opts[key]) throw new TypeError(`infer: opts.${key} is required`)
   }
 
@@ -399,37 +358,25 @@ function validate(opts) {
 }
 
 /**
+ * Deep copy helper matching sdkgo jsonz.Copy.
+ * @param {*} data
+ * @returns {*}
+ */
+function jsonCopy(data) {
+  if (data === undefined || data === null) return data;
+  return JSON.parse(JSON.stringify(data));
+}
+
+/**
  * Default of `SelectResultsOptions.selectResults`:
- * If recommendations with SKUs and cart SKUs are present, filters cart items; otherwise returns results as is.
+ * Passthrough JSON copy matching sdkgo DefaultCallback.
  *
  * @param {*} req - What the caller asked for.
  * @param {*} results - What `run` returned.
  * @returns {Promise<*>}
  */
 async function defaultSelectResults(req, results) {
-  if (!results) return {}
-  if (Array.isArray(req?.input?.skus) && Array.isArray(results?.results)) {
-    const taken = new Set(req.input.skus.map((sku) => (typeof sku === "string" ? sku : sku?.sku_id)).filter(Boolean))
-    const shown = []
-
-    for (const result of results.results) {
-      const skus = Array.isArray(result?.skus) ? result.skus : []
-      for (const item of skus) {
-        const skuId = typeof item === "string" ? item : item?.sku_id
-        if (skuId && !taken.has(skuId)) {
-          taken.add(skuId)
-          shown.push({ sku_id: skuId, rating: result.rating })
-          break
-        }
-      }
-    }
-
-    if (shown.length > 0) {
-      return { results: shown }
-    }
-  }
-
-  return results
+  return jsonCopy(results);
 }
 
 export { Infer };
