@@ -81,10 +81,11 @@ func (c *Client) Execute(ctx context.Context, fn inferfuncz.InferFunc, opts ...E
 
 	// 1. Resolve SQLite DB bundle for the model
 	signCtx := sdkspecz.WithDataset(ctx, dataset)
-	db, err := c.dbProvider.GetDB(signCtx, dataset, spec.ModelId, partitions)
+	db, err := c.dbProvider.OpenDB(signCtx, dataset, spec.ModelId, partitions)
 	if err != nil {
 		return 500, fmt.Errorf("infer: failed to resolve model database for %q: %w", spec.ModelId, err)
 	}
+	defer db.Close()
 
 	// 2. Stage 1: Feature generation query ({modelId}-input)
 	paramsSchema := infernav.GetParams(refs)

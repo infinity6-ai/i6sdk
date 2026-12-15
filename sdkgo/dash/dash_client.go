@@ -14,13 +14,13 @@ import (
 
 // DBProvider resolves and opens a SQLite database connection for a specific dashboard partition.
 type DBProvider interface {
-	GetDB(ctx context.Context, dataset, table string, partitions map[string]string) (*sql.DB, error)
+	OpenDB(ctx context.Context, dataset, table string, partitions map[string]string) (*sql.DB, error)
 }
 
 // DBProviderFunc is an adapter to allow the use of ordinary functions as DB providers.
 type DBProviderFunc func(ctx context.Context, dataset, table string, partitions map[string]string) (*sql.DB, error)
 
-func (f DBProviderFunc) GetDB(ctx context.Context, dataset, table string, partitions map[string]string) (*sql.DB, error) {
+func (f DBProviderFunc) OpenDB(ctx context.Context, dataset, table string, partitions map[string]string) (*sql.DB, error) {
 	return f(ctx, dataset, table, partitions)
 }
 
@@ -100,7 +100,7 @@ func (c *Client) Run(ctx context.Context, opts RunOptions) ([]byte, error) {
 		return nil, fmt.Errorf("dash: table is required")
 	}
 
-	db, err := c.dbProvider.GetDB(ctx, opts.Dataset, table, partitions)
+	db, err := c.dbProvider.OpenDB(ctx, opts.Dataset, table, partitions)
 	if err != nil {
 		return nil, fmt.Errorf("dash: failed to resolve sqlite database: %w", err)
 	}

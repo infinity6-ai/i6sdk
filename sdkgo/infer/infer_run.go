@@ -53,7 +53,7 @@ func (c *Client) Run(ctx context.Context, opts QueryOptions) (map[string]any, er
 		limit = 20
 	}
 
-	db, err := c.dbProvider.GetDB(ctx, opts.Dataset, opts.ModelName, opts.Partitions)
+	db, err := c.dbProvider.OpenDB(ctx, opts.Dataset, opts.ModelName, opts.Partitions)
 	if err != nil {
 		return nil, fmt.Errorf("infer: failed to resolve sqlite db: %w", err)
 	}

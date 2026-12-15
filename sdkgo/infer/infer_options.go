@@ -9,15 +9,15 @@ import (
 	"github.com/infinity6-ai/gox/schemaz/schemaz"
 )
 
-// DBProvider resolves and opens a SQLite database connection for model feature and candidate lookups.
+// DBProvider resolves and opens a SQLite database connection for a specific model partition.
 type DBProvider interface {
-	GetDB(ctx context.Context, dataset, modelId string, partitions map[string]string) (*sql.DB, error)
+	OpenDB(ctx context.Context, dataset, modelId string, partitions map[string]string) (*sql.DB, error)
 }
 
-// DBProviderFunc is an adapter allowing ordinary functions to act as DBProvider.
+// DBProviderFunc is an adapter to allow the use of ordinary functions as DB providers.
 type DBProviderFunc func(ctx context.Context, dataset, modelId string, partitions map[string]string) (*sql.DB, error)
 
-func (f DBProviderFunc) GetDB(ctx context.Context, dataset, modelId string, partitions map[string]string) (*sql.DB, error) {
+func (f DBProviderFunc) OpenDB(ctx context.Context, dataset, modelId string, partitions map[string]string) (*sql.DB, error) {
 	return f(ctx, dataset, modelId, partitions)
 }
 

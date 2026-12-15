@@ -22,7 +22,7 @@ func TestUnitInferOptionsAdapters(t *testing.T) {
 			return nil, nil
 		})
 
-		db, err := provider.GetDB(ctx, "ds1", "m1", map[string]string{"store_id": "store_a"})
+		db, err := provider.OpenDB(ctx, "ds1", "m1", map[string]string{"store_id": "store_a"})
 		require.NoError(t, err)
 		require.Nil(t, db)
 		require.True(t, called)

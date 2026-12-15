@@ -237,8 +237,6 @@ func setupTestDB(t *testing.T) *sql.DB {
 
 func TestUnitInferClientExecute(t *testing.T) {
 	ctx := t.Context()
-	db := setupTestDB(t)
-	defer db.Close()
 
 	var emittedPre, emittedPost bool
 
@@ -271,7 +269,7 @@ func TestUnitInferClientExecute(t *testing.T) {
 
 	client := infer.NewClient(infer.Options{
 		DBProvider: infer.DBProviderFunc(func(_ context.Context, _, _ string, _ map[string]string) (*sql.DB, error) {
-			return db, nil
+			return setupTestDB(t), nil
 		}),
 		Predictor: mockPredictor,
 		EventSink: mockSink,
