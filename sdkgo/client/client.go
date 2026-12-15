@@ -15,6 +15,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/apitfz/tfzapimodelpredict"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/speclabels/speclabeltokentype"
 	"github.com/infinity6-ai/i6sdk/sdkgo/auth"
+	"github.com/infinity6-ai/i6sdk/sdkgo/cache"
 	"github.com/infinity6-ai/i6sdk/sdkgo/config"
 	"github.com/infinity6-ai/i6sdk/sdkgo/dash"
 	"github.com/infinity6-ai/i6sdk/sdkgo/downloader"
@@ -48,6 +49,7 @@ type Client struct {
 	infer         *infer.Client
 	ingest        *ingest.Client
 	downloader    *downloader.Downloader
+	cache         *cache.Client
 
 	decsuiteUrl *urlz.Url
 	tfinferUrl  *urlz.Url
@@ -200,6 +202,9 @@ func New(ctx context.Context, opts ...Option) (*Client, error) {
 		}
 	}
 	c.downloader = dl
+	c.cache = cache.New(cache.Options{
+		Downloader: dl,
+	})
 
 	dashProvider := optState.dashDBProvider
 	if dashProvider == nil {
@@ -295,6 +300,11 @@ func (c *Client) Ingest() *ingest.Client {
 // Downloader returns the SQLite bundle cache downloader.
 func (c *Client) Downloader() *downloader.Downloader {
 	return c.downloader
+}
+
+// Cache returns the local cache management client.
+func (c *Client) Cache() *cache.Client {
+	return c.cache
 }
 
 // ImportToken inspects, classifies, and activates a credential token into the client's token manager.

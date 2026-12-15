@@ -96,6 +96,9 @@ i6
 │
 └─── 6. CLI CONFIGURATION & SYSTEM
      │
+     ├── cache ────────────────────► Manage local SDK filesystem cache
+     │   └── wipe                  ──► Wipe all local cached SQLite bundles and assets
+     │
      ├── config ───────────────────► Local profile configuration and defaults
      │   ├── init                  ──► Initialize a new configuration profile
      │   ├── list                  ──► List available configuration profiles

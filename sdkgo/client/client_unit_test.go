@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/infinity6-ai/gox/commonz/urlz"
@@ -320,14 +322,14 @@ func TestUnitClientApi(t *testing.T) {
 	cli, err := client.NewWithConfig(ctx, cfg)
 	require.NoError(t, err)
 
-	t.Run("c.Api creates fresh API instance", func(t *testing.T) {
-		api, err := cli.Api("user-auth-me-get")
+	t.Run("c.Apis().Api creates fresh API instance", func(t *testing.T) {
+		api, err := cli.Apis().Api("user-auth-me-get")
 		require.NoError(t, err)
 		require.NotNil(t, api)
 		require.Equal(t, "user-auth-me-get", api.ApiSpec().Id)
 	})
 
-	t.Run("c.Apis().Api creates fresh API instance", func(t *testing.T) {
+	t.Run("c.Apis().Api creates fresh API instance for dataset list", func(t *testing.T) {
 		api, err := cli.Apis().Api("dataset-datasets-list")
 		require.NoError(t, err)
 		require.NotNil(t, api)
@@ -340,9 +342,39 @@ func TestUnitClientApi(t *testing.T) {
 		require.Nil(t, api)
 	})
 
-	t.Run("c.Ingest and c.Downloader are initialized by default", func(t *testing.T) {
+	t.Run("c.Ingest, c.Downloader, and c.Cache are initialized by default", func(t *testing.T) {
 		require.NotNil(t, cli.Ingest())
 		require.NotNil(t, cli.Downloader())
+		require.NotNil(t, cli.Cache())
+	})
+}
+
+func TestUnitClientCache(t *testing.T) {
+	ctx := t.Context()
+	tmpDir := t.TempDir()
+
+	cfg := config.Config{
+		Urls: config.Urls{
+			Decsuite: "http://localhost:8080",
+			Tfinfer:  "http://localhost:8081",
+			Userz:    "http://localhost:8082",
+		},
+		CacheUrl: "file://" + filepath.Clean(tmpDir),
+	}
+	cli, err := client.NewWithConfig(ctx, cfg)
+	require.NoError(t, err)
+	require.NotNil(t, cli.Cache())
+	require.Equal(t, filepath.Clean(tmpDir), cli.Cache().Path())
+
+	t.Run("Wipe clears local cache store", func(t *testing.T) {
+		sampleFile := filepath.Join(tmpDir, "test.txt")
+		err := os.WriteFile(sampleFile, []byte("data"), 0644)
+		require.NoError(t, err)
+		require.FileExists(t, sampleFile)
+
+		err = cli.Cache().Wipe(ctx)
+		require.NoError(t, err)
+		require.NoFileExists(t, sampleFile)
 	})
 }
 

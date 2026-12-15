@@ -248,6 +248,17 @@ func (f *Fs) Discard(ctx context.Context, name string, version string) error {
 	return fsz.RmTree(ctx, verDirUrl)
 }
 
+// Wipe removes all files and directories from the cache store.
+func (f *Fs) Wipe(ctx context.Context) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+
+	if err := fsz.RmTree(ctx, f.baseUrl); err != nil {
+		return fmt.Errorf("fs: failed to wipe cache: %w", err)
+	}
+	return nil
+}
+
 func (f *Fs) readText(ctx context.Context, u *urlz.Url) (string, error) {
 	var content string
 	err := fsz.Download(ctx, u, func(found bool, _ http.Header, reader io.Reader) error {

@@ -9,6 +9,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdapis"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdauth"
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdcache"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdconfig"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmddash"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmddataset"
@@ -65,6 +66,9 @@ func Prepare(ctx context.Context) *cobra.Command {
 
 	// Profile configuration command group
 	rootCmd.AddCommand(cmdconfig.New(ctx))
+
+	// Cache management command group
+	rootCmd.AddCommand(cmdcache.New(ctx))
 
 	// Authentication and session command group
 	rootCmd.AddCommand(cmdauth.New(ctx))

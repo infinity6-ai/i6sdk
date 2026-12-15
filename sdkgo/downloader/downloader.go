@@ -42,6 +42,17 @@ func (d *Downloader) Fs() *Fs {
 	return d.fs
 }
 
+// Wipe clears all cached files from the underlying Fs store.
+func (d *Downloader) Wipe(ctx context.Context) error {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+
+	if d.fs == nil {
+		return nil
+	}
+	return d.fs.Wipe(ctx)
+}
+
 // Update downloads or revalidates a file by name, returning the local blob.bin path.
 func (d *Downloader) Update(
 	ctx context.Context,

@@ -54,5 +54,6 @@ cli (*client.Client)
      ├── .Token(ctx)               ──► Resolve active bearer token string
      ├── .Sample(&apiOrFunc)       ──► Auto-generate sample request struct for any target
      ├── .Api(id)                  ──► Instantiate empty API struct dynamically by ID
+     ├── .Cache()                  ──► Cache management client (.Wipe, .Path, .BaseUrl)
      └── .Downloader()             ──► Internal SQLite bundle downloader & cache validator
 ```
