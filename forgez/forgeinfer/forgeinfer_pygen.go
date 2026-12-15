@@ -66,7 +66,7 @@ func WriteCallBodyPy(b *strings.Builder, fn *forgesdkfunc.SdkFunc, servicesVar, 
 		eventApi = toSnakeCase(camelz.P(fn.Spec.EventApi).P())
 	}
 
-	writeln(b, "%sinfer = %s.infer()", indentStr, servicesVar)
+	writeln(b, "%sinfer = %s._infer()", indentStr, servicesVar)
 	writeln(b, "%sreq = req or {}", indentStr)
 	writeln(b, "%sreq_input = req.get(\"input\") or {}", indentStr)
 	writeln(b, "%spartitions = dict(req.get(\"partitions\") or {})", indentStr)

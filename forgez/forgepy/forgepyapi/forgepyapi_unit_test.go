@@ -45,7 +45,7 @@ func TestUnitWriteEndpointFile(t *testing.T) {
 	require.Contains(t, code, "req: Optional[Union[apiSampleFractionReq, Dict[str, Any]]] = None,")
 	require.Contains(t, code, "opts: Optional[Union[ServiceOptions, Dict[str, Any]]] = None,")
 	require.Contains(t, code, ") -> Resp[apiSampleFractionRespPayload]:")
-	require.Contains(t, code, "services.invoker().invoke_result(**invoke_kwargs)")
+	require.Contains(t, code, "services._invoker().invoke_result(**invoke_kwargs)")
 	require.Contains(t, code, "def sample() -> Dict[str, Any]:")
 	require.Contains(t, code, "\"denominator\": 0")
 	require.Contains(t, code, "\"numerator\": 0")

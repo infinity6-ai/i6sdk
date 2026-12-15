@@ -136,18 +136,19 @@ class TestApis(unittest.TestCase):
         # Verify camelCase alias is removed
         self.assertFalse(hasattr(client.apis(), "sampleFraction"))
 
-    def test_funcs_accessor(self) -> None:
+    def test_relevance_accessor(self) -> None:
         client = Sdk(SdkConfig())
-        # client.funcs() must return an SdkFuncs instance
-        funcs_instance = client.funcs()
-        self.assertIsNotNone(funcs_instance)
-        self.assertEqual(client.funcs(), funcs_instance)
+        # client.relevance must return a RelevanceFuncs instance
+        self.assertIsNotNone(client.relevance)
+        self.assertTrue(callable(client.relevance.fashion_fbt_v1))
+        self.assertTrue(callable(client.relevance.fashion_dash_funnel_v1))
 
-        # sdk_funcs and sdkFuncs must be removed
+        # client.funcs, sdk_funcs, and sdkFuncs must NOT exist
+        self.assertFalse(hasattr(client, "funcs"))
         self.assertFalse(hasattr(client, "sdk_funcs"))
         self.assertFalse(hasattr(client, "sdkFuncs"))
 
-    def test_apis_and_funcs_samples(self) -> None:
+    def test_apis_and_relevance_samples(self) -> None:
         client = Sdk(SdkConfig())
 
         # 1. Test client.apis.samples.<endpoint>()
@@ -157,8 +158,8 @@ class TestApis(unittest.TestCase):
         # 2. Test client.apis().samples.<endpoint>() callable compatibility
         self.assertEqual(client.apis().samples.dataset_customer_portal_create(), portal_sample)
 
-        # 3. Test client.funcs.samples.<workflow>()
-        fbt_sample = client.funcs.samples.relevance_fashion_fbt_v1()
+        # 3. Test client.relevance.samples.<workflow>()
+        fbt_sample = client.relevance.samples.fashion_fbt_v1()
         self.assertEqual(
             fbt_sample,
             {
@@ -175,10 +176,10 @@ class TestApis(unittest.TestCase):
             },
         )
 
-        # 4. Test client.funcs().samples.<workflow>() callable compatibility
-        self.assertEqual(client.funcs().samples.relevance_fashion_fbt_v1(), fbt_sample)
+        # 4. Test client.relevance.samples.<workflow>() callable compatibility
+        self.assertEqual(client.relevance.samples().fashion_fbt_v1(), fbt_sample)
 
-    def test_grouped_apis_and_funcs(self) -> None:
+    def test_grouped_apis_and_relevance(self) -> None:
         client = Sdk(SdkConfig())
 
         # 1. Groups exist on client.apis
@@ -206,16 +207,8 @@ class TestApis(unittest.TestCase):
         self.assertTrue(hasattr(client.apis.tf, "model_predict"))
         self.assertTrue(hasattr(client.apis.dummy, "sample_fraction"))
 
-        # 4. Relevance group on client.funcs and root client
-        self.assertIsNotNone(client.funcs.relevance)
-        self.assertTrue(callable(client.funcs.relevance))
-        self.assertIs(client.funcs().relevance(), client.funcs.relevance)
-        self.assertTrue(hasattr(client.funcs.relevance, "fashion_fbt_v1"))
-        self.assertTrue(hasattr(client.funcs.relevance, "fashion_dash_attached_revenue_v1"))
-
-        # 5. Direct root client domain group (client.relevance)
+        # 4. Direct root client domain group (client.relevance)
         self.assertIsNotNone(client.relevance)
-        self.assertIs(client.relevance, client.funcs.relevance)
         self.assertTrue(hasattr(client.relevance, "fashion_fbt_v1"))
         self.assertTrue(hasattr(client.relevance, "fashion_dash_attached_revenue_v1"))
 
@@ -232,7 +225,7 @@ class TestApis(unittest.TestCase):
         self.assertEqual(client.apis().dataset().samples().customer_portal_create(), ds_sample)
 
         # 2. Func samples via property and method call
-        fbt_sample = client.funcs.relevance.samples.fashion_fbt_v1()
+        fbt_sample = client.relevance.samples.fashion_fbt_v1()
         self.assertEqual(
             fbt_sample,
             {
@@ -248,7 +241,7 @@ class TestApis(unittest.TestCase):
                 "partitions": {"store_id": "", "version": ""},
             },
         )
-        self.assertEqual(client.funcs().relevance().samples().fashion_fbt_v1(), fbt_sample)
+        self.assertEqual(client.relevance.samples().fashion_fbt_v1(), fbt_sample)
 
 
 if __name__ == "__main__":

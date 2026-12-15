@@ -17,7 +17,7 @@ from .internal.downloader import Downloader
 from .internal.fs import Fs
 from .invoker import Invoker
 from .sdkapis.apis import Apis
-from .sdkapis.sdkfuncs import SdkFuncs
+from .sdkapis.sdkfuncs.relevance import RelevanceFuncs
 from .tokens.storage import SqliteTokenStorage
 from .tokens.tokens import Tokens
 
@@ -44,15 +44,15 @@ class Sdk:
         else:
             self._config = DEFAULT_CONFIG
 
-        self._auth: Optional[Auth] = None
-        self._tokens: Optional[Tokens] = None
-        self._apis: Optional[Apis] = None
-        self._funcs: Optional[SdkFuncs] = None
-        self._fs: Optional[Fs] = None
-        self._downloader: Optional[Downloader] = None
-        self._infer: Optional[Infer] = None
-        self._dash: Optional[Dash] = None
-        self._ingest: Optional[Ingest] = None
+        self._auth_inst: Optional[Auth] = None
+        self._tokens_inst: Optional[Tokens] = None
+        self._apis_inst: Optional[Apis] = None
+        self._relevance_inst: Optional[RelevanceFuncs] = None
+        self._fs_inst: Optional[Fs] = None
+        self._downloader_inst: Optional[Downloader] = None
+        self._infer_inst: Optional[Infer] = None
+        self._dash_inst: Optional[Dash] = None
+        self._ingest_inst: Optional[Ingest] = None
 
     def config(self) -> SdkConfig:
         """Returns the active SDK configuration."""
@@ -67,78 +67,73 @@ class Sdk:
                 if hasattr(self._config, k):
                     setattr(self._config, k, v)
         # Invalidate cached services that depend on config
-        self._fs = None
-        self._downloader = None
-        self._infer = None
-        self._dash = None
+        self._fs_inst = None
+        self._downloader_inst = None
+        self._infer_inst = None
+        self._dash_inst = None
 
-    def fs(self) -> Fs:
-        """Returns the shared local filesystem cache manager."""
-        if self._fs is None:
-            self._fs = Fs(base_dir=self._config.cache_dir)
-        return self._fs
+    def _fs(self) -> Fs:
+        """Returns the shared local filesystem cache manager (internal engine)."""
+        if self._fs_inst is None:
+            self._fs_inst = Fs(base_dir=self._config.cache_dir)
+        return self._fs_inst
 
-    def downloader(self) -> Downloader:
-        """Returns the shared file downloader."""
-        if self._downloader is None:
-            self._downloader = Downloader(self.fs())
-        return self._downloader
+    def _downloader(self) -> Downloader:
+        """Returns the shared file downloader (internal engine)."""
+        if self._downloader_inst is None:
+            self._downloader_inst = Downloader(self._fs())
+        return self._downloader_inst
 
-    def invoker(self) -> Invoker:
-        """Returns an Invoker instance for executing HTTP requests."""
+    def _invoker(self) -> Invoker:
+        """Returns an Invoker instance for executing HTTP requests (internal transport)."""
         return Invoker(self)
+
+    def _infer(self) -> Infer:
+        """Returns the Infer ML prediction engine (internal engine)."""
+        if self._infer_inst is None:
+            self._infer_inst = Infer(self, fs=self._fs(), downloader=self._downloader())
+        return self._infer_inst
+
+    def _dash(self) -> Dash:
+        """Returns the Dash SQLite analytics query engine (internal engine)."""
+        if self._dash_inst is None:
+            self._dash_inst = Dash(self, fs=self._fs(), downloader=self._downloader())
+        return self._dash_inst
 
     def auth(self) -> Auth:
         """Returns the Authentication client."""
-        if self._auth is None:
-            self._auth = Auth(self)
-        return self._auth
+        if self._auth_inst is None:
+            self._auth_inst = Auth(self)
+        return self._auth_inst
 
     def tokens(self) -> Tokens:
         """Returns the Token management client."""
-        if self._tokens is None:
+        if self._tokens_inst is None:
             storage = self._config.storage
             if isinstance(storage, (str, pathlib.Path)):
                 storage = SqliteTokenStorage(storage)
-            self._tokens = Tokens(self, storage=storage)
-        return self._tokens
+            self._tokens_inst = Tokens(self, storage=storage)
+        return self._tokens_inst
 
     def ingest(self) -> Ingest:
         """Returns the Ingest client."""
-        if self._ingest is None:
-            self._ingest = Ingest(self)
-        return self._ingest
-
-    def infer(self) -> Infer:
-        """Returns the Infer client."""
-        if self._infer is None:
-            self._infer = Infer(self, fs=self.fs(), downloader=self.downloader())
-        return self._infer
-
-    def dash(self) -> Dash:
-        """Returns the Dash analytics client."""
-        if self._dash is None:
-            self._dash = Dash(self, fs=self.fs(), downloader=self.downloader())
-        return self._dash
+        if self._ingest_inst is None:
+            self._ingest_inst = Ingest(self)
+        return self._ingest_inst
 
     @property
     def apis(self) -> Apis:
         """Returns the generated low-level APIs client."""
-        if self._apis is None:
-            self._apis = Apis(self)
-        return self._apis
+        if self._apis_inst is None:
+            self._apis_inst = Apis(self)
+        return self._apis_inst
 
     @property
-    def funcs(self) -> SdkFuncs:
-        """Returns the generated high-level SDK workflow functions client."""
-        if self._funcs is None:
-            self._funcs = SdkFuncs(self)
-        return self._funcs
-
-    @property
-    def relevance(self):
+    def relevance(self) -> RelevanceFuncs:
         """Returns the Relevance product workflow functions client."""
-        return self.funcs.relevance
+        if self._relevance_inst is None:
+            self._relevance_inst = RelevanceFuncs(self)
+        return self._relevance_inst
 
 
 __all__ = ["Sdk"]

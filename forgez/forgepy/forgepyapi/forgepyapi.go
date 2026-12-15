@@ -202,7 +202,7 @@ func writeApiCallBody(b *strings.Builder, api *apispecz.Api, servicesVar string)
 	}
 
 	writeln(b, "    }")
-	writeln(b, "    return %s.invoker().invoke_result(**invoke_kwargs)", servicesVar)
+	writeln(b, "    return %s._invoker().invoke_result(**invoke_kwargs)", servicesVar)
 }
 
 // WriteEndpointFile generates the Python code for a single API endpoint module.

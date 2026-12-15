@@ -33,11 +33,17 @@ class TestSdk(unittest.TestCase):
         sdk = Sdk(default_config())
         self.assertIsNotNone(sdk)
 
-        # Core runtime engine clients
-        self.assertIsNotNone(sdk.infer())
-        self.assertIsNotNone(sdk.dash())
+        # Internal runtime engines (private)
+        self.assertIsNotNone(sdk._infer())
+        self.assertIsNotNone(sdk._dash())
+        self.assertIsNotNone(sdk._invoker())
+        self.assertIsNotNone(sdk._fs())
+        self.assertIsNotNone(sdk._downloader())
+
+        # Public platform services
         self.assertIsNotNone(sdk.ingest())
         self.assertIsNotNone(sdk.tokens())
+        self.assertIsNotNone(sdk.auth())
 
         # Raw APIs catalog
         self.assertIsNotNone(sdk.apis)
@@ -47,8 +53,8 @@ class TestSdk(unittest.TestCase):
         self.assertIsNotNone(sdk.apis.pipe)
         self.assertIsNotNone(sdk.apis.tf)
 
-        # Workflows
-        self.assertIsNotNone(sdk.funcs)
+        # Domain Workflows
+        self.assertFalse(hasattr(sdk, "funcs"))
         self.assertIsNotNone(sdk.relevance)
         self.assertTrue(callable(sdk.relevance.fashion_fbt_v1))
         self.assertTrue(callable(sdk.relevance.fashion_dash_funnel_v1))

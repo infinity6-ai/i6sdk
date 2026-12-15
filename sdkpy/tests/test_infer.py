@@ -33,7 +33,7 @@ class TestInfer(unittest.TestCase):
             fetcher=mock_fetcher,
         ))
 
-        sqlite_url = client.infer()._sqlite_url({
+        sqlite_url = client._infer()._sqlite_url({
             "dataset": "dectest",
             "model_name": "relevance-fashion-fbt",
             "partitions": {"store_id": "1", "version": "v1"},
@@ -55,7 +55,7 @@ class TestInfer(unittest.TestCase):
             "params": {},
         }
         with self.assertRaises(I6ValidationError):
-            client.infer().run(opts)
+            client._infer().run(opts)
 
     def test_run_validation_options(self) -> None:
         client = Sdk(SdkConfig())
@@ -67,29 +67,29 @@ class TestInfer(unittest.TestCase):
             "params": {},
         }
         with self.assertRaises(I6ValidationError):
-            client.infer().run({})
+            client._infer().run({})
 
         for key in ["dataset", "model_name", "event_api"]:
             invalid = dict(base)
             invalid[key] = ""
             with self.assertRaises(I6ValidationError):
-                client.infer().run(invalid)
+                client._infer().run(invalid)
 
         with self.assertRaises(I6ValidationError):
-            client.infer().run({**base, "event_api": "non_existent_api"})
+            client._infer().run({**base, "event_api": "non_existent_api"})
 
         with self.assertRaises(I6ValidationError):
-            client.infer().run({**base, "partitions": "not-a-dict"})  # type: ignore
+            client._infer().run({**base, "partitions": "not-a-dict"})  # type: ignore
 
         with self.assertRaises(I6ValidationError):
-            client.infer().run({**base, "params": None})
+            client._infer().run({**base, "params": None})
 
         with self.assertRaises(I6ValidationError):
-            client.infer().run({**base, "limit": 0})
+            client._infer().run({**base, "limit": 0})
 
     def test_select_results_validation_errors(self) -> None:
         client = Sdk(SdkConfig())
-        self.assertFalse(hasattr(client.infer(), "selectResults"))
+        self.assertFalse(hasattr(client._infer(), "selectResults"))
         valid = {
             "dataset": "dectest",
             "model_name": "m1",
@@ -101,22 +101,22 @@ class TestInfer(unittest.TestCase):
         }
 
         with self.assertRaises(I6ValidationError):
-            client.infer().select_results({})
+            client._infer().select_results({})
 
         with self.assertRaises(I6ValidationError):
-            client.infer().select_results({**valid, "event_api": ""})
+            client._infer().select_results({**valid, "event_api": ""})
 
         with self.assertRaises(I6ValidationError):
-            client.infer().select_results({**valid, "event_api": "invalid_api"})
+            client._infer().select_results({**valid, "event_api": "invalid_api"})
 
         with self.assertRaises(I6ValidationError):
-            client.infer().select_results({**valid, "rec_id": ""})
+            client._infer().select_results({**valid, "rec_id": ""})
 
         with self.assertRaises(TypeError):
-            client.infer().select_results({**valid, "select_results": "not-callable"})
+            client._infer().select_results({**valid, "select_results": "not-callable"})
 
         with self.assertRaises(TypeError):
-            client.infer().select_results({**valid, "select_results": lambda r, res: None})
+            client._infer().select_results({**valid, "select_results": lambda r, res: None})
 
     def test_select_results_emits_infer_post_select_event(self) -> None:
         events = []
@@ -143,7 +143,7 @@ class TestInfer(unittest.TestCase):
             ]
         }
 
-        selected = client.infer().select_results({
+        selected = client._infer().select_results({
             "dataset": "dectest",
             "model_name": "relevance-fashion-fbt",
             "partitions": {"store_id": "1", "version": "v1"},
@@ -185,7 +185,7 @@ class TestInfer(unittest.TestCase):
 
         # Generic payload without sku_id
         generic_selected = {"items": [{"id": 42, "score": 0.99}]}
-        res = client.infer().select_results({
+        res = client._infer().select_results({
             "dataset": "dectest",
             "model_name": "m1",
             "partitions": {"store_id": "1"},
@@ -203,7 +203,7 @@ class TestInfer(unittest.TestCase):
 
         # Opt-out telemetry with event_api: "none"
         events.clear()
-        client.infer().select_results({
+        client._infer().select_results({
             "dataset": "dectest",
             "model_name": "m1",
             "partitions": {"store_id": "1"},
@@ -255,9 +255,9 @@ class TestInfer(unittest.TestCase):
             ))
 
             # Monkey-patch update to return our local SQLite db directly
-            client.infer().update = lambda opts: db_path  # type: ignore
+            client._infer().update = lambda opts: db_path  # type: ignore
 
-            results = client.infer().run({
+            results = client._infer().run({
                 "dataset": "dectest",
                 "model_name": "relevance-fashion-fbt",
                 "partitions": {"store_id": "1", "version": "v1"},
