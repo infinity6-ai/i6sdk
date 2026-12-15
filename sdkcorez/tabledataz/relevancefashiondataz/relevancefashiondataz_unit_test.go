@@ -377,9 +377,51 @@ func TestUnitEventSerialization(t *testing.T) {
 			},
 		})
 	})
+
+	t.Run("Event with Partitions and Params ignoring version", func(t *testing.T) {
+		check(t, testScenario{
+			jsonStr: `{
+				"id": "evt_part_1",
+				"created_at": "2026-10-08T12:00:00Z",
+				"partitions": {
+					"store_id": "ABC",
+					"version": "v1"
+				},
+				"params": {
+					"session_id": "sess_456"
+				},
+				"click": {
+					"price": 10.0,
+					"sku_id": "sku_1"
+				}
+			}`,
+			event: relevancefashiondataz.Event{
+				ID:        "evt_part_1",
+				CreatedAt: time.Date(2026, 10, 8, 12, 0, 0, 0, time.UTC),
+				Partitions: &relevancefashiondataz.EventPartitions{
+					StoreId: "ABC",
+				},
+				Params: &relevancefashiondataz.EventParams{
+					SessionId: "sess_456",
+				},
+				Click: &relevancefashiondataz.Click{
+					Price: 10.0,
+					SkuId: "sku_1",
+				},
+			},
+		})
+	})
 }
 
 func TestUnitEventSchema(t *testing.T) {
+	t.Run("EventPartitions Schema", func(t *testing.T) {
+		s := (&relevancefashiondataz.EventPartitions{}).Schema()
+		require.NotNil(t, s)
+		require.NotNil(t, s.Object)
+		props := s.Object(true)
+		require.Contains(t, props, "store_id")
+		require.NotContains(t, props, "version")
+	})
 	t.Run("Click Schema", func(t *testing.T) {
 		s := (&relevancefashiondataz.Click{}).Schema()
 		require.NotNil(t, s)
@@ -680,6 +722,17 @@ func TestUnitEventValidation(t *testing.T) {
 				RecId:          "rec_1",
 				SelectedSkuIds: []string{"sku_1"},
 			},
+		}
+		check(t, testScenario{event: evt})
+	})
+
+	t.Run("Valid event with StoreId and SessionId in Partitions and Params", func(t *testing.T) {
+		evt := relevancefashiondataz.Event{
+			ID:         "evt_123",
+			Partitions: &relevancefashiondataz.EventPartitions{StoreId: "store_abc"},
+			Params:     &relevancefashiondataz.EventParams{SessionId: "sess_xyz"},
+			CreatedAt:  time.Date(2026, 10, 8, 12, 0, 0, 0, time.UTC),
+			Click:      &relevancefashiondataz.Click{Price: 10.5, SkuId: "sku_1"},
 		}
 		check(t, testScenario{event: evt})
 	})

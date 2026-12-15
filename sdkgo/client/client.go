@@ -339,9 +339,9 @@ func (c *Client) Apis() *sdkspecz.SdkApis {
 	return c.apis
 }
 
-// NewApi instantiates a fresh, typed API request struct by ID ready for execution.
-func (c *Client) NewApi(id string) (apiz.Api, error) {
-	return c.apis.New(id)
+// Api instantiates a fresh, typed API request struct by ID ready for execution.
+func (c *Client) Api(id string) (apiz.Api, error) {
+	return c.apis.Api(id)
 }
 
 // Do executes an individual API specification call through the appropriate service client.

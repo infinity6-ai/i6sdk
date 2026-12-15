@@ -158,10 +158,10 @@ func generateRootInit(
 	}
 	b.WriteString(")\n")
 
-	// 2. SDKFuncs import
+	// 2. Workflows import
 	b.WriteString("from .sdkfuncs import (\n")
-	b.WriteString("    SdkFuncs,\n")
-	b.WriteString("    FuncSamples,\n")
+	b.WriteString("    Product,\n")
+	b.WriteString("    ProductSamples,\n")
 	for _, grp := range funcGroupNames {
 		clsName := strings.Title(grp) + "Funcs"
 		samplesName := strings.Title(grp) + "FuncSamples"
@@ -196,7 +196,7 @@ func generateRootInit(
 		samplesName := strings.Title(grp) + "ApiSamples"
 		b.WriteString(fmt.Sprintf("    %q,\n    %q,\n", clsName, samplesName))
 	}
-	b.WriteString("    \"SdkFuncs\",\n    \"FuncSamples\",\n")
+	b.WriteString("    \"Product\",\n    \"ProductSamples\",\n")
 	for _, grp := range funcGroupNames {
 		clsName := strings.Title(grp) + "Funcs"
 		samplesName := strings.Title(grp) + "FuncSamples"

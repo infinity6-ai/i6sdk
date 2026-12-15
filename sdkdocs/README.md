@@ -61,8 +61,8 @@ Every API and function page has a **Code Sample** section after the description.
 
 | Tab | Shown on | Written from |
 |---|---|---|
-| JavaScript | all pages | `sdk.apis.<group>.<name>(req)` / `sdk.funcs.<group>.<name>(req)`, with the method names from `forgejsapi` / `forgejssdkfunc` |
-| Python | all pages | `client.apis.<group>.<name>(req)` / `client.funcs.<group>.<name>(req)`, with the method names from `forgepyapi` / `forgepysdkfunc` |
+| JavaScript | all pages | `sdk.apis.<group>.<name>(req)` / `sdk.<domain>.<name>(req)`, with the method names from `forgejsapi` / `forgejssdkfunc` |
+| Python | all pages | `client.apis.<group>.<name>(req)` / `client.<domain>.<name>(req)`, with the method names from `forgepyapi` / `forgepysdkfunc` |
 | curl | API pages | method, path, query, headers and body, against the production URLs in `sdkspecz.DefaultConfig()` |
 | HTTP | API pages | the same request as raw HTTP/1.1 |
 

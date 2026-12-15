@@ -69,7 +69,7 @@ class TestInvoker(unittest.TestCase):
         )
         client = Sdk(config)
         client.tokens().set_user_token({"user_access_token": "secret-token"})
-        resp = client.invoker().invoke_result(
+        resp = client._invoker().invoke_result(
             method="POST",
             path="api/test",
             query={"limit": 10},
@@ -115,7 +115,7 @@ class TestInvoker(unittest.TestCase):
             "expires_at": 1000,
         })
 
-        resp = client.invoker().invoke_result(
+        resp = client._invoker().invoke_result(
             method="GET",
             path="api/test",
             opts={"labels": {"token_types": "user"}},

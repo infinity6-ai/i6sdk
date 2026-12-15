@@ -79,7 +79,7 @@ func TestUnitWriteFuncFileJs(t *testing.T) {
 
 	code := forgedash.WriteFuncFileJs(ctx, parsed)
 	require.Contains(t, code, "export async function call(services: any, req?: sdkFuncRelevanceFashionDashFunnelReq, opts?: ServiceOptions): Promise<sdkFuncRelevanceFashionDashFunnelOutput> {")
-	require.Contains(t, code, "const dash = services.dash();")
+	require.Contains(t, code, "const dash = services._dash();")
 	require.Contains(t, code, "return await dash.query({")
 	require.Contains(t, code, "dashName: \"relevance-fashion-dash-funnel\",")
 	require.Contains(t, code, "table: \"results.relevance-fashion-store-dash\",")

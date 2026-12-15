@@ -28,7 +28,7 @@ func TestUnitWriteFilesCodeSample(t *testing.T) {
 		require.NoError(t, err)
 		require.Contains(t, files[filepath.Join("docapis", "dummy", "sample-fraction.html")], "sdk.apis.dummy.sampleFraction(req)")
 		require.Contains(t, files[filepath.Join("docapis", "dummy", "sample-fraction.html")], "client.apis.dummy.sample_fraction(req)")
-		require.Contains(t, files[filepath.Join("docfuncs", "relevance", "relevance-fashion-fbt.html")], "sdk.relevance.fashionFbtV1(req)")
+		require.Contains(t, files[filepath.Join("docfuncs", "relevance", "relevance-fashion-fbt.html")], "sdk.product.relevance.fashionFbtV1(req)")
 		require.Contains(t, files["index.html"], "<section id=\"setup-sample\" class=\"code-sample\">")
 		require.Contains(t, files["index.html"], "const sdk = new Sdk();")
 		require.Contains(t, files[filepath.Join("docapis", "dummy", "sample-fraction.html")], `data-lang="curl"`)

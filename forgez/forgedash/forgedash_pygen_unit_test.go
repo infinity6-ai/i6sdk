@@ -84,7 +84,7 @@ func TestUnitWriteFuncFilePy(t *testing.T) {
 	require.Contains(t, code, "req: Optional[Union[sdkFuncRelevanceFashionDashFunnelReq, Dict[str, Any]]] = None,")
 	require.Contains(t, code, "opts: Optional[Union[ServiceOptions, Dict[str, Any]]] = None,")
 	require.Contains(t, code, ") -> sdkFuncRelevanceFashionDashFunnelOutput:")
-	require.Contains(t, code, "dash = services.dash()")
+	require.Contains(t, code, "dash = services._dash()")
 	require.Contains(t, code, "return dash.query(query_opts)")
 	require.Contains(t, code, "\"dash_name\": \"relevance-fashion-dash-funnel\",")
 	require.Contains(t, code, "\"table\": \"results.relevance-fashion-store-dash\",")
@@ -92,7 +92,7 @@ func TestUnitWriteFuncFilePy(t *testing.T) {
 
 	// Must NOT contain ML infer constructs
 	require.NotContains(t, code, "select_results")
-	require.NotContains(t, code, "infer = services.infer()")
+	require.NotContains(t, code, "infer = services._infer()")
 	require.NotContains(t, code, "recshow")
 	require.NotContains(t, code, "rec_id")
 }

@@ -2,7 +2,7 @@
  * @fileoverview Main entry point for the Infinity6 Web SDK.
  */
 
-import { Services, Apis, SdkFuncs } from "./services/services.js";
+import { Services, Apis, Product } from "./services/services.js";
 import { Resp } from "./invoker/invoker.js";
 import { bitmapz } from "./internal/bitmapz/bitmapz.js";
 import { Format } from "./ingest/ingest.js";
@@ -120,34 +120,11 @@ class Sdk {
     Object.defineProperty(apisFn, 'dummy', {
       get: () => this._service.apis().dummy,
     })
+    apisFn.api = (id) => this._service.apis().api(id)
     this.apis = apisFn
 
-    const funcsFn = () => this._service.funcs()
-    Object.defineProperty(funcsFn, 'samples', {
-      get: () => this._service.funcs().samples,
-    })
-    Object.defineProperty(funcsFn, 'relevance', {
-      get: () => this._service.funcs().relevance,
-    })
-    Object.defineProperty(funcsFn, 'infer', {
-      get: () => this._service.funcs().infer,
-    })
-    Object.defineProperty(funcsFn, 'dash', {
-      get: () => this._service.funcs().dash,
-    })
-    Object.defineProperty(funcsFn, 'ingest', {
-      get: () => this._service.funcs().ingest,
-    })
-    Object.defineProperty(funcsFn, 'tokens', {
-      get: () => this._service.funcs().tokens,
-    })
-    Object.defineProperty(funcsFn, 'auth', {
-      get: () => this._service.funcs().auth,
-    })
-    this.funcs = funcsFn
-
-    Object.defineProperty(this, 'relevance', {
-      get: () => this._service.funcs().relevance,
+    Object.defineProperty(this, 'product', {
+      get: () => this._service.product,
     })
   }
 
@@ -178,19 +155,27 @@ class Sdk {
   }
 
   /**
-   * Returns an Infer service instance, which runs an i6 model in the browser and returns the result.
+   * Returns an Infer service instance (internal engine).
    * @returns {import("./infer/infer.js").Infer} An instance of the Infer client.
    */
-  infer() {
-    return this._service.infer()
+  _infer() {
+    return this._service._infer()
   }
 
   /**
-   * Returns a Dash service instance, which queries an i6 dash in the browser and returns the result.
+   * Returns a Dash service instance (internal engine).
    * @returns {import("./dash/dash.js").Dash} An instance of the Dash client.
    */
-  dash() {
-    return this._service.dash()
+  _dash() {
+    return this._service._dash()
+  }
+
+  /**
+   * Returns an Invoker service instance (internal engine).
+   * @returns {import("./invoker/invoker.js").Invoker} An instance of the Invoker client.
+   */
+  _invoker() {
+    return this._service._invoker()
   }
 
   /**
@@ -219,11 +204,12 @@ class Sdk {
   }
 
   /**
-   * Returns the Funcs service instance.
-   * @returns {SdkFuncs} An instance of the SdkFuncs client.
+   * Retrieves an API endpoint callable by its string identifier matching sdkgo.
+   * @param {string} id - API identifier.
+   * @returns {Function}
    */
-  funcs() {
-    return this._service.funcs()
+  api(id) {
+    return this._service.apis().api(id);
   }
 
   /**

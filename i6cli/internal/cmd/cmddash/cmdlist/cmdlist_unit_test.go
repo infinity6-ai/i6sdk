@@ -20,13 +20,13 @@ func TestUnitDashList(t *testing.T) {
 		require.NoError(t, err)
 
 		out := outBuf.String()
-		require.Contains(t, out, "funnel")
-		require.Contains(t, out, "coverage")
-		require.Contains(t, out, "display-metrics-status")
-		require.Contains(t, out, "attached-revenue")
+		require.Contains(t, out, "relevance-fashion-dash-funnel")
+		require.Contains(t, out, "relevance-fashion-dash-coverage")
+		require.Contains(t, out, "relevance-fashion-dash-display-metrics-status")
+		require.Contains(t, out, "relevance-fashion-dash-attached-revenue")
 	})
 
-	t.Run("Emits aliases in quiet format", func(t *testing.T) {
+	t.Run("Emits query IDs in quiet format", func(t *testing.T) {
 		cmd := cmdlist.New(t.Context())
 		cmd.PersistentFlags().String("format", "", "Format")
 
@@ -38,7 +38,7 @@ func TestUnitDashList(t *testing.T) {
 		require.NoError(t, err)
 
 		out := outBuf.String()
-		require.Contains(t, out, "funnel\n")
-		require.Contains(t, out, "coverage\n")
+		require.Contains(t, out, "relevance-fashion-dash-funnel\n")
+		require.Contains(t, out, "relevance-fashion-dash-coverage\n")
 	})
 }

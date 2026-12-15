@@ -136,18 +136,21 @@ class TestApis(unittest.TestCase):
         # Verify camelCase alias is removed
         self.assertFalse(hasattr(client.apis(), "sampleFraction"))
 
-    def test_funcs_accessor(self) -> None:
+    def test_product_accessor(self) -> None:
         client = Sdk(SdkConfig())
-        # client.funcs() must return an SdkFuncs instance
-        funcs_instance = client.funcs()
-        self.assertIsNotNone(funcs_instance)
-        self.assertEqual(client.funcs(), funcs_instance)
+        # client.product must return a Product container with relevance
+        self.assertIsNotNone(client.product)
+        self.assertIsNotNone(client.product.relevance)
+        self.assertTrue(callable(client.product.relevance.fashion_fbt_v1))
+        self.assertTrue(callable(client.product.relevance.fashion_dash_funnel_v1))
 
-        # sdk_funcs and sdkFuncs must be removed
+        # Root relevance alias, funcs, sdk_funcs, and sdkFuncs must NOT exist (One Operation, One Path)
+        self.assertFalse(hasattr(client, "relevance"))
+        self.assertFalse(hasattr(client, "funcs"))
         self.assertFalse(hasattr(client, "sdk_funcs"))
         self.assertFalse(hasattr(client, "sdkFuncs"))
 
-    def test_apis_and_funcs_samples(self) -> None:
+    def test_apis_and_relevance_samples(self) -> None:
         client = Sdk(SdkConfig())
 
         # 1. Test client.apis.samples.<endpoint>()
@@ -157,8 +160,8 @@ class TestApis(unittest.TestCase):
         # 2. Test client.apis().samples.<endpoint>() callable compatibility
         self.assertEqual(client.apis().samples.dataset_customer_portal_create(), portal_sample)
 
-        # 3. Test client.funcs.samples.<workflow>()
-        fbt_sample = client.funcs.samples.relevance_fashion_fbt_v1()
+        # 3. Test client.product.relevance.samples.<workflow>()
+        fbt_sample = client.product.relevance.samples.fashion_fbt_v1()
         self.assertEqual(
             fbt_sample,
             {
@@ -175,10 +178,10 @@ class TestApis(unittest.TestCase):
             },
         )
 
-        # 4. Test client.funcs().samples.<workflow>() callable compatibility
-        self.assertEqual(client.funcs().samples.relevance_fashion_fbt_v1(), fbt_sample)
+        # 4. Test client.product.relevance.samples.<workflow>() callable compatibility
+        self.assertEqual(client.product.relevance.samples().fashion_fbt_v1(), fbt_sample)
 
-    def test_grouped_apis_and_funcs(self) -> None:
+    def test_grouped_apis_and_relevance(self) -> None:
         client = Sdk(SdkConfig())
 
         # 1. Groups exist on client.apis
@@ -206,18 +209,11 @@ class TestApis(unittest.TestCase):
         self.assertTrue(hasattr(client.apis.tf, "model_predict"))
         self.assertTrue(hasattr(client.apis.dummy, "sample_fraction"))
 
-        # 4. Relevance group on client.funcs and root client
-        self.assertIsNotNone(client.funcs.relevance)
-        self.assertTrue(callable(client.funcs.relevance))
-        self.assertIs(client.funcs().relevance(), client.funcs.relevance)
-        self.assertTrue(hasattr(client.funcs.relevance, "fashion_fbt_v1"))
-        self.assertTrue(hasattr(client.funcs.relevance, "fashion_dash_attached_revenue_v1"))
-
-        # 5. Direct root client domain group (client.relevance)
-        self.assertIsNotNone(client.relevance)
-        self.assertIs(client.relevance, client.funcs.relevance)
-        self.assertTrue(hasattr(client.relevance, "fashion_fbt_v1"))
-        self.assertTrue(hasattr(client.relevance, "fashion_dash_attached_revenue_v1"))
+        # 4. Product domain group (client.product.relevance)
+        self.assertIsNotNone(client.product)
+        self.assertIsNotNone(client.product.relevance)
+        self.assertTrue(hasattr(client.product.relevance, "fashion_fbt_v1"))
+        self.assertTrue(hasattr(client.product.relevance, "fashion_dash_attached_revenue_v1"))
 
     def test_grouped_samples(self) -> None:
         client = Sdk(SdkConfig())
@@ -231,8 +227,8 @@ class TestApis(unittest.TestCase):
         self.assertEqual(ds_sample, {"params": {"dataset": ""}, "payload": {"locale": "", "return_url": ""}})
         self.assertEqual(client.apis().dataset().samples().customer_portal_create(), ds_sample)
 
-        # 2. Func samples via property and method call
-        fbt_sample = client.funcs.relevance.samples.fashion_fbt_v1()
+        # 2. Product samples via property and method call
+        fbt_sample = client.product.relevance.samples.fashion_fbt_v1()
         self.assertEqual(
             fbt_sample,
             {
@@ -248,7 +244,26 @@ class TestApis(unittest.TestCase):
                 "partitions": {"store_id": "", "version": ""},
             },
         )
-        self.assertEqual(client.funcs().relevance().samples().fashion_fbt_v1(), fbt_sample)
+        self.assertEqual(client.product().relevance().samples().fashion_fbt_v1(), fbt_sample)
+        self.assertEqual(client.product.samples.relevance.fashion_fbt_v1(), fbt_sample)
+
+    def test_api_by_string_id(self) -> None:
+        client = Sdk(SdkConfig())
+
+        # 1. Kebab-case API spec ID
+        api_fn = client.api("user-auth-me-get")
+        self.assertTrue(callable(api_fn))
+
+        # 2. Snake-case API spec ID
+        api_fn2 = client.api("user_auth_me_get")
+        self.assertTrue(callable(api_fn2))
+
+        # 3. Dot-notation (e.g. 'user.auth_me_get')
+        self.assertTrue(callable(client.api("user.auth_me_get")))
+
+        # 4. Non-existent API raises LookupError
+        with self.assertRaises(LookupError):
+            client.api("non-existent-api")
 
 
 if __name__ == "__main__":

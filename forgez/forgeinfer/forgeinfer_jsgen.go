@@ -64,7 +64,7 @@ func WriteCallBodyJs(b *strings.Builder, fn *forgesdkfunc.SdkFunc, servicesVar, 
 		modelLiteral = fmt.Sprintf("req?.input?.model_name || %q", modelName)
 	}
 
-	writeln(b, "%sconst infer = %s.infer();", indentStr, servicesVar)
+	writeln(b, "%sconst infer = %s._infer();", indentStr, servicesVar)
 	writeln(b, "%sconst partitions = {", indentStr)
 	if fn.Spec.Version != "" {
 		writeln(b, "%s  version: %q,", indentStr, fn.Spec.Version)
@@ -77,8 +77,6 @@ func WriteCallBodyJs(b *strings.Builder, fn *forgesdkfunc.SdkFunc, servicesVar, 
 	writeln(b, "%s  modelName: %s,", indentStr, modelLiteral)
 	writeln(b, "%s  params: req?.input?.params || req?.input,", indentStr)
 	writeln(b, "%s  partitions: partitions,", indentStr)
-	writeln(b, "%s  sessionId: req?.input?.session_id,", indentStr)
-	writeln(b, "%s  userId: req?.input?.user_id,", indentStr)
 	writeln(b, "%s  eventApi: %q,", indentStr, eventApi)
 	writeln(b, "%s  serviceOptions: %s,", indentStr, optsVar)
 	writeln(b, "%s});", indentStr)
@@ -92,11 +90,10 @@ func WriteCallBodyJs(b *strings.Builder, fn *forgesdkfunc.SdkFunc, servicesVar, 
 	writeln(b, "%s  dataset: req?.input?.dataset,", indentStr)
 	writeln(b, "%s  modelName: %s,", indentStr, modelLiteral)
 	writeln(b, "%s  partitions: partitions,", indentStr)
+	writeln(b, "%s  params: req?.input?.params || req?.input,", indentStr)
 	writeln(b, "%s  req: req,", indentStr)
 	writeln(b, "%s  results: results,", indentStr)
 	writeln(b, "%s  recId: results.rec_id,", indentStr)
-	writeln(b, "%s  sessionId: req?.input?.session_id,", indentStr)
-	writeln(b, "%s  userId: req?.input?.user_id,", indentStr)
 	writeln(b, "%s  eventApi: %q,", indentStr, eventApi)
 	writeln(b, "%s  selectResults: selectResults,", indentStr)
 	writeln(b, "%s  serviceOptions: %s,", indentStr, optsVar)

@@ -38,7 +38,7 @@
         QUnit.test("run validates its opts", async function (assert) {
             const ok = { ...base, params: cart, ...assets }
             await assertRejects(assert, infer.run(), /opts.modelName/)
-            for (const key of ['modelName', 'dataset', 'sessionId', 'userId', 'eventApi']) {
+            for (const key of ['modelName', 'dataset', 'eventApi']) {
                 await assertRejects(assert, infer.run({ ...ok, [key]: '' }), new RegExp(`opts.${key}`))
             }
             for (const partitions of [undefined, 'x', ['a'], { store_id: 1 }]) {
@@ -129,8 +129,7 @@
                 assert.deepEqual(r.params, { dataset: 'dectest' })
                 assert.strictEqual(r.payload.data.length, 1)
                 const event = r.payload.data[0]
-                assert.strictEqual(event.store_id, 's1')
-                assert.deepEqual([event.session_id, event.user_id], ['sess-1', 'user-1'])
+                assert.deepEqual(event.partitions, { version: 'v1', store_id: 's1' })
                 assert.true(/^[0-9a-f-]{36}$/.test(event.id), 'id is a uuid')
                 const kind = event.infer_pre_select ? 'infer_pre_select' : 'infer_post_select'
                 assert.strictEqual(event[kind === 'infer_pre_select' ? 'infer_post_select' : 'infer_pre_select'], undefined, `${kind} only`)
@@ -139,7 +138,7 @@
             const rec = (payload) => ({ model: { id: 'relevance-fashion-fbt', version: 'v1' }, payload })
             assert.deepEqual(sent, [['infer_post_select', rec(selected)]], 'infer_post_select with selection payload')
 
-            // Default: per result, the first sku not in the cart nor already picked, with the rating of that result
+            // Default: json copy matching sdkgo
             const defaults = {
                 ...opts, selectResults: undefined, req: { input: { dataset: 'dectest', skus: [{ sku_id: '1' }] } },
                 results: { results: [
@@ -149,7 +148,7 @@
                 ] },
             }
             assert.deepEqual(await new Infer(services).selectResults(defaults),
-                { results: [{ sku_id: '2', rating: 0.9 }, { sku_id: '3', rating: 0.7 }] }, 'default skips the cart and duplicates')
+                defaults.results, 'default is json copy matching sdkgo')
 
             // Generic selection: works with arbitrary data without sku_id
             const genericSelected = { items: [{ id: 42, score: 0.99 }] }
@@ -171,8 +170,6 @@
             await assertRejects(assert, new Infer(services).selectResults({ ...opts, eventApi: undefined }), /opts.eventApi/)
             await assertRejects(assert, new Infer(services).selectResults({ ...opts, eventApi: 'unknownApi' }), /unknown eventApi/)
             await assertRejects(assert, new Infer(services).selectResults({ ...opts, recId: undefined }), /opts.recId/)
-            await assertRejects(assert, new Infer(services).selectResults({ ...opts, sessionId: undefined }), /sessionId and userId/)
-            await assertRejects(assert, new Infer(services).selectResults({ ...opts, userId: undefined }), /sessionId and userId/)
         })
 
         QUnit.test("update validates its opts", async function (assert) {

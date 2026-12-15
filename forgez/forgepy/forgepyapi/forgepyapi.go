@@ -202,7 +202,7 @@ func writeApiCallBody(b *strings.Builder, api *apispecz.Api, servicesVar string)
 	}
 
 	writeln(b, "    }")
-	writeln(b, "    return %s.invoker().invoke_result(**invoke_kwargs)", servicesVar)
+	writeln(b, "    return %s._invoker().invoke_result(**invoke_kwargs)", servicesVar)
 }
 
 // WriteEndpointFile generates the Python code for a single API endpoint module.
@@ -438,6 +438,30 @@ func WriteRootAggregator(ctx context.Context, apis []*apispecz.Api) string {
 	writeln(&b, "")
 	writeln(&b, "    def __call__(self) -> \"Apis\":")
 	writeln(&b, "        return self")
+	writeln(&b, "")
+	writeln(&b, "    def api(self, id: str) -> Any:")
+	writeln(&b, "        \"\"\"Retrieves an API endpoint callable by its string identifier (kebab-case, snake_case, or camelCase).\"\"\"")
+	writeln(&b, "        if not id:")
+	writeln(&b, "            raise LookupError(\"api id is required\")")
+	writeln(&b, "        if hasattr(self, id):")
+	writeln(&b, "            attr = getattr(self, id)")
+	writeln(&b, "            if callable(attr):")
+	writeln(&b, "                return attr")
+	writeln(&b, "        snake = id.replace(\"-\", \"_\").lower()")
+	writeln(&b, "        if hasattr(self, snake):")
+	writeln(&b, "            attr = getattr(self, snake)")
+	writeln(&b, "            if callable(attr):")
+	writeln(&b, "                return attr")
+	writeln(&b, "        if \".\" in id:")
+	writeln(&b, "            grp, name = id.split(\".\", 1)")
+	writeln(&b, "            if hasattr(self, grp):")
+	writeln(&b, "                group_obj = getattr(self, grp)")
+	writeln(&b, "                clean_name = name.replace(\"-\", \"_\").lower()")
+	writeln(&b, "                if hasattr(group_obj, clean_name):")
+	writeln(&b, "                    attr = getattr(group_obj, clean_name)")
+	writeln(&b, "                    if callable(attr):")
+	writeln(&b, "                        return attr")
+	writeln(&b, "        raise LookupError(f\"api not found: {id}\")")
 
 	for _, api := range apis {
 		grpId := sdkspecz.ApiGroup(api.Spec.Id)

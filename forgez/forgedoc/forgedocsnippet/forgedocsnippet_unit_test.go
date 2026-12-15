@@ -119,7 +119,7 @@ func TestUnitFunc(t *testing.T) {
   },
 };
 
-const res = await sdk.auth.meV1(req);
+const res = await sdk.product.auth.meV1(req);
 console.log(res);
 `, got.Js)
 
@@ -129,7 +129,7 @@ console.log(res);
     },
 }
 
-res = client.auth.me(req)
+res = client.product.auth.me(req)
 print(res)
 `, got.Py)
 }

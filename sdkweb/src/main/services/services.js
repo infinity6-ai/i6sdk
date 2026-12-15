@@ -7,13 +7,19 @@ import { Auth } from "../auth/auth.js";
 import { Tokens } from "../tokens/tokens.js";
 import { Ingest } from "../ingest/ingest.js";
 import { Apis } from "../sdkapis/apis/index.js";
-import { SdkFuncs } from "../sdkapis/sdkfuncs/index.js";
+import { Product } from "../sdkapis/sdkfuncs/index.js";
 import { Infer } from "../infer/infer.js";
 import { Dash } from "../dash/dash.js";
 
 /**
  * @typedef {import("../index.js").SdkConfig} SdkConfig
  */
+
+function _wrapCallable(instance) {
+    const fn = () => instance;
+    Object.setPrototypeOf(fn, instance);
+    return fn;
+}
 
 /**
  * Service container that instantiates and provides access to SDK service clients.
@@ -56,19 +62,8 @@ class Services {
         });
         this.apis = apisFn;
 
-        const origFuncs = this.funcs.bind(this);
-        const funcsFn = () => origFuncs();
-        Object.defineProperty(funcsFn, 'samples', {
-            get: () => origFuncs().samples,
-        });
-        Object.defineProperty(funcsFn, 'relevance', {
-            get: () => origFuncs().relevance,
-        });
-        this.funcs = funcsFn;
-
-        Object.defineProperty(this, 'relevance', {
-            get: () => origFuncs().relevance,
-        });
+        const origProduct = this.product.bind(this);
+        this.product = origProduct();
     }
 
     /**
@@ -152,10 +147,26 @@ class Services {
     }
 
     /**
-     * Creates and returns an Infer service instance.
+     * Creates and returns an Invoker service instance (internal engine).
+     * @returns {Invoker} An instance of the Invoker client.
+     */
+    _invoker() {
+        const ret = new Invoker(this)
+        if (ret.prepare) {
+            ret.prepare()
+        }
+        return ret
+    }
+
+    invoker() {
+        return this._invoker()
+    }
+
+    /**
+     * Creates and returns an Infer service instance (internal engine).
      * @returns {Infer} An instance of the Infer client.
      */
-    infer() {
+    _infer() {
         const ret = new Infer(this)
         if (ret.prepare) {
             ret.prepare()
@@ -163,16 +174,24 @@ class Services {
         return ret
     }
 
+    infer() {
+        return this._infer()
+    }
+
     /**
-     * Creates and returns a Dash service instance.
+     * Creates and returns a Dash service instance (internal engine).
      * @returns {Dash} An instance of the Dash client.
      */
-    dash() {
+    _dash() {
         const ret = new Dash(this)
         if (ret.prepare) {
             ret.prepare()
         }
         return ret
+    }
+
+    dash() {
+        return this._dash()
     }
 
     /**
@@ -187,18 +206,18 @@ class Services {
         return ret
     }
 
-     /**
-     * Creates and returns a Funcs service instance.
-     * @returns {SdkFuncs} An instance of the generated SdkFuncs client.
+    /**
+     * Creates and returns a Product domain workflows container.
+     * @returns {Product} An instance of the generated Product client.
      */
-    funcs() {
-        const ret = new SdkFuncs(this)
-        if (ret.prepare) {
-            ret.prepare()
+    product() {
+        if (!this._product_inst) {
+            const ret = new Product(this)
+            this._product_inst = _wrapCallable(ret)
         }
-        return ret 
+        return this._product_inst
     }
 }
 
-export { Services, Apis, SdkFuncs };
+export { Services, Apis, Product };
 

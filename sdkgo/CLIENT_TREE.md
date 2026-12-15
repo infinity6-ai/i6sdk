@@ -1,0 +1,58 @@
+# Infinity6 Go SDK Feature Tree (`CLIENT_TREE.md`)
+
+This document outlines the complete feature tree and operational access paths available from the root `cli` (`*client.Client`) in `sdkgo`.
+
+```
+cli (*client.Client)
+│
+├─── 1. DOMAIN OPERATIONS (Business Workflows)
+│    │
+│    ├── .Dash() ──────────────────► Dashboards Engine (*dash.Client)
+│    │   ├── .Execute(ctx, fn)     ──► Strongly-typed dashboard query (&relevancefashiondashfunnel.Func{})
+│    │   ├── .Query(ctx, opts)     ──► Named analytical SQLite query (by table & query name)
+│    │   └── .Run(ctx, opts)       ──► Dynamic raw query execution (used by i6cli)
+│    │
+│    └── .Infer() ─────────────────► ML Recommendation Engine (*infer.Client)
+│        ├── .Execute(ctx, fn, ...)──► Strongly-typed ML pipeline with hydration callback (&fashioninferfbt.Func{})
+│        ├── .Run(ctx, opts)       ──► Dynamic 3-stage model execution (feature gen + predict + filter)
+│        └── .Metadata(ctx, m, v)  ──► Inspect model tensor shapes and metadata
+│
+├─── 2. PLATFORM SERVICES (No "Func" Abstraction)
+│    │
+│    ├── .Ingest() ────────────────► Lake Ingestion Client (*ingest.Client)
+│    │   ├── .Upload(ctx, opts)    ──► Parallel multipart chunked gzip streaming to lake
+│    │   └── .GetUrl(ctx, ...)     ──► Request presigned S3/GCS upload URLs
+│    │
+│    ├── .Auth() ──────────────────► Identity & PKCE Client (*auth.Client)
+│    │   ├── .SignIn(ctx, ...)     ──► Authenticate user credentials
+│    │   ├── .DeviceCode(ctx, ...) ──► CLI/Device authentication flow
+│    │   └── .SignOut(ctx, ...)    ──► Revoke active session
+│    │
+│    └── .Tokens() ────────────────► Token Manager (*tokens.Manager)
+│        ├── .GetValidAccessToken()
+│        ├── .GetValidDatasetAccessToken(dataset)
+│        ├── .SetUserToken(token)
+│        ├── .SetDatasetToken(dataset, token)
+│        └── .Clear()
+│
+├─── 3. REST APIS (Platform Microservices Catalog)
+│    │
+│    ├── .Do(ctx, &api) ───────────► Execute any raw endpoint struct (e.g. &userapiauthme.Api{})
+│    │
+│    └── .Apis() ──────────────────► Typed Microservices Catalog (*sdkspecz.SdkApis)
+│        ├── .User()               ──► Identity, password, exchange, token checks (14 endpoints)
+│        ├── .Dataset()            ──► Datasets, stores, tables, plans, portal (20 endpoints)
+│        ├── .Ingest()             ──► Raw batch summaries, event streams, URLs (3 endpoints)
+│        ├── .Pipe()               ──► Pipeline triggers & schedulers (7 endpoints)
+│        ├── .Tf()                 ──► TensorFlow prediction RPCs (2 endpoints)
+│        ├── .Samples()            ──► Pre-filled request templates for every endpoint
+│        └── .List()               ──► Reflection list of all 51 registered APIs
+│
+└─── 4. RUNTIME UTILITIES & CONFIG
+     │
+     ├── .Config()                 ──► Active configuration (URLs, timeouts, storage)
+     ├── .Token(ctx)               ──► Resolve active bearer token string
+     ├── .Sample(&apiOrFunc)       ──► Auto-generate sample request struct for any target
+     ├── .Api(id)                  ──► Instantiate empty API struct dynamically by ID
+     └── .Downloader()             ──► Internal SQLite bundle downloader & cache validator
+```

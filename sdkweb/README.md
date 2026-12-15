@@ -38,7 +38,7 @@ Loads the entire SDK in a single minified bundle and exposes `window.I6Sdk`:
 
 <script>
   const sdk = new I6Sdk();
-  // sdk.apis, sdk.funcs, sdk.relevance, sdk.tokens(), sdk.ingest(), sdk.infer(), sdk.dash()
+  // sdk.apis, sdk.relevance, sdk.ingest(), sdk.tokens(), sdk.auth()
 </script>
 ```
 

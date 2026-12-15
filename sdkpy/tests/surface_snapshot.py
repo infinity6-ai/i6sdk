@@ -30,13 +30,16 @@ class MockServices:
                 "userz": "https://userz.test",
             }
         )
-        self._invoker = MockInvoker()
+        self._mock_invoker = MockInvoker()
 
     def config(self):
         return self._config
 
+    def _invoker(self):
+        return self._mock_invoker
+
     def invoker(self):
-        return self._invoker
+        return self._mock_invoker
 
     # For SdkFuncs, return mock clients that just record calls
     class MockClient:
@@ -58,8 +61,8 @@ class MockServices:
             return wrapper
 
     def auth(self): return self.MockClient("auth")
-    def dash(self): return self.MockClient("dash")
-    def infer(self): return self.MockClient("infer")
+    def _dash(self): return self.MockClient("dash")
+    def _infer(self): return self.MockClient("infer")
     def ingest(self): return self.MockClient("ingest")
     def tokens(self): return self.MockClient("tokens")
 
@@ -121,13 +124,10 @@ def run_snapshot():
         getattr(sdkapis.apis, "DummyApiSamples", None),
     ]
     func_classes = [
-        sdkapis.SdkFuncs, sdkapis.FuncSamples,
-        sdkapis.AuthFuncs, sdkapis.AuthFuncSamples,
-        sdkapis.DashFuncs, sdkapis.DashFuncSamples,
-        sdkapis.InferFuncs, sdkapis.InferFuncSamples,
-        sdkapis.IngestFuncs, sdkapis.IngestFuncSamples,
-        sdkapis.RelevanceFuncs, sdkapis.RelevanceFuncSamples,
-        sdkapis.TokensFuncs, sdkapis.TokensFuncSamples,
+        getattr(sdkapis, "Product", None),
+        getattr(sdkapis, "ProductSamples", None),
+        getattr(sdkapis, "RelevanceFuncs", None),
+        getattr(sdkapis, "RelevanceFuncSamples", None),
     ]
 
     for cls in api_classes + func_classes:
@@ -159,13 +159,13 @@ def run_snapshot():
             method = getattr(api_client, method_name)
             
             # call method
-            services._invoker.last_kwargs = {}
+            services._mock_invoker.last_kwargs = {}
             if "req" in inspect.signature(method).parameters:
                 method(req=sample_req, opts={"labels": {"test_opt": "1"}})
             else:
                 method(opts={"labels": {"test_opt": "1"}})
             
-            kw = services._invoker.last_kwargs
+            kw = services._mock_invoker.last_kwargs
             kw_clean = {k: serialize_value(v) for k, v in kw.items()}
             snapshot["api_calls"][f"{group_name}.{method_name}"] = kw_clean
             
@@ -182,24 +182,19 @@ def run_snapshot():
         sample_req = sample_method()
         method = getattr(flat_apis, method_name)
         
-        services._invoker.last_kwargs = {}
+        services._mock_invoker.last_kwargs = {}
         if "req" in inspect.signature(method).parameters:
             method(req=sample_req, opts={"labels": {"flat": "1"}})
         else:
             method(opts={"labels": {"flat": "1"}})
             
-        kw = services._invoker.last_kwargs
+        kw = services._mock_invoker.last_kwargs
         kw_clean = {k: serialize_value(v) for k, v in kw.items()}
         snapshot["api_calls"][f"flat.{method_name}"] = kw_clean
 
     # Test SDKFunc calls on Groups
     func_groups = [
-        ("auth", sdkapis.AuthFuncs(services), sdkapis.AuthFuncSamples()),
-        ("dash", sdkapis.DashFuncs(services), sdkapis.DashFuncSamples()),
-        ("infer", sdkapis.InferFuncs(services), sdkapis.InferFuncSamples()),
-        ("ingest", sdkapis.IngestFuncs(services), sdkapis.IngestFuncSamples()),
         ("relevance", sdkapis.RelevanceFuncs(services), sdkapis.RelevanceFuncSamples()),
-        ("tokens", sdkapis.TokensFuncs(services), sdkapis.TokensFuncSamples()),
     ]
     for group_name, func_client, samples in func_groups:
         for method_name in extract_public_names(func_client):
@@ -219,26 +214,6 @@ def run_snapshot():
                 ret = str(e)
             
             snapshot["func_calls"][f"{group_name}.{method_name}"] = {"ret": serialize_value(ret)}
-
-    # Test flat SDKFunc calls
-    flat_funcs = sdkapis.SdkFuncs(services)
-    flat_func_samples = sdkapis.FuncSamples()
-    for method_name in extract_public_names(flat_funcs):
-        if method_name in ("samples", "auth", "dash", "infer", "ingest", "relevance", "tokens"):
-            continue
-        sample_method = getattr(flat_func_samples, method_name, None)
-        if not sample_method:
-            continue
-            
-        sample_req = sample_method()
-        method = getattr(flat_funcs, method_name)
-        
-        try:
-            ret = method(req=sample_req)
-        except Exception as e:
-            ret = str(e)
-            
-        snapshot["func_calls"][f"flat.{method_name}"] = {"ret": serialize_value(ret)}
 
     return snapshot
 

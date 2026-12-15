@@ -1,16 +1,16 @@
-package cmdfuncs_test
+package cmdproduct_test
 
 import (
 	"bytes"
 	"testing"
 
-	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdfuncs"
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdproduct"
 	"github.com/stretchr/testify/require"
 )
 
-func TestUnitCmdFuncs(t *testing.T) {
-	t.Run("Root funcs command lists all groups and action commands", func(t *testing.T) {
-		cmd := cmdfuncs.New(t.Context())
+func TestUnitCmdProduct(t *testing.T) {
+	t.Run("Root product command lists all groups and action commands", func(t *testing.T) {
+		cmd := cmdproduct.New(t.Context())
 		require.NotNil(t, cmd)
 
 		subCmds := make(map[string]bool)
@@ -32,7 +32,7 @@ func TestUnitCmdFuncs(t *testing.T) {
 	})
 
 	t.Run("Relevance group lists functions with action subcommands", func(t *testing.T) {
-		cmd := cmdfuncs.New(t.Context())
+		cmd := cmdproduct.New(t.Context())
 		relCmd, _, err := cmd.Find([]string{"relevance"})
 		require.NoError(t, err)
 		require.NotNil(t, relCmd)
@@ -58,7 +58,7 @@ func TestUnitCmdFuncs(t *testing.T) {
 	})
 
 	t.Run("Hierarchical describe outputs descriptor", func(t *testing.T) {
-		cmd := cmdfuncs.New(t.Context())
+		cmd := cmdproduct.New(t.Context())
 		cmd.PersistentFlags().String("format", "", "Format")
 
 		outBuf := new(bytes.Buffer)
@@ -74,7 +74,7 @@ func TestUnitCmdFuncs(t *testing.T) {
 	})
 
 	t.Run("Hierarchical sample outputs json template", func(t *testing.T) {
-		cmd := cmdfuncs.New(t.Context())
+		cmd := cmdproduct.New(t.Context())
 
 		outBuf := new(bytes.Buffer)
 		cmd.SetOut(outBuf)

@@ -203,7 +203,7 @@ func writeFuncCallBody(b *strings.Builder, fn *forgesdkfunc.SdkFunc, servicesVar
 	switch fn.Spec.Typ {
 	case sdkfuncz.TypClientInfer:
 		if fn.Spec.Id == "infer-metadata" {
-			writeln(b, "%sinfer = %s.infer()", indentStr, servicesVar)
+			writeln(b, "%sinfer = %s._infer()", indentStr, servicesVar)
 			writeln(b, "%sreq = req or {}", indentStr)
 			writeln(b, "%sreq_input = req.get(\"input\") or {}", indentStr)
 			writeln(b, "%spartitions = dict(req.get(\"partitions\") or {})", indentStr)
@@ -457,10 +457,7 @@ func WriteRootAggregator(ctx context.Context, funcs []*forgesdkfunc.SdkFunc) str
 	writeln(&b, "")
 	writeln(&b, "from __future__ import annotations")
 	writeln(&b, "")
-	writeln(&b, "from typing import Any, Callable, Dict, List, Optional, Union")
-	writeln(&b, "")
-	writeln(&b, "from ...invoker import Resp, ServiceOptions")
-	writeln(&b, "from ..types import *")
+	writeln(&b, "from typing import Any")
 	writeln(&b, "")
 
 	for _, grpId := range groupIds {
@@ -471,9 +468,9 @@ func WriteRootAggregator(ctx context.Context, funcs []*forgesdkfunc.SdkFunc) str
 	writeln(&b, "")
 	writeln(&b, "")
 
-	// 1. FuncSamples class
-	writeln(&b, "class FuncSamples:")
-	writeln(&b, "    \"\"\"Sample request dictionaries for i6 SDK functions.\"\"\"")
+	// 1. ProductSamples class
+	writeln(&b, "class ProductSamples:")
+	writeln(&b, "    \"\"\"Sample request templates for product domain workflows.\"\"\"")
 	writeln(&b, "")
 	writeln(&b, "    def __init__(self) -> None:")
 	for _, grpId := range groupIds {
@@ -481,91 +478,38 @@ func WriteRootAggregator(ctx context.Context, funcs []*forgesdkfunc.SdkFunc) str
 		writeln(&b, "        self.%s = %s()", grpId, samplesName)
 	}
 	writeln(&b, "")
-	writeln(&b, "    def __call__(self) -> \"FuncSamples\":")
+	writeln(&b, "    def __call__(self) -> \"ProductSamples\":")
 	writeln(&b, "        return self")
-
-	for _, fn := range funcs {
-		grpId := sdkspecz.FuncGroup(fn.Spec.Id)
-		if grpId == "" {
-			panic(fmt.Sprintf("forgepy: func %s has empty group", fn.Spec.Id))
-		}
-		flatName := funcName(fn.Spec.CamelId, fn.Spec.Version)
-		cleanName := MethodName(fn)
-
-		writeln(&b, "")
-		writeln(&b, "    def %s(self) -> Dict[str, Any]:", flatName)
-		writeln(&b, "        \"\"\"Sample request for %s.\"\"\"", flatName)
-		writeln(&b, "        return self.%s.%s()", grpId, cleanName)
-	}
 	writeln(&b, "")
 	writeln(&b, "")
 
-	// 2. SdkFuncs class
-	writeln(&b, "class SdkFuncs:")
-	writeln(&b, "    \"\"\"Auto-generated SDK workflow functions.\"\"\"")
+	// 2. Product container class
+	writeln(&b, "class Product:")
+	writeln(&b, "    \"\"\"Product domain workflow capabilities.\"\"\"")
 	writeln(&b, "")
 	writeln(&b, "    def __init__(self, services: Any) -> None:")
 	writeln(&b, "        self._services = services")
-	writeln(&b, "        self.samples = FuncSamples()")
 	for _, grpId := range groupIds {
 		className := groupClassName(grpId)
 		writeln(&b, "        self.%s = %s(services)", grpId, className)
 	}
+	writeln(&b, "        self.samples = ProductSamples()")
 	writeln(&b, "")
-	writeln(&b, "    def __call__(self) -> \"SdkFuncs\":")
+	writeln(&b, "    def __call__(self) -> \"Product\":")
 	writeln(&b, "        return self")
+	writeln(&b, "")
+	writeln(&b, "")
 
-	for _, fn := range funcs {
-		grpId := sdkspecz.FuncGroup(fn.Spec.Id)
-		if grpId == "" {
-			panic(fmt.Sprintf("forgepy: func %s has empty group", fn.Spec.Id))
-		}
-		flatName := funcName(fn.Spec.CamelId, fn.Spec.Version)
-		cleanName := MethodName(fn)
-		funcId := fn.Spec.CamelId
-		isInfer := fn.Spec.Typ == sdkfuncz.TypClientInfer
-		isQuery := fn.Spec.Typ == sdkfuncz.TypClientQuery
-		hasInput := fn.Req.Input.Head != nil
-		hasPartitions := fn.Req.Partitions.Head != nil
-		hasReq := hasInput || hasPartitions
-
-		writeln(&b, "")
-		if isInfer {
-			writeln(&b, "    def %s(", flatName)
-			writeln(&b, "        self,")
-			writeln(&b, "        req: %sReq,", funcId)
-			writeln(&b, "        select_results: Optional[Callable[[%sReq, %sOutput], %sSelected]] = None,", funcId, funcId, funcId)
-			writeln(&b, "        opts: Optional[ServiceOptions] = None,")
-			writeln(&b, "    ) -> %sSelected:", funcId)
-			writeFuncDocstring(&b, fn, "        ")
-			writeln(&b, "        return self.%s.%s(req=req, select_results=select_results, opts=opts)", grpId, cleanName)
-		} else if isQuery {
-			writeln(&b, "    def %s(", flatName)
-			writeln(&b, "        self,")
-			if hasReq {
-				writeln(&b, "        req: %sReq,", funcId)
-			}
-			writeln(&b, "        opts: Optional[ServiceOptions] = None,")
-			writeln(&b, "    ) -> %sOutput:", funcId)
-			writeFuncDocstring(&b, fn, "        ")
-			if hasReq {
-				writeln(&b, "        return self.%s.%s(req=req, opts=opts)", grpId, cleanName)
-			} else {
-				writeln(&b, "        return self.%s.%s(opts=opts)", grpId, cleanName)
-			}
-		} else if hasReq {
-			writeln(&b, "    def %s(", flatName)
-			writeln(&b, "        self,")
-			writeln(&b, "        req: %sReq,", funcId)
-			writeln(&b, "    ) -> Any:")
-			writeFuncDocstring(&b, fn, "        ")
-			writeln(&b, "        return self.%s.%s(req=req)", grpId, cleanName)
-		} else {
-			writeln(&b, "    def %s(self) -> Any:", flatName)
-			writeFuncDocstring(&b, fn, "        ")
-			writeln(&b, "        return self.%s.%s()", grpId, cleanName)
-		}
+	writeln(&b, "__all__ = [")
+	writeln(&b, "    \"Product\",")
+	writeln(&b, "    \"ProductSamples\",")
+	for _, grpId := range groupIds {
+		className := groupClassName(grpId)
+		samplesName := groupSamplesName(grpId)
+		writeln(&b, "    %q,", className)
+		writeln(&b, "    %q,", samplesName)
 	}
+	writeln(&b, "]")
 
 	return b.String()
 }

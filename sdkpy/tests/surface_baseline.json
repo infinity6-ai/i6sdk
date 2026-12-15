@@ -638,8 +638,7 @@
               "user_id": ""
             },
             "partitions": {
-              "store_id": "",
-              "version": ""
+              "store_id": ""
             },
             "purchase": {
               "order_id": "",
@@ -1210,8 +1209,7 @@
               "user_id": ""
             },
             "partitions": {
-              "store_id": "",
-              "version": ""
+              "store_id": ""
             },
             "purchase": {
               "order_id": "",
@@ -1900,6 +1898,10 @@
     "Apis": {
       "doc": "Auto-generated API client methods for i6 services.",
       "methods": {
+        "api": {
+          "doc": "Retrieves an API endpoint callable by its string identifier (kebab-case, snake_case, or camelCase).",
+          "signature": "(self, id: 'str') -> 'Any'"
+        },
         "dataset_customer_portal_create": {
           "doc": "Create Customer Portal\n\n        Creates a customer portal session for managing subscription and billing.\n\n        :param req: apiDatasetCustomerPortalCreateReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiDatasetCustomerPortalCreateRespPayload.",
           "signature": "(self, req: 'Optional[Union[apiDatasetCustomerPortalCreateReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiDatasetCustomerPortalCreateRespPayload]'"
@@ -2106,66 +2108,6 @@
         }
       }
     },
-    "AuthFuncSamples": {
-      "doc": "Sample request dictionaries for auth SDK functions.",
-      "methods": {
-        "me": {
-          "doc": "Sample request for me.",
-          "signature": "(self) -> 'Dict[str, Any]'"
-        },
-        "sign_in": {
-          "doc": "Sample request for sign_in.",
-          "signature": "(self) -> 'Dict[str, Any]'"
-        },
-        "sign_out": {
-          "doc": "Sample request for sign_out.",
-          "signature": "(self) -> 'Dict[str, Any]'"
-        },
-        "sign_up": {
-          "doc": "Sample request for sign_up.",
-          "signature": "(self) -> 'Dict[str, Any]'"
-        }
-      }
-    },
-    "AuthFuncs": {
-      "doc": "SDK workflow functions for auth services.",
-      "methods": {
-        "me": {
-          "doc": "Auth Me\n\n        Retrieves authenticated user profile metadata and identity information.\n\n        :param req: sdkFuncAuthMeReq request parameters.",
-          "signature": "(self, req: 'sdkFuncAuthMeReq') -> 'Any'"
-        },
-        "sign_in": {
-          "doc": "Auth Sign In\n\n        Authenticates a user with email and password via PKCE and caches credentials.\n\n        :param req: sdkFuncAuthSignInReq request parameters.",
-          "signature": "(self, req: 'sdkFuncAuthSignInReq') -> 'Any'"
-        },
-        "sign_out": {
-          "doc": "Auth Sign Out\n\n        Revokes active user session on the server and removes stored credentials.\n\n        :param req: sdkFuncAuthSignOutReq request parameters.",
-          "signature": "(self, req: 'sdkFuncAuthSignOutReq') -> 'Any'"
-        },
-        "sign_up": {
-          "doc": "Auth Sign Up\n\n        Registers a new user account with email and password credentials.\n\n        :param req: sdkFuncAuthSignUpReq request parameters.",
-          "signature": "(self, req: 'sdkFuncAuthSignUpReq') -> 'Any'"
-        }
-      }
-    },
-    "DashFuncSamples": {
-      "doc": "Sample request dictionaries for dash SDK functions.",
-      "methods": {
-        "query": {
-          "doc": "Sample request for query.",
-          "signature": "(self) -> 'Dict[str, Any]'"
-        }
-      }
-    },
-    "DashFuncs": {
-      "doc": "SDK workflow functions for dash services.",
-      "methods": {
-        "query": {
-          "doc": "Dash Query\n\n        Executes pre-aggregated analytical SQL queries against local SQLite dashboard bundles.  Deprecated: dashzquery.Func is deprecated and will be removed. sdkgo gets rid of dashzquery in favor of executing arbitrary queries directly via sdkgo/dash.Client.Run(ctx, opts).\n\n        :param req: sdkFuncDashQueryReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncDashQueryOutput query result.",
-          "signature": "(self, req: 'sdkFuncDashQueryReq', opts: 'Optional[ServiceOptions]' = None) -> 'sdkFuncDashQueryOutput'"
-        }
-      }
-    },
     "DatasetApiSamples": {
       "doc": "Sample request dictionaries for dataset API endpoints.",
       "methods": {
@@ -2354,113 +2296,6 @@
         }
       }
     },
-    "FuncSamples": {
-      "doc": "Sample request dictionaries for i6 SDK functions.",
-      "methods": {
-        "auth_me_v1": {
-          "doc": "Sample request for auth_me_v1.",
-          "signature": "(self) -> 'Dict[str, Any]'"
-        },
-        "auth_sign_in_v1": {
-          "doc": "Sample request for auth_sign_in_v1.",
-          "signature": "(self) -> 'Dict[str, Any]'"
-        },
-        "auth_sign_out_v1": {
-          "doc": "Sample request for auth_sign_out_v1.",
-          "signature": "(self) -> 'Dict[str, Any]'"
-        },
-        "auth_sign_up_v1": {
-          "doc": "Sample request for auth_sign_up_v1.",
-          "signature": "(self) -> 'Dict[str, Any]'"
-        },
-        "dash_query_v1": {
-          "doc": "Sample request for dash_query_v1.",
-          "signature": "(self) -> 'Dict[str, Any]'"
-        },
-        "infer_metadata_v1": {
-          "doc": "Sample request for infer_metadata_v1.",
-          "signature": "(self) -> 'Dict[str, Any]'"
-        },
-        "infer_run_v1": {
-          "doc": "Sample request for infer_run_v1.",
-          "signature": "(self) -> 'Dict[str, Any]'"
-        },
-        "ingest_upload_v1": {
-          "doc": "Sample request for ingest_upload_v1.",
-          "signature": "(self) -> 'Dict[str, Any]'"
-        },
-        "relevance_fashion_dash_attached_revenue_v1": {
-          "doc": "Sample request for relevance_fashion_dash_attached_revenue_v1.",
-          "signature": "(self) -> 'Dict[str, Any]'"
-        },
-        "relevance_fashion_dash_coverage_v1": {
-          "doc": "Sample request for relevance_fashion_dash_coverage_v1.",
-          "signature": "(self) -> 'Dict[str, Any]'"
-        },
-        "relevance_fashion_dash_display_metrics_status_v1": {
-          "doc": "Sample request for relevance_fashion_dash_display_metrics_status_v1.",
-          "signature": "(self) -> 'Dict[str, Any]'"
-        },
-        "relevance_fashion_dash_funnel_v1": {
-          "doc": "Sample request for relevance_fashion_dash_funnel_v1.",
-          "signature": "(self) -> 'Dict[str, Any]'"
-        },
-        "relevance_fashion_dash_impacted_metrics_by_showcase_category_v1": {
-          "doc": "Sample request for relevance_fashion_dash_impacted_metrics_by_showcase_category_v1.",
-          "signature": "(self) -> 'Dict[str, Any]'"
-        },
-        "relevance_fashion_dash_impacted_metrics_by_sku_v1": {
-          "doc": "Sample request for relevance_fashion_dash_impacted_metrics_by_sku_v1.",
-          "signature": "(self) -> 'Dict[str, Any]'"
-        },
-        "relevance_fashion_dash_list_showcase_categories_v1": {
-          "doc": "Sample request for relevance_fashion_dash_list_showcase_categories_v1.",
-          "signature": "(self) -> 'Dict[str, Any]'"
-        },
-        "relevance_fashion_fbt_v1": {
-          "doc": "Sample request for relevance_fashion_fbt_v1.",
-          "signature": "(self) -> 'Dict[str, Any]'"
-        },
-        "tokens_access_v1": {
-          "doc": "Sample request for tokens_access_v1.",
-          "signature": "(self) -> 'Dict[str, Any]'"
-        },
-        "tokens_ingest_v1": {
-          "doc": "Sample request for tokens_ingest_v1.",
-          "signature": "(self) -> 'Dict[str, Any]'"
-        },
-        "tokens_register_v1": {
-          "doc": "Sample request for tokens_register_v1.",
-          "signature": "(self) -> 'Dict[str, Any]'"
-        }
-      }
-    },
-    "InferFuncSamples": {
-      "doc": "Sample request dictionaries for infer SDK functions.",
-      "methods": {
-        "metadata": {
-          "doc": "Sample request for metadata.",
-          "signature": "(self) -> 'Dict[str, Any]'"
-        },
-        "run": {
-          "doc": "Sample request for run.",
-          "signature": "(self) -> 'Dict[str, Any]'"
-        }
-      }
-    },
-    "InferFuncs": {
-      "doc": "SDK workflow functions for infer services.",
-      "methods": {
-        "metadata": {
-          "doc": "Infer Metadata\n\n        Inspects tensor signatures and input/output shapes of registered ML models.\n\n        :param req: sdkFuncInferMetadataReq request parameters.\n\n        :param select_results: Optional custom scoring/filtering callback.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncInferMetadataSelected with recommendation results.",
-          "signature": "(self, req: 'sdkFuncInferMetadataReq', select_results: 'Optional[Callable[[sdkFuncInferMetadataReq, sdkFuncInferMetadataOutput], sdkFuncInferMetadataSelected]]' = None, opts: 'Optional[ServiceOptions]' = None) -> 'sdkFuncInferMetadataSelected'"
-        },
-        "run": {
-          "doc": "Infer Run\n\n        Executes model scoring pipeline against local SQLite models.\n\n        :param req: sdkFuncInferRunReq request parameters.\n\n        :param select_results: Optional custom scoring/filtering callback.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncInferRunSelected with recommendation results.",
-          "signature": "(self, req: 'sdkFuncInferRunReq', select_results: 'Optional[Callable[[sdkFuncInferRunReq, sdkFuncInferRunOutput], sdkFuncInferRunSelected]]' = None, opts: 'Optional[ServiceOptions]' = None) -> 'sdkFuncInferRunSelected'"
-        }
-      }
-    },
     "IngestApiSamples": {
       "doc": "Sample request dictionaries for ingest API endpoints.",
       "methods": {
@@ -2492,24 +2327,6 @@
         "url_get": {
           "doc": "Get Ingestion Upload URLs\n\n        Generates presigned PUT URLs and an ingestion token for uploading files into a target dataset table and partitions.\n\n        :param req: apiIngestUrlGetReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiIngestUrlGetRespPayload.",
           "signature": "(self, req: 'Optional[Union[apiIngestUrlGetReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiIngestUrlGetRespPayload]'"
-        }
-      }
-    },
-    "IngestFuncSamples": {
-      "doc": "Sample request dictionaries for ingest SDK functions.",
-      "methods": {
-        "upload": {
-          "doc": "Sample request for upload.",
-          "signature": "(self) -> 'Dict[str, Any]'"
-        }
-      }
-    },
-    "IngestFuncs": {
-      "doc": "SDK workflow functions for ingest services.",
-      "methods": {
-        "upload": {
-          "doc": "Ingest Upload\n\n        Streams records or NDJSON files into the platform data lake.\n\n        :param req: sdkFuncIngestUploadReq request parameters.",
-          "signature": "(self, req: 'sdkFuncIngestUploadReq') -> 'Any'"
         }
       }
     },
@@ -2578,6 +2395,14 @@
           "signature": "(self, req: 'Optional[Union[apiPipeSchedulerRelevanceFashionMainDeactivateReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiPipeSchedulerRelevanceFashionMainDeactivateResp]'"
         }
       }
+    },
+    "Product": {
+      "doc": "Product domain workflow capabilities.",
+      "methods": {}
+    },
+    "ProductSamples": {
+      "doc": "Sample request templates for product domain workflows.",
+      "methods": {}
     },
     "RelevanceFuncSamples": {
       "doc": "Sample request dictionaries for relevance SDK functions.",
@@ -2653,87 +2478,6 @@
         }
       }
     },
-    "SdkFuncs": {
-      "doc": "Auto-generated SDK workflow functions.",
-      "methods": {
-        "auth_me_v1": {
-          "doc": "Auth Me\n\n        Retrieves authenticated user profile metadata and identity information.\n\n        :param req: sdkFuncAuthMeReq request parameters.",
-          "signature": "(self, req: 'sdkFuncAuthMeReq') -> 'Any'"
-        },
-        "auth_sign_in_v1": {
-          "doc": "Auth Sign In\n\n        Authenticates a user with email and password via PKCE and caches credentials.\n\n        :param req: sdkFuncAuthSignInReq request parameters.",
-          "signature": "(self, req: 'sdkFuncAuthSignInReq') -> 'Any'"
-        },
-        "auth_sign_out_v1": {
-          "doc": "Auth Sign Out\n\n        Revokes active user session on the server and removes stored credentials.\n\n        :param req: sdkFuncAuthSignOutReq request parameters.",
-          "signature": "(self, req: 'sdkFuncAuthSignOutReq') -> 'Any'"
-        },
-        "auth_sign_up_v1": {
-          "doc": "Auth Sign Up\n\n        Registers a new user account with email and password credentials.\n\n        :param req: sdkFuncAuthSignUpReq request parameters.",
-          "signature": "(self, req: 'sdkFuncAuthSignUpReq') -> 'Any'"
-        },
-        "dash_query_v1": {
-          "doc": "Dash Query\n\n        Executes pre-aggregated analytical SQL queries against local SQLite dashboard bundles.  Deprecated: dashzquery.Func is deprecated and will be removed. sdkgo gets rid of dashzquery in favor of executing arbitrary queries directly via sdkgo/dash.Client.Run(ctx, opts).\n\n        :param req: sdkFuncDashQueryReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncDashQueryOutput query result.",
-          "signature": "(self, req: 'sdkFuncDashQueryReq', opts: 'Optional[ServiceOptions]' = None) -> 'sdkFuncDashQueryOutput'"
-        },
-        "infer_metadata_v1": {
-          "doc": "Infer Metadata\n\n        Inspects tensor signatures and input/output shapes of registered ML models.\n\n        :param req: sdkFuncInferMetadataReq request parameters.\n\n        :param select_results: Optional custom scoring/filtering callback.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncInferMetadataSelected with recommendation results.",
-          "signature": "(self, req: 'sdkFuncInferMetadataReq', select_results: 'Optional[Callable[[sdkFuncInferMetadataReq, sdkFuncInferMetadataOutput], sdkFuncInferMetadataSelected]]' = None, opts: 'Optional[ServiceOptions]' = None) -> 'sdkFuncInferMetadataSelected'"
-        },
-        "infer_run_v1": {
-          "doc": "Infer Run\n\n        Executes model scoring pipeline against local SQLite models.\n\n        :param req: sdkFuncInferRunReq request parameters.\n\n        :param select_results: Optional custom scoring/filtering callback.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncInferRunSelected with recommendation results.",
-          "signature": "(self, req: 'sdkFuncInferRunReq', select_results: 'Optional[Callable[[sdkFuncInferRunReq, sdkFuncInferRunOutput], sdkFuncInferRunSelected]]' = None, opts: 'Optional[ServiceOptions]' = None) -> 'sdkFuncInferRunSelected'"
-        },
-        "ingest_upload_v1": {
-          "doc": "Ingest Upload\n\n        Streams records or NDJSON files into the platform data lake.\n\n        :param req: sdkFuncIngestUploadReq request parameters.",
-          "signature": "(self, req: 'sdkFuncIngestUploadReq') -> 'Any'"
-        },
-        "relevance_fashion_dash_attached_revenue_v1": {
-          "doc": ":param req: sdkFuncRelevanceFashionDashAttachedRevenueReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionDashAttachedRevenueOutput query result.",
-          "signature": "(self, req: 'sdkFuncRelevanceFashionDashAttachedRevenueReq', opts: 'Optional[ServiceOptions]' = None) -> 'sdkFuncRelevanceFashionDashAttachedRevenueOutput'"
-        },
-        "relevance_fashion_dash_coverage_v1": {
-          "doc": ":param req: sdkFuncRelevanceFashionDashCoverageReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionDashCoverageOutput query result.",
-          "signature": "(self, req: 'sdkFuncRelevanceFashionDashCoverageReq', opts: 'Optional[ServiceOptions]' = None) -> 'sdkFuncRelevanceFashionDashCoverageOutput'"
-        },
-        "relevance_fashion_dash_display_metrics_status_v1": {
-          "doc": ":param req: sdkFuncRelevanceFashionDashDisplayMetricsStatusReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionDashDisplayMetricsStatusOutput query result.",
-          "signature": "(self, req: 'sdkFuncRelevanceFashionDashDisplayMetricsStatusReq', opts: 'Optional[ServiceOptions]' = None) -> 'sdkFuncRelevanceFashionDashDisplayMetricsStatusOutput'"
-        },
-        "relevance_fashion_dash_funnel_v1": {
-          "doc": ":param req: sdkFuncRelevanceFashionDashFunnelReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionDashFunnelOutput query result.",
-          "signature": "(self, req: 'sdkFuncRelevanceFashionDashFunnelReq', opts: 'Optional[ServiceOptions]' = None) -> 'sdkFuncRelevanceFashionDashFunnelOutput'"
-        },
-        "relevance_fashion_dash_impacted_metrics_by_showcase_category_v1": {
-          "doc": ":param req: sdkFuncRelevanceFashionDashImpactedMetricsByShowcaseCategoryReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionDashImpactedMetricsByShowcaseCategoryOutput query result.",
-          "signature": "(self, req: 'sdkFuncRelevanceFashionDashImpactedMetricsByShowcaseCategoryReq', opts: 'Optional[ServiceOptions]' = None) -> 'sdkFuncRelevanceFashionDashImpactedMetricsByShowcaseCategoryOutput'"
-        },
-        "relevance_fashion_dash_impacted_metrics_by_sku_v1": {
-          "doc": ":param req: sdkFuncRelevanceFashionDashImpactedMetricsBySkuReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionDashImpactedMetricsBySkuOutput query result.",
-          "signature": "(self, req: 'sdkFuncRelevanceFashionDashImpactedMetricsBySkuReq', opts: 'Optional[ServiceOptions]' = None) -> 'sdkFuncRelevanceFashionDashImpactedMetricsBySkuOutput'"
-        },
-        "relevance_fashion_dash_list_showcase_categories_v1": {
-          "doc": ":param req: sdkFuncRelevanceFashionDashListShowcaseCategoriesReq request parameters.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionDashListShowcaseCategoriesOutput query result.",
-          "signature": "(self, req: 'sdkFuncRelevanceFashionDashListShowcaseCategoriesReq', opts: 'Optional[ServiceOptions]' = None) -> 'sdkFuncRelevanceFashionDashListShowcaseCategoriesOutput'"
-        },
-        "relevance_fashion_fbt_v1": {
-          "doc": ":param req: sdkFuncRelevanceFashionFbtReq request parameters.\n\n        :param select_results: Optional custom scoring/filtering callback.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionFbtSelected with recommendation results.",
-          "signature": "(self, req: 'sdkFuncRelevanceFashionFbtReq', select_results: 'Optional[Callable[[sdkFuncRelevanceFashionFbtReq, sdkFuncRelevanceFashionFbtOutput], sdkFuncRelevanceFashionFbtSelected]]' = None, opts: 'Optional[ServiceOptions]' = None) -> 'sdkFuncRelevanceFashionFbtSelected'"
-        },
-        "tokens_access_v1": {
-          "doc": "Tokens Access\n\n        Retrieves a guaranteed-valid user access token string, silently refreshing if expired.\n\n        :param req: sdkFuncTokensAccessReq request parameters.",
-          "signature": "(self, req: 'sdkFuncTokensAccessReq') -> 'Any'"
-        },
-        "tokens_ingest_v1": {
-          "doc": "Tokens Ingest\n\n        Retrieves and caches a signed ingest token for a target dataset.\n\n        :param req: sdkFuncTokensIngestReq request parameters.",
-          "signature": "(self, req: 'sdkFuncTokensIngestReq') -> 'Any'"
-        },
-        "tokens_register_v1": {
-          "doc": "Tokens Register\n\n        Registers and activates an authentication token or machine key into the client token store.\n\n        :param req: sdkFuncTokensRegisterReq request parameters.",
-          "signature": "(self, req: 'sdkFuncTokensRegisterReq') -> 'Any'"
-        }
-      }
-    },
     "TfApiSamples": {
       "doc": "Sample request dictionaries for tf API endpoints.",
       "methods": {
@@ -2757,40 +2501,6 @@
         "model_predict": {
           "doc": "Model Predict\n\n        Runs a prediction of a dataset model version on the inference service (tfinfer), sending the model inputs and the model partitions and returning the model outputs.\n\n        :param req: apiTfModelPredictReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiTfModelPredictRespPayload.",
           "signature": "(self, req: 'Optional[Union[apiTfModelPredictReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiTfModelPredictRespPayload]'"
-        }
-      }
-    },
-    "TokensFuncSamples": {
-      "doc": "Sample request dictionaries for tokens SDK functions.",
-      "methods": {
-        "access": {
-          "doc": "Sample request for access.",
-          "signature": "(self) -> 'Dict[str, Any]'"
-        },
-        "ingest": {
-          "doc": "Sample request for ingest.",
-          "signature": "(self) -> 'Dict[str, Any]'"
-        },
-        "register": {
-          "doc": "Sample request for register.",
-          "signature": "(self) -> 'Dict[str, Any]'"
-        }
-      }
-    },
-    "TokensFuncs": {
-      "doc": "SDK workflow functions for tokens services.",
-      "methods": {
-        "access": {
-          "doc": "Tokens Access\n\n        Retrieves a guaranteed-valid user access token string, silently refreshing if expired.\n\n        :param req: sdkFuncTokensAccessReq request parameters.",
-          "signature": "(self, req: 'sdkFuncTokensAccessReq') -> 'Any'"
-        },
-        "ingest": {
-          "doc": "Tokens Ingest\n\n        Retrieves and caches a signed ingest token for a target dataset.\n\n        :param req: sdkFuncTokensIngestReq request parameters.",
-          "signature": "(self, req: 'sdkFuncTokensIngestReq') -> 'Any'"
-        },
-        "register": {
-          "doc": "Tokens Register\n\n        Registers and activates an authentication token or machine key into the client token store.\n\n        :param req: sdkFuncTokensRegisterReq request parameters.",
-          "signature": "(self, req: 'sdkFuncTokensRegisterReq') -> 'Any'"
         }
       }
     },
@@ -2965,20 +2675,10 @@
       "TfApiSamples",
       "UserApis",
       "UserApiSamples",
-      "SdkFuncs",
-      "FuncSamples",
-      "AuthFuncs",
-      "AuthFuncSamples",
-      "DashFuncs",
-      "DashFuncSamples",
-      "InferFuncs",
-      "InferFuncSamples",
-      "IngestFuncs",
-      "IngestFuncSamples",
+      "Product",
+      "ProductSamples",
       "RelevanceFuncs",
       "RelevanceFuncSamples",
-      "TokensFuncs",
-      "TokensFuncSamples",
       "Sdk",
       "SdkConfig",
       "UrlConfig",
@@ -2993,10 +2693,6 @@
       "Any",
       "ApiSamples",
       "Apis",
-      "AuthFuncSamples",
-      "AuthFuncs",
-      "DashFuncSamples",
-      "DashFuncs",
       "DashQueryOptions",
       "DatasetApiSamples",
       "DatasetApis",
@@ -3004,30 +2700,24 @@
       "DummyApiSamples",
       "DummyApis",
       "FileStat",
-      "FuncSamples",
       "Grant",
-      "InferFuncSamples",
-      "InferFuncs",
       "InferRunOptions",
       "IngestApiSamples",
       "IngestApis",
-      "IngestFuncSamples",
-      "IngestFuncs",
       "IngestUploadOptions",
       "List",
       "Optional",
       "PipeApiSamples",
       "PipeApis",
+      "Product",
+      "ProductSamples",
       "RelevanceFuncSamples",
       "RelevanceFuncs",
       "Sdk",
       "SdkConfig",
-      "SdkFuncs",
       "ServiceOptions",
       "TfApiSamples",
       "TfApis",
-      "TokensFuncSamples",
-      "TokensFuncs",
       "TypedDict",
       "Union",
       "UrlConfig",
@@ -3360,61 +3050,6 @@
       "dszTime",
       "sandbox_config",
       "sdk",
-      "sdkFuncAuthMeInput",
-      "sdkFuncAuthMeOutput",
-      "sdkFuncAuthMeOutputProvidersElement",
-      "sdkFuncAuthMeReq",
-      "sdkFuncAuthMeResp",
-      "sdkFuncAuthSignInInput",
-      "sdkFuncAuthSignInOutput",
-      "sdkFuncAuthSignInReq",
-      "sdkFuncAuthSignInResp",
-      "sdkFuncAuthSignOutInput",
-      "sdkFuncAuthSignOutOutput",
-      "sdkFuncAuthSignOutReq",
-      "sdkFuncAuthSignOutResp",
-      "sdkFuncAuthSignUpInput",
-      "sdkFuncAuthSignUpOutput",
-      "sdkFuncAuthSignUpReq",
-      "sdkFuncAuthSignUpResp",
-      "sdkFuncDashQueryInput",
-      "sdkFuncDashQueryInputParamsKey",
-      "sdkFuncDashQueryInputParamsValue",
-      "sdkFuncDashQueryOutput",
-      "sdkFuncDashQueryOutputRowsElement",
-      "sdkFuncDashQueryPartitions",
-      "sdkFuncDashQueryPartitionsPartitionsKey",
-      "sdkFuncDashQueryPartitionsPartitionsValue",
-      "sdkFuncDashQueryReq",
-      "sdkFuncDashQueryResp",
-      "sdkFuncInferMetadataInput",
-      "sdkFuncInferMetadataOutput",
-      "sdkFuncInferMetadataOutputInputsElement",
-      "sdkFuncInferMetadataOutputInputsElementShapeElement",
-      "sdkFuncInferMetadataOutputOutputsElement",
-      "sdkFuncInferMetadataOutputOutputsElementShapeElement",
-      "sdkFuncInferMetadataOutputResultsElementSkusElementEnriched",
-      "sdkFuncInferMetadataPartitions",
-      "sdkFuncInferMetadataReq",
-      "sdkFuncInferMetadataResp",
-      "sdkFuncInferMetadataSelected",
-      "sdkFuncInferRunInput",
-      "sdkFuncInferRunInputParamsKey",
-      "sdkFuncInferRunInputParamsValue",
-      "sdkFuncInferRunOutput",
-      "sdkFuncInferRunOutputResultsElementSkusElementEnriched",
-      "sdkFuncInferRunPartitions",
-      "sdkFuncInferRunReq",
-      "sdkFuncInferRunResp",
-      "sdkFuncInferRunSelected",
-      "sdkFuncIngestUploadInput",
-      "sdkFuncIngestUploadInputRecordsElement",
-      "sdkFuncIngestUploadOutput",
-      "sdkFuncIngestUploadPartitions",
-      "sdkFuncIngestUploadPartitionsPartitionsKey",
-      "sdkFuncIngestUploadPartitionsPartitionsValue",
-      "sdkFuncIngestUploadReq",
-      "sdkFuncIngestUploadResp",
       "sdkFuncRelevanceFashionDashAttachedRevenueInput",
       "sdkFuncRelevanceFashionDashAttachedRevenueInputParams",
       "sdkFuncRelevanceFashionDashAttachedRevenueOutput",
@@ -3492,18 +3127,6 @@
       "sdkFuncRelevanceFashionFbtReq",
       "sdkFuncRelevanceFashionFbtResp",
       "sdkFuncRelevanceFashionFbtSelected",
-      "sdkFuncTokensAccessInput",
-      "sdkFuncTokensAccessOutput",
-      "sdkFuncTokensAccessReq",
-      "sdkFuncTokensAccessResp",
-      "sdkFuncTokensIngestInput",
-      "sdkFuncTokensIngestOutput",
-      "sdkFuncTokensIngestReq",
-      "sdkFuncTokensIngestResp",
-      "sdkFuncTokensRegisterInput",
-      "sdkFuncTokensRegisterOutput",
-      "sdkFuncTokensRegisterReq",
-      "sdkFuncTokensRegisterResp",
       "sdkfuncs",
       "staging_config",
       "types"
@@ -3859,61 +3482,6 @@
       "dummy",
       "ingest",
       "pipe",
-      "sdkFuncAuthMeInput",
-      "sdkFuncAuthMeOutput",
-      "sdkFuncAuthMeOutputProvidersElement",
-      "sdkFuncAuthMeReq",
-      "sdkFuncAuthMeResp",
-      "sdkFuncAuthSignInInput",
-      "sdkFuncAuthSignInOutput",
-      "sdkFuncAuthSignInReq",
-      "sdkFuncAuthSignInResp",
-      "sdkFuncAuthSignOutInput",
-      "sdkFuncAuthSignOutOutput",
-      "sdkFuncAuthSignOutReq",
-      "sdkFuncAuthSignOutResp",
-      "sdkFuncAuthSignUpInput",
-      "sdkFuncAuthSignUpOutput",
-      "sdkFuncAuthSignUpReq",
-      "sdkFuncAuthSignUpResp",
-      "sdkFuncDashQueryInput",
-      "sdkFuncDashQueryInputParamsKey",
-      "sdkFuncDashQueryInputParamsValue",
-      "sdkFuncDashQueryOutput",
-      "sdkFuncDashQueryOutputRowsElement",
-      "sdkFuncDashQueryPartitions",
-      "sdkFuncDashQueryPartitionsPartitionsKey",
-      "sdkFuncDashQueryPartitionsPartitionsValue",
-      "sdkFuncDashQueryReq",
-      "sdkFuncDashQueryResp",
-      "sdkFuncInferMetadataInput",
-      "sdkFuncInferMetadataOutput",
-      "sdkFuncInferMetadataOutputInputsElement",
-      "sdkFuncInferMetadataOutputInputsElementShapeElement",
-      "sdkFuncInferMetadataOutputOutputsElement",
-      "sdkFuncInferMetadataOutputOutputsElementShapeElement",
-      "sdkFuncInferMetadataOutputResultsElementSkusElementEnriched",
-      "sdkFuncInferMetadataPartitions",
-      "sdkFuncInferMetadataReq",
-      "sdkFuncInferMetadataResp",
-      "sdkFuncInferMetadataSelected",
-      "sdkFuncInferRunInput",
-      "sdkFuncInferRunInputParamsKey",
-      "sdkFuncInferRunInputParamsValue",
-      "sdkFuncInferRunOutput",
-      "sdkFuncInferRunOutputResultsElementSkusElementEnriched",
-      "sdkFuncInferRunPartitions",
-      "sdkFuncInferRunReq",
-      "sdkFuncInferRunResp",
-      "sdkFuncInferRunSelected",
-      "sdkFuncIngestUploadInput",
-      "sdkFuncIngestUploadInputRecordsElement",
-      "sdkFuncIngestUploadOutput",
-      "sdkFuncIngestUploadPartitions",
-      "sdkFuncIngestUploadPartitionsPartitionsKey",
-      "sdkFuncIngestUploadPartitionsPartitionsValue",
-      "sdkFuncIngestUploadReq",
-      "sdkFuncIngestUploadResp",
       "sdkFuncRelevanceFashionDashAttachedRevenueInput",
       "sdkFuncRelevanceFashionDashAttachedRevenueInputParams",
       "sdkFuncRelevanceFashionDashAttachedRevenueOutput",
@@ -3991,519 +3559,17 @@
       "sdkFuncRelevanceFashionFbtReq",
       "sdkFuncRelevanceFashionFbtResp",
       "sdkFuncRelevanceFashionFbtSelected",
-      "sdkFuncTokensAccessInput",
-      "sdkFuncTokensAccessOutput",
-      "sdkFuncTokensAccessReq",
-      "sdkFuncTokensAccessResp",
-      "sdkFuncTokensIngestInput",
-      "sdkFuncTokensIngestOutput",
-      "sdkFuncTokensIngestReq",
-      "sdkFuncTokensIngestResp",
-      "sdkFuncTokensRegisterInput",
-      "sdkFuncTokensRegisterOutput",
-      "sdkFuncTokensRegisterReq",
-      "sdkFuncTokensRegisterResp",
       "tf",
       "user"
     ],
     "sdkapis.sdkfuncs": [
       "Any",
-      "AuthFuncSamples",
-      "AuthFuncs",
-      "Callable",
-      "DashFuncSamples",
-      "DashFuncs",
-      "Dict",
-      "FileStat",
-      "FuncSamples",
-      "Grant",
-      "InferFuncSamples",
-      "InferFuncs",
-      "IngestFuncSamples",
-      "IngestFuncs",
-      "List",
-      "Optional",
+      "Product",
+      "ProductSamples",
       "RelevanceFuncSamples",
       "RelevanceFuncs",
-      "Resp",
-      "SdkFuncs",
-      "ServiceOptions",
-      "TokensFuncSamples",
-      "TokensFuncs",
-      "TypedDict",
-      "Union",
       "annotations",
-      "apiDatasetCustomerPortalCreateParams",
-      "apiDatasetCustomerPortalCreateReq",
-      "apiDatasetCustomerPortalCreateReqPayload",
-      "apiDatasetCustomerPortalCreateResp",
-      "apiDatasetCustomerPortalCreateRespPayload",
-      "apiDatasetDatasetsListParams",
-      "apiDatasetDatasetsListReq",
-      "apiDatasetDatasetsListResp",
-      "apiDatasetDatasetsListRespPayload",
-      "apiDatasetDatasetsListRespPayloadDatasetsElement",
-      "apiDatasetDomainGetParams",
-      "apiDatasetDomainGetQuery",
-      "apiDatasetDomainGetReq",
-      "apiDatasetDomainGetResp",
-      "apiDatasetDomainGetRespPayload",
-      "apiDatasetDomainGetRespPayloadSolutionsElement",
-      "apiDatasetModelGetParams",
-      "apiDatasetModelGetReq",
-      "apiDatasetModelGetReqPayload",
-      "apiDatasetModelGetReqPayloadModelPartitionsKey",
-      "apiDatasetModelGetReqPayloadModelPartitionsValue",
-      "apiDatasetModelGetResp",
-      "apiDatasetModelGetRespPayload",
-      "apiDatasetModelGetRespPayloadUrlsElement",
-      "apiDatasetPaymentAutoRenewUpdateParams",
-      "apiDatasetPaymentAutoRenewUpdateReq",
-      "apiDatasetPaymentAutoRenewUpdateReqPayload",
-      "apiDatasetPaymentAutoRenewUpdateResp",
-      "apiDatasetPaymentsListParams",
-      "apiDatasetPaymentsListReq",
-      "apiDatasetPaymentsListResp",
-      "apiDatasetPaymentsListRespPayload",
-      "apiDatasetPaymentsListRespPayloadPaymentsElement",
-      "apiDatasetPaymentsListRespPayloadPaymentsElementLinesElement",
-      "apiDatasetPlansListParams",
-      "apiDatasetPlansListReq",
-      "apiDatasetPlansListResp",
-      "apiDatasetPlansListRespPayload",
-      "apiDatasetPlansListRespPayloadPlansElement",
-      "apiDatasetResultLastBatchSummaryGetParams",
-      "apiDatasetResultLastBatchSummaryGetQuery",
-      "apiDatasetResultLastBatchSummaryGetReq",
-      "apiDatasetResultLastBatchSummaryGetResp",
-      "apiDatasetResultLastBatchSummaryGetRespPayload",
-      "apiDatasetResultLastBatchSummaryGetRespPayloadData",
-      "apiDatasetResultLastBatchSummaryGetRespPayloadDataColumnSummariesElement",
-      "apiDatasetResultRelevanceFashionCatalogGetParams",
-      "apiDatasetResultRelevanceFashionCatalogGetQuery",
-      "apiDatasetResultRelevanceFashionCatalogGetReq",
-      "apiDatasetResultRelevanceFashionCatalogGetResp",
-      "apiDatasetResultRelevanceFashionCatalogGetRespPayload",
-      "apiDatasetResultRelevanceFashionCatalogGetRespPayloadDataElement",
-      "apiDatasetSignedUrlCreateParams",
-      "apiDatasetSignedUrlCreateReq",
-      "apiDatasetSignedUrlCreateReqPayload",
-      "apiDatasetSignedUrlCreateReqPayloadPathsElement",
-      "apiDatasetSignedUrlCreateResp",
-      "apiDatasetSignedUrlCreateRespPayload",
-      "apiDatasetSignedUrlCreateRespPayloadUrlsElement",
-      "apiDatasetSolutionsListParams",
-      "apiDatasetSolutionsListReq",
-      "apiDatasetSolutionsListResp",
-      "apiDatasetSolutionsListRespPayload",
-      "apiDatasetSolutionsListRespPayloadSolutionsElement",
-      "apiDatasetStoreCreateParams",
-      "apiDatasetStoreCreateReq",
-      "apiDatasetStoreCreateReqPayload",
-      "apiDatasetStoreCreateReqPayloadStore",
-      "apiDatasetStoreCreateReqPayloadStoreSolutionDomainsElement",
-      "apiDatasetStoreCreateResp",
-      "apiDatasetStoreDisplayCreateParams",
-      "apiDatasetStoreDisplayCreateReq",
-      "apiDatasetStoreDisplayCreateReqPayload",
-      "apiDatasetStoreDisplayCreateReqPayloadDisplay",
-      "apiDatasetStoreDisplayCreateResp",
-      "apiDatasetStoreDisplayCreateRespPayload",
-      "apiDatasetStoreDisplayCreateRespPayloadDisplay",
-      "apiDatasetStoreDisplayListParams",
-      "apiDatasetStoreDisplayListQuery",
-      "apiDatasetStoreDisplayListReq",
-      "apiDatasetStoreDisplayListResp",
-      "apiDatasetStoreDisplayListRespPayload",
-      "apiDatasetStoreDisplayListRespPayloadDisplaysElement",
-      "apiDatasetStoreListParams",
-      "apiDatasetStoreListReq",
-      "apiDatasetStoreListResp",
-      "apiDatasetStoreListRespPayload",
-      "apiDatasetStoreListRespPayloadStoresElement",
-      "apiDatasetStoreListRespPayloadStoresElementSolutionDomainsElement",
-      "apiDatasetStripeCheckoutCreateReq",
-      "apiDatasetStripeCheckoutCreateReqPayload",
-      "apiDatasetStripeCheckoutCreateResp",
-      "apiDatasetStripeCheckoutCreateRespPayload",
-      "apiDatasetSubscriptionGetParams",
-      "apiDatasetSubscriptionGetReq",
-      "apiDatasetSubscriptionGetResp",
-      "apiDatasetSubscriptionGetRespPayload",
-      "apiDatasetSubscriptionPlanUpdateParams",
-      "apiDatasetSubscriptionPlanUpdateReq",
-      "apiDatasetSubscriptionPlanUpdateReqPayload",
-      "apiDatasetSubscriptionPlanUpdateResp",
-      "apiDatasetTableGetParams",
-      "apiDatasetTableGetReq",
-      "apiDatasetTableGetResp",
-      "apiDatasetTableGetRespHeaders",
-      "apiDatasetTableListParams",
-      "apiDatasetTableListQuery",
-      "apiDatasetTableListReq",
-      "apiDatasetTableListResp",
-      "apiDatasetTableListRespPayload",
-      "apiDatasetTableListRespPayloadFilesElement",
-      "apiIngestLastBatchSummaryGetParams",
-      "apiIngestLastBatchSummaryGetQuery",
-      "apiIngestLastBatchSummaryGetReq",
-      "apiIngestLastBatchSummaryGetResp",
-      "apiIngestLastBatchSummaryGetRespPayload",
-      "apiIngestLastBatchSummaryGetRespPayloadColumnSummariesElement",
-      "apiIngestStreamRelevanceFashionEventParams",
-      "apiIngestStreamRelevanceFashionEventReq",
-      "apiIngestStreamRelevanceFashionEventReqPayload",
-      "apiIngestStreamRelevanceFashionEventReqPayloadDataElement",
-      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementAddToCart",
-      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementClick",
-      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPostSelect",
-      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPostSelectModel",
-      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPostSelectPayload",
-      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPostSelectPayloadSelectedSkuIdsElement",
-      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPostSelectPayloadUnavailableSkuIdsElement",
-      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPreSelect",
-      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPreSelectModel",
-      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPreSelectPayload",
-      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPreSelectPayloadResultsElement",
-      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementInferPreSelectPayloadResultsElementSkusElement",
-      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementParams",
-      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementPartitions",
-      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementPurchase",
-      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementPurchaseSkusElement",
-      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementRecraw",
-      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementRecshow",
-      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementRemoveFromCart",
-      "apiIngestStreamRelevanceFashionEventReqPayloadDataElementSearch",
-      "apiIngestStreamRelevanceFashionEventResp",
-      "apiIngestStreamRelevanceFashionEventRespPayload",
-      "apiIngestUrlGetParams",
-      "apiIngestUrlGetReq",
-      "apiIngestUrlGetReqPayload",
-      "apiIngestUrlGetReqPayloadPartitionsKey",
-      "apiIngestUrlGetReqPayloadPartitionsValue",
-      "apiIngestUrlGetResp",
-      "apiIngestUrlGetRespPayload",
-      "apiIngestUrlGetRespPayloadUploadsElement",
-      "apiPipeGetParams",
-      "apiPipeGetReq",
-      "apiPipeGetResp",
-      "apiPipeGetRespPayload",
-      "apiPipeGetRespPayloadPipeline",
-      "apiPipeGetRespPayloadPipelineStatesElement",
-      "apiPipeGetRespPayloadPipelineStatesElementParamsKey",
-      "apiPipeGetRespPayloadPipelineStatesElementParamsValue",
-      "apiPipeListParams",
-      "apiPipeListQuery",
-      "apiPipeListReq",
-      "apiPipeListResp",
-      "apiPipeListRespPayload",
-      "apiPipeListRespPayloadPipelinesElement",
-      "apiPipeListRespPayloadPipelinesElementStatesElement",
-      "apiPipeListRespPayloadPipelinesElementStatesElementParamsKey",
-      "apiPipeListRespPayloadPipelinesElementStatesElementParamsValue",
-      "apiPipeRelevanceFashionBatchIngestStartParams",
-      "apiPipeRelevanceFashionBatchIngestStartReq",
-      "apiPipeRelevanceFashionBatchIngestStartReqPayload",
-      "apiPipeRelevanceFashionBatchIngestStartResp",
-      "apiPipeRelevanceFashionBatchIngestStartRespPayload",
-      "apiPipeRelevanceFashionMainStartParams",
-      "apiPipeRelevanceFashionMainStartReq",
-      "apiPipeRelevanceFashionMainStartResp",
-      "apiPipeRelevanceFashionMainStartRespPayload",
-      "apiPipeSchedulerListParams",
-      "apiPipeSchedulerListReq",
-      "apiPipeSchedulerListResp",
-      "apiPipeSchedulerListRespPayload",
-      "apiPipeSchedulerListRespPayloadSchedulersElement",
-      "apiPipeSchedulerListRespPayloadSchedulersElementParamsKey",
-      "apiPipeSchedulerListRespPayloadSchedulersElementParamsValue",
-      "apiPipeSchedulerRelevanceFashionMainActivateParams",
-      "apiPipeSchedulerRelevanceFashionMainActivateReq",
-      "apiPipeSchedulerRelevanceFashionMainActivateResp",
-      "apiPipeSchedulerRelevanceFashionMainDeactivateParams",
-      "apiPipeSchedulerRelevanceFashionMainDeactivateReq",
-      "apiPipeSchedulerRelevanceFashionMainDeactivateResp",
-      "apiSampleFractionParams",
-      "apiSampleFractionQuery",
-      "apiSampleFractionQuerySmsg",
-      "apiSampleFractionReq",
-      "apiSampleFractionReqHeaders",
-      "apiSampleFractionReqPayload",
-      "apiSampleFractionReqPayloadMessagesElement",
-      "apiSampleFractionResp",
-      "apiSampleFractionRespHeaders",
-      "apiSampleFractionRespHeadersXI6Smsg",
-      "apiSampleFractionRespPayload",
-      "apiSampleFractionRespPayloadMessagesElement",
-      "apiTfModelMetadataGetParams",
-      "apiTfModelMetadataGetReq",
-      "apiTfModelMetadataGetResp",
-      "apiTfModelMetadataGetRespPayload",
-      "apiTfModelMetadataGetRespPayloadInputsElement",
-      "apiTfModelMetadataGetRespPayloadInputsElementShapeElement",
-      "apiTfModelMetadataGetRespPayloadOutputsElement",
-      "apiTfModelMetadataGetRespPayloadOutputsElementShapeElement",
-      "apiTfModelPredictParams",
-      "apiTfModelPredictReq",
-      "apiTfModelPredictReqPayload",
-      "apiTfModelPredictReqPayloadModelPartitionsKey",
-      "apiTfModelPredictReqPayloadModelPartitionsValue",
-      "apiTfModelPredictResp",
-      "apiTfModelPredictRespPayload",
-      "apiUserAuthDeviceCodeCreateReq",
-      "apiUserAuthDeviceCodeCreateReqPayload",
-      "apiUserAuthDeviceCodeCreateResp",
-      "apiUserAuthDeviceCodeCreateRespPayload",
-      "apiUserAuthDeviceTokenCreateReq",
-      "apiUserAuthDeviceTokenCreateReqPayload",
-      "apiUserAuthDeviceTokenCreateResp",
-      "apiUserAuthDeviceTokenCreateRespPayload",
-      "apiUserAuthExchangeReq",
-      "apiUserAuthExchangeReqPayload",
-      "apiUserAuthExchangeResp",
-      "apiUserAuthExchangeRespPayload",
-      "apiUserAuthGoogleSigninReq",
-      "apiUserAuthGoogleSigninReqPayload",
-      "apiUserAuthGoogleSigninResp",
-      "apiUserAuthGoogleSigninRespPayload",
-      "apiUserAuthLogoutReq",
-      "apiUserAuthLogoutReqPayload",
-      "apiUserAuthLogoutResp",
-      "apiUserAuthLogoutRespPayload",
-      "apiUserAuthMeGetReq",
-      "apiUserAuthMeGetReqHeaders",
-      "apiUserAuthMeGetResp",
-      "apiUserAuthMeGetRespPayload",
-      "apiUserAuthMeGetRespPayloadProvidersElement",
-      "apiUserAuthPasswordResetReq",
-      "apiUserAuthPasswordResetReqPayload",
-      "apiUserAuthPasswordResetResp",
-      "apiUserAuthPasswordResetRespPayload",
-      "apiUserAuthPasswordSigninReq",
-      "apiUserAuthPasswordSigninReqPayload",
-      "apiUserAuthPasswordSigninResp",
-      "apiUserAuthPasswordSigninRespPayload",
-      "apiUserAuthPasswordSignupReq",
-      "apiUserAuthPasswordSignupReqPayload",
-      "apiUserAuthPasswordSignupResp",
-      "apiUserAuthPasswordSignupRespPayload",
-      "apiUserAuthRefreshReq",
-      "apiUserAuthRefreshReqPayload",
-      "apiUserAuthRefreshResp",
-      "apiUserAuthRefreshRespPayload",
-      "apiUserConfSettingsGetResp",
-      "apiUserConfSettingsGetRespPayload",
-      "apiUserDatasetTokenAccessAttenuateReq",
-      "apiUserDatasetTokenAccessAttenuateReqHeaders",
-      "apiUserDatasetTokenAccessAttenuateReqPayload",
-      "apiUserDatasetTokenAccessAttenuateReqPayloadNewlabelsKey",
-      "apiUserDatasetTokenAccessAttenuateReqPayloadNewlabelsValue",
-      "apiUserDatasetTokenAccessAttenuateResp",
-      "apiUserDatasetTokenAccessAttenuateRespPayload",
-      "apiUserDatasetTokenAccessAttenuateRespPayloadLabelsKey",
-      "apiUserDatasetTokenAccessAttenuateRespPayloadLabelsValue",
-      "apiUserDatasetTokenAccessCreateParams",
-      "apiUserDatasetTokenAccessCreateReq",
-      "apiUserDatasetTokenAccessCreateReqHeaders",
-      "apiUserDatasetTokenAccessCreateReqPayload",
-      "apiUserDatasetTokenAccessCreateReqPayloadLabelsKey",
-      "apiUserDatasetTokenAccessCreateReqPayloadLabelsValue",
-      "apiUserDatasetTokenAccessCreateResp",
-      "apiUserDatasetTokenAccessCreateRespPayload",
-      "apiUserDatasetTokenAccessCreateRespPayloadLabelsKey",
-      "apiUserDatasetTokenAccessCreateRespPayloadLabelsValue",
-      "apiUserDatasetTokenRefreshCreateParams",
-      "apiUserDatasetTokenRefreshCreateReq",
-      "apiUserDatasetTokenRefreshCreateReqHeaders",
-      "apiUserDatasetTokenRefreshCreateReqPayload",
-      "apiUserDatasetTokenRefreshCreateReqPayloadLabelsKey",
-      "apiUserDatasetTokenRefreshCreateReqPayloadLabelsValue",
-      "apiUserDatasetTokenRefreshCreateResp",
-      "apiUserDatasetTokenRefreshCreateRespPayload",
-      "apiUserDatasetTokenRefreshCreateRespPayloadLabelsKey",
-      "apiUserDatasetTokenRefreshCreateRespPayloadLabelsValue",
-      "apiUserDatasetTokenRefreshDeleteParams",
-      "apiUserDatasetTokenRefreshDeleteReq",
-      "apiUserDatasetTokenRefreshDeleteReqHeaders",
-      "apiUserDatasetTokenRefreshDeleteResp",
-      "apiUserDatasetTokenRefreshListParams",
-      "apiUserDatasetTokenRefreshListReq",
-      "apiUserDatasetTokenRefreshListReqHeaders",
-      "apiUserDatasetTokenRefreshListResp",
-      "apiUserDatasetTokenRefreshListRespPayload",
-      "apiUserDatasetTokenRefreshListRespPayloadTokensElement",
-      "apiUserDatasetTokenRefreshListRespPayloadTokensElementLabelsKey",
-      "apiUserDatasetTokenRefreshListRespPayloadTokensElementLabelsValue",
-      "apiUserDatasetTokenRefreshReq",
-      "apiUserDatasetTokenRefreshReqHeaders",
-      "apiUserDatasetTokenRefreshReqPayload",
-      "apiUserDatasetTokenRefreshReqPayloadNewlabelsKey",
-      "apiUserDatasetTokenRefreshReqPayloadNewlabelsValue",
-      "apiUserDatasetTokenRefreshResp",
-      "apiUserDatasetTokenRefreshRespPayload",
-      "apiUserDatasetTokenRefreshRespPayloadLabelsKey",
-      "apiUserDatasetTokenRefreshRespPayloadLabelsValue",
-      "apiUserTokenCheckReq",
-      "apiUserTokenCheckReqHeaders",
-      "apiUserTokenCheckReqPayload",
-      "apiUserTokenCheckResp",
-      "apiUserTokenCheckRespPayload",
-      "apiUserTokenCheckRespPayloadDiagnostics",
-      "apiUserTokenCheckRespPayloadDiagnosticsBreakdown",
-      "apiUserTokenCheckRespPayloadDiagnosticsCryptoCheck",
-      "apiUserTokenCheckRespPayloadDiagnosticsEmbeddedToken",
-      "apiUserTokenCheckRespPayloadDiagnosticsEnvelope",
-      "auth",
-      "dash",
-      "dszTime",
-      "infer",
-      "ingest",
-      "relevance",
-      "sdkFuncAuthMeInput",
-      "sdkFuncAuthMeOutput",
-      "sdkFuncAuthMeOutputProvidersElement",
-      "sdkFuncAuthMeReq",
-      "sdkFuncAuthMeResp",
-      "sdkFuncAuthSignInInput",
-      "sdkFuncAuthSignInOutput",
-      "sdkFuncAuthSignInReq",
-      "sdkFuncAuthSignInResp",
-      "sdkFuncAuthSignOutInput",
-      "sdkFuncAuthSignOutOutput",
-      "sdkFuncAuthSignOutReq",
-      "sdkFuncAuthSignOutResp",
-      "sdkFuncAuthSignUpInput",
-      "sdkFuncAuthSignUpOutput",
-      "sdkFuncAuthSignUpReq",
-      "sdkFuncAuthSignUpResp",
-      "sdkFuncDashQueryInput",
-      "sdkFuncDashQueryInputParamsKey",
-      "sdkFuncDashQueryInputParamsValue",
-      "sdkFuncDashQueryOutput",
-      "sdkFuncDashQueryOutputRowsElement",
-      "sdkFuncDashQueryPartitions",
-      "sdkFuncDashQueryPartitionsPartitionsKey",
-      "sdkFuncDashQueryPartitionsPartitionsValue",
-      "sdkFuncDashQueryReq",
-      "sdkFuncDashQueryResp",
-      "sdkFuncInferMetadataInput",
-      "sdkFuncInferMetadataOutput",
-      "sdkFuncInferMetadataOutputInputsElement",
-      "sdkFuncInferMetadataOutputInputsElementShapeElement",
-      "sdkFuncInferMetadataOutputOutputsElement",
-      "sdkFuncInferMetadataOutputOutputsElementShapeElement",
-      "sdkFuncInferMetadataOutputResultsElementSkusElementEnriched",
-      "sdkFuncInferMetadataPartitions",
-      "sdkFuncInferMetadataReq",
-      "sdkFuncInferMetadataResp",
-      "sdkFuncInferMetadataSelected",
-      "sdkFuncInferRunInput",
-      "sdkFuncInferRunInputParamsKey",
-      "sdkFuncInferRunInputParamsValue",
-      "sdkFuncInferRunOutput",
-      "sdkFuncInferRunOutputResultsElementSkusElementEnriched",
-      "sdkFuncInferRunPartitions",
-      "sdkFuncInferRunReq",
-      "sdkFuncInferRunResp",
-      "sdkFuncInferRunSelected",
-      "sdkFuncIngestUploadInput",
-      "sdkFuncIngestUploadInputRecordsElement",
-      "sdkFuncIngestUploadOutput",
-      "sdkFuncIngestUploadPartitions",
-      "sdkFuncIngestUploadPartitionsPartitionsKey",
-      "sdkFuncIngestUploadPartitionsPartitionsValue",
-      "sdkFuncIngestUploadReq",
-      "sdkFuncIngestUploadResp",
-      "sdkFuncRelevanceFashionDashAttachedRevenueInput",
-      "sdkFuncRelevanceFashionDashAttachedRevenueInputParams",
-      "sdkFuncRelevanceFashionDashAttachedRevenueOutput",
-      "sdkFuncRelevanceFashionDashAttachedRevenueOutputResults",
-      "sdkFuncRelevanceFashionDashAttachedRevenueOutputResultsRowsElement",
-      "sdkFuncRelevanceFashionDashAttachedRevenuePartitions",
-      "sdkFuncRelevanceFashionDashAttachedRevenueReq",
-      "sdkFuncRelevanceFashionDashAttachedRevenueResp",
-      "sdkFuncRelevanceFashionDashCoverageInput",
-      "sdkFuncRelevanceFashionDashCoverageInputParams",
-      "sdkFuncRelevanceFashionDashCoverageOutput",
-      "sdkFuncRelevanceFashionDashCoverageOutputResults",
-      "sdkFuncRelevanceFashionDashCoverageOutputResultsRowsElement",
-      "sdkFuncRelevanceFashionDashCoveragePartitions",
-      "sdkFuncRelevanceFashionDashCoverageReq",
-      "sdkFuncRelevanceFashionDashCoverageResp",
-      "sdkFuncRelevanceFashionDashDisplayMetricsStatusInput",
-      "sdkFuncRelevanceFashionDashDisplayMetricsStatusInputParams",
-      "sdkFuncRelevanceFashionDashDisplayMetricsStatusOutput",
-      "sdkFuncRelevanceFashionDashDisplayMetricsStatusOutputResults",
-      "sdkFuncRelevanceFashionDashDisplayMetricsStatusOutputResultsRowsElement",
-      "sdkFuncRelevanceFashionDashDisplayMetricsStatusPartitions",
-      "sdkFuncRelevanceFashionDashDisplayMetricsStatusReq",
-      "sdkFuncRelevanceFashionDashDisplayMetricsStatusResp",
-      "sdkFuncRelevanceFashionDashFunnelInput",
-      "sdkFuncRelevanceFashionDashFunnelInputParams",
-      "sdkFuncRelevanceFashionDashFunnelOutput",
-      "sdkFuncRelevanceFashionDashFunnelOutputResults",
-      "sdkFuncRelevanceFashionDashFunnelOutputResultsRowsElement",
-      "sdkFuncRelevanceFashionDashFunnelPartitions",
-      "sdkFuncRelevanceFashionDashFunnelReq",
-      "sdkFuncRelevanceFashionDashFunnelResp",
-      "sdkFuncRelevanceFashionDashImpactedMetricsByShowcaseCategoryInput",
-      "sdkFuncRelevanceFashionDashImpactedMetricsByShowcaseCategoryInputParams",
-      "sdkFuncRelevanceFashionDashImpactedMetricsByShowcaseCategoryOutput",
-      "sdkFuncRelevanceFashionDashImpactedMetricsByShowcaseCategoryOutputResults",
-      "sdkFuncRelevanceFashionDashImpactedMetricsByShowcaseCategoryOutputResultsRowsElement",
-      "sdkFuncRelevanceFashionDashImpactedMetricsByShowcaseCategoryPartitions",
-      "sdkFuncRelevanceFashionDashImpactedMetricsByShowcaseCategoryReq",
-      "sdkFuncRelevanceFashionDashImpactedMetricsByShowcaseCategoryResp",
-      "sdkFuncRelevanceFashionDashImpactedMetricsBySkuInput",
-      "sdkFuncRelevanceFashionDashImpactedMetricsBySkuInputParams",
-      "sdkFuncRelevanceFashionDashImpactedMetricsBySkuOutput",
-      "sdkFuncRelevanceFashionDashImpactedMetricsBySkuOutputResults",
-      "sdkFuncRelevanceFashionDashImpactedMetricsBySkuOutputResultsRowsElement",
-      "sdkFuncRelevanceFashionDashImpactedMetricsBySkuPartitions",
-      "sdkFuncRelevanceFashionDashImpactedMetricsBySkuReq",
-      "sdkFuncRelevanceFashionDashImpactedMetricsBySkuResp",
-      "sdkFuncRelevanceFashionDashListShowcaseCategoriesInput",
-      "sdkFuncRelevanceFashionDashListShowcaseCategoriesOutput",
-      "sdkFuncRelevanceFashionDashListShowcaseCategoriesOutputResults",
-      "sdkFuncRelevanceFashionDashListShowcaseCategoriesOutputResultsRowsElement",
-      "sdkFuncRelevanceFashionDashListShowcaseCategoriesPartitions",
-      "sdkFuncRelevanceFashionDashListShowcaseCategoriesReq",
-      "sdkFuncRelevanceFashionDashListShowcaseCategoriesResp",
-      "sdkFuncRelevanceFashionFbtInput",
-      "sdkFuncRelevanceFashionFbtInputParams",
-      "sdkFuncRelevanceFashionFbtInputParamsSkusElement",
-      "sdkFuncRelevanceFashionFbtOutput",
-      "sdkFuncRelevanceFashionFbtOutputPostSelect",
-      "sdkFuncRelevanceFashionFbtOutputPostSelectResultsElement",
-      "sdkFuncRelevanceFashionFbtOutputPostSelectResultsElementSkusElement",
-      "sdkFuncRelevanceFashionFbtOutputPostSelectSelectedSkuIdsElement",
-      "sdkFuncRelevanceFashionFbtOutputPostSelectUnavailableSkuIdsElement",
-      "sdkFuncRelevanceFashionFbtOutputResultsElementSkusElementEnriched",
-      "sdkFuncRelevanceFashionFbtPartitions",
-      "sdkFuncRelevanceFashionFbtPost_select",
-      "sdkFuncRelevanceFashionFbtPost_selectResultsElement",
-      "sdkFuncRelevanceFashionFbtPost_selectResultsElementSkusElement",
-      "sdkFuncRelevanceFashionFbtPost_selectSelectedSkuIdsElement",
-      "sdkFuncRelevanceFashionFbtPost_selectUnavailableSkuIdsElement",
-      "sdkFuncRelevanceFashionFbtPre_select",
-      "sdkFuncRelevanceFashionFbtPre_selectResultsElement",
-      "sdkFuncRelevanceFashionFbtPre_selectResultsElementSkusElement",
-      "sdkFuncRelevanceFashionFbtReq",
-      "sdkFuncRelevanceFashionFbtResp",
-      "sdkFuncRelevanceFashionFbtSelected",
-      "sdkFuncTokensAccessInput",
-      "sdkFuncTokensAccessOutput",
-      "sdkFuncTokensAccessReq",
-      "sdkFuncTokensAccessResp",
-      "sdkFuncTokensIngestInput",
-      "sdkFuncTokensIngestOutput",
-      "sdkFuncTokensIngestReq",
-      "sdkFuncTokensIngestResp",
-      "sdkFuncTokensRegisterInput",
-      "sdkFuncTokensRegisterOutput",
-      "sdkFuncTokensRegisterReq",
-      "sdkFuncTokensRegisterResp",
-      "tokens"
+      "relevance"
     ],
     "sdkapis.types": [
       "Any",
@@ -4837,61 +3903,6 @@
       "apiUserTokenCheckRespPayloadDiagnosticsEmbeddedToken",
       "apiUserTokenCheckRespPayloadDiagnosticsEnvelope",
       "dszTime",
-      "sdkFuncAuthMeInput",
-      "sdkFuncAuthMeOutput",
-      "sdkFuncAuthMeOutputProvidersElement",
-      "sdkFuncAuthMeReq",
-      "sdkFuncAuthMeResp",
-      "sdkFuncAuthSignInInput",
-      "sdkFuncAuthSignInOutput",
-      "sdkFuncAuthSignInReq",
-      "sdkFuncAuthSignInResp",
-      "sdkFuncAuthSignOutInput",
-      "sdkFuncAuthSignOutOutput",
-      "sdkFuncAuthSignOutReq",
-      "sdkFuncAuthSignOutResp",
-      "sdkFuncAuthSignUpInput",
-      "sdkFuncAuthSignUpOutput",
-      "sdkFuncAuthSignUpReq",
-      "sdkFuncAuthSignUpResp",
-      "sdkFuncDashQueryInput",
-      "sdkFuncDashQueryInputParamsKey",
-      "sdkFuncDashQueryInputParamsValue",
-      "sdkFuncDashQueryOutput",
-      "sdkFuncDashQueryOutputRowsElement",
-      "sdkFuncDashQueryPartitions",
-      "sdkFuncDashQueryPartitionsPartitionsKey",
-      "sdkFuncDashQueryPartitionsPartitionsValue",
-      "sdkFuncDashQueryReq",
-      "sdkFuncDashQueryResp",
-      "sdkFuncInferMetadataInput",
-      "sdkFuncInferMetadataOutput",
-      "sdkFuncInferMetadataOutputInputsElement",
-      "sdkFuncInferMetadataOutputInputsElementShapeElement",
-      "sdkFuncInferMetadataOutputOutputsElement",
-      "sdkFuncInferMetadataOutputOutputsElementShapeElement",
-      "sdkFuncInferMetadataOutputResultsElementSkusElementEnriched",
-      "sdkFuncInferMetadataPartitions",
-      "sdkFuncInferMetadataReq",
-      "sdkFuncInferMetadataResp",
-      "sdkFuncInferMetadataSelected",
-      "sdkFuncInferRunInput",
-      "sdkFuncInferRunInputParamsKey",
-      "sdkFuncInferRunInputParamsValue",
-      "sdkFuncInferRunOutput",
-      "sdkFuncInferRunOutputResultsElementSkusElementEnriched",
-      "sdkFuncInferRunPartitions",
-      "sdkFuncInferRunReq",
-      "sdkFuncInferRunResp",
-      "sdkFuncInferRunSelected",
-      "sdkFuncIngestUploadInput",
-      "sdkFuncIngestUploadInputRecordsElement",
-      "sdkFuncIngestUploadOutput",
-      "sdkFuncIngestUploadPartitions",
-      "sdkFuncIngestUploadPartitionsPartitionsKey",
-      "sdkFuncIngestUploadPartitionsPartitionsValue",
-      "sdkFuncIngestUploadReq",
-      "sdkFuncIngestUploadResp",
       "sdkFuncRelevanceFashionDashAttachedRevenueInput",
       "sdkFuncRelevanceFashionDashAttachedRevenueInputParams",
       "sdkFuncRelevanceFashionDashAttachedRevenueOutput",
@@ -4968,119 +3979,10 @@
       "sdkFuncRelevanceFashionFbtPre_selectResultsElementSkusElement",
       "sdkFuncRelevanceFashionFbtReq",
       "sdkFuncRelevanceFashionFbtResp",
-      "sdkFuncRelevanceFashionFbtSelected",
-      "sdkFuncTokensAccessInput",
-      "sdkFuncTokensAccessOutput",
-      "sdkFuncTokensAccessReq",
-      "sdkFuncTokensAccessResp",
-      "sdkFuncTokensIngestInput",
-      "sdkFuncTokensIngestOutput",
-      "sdkFuncTokensIngestReq",
-      "sdkFuncTokensIngestResp",
-      "sdkFuncTokensRegisterInput",
-      "sdkFuncTokensRegisterOutput",
-      "sdkFuncTokensRegisterReq",
-      "sdkFuncTokensRegisterResp"
+      "sdkFuncRelevanceFashionFbtSelected"
     ]
   },
   "func_calls": {
-    "auth.me": {
-      "ret": {
-        "mock": "data",
-        "source": "auth.me"
-      }
-    },
-    "auth.sign_in": {
-      "ret": {
-        "mock": "data",
-        "source": "auth.sign_in"
-      }
-    },
-    "auth.sign_out": {
-      "ret": "{'ok': DummyData(auth.sign_out)}"
-    },
-    "auth.sign_up": {
-      "ret": {
-        "status": "ok"
-      }
-    },
-    "dash.query": {
-      "ret": "DummyData(dash.query)"
-    },
-    "flat.auth_me_v1": {
-      "ret": {
-        "mock": "data",
-        "source": "auth.me"
-      }
-    },
-    "flat.auth_sign_in_v1": {
-      "ret": {
-        "mock": "data",
-        "source": "auth.sign_in"
-      }
-    },
-    "flat.auth_sign_out_v1": {
-      "ret": "{'ok': DummyData(auth.sign_out)}"
-    },
-    "flat.auth_sign_up_v1": {
-      "ret": {
-        "status": "ok"
-      }
-    },
-    "flat.dash_query_v1": {
-      "ret": "DummyData(dash.query)"
-    },
-    "flat.infer_metadata_v1": {
-      "ret": "DummyData(infer.metadata)"
-    },
-    "flat.infer_run_v1": {
-      "ret": "DummyData(infer.run)"
-    },
-    "flat.ingest_upload_v1": {
-      "ret": "DummyData(ingest.upload)"
-    },
-    "flat.relevance_fashion_dash_attached_revenue_v1": {
-      "ret": "DummyData(dash.query)"
-    },
-    "flat.relevance_fashion_dash_coverage_v1": {
-      "ret": "DummyData(dash.query)"
-    },
-    "flat.relevance_fashion_dash_display_metrics_status_v1": {
-      "ret": "DummyData(dash.query)"
-    },
-    "flat.relevance_fashion_dash_funnel_v1": {
-      "ret": "DummyData(dash.query)"
-    },
-    "flat.relevance_fashion_dash_impacted_metrics_by_showcase_category_v1": {
-      "ret": "DummyData(dash.query)"
-    },
-    "flat.relevance_fashion_dash_impacted_metrics_by_sku_v1": {
-      "ret": "DummyData(dash.query)"
-    },
-    "flat.relevance_fashion_dash_list_showcase_categories_v1": {
-      "ret": "DummyData(dash.query)"
-    },
-    "flat.relevance_fashion_fbt_v1": {
-      "ret": "DummyData(infer.select_results)"
-    },
-    "flat.tokens_access_v1": {
-      "ret": "{'access_token': DummyData(tokens.get_valid_access_token)}"
-    },
-    "flat.tokens_ingest_v1": {
-      "ret": "{'ingest_token': DummyData(tokens.get_valid_dataset_access_token), 'dataset': ''}"
-    },
-    "flat.tokens_register_v1": {
-      "ret": "{'ingest_token': DummyData(tokens.get_valid_dataset_access_token), 'dataset': ''}"
-    },
-    "infer.metadata": {
-      "ret": "DummyData(infer.metadata)"
-    },
-    "infer.run": {
-      "ret": "DummyData(infer.run)"
-    },
-    "ingest.upload": {
-      "ret": "DummyData(ingest.upload)"
-    },
     "relevance.fashion_dash_attached_revenue_v1": {
       "ret": "DummyData(dash.query)"
     },
@@ -5104,15 +4006,6 @@
     },
     "relevance.fashion_fbt_v1": {
       "ret": "DummyData(infer.select_results)"
-    },
-    "tokens.access": {
-      "ret": "{'access_token': DummyData(tokens.get_valid_access_token)}"
-    },
-    "tokens.ingest": {
-      "ret": "{'ingest_token': DummyData(tokens.get_valid_dataset_access_token), 'dataset': ''}"
-    },
-    "tokens.register": {
-      "ret": "{'ingest_token': DummyData(tokens.get_valid_dataset_access_token), 'dataset': ''}"
     }
   }
 }

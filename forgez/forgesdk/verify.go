@@ -125,7 +125,8 @@ func verifyPythonSdk(repoRoot string, model *SdkModel) ConformanceResult {
 	servicesStr := string(servicesBytes)
 
 	addCheck("class Sdk definition", strings.Contains(servicesStr, "class Sdk:"), "canonical Sdk class")
-	addCheck("sdk.relevance capability", strings.Contains(servicesStr, "def relevance(self)"), "sdk.relevance accessor")
+	addCheck("sdk.product capability", strings.Contains(servicesStr, "def product(self)"), "sdk.product accessor")
+	addCheck("no redundant root relevance alias", !strings.Contains(servicesStr, "def relevance(self)"), "single canonical path under sdk.product")
 	addCheck("sdk.ingest capability", strings.Contains(servicesStr, "def ingest(self)"), "sdk.ingest accessor")
 	addCheck("sdk.tokens capability", strings.Contains(servicesStr, "def tokens(self)"), "sdk.tokens accessor")
 	addCheck("sdk.auth capability", strings.Contains(servicesStr, "def auth(self)"), "sdk.auth accessor")
@@ -184,7 +185,8 @@ func verifyWebSdk(repoRoot string, model *SdkModel) ConformanceResult {
 	indexStr := string(indexBytes)
 
 	addCheck("class Sdk definition", strings.Contains(indexStr, "class Sdk"), "canonical Sdk class")
-	addCheck("sdk.relevance capability", strings.Contains(indexStr, "'relevance'"), "direct relevance getter")
+	addCheck("sdk.product capability", strings.Contains(indexStr, "'product'"), "direct product getter")
+	addCheck("no redundant root relevance alias", !strings.Contains(indexStr, "'relevance'"), "single canonical path under sdk.product")
 	addCheck("sdk.apis capability", strings.Contains(indexStr, "this.apis = apisFn"), "direct apis getter")
 	addCheck("sdk.ingest capability", strings.Contains(indexStr, "ingest() {"), "direct ingest method")
 	addCheck("sdk.auth capability", strings.Contains(indexStr, "auth() {"), "direct auth method")

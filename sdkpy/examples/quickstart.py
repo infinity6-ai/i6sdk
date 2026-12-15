@@ -72,7 +72,7 @@ def main() -> None:
     #     "params": {}
     # })
 
-    result = client.funcs().product_relevance_fashion_dash_display_metrics_status_v1({
+    result = client.relevance.fashion_dash_display_metrics_status_v1({
         "partitions": {"store_id": "1"},
         "input": {
             "dataset": "dectest",
@@ -82,7 +82,7 @@ def main() -> None:
             }
         },
     })
-    print("product_relevance_fashion_dash_display_metrics_status_v1", result)
+    print("fashion_dash_display_metrics_status_v1", result)
 
     # 3. Use bitmask utilities and Grants enum
     from i6sdkpy import Grants, bitmapz
