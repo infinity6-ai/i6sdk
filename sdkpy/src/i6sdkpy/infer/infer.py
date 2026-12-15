@@ -122,8 +122,9 @@ class Infer:
         payload: Any,
         event_api: str,
         service_options: Optional[Union[ServiceOptions, Dict[str, Any]]] = None,
+        partitions: Optional[Dict[str, str]] = None,
     ) -> None:
-        """Sends a recommendation telemetry event (recraw or recshow) to the data lake."""
+        """Sends a recommendation telemetry event (infer_pre_select or infer_post_select) to the data lake."""
         if event_api == "none":
             return
 
@@ -133,21 +134,36 @@ class Infer:
 
         event_id = str(uuid.uuid4())
         created_at = (
-            datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S") + "Z"
+            datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         )
+        parts = dict(partitions or {})
+        if store_id and "store_id" not in parts:
+            parts["store_id"] = str(store_id)
+        if model_version and "version" not in parts:
+            parts["version"] = str(model_version)
+
         event_payload: Dict[str, Any] = {
             "id": event_id,
             "store_id": str(store_id),
             "session_id": str(session_id),
-            "user_id": str(user_id),
             "created_at": created_at,
-            kind: {
-                "rec_id": str(rec_id),
-                "model_id": str(model_name),
-                "model_version": str(model_version),
-                "payload": json.dumps(payload),
+            "partitions": parts,
+            "params": {
+                "session_id": str(session_id),
             },
         }
+        if user_id:
+            event_payload["user_id"] = str(user_id)
+            event_payload["params"]["user_id"] = str(user_id)
+
+        telemetry_item = {
+            "model": {
+                "id": str(model_name),
+                "version": str(model_version),
+            },
+            "payload": payload,
+        }
+        event_payload[kind] = telemetry_item
 
         try:
             api_fn(
@@ -293,7 +309,7 @@ class Infer:
         results = dict(result or {})
         results["rec_id"] = rec_id
 
-        # 5. Dispatch recraw telemetry event
+        # 5. Dispatch infer_pre_select telemetry event
         self._send_rec_event(
             dataset=dataset,
             model_name=model_name,
@@ -302,16 +318,17 @@ class Infer:
             session_id=str(session_id),
             user_id=str(user_id),
             rec_id=rec_id,
-            kind="recraw",
+            kind="infer_pre_select",
             payload=results,
             event_api=event_api,
             service_options=service_options,
+            partitions=partitions,
         )
 
         return results
 
     def select_results(self, opts: Dict[str, Any]) -> Dict[str, Any]:
-        """Applies selection logic, dispatches recshow telemetry, and returns final recommendation payload."""
+        """Applies selection logic, dispatches infer_post_select telemetry, and returns final recommendation payload."""
         if not opts:
             raise I6ValidationError("infer: opts is required")
 
@@ -341,6 +358,9 @@ class Infer:
         if selected is None:
             raise TypeError("infer: select_results must return a value")
 
+        if isinstance(selected, dict) and "rec_id" not in selected:
+            selected["rec_id"] = str(rec_id)
+
         req_input = (req.get("input") or {}) if isinstance(req, dict) else {}
         dataset = opts.get("dataset") or req_input.get("dataset") or ""
         model_name = opts.get("model_name") or ""
@@ -357,10 +377,11 @@ class Infer:
             session_id=str(session_id),
             user_id=str(user_id),
             rec_id=str(rec_id),
-            kind="recshow",
+            kind="infer_post_select",
             payload=selected,
             event_api=event_api,
             service_options=service_options,
+            partitions=partitions,
         )
 
         return selected

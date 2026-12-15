@@ -58,8 +58,8 @@
             const { results, rec_id } = await infer.run({ ...opts, limit: 5 })
 
             assert.strictEqual(results.length, 5, 'limit is honored')
-            assert.strictEqual(events.length, 1, 'run sends the recraw event')
-            assert.strictEqual(events[0].payload.data[0].recraw.rec_id, rec_id, 'with the rec_id it returns')
+            assert.strictEqual(events.length, 1, 'run sends the infer_pre_select event')
+            assert.strictEqual(events[0].payload.data[0].infer_pre_select.payload.rec_id, rec_id, 'with the rec_id it returns')
             assert.true(results.every((r) => Array.isArray(r.skus) && r.skus.every((k) => typeof k.sku_id === 'string')), 'skus are {sku_id}')
             assert.true(results.every((r, i) => i === 0 || results[i - 1].rating >= r.rating), 'best rating first')
             await assertRejects(assert, infer.run({ ...opts, limit: 0 }), /opts.limit/)
@@ -132,12 +132,12 @@
                 assert.strictEqual(event.store_id, 's1')
                 assert.deepEqual([event.session_id, event.user_id], ['sess-1', 'user-1'])
                 assert.true(/^[0-9a-f-]{36}$/.test(event.id), 'id is a uuid')
-                const kind = event.recraw ? 'recraw' : 'recshow'
-                assert.strictEqual(event[kind === 'recraw' ? 'recshow' : 'recraw'], undefined, `${kind} only`)
-                return [kind, { ...event[kind], payload: JSON.parse(event[kind].payload) }]
+                const kind = event.infer_pre_select ? 'infer_pre_select' : 'infer_post_select'
+                assert.strictEqual(event[kind === 'infer_pre_select' ? 'infer_post_select' : 'infer_pre_select'], undefined, `${kind} only`)
+                return [kind, event[kind]]
             })
-            const rec = (payload) => ({ rec_id: 'rec-1', model_id: 'relevance-fashion-fbt', model_version: 'v1', payload })
-            assert.deepEqual(sent, [['recshow', rec(selected)]], 'recshow with selection payload')
+            const rec = (payload) => ({ model: { id: 'relevance-fashion-fbt', version: 'v1' }, payload })
+            assert.deepEqual(sent, [['infer_post_select', rec(selected)]], 'infer_post_select with selection payload')
 
             // Default: per result, the first sku not in the cart nor already picked, with the rating of that result
             const defaults = {

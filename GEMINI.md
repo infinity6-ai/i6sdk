@@ -104,6 +104,16 @@ Use:
 errorz.Check(err)
 ```
 
+## Configuration and Default Values
+
+Do not provide or assume default fallback values for critical identifiers and configuration settings:
+- **Table names**
+- **Function / API IDs**
+- **API groups**
+- **Model name or version**
+
+If any of these required values are missing or not explicitly provided, do not fall back to defaults—fail immediately with a descriptive error.
+
 ### Monorepo Build Tool (`./build.sh`)
 
 The monorepo build tool is powered by `execllel` and Go (`_build/`):
