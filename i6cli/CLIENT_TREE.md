@@ -5,17 +5,36 @@ This document outlines the complete command and subgroup hierarchy available in 
 ```
 i6
 │
-├─── 1. DOMAIN & ANALYTICS EXECUTION
+├─── 1. DOMAIN & PRODUCT WORKFLOWS
+│    │
+│    └── product ──────────────────► Product domain workflows (hierarchical & reflection)
+│        ├── list                  ──► List all registered product workflows across groups
+│        ├── describe <id>         ──► Print schema definitions for a product workflow
+│        ├── sample <id>           ──► Generate pre-filled JSON request sample
+│        ├── call <id>             ──► Execute a product workflow with JSON payload
+│        │
+│        └── relevance             ──► Relevance product domain command group
+│            ├── fashion-fbt       ──► ML recommendation pipeline (call, describe, sample)
+│            ├── fashion-dash-funnel
+│            ├── fashion-dash-attached-revenue
+│            ├── fashion-dash-coverage
+│            ├── fashion-dash-display-metrics-status
+│            ├── fashion-dash-impacted-metrics-by-showcase-category
+│            ├── fashion-dash-impacted-metrics-by-sku
+│            └── fashion-dash-list-showcase-categories
+│
+├─── 2. RUNTIME ENGINES (Cross-Group Catalogs & Execution)
 │    │
 │    ├── dash ─────────────────────► Analytics and SQLite dashboard querying
-│    │   ├── query                 ──► Execute an analytical query against a local SQLite dashboard bundle
-│    │   └── list                  ──► List available queries in a SQLite dashboard bundle
+│    │   ├── list                  ──► List supported analytical queries across groups
+│    │   └── query                 ──► Execute an analytical query against a SQLite bundle
 │    │
 │    └── infer ────────────────────► Model inference and tensor inspection
+│        ├── list                  ──► List supported ML models across groups
 │        ├── run                   ──► Execute ML model prediction pipeline with local SQLite DB
 │        └── metadata              ──► Inspect ML model metadata and tensor I/O definitions
 │
-├─── 2. PLATFORM DATA & PIPELINES
+├─── 3. PLATFORM DATA & PIPELINES
 │    │
 │    ├── ingest ───────────────────► Lake data ingestion & batch uploads
 │    │   ├── upload                ──► Stream NDJSON / CSV files or directories into lake tables
@@ -40,7 +59,7 @@ i6
 │            ├── activate          ──► Enable recurring automated scheduler
 │            └── deactivate        ──► Disable recurring automated scheduler
 │
-├─── 3. AUTHENTICATION & SECURITY
+├─── 4. AUTHENTICATION & SECURITY
 │    │
 │    ├── auth ─────────────────────► Authentication and session management
 │    │   ├── login                 ──► Interactive browser or device code login
@@ -60,23 +79,7 @@ i6
 │        ├── dataset-refresh       ──► Manage dataset-scoped refresh tokens
 │        └── raw                   ──► Stateless cryptographic token operations
 │
-├─── 4. DYNAMIC SDK INTROSPECTION & DISPATCH
-│    │
-│    ├── funcs ────────────────────► SDK workflow functions (hierarchical & reflection)
-│    │   ├── list                  ──► List all registered SDK functions
-│    │   ├── describe <id>         ──► Print schema definitions for an SDK function
-│    │   ├── sample <id>           ──► Generate pre-filled JSON request sample
-│    │   ├── call <id>             ──► Execute an SDK function with JSON payload
-│    │   │
-│    │   └── relevance             ──► Relevance product domain command group
-│    │       ├── fashion-fbt       ──► ML recommendation pipeline (call, describe, sample)
-│    │       ├── fashion-dash-funnel
-│    │       ├── fashion-dash-attached-revenue
-│    │       ├── fashion-dash-coverage
-│    │       ├── fashion-dash-display-metrics-status
-│    │       ├── fashion-dash-impacted-metrics-by-showcase-category
-│    │       ├── fashion-dash-impacted-metrics-by-sku
-│    │       └── fashion-dash-list-showcase-categories
+├─── 5. PLATFORM REST APIS
 │    │
 │    └── apis ─────────────────────► Platform REST RPC endpoints (hierarchical & reflection)
 │        ├── list                  ──► List all 51 registered platform RPC endpoints
@@ -91,7 +94,7 @@ i6
 │        ├── tf                    ──► Model inference APIs (model-predict, metadata-get)
 │        └── dummy                 ──► Platform test endpoints (sample-fraction)
 │
-└─── 5. CLI CONFIGURATION & SYSTEM
+└─── 6. CLI CONFIGURATION & SYSTEM
      │
      ├── config ───────────────────► Local profile configuration and defaults
      │   ├── init                  ──► Initialize a new configuration profile

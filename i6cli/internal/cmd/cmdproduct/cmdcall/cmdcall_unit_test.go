@@ -12,7 +12,7 @@ import (
 	"testing"
 
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
-	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdfuncs/cmdcall"
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdproduct/cmdcall"
 	"github.com/stretchr/testify/require"
 	_ "modernc.org/sqlite"
 )

@@ -96,18 +96,18 @@ The SDK ecosystem (`sdkgo`, `sdkpy`, `sdkweb`) is organized around a clean 4-tie
 4. **Tier 4: Internal Execution Engines**:
    Low-level execution engines (`_dash`, `_infer`, `_invoker`, `_fs`, `_downloader`) are privatized inside the client, keeping public surfaces clean while Go retains `Run(...)` for dynamic CLI execution (`i6 dash query`, `i6 infer run`).
 
-Every function across all groups is introspectable with zero-codegen in the CLI (`i6 funcs list`, `describe`, `sample`, `call`), as well as via the hierarchical `i6 beta` interface:
+Every product workflow is introspectable with zero-codegen in the CLI (`i6 product list`, `describe`, `sample`, `call`):
 
 ```bash
-# Hierarchical Next-Generation CLI (i6 beta)
-i6 beta funcs <group> <action> [call|describe|sample]
-i6 beta apis <group> <endpoint> [call|describe|sample]
+# Hierarchical CLI commands
+i6 product <group> <action> [call|describe|sample]
+i6 apis <group> <endpoint> [call|describe|sample]
 
 # Examples:
-i6 beta funcs infer run --format json
-i6 beta funcs auth sign-out
-i6 beta apis user auth-me describe
-i6 beta apis dataset list-datasets sample
+i6 product relevance fashion-fbt describe
+i6 product relevance fashion-dash-funnel sample
+i6 apis user auth-me describe
+i6 apis dataset list-datasets sample
 ```
 
 ---

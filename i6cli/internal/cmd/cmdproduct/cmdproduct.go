@@ -1,4 +1,4 @@
-package cmdfuncs
+package cmdproduct
 
 import (
 	"context"
@@ -7,10 +7,10 @@ import (
 	"strings"
 
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/clifuncs"
-	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdfuncs/cmdcall"
-	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdfuncs/cmddescribe"
-	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdfuncs/cmdlist"
-	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdfuncs/cmdsample"
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdproduct/cmdcall"
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdproduct/cmddescribe"
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdproduct/cmdlist"
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdproduct/cmdsample"
 	"github.com/spf13/cobra"
 )
 
@@ -22,16 +22,16 @@ func cleanFuncActionName(group, id string) string {
 	return id
 }
 
-// New constructs the top-level 'funcs' command.
+// New constructs the top-level 'product' command.
 func New(ctx context.Context) *cobra.Command {
 	cmd := &cobra.Command{
-		Use:   "funcs",
-		Short: "Stateful SDK capability workflow functions",
-		Long: `Dynamically introspect inputs, partitions, and output schemas of SDK functions and execute them:
-  i6 funcs <group> <action> [flags]
-  i6 funcs <group> <action> describe
-  i6 funcs <group> <action> sample
-  i6 funcs list`,
+		Use:   "product",
+		Short: "Product domain workflows and capabilities",
+		Long: `Execute, describe, and sample product domain workflows:
+  i6 product <group> <action> [flags]
+  i6 product <group> <action> describe
+  i6 product <group> <action> sample
+  i6 product list`,
 	}
 
 	// Action commands
@@ -53,7 +53,7 @@ func New(ctx context.Context) *cobra.Command {
 		grpName := grp
 		groupCmd := &cobra.Command{
 			Use:   grpName,
-			Short: fmt.Sprintf("%s capability functions", grpName),
+			Short: fmt.Sprintf("%s product workflows", grpName),
 		}
 
 		fns := groups[grpName]

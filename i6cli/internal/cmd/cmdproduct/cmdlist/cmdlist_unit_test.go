@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"testing"
 
-	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdfuncs/cmdlist"
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdproduct/cmdlist"
 	"github.com/stretchr/testify/require"
 )
 

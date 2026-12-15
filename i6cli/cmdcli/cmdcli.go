@@ -12,10 +12,10 @@ import (
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdconfig"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmddash"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmddataset"
-	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdfuncs"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdinfer"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdingest"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdpipe"
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdproduct"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdtokens"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdupdate"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
@@ -90,8 +90,8 @@ func Prepare(ctx context.Context) *cobra.Command {
 	// Model inference and tensor metadata command group
 	rootCmd.AddCommand(cmdinfer.New(ctx))
 
-	// Dynamic SDK function reflection and execution
-	rootCmd.AddCommand(cmdfuncs.New(ctx))
+	// Product domain workflows and pipelines
+	rootCmd.AddCommand(cmdproduct.New(ctx))
 
 	// Dynamic platform RPC API reflection and execution
 	rootCmd.AddCommand(cmdapis.New(ctx))

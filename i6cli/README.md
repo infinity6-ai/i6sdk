@@ -18,7 +18,7 @@ The official standalone command-line client for Infinity6 platform services, API
   * **Data Lake & Ingestion**: Direct lake table browsing, multi-stream parallel file uploads with live TTY progress bars, and batch validation summaries.
   * **Pipelines & Scheduling**: Pipeline execution triggering, step timing diagnostics, and recurring scheduler management.
   * **Analytics & Scoring**: Cached analytical SQLite querying (`i6 dash`) and 3-step recommendation scoring pipelines (`i6 infer`).
-  * **Universal Reflection & JSDoc**: Zero-codegen dynamic execution for all registered SDK functions (`i6 funcs`) and 55+ platform RPC endpoints (`i6 apis`) with automatic JSDoc code generation.
+  * **Product Workflows & APIs**: Zero-codegen dynamic execution for product domain workflows (`i6 product`) and platform RPC endpoints (`i6 apis`) with automatic JSDoc code generation.
 * **In-Place Self-Updating**: Built-in `i6 update` command supporting stable (`latest`) and development (`edge`) channels with cryptographic SHA256 verification.
 
 ---
@@ -241,24 +241,27 @@ $ i6 infer run relevance-fashion-fbt \
 
 ---
 
-## Universal Reflection & JSDoc (`i6 funcs`, `i6 apis`)
+## Product Workflows & Platform APIs (`i6 product`, `i6 apis`)
 
-Zero-codegen introspection and execution for any registered function or RPC endpoint.
+Zero-codegen introspection and execution for product workflows and RPC endpoints.
 
-### Dynamic SDK Functions (`i6 funcs`)
+### Product Domain Workflows (`i6 product`)
 ```bash
-# Catalog registered workflow functions:
-$ i6 funcs list
+# Catalog registered product workflows:
+$ i6 product list
 
-# Inspect function signature, parameter schemas, and JSDoc specification:
-$ i6 funcs describe product-relevance-fashion-fbt
+# Inspect workflow signature, parameter schemas, and JSDoc specification:
+$ i6 product relevance fashion-fbt describe
 
-# Execute a function dynamically:
-$ i6 funcs run product-relevance-fashion-fbt \
+# Generate sample request payload:
+$ i6 product relevance fashion-fbt sample
+
+# Execute a product workflow:
+$ i6 product relevance fashion-fbt call \
     --dataset my-dataset \
     --partitions "store_id=1&version=v1" \
     --input '{"skus": [{"sku_id": "748"}]}' \
-    --format json | jq .results[0]
+    --format json
 ```
 
 ### Platform RPC Reflection (`i6 apis`)
