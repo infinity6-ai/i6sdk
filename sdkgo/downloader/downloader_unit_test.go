@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/infinity6-ai/gox/commonz/pathz"
 	"github.com/infinity6-ai/gox/commonz/urlz"
 	"github.com/infinity6-ai/i6sdk/sdkgo/downloader"
 	"github.com/stretchr/testify/require"
@@ -37,7 +38,7 @@ func TestUnitDownloader(t *testing.T) {
 
 		dl, err := downloader.NewDownloader(fs, nil)
 		require.NoError(t, err)
-		path, err := dl.Update(ctx, "test-asset", ts.URL, 0)
+		path, err := dl.Update(ctx, "test-asset", ts.URL, 0, nil)
 		require.NoError(t, err)
 		require.NotEmpty(t, path)
 
@@ -62,10 +63,10 @@ func TestUnitDownloader(t *testing.T) {
 
 		dl, err := downloader.NewDownloader(fs, nil)
 		require.NoError(t, err)
-		path1, err := dl.Update(ctx, "asset-reval", ts.URL, 0)
+		path1, err := dl.Update(ctx, "asset-reval", ts.URL, 0, nil)
 		require.NoError(t, err)
 
-		path2, err := dl.Update(ctx, "asset-reval", ts.URL, 0)
+		path2, err := dl.Update(ctx, "asset-reval", ts.URL, 0, nil)
 		require.NoError(t, err)
 		require.Equal(t, path1, path2)
 		require.Equal(t, 2, calls)
@@ -82,12 +83,12 @@ func TestUnitDownloader(t *testing.T) {
 
 		dl, err := downloader.NewDownloader(fs, nil)
 		require.NoError(t, err)
-		_, err = dl.Update(ctx, "asset-ttl", ts.URL, 0)
+		_, err = dl.Update(ctx, "asset-ttl", ts.URL, 0, nil)
 		require.NoError(t, err)
 		require.Equal(t, 1, calls)
 
 		// Second call with high TTL (300 seconds) must bypass network call
-		_, err = dl.Update(ctx, "asset-ttl", ts.URL, 300.0)
+		_, err = dl.Update(ctx, "asset-ttl", ts.URL, 300.0, nil)
 		require.NoError(t, err)
 		require.Equal(t, 1, calls)
 	})
@@ -103,7 +104,7 @@ func TestUnitDownloader(t *testing.T) {
 		dl, err := downloader.NewDownloader(fs, nil)
 		require.NoError(t, err)
 
-		path1, err := dl.Update(ctx, "asset-vcollision", ts1.URL, 0)
+		path1, err := dl.Update(ctx, "asset-vcollision", ts1.URL, 0, nil)
 		require.NoError(t, err)
 		require.NotEmpty(t, path1)
 
@@ -115,7 +116,7 @@ func TestUnitDownloader(t *testing.T) {
 		}))
 		defer ts2.Close()
 
-		path2, err := dl.Update(ctx, "asset-vcollision", ts2.URL, 0)
+		path2, err := dl.Update(ctx, "asset-vcollision", ts2.URL, 0, nil)
 		require.NoError(t, err)
 		require.NotEmpty(t, path2)
 
@@ -175,7 +176,8 @@ func TestUnitDownloader(t *testing.T) {
 		dl, err := downloader.NewDownloader(fs, nil)
 		require.NoError(t, err)
 
-		failingHook := func(ctx context.Context, path string) error {
+		failingHook := func(ctx context.Context, p *pathz.Path) error {
+			require.NotNil(t, p)
 			return fmt.Errorf("intentional hook error")
 		}
 

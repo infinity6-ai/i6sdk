@@ -6,8 +6,10 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"strings"
 
+	"github.com/infinity6-ai/gox/commonz/pathz"
 	"github.com/infinity6-ai/gox/fsz/fsz/fszsignmethod"
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapimodelget"
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapisignedurl"
@@ -22,7 +24,11 @@ import (
 const sqliteHeader = "SQLite format 3\x00"
 
 // BootstrapSqlite is a BeforeReleaseFunc that executes the 'bootstrap' named query if present in an SQLite bundle.
-func BootstrapSqlite(ctx context.Context, filePath string) error {
+func BootstrapSqlite(ctx context.Context, p *pathz.Path) error {
+	if p == nil {
+		return nil
+	}
+	filePath := filepath.Clean(p.String())
 	f, err := os.Open(filePath)
 	if err != nil {
 		return nil

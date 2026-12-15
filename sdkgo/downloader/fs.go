@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/infinity6-ai/gox/commonz/errorz"
+	"github.com/infinity6-ai/gox/commonz/pathz"
 	"github.com/infinity6-ai/gox/commonz/urlz"
 	"github.com/infinity6-ai/gox/fsz/fsz"
 )
@@ -28,7 +29,7 @@ type FileRef struct {
 
 // BeforeReleaseFunc is a callback executed on a freshly stored file before it is released.
 // If it returns an error, the release is aborted and the version is not published.
-type BeforeReleaseFunc func(ctx context.Context, path string) error
+type BeforeReleaseFunc func(ctx context.Context, path *pathz.Path) error
 
 // Fs manages a versioned cache rooted at a gox/fsz URL.
 // Layout under baseUrl:
@@ -194,8 +195,8 @@ func (f *Fs) Create(ctx context.Context, name string, etag string) (*FileRef, er
 }
 
 // Release marks a version as the released (current) version and updates checkedat.txt.
-// If beforeRelease callbacks are provided, they are executed in order before publishing version.txt.
-func (f *Fs) Release(ctx context.Context, name string, version string, beforeRelease ...BeforeReleaseFunc) (*FileRef, error) {
+// If beforeRelease callback is provided, it is executed before publishing version.txt.
+func (f *Fs) Release(ctx context.Context, name string, version string, beforeRelease BeforeReleaseFunc) (*FileRef, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 
@@ -208,17 +209,13 @@ func (f *Fs) Release(ctx context.Context, name string, version string, beforeRel
 		return nil, fmt.Errorf("fs: version %s of %s does not exist or has no blob.bin", version, name)
 	}
 
-	for _, hook := range beforeRelease {
-		if hook != nil {
-			var blobPath string
-			if blobUrl.Scheme == "file" && blobUrl.Path != nil {
-				blobPath = filepath.Clean(blobUrl.Path.String())
-			} else {
-				blobPath = blobUrl.String()
-			}
-			if err := hook(ctx, blobPath); err != nil {
-				return nil, fmt.Errorf("fs: before-release callback failed for %s version %s: %w", name, version, err)
-			}
+	if beforeRelease != nil {
+		var p *pathz.Path
+		if blobUrl.Path != nil {
+			p = blobUrl.Path.Clone()
+		}
+		if err := beforeRelease(ctx, p); err != nil {
+			return nil, fmt.Errorf("fs: before-release callback failed for %s version %s: %w", name, version, err)
 		}
 	}
 

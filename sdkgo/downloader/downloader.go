@@ -54,13 +54,13 @@ func (d *Downloader) Wipe(ctx context.Context) error {
 }
 
 // Update downloads or revalidates a file by name, returning the local blob.bin path.
-// If beforeRelease callbacks are provided, they are executed on the downloaded file before releasing the version.
+// If beforeRelease callback is provided, it is executed on the downloaded file before releasing the version.
 func (d *Downloader) Update(
 	ctx context.Context,
 	name string,
 	rawUrl string,
 	minPreloadTime float64,
-	beforeRelease ...BeforeReleaseFunc,
+	beforeRelease BeforeReleaseFunc,
 ) (string, error) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
@@ -79,7 +79,7 @@ func (d *Downloader) Update(
 		}
 	}
 
-	return d.fetchAndUpdate(ctx, name, rawUrl, current, beforeRelease...)
+	return d.fetchAndUpdate(ctx, name, rawUrl, current, beforeRelease)
 }
 
 // GetFresh returns the local cached file path if the asset exists and was checked within minPreloadTime seconds.
@@ -108,7 +108,7 @@ func (d *Downloader) fetchAndUpdate(
 	name string,
 	rawUrl string,
 	current *FileRef,
-	beforeRelease ...BeforeReleaseFunc,
+	beforeRelease BeforeReleaseFunc,
 ) (string, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawUrl, nil)
 	if err != nil {
@@ -167,7 +167,7 @@ func (d *Downloader) fetchAndUpdate(
 		return "", fmt.Errorf("failed to atomically move %s to %s: %w", tmpUrl, targetUrl, err)
 	}
 
-	if _, err := d.fs.Release(ctx, name, newRef.Version, beforeRelease...); err != nil {
+	if _, err := d.fs.Release(ctx, name, newRef.Version, beforeRelease); err != nil {
 		_ = d.fs.Discard(ctx, name, newRef.Version)
 		return "", fmt.Errorf("failed to release version %s for %s: %w", newRef.Version, name, err)
 	}
