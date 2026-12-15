@@ -2,8 +2,6 @@
 
 This document outlines the complete feature tree and operational access paths available from the root `client` (`Sdk`) in `sdkweb`.
 
-## 1. Client Feature Tree
-
 ```
 client (import { Sdk } from "@infinity6/sdk"; const client = new Sdk())
 │
@@ -62,67 +60,4 @@ client (import { Sdk } from "@infinity6/sdk"; const client = new Sdk())
      └── .bind(eventName, fn) ─────► Listen to SDK telemetry and auth events
 
 [Private Internal Engines: client._dash, client._infer, client._invoker]
-```
-
----
-
-## 2. Code Walkthrough
-
-```typescript
-import { Sdk, defaultConfig } from "@infinity6/sdk";
-
-// 1. Initialize client using default production presets
-const client = new Sdk(defaultConfig());
-
-// Tier 1: Domain Dashboards (Single Path)
-const funnel = await client.relevance.fashionDashFunnelV1({
-  input: {
-    dataset: "demo-fashion",
-    params: {
-      minYearMonth: "2026-01",
-      maxYearMonth: "2026-12",
-    }
-  },
-  partitions: {
-    storeId: "store_soho"
-  }
-});
-console.log("Funnel views:", funnel.results.views);
-
-// Tier 1: Domain ML Recommendations with In-Place Hydration Callback
-const myInventoryFilter = async (req, out) => {
-  // Hydrate or filter inventory items in-place
-  return {
-    recId: out.recId,
-    showcase: out.candidates.slice(0, 5),
-  };
-};
-
-const recs = await client.relevance.fashionFbtV1(
-  {
-    input: {
-      dataset: "demo-fashion",
-      sessionId: "sess_88291",
-      skus: [{ skuId: "SKU_JACKET_01" }]
-    },
-    partitions: {
-      storeId: "store_soho"
-    }
-  },
-  myInventoryFilter
-);
-
-// Tier 2: Parallel Multipart Lake Ingestion
-await client.ingest.upload({
-  dataset: "demo-fashion",
-  table: "catalog",
-  streams: [fileObj],
-});
-
-// Tier 2: Browser PKCE Authentication
-await client.auth.login("https://myapp.com/callback");
-const user = await client.auth.user();
-
-// Tier 3: Direct Platform REST RPCs
-const me = await client.apis.user.authMe();
 ```
