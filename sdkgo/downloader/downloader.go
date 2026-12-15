@@ -2,22 +2,14 @@ package downloader
 
 import (
 	"context"
-	"database/sql"
 	"fmt"
-	"io"
 	"net/http"
-	"os"
-	"path/filepath"
-	"strings"
 	"sync"
 	"time"
 
 	"github.com/infinity6-ai/gox/commonz/urlz"
 	"github.com/infinity6-ai/gox/fsz/fsz"
-	_ "modernc.org/sqlite"
 )
-
-const sqliteHeader = "SQLite format 3\x00"
 
 // Downloader manages downloading remote assets into the versioned Fs store with ETag caching.
 type Downloader struct {
@@ -62,11 +54,13 @@ func (d *Downloader) Wipe(ctx context.Context) error {
 }
 
 // Update downloads or revalidates a file by name, returning the local blob.bin path.
+// If beforeRelease callbacks are provided, they are executed on the downloaded file before releasing the version.
 func (d *Downloader) Update(
 	ctx context.Context,
 	name string,
 	rawUrl string,
 	minPreloadTime float64,
+	beforeRelease ...BeforeReleaseFunc,
 ) (string, error) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
@@ -85,7 +79,7 @@ func (d *Downloader) Update(
 		}
 	}
 
-	return d.fetchAndUpdate(ctx, name, rawUrl, current)
+	return d.fetchAndUpdate(ctx, name, rawUrl, current, beforeRelease...)
 }
 
 // GetFresh returns the local cached file path if the asset exists and was checked within minPreloadTime seconds.
@@ -114,6 +108,7 @@ func (d *Downloader) fetchAndUpdate(
 	name string,
 	rawUrl string,
 	current *FileRef,
+	beforeRelease ...BeforeReleaseFunc,
 ) (string, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawUrl, nil)
 	if err != nil {
@@ -167,73 +162,15 @@ func (d *Downloader) fetchAndUpdate(
 		return "", fmt.Errorf("failed to upload stream to %s: %w", tmpUrl, err)
 	}
 
-	if err := bootstrapSqlite(ctx, tmpUrl); err != nil {
-		_ = d.fs.Discard(ctx, name, newRef.Version)
-		return "", fmt.Errorf("failed to bootstrap sqlite bundle for %s: %w", name, err)
-	}
-
 	if err := fsz.Move(ctx, tmpUrl, targetUrl); err != nil {
 		_ = d.fs.Discard(ctx, name, newRef.Version)
 		return "", fmt.Errorf("failed to atomically move %s to %s: %w", tmpUrl, targetUrl, err)
 	}
 
-	if _, err := d.fs.Release(ctx, name, newRef.Version); err != nil {
+	if _, err := d.fs.Release(ctx, name, newRef.Version, beforeRelease...); err != nil {
+		_ = d.fs.Discard(ctx, name, newRef.Version)
 		return "", fmt.Errorf("failed to release version %s for %s: %w", newRef.Version, name, err)
 	}
 
 	return d.fs.Resolve(ctx, name), nil
-}
-
-func bootstrapSqlite(ctx context.Context, u *urlz.Url) error {
-	if u == nil || u.Scheme != "file" || u.Path == nil {
-		return nil
-	}
-	filePath := filepath.Clean(u.Path.String())
-	return bootstrapSqliteFile(ctx, filePath)
-}
-
-func bootstrapSqliteFile(ctx context.Context, filePath string) error {
-	f, err := os.Open(filePath)
-	if err != nil {
-		return nil
-	}
-	var header [16]byte
-	n, _ := io.ReadFull(f, header[:])
-	_ = f.Close()
-	if n < 16 || string(header[:]) != sqliteHeader {
-		return nil
-	}
-
-	db, err := sql.Open("sqlite", filePath)
-	if err != nil {
-		return fmt.Errorf("downloader: failed to open sqlite for bootstrap: %w", err)
-	}
-	defer db.Close()
-
-	var bootstrapQuery string
-	err = db.QueryRowContext(ctx, "SELECT query FROM namedqueries WHERE name = 'bootstrap'").Scan(&bootstrapQuery)
-	if err != nil {
-		if err == sql.ErrNoRows {
-			return nil
-		}
-		// If namedqueries table doesn't exist or query fails, skip
-		return nil
-	}
-
-	bootstrapQuery = strings.TrimSpace(bootstrapQuery)
-	if bootstrapQuery == "" {
-		return nil
-	}
-
-	for _, stmt := range strings.Split(bootstrapQuery, ";") {
-		stmt = strings.TrimSpace(stmt)
-		if stmt == "" {
-			continue
-		}
-		if _, err := db.ExecContext(ctx, stmt); err != nil {
-			return fmt.Errorf("downloader: failed to execute bootstrap statement %q: %w", stmt, err)
-		}
-	}
-
-	return nil
 }

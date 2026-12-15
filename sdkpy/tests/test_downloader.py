@@ -9,7 +9,7 @@ import unittest
 
 from i6sdkpy.internal.downloader import Downloader
 from i6sdkpy.internal.fs import Fs
-from i6sdkpy.internal.sqlitez import Sqlitez
+from i6sdkpy.internal.sqlitez import Sqlitez, bootstrap_sqlite
 
 
 class TestDownloader(unittest.TestCase):
@@ -49,7 +49,11 @@ class TestDownloader(unittest.TestCase):
             cache_root = Path(tmpdir) / "cache"
             dl = Downloader(Fs(cache_root))
             try:
-                downloaded = dl.update("products-model", f"http://127.0.0.1:{port}/source.db")
+                downloaded = dl.update(
+                    "products-model",
+                    f"http://127.0.0.1:{port}/source.db",
+                    before_release=bootstrap_sqlite,
+                )
             finally:
                 httpd.server_close()
 
@@ -60,6 +64,39 @@ class TestDownloader(unittest.TestCase):
                 rows = client_conn.query("SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'idx_products_title'")
                 self.assertEqual(len(rows), 1)
                 self.assertEqual(rows[0]["name"], "idx_products_title")
+
+    def test_downloader_failing_before_release_discards_version(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            class SimpleHandler(http.server.BaseHTTPRequestHandler):
+                def do_GET(self) -> None:
+                    self.send_response(200)
+                    self.send_header("ETag", '"etag-fail-test"')
+                    self.send_header("Content-Length", "4")
+                    self.end_headers()
+                    self.wfile.write(b"test")
+
+                def log_message(self, format: str, *args: object) -> None:
+                    pass
+
+            httpd = http.server.HTTPServer(("127.0.0.1", 0), SimpleHandler)
+            port = httpd.server_port
+            server_thread = threading.Thread(target=httpd.handle_request, daemon=True)
+            server_thread.start()
+
+            def broken_hook(path: Path) -> None:
+                raise ValueError("broken hook failure")
+
+            cache_root = Path(tmpdir) / "cache"
+            fs = Fs(cache_root)
+            dl = Downloader(fs)
+            try:
+                with self.assertRaises(RuntimeError):
+                    dl.update("fail-asset", f"http://127.0.0.1:{port}/fail", before_release=broken_hook)
+            finally:
+                httpd.server_close()
+
+            # Ensure version was never released
+            self.assertIsNone(fs.get("fail-asset"))
 
 
 if __name__ == "__main__":

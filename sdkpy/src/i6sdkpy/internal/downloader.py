@@ -4,45 +4,13 @@ from __future__ import annotations
 
 import datetime
 import pathlib
-import sqlite3
 import threading
 import time
 import urllib.error
 import urllib.request
-from typing import Dict, Optional
+from typing import Callable, Dict, Optional
 
 from .fs import FileRef, Fs
-
-SQLITE_HEADER = b"SQLite format 3\x00"
-
-
-def _bootstrap_sqlite(path: pathlib.Path) -> None:
-    """Executes the 'bootstrap' named query if present in a downloaded SQLite database."""
-    if not path.is_file():
-        return
-    with open(path, "rb") as f:
-        header = f.read(16)
-    if header != SQLITE_HEADER:
-        return
-
-    conn = sqlite3.connect(str(path.resolve()))
-    try:
-        cur = conn.cursor()
-        try:
-            cur.execute("SELECT query FROM namedqueries WHERE name = 'bootstrap'")
-            row = cur.fetchone()
-            if row and row[0]:
-                query = str(row[0]).strip()
-                if query:
-                    cur.executescript(query)
-                    conn.commit()
-        except sqlite3.OperationalError:
-            # namedqueries table does not exist
-            pass
-        finally:
-            cur.close()
-    finally:
-        conn.close()
 
 
 class Downloader:
@@ -82,6 +50,7 @@ class Downloader:
         url: str,
         min_preload_time: Optional[float] = None,
         timeout: float = 60.0,
+        before_release: Optional[Callable[[pathlib.Path], None]] = None,
     ) -> pathlib.Path:
         """Downloads or revalidates a file by name, returning the local blob.bin path."""
         current = self.fs.get(name)
@@ -98,7 +67,7 @@ class Downloader:
             if age < min_preload_time:
                 return self.fs.resolve(name, current.version)
 
-        return self._fetch_and_update(name, url, current, timeout=timeout)
+        return self._fetch_and_update(name, url, current, timeout=timeout, before_release=before_release)
 
     def _fetch_and_update(
         self,
@@ -106,6 +75,7 @@ class Downloader:
         url: str,
         current: Optional[FileRef],
         timeout: float = 60.0,
+        before_release: Optional[Callable[[pathlib.Path], None]] = None,
     ) -> pathlib.Path:
         headers: Dict[str, str] = {
             "User-Agent": "i6sdkpy/0.0.1",
@@ -126,10 +96,9 @@ class Downloader:
                 with open(tmp_path, "wb") as f:
                     while chunk := resp.read(65536):
                         f.write(chunk)
-                _bootstrap_sqlite(tmp_path)
                 tmp_path.replace(target_path)
 
-                released = self.fs.release(name, new_ref.version)
+                released = self.fs.release(name, new_ref.version, before_release=before_release)
                 return self.fs.resolve(name, released.version)
 
         except urllib.error.HTTPError as e:

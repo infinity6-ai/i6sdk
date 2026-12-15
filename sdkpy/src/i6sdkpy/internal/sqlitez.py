@@ -102,3 +102,36 @@ class Sqlitez:
 
 
 sqlitez = Sqlitez()
+
+SQLITE_HEADER = b"SQLite format 3\x00"
+
+
+def bootstrap_sqlite(path: Union[pathlib.Path, str]) -> None:
+    """Executes the 'bootstrap' named query if present in a downloaded SQLite database."""
+    p = pathlib.Path(path)
+    if not p.is_file():
+        return
+    with open(p, "rb") as f:
+        header = f.read(16)
+    if header != SQLITE_HEADER:
+        return
+
+    conn = sqlite3.connect(str(p.resolve()))
+    try:
+        cur = conn.cursor()
+        try:
+            cur.execute("SELECT query FROM namedqueries WHERE name = 'bootstrap'")
+            row = cur.fetchone()
+            if row and row[0]:
+                query = str(row[0]).strip()
+                if query:
+                    cur.executescript(query)
+                    conn.commit()
+        except sqlite3.OperationalError:
+            # namedqueries table does not exist
+            pass
+        finally:
+            cur.close()
+    finally:
+        conn.close()
+

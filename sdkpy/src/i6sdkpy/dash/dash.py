@@ -13,7 +13,7 @@ from ..exceptions import I6ApiError, I6ValidationError
 from ..infer.infer import partitions_key
 from ..internal.downloader import Downloader
 from ..internal.fs import Fs
-from ..internal.sqlitez import sqlitez
+from ..internal.sqlitez import bootstrap_sqlite, sqlitez
 
 
 class DashQueryOptions(TypedDict, total=False):
@@ -109,7 +109,7 @@ class Dash:
         sqlite_path = self._downloader.get_fresh(name=cache_name, min_preload_time=300.0)
         if sqlite_path is None:
             url = self._sqlite_url(opts)
-            sqlite_path = self._downloader.update(name=cache_name, url=url, min_preload_time=300.0)
+            sqlite_path = self._downloader.update(name=cache_name, url=url, min_preload_time=300.0, before_release=bootstrap_sqlite)
 
         with sqlitez.open(sqlite_path) as conn:
             params = opts.get("params")

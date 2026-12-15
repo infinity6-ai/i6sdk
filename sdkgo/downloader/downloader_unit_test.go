@@ -1,7 +1,9 @@
 package downloader_test
 
 import (
+	"context"
 	"database/sql"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -147,7 +149,7 @@ func TestUnitDownloader(t *testing.T) {
 		dl, err := downloader.NewDownloader(fs, nil)
 		require.NoError(t, err)
 
-		downloadedPath, err := dl.Update(ctx, "sqlite-asset", ts.URL, 0)
+		downloadedPath, err := dl.Update(ctx, "sqlite-asset", ts.URL, 0, downloader.BootstrapSqlite)
 		require.NoError(t, err)
 		require.NotEmpty(t, downloadedPath)
 
@@ -160,5 +162,30 @@ func TestUnitDownloader(t *testing.T) {
 		err = db.QueryRowContext(ctx, "SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'idx_items_val'").Scan(&indexName)
 		require.NoError(t, err)
 		require.Equal(t, "idx_items_val", indexName)
+	})
+
+	t.Run("Failing beforeRelease callback aborts release and discards version", func(t *testing.T) {
+		ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("ETag", `"etag-fail-hook"`)
+			w.WriteHeader(http.StatusOK)
+			_, _ = w.Write([]byte("failing-content"))
+		}))
+		defer ts.Close()
+
+		dl, err := downloader.NewDownloader(fs, nil)
+		require.NoError(t, err)
+
+		failingHook := func(ctx context.Context, path string) error {
+			return fmt.Errorf("intentional hook error")
+		}
+
+		_, err = dl.Update(ctx, "failing-hook-asset", ts.URL, 0, failingHook)
+		require.Error(t, err)
+		require.Contains(t, err.Error(), "intentional hook error")
+
+		// Verify asset was never released
+		ref, err := fs.Get(ctx, "failing-hook-asset")
+		require.NoError(t, err)
+		require.Nil(t, ref)
 	})
 }

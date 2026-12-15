@@ -4,6 +4,9 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"io"
+	"os"
+	"strings"
 
 	"github.com/infinity6-ai/gox/fsz/fsz/fszsignmethod"
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapimodelget"
@@ -15,6 +18,55 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	_ "modernc.org/sqlite"
 )
+
+const sqliteHeader = "SQLite format 3\x00"
+
+// BootstrapSqlite is a BeforeReleaseFunc that executes the 'bootstrap' named query if present in an SQLite bundle.
+func BootstrapSqlite(ctx context.Context, filePath string) error {
+	f, err := os.Open(filePath)
+	if err != nil {
+		return nil
+	}
+	var header [16]byte
+	n, _ := io.ReadFull(f, header[:])
+	_ = f.Close()
+	if n < 16 || string(header[:]) != sqliteHeader {
+		return nil
+	}
+
+	db, err := sql.Open("sqlite", filePath)
+	if err != nil {
+		return fmt.Errorf("failed to open sqlite for bootstrap: %w", err)
+	}
+	defer db.Close()
+
+	var bootstrapQuery string
+	err = db.QueryRowContext(ctx, "SELECT query FROM namedqueries WHERE name = 'bootstrap'").Scan(&bootstrapQuery)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil
+		}
+		// If namedqueries table doesn't exist, skip gracefully
+		return nil
+	}
+
+	bootstrapQuery = strings.TrimSpace(bootstrapQuery)
+	if bootstrapQuery == "" {
+		return nil
+	}
+
+	for _, stmt := range strings.Split(bootstrapQuery, ";") {
+		stmt = strings.TrimSpace(stmt)
+		if stmt == "" {
+			continue
+		}
+		if _, err := db.ExecContext(ctx, stmt); err != nil {
+			return fmt.Errorf("failed to execute bootstrap statement %q: %w", stmt, err)
+		}
+	}
+
+	return nil
+}
 
 // DashDBProvider returns a dash.DBProviderFunc that downloads and caches SQLite bundles for analytical queries.
 func DashDBProvider(apis *sdkspecz.SdkApis, d *Downloader) dash.DBProvider {
@@ -58,7 +110,7 @@ func DashDBProvider(apis *sdkspecz.SdkApis, d *Downloader) dash.DBProvider {
 
 		sqliteUrl := signApi.Resp.Payload.Urls[0].Url
 
-		sqlitePath, err := d.Update(ctx, cacheName, sqliteUrl, 300.0)
+		sqlitePath, err := d.Update(ctx, cacheName, sqliteUrl, 300.0, BootstrapSqlite)
 		if err != nil {
 			return nil, fmt.Errorf("downloader: failed to download/update sqlite bundle: %w", err)
 		}
@@ -112,7 +164,7 @@ func InferDBProvider(apis *sdkspecz.SdkApis, d *Downloader) infer.DBProvider {
 			return nil, fmt.Errorf("downloader: model %s has no sqlite.bin file available in metadata", modelId)
 		}
 
-		sqlitePath, err := d.Update(ctx, cacheName, sqliteUrl, 300.0)
+		sqlitePath, err := d.Update(ctx, cacheName, sqliteUrl, 300.0, BootstrapSqlite)
 		if err != nil {
 			return nil, fmt.Errorf("downloader: failed to download/update model sqlite bundle: %w", err)
 		}

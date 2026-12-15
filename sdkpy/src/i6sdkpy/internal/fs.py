@@ -7,7 +7,7 @@ import pathlib
 import shutil
 import threading
 from dataclasses import dataclass
-from typing import Optional, Union
+from typing import Callable, Optional, Union
 
 
 @dataclass
@@ -104,12 +104,21 @@ class Fs:
             (ver_dir / "etag.txt").write_text(etag, encoding="utf-8")
             return FileRef(name=name, version=version, etag=etag)
 
-    def release(self, name: str, version: str) -> FileRef:
+    def release(
+        self,
+        name: str,
+        version: str,
+        before_release: Optional[Callable[[pathlib.Path], None]] = None,
+    ) -> FileRef:
         """Makes a version the current released one, updates checkedat.txt, and cleans older versions."""
         with self._lock:
             ref = self.get(name, version=version)
             if not ref:
                 raise LookupError(f"fs: version {version} of {name} does not exist")
+
+            blob_path = self.resolve(name, version=version)
+            if before_release is not None:
+                before_release(blob_path)
 
             file_dir = self._file_dir(name)
             (file_dir / "version.txt").write_text(version, encoding="utf-8")

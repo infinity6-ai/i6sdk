@@ -26,7 +26,7 @@ from ..exceptions import I6ApiError, I6ValidationError
 from ..internal.downloader import Downloader
 from ..internal.eventz import Emitter
 from ..internal.fs import Fs
-from ..internal.sqlitez import sqlitez
+from ..internal.sqlitez import bootstrap_sqlite, sqlitez
 
 
 class InferQueryOptions(TypedDict, total=False):
@@ -148,7 +148,7 @@ class Infer:
         pkey = partitions_key(opts.get("partitions") or {})
         cache_name = f"infer-{model_name}-{pkey}-sqlite"
         url = self._sqlite_url(opts)
-        return self._downloader.update(name=cache_name, url=url, min_preload_time=300.0)
+        return self._downloader.update(name=cache_name, url=url, min_preload_time=300.0, before_release=bootstrap_sqlite)
 
     def run(self, opts: Union[InferQueryOptions, Dict[str, Any]]) -> Dict[str, Any]:
         """Runs inference: local input query -> server-side prediction -> local output query."""
