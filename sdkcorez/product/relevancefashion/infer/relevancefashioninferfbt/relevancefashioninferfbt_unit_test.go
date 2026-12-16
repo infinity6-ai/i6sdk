@@ -97,7 +97,7 @@ func TestUnitRelevanceFashionInferFbt(t *testing.T) {
 		specV2 := inferFnV2.InferSpecV2()
 		require.Equal(t, "relevance-fashion-fbt", specV2.ModelId)
 		require.Equal(t, "v1", specV2.Version)
-		require.Equal(t, "ingest-stream-relevance-fashion-event", specV2.EventApi)
+		require.Equal(t, "relevance-fashion-infer-event-fbt", specV2.EventTable.Get())
 		refsV2 := inferFnV2.InferDataRefsV2()
 		require.NotNil(t, refsV2)
 		require.NotNil(t, refsV2.Partitions)

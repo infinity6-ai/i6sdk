@@ -2,6 +2,7 @@ package inferspeczv2
 
 import (
 	"github.com/infinity6-ai/gox/schemaz/schemaz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/laketbnamez"
 )
 
 type InferDataRefs struct {
@@ -12,9 +13,9 @@ type InferDataRefs struct {
 }
 
 type InferSpec struct {
-	ModelId  string
-	Version  string
-	EventApi string
+	ModelId    string
+	Version    string
+	EventTable laketbnamez.TableName
 }
 
 type InferFunc interface {
