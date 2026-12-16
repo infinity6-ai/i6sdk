@@ -19,7 +19,14 @@ func SetDataset(refs *inferfuncz.InferDataRefs, ds lakedsz.Dataset) {
 
 // GetPartitions extracts the partition key-value map from an inference function's schema data refs.
 func GetPartitions(refs *inferfuncz.InferDataRefs) map[string]string {
-	partitions := refs.Partitions
+	if refs == nil {
+		return nil
+	}
+	return GetPartitionsFromSchema(refs.Partitions)
+}
+
+// GetPartitionsFromSchema extracts the partition key-value map from a schema node.
+func GetPartitionsFromSchema(partitions *schemaz.Schema) map[string]string {
 	if partitions == nil {
 		return nil
 	}
@@ -27,8 +34,10 @@ func GetPartitions(refs *inferfuncz.InferDataRefs) map[string]string {
 	res := make(map[string]string, len(obj))
 	for k, v := range obj {
 		f := navz.GetField(v)
-		if strPtr, ok := f.(*string); ok && *strPtr != "" {
+		if strPtr, ok := f.(*string); ok && strPtr != nil && *strPtr != "" {
 			res[k] = *strPtr
+		} else if strVal, ok := f.(string); ok && strVal != "" {
+			res[k] = strVal
 		}
 	}
 	return res
@@ -41,7 +50,15 @@ func GetParams(refs *inferfuncz.InferDataRefs) *schemaz.Schema {
 
 // GetLimit extracts the candidate limit from the params schema, falling back to defaultLimit if <= 0.
 func GetLimit(refs *inferfuncz.InferDataRefs, defaultLimit int) int {
-	field := navz.GetField(refs.Input, "params", "limit")
+	return GetLimitFromParams(GetParams(refs), defaultLimit)
+}
+
+// GetLimitFromParams extracts candidate limit from a params schema node.
+func GetLimitFromParams(params *schemaz.Schema, defaultLimit int) int {
+	if params == nil {
+		return defaultLimit
+	}
+	field := navz.GetField(params, "limit")
 	if ptr, ok := field.(*int); ok && ptr != nil && *ptr > 0 {
 		return *ptr
 	}
@@ -49,6 +66,36 @@ func GetLimit(refs *inferfuncz.InferDataRefs, defaultLimit int) int {
 		return val
 	}
 	return defaultLimit
+}
+
+// GetDatasetFromParams extracts dataset from a params schema node if present.
+func GetDatasetFromParams(params *schemaz.Schema) lakedsz.Dataset {
+	if params == nil {
+		return lakedsz.Dataset{}
+	}
+	if params.Object != nil {
+		obj := params.Object(true)
+		if obj == nil {
+			return lakedsz.Dataset{}
+		}
+		if _, ok := obj["dataset"]; !ok {
+			return lakedsz.Dataset{}
+		}
+	}
+	f := navz.GetField(params, "dataset")
+	if dsPtr, ok := f.(*lakedsz.Dataset); ok && dsPtr != nil {
+		return *dsPtr
+	}
+	if dsVal, ok := f.(lakedsz.Dataset); ok {
+		return dsVal
+	}
+	if strPtr, ok := f.(*string); ok && strPtr != nil {
+		return lakedsz.MustParse(*strPtr)
+	}
+	if strVal, ok := f.(string); ok && strVal != "" {
+		return lakedsz.MustParse(strVal)
+	}
+	return lakedsz.Dataset{}
 }
 
 // SetRecId assigns the recommendation batch rec_id to a schema node if the field exists.

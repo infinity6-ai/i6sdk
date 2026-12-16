@@ -247,6 +247,7 @@ func New(ctx context.Context, opts ...Option) (*Client, error) {
 		inferEventSink = infer.EventSinkFunc{
 			OnPreSelect:  emitter.EmitPreSelect,
 			OnPostSelect: emitter.EmitPostSelect,
+			OnTableEvent: emitter.EmitTableEvent,
 		}
 	}
 

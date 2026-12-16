@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/laketbnamez"
 )
 
 // dispatchTelemetry sends both PreSelect and PostSelect telemetry events via the configured sink.
@@ -39,6 +40,17 @@ func dispatchTelemetry(ctx context.Context, sink EventSink, eventApi string, bas
 	}
 	if err := sink.EmitPostSelect(ctx, eventApi, postEvt); err != nil {
 		return fmt.Errorf("infer: failed to emit post_select telemetry: %w", err)
+	}
+	return nil
+}
+
+// dispatchTelemetryV2 sends a single unified telemetry event record to the target event table stream.
+func dispatchTelemetryV2(ctx context.Context, sink EventSink, eventTable laketbnamez.TableName, evt any) error {
+	if sink == nil || eventTable.String() == "" {
+		return nil
+	}
+	if err := sink.EmitTableEvent(ctx, eventTable, evt); err != nil {
+		return fmt.Errorf("infer: failed to emit v2 telemetry to table %q: %w", eventTable.String(), err)
 	}
 	return nil
 }

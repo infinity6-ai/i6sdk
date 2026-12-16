@@ -44,21 +44,15 @@ In v2, each model emits a **single, unified telemetry record** directly into a d
   - Automatically generates `InferDataRefsV2() *inferspeczv2.InferDataRefs` in `.donotedit.go` files.
   - Models explicitly specify `InferSpecV2()` with `EventTable` (no need to auto-generate `InferSpecV2` since legacy v1 `InferSpec` will be deprecated and removed).
   - Cleaned up model boilerplate in `relevancefashioninferfbt`.
+- [x] **Client Telemetry & Execution Pipeline in `sdkgo` (Step 2):**
+  - Updated `sdkgo/infer/infer_client.go` to support `inferspeczv2.InferFunc` with direct `Params` and single-event v2 execution.
+  - Updated `sdkgo/infer/infer_telemetry.go` and `infer_options.go` with `EmitTableEvent` / `dispatchTelemetryV2`.
+  - Implemented `TableStreamApi` with `ApiDataRefs()` in `sdkgo/internal/eventz` to dispatch directly through `c.Do(ctx, api)` using the standard client.
+  - Verified tests in `sdkgo` and `i6cli`.
 
 ---
 
 ## 3. Implementation Roadmap
-
-### Step 2: Client Telemetry & Execution Pipeline (`sdkgo`)
-Update the Go SDK runtime to adopt the v2 single-event stream pipeline.
-1. **Telemetry Emitter (`sdkgo/internal/eventz` & `sdkgo/infer`):**
-   - Create single-event dispatch function: `dispatchTelemetryV2(ctx, sink, eventTable, evt)`.
-   - Update `eventz.Emitter` to target `/api/ingest/dataset/{dataset}/stream/{event_table}` with `[]InferEvent*` payloads.
-2. **Inference Pipeline Engine (`sdkgo/infer`):**
-   - Extend `infer.Client.Execute` to accept `inferspeczv2.InferFunc`.
-   - Streamline input parameter extraction from `refs.Params` directly (eliminating legacy `refs.Input` unwrapping).
-   - Package and dispatch the single unified `InferEvent*` record on execution completion.
-   - Maintain backwards compatibility during transition for legacy v1 `inferfuncz.InferFunc`.
 
 ### Step 3: Spec Registry & Codegen Engine (`sdkspecz` & `forgez`)
 Update the SDK code generator and runtime function registry.

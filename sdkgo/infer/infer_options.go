@@ -6,6 +6,7 @@ import (
 	"fmt"
 
 	"github.com/infinity6-ai/gox/commonz/jsonz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/laketbnamez"
 )
 
 // DBProvider resolves and opens a SQLite database connection for a specific model partition.
@@ -59,12 +60,14 @@ type TelemetryEvent struct {
 type EventSink interface {
 	EmitPreSelect(ctx context.Context, eventApi string, evt TelemetryEvent) error
 	EmitPostSelect(ctx context.Context, eventApi string, evt TelemetryEvent) error
+	EmitTableEvent(ctx context.Context, eventTable laketbnamez.TableName, evt any) error
 }
 
 // EventSinkFunc provides a convenient mock or inline EventSink adapter.
 type EventSinkFunc struct {
 	OnPreSelect  func(ctx context.Context, eventApi string, evt TelemetryEvent) error
 	OnPostSelect func(ctx context.Context, eventApi string, evt TelemetryEvent) error
+	OnTableEvent func(ctx context.Context, eventTable laketbnamez.TableName, evt any) error
 }
 
 func (s EventSinkFunc) EmitPreSelect(ctx context.Context, eventApi string, evt TelemetryEvent) error {
@@ -77,6 +80,13 @@ func (s EventSinkFunc) EmitPreSelect(ctx context.Context, eventApi string, evt T
 func (s EventSinkFunc) EmitPostSelect(ctx context.Context, eventApi string, evt TelemetryEvent) error {
 	if s.OnPostSelect != nil {
 		return s.OnPostSelect(ctx, eventApi, evt)
+	}
+	return nil
+}
+
+func (s EventSinkFunc) EmitTableEvent(ctx context.Context, eventTable laketbnamez.TableName, evt any) error {
+	if s.OnTableEvent != nil {
+		return s.OnTableEvent(ctx, eventTable, evt)
 	}
 	return nil
 }
