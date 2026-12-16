@@ -165,16 +165,14 @@ class TestApis(unittest.TestCase):
         self.assertEqual(
             fbt_sample,
             {
-                "input": {
-                    "dataset": "",
-                    "params": {
-                        "limit": 0,
-                        "session_id": "",
-                        "skus": [{"sku_id": ""}],
-                        "user_id": "",
-                    },
-                },
+                "input": {"dataset": ""},
                 "partitions": {"store_id": "", "version": ""},
+                "params": {
+                    "limit": 0,
+                    "session_id": "",
+                    "skus": [{"sku_id": ""}],
+                    "user_id": "",
+                },
             },
         )
 
@@ -232,16 +230,14 @@ class TestApis(unittest.TestCase):
         self.assertEqual(
             fbt_sample,
             {
-                "input": {
-                    "dataset": "",
-                    "params": {
-                        "limit": 0,
-                        "session_id": "",
-                        "skus": [{"sku_id": ""}],
-                        "user_id": "",
-                    },
-                },
+                "input": {"dataset": ""},
                 "partitions": {"store_id": "", "version": ""},
+                "params": {
+                    "limit": 0,
+                    "session_id": "",
+                    "skus": [{"sku_id": ""}],
+                    "user_id": "",
+                },
             },
         )
         self.assertEqual(client.product().relevance().samples().fashion_fbt_v1(), fbt_sample)

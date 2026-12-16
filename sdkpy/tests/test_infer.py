@@ -46,13 +46,11 @@ class TestInfer(unittest.TestCase):
         self.assertEqual(sent_body.get("model_version"), "v1")
         self.assertEqual(sent_body.get("model_partitions"), {"store_id": "1", "version": "v1"})
 
-    def test_run_requires_session_id_and_user_id(self) -> None:
+    def test_run_requires_params_and_partitions(self) -> None:
         client = Sdk(SdkConfig())
         opts = {
             "dataset": "dectest",
             "model_name": "relevance-fashion-fbt",
-            "partitions": {"store_id": "1", "version": "v1"},
-            "params": {},
         }
         with self.assertRaises(I6ValidationError):
             client._infer().run(opts)
@@ -69,7 +67,7 @@ class TestInfer(unittest.TestCase):
         with self.assertRaises(I6ValidationError):
             client._infer().run({})
 
-        for key in ["dataset", "model_name", "event_api"]:
+        for key in ["dataset", "model_name"]:
             invalid = dict(base)
             invalid[key] = ""
             with self.assertRaises(I6ValidationError):
@@ -102,9 +100,6 @@ class TestInfer(unittest.TestCase):
 
         with self.assertRaises(I6ValidationError):
             client._infer().select_results({})
-
-        with self.assertRaises(I6ValidationError):
-            client._infer().select_results({**valid, "event_api": ""})
 
         with self.assertRaises(I6ValidationError):
             client._infer().select_results({**valid, "event_api": "invalid_api"})
@@ -167,6 +162,62 @@ class TestInfer(unittest.TestCase):
         self.assertEqual(post_select["model"]["id"], "relevance-fashion-fbt")
         self.assertEqual(post_select["model"]["version"], "v1")
         self.assertEqual(post_select["payload"], selected)
+
+    def test_select_results_emits_table_event(self) -> None:
+        events = []
+        urls = []
+
+        def mock_fetcher(
+            url: str, method: str, headers: Dict[str, str], body: Any, timeout: float
+        ) -> Tuple[int, Dict[str, str], str]:
+            urls.append(url)
+            if "/stream/relevance-fashion-infer-event-fbt" in url:
+                payload = json.loads(body.decode("utf-8") if isinstance(body, (bytes, bytearray)) else body)
+                events.append(payload)
+                return 200, {"content-type": "application/json"}, "{}"
+            return 404, {}, ""
+
+        client = Sdk(SdkConfig(
+            serv_urls={"decsuite": "https://api.i6.test"},
+            fetcher=mock_fetcher,
+        ))
+
+        req = {
+            "input": {"dataset": "dectest"},
+            "partitions": {"store_id": "1", "version": "v1"},
+            "params": {"skus": [{"sku_id": "cart-1"}], "session_id": "sess-abc", "user_id": "user-xyz"},
+        }
+        results = {
+            "results": [
+                {"skus": [{"sku_id": "cart-1"}, {"sku_id": "rec-1"}], "rating": 0.9},
+                {"skus": [{"sku_id": "rec-2"}], "rating": 0.8},
+            ]
+        }
+
+        selected = client._infer().select_results({
+            "dataset": "dectest",
+            "model_name": "relevance-fashion-fbt",
+            "partitions": {"store_id": "1", "version": "v1"},
+            "params": req["params"],
+            "event_table": "relevance-fashion-infer-event-fbt",
+            "req": req,
+            "results": results,
+            "rec_id": "rec-123",
+        })
+
+        self.assertEqual(selected["results"], results["results"])
+        self.assertEqual(selected["rec_id"], "rec-123")
+        self.assertEqual(len(events), 1)
+        self.assertIn("/api/ingest/dataset/dectest/stream/relevance-fashion-infer-event-fbt", urls[0])
+        event = events[0]["data"][0]
+        self.assertEqual(event["dataset"], "dectest")
+        self.assertEqual(event["store_id"], "1")
+        self.assertEqual(event["model_id"], "relevance-fashion-fbt")
+        self.assertEqual(event["model_version"], "v1")
+        self.assertEqual(event["partitions"], {"store_id": "1", "version": "v1"})
+        self.assertEqual(event["params"], req["params"])
+        self.assertEqual(event["pre_select"], results)
+        self.assertEqual(event["post_select"], selected)
 
     def test_select_results_generic_and_opt_out(self) -> None:
         events = []

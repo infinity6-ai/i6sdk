@@ -153,6 +153,9 @@ func sampleFuncJson(fn *forgesdkfunc.SdkFunc) string {
 	if fn.Req.Partitions.Head != nil {
 		out["partitions"] = forgesample.SampleFromType(fn.Req.Partitions.Head.Typ, tdfs, visited)
 	}
+	if fn.Req.Params.Head != nil {
+		out["params"] = forgesample.SampleFromType(fn.Req.Params.Head.Typ, tdfs, visited)
+	}
 
 	jsBytes, _ := json.Marshal(out)
 	return string(jsBytes)
