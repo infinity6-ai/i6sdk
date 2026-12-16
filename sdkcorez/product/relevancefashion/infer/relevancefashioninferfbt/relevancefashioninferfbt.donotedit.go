@@ -4,7 +4,6 @@ package relevancefashioninferfbt
 
 import (
 	"github.com/infinity6-ai/gox/schemaz/schemaz"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/inferspeczv2"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/inferfuncz"
 )
@@ -603,36 +602,4 @@ func (d *Func) InferDataRefsV2() *inferspeczv2.InferDataRefs {
 			},
 		},
 	}
-}
-
-func (d *Func) GetDataset() lakedsz.Dataset {
-	if d.Req == nil || d.Req.Input == nil {
-		return lakedsz.Dataset{}
-	}
-	return d.Req.Input.Dataset
-}
-
-func (d *Func) GetLimit() int {
-	if d.Req == nil || d.Req.Input == nil || d.Req.Input.Params == nil {
-		return 0
-	}
-	return d.Req.Input.Params.Limit
-}
-
-func (d *Func) SetRecId(id string) {
-	if d.Resp == nil {
-		d.Resp = &Resp{}
-	}
-	if d.Resp.PreSelect == nil {
-		d.Resp.PreSelect = &PreSelect{}
-	}
-	d.Resp.PreSelect.RecId = id
-	if d.Resp.PostSelect == nil {
-		d.Resp.PostSelect = &PostSelect{}
-	}
-	d.Resp.PostSelect.RecId = id
-	if d.Resp.Output == nil {
-		d.Resp.Output = &RespOutput{}
-	}
-	d.Resp.Output.RecId = id
 }

@@ -34,6 +34,17 @@ func TestUnitInferFuncsCatalog(t *testing.T) {
 		require.True(t, ok)
 		require.Equal(t, s.wantGroup, foundGrp)
 
+		// Test v2 lookup
+		fnV2 := sdkspecz.InferFuncV2(s.id)
+		require.NotNil(t, fnV2)
+		specV2 := fnV2.InferSpecV2()
+		require.Equal(t, s.id, specV2.ModelId)
+		require.Equal(t, "relevance-fashion-infer-event-fbt", specV2.EventTable.Get())
+
+		foundFnV2, ok := sdkspecz.FindInferFuncV2(s.id)
+		require.True(t, ok)
+		require.Equal(t, fnV2, foundFnV2)
+
 		// Test Sample generation
 		sample := sdkspecz.Sample(fn)
 		require.NotNil(t, sample)

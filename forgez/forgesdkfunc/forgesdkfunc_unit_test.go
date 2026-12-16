@@ -36,6 +36,8 @@ func TestUnitParseInferFunc(t *testing.T) {
 	require.Equal(t, "sdkFuncRelevanceFashionFbt", parsed.Spec.CamelId)
 	require.Equal(t, "v1", parsed.Spec.Version)
 	require.Equal(t, sdkfuncz.TypClientInfer, parsed.Spec.Typ)
+	require.Equal(t, "relevance-fashion-infer-event-fbt", parsed.Spec.Table)
+	require.Equal(t, "relevance-fashion-infer-event-fbt", parsed.Spec.EventTable.Get())
 	require.NotEmpty(t, parsed.Typedefs.All())
 
 	parsedFuncs := parser.ParseInferFuncs(ctx, []inferfuncz.InferFunc{fn})

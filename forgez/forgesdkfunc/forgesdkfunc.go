@@ -10,6 +10,8 @@ import (
 	"github.com/infinity6-ai/gox/schemaz/schemamold"
 	"github.com/infinity6-ai/gox/schemaz/schemaz"
 	"github.com/infinity6-ai/gox/schemaz/typeastz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/laketbnamez"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/inferspeczv2"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/dashfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/inferfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
@@ -35,14 +37,15 @@ type SdkFunc struct {
 }
 
 type SdkFuncSpec struct {
-	Id       string        `json:"id,omitempty"`
-	CamelId  string        `json:"camel_id"`
-	Version  string        `json:"version,omitempty"`
-	Desc     *schemaz.Desc `json:"desc,omitempty"`
-	Typ      sdkfuncz.Typ  `json:"typ,omitempty"`
-	FuncName string        `json:"func_name,omitempty"`
-	EventApi string        `json:"event_api,omitempty"`
-	Table    string        `json:"table,omitempty"`
+	Id         string               `json:"id,omitempty"`
+	CamelId    string               `json:"camel_id"`
+	Version    string               `json:"version,omitempty"`
+	Desc       *schemaz.Desc        `json:"desc,omitempty"`
+	Typ        sdkfuncz.Typ         `json:"typ,omitempty"`
+	FuncName   string               `json:"func_name,omitempty"`
+	EventApi   string               `json:"event_api,omitempty"`
+	Table      string               `json:"table,omitempty"`
+	EventTable laketbnamez.TableName `json:"event_table,omitempty"`
 }
 
 type SdkFuncs struct {
@@ -202,6 +205,24 @@ func (p *Parser) ParseInferFunc(ctx context.Context, fn inferfuncz.InferFunc) *S
 			Typ:      sdkfuncz.TypClientInfer,
 			EventApi: spec.EventApi,
 		},
+	}
+
+	if fnV2, ok := fn.(inferspeczv2.InferFunc); ok {
+		specV2 := fnV2.InferSpecV2()
+		if specV2.ModelId != "" {
+			ret.Spec.Id = specV2.ModelId
+			ret.Spec.CamelId = "sdkFunc" + camelz.P(specV2.ModelId).P()
+		}
+		if specV2.Version != "" {
+			ret.Spec.Version = specV2.Version
+		}
+		if specV2.EventTable.String() != "" {
+			ret.Spec.Table = specV2.EventTable.String()
+			ret.Spec.EventTable = specV2.EventTable
+			if ret.Spec.EventApi == "" {
+				ret.Spec.EventApi = "ingest-stream-" + specV2.EventTable.String()
+			}
+		}
 	}
 
 	xxx := typeastz.BasicTypes()

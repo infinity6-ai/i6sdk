@@ -5,6 +5,7 @@ import (
 
 	"github.com/infinity6-ai/gox/routez/apiz"
 	"github.com/infinity6-ai/gox/schemaz/schemaz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/inferspeczv2"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/dashfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/inferfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
@@ -42,6 +43,19 @@ func Sample(target any) any {
 			"input":      Sample(refs.Input),
 			"partitions": Sample(refs.Partitions),
 		})
+
+	case inferspeczv2.InferFunc:
+		refs := v.InferDataRefsV2()
+		if refs == nil {
+			return nil
+		}
+		res := map[string]any{
+			"partitions": Sample(refs.Partitions),
+		}
+		if refs.Params != nil {
+			res["params"] = Sample(refs.Params)
+		}
+		return filterNilMap(res)
 
 	case apiz.Api:
 		refs := v.ApiDataRefs()

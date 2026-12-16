@@ -49,18 +49,15 @@ In v2, each model emits a **single, unified telemetry record** directly into a d
   - Updated `sdkgo/infer/infer_telemetry.go` and `infer_options.go` with `EmitTableEvent` / `dispatchTelemetryV2`.
   - Implemented `TableStreamApi` with `ApiDataRefs()` in `sdkgo/internal/eventz` to dispatch directly through `c.Do(ctx, api)` using the standard client.
   - Verified tests in `sdkgo` and `i6cli`.
+- [x] **Spec Registry & Codegen Engine in `sdkspecz` & `forgez` (Step 3):**
+  - Added `FindInferFuncV2` and `InferFuncV2` to `sdkspecz`.
+  - Added support for `inferspeczv2.InferFunc` in `sdkspecz.Sample()`.
+  - Updated `forgesdkfunc.Parser.ParseInferFunc` to detect `inferspeczv2.InferFunc` and populate `ret.Spec.Table` and `ret.Spec.EventTable` with `specV2.EventTable`.
+  - Added unit test coverage in `sdkspecz` and `forgesdkfunc`.
 
 ---
 
 ## 3. Implementation Roadmap
-
-### Step 3: Spec Registry & Codegen Engine (`sdkspecz` & `forgez`)
-Update the SDK code generator and runtime function registry.
-1. **Registry (`sdkspecz`):**
-   - Support `inferspeczv2.InferFunc` in `sdkspecz/sample.go` and registry lookup helpers.
-2. **Forge Engine (`forgez`):**
-   - Update `forgesdkfunc/forgesdkfunc.go` to parse `inferspeczv2.InferFunc`, capturing `EventTable` instead of `EventApi`.
-   - Update `forgeinfer` templates to reference table-based stream endpoints.
 
 ### Step 4: Wire `i6cli` to v2 (End-to-End Verification)
 Wire the CLI to execute through the v2 pipeline while v1 is still in place to prove end-to-end functionality:
