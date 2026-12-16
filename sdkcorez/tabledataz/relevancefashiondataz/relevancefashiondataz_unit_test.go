@@ -13,6 +13,7 @@ import (
 var (
 	_ tabledataz.TableData = (*relevancefashiondataz.Catalog)(nil)
 	_ tabledataz.TableData = (*relevancefashiondataz.Event)(nil)
+	_ tabledataz.TableData = (*relevancefashiondataz.InferEventFbt)(nil)
 )
 
 func TestUnitEventSerialization(t *testing.T) {
@@ -846,4 +847,212 @@ func TestUnitEventValidation(t *testing.T) {
 			errMsg: "failed to validate click",
 		})
 	})
+}
+
+func TestUnitInferEventFbtSerialization(t *testing.T) {
+	jsonStr := `{
+		"id": "inf_evt_123",
+		"rec_id": "rec_001",
+		"dataset": "ds_fashion",
+		"store_id": "store_456",
+		"model_id": "relevance-fashion-fbt",
+		"model_version": "v1",
+		"partitions": {
+			"store_id": "store_456",
+			"version": "v1"
+		},
+		"params": {
+			"session_id": "sess_789",
+			"user_id": "usr_abc",
+			"skus": [{"sku_id": "target_sku_1"}],
+			"limit": 10
+		},
+		"pre_select": {
+			"rec_id": "rec_001",
+			"results": [
+				{
+					"rating": 0.98,
+					"skus": [{"sku_id": "cand_sku_1"}]
+				}
+			]
+		},
+		"post_select": {
+			"rec_id": "rec_001",
+			"results": [
+				{
+					"rating": 0.98,
+					"skus": [{"sku_id": "cand_sku_1"}]
+				}
+			],
+			"selected_sku_ids": ["cand_sku_1"],
+			"unavailable_sku_ids": ["cand_sku_2"]
+		},
+		"created_at": "2026-10-08T12:00:00Z",
+		"ingested_at": "2026-10-08T12:00:01Z"
+	}`
+
+	var got relevancefashiondataz.InferEventFbt
+	err := json.Unmarshal([]byte(jsonStr), &got)
+	require.NoError(t, err)
+
+	require.Equal(t, "inf_evt_123", got.ID)
+	require.Equal(t, "rec_001", got.RecId)
+	require.Equal(t, "ds_fashion", *got.Dataset)
+	require.Equal(t, "store_456", got.StoreId)
+	require.Equal(t, "relevance-fashion-fbt", got.ModelId)
+	require.Equal(t, "v1", got.ModelVersion)
+	require.NotNil(t, got.Partitions)
+	require.Equal(t, "store_456", got.Partitions.StoreId)
+	require.Equal(t, "v1", got.Partitions.Version)
+	require.NotNil(t, got.Params)
+	require.Equal(t, "sess_789", got.Params.SessionId)
+	require.Equal(t, "usr_abc", got.Params.UserId)
+	require.Len(t, got.Params.Skus, 1)
+	require.Equal(t, "target_sku_1", got.Params.Skus[0].SkuId)
+	require.Equal(t, 10, got.Params.Limit)
+	require.NotNil(t, got.PreSelect)
+	require.Equal(t, "rec_001", got.PreSelect.RecId)
+	require.Len(t, got.PreSelect.Results, 1)
+	require.Equal(t, 0.98, got.PreSelect.Results[0].Rating)
+	require.NotNil(t, got.PostSelect)
+	require.Equal(t, "rec_001", got.PostSelect.RecId)
+	require.Equal(t, []string{"cand_sku_1"}, got.PostSelect.SelectedSkuIds)
+	require.Equal(t, []string{"cand_sku_2"}, got.PostSelect.UnavailableSkuIds)
+
+	// Round-trip marshal
+	bytes, err := json.Marshal(got)
+	require.NoError(t, err)
+
+	var roundTrip relevancefashiondataz.InferEventFbt
+	err = json.Unmarshal(bytes, &roundTrip)
+	require.NoError(t, err)
+	roundTrip.CreatedAt = got.CreatedAt
+	require.Equal(t, got, roundTrip)
+}
+
+func TestUnitInferEventFbtSchema(t *testing.T) {
+	s := (&relevancefashiondataz.InferEventFbt{}).Schema()
+	require.NotNil(t, s)
+	require.NotNil(t, s.Object)
+
+	props := s.Object(true)
+	require.Contains(t, props, "id")
+	require.Contains(t, props, "rec_id")
+	require.Contains(t, props, "dataset")
+	require.Contains(t, props, "store_id")
+	require.Contains(t, props, "model_id")
+	require.Contains(t, props, "model_version")
+	require.Contains(t, props, "partitions")
+	require.Contains(t, props, "params")
+	require.Contains(t, props, "pre_select")
+	require.Contains(t, props, "post_select")
+	require.NotContains(t, props, "spec")
+	require.Contains(t, props, "created_at")
+	require.Contains(t, props, "ingested_at")
+}
+
+func TestUnitInferEventFbtValidation(t *testing.T) {
+	validEvent := func() relevancefashiondataz.InferEventFbt {
+		return relevancefashiondataz.InferEventFbt{
+			ID:           "evt_01",
+			RecId:        "rec_01",
+			StoreId:      "store_01",
+			ModelId:      "relevance-fashion-fbt",
+			ModelVersion: "v1",
+			Partitions: &relevancefashiondataz.InferEventFbtPartitions{
+				StoreId: "store_01",
+				Version: "v1",
+			},
+			Params: &relevancefashiondataz.InferEventFbtParams{
+				Skus: []*relevancefashiondataz.InferEventFbtSku{
+					{SkuId: "sku_target"},
+				},
+			},
+			PreSelect: &relevancefashiondataz.InferEventFbtPreSelect{
+				RecId: "rec_01",
+				Results: []*relevancefashiondataz.InferEventFbtResult{
+					{
+						Rating: 0.95,
+						Skus:   []*relevancefashiondataz.InferEventFbtSku{{SkuId: "sku_match"}},
+					},
+				},
+			},
+			PostSelect: &relevancefashiondataz.InferEventFbtPostSelect{
+				RecId:          "rec_01",
+				SelectedSkuIds: []string{"sku_match"},
+			},
+		}
+	}
+
+	t.Run("Valid event passes validation", func(t *testing.T) {
+		evt := validEvent()
+		require.NoError(t, evt.Validate())
+	})
+
+	t.Run("Missing ID fails validation", func(t *testing.T) {
+		evt := validEvent()
+		evt.ID = ""
+		err := evt.Validate()
+		require.Error(t, err)
+		require.Contains(t, err.Error(), "id is required")
+	})
+
+	t.Run("Missing RecId fails validation", func(t *testing.T) {
+		evt := validEvent()
+		evt.RecId = ""
+		err := evt.Validate()
+		require.Error(t, err)
+		require.Contains(t, err.Error(), "rec_id is required")
+	})
+
+	t.Run("Missing StoreId fails validation when not in partitions either", func(t *testing.T) {
+		evt := validEvent()
+		evt.StoreId = ""
+		evt.Partitions = nil
+		err := evt.Validate()
+		require.Error(t, err)
+		require.Contains(t, err.Error(), "store_id is required")
+	})
+
+	t.Run("StoreId inferred from Partitions if empty on top-level", func(t *testing.T) {
+		evt := validEvent()
+		evt.StoreId = ""
+		require.NoError(t, evt.Validate())
+	})
+
+	t.Run("Missing ModelId fails validation", func(t *testing.T) {
+		evt := validEvent()
+		evt.ModelId = ""
+		err := evt.Validate()
+		require.Error(t, err)
+		require.Contains(t, err.Error(), "model_id is required")
+	})
+
+	t.Run("Missing ModelVersion fails validation when not in partitions either", func(t *testing.T) {
+		evt := validEvent()
+		evt.ModelVersion = ""
+		evt.Partitions = nil
+		err := evt.Validate()
+		require.Error(t, err)
+		require.Contains(t, err.Error(), "model_version is required")
+	})
+
+	t.Run("ModelVersion inferred from Partitions if empty on top-level", func(t *testing.T) {
+		evt := validEvent()
+		evt.ModelVersion = ""
+		require.NoError(t, evt.Validate())
+	})
+}
+
+func TestUnitInferEventFbtTableDataMethods(t *testing.T) {
+	evt := &relevancefashiondataz.InferEventFbt{}
+	require.Equal(t, "relevance-fashion-infer-event-fbt", evt.Table().Get())
+
+	evt.SetIngestedAt("2026-12-16T17:00:00Z")
+	require.Equal(t, "2026-12-16T17:00:00Z", evt.IngestedAt)
+
+	require.Nil(t, evt.GetCreatedAt())
+	now := time.Now()
+	evt.CreatedAt = now
+	require.Equal(t, &now, evt.GetCreatedAt())
 }
