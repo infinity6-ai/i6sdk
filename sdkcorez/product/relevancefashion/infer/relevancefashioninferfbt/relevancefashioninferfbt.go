@@ -3,7 +3,9 @@ package relevancefashioninferfbt
 import (
 	"context"
 
+	"github.com/infinity6-ai/gox/schemaz/schemaz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/inferspeczv2"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/inferfuncz"
 )
 
@@ -95,6 +97,31 @@ func (d *Func) InferSpec() inferfuncz.InferSpec {
 		ModelId:  "relevance-fashion-fbt",
 		Version:  "v1",
 		EventApi: "ingest-stream-relevance-fashion-event",
+	}
+}
+
+func (d *Func) InferSpecV2() inferspeczv2.InferSpec {
+	return inferspeczv2.InferSpec{
+		ModelId:  "relevance-fashion-fbt",
+		Version:  "v1",
+		EventApi: "ingest-stream-relevance-fashion-event",
+	}
+}
+
+func (d *Func) InferDataRefsV2() *inferspeczv2.InferDataRefs {
+	v1 := d.InferDataRefs()
+	var params *schemaz.Schema
+	if v1 != nil && v1.Input != nil && v1.Input.Object != nil {
+		obj := v1.Input.Object(true) // Pass read=true since we just need schema structure
+		if p, ok := obj["params"]; ok {
+			params = p
+		}
+	}
+	return &inferspeczv2.InferDataRefs{
+		Partitions: v1.Partitions,
+		Params:     params,
+		PreSelect:  v1.PreSelect,
+		PostSelect: v1.PostSelect,
 	}
 }
 

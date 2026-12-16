@@ -5,6 +5,7 @@ import (
 
 	"github.com/infinity6-ai/gox/commonz/jsonz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/inferspeczv2"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/product/relevancefashion/infer/relevancefashioninferfbt"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/inferfuncz"
 	"github.com/stretchr/testify/require"
@@ -88,6 +89,21 @@ func TestUnitRelevanceFashionInferFbt(t *testing.T) {
 	t.Run("Implements InferFunc interface", func(t *testing.T) {
 		var inferFn inferfuncz.InferFunc = fn
 		require.NotNil(t, inferFn)
+	})
+
+	t.Run("Implements InferFunc V2 interface", func(t *testing.T) {
+		var inferFnV2 inferspeczv2.InferFunc = fn
+		require.NotNil(t, inferFnV2)
+		specV2 := inferFnV2.InferSpecV2()
+		require.Equal(t, "relevance-fashion-fbt", specV2.ModelId)
+		require.Equal(t, "v1", specV2.Version)
+		require.Equal(t, "ingest-stream-relevance-fashion-event", specV2.EventApi)
+		refsV2 := inferFnV2.InferDataRefsV2()
+		require.NotNil(t, refsV2)
+		require.NotNil(t, refsV2.Partitions)
+		require.NotNil(t, refsV2.Params)
+		require.NotNil(t, refsV2.PreSelect)
+		require.NotNil(t, refsV2.PostSelect)
 	})
 
 	t.Run("InferSpec matches expected values", func(t *testing.T) {
