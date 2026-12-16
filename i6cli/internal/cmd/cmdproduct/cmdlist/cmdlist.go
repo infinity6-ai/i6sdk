@@ -70,7 +70,7 @@ func New(ctx context.Context) *cobra.Command {
 					"id":          fn.Id,
 					"type":        fn.Type,
 					"version":     fn.Version,
-					"event_api":   fn.EventApi,
+					"event_table": fn.EventTable,
 					"description": fn.Summary,
 				})
 			}

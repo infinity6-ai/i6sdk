@@ -2,6 +2,7 @@ package sdkfuncz
 
 import (
 	"github.com/infinity6-ai/gox/schemaz/schemaz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/laketbnamez"
 )
 
 type Typ string
@@ -21,12 +22,12 @@ type DataRefs struct {
 }
 
 type Spec struct {
-	Id       string
-	Version  string
-	Desc     func() *schemaz.Desc
-	Typ      Typ
-	EventApi string
-	Table    string
+	Id         string
+	Version    string
+	Desc       func() *schemaz.Desc
+	Typ        Typ
+	EventTable laketbnamez.TableName
+	Table      string
 }
 
 type Func interface {

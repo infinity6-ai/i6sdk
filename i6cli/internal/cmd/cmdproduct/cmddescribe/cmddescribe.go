@@ -71,15 +71,15 @@ func NewDescribeCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 				{"Summary", summary},
 				{"Description", desc},
 			}
-			if fn.EventApi != "" {
-				rows = append(rows, []string{"Event API", fn.EventApi})
+			if fn.EventTable != "" {
+				rows = append(rows, []string{"Event Table", fn.EventTable})
 			}
 
 			jsonOut := map[string]any{
 				"id":          fn.Id,
 				"type":        fn.Type,
 				"version":     fn.Version,
-				"event_api":   fn.EventApi,
+				"event_table": fn.EventTable,
 				"summary":     summary,
 				"description": desc,
 			}

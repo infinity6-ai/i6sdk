@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/infinity6-ai/gox/commonz/stringz/camelz"
 	"github.com/infinity6-ai/gox/schemaz/schemamold"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/inferfuncz"
@@ -54,10 +53,7 @@ func writeDocstringJs(b *strings.Builder, fn *forgesdkfunc.SdkFunc, indentStr st
 // WriteCallBodyJs writes the ML inference recommendation pipeline execution logic in JavaScript/TypeScript.
 func WriteCallBodyJs(b *strings.Builder, fn *forgesdkfunc.SdkFunc, servicesVar, optsVar, indentStr string) {
 	modelName := strings.TrimPrefix(fn.Spec.Id, "product-")
-	eventApi := "none"
-	if fn.Spec.EventApi != "" {
-		eventApi = camelz.P(fn.Spec.EventApi).C()
-	}
+	eventTable := fn.Spec.EventTable.Optional().Or("")
 
 	modelLiteral := fmt.Sprintf("%q", modelName)
 	if fn.Spec.Id == "infer-run" {
@@ -75,9 +71,9 @@ func WriteCallBodyJs(b *strings.Builder, fn *forgesdkfunc.SdkFunc, servicesVar, 
 	writeln(b, "%sconst results = await infer.run({", indentStr)
 	writeln(b, "%s  dataset: req?.input?.dataset,", indentStr)
 	writeln(b, "%s  modelName: %s,", indentStr, modelLiteral)
-	writeln(b, "%s  params: req?.input?.params || req?.input,", indentStr)
+	writeln(b, "%s  params: req?.params || req?.input?.params || req?.input,", indentStr)
 	writeln(b, "%s  partitions: partitions,", indentStr)
-	writeln(b, "%s  eventApi: %q,", indentStr, eventApi)
+	writeln(b, "%s  eventTable: %q,", indentStr, eventTable)
 	writeln(b, "%s  serviceOptions: %s,", indentStr, optsVar)
 	writeln(b, "%s});", indentStr)
 
@@ -90,11 +86,11 @@ func WriteCallBodyJs(b *strings.Builder, fn *forgesdkfunc.SdkFunc, servicesVar, 
 	writeln(b, "%s  dataset: req?.input?.dataset,", indentStr)
 	writeln(b, "%s  modelName: %s,", indentStr, modelLiteral)
 	writeln(b, "%s  partitions: partitions,", indentStr)
-	writeln(b, "%s  params: req?.input?.params || req?.input,", indentStr)
+	writeln(b, "%s  params: req?.params || req?.input?.params || req?.input,", indentStr)
 	writeln(b, "%s  req: req,", indentStr)
 	writeln(b, "%s  results: results,", indentStr)
 	writeln(b, "%s  recId: results.rec_id,", indentStr)
-	writeln(b, "%s  eventApi: %q,", indentStr, eventApi)
+	writeln(b, "%s  eventTable: %q,", indentStr, eventTable)
 	writeln(b, "%s  selectResults: selectResults,", indentStr)
 	writeln(b, "%s  serviceOptions: %s,", indentStr, optsVar)
 	writeln(b, "%s});", indentStr)

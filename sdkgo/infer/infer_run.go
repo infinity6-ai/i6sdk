@@ -27,8 +27,6 @@ type QueryOptions struct {
 	SessionId string `json:"session_id,omitempty"`
 	// UserId is the active end-user identifier.
 	UserId string `json:"user_id,omitempty"`
-	// EventApi specifies an optional telemetry event API endpoint.
-	EventApi string `json:"event_api,omitempty"`
 	// EventTable specifies an optional dedicated lake table for telemetry ingestion.
 	EventTable laketbnamez.TableName `json:"event_table,omitempty"`
 	// Limit specifies the maximum number of recommendation candidates.
@@ -152,23 +150,6 @@ func (c *Client) Run(ctx context.Context, opts QueryOptions) (map[string]any, er
 				"created_at": time.Now().UTC().Format(time.RFC3339Nano),
 			}
 			err = c.eventSink.EmitTableEvent(ctx, opts.EventTable, telemetryRecord)
-			errorz.Check(err)
-		} else if opts.EventApi != "" && opts.EventApi != "none" {
-			evt := TelemetryEvent{
-				Dataset:    opts.Dataset,
-				Id:         uuid.NewString(),
-				CreatedAt:  time.Now().UTC().Format(time.RFC3339Nano),
-				Partitions: opts.Partitions,
-				Params:     opts.Params,
-				InferPreSelect: &TelemetryInfer{
-					Model: TelemetryModel{
-						Id:      opts.ModelName,
-						Version: predictVersion,
-					},
-					Payload: results,
-				},
-			}
-			err = c.eventSink.EmitPreSelect(ctx, opts.EventApi, evt)
 			errorz.Check(err)
 		}
 	}

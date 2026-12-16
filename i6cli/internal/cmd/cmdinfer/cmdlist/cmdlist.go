@@ -20,7 +20,7 @@ type ModelInfo struct {
 	ModelId     string `json:"model_id"`
 	Group       string `json:"group"`
 	Version     string `json:"version"`
-	EventApi    string `json:"event_api"`
+	EventTable  string `json:"event_table"`
 	Description string `json:"description"`
 }
 
@@ -34,10 +34,6 @@ func Models() []ModelInfo {
 			panic(fmt.Sprintf("cmdinfer: infer func %s has no group", spec.ModelId))
 		}
 		table := spec.EventTable.String()
-		eventApi := ""
-		if table != "" {
-			eventApi = "ingest-stream-" + table
-		}
 		summary := ""
 		if refs := fn.InferDataRefs(); refs != nil && refs.PostSelect != nil && refs.PostSelect.Desc != nil {
 			summary = refs.PostSelect.Desc.Summary
@@ -46,7 +42,7 @@ func Models() []ModelInfo {
 			ModelId:     spec.ModelId,
 			Group:       grp,
 			Version:     spec.Version,
-			EventApi:    eventApi,
+			EventTable:  table,
 			Description: summary,
 		})
 	}
@@ -75,12 +71,12 @@ func New(ctx context.Context) *cobra.Command {
 
 			catalog := Models()
 
-			headers := []string{"Model ID", "Group", "Version", "Event API", "Description"}
+			headers := []string{"Model ID", "Group", "Version", "Event Table", "Description"}
 			var rows [][]string
 			var quietIds []string
 
 			for _, m := range catalog {
-				rows = append(rows, []string{m.ModelId, m.Group, m.Version, m.EventApi, m.Description})
+				rows = append(rows, []string{m.ModelId, m.Group, m.Version, m.EventTable, m.Description})
 				quietIds = append(quietIds, m.ModelId)
 			}
 

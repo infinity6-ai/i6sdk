@@ -74,8 +74,8 @@ func RenderFuncInfoSection(fn *forgesdkfunc.SdkFunc, group string) string {
 	if fn.Spec.Typ != "" {
 		sb.WriteString(fmt.Sprintf("      <dt>Type</dt>\n      <dd><code>%s</code></dd>\n", html.EscapeString(string(fn.Spec.Typ))))
 	}
-	if fn.Spec.EventApi != "" {
-		sb.WriteString(fmt.Sprintf("      <dt>Event API</dt>\n      <dd><code>%s</code></dd>\n", html.EscapeString(fn.Spec.EventApi)))
+	if fn.Spec.EventTable.Optional().Or("") != "" {
+		sb.WriteString(fmt.Sprintf("      <dt>Event Table</dt>\n      <dd><code>%s</code></dd>\n", html.EscapeString(fn.Spec.EventTable.Optional().Or(""))))
 	}
 	if fn.Spec.Table != "" {
 		sb.WriteString(fmt.Sprintf("      <dt>Table</dt>\n      <dd><code>%s</code></dd>\n", html.EscapeString(fn.Spec.Table)))
@@ -246,8 +246,8 @@ func RenderPage(ctx context.Context, templateStr string, fn *forgesdkfunc.SdkFun
 				return fn.Spec.Version, true, nil
 			case "func_type":
 				return string(fn.Spec.Typ), true, nil
-			case "event_api":
-				return fn.Spec.EventApi, true, nil
+			case "event_table":
+				return fn.Spec.EventTable.Optional().Or(""), true, nil
 			case "table":
 				return fn.Spec.Table, true, nil
 			case "summary":

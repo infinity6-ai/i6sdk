@@ -5,8 +5,7 @@ import (
 	"testing"
 
 	"github.com/infinity6-ai/gox/routez/apiz"
-	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapistreamevent"
-	"github.com/infinity6-ai/i6sdk/sdkgo/infer"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/laketbnamez"
 	"github.com/infinity6-ai/i6sdk/sdkgo/internal/eventz"
 	"github.com/stretchr/testify/require"
 )
@@ -24,76 +23,34 @@ func (m *mockDoer) Do(_ context.Context, api apiz.Api) (int, error) {
 }
 
 func TestUnitEventzEmitter(t *testing.T) {
-	t.Run("EmitPreSelect sends pre-select event to target API", func(t *testing.T) {
+	t.Run("EmitTableEvent sends table event to TableStreamApi", func(t *testing.T) {
 		doer := &mockDoer{}
 		emitter := eventz.NewEmitter(doer)
 
-		err := emitter.EmitPreSelect(t.Context(), "ingest-stream-relevance-fashion-event", infer.TelemetryEvent{
-			Dataset:    "fashion-test",
-			Id:         "ev_test_1",
-			CreatedAt:  "2026-12-14T12:00:00Z",
-			Partitions: map[string]string{"store_id": "store_123"},
-			InferPreSelect: &infer.TelemetryInfer{
-				Model: infer.TelemetryModel{
-					Id:      "model-test",
-					Version: "v1",
-				},
-			},
+		targetTable := laketbnamez.MustParse("relevance-fashion-infer-event-fbt")
+		err := emitter.EmitTableEvent(t.Context(), targetTable, map[string]any{
+			"id":       "evt_1",
+			"dataset":  "fashion-test",
+			"store_id": "store_123",
 		})
 		require.NoError(t, err)
 		require.True(t, doer.called)
 		require.NotNil(t, doer.api)
-		require.Equal(t, "ingest-stream-relevance-fashion-event", doer.api.ApiSpec().Id)
 
-		streamApi, ok := doer.api.(*ingestzapistreamevent.Api)
+		streamApi, ok := doer.api.(*eventz.TableStreamApi)
 		require.True(t, ok)
+		require.Equal(t, "relevance-fashion-infer-event-fbt", streamApi.TableName)
 		require.NotNil(t, streamApi.Req)
-		require.NotNil(t, streamApi.Req.Payload)
+		require.Equal(t, "fashion-test", streamApi.Req.Params.Dataset)
 		require.Len(t, streamApi.Req.Payload.Data, 1)
-		require.NotNil(t, streamApi.Req.Payload.Data[0].StoreId)
-		require.Equal(t, "store_123", *streamApi.Req.Payload.Data[0].StoreId)
 	})
 
-	t.Run("EmitPostSelect sends post-select event to target API", func(t *testing.T) {
+	t.Run("No-op when eventTable is empty", func(t *testing.T) {
 		doer := &mockDoer{}
 		emitter := eventz.NewEmitter(doer)
 
-		err := emitter.EmitPostSelect(t.Context(), "ingest-stream-relevance-fashion-event", infer.TelemetryEvent{
-			Dataset:   "fashion-test",
-			Id:        "ev_test_2",
-			CreatedAt: "2026-12-14T12:00:00Z",
-			InferPostSelect: &infer.TelemetryInfer{
-				Model: infer.TelemetryModel{
-					Id:      "model-test",
-					Version: "v1",
-				},
-			},
-		})
+		err := emitter.EmitTableEvent(t.Context(), laketbnamez.TableName{}, map[string]any{"id": "evt_1"})
 		require.NoError(t, err)
-		require.True(t, doer.called)
-		require.NotNil(t, doer.api)
-	})
-
-	t.Run("No-op when eventApi is empty or none", func(t *testing.T) {
-		doer := &mockDoer{}
-		emitter := eventz.NewEmitter(doer)
-
-		err := emitter.EmitPreSelect(t.Context(), "", infer.TelemetryEvent{})
-		require.NoError(t, err)
-		require.False(t, doer.called)
-
-		err = emitter.EmitPostSelect(t.Context(), "none", infer.TelemetryEvent{})
-		require.NoError(t, err)
-		require.False(t, doer.called)
-	})
-
-	t.Run("Returns error when eventApi is unrecognized", func(t *testing.T) {
-		doer := &mockDoer{}
-		emitter := eventz.NewEmitter(doer)
-
-		err := emitter.EmitPreSelect(t.Context(), "unknown-api-id", infer.TelemetryEvent{})
-		require.Error(t, err)
-		require.Contains(t, err.Error(), "unrecognized inference telemetry event api")
 		require.False(t, doer.called)
 	})
 }

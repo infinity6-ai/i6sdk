@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"testing"
 
+	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/laketbnamez"
 	"github.com/infinity6-ai/i6sdk/sdkgo/infer"
 	"github.com/stretchr/testify/require"
 )
@@ -45,32 +46,22 @@ func TestUnitInferOptionsAdapters(t *testing.T) {
 		require.True(t, called)
 	})
 
-	t.Run("EventSinkFunc adapts callbacks with TelemetryEvent", func(t *testing.T) {
-		preCalled := false
-		postCalled := false
+	t.Run("EventSinkFunc adapts callbacks with TableEvent", func(t *testing.T) {
+		tableCalled := false
+		targetTable := laketbnamez.MustParse("test-table")
 
 		sink := infer.EventSinkFunc{
-			OnPreSelect: func(ctx context.Context, eventApi string, evt infer.TelemetryEvent) error {
-				preCalled = true
-				require.Equal(t, "api_pre", eventApi)
-				require.Equal(t, "evt_1", evt.Id)
-				return nil
-			},
-			OnPostSelect: func(ctx context.Context, eventApi string, evt infer.TelemetryEvent) error {
-				postCalled = true
-				require.Equal(t, "api_post", eventApi)
-				require.Equal(t, "evt_1", evt.Id)
+			OnTableEvent: func(ctx context.Context, eventTable laketbnamez.TableName, evt any) error {
+				tableCalled = true
+				require.Equal(t, targetTable, eventTable)
+				require.NotNil(t, evt)
 				return nil
 			},
 		}
 
-		err := sink.EmitPreSelect(ctx, "api_pre", infer.TelemetryEvent{Id: "evt_1"})
+		err := sink.EmitTableEvent(ctx, targetTable, map[string]any{"id": "evt_1"})
 		require.NoError(t, err)
-		require.True(t, preCalled)
-
-		err = sink.EmitPostSelect(ctx, "api_post", infer.TelemetryEvent{Id: "evt_1"})
-		require.NoError(t, err)
-		require.True(t, postCalled)
+		require.True(t, tableCalled)
 	})
 }
 

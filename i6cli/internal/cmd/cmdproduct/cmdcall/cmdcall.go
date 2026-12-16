@@ -62,7 +62,7 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 		partitionsFlags    []string
 		partitionsJsonFlag string
 		inputFlag          string
-		paramsFlag         string
+		paramsJsonFlag     string
 		reqJsonFlag        string
 	)
 
@@ -79,8 +79,8 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if reqJsonFlag != "" {
-				if inputFlag != "" || paramsFlag != "" || len(partitionsFlags) > 0 || partitionsJsonFlag != "" {
-					return exitcode.Wrap(exitcode.Usage, fmt.Errorf("--req-json is mutually exclusive with --input, --params, --partitions, and --partitions-json"))
+				if inputFlag != "" || paramsJsonFlag != "" || len(partitionsFlags) > 0 || partitionsJsonFlag != "" {
+					return exitcode.Wrap(exitcode.Usage, fmt.Errorf("--req-json is mutually exclusive with --input, --params-json, --partitions, and --partitions-json"))
 				}
 			}
 
@@ -126,8 +126,8 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 			var paramsData any
 
 			if reqJsonFlag != "" {
-				if inputFlag != "" || paramsFlag != "" || len(partitionsFlags) > 0 || partitionsJsonFlag != "" {
-					return exitcode.Wrap(exitcode.Usage, fmt.Errorf("--req-json is mutually exclusive with --input, --params, --partitions, and --partitions-json"))
+				if inputFlag != "" || paramsJsonFlag != "" || len(partitionsFlags) > 0 || partitionsJsonFlag != "" {
+					return exitcode.Wrap(exitcode.Usage, fmt.Errorf("--req-json is mutually exclusive with --input, --params-json, --partitions, and --partitions-json"))
 				}
 				reqMap, err := readJsonOrFile(reqJsonFlag)
 				if err != nil {
@@ -178,8 +178,8 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 					}
 				}
 
-				if paramsFlag != "" {
-					raw := paramsFlag
+				if paramsJsonFlag != "" {
+					raw := paramsJsonFlag
 					if strings.HasPrefix(raw, "@") {
 						content, err := os.ReadFile(strings.TrimPrefix(raw, "@"))
 						if err != nil {
@@ -306,7 +306,7 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 	cmd.Flags().StringArrayVar(&partitionsFlags, "partitions", nil, "Partition 'k=v&x=y' pairs (repeatable, or I6_CLI_PARTITIONS)")
 	cmd.Flags().StringVar(&partitionsJsonFlag, "partitions-json", "", "Partition key-values as JSON string or @filepath")
 	cmd.Flags().StringVar(&inputFlag, "input", "", "Function input JSON string or @filepath")
-	cmd.Flags().StringVar(&paramsFlag, "params", "", "Function params JSON string or @filepath")
+	cmd.Flags().StringVar(&paramsJsonFlag, "params-json", "", "Function params JSON string or @filepath")
 	cmd.Flags().StringVar(&reqJsonFlag, "req-json", "", "Complete composite request JSON string, @filepath, or @- for stdin")
 
 	return cmd

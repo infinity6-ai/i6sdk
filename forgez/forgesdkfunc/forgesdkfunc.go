@@ -43,7 +43,6 @@ type SdkFuncSpec struct {
 	Desc       *schemaz.Desc        `json:"desc,omitempty"`
 	Typ        sdkfuncz.Typ         `json:"typ,omitempty"`
 	FuncName   string               `json:"func_name,omitempty"`
-	EventApi   string               `json:"event_api,omitempty"`
 	Table      string               `json:"table,omitempty"`
 	EventTable laketbnamez.TableName `json:"event_table,omitempty"`
 }
@@ -79,12 +78,12 @@ func (p *Parser) ParseSdkFunc(ctx context.Context, fn sdkfuncz.Func) *SdkFunc {
 	parseSpec := func() SdkFuncSpec {
 		s := fn.SdkFuncSpec()
 		ret := SdkFuncSpec{
-			Id:       s.Id,
-			CamelId:  funcId,
-			Version:  s.Version,
-			Typ:      s.Typ,
-			EventApi: s.EventApi,
-			Table:    s.Table,
+			Id:         s.Id,
+			CamelId:    funcId,
+			Version:    s.Version,
+			Typ:        s.Typ,
+			EventTable: s.EventTable,
+			Table:      s.Table,
 		}
 		if s.Desc != nil {
 			ret.Desc = s.Desc()
@@ -198,10 +197,6 @@ func (p *Parser) ParseInferFunc(ctx context.Context, fn inferfuncz.InferFunc) *S
 	}
 
 	eventTable := spec.EventTable.String()
-	eventApi := ""
-	if eventTable != "" {
-		eventApi = "ingest-stream-" + eventTable
-	}
 
 	ret := &SdkFunc{
 		Spec: SdkFuncSpec{
@@ -209,7 +204,6 @@ func (p *Parser) ParseInferFunc(ctx context.Context, fn inferfuncz.InferFunc) *S
 			CamelId:    funcId,
 			Version:    spec.Version,
 			Typ:        sdkfuncz.TypClientInfer,
-			EventApi:   eventApi,
 			Table:      eventTable,
 			EventTable: spec.EventTable,
 		},

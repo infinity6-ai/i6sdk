@@ -15,6 +15,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapidatasetlist"
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapiauthme"
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapiauthrefresh"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/laketbnamez"
 	"github.com/infinity6-ai/i6sdk/sdkgo/client"
 	"github.com/infinity6-ai/i6sdk/sdkgo/config"
 	"github.com/infinity6-ai/i6sdk/sdkgo/infer"
@@ -291,7 +292,7 @@ func TestUnitClientInferIntegration(t *testing.T) {
 
 		sinkCalled := false
 		sink := infer.EventSinkFunc{
-			OnPreSelect: func(_ context.Context, _ string, _ infer.TelemetryEvent) error {
+			OnTableEvent: func(_ context.Context, _ laketbnamez.TableName, _ any) error {
 				sinkCalled = true
 				return nil
 			},

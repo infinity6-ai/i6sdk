@@ -33,55 +33,14 @@ func (f PredictorFunc) Predict(ctx context.Context, dataset, modelId, version st
 	return f(ctx, dataset, modelId, version, partitions, inputs)
 }
 
-// TelemetryModel identifies the model specification in a telemetry event.
-type TelemetryModel struct {
-	Id      string `json:"id"`
-	Version string `json:"version"`
-}
-
-// TelemetryInfer wraps the model identity and the concrete inference payload.
-type TelemetryInfer struct {
-	Model   TelemetryModel `json:"model"`
-	Payload any            `json:"payload"`
-}
-
-// TelemetryEvent represents the typed event item envelope sent to lake streaming ingestion.
-type TelemetryEvent struct {
-	Dataset         string            `json:"-"`
-	Id              string            `json:"id"`
-	CreatedAt       string            `json:"created_at"`
-	Partitions      map[string]string `json:"partitions,omitempty"`
-	Params          any               `json:"params,omitempty"`
-	InferPreSelect  *TelemetryInfer   `json:"infer_pre_select,omitempty"`
-	InferPostSelect *TelemetryInfer   `json:"infer_post_select,omitempty"`
-}
-
-// EventSink abstracts domain-specific telemetry event dispatching.
+// EventSink abstracts domain-specific telemetry event dispatching to dedicated lake tables.
 type EventSink interface {
-	EmitPreSelect(ctx context.Context, eventApi string, evt TelemetryEvent) error
-	EmitPostSelect(ctx context.Context, eventApi string, evt TelemetryEvent) error
 	EmitTableEvent(ctx context.Context, eventTable laketbnamez.TableName, evt any) error
 }
 
 // EventSinkFunc provides a convenient mock or inline EventSink adapter.
 type EventSinkFunc struct {
-	OnPreSelect  func(ctx context.Context, eventApi string, evt TelemetryEvent) error
-	OnPostSelect func(ctx context.Context, eventApi string, evt TelemetryEvent) error
 	OnTableEvent func(ctx context.Context, eventTable laketbnamez.TableName, evt any) error
-}
-
-func (s EventSinkFunc) EmitPreSelect(ctx context.Context, eventApi string, evt TelemetryEvent) error {
-	if s.OnPreSelect != nil {
-		return s.OnPreSelect(ctx, eventApi, evt)
-	}
-	return nil
-}
-
-func (s EventSinkFunc) EmitPostSelect(ctx context.Context, eventApi string, evt TelemetryEvent) error {
-	if s.OnPostSelect != nil {
-		return s.OnPostSelect(ctx, eventApi, evt)
-	}
-	return nil
 }
 
 func (s EventSinkFunc) EmitTableEvent(ctx context.Context, eventTable laketbnamez.TableName, evt any) error {

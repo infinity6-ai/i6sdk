@@ -22,15 +22,15 @@ const (
 
 // CliFunc provides a normalized catalog descriptor for SDK workflow functions.
 type CliFunc struct {
-	Id       string
-	Group    string
-	Type     string // "client_query", "client_infer", "client_auth", etc.
-	Version  string
-	EventApi string
-	Table    string
-	Summary  string
-	Kind     FuncKind
-	Raw      any
+	Id         string
+	Group      string
+	Type       string // "client_query", "client_infer", "client_auth", etc.
+	Version    string
+	EventTable string
+	Table      string
+	Summary    string
+	Kind       FuncKind
+	Raw        any
 }
 
 // NewInstance allocates and returns a clean, zeroed pointer to the concrete function struct.
@@ -110,24 +110,20 @@ func All() []*CliFunc {
 			panic(fmt.Sprintf("clifuncs: infer func %s has empty group", spec.ModelId))
 		}
 		table := spec.EventTable.String()
-		eventApi := ""
-		if table != "" {
-			eventApi = "ingest-stream-" + table
-		}
 		summary := ""
 		if refs := fn.InferDataRefs(); refs != nil && refs.PostSelect != nil && refs.PostSelect.Desc != nil {
 			summary = refs.PostSelect.Desc.Summary
 		}
 		cf := &CliFunc{
-			Id:       spec.ModelId,
-			Group:    grp,
-			Type:     string(sdkfuncz.TypClientInfer),
-			Version:  spec.Version,
-			EventApi: eventApi,
-			Table:    table,
-			Summary:  summary,
-			Kind:     KindInfer,
-			Raw:      fn,
+			Id:         spec.ModelId,
+			Group:      grp,
+			Type:       string(sdkfuncz.TypClientInfer),
+			Version:    spec.Version,
+			EventTable: table,
+			Table:      table,
+			Summary:    summary,
+			Kind:       KindInfer,
+			Raw:        fn,
 		}
 		res = append(res, cf)
 	}

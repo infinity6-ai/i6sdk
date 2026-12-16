@@ -34,7 +34,7 @@ func New(ctx context.Context) *cobra.Command {
 		paramsFlag         string
 		userIdFlag         string
 		sessionIdFlag      string
-		eventApiFlag       string
+		eventTableFlag     string
 		limitFlag          int
 	)
 
@@ -119,12 +119,10 @@ func New(ctx context.Context) *cobra.Command {
 			}
 
 			var eventTable laketbnamez.TableName
-			if fn, ok := sdkspecz.FindInferFunc(modelName); ok {
+			if eventTableFlag != "" {
+				eventTable = laketbnamez.MustParse(eventTableFlag)
+			} else if fn, ok := sdkspecz.FindInferFunc(modelName); ok {
 				eventTable = fn.InferSpec().EventTable
-			}
-			eventApi := eventApiFlag
-			if eventApi == "" && eventTable.Optional().Or("") == "" {
-				eventApi = "none"
 			}
 
 			opts := infer.QueryOptions{
@@ -134,7 +132,6 @@ func New(ctx context.Context) *cobra.Command {
 				Params:     queryParams,
 				UserId:     userId,
 				SessionId:  sessionId,
-				EventApi:   eventApi,
 				EventTable: eventTable,
 				Limit:      limitFlag,
 			}
@@ -167,10 +164,10 @@ func New(ctx context.Context) *cobra.Command {
 	cmd.Flags().StringVar(&partitionsJsonFlag, "partitions-json", "", "Partition key-values as JSON string or @filepath")
 	cmd.Flags().StringVar(&versionFlag, "version", "", "Model version (or specify in --partitions version=<ver>)")
 	cmd.Flags().StringVar(&skusFlag, "skus", "", "Comma-separated list of SKU IDs for candidate generation")
-	cmd.Flags().StringVar(&paramsFlag, "params", "", "Custom inference parameters JSON or @filepath")
+	cmd.Flags().StringVar(&paramsFlag, "params-json", "", "Custom inference parameters JSON or @filepath")
 	cmd.Flags().StringVar(&userIdFlag, "user-id", "", "User identifier for attribution tracking")
 	cmd.Flags().StringVar(&sessionIdFlag, "session-id", "", "Session identifier for attribution tracking")
-	cmd.Flags().StringVar(&eventApiFlag, "event-api", "", "Event API for telemetry tracking (e.g. IngestStreamRelevanceFashionEvent or none)")
+	cmd.Flags().StringVar(&eventTableFlag, "event-table", "", "Target lake table for telemetry ingestion")
 	cmd.Flags().IntVar(&limitFlag, "limit", 10, "Maximum number of recommendations to return")
 
 	return cmd

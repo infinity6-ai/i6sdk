@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/infinity6-ai/gox/commonz/stringz/camelz"
 	"github.com/infinity6-ai/gox/schemaz/schemamold"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/inferfuncz"
@@ -61,10 +60,7 @@ func writeDocstringPy(b *strings.Builder, fn *forgesdkfunc.SdkFunc, indentStr st
 // WriteCallBodyPy writes the ML inference recommendation pipeline execution logic in Python.
 func WriteCallBodyPy(b *strings.Builder, fn *forgesdkfunc.SdkFunc, servicesVar, optsVar, indentStr string) {
 	modelName := strings.TrimPrefix(fn.Spec.Id, "product-")
-	eventApi := "none"
-	if fn.Spec.EventApi != "" {
-		eventApi = toSnakeCase(camelz.P(fn.Spec.EventApi).P())
-	}
+	eventTable := fn.Spec.EventTable.Optional().Or("")
 
 	writeln(b, "%sinfer = %s._infer()", indentStr, servicesVar)
 	writeln(b, "%sreq = req or {}", indentStr)
@@ -80,9 +76,9 @@ func WriteCallBodyPy(b *strings.Builder, fn *forgesdkfunc.SdkFunc, servicesVar, 
 	writeln(b, "%sresults = infer.run({", indentStr)
 	writeln(b, "%s    \"dataset\": req_input.get(\"dataset\"),", indentStr)
 	writeln(b, "%s    \"model_name\": %s,", indentStr, modelLiteral)
-	writeln(b, "%s    \"params\": req_input.get(\"params\", req_input),", indentStr)
+	writeln(b, "%s    \"params\": req.get(\"params\") or req_input.get(\"params\", req_input),", indentStr)
 	writeln(b, "%s    \"partitions\": partitions,", indentStr)
-	writeln(b, "%s    \"event_api\": %q,", indentStr, eventApi)
+	writeln(b, "%s    \"event_table\": %q,", indentStr, eventTable)
 	writeln(b, "%s    \"service_options\": %s,", indentStr, optsVar)
 	writeln(b, "%s})", indentStr)
 
@@ -95,11 +91,11 @@ func WriteCallBodyPy(b *strings.Builder, fn *forgesdkfunc.SdkFunc, servicesVar, 
 	writeln(b, "%s    \"dataset\": req_input.get(\"dataset\"),", indentStr)
 	writeln(b, "%s    \"model_name\": %s,", indentStr, modelLiteral)
 	writeln(b, "%s    \"partitions\": partitions,", indentStr)
-	writeln(b, "%s    \"params\": req_input.get(\"params\", req_input),", indentStr)
+	writeln(b, "%s    \"params\": req.get(\"params\") or req_input.get(\"params\", req_input),", indentStr)
 	writeln(b, "%s    \"req\": req,", indentStr)
 	writeln(b, "%s    \"results\": results,", indentStr)
 	writeln(b, "%s    \"rec_id\": results.get(\"rec_id\") if isinstance(results, dict) else getattr(results, \"rec_id\", None),", indentStr)
-	writeln(b, "%s    \"event_api\": %q,", indentStr, eventApi)
+	writeln(b, "%s    \"event_table\": %q,", indentStr, eventTable)
 	writeln(b, "%s    \"select_results\": select_results,", indentStr)
 	writeln(b, "%s    \"service_options\": %s,", indentStr, optsVar)
 	writeln(b, "%s})", indentStr)

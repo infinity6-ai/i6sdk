@@ -378,7 +378,7 @@ func TestUnitFuncsCall(t *testing.T) {
 			"relevance-fashion-fbt",
 			"--profile", profile,
 			"--partitions", "store_id=1",
-			"--params", `{"skus": [{"sku_id": "target-1"}]}`,
+			"--params-json", `{"skus": [{"sku_id": "target-1"}]}`,
 			"--format", "json",
 		})
 
