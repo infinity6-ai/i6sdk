@@ -64,9 +64,9 @@ func (u *InferEventFbtPartitions) Validate() error {
 // InferEventFbtParams models recommendation request parameters for FBT inference.
 type InferEventFbtParams struct {
 	// SessionId is the user browsing session identifier.
-	SessionId string `json:"session_id,omitempty" bigquery:"session_id,nullable"`
+	SessionId *string `json:"session_id,omitempty" bigquery:"session_id,nullable"`
 	// UserId is the user identifier.
-	UserId string `json:"user_id,omitempty" bigquery:"user_id,nullable"`
+	UserId *string `json:"user_id,omitempty" bigquery:"user_id,nullable"`
 	// Skus is the list of target SKUs to find matches for.
 	Skus []*InferEventFbtSku `json:"skus,omitempty" bigquery:"skus,nullable"`
 	// Limit is the optional maximum number of candidates.
