@@ -28,7 +28,7 @@ In v2, each model emits a **single, unified telemetry record** directly into a d
 
 ---
 
-## 2. Status & Completed Work (Phase 0)
+## 2. Status & Completed Work (Phase 0 & Step 1)
 
 - [x] **v2 Contract Definitions (`sdkcorez/inferspeczv2`):**
   - `InferSpec`: `{ ModelId string, Version string, EventTable laketbnamez.TableName }`
@@ -37,21 +37,17 @@ In v2, each model emits a **single, unified telemetry record** directly into a d
 - [x] **Dedicated Lake Table (`sdkcorez/tabledataz/relevancefashiondataz`):**
   - Implemented `InferEventFbt` in `relevancefashiondataz_infereventfbt.go` conforming to `tabledataz.TableData`.
   - Added unit tests and verified code-generated schemas via `schemagen`.
-- [x] **Model Compatibility:**
-  - Implemented dual v1 and v2 support on `relevancefashioninferfbt.Func`.
 - [x] **Ingestion Service Integration (`i6ingestz`):**
   - Verified `ingestzstreamentityservice.New[*relevancefashiondataz.InferEventFbt]()` binds `POST /api/ingest/dataset/{dataset}/stream/relevance-fashion-infer-event-fbt` and publishes to Pub/Sub with matching table attribute.
+- [x] **`schemagen` Automation for `InferDataRefsV2` (Step 1):**
+  - Updated `sdkcorez/schemagen/schema_slots.go` with intermediate pointer chaining for nested `Req.Input.Params` or direct `Req.Params`.
+  - Automatically generates `InferDataRefsV2() *inferspeczv2.InferDataRefs` in `.donotedit.go` files.
+  - Models explicitly specify `InferSpecV2()` with `EventTable` (no need to auto-generate `InferSpecV2` since legacy v1 `InferSpec` will be deprecated and removed).
+  - Cleaned up model boilerplate in `relevancefashioninferfbt`.
 
 ---
 
 ## 3. Implementation Roadmap
-
-### Step 1: `schemagen` Automation
-Automate v2 schema and spec generation so developers do not need to implement boilerplate manually.
-* Update `sdkcorez/schemagen/schema_func.go` to generate:
-  - `InferDataRefsV2() *inferspeczv2.InferDataRefs`: Automatically extract `Partitions`, `Params` (from `Req.Input.Params` or `Req.Params`), `PreSelect`, and `PostSelect`.
-  - `InferSpecV2() inferspeczv2.InferSpec`: Automatically generate the spec containing `EventTable` derived from conventions or struct tags.
-* Ensure unit tests verify generated `.donotedit.go` files for v2.
 
 ### Step 2: Client Telemetry & Execution Pipeline (`sdkgo`)
 Update the Go SDK runtime to adopt the v2 single-event stream pipeline.
@@ -62,7 +58,7 @@ Update the Go SDK runtime to adopt the v2 single-event stream pipeline.
    - Extend `infer.Client.Execute` to accept `inferspeczv2.InferFunc`.
    - Streamline input parameter extraction from `refs.Params` directly (eliminating legacy `refs.Input` unwrapping).
    - Package and dispatch the single unified `InferEvent*` record on execution completion.
-   - Maintain backwards compatibility for legacy v1 `inferfuncz.InferFunc`.
+   - Maintain backwards compatibility during transition for legacy v1 `inferfuncz.InferFunc`.
 
 ### Step 3: Spec Registry & Codegen Engine (`sdkspecz` & `forgez`)
 Update the SDK code generator and runtime function registry.
@@ -70,10 +66,24 @@ Update the SDK code generator and runtime function registry.
    - Support `inferspeczv2.InferFunc` in `sdkspecz/sample.go` and registry lookup helpers.
 2. **Forge Engine (`forgez`):**
    - Update `forgesdkfunc/forgesdkfunc.go` to parse `inferspeczv2.InferFunc`, capturing `EventTable` instead of `EventApi`.
-   - Update `forgeinfer` templates to reference table-based stream endpoints for multi-language SDKs.
+   - Update `forgeinfer` templates to reference table-based stream endpoints.
 
-### Step 4: Python & Web SDKs (`sdkpy` & `sdkweb`) *(Final Step)*
-Bring the Python and JavaScript/TypeScript SDKs to full v2 parity.
+### Step 4: Cleanup v1, Promote v2 to Standard, and Fix `i6cli` *(Before Python & Web)*
+Perform the unified transition cleanup across the Go core and CLI before updating secondary languages:
+1. **Clean up legacy v1 artifacts:**
+   - Remove legacy polymorphic telemetry payloads (`InferPreSelectPayload`, `InferPostSelectPayload` from `Event`).
+   - Remove legacy 5-node `InferDataRefs` with `Input`.
+2. **Promote v2 to standard:**
+   - Promote `inferspeczv2` back to `inferfuncz`.
+   - Rename `InferSpecV2()` -> `InferSpec()` (with `EventTable`).
+   - Rename `InferDataRefsV2()` -> `InferDataRefs()` (with `{Partitions, Params, PreSelect, PostSelect}`).
+   - Update `schemagen` to generate standard `InferDataRefs()`.
+3. **Fix `i6cli`:**
+   - Update `i6cli` infer execution commands (`infer run`), flags, and output formatters to use the unified table-stream contracts.
+   - Run end-to-end CLI tests.
+
+### Step 5: Python & Web SDKs (`sdkpy` & `sdkweb`) *(Final Step)*
+Bring the Python and JavaScript/TypeScript SDKs to full parity using the clean, unified contracts.
 1. **Python SDK (`sdkpy`):**
    - Update `sdkpy/src/i6sdkpy/internal/eventz.py` to support single-event streaming via `event_table`.
    - Update `sdkpy/src/i6sdkpy/infer/infer.py` to assemble and emit the unified telemetry record.

@@ -27,10 +27,12 @@ func generateFuncDataRefs(pkgName string, funcStruct *ast.StructType, info *type
 	reqField := findFieldInStruct(funcStruct, "Req")
 	respField := findFieldInStruct(funcStruct, "Resp")
 
-	var inputStruct, partStruct *ast.StructType
-	var inputTypeName, partTypeName string
+	var inputStruct, partStruct, paramsStruct *ast.StructType
+	var inputTypeName, partTypeName, paramsTypeName, paramsAccessor string
 	var reqIsPtr bool
-	var inputIsPtr, partIsPtr bool
+	var inputIsPtr, partIsPtr, paramsIsPtr bool
+	var interAccessor, interTypeName string
+	var interIsPtr bool
 
 	if reqField != nil {
 		reqTypeName, isPtr := resolveTypeName(reqField.Type)
@@ -43,6 +45,20 @@ func generateFuncDataRefs(pkgName string, funcStruct *ast.StructType, info *type
 			if f := findFieldInStruct(reqSt, "Partitions"); f != nil {
 				partTypeName, partIsPtr = resolveTypeName(f.Type)
 				partStruct = info.structs[partTypeName]
+			}
+			if f := findFieldInStruct(reqSt, "Params"); f != nil {
+				paramsTypeName, paramsIsPtr = resolveTypeName(f.Type)
+				paramsStruct = info.structs[paramsTypeName]
+				paramsAccessor = "d.Req.Params"
+			} else if inputStruct != nil {
+				if f := findFieldInStruct(inputStruct, "Params"); f != nil {
+					paramsTypeName, paramsIsPtr = resolveTypeName(f.Type)
+					paramsStruct = info.structs[paramsTypeName]
+					paramsAccessor = "d.Req.Input.Params"
+					interAccessor = "d.Req.Input"
+					interTypeName = inputTypeName
+					interIsPtr = inputIsPtr
+				}
 			}
 		}
 	}
@@ -80,7 +96,7 @@ func generateFuncDataRefs(pkgName string, funcStruct *ast.StructType, info *type
 	normalizedDir := filepath.ToSlash(info.dir)
 	isSdkFunc := info.embeddedFuncTyp == "sdkfunc" || info.hasSdkFuncRoute || info.hasSdkFuncSpec
 	isDash := !isSdkFunc && (info.embeddedFuncTyp == "dash" || info.hasDashRoute || info.hasDashSpec || strings.Contains(normalizedDir, "/dash/") || strings.HasSuffix(normalizedDir, "/dash"))
-	isInfer := !isSdkFunc && (info.embeddedFuncTyp == "infer" || info.hasInferRoute || info.hasInferSpec || strings.Contains(normalizedDir, "/infer/") || strings.HasSuffix(normalizedDir, "/infer"))
+	isInfer := !isSdkFunc && (info.embeddedFuncTyp == "infer" || info.hasInferRoute || info.hasInferSpec || info.hasInferRouteV2 || info.hasInferSpecV2 || strings.Contains(normalizedDir, "/infer/") || strings.HasSuffix(normalizedDir, "/infer"))
 
 	if isDash {
 		if info.hasDashRoute && !info.hasDashSpec {
@@ -147,6 +163,24 @@ func generateFuncDataRefs(pkgName string, funcStruct *ast.StructType, info *type
 			bodyBuf.WriteString("}\n\n")
 		}
 
+		preSelectFieldName := "PreSelect"
+		if respField != nil {
+			if respSt, ok := info.structs[respTypeName]; ok {
+				if findFieldInStruct(respSt, "PreSelect") == nil && findFieldInStruct(respSt, "Raw") != nil {
+					preSelectFieldName = "Raw"
+				}
+			}
+		}
+
+		postSelectFieldName := "PostSelect"
+		if respField != nil {
+			if respSt, ok := info.structs[respTypeName]; ok {
+				if findFieldInStruct(respSt, "PostSelect") == nil && findFieldInStruct(respSt, "Show") != nil {
+					postSelectFieldName = "Show"
+				}
+			}
+		}
+
 		neededImports["inferfuncz"] = "github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/inferfuncz"
 		bodyBuf.WriteString("func (d *Func) InferDataRefs() *inferfuncz.InferDataRefs {\n")
 		bodyBuf.WriteString("\treturn &inferfuncz.InferDataRefs{\n")
@@ -167,30 +201,14 @@ func generateFuncDataRefs(pkgName string, funcStruct *ast.StructType, info *type
 
 		// 3. PreSelect
 		if preSelectStruct != nil {
-			fieldName := "PreSelect"
-			if respField != nil {
-				if respSt, ok := info.structs[respTypeName]; ok {
-					if findFieldInStruct(respSt, "PreSelect") == nil && findFieldInStruct(respSt, "Raw") != nil {
-						fieldName = "Raw"
-					}
-				}
-			}
-			writePayloadSlot(&bodyBuf, "PreSelect", "d.Resp."+fieldName, "PreSelect", preSelectTypeName, preSelectStruct, respIsPtr, preSelectIsPtr, info, neededImports)
+			writePayloadSlot(&bodyBuf, "PreSelect", "d.Resp."+preSelectFieldName, "PreSelect", preSelectTypeName, preSelectStruct, respIsPtr, preSelectIsPtr, info, neededImports)
 		} else {
 			bodyBuf.WriteString("\t\tPreSelect: nil,\n")
 		}
 
 		// 4. PostSelect
 		if postSelectStruct != nil {
-			fieldName := "PostSelect"
-			if respField != nil {
-				if respSt, ok := info.structs[respTypeName]; ok {
-					if findFieldInStruct(respSt, "PostSelect") == nil && findFieldInStruct(respSt, "Show") != nil {
-						fieldName = "Show"
-					}
-				}
-			}
-			writePayloadSlot(&bodyBuf, "PostSelect", "d.Resp."+fieldName, "PostSelect", postSelectTypeName, postSelectStruct, respIsPtr, postSelectIsPtr, info, neededImports)
+			writePayloadSlot(&bodyBuf, "PostSelect", "d.Resp."+postSelectFieldName, "PostSelect", postSelectTypeName, postSelectStruct, respIsPtr, postSelectIsPtr, info, neededImports)
 		} else {
 			bodyBuf.WriteString("\t\tPostSelect: nil,\n")
 		}
@@ -203,7 +221,44 @@ func generateFuncDataRefs(pkgName string, funcStruct *ast.StructType, info *type
 		}
 
 		bodyBuf.WriteString("\t}\n")
-		bodyBuf.WriteString("}\n")
+		bodyBuf.WriteString("}\n\n")
+
+		if !info.hasInferDataRefsV2 {
+			neededImports["inferspeczv2"] = "github.com/infinity6-ai/i6sdk/sdkcorez/inferspeczv2"
+			bodyBuf.WriteString("func (d *Func) InferDataRefsV2() *inferspeczv2.InferDataRefs {\n")
+			bodyBuf.WriteString("\treturn &inferspeczv2.InferDataRefs{\n")
+
+			// 1. Partitions
+			if partStruct != nil {
+				writePayloadSlot(&bodyBuf, "Partitions", "d.Req.Partitions", "Partitions", partTypeName, partStruct, reqIsPtr, partIsPtr, info, neededImports)
+			} else {
+				bodyBuf.WriteString("\t\tPartitions: nil,\n")
+			}
+
+			// 2. Params
+			if paramsStruct != nil {
+				writePayloadSlotEx(&bodyBuf, "Params", paramsAccessor, "Params", paramsTypeName, paramsStruct, reqIsPtr, paramsIsPtr, interAccessor, interTypeName, interIsPtr, info, neededImports)
+			} else {
+				bodyBuf.WriteString("\t\tParams: nil,\n")
+			}
+
+			// 3. PreSelect
+			if preSelectStruct != nil {
+				writePayloadSlot(&bodyBuf, "PreSelect", "d.Resp."+preSelectFieldName, "PreSelect", preSelectTypeName, preSelectStruct, respIsPtr, preSelectIsPtr, info, neededImports)
+			} else {
+				bodyBuf.WriteString("\t\tPreSelect: nil,\n")
+			}
+
+			// 4. PostSelect
+			if postSelectStruct != nil {
+				writePayloadSlot(&bodyBuf, "PostSelect", "d.Resp."+postSelectFieldName, "PostSelect", postSelectTypeName, postSelectStruct, respIsPtr, postSelectIsPtr, info, neededImports)
+			} else {
+				bodyBuf.WriteString("\t\tPostSelect: nil,\n")
+			}
+
+			bodyBuf.WriteString("\t}\n")
+			bodyBuf.WriteString("}\n")
+		}
 	} else {
 		if info.hasSdkFuncRoute {
 			neededImports["sdkfuncz"] = "github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"

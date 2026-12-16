@@ -248,6 +248,67 @@ type Func struct {
 				"PreSelect: &schemaz.Schema{",
 				"PostSelect: &schemaz.Schema{",
 				"Output: &schemaz.Schema{",
+				"func (d *Func) InferDataRefsV2() *inferspeczv2.InferDataRefs {",
+				"Partitions: nil,",
+				"Params:     nil,",
+			},
+		})
+	})
+
+	t.Run("Generates InferDataRefsV2 with Params for InferFunc", func(t *testing.T) {
+		source := `package sampleapi
+
+import (
+	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/inferfuncz"
+)
+
+type Params struct {
+	SessionId string ` + "`json:\"session_id\"`" + `
+}
+
+type ReqInput struct {
+	Params *Params ` + "`json:\"params\"`" + `
+}
+
+type ReqPartitions struct {
+	StoreId string ` + "`json:\"store_id\"`" + `
+}
+
+type Req struct {
+	Input      *ReqInput      ` + "`json:\"input\"`" + `
+	Partitions *ReqPartitions ` + "`json:\"partitions\"`" + `
+}
+
+type RespPreSelect struct {
+	RecId string ` + "`json:\"rec_id\"`" + `
+}
+
+type RespPostSelect struct {
+	RecId string ` + "`json:\"rec_id\"`" + `
+}
+
+type Resp struct {
+	PreSelect  *RespPreSelect  ` + "`json:\"pre_select\"`" + `
+	PostSelect *RespPostSelect ` + "`json:\"post_select\"`" + `
+}
+
+type Func struct {
+	inferfuncz.UnimplementedInferFunc ` + "`json:\"-\"`" + `
+	Req  *Req  ` + "`json:\"req\"`" + `
+	Resp *Resp ` + "`json:\"resp\"`" + `
+}
+`
+		check(t, testScenario{
+			name:     "Generates InferDataRefsV2 with Params for InferFunc",
+			goSource: source,
+			expectedInGen: []string{
+				"package sampleapi",
+				"func (d *Func) InferDataRefsV2() *inferspeczv2.InferDataRefs {",
+				"Partitions: &schemaz.Schema{",
+				"Params: &schemaz.Schema{",
+				"d.Req.Input.Params.SessionId",
+				"PreSelect: &schemaz.Schema{",
+				"PostSelect: &schemaz.Schema{",
 			},
 		})
 	})

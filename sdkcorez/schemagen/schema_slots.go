@@ -52,6 +52,10 @@ func writeUrlValueSlot(b *bytes.Buffer, slotName, slotField, typeName string, st
 }
 
 func writePayloadSlot(b *bytes.Buffer, slotName, accessor, slotField, typeName string, st *ast.StructType, parentIsPtr, slotIsPtr bool, info *typeInfo, neededImports map[string]string) {
+	writePayloadSlotEx(b, slotName, accessor, slotField, typeName, st, parentIsPtr, slotIsPtr, "", "", false, info, neededImports)
+}
+
+func writePayloadSlotEx(b *bytes.Buffer, slotName, accessor, slotField, typeName string, st *ast.StructType, parentIsPtr, slotIsPtr bool, interAccessor, interType string, interIsPtr bool, info *typeInfo, neededImports map[string]string) {
 	b.WriteString(fmt.Sprintf("\t\t%s: &schemaz.Schema{\n", slotName))
 	docSummary := info.typeDocs[typeName]
 	if docSummary != "" {
@@ -69,6 +73,10 @@ func writePayloadSlot(b *bytes.Buffer, slotName, accessor, slotField, typeName s
 	if parentIsPtr {
 		b.WriteString(fmt.Sprintf("\t\t\t\tif read && %s == nil {\n\t\t\t\t\treturn nil\n\t\t\t\t}\n", parentPrefix))
 		b.WriteString(fmt.Sprintf("\t\t\t\tif %s == nil {\n\t\t\t\t\t%s = &%s{}\n\t\t\t\t}\n", parentPrefix, parentPrefix, parentType))
+	}
+	if interAccessor != "" && interIsPtr {
+		b.WriteString(fmt.Sprintf("\t\t\t\tif read && %s == nil {\n\t\t\t\t\treturn nil\n\t\t\t\t}\n", interAccessor))
+		b.WriteString(fmt.Sprintf("\t\t\t\tif %s == nil {\n\t\t\t\t\t%s = &%s{}\n\t\t\t\t}\n", interAccessor, interAccessor, interType))
 	}
 	if slotIsPtr {
 		b.WriteString(fmt.Sprintf("\t\t\t\tif read && %s == nil {\n\t\t\t\t\treturn nil\n\t\t\t\t}\n", accessor))
