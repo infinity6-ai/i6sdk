@@ -9,6 +9,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/infinity6-ai/gox/commonz/errorz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/laketbnamez"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
 
@@ -28,6 +29,8 @@ type QueryOptions struct {
 	UserId string `json:"user_id,omitempty"`
 	// EventApi specifies an optional telemetry event API endpoint.
 	EventApi string `json:"event_api,omitempty"`
+	// EventTable specifies an optional dedicated lake table for telemetry ingestion.
+	EventTable laketbnamez.TableName `json:"event_table,omitempty"`
 	// Limit specifies the maximum number of recommendation candidates.
 	Limit int `json:"limit,omitempty"`
 }
@@ -131,23 +134,43 @@ func (c *Client) Run(ctx context.Context, opts QueryOptions) (map[string]any, er
 	recId := uuid.NewString()
 	results["rec_id"] = recId
 
-	if c.eventSink != nil && opts.EventApi != "" && opts.EventApi != "none" {
-		evt := TelemetryEvent{
-			Dataset:    opts.Dataset,
-			Id:         uuid.NewString(),
-			CreatedAt:  time.Now().UTC().Format(time.RFC3339Nano),
-			Partitions: opts.Partitions,
-			Params:     opts.Params,
-			InferPreSelect: &TelemetryInfer{
-				Model: TelemetryModel{
-					Id:      opts.ModelName,
-					Version: predictVersion,
+	if c.eventSink != nil {
+		if opts.EventTable.Optional().Or("") != "" {
+			telemetryRecord := map[string]any{
+				"id":            uuid.NewString(),
+				"rec_id":        recId,
+				"dataset":       opts.Dataset,
+				"store_id":      opts.Partitions["store_id"],
+				"model_id":      opts.ModelName,
+				"model_version": predictVersion,
+				"partitions":    opts.Partitions,
+				"params":        opts.Params,
+				"pre_select": map[string]any{
+					"rec_id":  recId,
+					"results": results["results"],
 				},
-				Payload: results,
-			},
+				"created_at": time.Now().UTC().Format(time.RFC3339Nano),
+			}
+			err = c.eventSink.EmitTableEvent(ctx, opts.EventTable, telemetryRecord)
+			errorz.Check(err)
+		} else if opts.EventApi != "" && opts.EventApi != "none" {
+			evt := TelemetryEvent{
+				Dataset:    opts.Dataset,
+				Id:         uuid.NewString(),
+				CreatedAt:  time.Now().UTC().Format(time.RFC3339Nano),
+				Partitions: opts.Partitions,
+				Params:     opts.Params,
+				InferPreSelect: &TelemetryInfer{
+					Model: TelemetryModel{
+						Id:      opts.ModelName,
+						Version: predictVersion,
+					},
+					Payload: results,
+				},
+			}
+			err = c.eventSink.EmitPreSelect(ctx, opts.EventApi, evt)
+			errorz.Check(err)
 		}
-		err = c.eventSink.EmitPreSelect(ctx, opts.EventApi, evt)
-		errorz.Check(err)
 	}
 
 	return results, nil

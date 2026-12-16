@@ -22,12 +22,9 @@ type typeInfo struct {
 	hasSdkFuncSpec  bool
 	hasDashRoute    bool
 	hasDashSpec     bool
-	hasInferRoute      bool
-	hasInferSpec       bool
-	hasInferRouteV2    bool
-	hasInferSpecV2     bool
-	hasInferDataRefsV2 bool
-	embeddedFuncTyp    string
+	hasInferRoute   bool
+	hasInferSpec    bool
+	embeddedFuncTyp string
 	apiMethodName   string
 	pkgDoc          string
 }
@@ -85,15 +82,6 @@ func collectTypeInfo(pkg *ast.Package, docPkg *doc.Package, dir string) *typeInf
 					}
 					if fd.Name.Name == "InferSpec" {
 						info.hasInferSpec = true
-					}
-					if fd.Name.Name == "InferRouteV2" {
-						info.hasInferRouteV2 = true
-					}
-					if fd.Name.Name == "InferSpecV2" {
-						info.hasInferSpecV2 = true
-					}
-					if fd.Name.Name == "InferDataRefsV2" {
-						info.hasInferDataRefsV2 = true
 					}
 				}
 				if strings.HasSuffix(recvType, "Id") && recvType != "Api" && recvType != "Func" {

@@ -5,7 +5,6 @@ import (
 
 	"github.com/infinity6-ai/gox/commonz/jsonz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/inferspeczv2"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/product/relevancefashion/infer/relevancefashioninferfbt"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/inferfuncz"
 	"github.com/stretchr/testify/require"
@@ -91,36 +90,20 @@ func TestUnitRelevanceFashionInferFbt(t *testing.T) {
 		require.NotNil(t, inferFn)
 	})
 
-	t.Run("Implements InferFunc V2 interface", func(t *testing.T) {
-		var inferFnV2 inferspeczv2.InferFunc = fn
-		require.NotNil(t, inferFnV2)
-		specV2 := inferFnV2.InferSpecV2()
-		require.Equal(t, "relevance-fashion-fbt", specV2.ModelId)
-		require.Equal(t, "v1", specV2.Version)
-		require.Equal(t, "relevance-fashion-infer-event-fbt", specV2.EventTable.Get())
-		refsV2 := inferFnV2.InferDataRefsV2()
-		require.NotNil(t, refsV2)
-		require.NotNil(t, refsV2.Partitions)
-		require.NotNil(t, refsV2.Params)
-		require.NotNil(t, refsV2.PreSelect)
-		require.NotNil(t, refsV2.PostSelect)
-	})
-
 	t.Run("InferSpec matches expected values", func(t *testing.T) {
 		spec := fn.InferSpec()
 		require.Equal(t, "relevance-fashion-fbt", spec.ModelId)
 		require.Equal(t, "v1", spec.Version)
-		require.Equal(t, "ingest-stream-relevance-fashion-event", spec.EventApi)
+		require.Equal(t, "relevance-fashion-infer-event-fbt", spec.EventTable.Get())
 	})
 
-	t.Run("InferDataRefs resolves all five schema nodes", func(t *testing.T) {
+	t.Run("InferDataRefs resolves all four schema nodes", func(t *testing.T) {
 		refs := fn.InferDataRefs()
 		require.NotNil(t, refs)
-		require.NotNil(t, refs.Input)
 		require.NotNil(t, refs.Partitions)
+		require.NotNil(t, refs.Params)
 		require.NotNil(t, refs.PreSelect)
 		require.NotNil(t, refs.PostSelect)
-		require.NotNil(t, refs.Output)
 	})
 
 	t.Run("JSON serialization roundtrip works with enrich passthrough", func(t *testing.T) {

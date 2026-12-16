@@ -9,12 +9,17 @@ import (
 
 // GetDataset retrieves the lakedsz.Dataset from an inference function's schema data refs.
 func GetDataset(refs *inferfuncz.InferDataRefs) lakedsz.Dataset {
-	return *navz.GetField(refs.Input, "dataset").(*lakedsz.Dataset)
+	if refs == nil {
+		return lakedsz.Dataset{}
+	}
+	return GetDatasetFromParams(refs.Params)
 }
 
 // SetDataset assigns the lakedsz.Dataset into the function's schema data refs.
 func SetDataset(refs *inferfuncz.InferDataRefs, ds lakedsz.Dataset) {
-	navz.SetField(refs.Input, ds, "dataset")
+	if refs != nil && refs.Params != nil {
+		navz.SetField(refs.Params, ds, "dataset")
+	}
 }
 
 // GetPartitions extracts the partition key-value map from an inference function's schema data refs.
@@ -45,7 +50,10 @@ func GetPartitionsFromSchema(partitions *schemaz.Schema) map[string]string {
 
 // GetParams retrieves the params schema node from an inference function's schema data refs.
 func GetParams(refs *inferfuncz.InferDataRefs) *schemaz.Schema {
-	return navz.Nav(refs.Input, "params")
+	if refs == nil {
+		return nil
+	}
+	return refs.Params
 }
 
 // GetLimit extracts the candidate limit from the params schema, falling back to defaultLimit if <= 0.

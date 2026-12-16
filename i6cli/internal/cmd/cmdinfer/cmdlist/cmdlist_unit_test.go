@@ -23,7 +23,7 @@ func TestUnitInferList(t *testing.T) {
 		require.Contains(t, out, "relevance-fashion-fbt")
 		require.Contains(t, out, "relevance")
 		require.Contains(t, out, "v1")
-		require.Contains(t, out, "ingest-stream-relevance-fashion-event")
+		require.Contains(t, out, "ingest-stream-relevance-fashion-infer-event-fbt")
 	})
 
 	t.Run("Emits model IDs in quiet format", func(t *testing.T) {

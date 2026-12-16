@@ -244,18 +244,15 @@ type Func struct {
 			expectedInGen: []string{
 				"package sampleapi",
 				"func (d *Func) InferDataRefs() *inferfuncz.InferDataRefs {",
-				"Input: &schemaz.Schema{",
 				"PreSelect: &schemaz.Schema{",
 				"PostSelect: &schemaz.Schema{",
-				"Output: &schemaz.Schema{",
-				"func (d *Func) InferDataRefsV2() *inferspeczv2.InferDataRefs {",
 				"Partitions: nil,",
 				"Params:     nil,",
 			},
 		})
 	})
 
-	t.Run("Generates InferDataRefsV2 with Params for InferFunc", func(t *testing.T) {
+	t.Run("Generates InferDataRefs with Params for InferFunc", func(t *testing.T) {
 		source := `package sampleapi
 
 import (
@@ -299,11 +296,11 @@ type Func struct {
 }
 `
 		check(t, testScenario{
-			name:     "Generates InferDataRefsV2 with Params for InferFunc",
+			name:     "Generates InferDataRefs with Params for InferFunc",
 			goSource: source,
 			expectedInGen: []string{
 				"package sampleapi",
-				"func (d *Func) InferDataRefsV2() *inferspeczv2.InferDataRefs {",
+				"func (d *Func) InferDataRefs() *inferfuncz.InferDataRefs {",
 				"Partitions: &schemaz.Schema{",
 				"Params: &schemaz.Schema{",
 				"d.Req.Input.Params.SessionId",

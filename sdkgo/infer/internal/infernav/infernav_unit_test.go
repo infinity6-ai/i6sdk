@@ -40,43 +40,37 @@ type testFunc struct {
 
 func (f *testFunc) InferDataRefs() *inferfuncz.InferDataRefs {
 	return &inferfuncz.InferDataRefs{
-		Input: &schemaz.Schema{
+		Params: &schemaz.Schema{
 			Object: func(read bool) map[string]*schemaz.Schema {
 				return map[string]*schemaz.Schema{
 					"dataset": {
 						Field: func() any { return &f.input.Dataset },
 					},
-					"params": {
-						Object: func(read bool) map[string]*schemaz.Schema {
-							return map[string]*schemaz.Schema{
-								"session_id": {
-									Field: func() any { return &f.input.Params.SessionId },
-								},
-								"user_id": {
-									Field: func() any { return &f.input.Params.UserId },
-								},
-								"skus": {
-									Array: schemaz.NewArray(schemaz.ArrayOptions[[]*testSku, *testSku]{
-										Slice:      func() *[]*testSku { return &f.input.Params.Skus },
-										NewElement: func(idx int) *testSku { return &testSku{} },
-										Get: func(idx int, element **testSku) *schemaz.Schema {
-											return &schemaz.Schema{
-												Object: func(_ bool) map[string]*schemaz.Schema {
-													return map[string]*schemaz.Schema{
-														"sku_id": {
-															Field: func() any { return &(*element).SkuId },
-														},
-													}
-												},
-											}
-										},
-									}),
-								},
-								"limit": {
-									Field: func() any { return &f.input.Params.Limit },
-								},
-							}
-						},
+					"session_id": {
+						Field: func() any { return &f.input.Params.SessionId },
+					},
+					"user_id": {
+						Field: func() any { return &f.input.Params.UserId },
+					},
+					"skus": {
+						Array: schemaz.NewArray(schemaz.ArrayOptions[[]*testSku, *testSku]{
+							Slice:      func() *[]*testSku { return &f.input.Params.Skus },
+							NewElement: func(idx int) *testSku { return &testSku{} },
+							Get: func(idx int, element **testSku) *schemaz.Schema {
+								return &schemaz.Schema{
+									Object: func(_ bool) map[string]*schemaz.Schema {
+										return map[string]*schemaz.Schema{
+											"sku_id": {
+												Field: func() any { return &(*element).SkuId },
+											},
+										}
+									},
+								}
+							},
+						}),
+					},
+					"limit": {
+						Field: func() any { return &f.input.Params.Limit },
 					},
 				}
 			},

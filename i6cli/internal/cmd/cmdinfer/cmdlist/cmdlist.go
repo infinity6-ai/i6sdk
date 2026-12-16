@@ -33,15 +33,20 @@ func Models() []ModelInfo {
 		if grp == "" {
 			panic(fmt.Sprintf("cmdinfer: infer func %s has no group", spec.ModelId))
 		}
+		table := spec.EventTable.String()
+		eventApi := ""
+		if table != "" {
+			eventApi = "ingest-stream-" + table
+		}
 		summary := ""
-		if refs := fn.InferDataRefs(); refs != nil && refs.Output != nil && refs.Output.Desc != nil {
-			summary = refs.Output.Desc.Summary
+		if refs := fn.InferDataRefs(); refs != nil && refs.PostSelect != nil && refs.PostSelect.Desc != nil {
+			summary = refs.PostSelect.Desc.Summary
 		}
 		catalog = append(catalog, ModelInfo{
 			ModelId:     spec.ModelId,
 			Group:       grp,
 			Version:     spec.Version,
-			EventApi:    spec.EventApi,
+			EventApi:    eventApi,
 			Description: summary,
 		})
 	}

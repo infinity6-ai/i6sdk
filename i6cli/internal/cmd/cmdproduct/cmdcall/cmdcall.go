@@ -17,6 +17,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/dashfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/inferfuncz"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/spf13/cobra"
 )
 
@@ -260,6 +261,9 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 				inferFn, ok := fnInstance.(inferfuncz.InferFunc)
 				if !ok {
 					return exitcode.Wrap(exitcode.General, fmt.Errorf("function %q does not implement InferFunc", funcId))
+				}
+				if targetDataset != "" {
+					c = sdkspecz.WithDataset(c, targetDataset)
 				}
 				code, err = cli.Infer().Execute(c, inferFn)
 			default:

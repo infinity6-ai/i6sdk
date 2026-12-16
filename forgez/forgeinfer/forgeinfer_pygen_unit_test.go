@@ -27,7 +27,7 @@ func TestUnitWriteFuncFilePy(t *testing.T) {
 	require.Contains(t, code, "infer = services._infer()")
 	require.Contains(t, code, "infer.run({")
 	require.Contains(t, code, "\"model_name\": \"relevance-fashion-fbt\",")
-	require.Contains(t, code, "\"event_api\": \"ingest_stream_relevance_fashion_event\",")
+	require.Contains(t, code, "\"event_api\": \"ingest_stream_relevance_fashion_infer_event_fbt\",")
 	require.Contains(t, code, "return infer.select_results({")
 	require.Contains(t, code, "\"select_results\": select_results,")
 	require.Contains(t, code, "def sample() -> Dict[str, Any]:")

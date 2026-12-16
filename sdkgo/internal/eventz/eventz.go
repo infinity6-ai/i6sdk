@@ -137,7 +137,8 @@ func (a *TableStreamApi) ApiDataRefs() *apiz.DataRefs {
 
 // EmitTableEvent sends a single unified telemetry event record to the target event table stream.
 func (e *Emitter) EmitTableEvent(ctx context.Context, eventTable laketbnamez.TableName, evt any) error {
-	if eventTable.String() == "" || e.doer == nil {
+	tableName := eventTable.Optional().Or("")
+	if tableName == "" || e.doer == nil {
 		return nil
 	}
 
@@ -155,8 +156,8 @@ func (e *Emitter) EmitTableEvent(ctx context.Context, eventTable laketbnamez.Tab
 		}
 	}
 
-	api := &TableStreamApi{
-		TableName: eventTable.String(),
+	apiInstance := &TableStreamApi{
+		TableName: tableName,
 		Req: &TableStreamReq{
 			Params: &TableStreamParams{
 				Dataset: dataset,
@@ -167,7 +168,7 @@ func (e *Emitter) EmitTableEvent(ctx context.Context, eventTable laketbnamez.Tab
 		},
 	}
 
-	_, err := e.doer.Do(ctx, api)
+	_, err := e.doer.Do(ctx, apiInstance)
 	return err
 }
 

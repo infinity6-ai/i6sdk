@@ -20,8 +20,7 @@ func TestUnitFuncsSample(t *testing.T) {
 		require.NoError(t, err)
 
 		out := outBuf.String()
-		require.Contains(t, out, `"input": {`)
-		require.Contains(t, out, `"dataset": ""`)
+		require.Contains(t, out, `"params": {`)
 		require.Contains(t, out, `"skus": [`)
 		require.Contains(t, out, `"partitions": {`)
 		require.Contains(t, out, `"store_id": ""`)
@@ -38,7 +37,6 @@ func TestUnitFuncsSample(t *testing.T) {
 		require.NoError(t, err)
 
 		out := outBuf.String()
-		require.Contains(t, out, `"dataset":""`)
 		require.Contains(t, out, `"skus":[{"sku_id":""}]`)
 	})
 

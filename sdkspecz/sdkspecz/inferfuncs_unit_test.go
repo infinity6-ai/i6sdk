@@ -9,9 +9,9 @@ import (
 
 func TestUnitInferFuncsCatalog(t *testing.T) {
 	type testScenario struct {
-		id           string
-		wantEventApi string
-		wantGroup    string
+		id             string
+		wantEventTable string
+		wantGroup      string
 	}
 
 	check := func(t *testing.T, s testScenario) {
@@ -21,7 +21,7 @@ func TestUnitInferFuncsCatalog(t *testing.T) {
 		spec := fn.InferSpec()
 		require.Equal(t, s.id, spec.ModelId)
 		require.Equal(t, "v1", spec.Version)
-		require.Equal(t, s.wantEventApi, spec.EventApi)
+		require.Equal(t, s.wantEventTable, spec.EventTable.Get())
 
 		foundFn, ok := sdkspecz.FindInferFunc(s.id)
 		require.True(t, ok)
@@ -34,23 +34,12 @@ func TestUnitInferFuncsCatalog(t *testing.T) {
 		require.True(t, ok)
 		require.Equal(t, s.wantGroup, foundGrp)
 
-		// Test v2 lookup
-		fnV2 := sdkspecz.InferFuncV2(s.id)
-		require.NotNil(t, fnV2)
-		specV2 := fnV2.InferSpecV2()
-		require.Equal(t, s.id, specV2.ModelId)
-		require.Equal(t, "relevance-fashion-infer-event-fbt", specV2.EventTable.Get())
-
-		foundFnV2, ok := sdkspecz.FindInferFuncV2(s.id)
-		require.True(t, ok)
-		require.Equal(t, fnV2, foundFnV2)
-
 		// Test Sample generation
 		sample := sdkspecz.Sample(fn)
 		require.NotNil(t, sample)
 		sampleMap, ok := sample.(map[string]any)
 		require.True(t, ok)
-		require.Contains(t, sampleMap, "input")
+		require.Contains(t, sampleMap, "params")
 		require.Contains(t, sampleMap, "partitions")
 	}
 
@@ -60,9 +49,9 @@ func TestUnitInferFuncsCatalog(t *testing.T) {
 
 	t.Run("Relevance Fashion FBT InferFunc", func(t *testing.T) {
 		check(t, testScenario{
-			id:           "relevance-fashion-fbt",
-			wantEventApi: "ingest-stream-relevance-fashion-event",
-			wantGroup:    "relevance",
+			id:             "relevance-fashion-fbt",
+			wantEventTable: "relevance-fashion-infer-event-fbt",
+			wantGroup:      "relevance",
 		})
 	})
 }

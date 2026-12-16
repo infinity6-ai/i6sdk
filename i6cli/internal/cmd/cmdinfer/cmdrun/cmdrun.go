@@ -13,7 +13,9 @@ import (
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/clipartitions"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/laketbnamez"
 	"github.com/infinity6-ai/i6sdk/sdkgo/infer"
+	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/spf13/cobra"
 )
 
@@ -116,13 +118,13 @@ func New(ctx context.Context) *cobra.Command {
 				return err
 			}
 
+			var eventTable laketbnamez.TableName
+			if fn, ok := sdkspecz.FindInferFunc(modelName); ok {
+				eventTable = fn.InferSpec().EventTable
+			}
 			eventApi := eventApiFlag
-			if eventApi == "" {
-				if modelName == "relevance-fashion-fbt" {
-					eventApi = "ingest-stream-relevance-fashion-event"
-				} else {
-					eventApi = "none"
-				}
+			if eventApi == "" && eventTable.Optional().Or("") == "" {
+				eventApi = "none"
 			}
 
 			opts := infer.QueryOptions{
@@ -133,6 +135,7 @@ func New(ctx context.Context) *cobra.Command {
 				UserId:     userId,
 				SessionId:  sessionId,
 				EventApi:   eventApi,
+				EventTable: eventTable,
 				Limit:      limitFlag,
 			}
 

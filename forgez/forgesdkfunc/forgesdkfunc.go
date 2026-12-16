@@ -11,7 +11,6 @@ import (
 	"github.com/infinity6-ai/gox/schemaz/schemaz"
 	"github.com/infinity6-ai/gox/schemaz/typeastz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/laketbnamez"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/inferspeczv2"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/dashfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/inferfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
@@ -197,43 +196,32 @@ func (p *Parser) ParseInferFunc(ctx context.Context, fn inferfuncz.InferFunc) *S
 		funcId = "sdkFunc" + camelz.P(spec.ModelId).P()
 	}
 
-	ret := &SdkFunc{
-		Spec: SdkFuncSpec{
-			Id:       spec.ModelId,
-			CamelId:  funcId,
-			Version:  spec.Version,
-			Typ:      sdkfuncz.TypClientInfer,
-			EventApi: spec.EventApi,
-		},
+	eventTable := spec.EventTable.String()
+	eventApi := ""
+	if eventTable != "" {
+		eventApi = "ingest-stream-" + eventTable
 	}
 
-	if fnV2, ok := fn.(inferspeczv2.InferFunc); ok {
-		specV2 := fnV2.InferSpecV2()
-		if specV2.ModelId != "" {
-			ret.Spec.Id = specV2.ModelId
-			ret.Spec.CamelId = "sdkFunc" + camelz.P(specV2.ModelId).P()
-		}
-		if specV2.Version != "" {
-			ret.Spec.Version = specV2.Version
-		}
-		if specV2.EventTable.String() != "" {
-			ret.Spec.Table = specV2.EventTable.String()
-			ret.Spec.EventTable = specV2.EventTable
-			if ret.Spec.EventApi == "" {
-				ret.Spec.EventApi = "ingest-stream-" + specV2.EventTable.String()
-			}
-		}
+	ret := &SdkFunc{
+		Spec: SdkFuncSpec{
+			Id:         spec.ModelId,
+			CamelId:    funcId,
+			Version:    spec.Version,
+			Typ:        sdkfuncz.TypClientInfer,
+			EventApi:   eventApi,
+			Table:      eventTable,
+			EventTable: spec.EventTable,
+		},
 	}
 
 	xxx := typeastz.BasicTypes()
 	ret.Typedefs.ExtractFrom(xxx)
 
 	if refs != nil {
-		validateDataRef(refs.Input, "Input")
 		validateDataRef(refs.Partitions, "Partitions")
+		validateDataRef(refs.Params, "Params")
 		validateDataRef(refs.PreSelect, "PreSelect")
 		validateDataRef(refs.PostSelect, "PostSelect")
-		validateDataRef(refs.Output, "Output")
 
 		parseRefsV2 := func(out *typeastz.Typedef, suffix string, s *schemaz.Schema) {
 			if s == nil {
@@ -249,11 +237,11 @@ func (p *Parser) ParseInferFunc(ctx context.Context, fn inferfuncz.InferFunc) *S
 			ret.Typedefs.Add(td)
 		}
 
-		parseRefsV2(&ret.Req.Input, "input", refs.Input)
+		parseRefsV2(&ret.Req.Input, "params", refs.Params)
 		parseRefsV2(&ret.Req.Partitions, "partitions", refs.Partitions)
 		parseRefsV2(&ret.Resp.PreSelect, "pre_select", refs.PreSelect)
 		parseRefsV2(&ret.Resp.PostSelect, "post_select", refs.PostSelect)
-		parseRefsV2(&ret.Resp.Output, "output", refs.Output)
+		ret.Resp.Output = ret.Resp.PostSelect
 	}
 
 	return ret

@@ -60,23 +60,17 @@ In v2, each model emits a **single, unified telemetry record** directly into a d
   - Verified live execution against sandbox with `I6_CLI_CONFIG_PROFILE=sandbox go run ./i6cli product relevance fashion-fbt call` using dataset `dectest`, `store_id="1"`, `version="v1"`, and `--params`.
   - Confirmed single-event telemetry emission to `/api/ingest/dataset/dectest/stream/relevance-fashion-infer-event-fbt`.
   - Added automated unit tests in `cmdcall_unit_test.go` and ran all `i6cli` unit tests.
+- [x] **Drop v1 and Promote v2 to Standard (Step 5):**
+  - Removed legacy polymorphic telemetry payloads (`InferPreSelectPayload`, `InferPostSelectPayload`) from `Event` in `relevancefashiondataz`.
+  - Promoted `inferfuncz.InferDataRefs` to the clean 4-node schema (`Partitions`, `Params`, `PreSelect`, `PostSelect`).
+  - Promoted `inferfuncz.InferSpec` to include `EventTable laketbnamez.TableName`.
+  - Removed temporary `sdkcorez/inferspeczv2` package and updated all imports and contracts across `sdkcorez`, `sdkgo`, `i6cli`, `sdkspecz`, and `forgez`.
+  - Streamlined `sdkgo/infer` into a single unified execution pipeline with table-based telemetry dispatch.
+  - Verified all unit and integration tests monorepo-wide (`SUCCESS`).
 
 ---
 
 ## 3. Implementation Roadmap
-
-### Step 5: Drop v1 and Promote v2 to Standard
-Once verified end-to-end via `i6cli`, clean up legacy v1 code and promote v2 to standard:
-1. **Remove legacy v1 artifacts:**
-   - Remove legacy polymorphic telemetry payloads (`InferPreSelectPayload`, `InferPostSelectPayload` from `Event`).
-   - Remove legacy 5-node `inferfuncz.InferDataRefs` with `Input`.
-2. **Promote v2 to standard:**
-   - Promote `inferspeczv2` back to `inferfuncz`.
-   - Rename `InferSpecV2()` -> `InferSpec()` (with `EventTable`).
-   - Rename `InferDataRefsV2()` -> `InferDataRefs()` (with `{Partitions, Params, PreSelect, PostSelect}`).
-   - Update `schemagen` to generate standard `InferDataRefs()`.
-   - Update model implementations (`Func`), `sdkgo`, and `i6cli` to the promoted standard names.
-3. Run full Go workspace tests (`sdkcorez`, `sdkgo`, `i6cli`, `sdkspecz`, `forgez`).
 
 ### Step 6: Python SDK (`sdkpy`)
 Update `sdkpy` to match the clean standard contracts:

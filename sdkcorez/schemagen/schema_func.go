@@ -96,7 +96,7 @@ func generateFuncDataRefs(pkgName string, funcStruct *ast.StructType, info *type
 	normalizedDir := filepath.ToSlash(info.dir)
 	isSdkFunc := info.embeddedFuncTyp == "sdkfunc" || info.hasSdkFuncRoute || info.hasSdkFuncSpec
 	isDash := !isSdkFunc && (info.embeddedFuncTyp == "dash" || info.hasDashRoute || info.hasDashSpec || strings.Contains(normalizedDir, "/dash/") || strings.HasSuffix(normalizedDir, "/dash"))
-	isInfer := !isSdkFunc && (info.embeddedFuncTyp == "infer" || info.hasInferRoute || info.hasInferSpec || info.hasInferRouteV2 || info.hasInferSpecV2 || strings.Contains(normalizedDir, "/infer/") || strings.HasSuffix(normalizedDir, "/infer"))
+	isInfer := !isSdkFunc && (info.embeddedFuncTyp == "infer" || info.hasInferRoute || info.hasInferSpec || strings.Contains(normalizedDir, "/infer/") || strings.HasSuffix(normalizedDir, "/infer"))
 
 	if isDash {
 		if info.hasDashRoute && !info.hasDashSpec {
@@ -185,18 +185,18 @@ func generateFuncDataRefs(pkgName string, funcStruct *ast.StructType, info *type
 		bodyBuf.WriteString("func (d *Func) InferDataRefs() *inferfuncz.InferDataRefs {\n")
 		bodyBuf.WriteString("\treturn &inferfuncz.InferDataRefs{\n")
 
-		// 1. Input
-		if inputStruct != nil {
-			writePayloadSlot(&bodyBuf, "Input", "d.Req.Input", "Input", inputTypeName, inputStruct, reqIsPtr, inputIsPtr, info, neededImports)
-		} else {
-			bodyBuf.WriteString("\t\tInput: nil,\n")
-		}
-
-		// 2. Partitions
+		// 1. Partitions
 		if partStruct != nil {
 			writePayloadSlot(&bodyBuf, "Partitions", "d.Req.Partitions", "Partitions", partTypeName, partStruct, reqIsPtr, partIsPtr, info, neededImports)
 		} else {
 			bodyBuf.WriteString("\t\tPartitions: nil,\n")
+		}
+
+		// 2. Params
+		if paramsStruct != nil {
+			writePayloadSlotEx(&bodyBuf, "Params", paramsAccessor, "Params", paramsTypeName, paramsStruct, reqIsPtr, paramsIsPtr, interAccessor, interTypeName, interIsPtr, info, neededImports)
+		} else {
+			bodyBuf.WriteString("\t\tParams: nil,\n")
 		}
 
 		// 3. PreSelect
@@ -213,52 +213,8 @@ func generateFuncDataRefs(pkgName string, funcStruct *ast.StructType, info *type
 			bodyBuf.WriteString("\t\tPostSelect: nil,\n")
 		}
 
-		// 5. Output
-		if outputStruct != nil {
-			writePayloadSlot(&bodyBuf, "Output", "d.Resp.Output", "Output", outputTypeName, outputStruct, respIsPtr, outputIsPtr, info, neededImports)
-		} else {
-			bodyBuf.WriteString("\t\tOutput: nil,\n")
-		}
-
 		bodyBuf.WriteString("\t}\n")
-		bodyBuf.WriteString("}\n\n")
-
-		if !info.hasInferDataRefsV2 {
-			neededImports["inferspeczv2"] = "github.com/infinity6-ai/i6sdk/sdkcorez/inferspeczv2"
-			bodyBuf.WriteString("func (d *Func) InferDataRefsV2() *inferspeczv2.InferDataRefs {\n")
-			bodyBuf.WriteString("\treturn &inferspeczv2.InferDataRefs{\n")
-
-			// 1. Partitions
-			if partStruct != nil {
-				writePayloadSlot(&bodyBuf, "Partitions", "d.Req.Partitions", "Partitions", partTypeName, partStruct, reqIsPtr, partIsPtr, info, neededImports)
-			} else {
-				bodyBuf.WriteString("\t\tPartitions: nil,\n")
-			}
-
-			// 2. Params
-			if paramsStruct != nil {
-				writePayloadSlotEx(&bodyBuf, "Params", paramsAccessor, "Params", paramsTypeName, paramsStruct, reqIsPtr, paramsIsPtr, interAccessor, interTypeName, interIsPtr, info, neededImports)
-			} else {
-				bodyBuf.WriteString("\t\tParams: nil,\n")
-			}
-
-			// 3. PreSelect
-			if preSelectStruct != nil {
-				writePayloadSlot(&bodyBuf, "PreSelect", "d.Resp."+preSelectFieldName, "PreSelect", preSelectTypeName, preSelectStruct, respIsPtr, preSelectIsPtr, info, neededImports)
-			} else {
-				bodyBuf.WriteString("\t\tPreSelect: nil,\n")
-			}
-
-			// 4. PostSelect
-			if postSelectStruct != nil {
-				writePayloadSlot(&bodyBuf, "PostSelect", "d.Resp."+postSelectFieldName, "PostSelect", postSelectTypeName, postSelectStruct, respIsPtr, postSelectIsPtr, info, neededImports)
-			} else {
-				bodyBuf.WriteString("\t\tPostSelect: nil,\n")
-			}
-
-			bodyBuf.WriteString("\t}\n")
-			bodyBuf.WriteString("}\n")
-		}
+		bodyBuf.WriteString("}\n")
 	} else {
 		if info.hasSdkFuncRoute {
 			neededImports["sdkfuncz"] = "github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"

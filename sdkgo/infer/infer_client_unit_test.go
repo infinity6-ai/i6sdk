@@ -8,6 +8,7 @@ import (
 
 	"github.com/infinity6-ai/gox/schemaz/schemaz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/laketbnamez"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/inferfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkgo/infer"
 	"github.com/stretchr/testify/require"
@@ -21,18 +22,18 @@ type mockSku struct {
 type mockParams struct {
 	SessionId string     `json:"session_id,omitempty"`
 	UserId    string     `json:"user_id,omitempty"`
-	Skus      []*mockSku `json:"skus"`
+	Skus      []*mockSku `json:"skus,omitempty"`
 	Limit     int        `json:"limit,omitempty"`
 }
 
 type mockReqInput struct {
 	Dataset lakedsz.Dataset `json:"dataset"`
-	Params  *mockParams     `json:"params,omitempty"`
+	Params  *mockParams     `json:"params"`
 }
 
 type mockReqPartitions struct {
 	StoreId string `json:"store_id"`
-	Version string `json:"version,omitempty"`
+	Version string `json:"version"`
 }
 
 type mockCandidate struct {
@@ -58,15 +59,9 @@ type mockPostSelect struct {
 	Enrich            any                  `json:"enrich,omitempty"`
 }
 
-type mockRespOutput struct {
-	RecId      string          `json:"rec_id"`
-	PostSelect *mockPostSelect `json:"post_select,omitempty"`
-}
-
 type mockResp struct {
 	PreSelect  *mockPreSelect  `json:"pre_select,omitempty"`
 	PostSelect *mockPostSelect `json:"post_select,omitempty"`
-	Output     *mockRespOutput `json:"output,omitempty"`
 }
 
 type mockInferFunc struct {
@@ -82,47 +77,50 @@ func (m *mockInferFunc) InferSpec() inferfuncz.InferSpec {
 }
 
 func (m *mockInferFunc) InferDataRefs() *inferfuncz.InferDataRefs {
-	return &inferfuncz.InferDataRefs{
-		Input: &schemaz.Schema{
+	var paramsSchema *schemaz.Schema
+	if m.input != nil && m.input.Params != nil {
+		paramsSchema = &schemaz.Schema{
 			Object: func(read bool) map[string]*schemaz.Schema {
 				return map[string]*schemaz.Schema{
-					"dataset": {Field: func() any { return &m.input.Dataset }},
-					"params": {
-						Object: func(read bool) map[string]*schemaz.Schema {
-							return map[string]*schemaz.Schema{
-								"session_id": {Field: func() any { return &m.input.Params.SessionId }},
-								"user_id":    {Field: func() any { return &m.input.Params.UserId }},
-								"limit":      {Field: func() any { return &m.input.Params.Limit }},
-								"skus": {
-									Array: schemaz.NewArray(schemaz.ArrayOptions[[]*mockSku, *mockSku]{
-										Slice:      func() *[]*mockSku { return &m.input.Params.Skus },
-										NewElement: func(idx int) *mockSku { return &mockSku{} },
-										Get: func(idx int, el **mockSku) *schemaz.Schema {
-											return &schemaz.Schema{
-												Object: func(_ bool) map[string]*schemaz.Schema {
-													return map[string]*schemaz.Schema{
-														"sku_id": {Field: func() any { return &(*el).SkuId }},
-													}
-												},
-											}
-										},
-									}),
-								},
-							}
-						},
+					"dataset":    {Field: func() any { return &m.input.Dataset }},
+					"session_id": {Field: func() any { return &m.input.Params.SessionId }},
+					"user_id":    {Field: func() any { return &m.input.Params.UserId }},
+					"limit":      {Field: func() any { return &m.input.Params.Limit }},
+					"skus": {
+						Array: schemaz.NewArray(schemaz.ArrayOptions[[]*mockSku, *mockSku]{
+							Slice:      func() *[]*mockSku { return &m.input.Params.Skus },
+							NewElement: func(idx int) *mockSku { return &mockSku{} },
+							Get: func(idx int, el **mockSku) *schemaz.Schema {
+								return &schemaz.Schema{
+									Object: func(_ bool) map[string]*schemaz.Schema {
+										return map[string]*schemaz.Schema{
+											"sku_id": {Field: func() any { return &(*el).SkuId }},
+										}
+									},
+								}
+							},
+						}),
 					},
 				}
 			},
-		},
-		Partitions: &schemaz.Schema{
+		}
+	}
+
+	var partSchema *schemaz.Schema
+	if m.partitions != nil {
+		partSchema = &schemaz.Schema{
 			Object: func(read bool) map[string]*schemaz.Schema {
 				return map[string]*schemaz.Schema{
 					"store_id": {Field: func() any { return &m.partitions.StoreId }},
 					"version":  {Field: func() any { return &m.partitions.Version }},
 				}
 			},
-		},
-		PreSelect: &schemaz.Schema{
+		}
+	}
+
+	var preSelectSchema *schemaz.Schema
+	if m.resp != nil {
+		preSelectSchema = &schemaz.Schema{
 			Object: func(read bool) map[string]*schemaz.Schema {
 				if m.resp.PreSelect == nil {
 					m.resp.PreSelect = &mockPreSelect{}
@@ -147,8 +145,12 @@ func (m *mockInferFunc) InferDataRefs() *inferfuncz.InferDataRefs {
 					},
 				}
 			},
-		},
-		PostSelect: &schemaz.Schema{
+		}
+	}
+
+	var postSelectSchema *schemaz.Schema
+	if m.resp != nil {
+		postSelectSchema = &schemaz.Schema{
 			Object: func(read bool) map[string]*schemaz.Schema {
 				if m.resp.PostSelect == nil {
 					m.resp.PostSelect = &mockPostSelect{}
@@ -176,46 +178,14 @@ func (m *mockInferFunc) InferDataRefs() *inferfuncz.InferDataRefs {
 					"enrich":              {Field: func() any { return &m.resp.PostSelect.Enrich }},
 				}
 			},
-		},
-		Output: &schemaz.Schema{
-			Object: func(read bool) map[string]*schemaz.Schema {
-				if m.resp.Output == nil {
-					m.resp.Output = &mockRespOutput{}
-				}
-				return map[string]*schemaz.Schema{
-					"rec_id": {Field: func() any { return &m.resp.Output.RecId }},
-					"post_select": {
-						Object: func(_ bool) map[string]*schemaz.Schema {
-							if m.resp.Output.PostSelect == nil {
-								m.resp.Output.PostSelect = &mockPostSelect{}
-							}
-							return map[string]*schemaz.Schema{
-								"rec_id": {Field: func() any { return &m.resp.Output.PostSelect.RecId }},
-								"selected_skus": {
-									Array: schemaz.NewArray(schemaz.ArrayOptions[[]*mockPostSelectSku, *mockPostSelectSku]{
-										Slice:      func() *[]*mockPostSelectSku { return &m.resp.Output.PostSelect.SelectedSkus },
-										NewElement: func(idx int) *mockPostSelectSku { return &mockPostSelectSku{} },
-										Get: func(idx int, el **mockPostSelectSku) *schemaz.Schema {
-											return &schemaz.Schema{
-												Object: func(_ bool) map[string]*schemaz.Schema {
-													return map[string]*schemaz.Schema{
-														"sku_id": {Field: func() any { return &(*el).SkuId }},
-														"score":  {Field: func() any { return &(*el).Score }},
-														"enrich": {Field: func() any { return &(*el).Enrich }},
-													}
-												},
-											}
-										},
-									}),
-								},
-								"unavailable_sku_ids": {Field: func() any { return &m.resp.Output.PostSelect.UnavailableSkuIds }},
-								"enrich":              {Field: func() any { return &m.resp.Output.PostSelect.Enrich }},
-							}
-						},
-					},
-				}
-			},
-		},
+		}
+	}
+
+	return &inferfuncz.InferDataRefs{
+		Partitions: partSchema,
+		Params:     paramsSchema,
+		PreSelect:  preSelectSchema,
+		PostSelect: postSelectSchema,
 	}
 }
 
@@ -238,23 +208,12 @@ func setupTestDB(t *testing.T) *sql.DB {
 func TestUnitInferClientExecute(t *testing.T) {
 	ctx := t.Context()
 
-	var emittedPre, emittedPost bool
-
+	emittedTable := false
 	mockSink := infer.EventSinkFunc{
-		OnPreSelect: func(_ context.Context, api string, evt infer.TelemetryEvent) error {
-			emittedPre = true
-			require.Equal(t, "ingest_stream_event", api)
-			require.NotEmpty(t, evt.Id)
-			require.NotNil(t, evt.InferPreSelect)
-			require.Equal(t, "relevance-fashion-fbt", evt.InferPreSelect.Model.Id)
-			return nil
-		},
-		OnPostSelect: func(_ context.Context, api string, evt infer.TelemetryEvent) error {
-			emittedPost = true
-			require.Equal(t, "ingest_stream_event", api)
-			require.NotEmpty(t, evt.Id)
-			require.NotNil(t, evt.InferPostSelect)
-			require.Equal(t, "relevance-fashion-fbt", evt.InferPostSelect.Model.Id)
+		OnTableEvent: func(_ context.Context, table laketbnamez.TableName, evt any) error {
+			emittedTable = true
+			require.Equal(t, "relevance-fashion-infer-event-fbt", table.String())
+			require.NotNil(t, evt)
 			return nil
 		},
 	}
@@ -291,13 +250,13 @@ func TestUnitInferClientExecute(t *testing.T) {
 		},
 		resp: &mockResp{},
 		spec: inferfuncz.InferSpec{
-			ModelId:  "relevance-fashion-fbt",
-			Version:  "v1",
-			EventApi: "ingest_stream_event",
+			ModelId:    "relevance-fashion-fbt",
+			Version:    "v1",
+			EventTable: laketbnamez.MustParse("relevance-fashion-infer-event-fbt"),
 		},
 	}
 
-	t.Run("Executes 5-stage pipeline with default callback", func(t *testing.T) {
+	t.Run("Executes pipeline with default callback", func(t *testing.T) {
 		status, err := client.Execute(ctx, fn)
 		require.NoError(t, err)
 		require.Equal(t, 200, status)
@@ -309,13 +268,8 @@ func TestUnitInferClientExecute(t *testing.T) {
 		require.Equal(t, "cand_1", fn.resp.PreSelect.Candidates[0].SkuId)
 		require.Equal(t, 0.95, fn.resp.PreSelect.Candidates[0].Score)
 
-		// 2. Verify Output envelope
-		require.NotNil(t, fn.resp.Output)
-		require.Equal(t, fn.resp.PreSelect.RecId, fn.resp.Output.RecId)
-
-		// 3. Verify Telemetry emission
-		require.True(t, emittedPre)
-		require.True(t, emittedPost)
+		// 2. Verify Telemetry emission
+		require.True(t, emittedTable)
 	})
 
 	t.Run("Executes pipeline with custom business callback and enrich passthrough", func(t *testing.T) {
@@ -356,8 +310,9 @@ func TestUnitInferClientExecute(t *testing.T) {
 			},
 			resp: &mockResp{},
 			spec: inferfuncz.InferSpec{
-				ModelId: "relevance-fashion-fbt",
-				Version: "v1",
+				ModelId:    "relevance-fashion-fbt",
+				Version:    "v1",
+				EventTable: laketbnamez.MustParse("relevance-fashion-infer-event-fbt"),
 			},
 		}
 
@@ -372,11 +327,6 @@ func TestUnitInferClientExecute(t *testing.T) {
 		require.Equal(t, []string{"cand_2"}, fn2.resp.PostSelect.UnavailableSkuIds)
 		require.NotNil(t, fn2.resp.PostSelect.SelectedSkus[0].Enrich)
 		require.NotNil(t, fn2.resp.PostSelect.Enrich)
-
-		// Verify Output matches PostSelect
-		require.NotNil(t, fn2.resp.Output)
-		require.NotNil(t, fn2.resp.Output.PostSelect)
-		require.Equal(t, "cand_1", fn2.resp.Output.PostSelect.SelectedSkus[0].SkuId)
 	})
 }
 
@@ -424,6 +374,9 @@ func TestUnitInferClientErrorCases(t *testing.T) {
 		fn := &mockInferFunc{
 			input: &mockReqInput{},
 			resp:  &mockResp{},
+			spec: inferfuncz.InferSpec{
+				ModelId: "test-model",
+			},
 		}
 		status, err := c.Execute(ctx, fn)
 		require.Equal(t, 400, status)
@@ -440,13 +393,20 @@ func TestUnitInferClientErrorCases(t *testing.T) {
 			}),
 		})
 		fn := &mockInferFunc{
-			input:      &mockReqInput{Dataset: lakedsz.MustParse("test-ds")},
+			input: &mockReqInput{
+				Dataset: lakedsz.MustParse("test-ds"),
+				Params:  &mockParams{},
+			},
 			partitions: &mockReqPartitions{Version: "v1"},
 			resp:       &mockResp{},
+			spec: inferfuncz.InferSpec{
+				ModelId: "test-model",
+				Version: "v1",
+			},
 		}
 		status, err := c.Execute(ctx, fn)
 		require.Equal(t, 500, status)
-		require.ErrorContains(t, err, "failed to resolve model database")
+		require.ErrorContains(t, err, "failed to resolve SQLite db")
 	})
 
 	t.Run("Returns 400 when version is missing from partitions and spec", func(t *testing.T) {
@@ -459,7 +419,10 @@ func TestUnitInferClientErrorCases(t *testing.T) {
 			}),
 		})
 		fn := &mockInferFunc{
-			input:      &mockReqInput{Dataset: lakedsz.MustParse("test-ds")},
+			input: &mockReqInput{
+				Dataset: lakedsz.MustParse("test-ds"),
+				Params:  &mockParams{},
+			},
 			partitions: &mockReqPartitions{},
 			resp:       &mockResp{},
 			spec: inferfuncz.InferSpec{
@@ -468,6 +431,6 @@ func TestUnitInferClientErrorCases(t *testing.T) {
 		}
 		status, err := c.Execute(ctx, fn)
 		require.Equal(t, 400, status)
-		require.ErrorContains(t, err, "infer: version is required in partitions or model spec")
+		require.ErrorContains(t, err, "model version is required")
 	})
 }

@@ -87,7 +87,7 @@ func TestUnitInferRun(t *testing.T) {
 				})
 				return
 			}
-			if strings.Contains(r.URL.Path, "stream/relevance-fashion-event") {
+			if strings.Contains(r.URL.Path, "stream/relevance-fashion-infer-event-fbt") || strings.Contains(r.URL.Path, "stream/relevance-fashion-event") {
 				_ = json.NewEncoder(w).Encode(map[string]any{
 					"payload": map[string]any{
 						"count": 1,

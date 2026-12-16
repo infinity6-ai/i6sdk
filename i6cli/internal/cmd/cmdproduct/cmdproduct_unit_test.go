@@ -84,7 +84,7 @@ func TestUnitCmdProduct(t *testing.T) {
 		require.NoError(t, err)
 
 		out := outBuf.String()
-		require.Contains(t, out, `"input": {`)
+		require.Contains(t, out, `"params": {`)
 		require.Contains(t, out, `"partitions": {`)
 	})
 }

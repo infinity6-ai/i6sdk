@@ -56,7 +56,7 @@ func (f *CliFunc) DataRefs() (input, partitions, preSelect, postSelect, output *
 	case inferfuncz.InferFunc:
 		refs := v.InferDataRefs()
 		if refs != nil {
-			return refs.Input, refs.Partitions, refs.PreSelect, refs.PostSelect, refs.Output
+			return refs.Params, refs.Partitions, refs.PreSelect, refs.PostSelect, nil
 		}
 	}
 	return nil, nil, nil, nil, nil
@@ -109,16 +109,22 @@ func All() []*CliFunc {
 		if grp == "" {
 			panic(fmt.Sprintf("clifuncs: infer func %s has empty group", spec.ModelId))
 		}
+		table := spec.EventTable.String()
+		eventApi := ""
+		if table != "" {
+			eventApi = "ingest-stream-" + table
+		}
 		summary := ""
-		if refs := fn.InferDataRefs(); refs != nil && refs.Output != nil && refs.Output.Desc != nil {
-			summary = refs.Output.Desc.Summary
+		if refs := fn.InferDataRefs(); refs != nil && refs.PostSelect != nil && refs.PostSelect.Desc != nil {
+			summary = refs.PostSelect.Desc.Summary
 		}
 		cf := &CliFunc{
 			Id:       spec.ModelId,
 			Group:    grp,
 			Type:     string(sdkfuncz.TypClientInfer),
 			Version:  spec.Version,
-			EventApi: spec.EventApi,
+			EventApi: eventApi,
+			Table:    table,
 			Summary:  summary,
 			Kind:     KindInfer,
 			Raw:      fn,

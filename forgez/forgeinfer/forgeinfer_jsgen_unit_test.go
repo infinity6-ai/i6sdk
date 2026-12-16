@@ -27,7 +27,7 @@ func TestUnitWriteFuncFileJs(t *testing.T) {
 	require.Contains(t, code, "const infer = services._infer();")
 	require.Contains(t, code, "const results = await infer.run({")
 	require.Contains(t, code, "modelName: \"relevance-fashion-fbt\",")
-	require.Contains(t, code, "eventApi: \"ingestStreamRelevanceFashionEvent\",")
+	require.Contains(t, code, "eventApi: \"ingestStreamRelevanceFashionInferEventFbt\",")
 	require.Contains(t, code, "return await infer.selectResults({")
 	require.Contains(t, code, "recId: results.rec_id,")
 	require.Contains(t, code, "selectResults: selectResults,")

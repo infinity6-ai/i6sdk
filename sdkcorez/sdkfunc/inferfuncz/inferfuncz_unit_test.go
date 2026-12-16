@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/infinity6-ai/gox/schemaz/schemaz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/laketbnamez"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/inferfuncz"
 	"github.com/stretchr/testify/require"
 )
@@ -23,25 +24,23 @@ func (m *mockInferFunc) InferDataRefs() *inferfuncz.InferDataRefs {
 }
 
 func TestUnitInferFuncInterface(t *testing.T) {
-	t.Run("MockInferFunc satisfies InferFunc interface with 5 data refs", func(t *testing.T) {
-		inputSchema := &schemaz.Schema{}
+	t.Run("MockInferFunc satisfies InferFunc interface with 4 data refs", func(t *testing.T) {
 		partitionSchema := &schemaz.Schema{}
+		paramsSchema := &schemaz.Schema{}
 		preSelectSchema := &schemaz.Schema{}
 		postSelectSchema := &schemaz.Schema{}
-		outputSchema := &schemaz.Schema{}
 
 		refs := &inferfuncz.InferDataRefs{
-			Input:      inputSchema,
 			Partitions: partitionSchema,
+			Params:     paramsSchema,
 			PreSelect:  preSelectSchema,
 			PostSelect: postSelectSchema,
-			Output:     outputSchema,
 		}
 
 		spec := inferfuncz.InferSpec{
-			ModelId:  "relevance-fashion-fbt",
-			Version:  "v1",
-			EventApi: "ingest-stream-relevance-fashion-event",
+			ModelId:    "relevance-fashion-fbt",
+			Version:    "v1",
+			EventTable: laketbnamez.MustParse("relevance-fashion-infer-event-fbt"),
 		}
 
 		var fn inferfuncz.InferFunc = &mockInferFunc{
@@ -51,11 +50,10 @@ func TestUnitInferFuncInterface(t *testing.T) {
 
 		require.Equal(t, spec, fn.InferSpec())
 		require.Equal(t, refs, fn.InferDataRefs())
-		require.Equal(t, inputSchema, fn.InferDataRefs().Input)
 		require.Equal(t, partitionSchema, fn.InferDataRefs().Partitions)
+		require.Equal(t, paramsSchema, fn.InferDataRefs().Params)
 		require.Equal(t, preSelectSchema, fn.InferDataRefs().PreSelect)
 		require.Equal(t, postSelectSchema, fn.InferDataRefs().PostSelect)
-		require.Equal(t, outputSchema, fn.InferDataRefs().Output)
 	})
 
 	t.Run("UnimplementedInferFunc panics on all methods", func(t *testing.T) {
