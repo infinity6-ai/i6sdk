@@ -103,25 +103,31 @@ func (d *Func) InferDataRefs() *inferfuncz.InferDataRefs {
 				if d.Resp == nil {
 					d.Resp = &Resp{}
 				}
-				if read && d.Resp.PreSelect == nil {
+				if read && d.Resp.Output == nil {
 					return nil
 				}
-				if d.Resp.PreSelect == nil {
-					d.Resp.PreSelect = &PreSelect{}
+				if d.Resp.Output == nil {
+					d.Resp.Output = &RespOutput{}
+				}
+				if read && d.Resp.Output.PreSelect == nil {
+					return nil
+				}
+				if d.Resp.Output.PreSelect == nil {
+					d.Resp.Output.PreSelect = &PreSelect{}
 				}
 				return map[string]*schemaz.Schema{
 					"rec_id": {
 						Desc:  &schemaz.Desc{Summary: "Recommendation generation identifier."},
-						Field: func() any { return &d.Resp.PreSelect.RecId },
+						Field: func() any { return &d.Resp.Output.PreSelect.RecId },
 					},
 					"results": {
 						Desc: &schemaz.Desc{Summary: "Raw model recommendation results."},
 						Array: schemaz.NewArray(schemaz.ArrayOptions[[]*Result, *Result]{
 							Slice: func() *[]*Result {
-								if d.Resp.PreSelect.Results == nil {
-									d.Resp.PreSelect.Results = []*Result{}
+								if d.Resp.Output.PreSelect.Results == nil {
+									d.Resp.Output.PreSelect.Results = []*Result{}
 								}
-								return &d.Resp.PreSelect.Results
+								return &d.Resp.Output.PreSelect.Results
 							},
 							NewElement: func(idx int) *Result { return &Result{} },
 							Get: func(idx int, element **Result) *schemaz.Schema {
@@ -173,76 +179,30 @@ func (d *Func) InferDataRefs() *inferfuncz.InferDataRefs {
 				if d.Resp == nil {
 					d.Resp = &Resp{}
 				}
-				if read && d.Resp.PostSelect == nil {
+				if read && d.Resp.Output == nil {
 					return nil
 				}
-				if d.Resp.PostSelect == nil {
-					d.Resp.PostSelect = &PostSelect{}
+				if d.Resp.Output == nil {
+					d.Resp.Output = &RespOutput{}
+				}
+				if read && d.Resp.Output.PostSelect == nil {
+					return nil
+				}
+				if d.Resp.Output.PostSelect == nil {
+					d.Resp.Output.PostSelect = &PostSelect{}
 				}
 				return map[string]*schemaz.Schema{
-					"rec_id": {
-						Desc:  &schemaz.Desc{Summary: "Recommendation generation identifier."},
-						Field: func() any { return &d.Resp.PostSelect.RecId },
-					},
-					"results": {
-						Desc: &schemaz.Desc{Summary: "Raw candidate results evaluated by the model."},
-						Array: schemaz.NewArray(schemaz.ArrayOptions[[]*Result, *Result]{
-							Slice: func() *[]*Result {
-								if d.Resp.PostSelect.Results == nil {
-									d.Resp.PostSelect.Results = []*Result{}
-								}
-								return &d.Resp.PostSelect.Results
-							},
-							NewElement: func(idx int) *Result { return &Result{} },
-							Get: func(idx int, element **Result) *schemaz.Schema {
-								return &schemaz.Schema{
-									Object: func(_ bool) map[string]*schemaz.Schema {
-										return map[string]*schemaz.Schema{
-											"rating": {
-												Desc:  &schemaz.Desc{Summary: "Result rating."},
-												Field: func() any { return &(*element).Rating },
-											},
-											"skus": {
-												Desc: &schemaz.Desc{Summary: "Matching SKUs."},
-												Array: schemaz.NewArray(schemaz.ArrayOptions[[]*Sku, *Sku]{
-													Slice: func() *[]*Sku {
-														if (*element).Skus == nil {
-															(*element).Skus = []*Sku{}
-														}
-														return &(*element).Skus
-													},
-													NewElement: func(idx int) *Sku { return &Sku{} },
-													Get: func(idx int, element **Sku) *schemaz.Schema {
-														return &schemaz.Schema{
-															Object: func(_ bool) map[string]*schemaz.Schema {
-																return map[string]*schemaz.Schema{
-																	"sku_id": {
-																		Desc:  &schemaz.Desc{Summary: "SKU identifier."},
-																		Field: func() any { return &(*element).SkuId },
-																	},
-																}
-															},
-														}
-													},
-												}),
-											},
-										}
-									},
-								}
-							},
-						}),
-					},
 					"selected_sku_ids": {
 						Desc:  &schemaz.Desc{Summary: "Selected SKU IDs displayed to the user."},
-						Field: func() any { return &d.Resp.PostSelect.SelectedSkuIds },
+						Field: func() any { return &d.Resp.Output.PostSelect.SelectedSkuIds },
 					},
 					"unavailable_sku_ids": {
 						Desc:  &schemaz.Desc{Summary: "Recommendation SKU IDs filtered out due to inventory or business rules."},
-						Field: func() any { return &d.Resp.PostSelect.UnavailableSkuIds },
+						Field: func() any { return &d.Resp.Output.PostSelect.UnavailableSkuIds },
 					},
 					"enrich": {
 						Desc:  &schemaz.Desc{Summary: "Showcase-level display enrich metadata."},
-						Field: func() any { return &d.Resp.PostSelect.Enrich },
+						Field: func() any { return &d.Resp.Output.PostSelect.Enrich },
 					},
 				}
 			},

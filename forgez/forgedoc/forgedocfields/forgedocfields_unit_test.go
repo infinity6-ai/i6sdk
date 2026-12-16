@@ -173,7 +173,8 @@ func TestUnitFlattenModel(t *testing.T) {
 		require.Contains(t, input, forgedocfields.Row{Path: "skus[].sku_id", Type: "string", Summary: "SKU identifier."})
 
 		output := c.Flatten("fbt output", fn.Resp.Output.Head.Typ, tdfs)
-		require.Contains(t, output, forgedocfields.Row{Path: "results[].skus[].sku_id", Type: "string", Summary: "SKU identifier."})
+		require.Contains(t, output, forgedocfields.Row{Path: "pre_select.results[].skus[].sku_id", Type: "string", Summary: "SKU identifier."})
+		require.Contains(t, output, forgedocfields.Row{Path: "post_select.selected_sku_ids", Type: "Array<string>", Summary: "Selected SKU IDs displayed to the user."})
 		require.NoError(t, c.Err())
 	})
 

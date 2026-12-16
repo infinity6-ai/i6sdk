@@ -241,7 +241,23 @@ func (p *Parser) ParseInferFunc(ctx context.Context, fn inferfuncz.InferFunc) *S
 		parseRefsV2(&ret.Req.Partitions, "partitions", refs.Partitions)
 		parseRefsV2(&ret.Resp.PreSelect, "pre_select", refs.PreSelect)
 		parseRefsV2(&ret.Resp.PostSelect, "post_select", refs.PostSelect)
-		ret.Resp.Output = ret.Resp.PostSelect
+
+		outputName := ret.Spec.CamelId + "Output"
+		outputTd := &typeastz.Typedef{
+			Head:       &typeastz.Tuple{Typ: "object", Name: outputName, Summary: ret.Spec.CamelId + " output"},
+			Properties: &typeastz.Tuples{},
+		}
+		if ret.Resp.PreSelect.Head != nil {
+			outputTd.Properties.Add(typeastz.Tuple{Typ: ret.Resp.PreSelect.Head.Typ, Name: "pre_select"})
+		}
+		if ret.Resp.PostSelect.Head != nil {
+			outputTd.Properties.Add(typeastz.Tuple{Typ: ret.Resp.PostSelect.Head.Typ, Name: "post_select"})
+		}
+		ret.Typedefs.Add(outputTd)
+		ret.Resp.Output = typeastz.Typedef{
+			Head:       &typeastz.Tuple{Typ: outputName, JsonTyp: typeastz.JsonTypObject, Name: "output"},
+			Properties: &typeastz.Tuples{},
+		}
 	}
 
 	return ret

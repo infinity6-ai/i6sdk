@@ -58,10 +58,6 @@ type PreSelect struct {
 }
 
 type PostSelect struct {
-	// Recommendation generation identifier.
-	RecId string `json:"rec_id"`
-	// Raw candidate results evaluated by the model.
-	Results []*Result `json:"results,omitempty"`
 	// Selected SKU IDs displayed to the user.
 	SelectedSkuIds []string `json:"selected_sku_ids,omitempty"`
 	// Recommendation SKU IDs filtered out due to inventory or business rules.
@@ -71,16 +67,14 @@ type PostSelect struct {
 }
 
 type RespOutput struct {
-	// Recommendation generation identifier.
-	RecId string `json:"rec_id"`
+	// Raw model recommendation predictions.
+	PreSelect *PreSelect `json:"pre_select,omitempty"`
 	// Post-select showcase presentation data.
 	PostSelect *PostSelect `json:"post_select,omitempty"`
 }
 
 type Resp struct {
-	PreSelect  *PreSelect  `json:"pre_select,omitempty"`
-	PostSelect *PostSelect `json:"post_select,omitempty"`
-	Output     *RespOutput `json:"output,omitempty"`
+	Output *RespOutput `json:"output,omitempty"`
 }
 
 // Get Frequently Bought Together

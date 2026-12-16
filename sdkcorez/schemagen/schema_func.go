@@ -66,6 +66,10 @@ func generateFuncDataRefs(pkgName string, funcStruct *ast.StructType, info *type
 	var outputStruct, preSelectStruct, postSelectStruct *ast.StructType
 	var respTypeName, outputTypeName, preSelectTypeName, postSelectTypeName string
 	var respIsPtr, outputIsPtr, preSelectIsPtr, postSelectIsPtr bool
+	var preSelectAccessor, preSelectInterAccessor, preSelectInterTypeName string
+	var preSelectInterIsPtr bool
+	var postSelectAccessor, postSelectInterAccessor, postSelectInterTypeName string
+	var postSelectInterIsPtr bool
 
 	if respField != nil {
 		var isPtr bool
@@ -79,16 +83,53 @@ func generateFuncDataRefs(pkgName string, funcStruct *ast.StructType, info *type
 			if f := findFieldInStruct(respSt, "PreSelect"); f != nil {
 				preSelectTypeName, preSelectIsPtr = resolveTypeName(f.Type)
 				preSelectStruct = info.structs[preSelectTypeName]
+				preSelectAccessor = "d.Resp.PreSelect"
 			} else if f := findFieldInStruct(respSt, "Raw"); f != nil {
 				preSelectTypeName, preSelectIsPtr = resolveTypeName(f.Type)
 				preSelectStruct = info.structs[preSelectTypeName]
+				preSelectAccessor = "d.Resp.Raw"
+			} else if outputStruct != nil {
+				if f := findFieldInStruct(outputStruct, "PreSelect"); f != nil {
+					preSelectTypeName, preSelectIsPtr = resolveTypeName(f.Type)
+					preSelectStruct = info.structs[preSelectTypeName]
+					preSelectAccessor = "d.Resp.Output.PreSelect"
+					preSelectInterAccessor = "d.Resp.Output"
+					preSelectInterTypeName = outputTypeName
+					preSelectInterIsPtr = outputIsPtr
+				} else if f := findFieldInStruct(outputStruct, "Raw"); f != nil {
+					preSelectTypeName, preSelectIsPtr = resolveTypeName(f.Type)
+					preSelectStruct = info.structs[preSelectTypeName]
+					preSelectAccessor = "d.Resp.Output.Raw"
+					preSelectInterAccessor = "d.Resp.Output"
+					preSelectInterTypeName = outputTypeName
+					preSelectInterIsPtr = outputIsPtr
+				}
 			}
+
 			if f := findFieldInStruct(respSt, "PostSelect"); f != nil {
 				postSelectTypeName, postSelectIsPtr = resolveTypeName(f.Type)
 				postSelectStruct = info.structs[postSelectTypeName]
+				postSelectAccessor = "d.Resp.PostSelect"
 			} else if f := findFieldInStruct(respSt, "Show"); f != nil {
 				postSelectTypeName, postSelectIsPtr = resolveTypeName(f.Type)
 				postSelectStruct = info.structs[postSelectTypeName]
+				postSelectAccessor = "d.Resp.Show"
+			} else if outputStruct != nil {
+				if f := findFieldInStruct(outputStruct, "PostSelect"); f != nil {
+					postSelectTypeName, postSelectIsPtr = resolveTypeName(f.Type)
+					postSelectStruct = info.structs[postSelectTypeName]
+					postSelectAccessor = "d.Resp.Output.PostSelect"
+					postSelectInterAccessor = "d.Resp.Output"
+					postSelectInterTypeName = outputTypeName
+					postSelectInterIsPtr = outputIsPtr
+				} else if f := findFieldInStruct(outputStruct, "Show"); f != nil {
+					postSelectTypeName, postSelectIsPtr = resolveTypeName(f.Type)
+					postSelectStruct = info.structs[postSelectTypeName]
+					postSelectAccessor = "d.Resp.Output.Show"
+					postSelectInterAccessor = "d.Resp.Output"
+					postSelectInterTypeName = outputTypeName
+					postSelectInterIsPtr = outputIsPtr
+				}
 			}
 		}
 	}
@@ -163,24 +204,6 @@ func generateFuncDataRefs(pkgName string, funcStruct *ast.StructType, info *type
 			bodyBuf.WriteString("}\n\n")
 		}
 
-		preSelectFieldName := "PreSelect"
-		if respField != nil {
-			if respSt, ok := info.structs[respTypeName]; ok {
-				if findFieldInStruct(respSt, "PreSelect") == nil && findFieldInStruct(respSt, "Raw") != nil {
-					preSelectFieldName = "Raw"
-				}
-			}
-		}
-
-		postSelectFieldName := "PostSelect"
-		if respField != nil {
-			if respSt, ok := info.structs[respTypeName]; ok {
-				if findFieldInStruct(respSt, "PostSelect") == nil && findFieldInStruct(respSt, "Show") != nil {
-					postSelectFieldName = "Show"
-				}
-			}
-		}
-
 		neededImports["inferfuncz"] = "github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/inferfuncz"
 		bodyBuf.WriteString("func (d *Func) InferDataRefs() *inferfuncz.InferDataRefs {\n")
 		bodyBuf.WriteString("\treturn &inferfuncz.InferDataRefs{\n")
@@ -201,14 +224,14 @@ func generateFuncDataRefs(pkgName string, funcStruct *ast.StructType, info *type
 
 		// 3. PreSelect
 		if preSelectStruct != nil {
-			writePayloadSlot(&bodyBuf, "PreSelect", "d.Resp."+preSelectFieldName, "PreSelect", preSelectTypeName, preSelectStruct, respIsPtr, preSelectIsPtr, info, neededImports)
+			writePayloadSlotEx(&bodyBuf, "PreSelect", preSelectAccessor, "PreSelect", preSelectTypeName, preSelectStruct, respIsPtr, preSelectIsPtr, preSelectInterAccessor, preSelectInterTypeName, preSelectInterIsPtr, info, neededImports)
 		} else {
 			bodyBuf.WriteString("\t\tPreSelect: nil,\n")
 		}
 
 		// 4. PostSelect
 		if postSelectStruct != nil {
-			writePayloadSlot(&bodyBuf, "PostSelect", "d.Resp."+postSelectFieldName, "PostSelect", postSelectTypeName, postSelectStruct, respIsPtr, postSelectIsPtr, info, neededImports)
+			writePayloadSlotEx(&bodyBuf, "PostSelect", postSelectAccessor, "PostSelect", postSelectTypeName, postSelectStruct, respIsPtr, postSelectIsPtr, postSelectInterAccessor, postSelectInterTypeName, postSelectInterIsPtr, info, neededImports)
 		} else {
 			bodyBuf.WriteString("\t\tPostSelect: nil,\n")
 		}
