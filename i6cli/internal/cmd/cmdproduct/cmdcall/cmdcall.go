@@ -8,7 +8,6 @@ import (
 	"os"
 	"strings"
 
-	"github.com/google/uuid"
 	"github.com/infinity6-ai/gox/commonz/logz"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/clifuncs"
@@ -211,20 +210,6 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 
 			if (inputMap["dataset"] == nil || inputMap["dataset"] == "") && targetDataset != "" {
 				inputMap["dataset"] = targetDataset
-			}
-
-			if fnTemplate.Kind == clifuncs.KindInfer {
-				paramsObj, _ := inputMap["params"].(map[string]any)
-				if paramsObj == nil {
-					paramsObj = make(map[string]any)
-					inputMap["params"] = paramsObj
-				}
-				if _, ok := paramsObj["user_id"]; !ok {
-					paramsObj["user_id"] = "u-anon-" + uuid.New().String()[:8]
-				}
-				if _, ok := paramsObj["session_id"]; !ok {
-					paramsObj["session_id"] = "s-anon-" + uuid.New().String()[:8]
-				}
 			}
 
 			// 3. Assemble JSON envelope {"req": {"input": {...}, "params": {...}, "partitions": {...}}}

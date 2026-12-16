@@ -85,23 +85,7 @@ func (c *Client) Execute(ctx context.Context, fn inferfuncz.InferFunc, opts ...E
 
 	dataset := sdkspecz.DatasetFromContext(ctx)
 	if dataset == "" {
-		if ds := infernav.GetDatasetFromParams(refs.Params); ds.Optional().Or("") != "" {
-			dataset = ds.Optional().Or("")
-		}
-	}
-	if dataset == "" {
-		var m map[string]any
-		if _, err := jsonz.Copy(fn, &m); err == nil {
-			if req, ok := m["req"].(map[string]any); ok {
-				if ds, ok := req["dataset"].(string); ok && ds != "" {
-					dataset = ds
-				} else if input, ok := req["input"].(map[string]any); ok {
-					if ds, ok := input["dataset"].(string); ok && ds != "" {
-						dataset = ds
-					}
-				}
-			}
-		}
+		dataset = infernav.GetDataset(refs).Optional().Or("")
 	}
 	if dataset == "" {
 		return 400, fmt.Errorf("infer: dataset is required")

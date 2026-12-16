@@ -9,26 +9,23 @@ import (
 
 // GetDataset retrieves the lakedsz.Dataset from an inference function's schema data refs.
 func GetDataset(refs *inferfuncz.InferDataRefs) lakedsz.Dataset {
-	if refs == nil {
+	if refs == nil || refs.Input == nil {
 		return lakedsz.Dataset{}
 	}
-	if refs.Input != nil {
-		if ptr, ok := navz.GetField(refs.Input, "dataset").(*lakedsz.Dataset); ok && ptr != nil && ptr.String() != "" {
-			return *ptr
-		}
+	f := navz.GetField(refs.Input, "dataset")
+	if ptr, ok := f.(*lakedsz.Dataset); ok && ptr != nil {
+		return *ptr
 	}
-	return GetDatasetFromParams(refs.Params)
+	if val, ok := f.(lakedsz.Dataset); ok {
+		return val
+	}
+	return lakedsz.Dataset{}
 }
 
 // SetDataset assigns the lakedsz.Dataset into the function's schema data refs.
 func SetDataset(refs *inferfuncz.InferDataRefs, ds lakedsz.Dataset) {
-	if refs == nil {
-		return
-	}
-	if refs.Input != nil {
+	if refs != nil && refs.Input != nil {
 		navz.SetField(refs.Input, ds, "dataset")
-	} else if refs.Params != nil {
-		navz.SetField(refs.Params, ds, "dataset")
 	}
 }
 
@@ -84,36 +81,6 @@ func GetLimitFromParams(params *schemaz.Schema, defaultLimit int) int {
 		return val
 	}
 	return defaultLimit
-}
-
-// GetDatasetFromParams extracts dataset from a params schema node if present.
-func GetDatasetFromParams(params *schemaz.Schema) lakedsz.Dataset {
-	if params == nil {
-		return lakedsz.Dataset{}
-	}
-	if params.Object != nil {
-		obj := params.Object(true)
-		if obj == nil {
-			return lakedsz.Dataset{}
-		}
-		if _, ok := obj["dataset"]; !ok {
-			return lakedsz.Dataset{}
-		}
-	}
-	f := navz.GetField(params, "dataset")
-	if dsPtr, ok := f.(*lakedsz.Dataset); ok && dsPtr != nil {
-		return *dsPtr
-	}
-	if dsVal, ok := f.(lakedsz.Dataset); ok {
-		return dsVal
-	}
-	if strPtr, ok := f.(*string); ok && strPtr != nil {
-		return lakedsz.MustParse(*strPtr)
-	}
-	if strVal, ok := f.(string); ok && strVal != "" {
-		return lakedsz.MustParse(strVal)
-	}
-	return lakedsz.Dataset{}
 }
 
 // SetRecId assigns the recommendation batch rec_id to a schema node if the field exists.
