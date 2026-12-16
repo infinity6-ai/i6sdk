@@ -53,9 +53,7 @@ func (e *Emitter) Emit(ctx context.Context, eventApi string, evt infer.Telemetry
 	if _, err := jsonz.Copy(evt, &data); err != nil {
 		return fmt.Errorf("eventz: telemetry event parsing error [%q]: %w", eventApi, err)
 	}
-	for k, v := range evt.Partitions {
-		data[k] = v
-	}
+	data["store_id"] = evt.Partitions["store_id"]
 	delete(data, "partitions")
 
 	envelope := map[string]any{

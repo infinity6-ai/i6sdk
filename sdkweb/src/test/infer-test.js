@@ -130,7 +130,7 @@
                 assert.strictEqual(r.payload.data.length, 1)
                 const event = r.payload.data[0]
                 assert.strictEqual(event.store_id, 's1')
-                assert.strictEqual(event.version, 'v1')
+                assert.strictEqual(event.version, undefined)
                 assert.strictEqual(event.partitions, undefined)
                 assert.true(/^[0-9a-f-]{36}$/.test(event.id), 'id is a uuid')
                 const kind = event.infer_pre_select ? 'infer_pre_select' : 'infer_post_select'

@@ -111,9 +111,8 @@ class Emitter:
             "id": event_id,
             "created_at": created_at,
         }
-        if partitions is not None:
-            event_payload.update(partitions)
-            event_payload.pop("partitions", None)
+        if partitions and "store_id" in partitions:
+            event_payload["store_id"] = partitions["store_id"]
         if params is not None:
             event_payload["params"] = params
 

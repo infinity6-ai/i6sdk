@@ -80,9 +80,8 @@ export class Emitter {
       id: crypto.randomUUID(),
       created_at: new Date().toISOString().split(".")[0] + "Z",
     };
-    if (opts.partitions !== undefined) {
-      Object.assign(eventPayload, opts.partitions);
-      delete eventPayload.partitions;
+    if (opts.partitions?.store_id !== undefined) {
+      eventPayload.store_id = opts.partitions.store_id;
     }
     if (opts.params !== undefined) {
       eventPayload.params = opts.params;

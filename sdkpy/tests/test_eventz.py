@@ -42,7 +42,7 @@ class TestEventz(unittest.TestCase):
         self.assertEqual(len(events), 1)
         pre_event = events[0]["data"][0]
         self.assertEqual(pre_event["store_id"], "s1")
-        self.assertEqual(pre_event["version"], "v1")
+        self.assertNotIn("version", pre_event)
         self.assertNotIn("partitions", pre_event)
         self.assertEqual(pre_event["params"], {"session_id": "sess-1", "user_id": "usr-1"})
         self.assertIn("infer_pre_select", pre_event)
@@ -63,7 +63,7 @@ class TestEventz(unittest.TestCase):
         self.assertEqual(len(events), 2)
         post_event = events[1]["data"][0]
         self.assertEqual(post_event["store_id"], "s1")
-        self.assertEqual(post_event["version"], "v1")
+        self.assertNotIn("version", post_event)
         self.assertNotIn("partitions", post_event)
         self.assertEqual(post_event["params"], {"session_id": "sess-1", "user_id": "usr-1"})
         self.assertIn("infer_post_select", post_event)

@@ -28,7 +28,7 @@
             assert.strictEqual(events.length, 1)
             const preEvt = events[0].payload.data[0]
             assert.strictEqual(preEvt.store_id, 's1')
-            assert.strictEqual(preEvt.version, 'v1')
+            assert.strictEqual(preEvt.version, undefined)
             assert.strictEqual(preEvt.partitions, undefined)
             assert.deepEqual(preEvt.params, { session_id: 'sess-1', user_id: 'user-1' })
             assert.strictEqual(preEvt.infer_pre_select.model.id, 'relevance-fashion-fbt')

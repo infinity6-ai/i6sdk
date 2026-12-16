@@ -159,7 +159,7 @@ class TestInfer(unittest.TestCase):
         self.assertEqual(len(events), 1)
         event = events[0]["data"][0]
         self.assertEqual(event["store_id"], "1")
-        self.assertEqual(event["version"], "v1")
+        self.assertNotIn("version", event)
         self.assertNotIn("partitions", event)
         self.assertEqual(event["params"], {"session_id": "sess-abc", "user_id": "user-xyz"})
         self.assertIn("infer_post_select", event)
@@ -274,7 +274,7 @@ class TestInfer(unittest.TestCase):
             self.assertEqual(len(events), 1)
             event = events[0]["data"][0]
             self.assertEqual(event["store_id"], "1")
-            self.assertEqual(event["version"], "v1")
+            self.assertNotIn("version", event)
             self.assertNotIn("partitions", event)
             self.assertEqual(event["params"], {"cart": []})
             self.assertIn("infer_pre_select", event)
