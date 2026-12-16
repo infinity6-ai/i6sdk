@@ -120,6 +120,7 @@ func (c *Client) Execute(ctx context.Context, fn inferfuncz.InferFunc, opts ...E
 	if err != nil {
 		return 500, fmt.Errorf("infer: failed to resolve SQLite db: %w", err)
 	}
+	defer db.Close()
 
 	// 2. Stage 1: Feature generation query ({modelId}-input)
 	paramsSchema := refs.Params
