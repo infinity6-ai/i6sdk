@@ -129,7 +129,9 @@
                 assert.deepEqual(r.params, { dataset: 'dectest' })
                 assert.strictEqual(r.payload.data.length, 1)
                 const event = r.payload.data[0]
-                assert.deepEqual(event.partitions, { version: 'v1', store_id: 's1' })
+                assert.strictEqual(event.store_id, 's1')
+                assert.strictEqual(event.version, 'v1')
+                assert.strictEqual(event.partitions, undefined)
                 assert.true(/^[0-9a-f-]{36}$/.test(event.id), 'id is a uuid')
                 const kind = event.infer_pre_select ? 'infer_pre_select' : 'infer_post_select'
                 assert.strictEqual(event[kind === 'infer_pre_select' ? 'infer_post_select' : 'infer_pre_select'], undefined, `${kind} only`)

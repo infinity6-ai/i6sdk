@@ -81,7 +81,8 @@ export class Emitter {
       created_at: new Date().toISOString().split(".")[0] + "Z",
     };
     if (opts.partitions !== undefined) {
-      eventPayload.partitions = opts.partitions;
+      Object.assign(eventPayload, opts.partitions);
+      delete eventPayload.partitions;
     }
     if (opts.params !== undefined) {
       eventPayload.params = opts.params;

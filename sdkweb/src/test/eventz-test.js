@@ -27,7 +27,9 @@
             await emitter.emitPreSelect('ingestStreamRelevanceFashionEvent', opts, { rec_id: 'r1', results: [] })
             assert.strictEqual(events.length, 1)
             const preEvt = events[0].payload.data[0]
-            assert.deepEqual(preEvt.partitions, { store_id: 's1', version: 'v1' })
+            assert.strictEqual(preEvt.store_id, 's1')
+            assert.strictEqual(preEvt.version, 'v1')
+            assert.strictEqual(preEvt.partitions, undefined)
             assert.deepEqual(preEvt.params, { session_id: 'sess-1', user_id: 'user-1' })
             assert.strictEqual(preEvt.infer_pre_select.model.id, 'relevance-fashion-fbt')
             assert.strictEqual(preEvt.infer_pre_select.payload.rec_id, 'r1')
