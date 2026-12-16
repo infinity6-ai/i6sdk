@@ -123,10 +123,11 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 
 			var inputMap map[string]any
 			var partitionsMap map[string]any
+			var paramsData any
 
 			if reqJsonFlag != "" {
-				if inputFlag != "" || len(partitionsFlags) > 0 || partitionsJsonFlag != "" {
-					return exitcode.Wrap(exitcode.Usage, fmt.Errorf("--req-json is mutually exclusive with --input, --partitions, and --partitions-json"))
+				if inputFlag != "" || paramsFlag != "" || len(partitionsFlags) > 0 || partitionsJsonFlag != "" {
+					return exitcode.Wrap(exitcode.Usage, fmt.Errorf("--req-json is mutually exclusive with --input, --params, --partitions, and --partitions-json"))
 				}
 				reqMap, err := readJsonOrFile(reqJsonFlag)
 				if err != nil {
@@ -143,9 +144,7 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 					partitionsMap = make(map[string]any)
 				}
 				if p, ok := reqMap["params"]; ok {
-					if inputMap["params"] == nil {
-						inputMap["params"] = p
-					}
+					paramsData = p
 				}
 				if _, hasInp := reqMap["input"]; !hasInp {
 					if _, hasPart := reqMap["partitions"]; !hasPart {
@@ -176,8 +175,6 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 						for k, v := range m {
 							inputMap[k] = v
 						}
-					} else {
-						inputMap["params"] = parsed
 					}
 				}
 
@@ -190,11 +187,9 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 						}
 						raw = string(content)
 					}
-					var parsed any
-					if err := json.Unmarshal([]byte(raw), &parsed); err != nil {
+					if err := json.Unmarshal([]byte(raw), &paramsData); err != nil {
 						return exitcode.Wrap(exitcode.Usage, fmt.Errorf("invalid params JSON: %w", err))
 					}
-					inputMap["params"] = parsed
 				}
 
 				// 2. Build partitions block
@@ -217,8 +212,8 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 				"input":      inputMap,
 				"partitions": partitionsMap,
 			}
-			if inputMap["params"] != nil {
-				envelopeReq["params"] = inputMap["params"]
+			if paramsData != nil {
+				envelopeReq["params"] = paramsData
 			}
 			envelope := map[string]any{
 				"req": envelopeReq,
