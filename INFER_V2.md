@@ -54,16 +54,16 @@ In v2, each model emits a **single, unified telemetry record** directly into a d
   - Added support for `inferspeczv2.InferFunc` in `sdkspecz.Sample()`.
   - Updated `forgesdkfunc.Parser.ParseInferFunc` to detect `inferspeczv2.InferFunc` and populate `ret.Spec.Table` and `ret.Spec.EventTable` with `specV2.EventTable`.
   - Added unit test coverage in `sdkspecz` and `forgesdkfunc`.
+- [x] **Wire `i6cli` to v2 & End-to-End Verification (Step 4):**
+  - Added `--params` flag to `i6 product <group> <func> call` to accept request params directly without nesting inside `input`.
+  - Added tensor data normalization in `executeV2` to match model prediction requirements.
+  - Verified live execution against sandbox with `I6_CLI_CONFIG_PROFILE=sandbox go run ./i6cli product relevance fashion-fbt call` using dataset `dectest`, `store_id="1"`, `version="v1"`, and `--params`.
+  - Confirmed single-event telemetry emission to `/api/ingest/dataset/dectest/stream/relevance-fashion-infer-event-fbt`.
+  - Added automated unit tests in `cmdcall_unit_test.go` and ran all `i6cli` unit tests.
 
 ---
 
 ## 3. Implementation Roadmap
-
-### Step 4: Wire `i6cli` to v2 (End-to-End Verification)
-Wire the CLI to execute through the v2 pipeline while v1 is still in place to prove end-to-end functionality:
-1. Update `i6cli` infer execution commands (`infer run`), flags, and output formatters to invoke the v2 inference execution path.
-2. Verify single-event telemetry emission to `/api/ingest/dataset/{dataset}/stream/{event_table}` end-to-end.
-3. Run CLI unit and integration tests.
 
 ### Step 5: Drop v1 and Promote v2 to Standard
 Once verified end-to-end via `i6cli`, clean up legacy v1 code and promote v2 to standard:

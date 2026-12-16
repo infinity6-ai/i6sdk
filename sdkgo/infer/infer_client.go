@@ -134,7 +134,7 @@ func (c *Client) executeV2(ctx context.Context, fn inferspeczv2.InferFunc, opts 
 
 	// 3. Stage 2: TensorFlow Model Prediction
 	predictCtx := sdkspecz.WithDataset(ctx, dataset)
-	modelOutputs, err := c.predictor.Predict(predictCtx, dataset, spec.ModelId, version, partitions, string(inputsJSON))
+	modelOutputs, err := c.predictor.Predict(predictCtx, dataset, spec.ModelId, version, partitions, normalizeTensorData(inputsJSON))
 	if err != nil {
 		return 500, fmt.Errorf("infer: model prediction failed: %w", err)
 	}

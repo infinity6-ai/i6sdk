@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
@@ -305,5 +306,88 @@ func TestUnitFuncsCall(t *testing.T) {
 		err := cmd.ExecuteContext(t.Context())
 		require.Error(t, err)
 		require.Contains(t, err.Error(), "mutually exclusive")
+	})
+
+	t.Run("Executes client_infer with --params flag directly and emits v2 table telemetry", func(t *testing.T) {
+		tmpDir := t.TempDir()
+		dbPath := filepath.Join(tmpDir, "model.bin")
+		db, err := sql.Open("sqlite", dbPath)
+		require.NoError(t, err)
+		_, err = db.Exec("CREATE TABLE namedqueries (name TEXT PRIMARY KEY, query TEXT NOT NULL)")
+		require.NoError(t, err)
+		_, err = db.Exec(`
+			INSERT INTO namedqueries (name, query) VALUES 
+			('relevance-fashion-fbt-input', 'SELECT json_object("tensors", json_array()) AS ret'),
+			('relevance-fashion-fbt-output', 'SELECT json_object("results", json_array(json_object("rating", 0.99, "skus", json_array(json_object("sku_id", "v2-params-sku"))))) AS ret')
+		`)
+		require.NoError(t, err)
+		db.Close()
+
+		tsStorage := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.Method == http.MethodGet {
+				http.ServeFile(w, r, dbPath)
+				return
+			}
+			w.WriteHeader(http.StatusOK)
+		}))
+		defer tsStorage.Close()
+
+		var capturedTelemetry []byte
+		tsDecsuite := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusOK)
+			if strings.Contains(r.URL.Path, "/signed-url") || strings.Contains(r.URL.Path, "/model-signed-get") {
+				_, _ = w.Write([]byte(fmt.Sprintf(`{"urls":[{"name":"sqlite.bin","url":%q}]}`, tsStorage.URL)))
+			} else if strings.Contains(r.URL.Path, "/stream/relevance-fashion-infer-event-fbt") {
+				body, _ := io.ReadAll(r.Body)
+				capturedTelemetry = body
+				_, _ = w.Write([]byte(`{"payload":{"count":1}}`))
+			} else {
+				_, _ = w.Write([]byte(`{}`))
+			}
+		}))
+		defer tsDecsuite.Close()
+
+		tsTfinfer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			if strings.HasSuffix(r.URL.Path, "/predict") {
+				_ = json.NewEncoder(w).Encode(map[string]any{
+					"outputs": `{"scores": [0.99]}`,
+				})
+				return
+			}
+			http.NotFound(w, r)
+		}))
+		defer tsTfinfer.Close()
+
+		ctx := cliconfig.WithConfigDir(t.Context(), tmpDir)
+		profile := "funcs-run-params-profile"
+		require.NoError(t, cliconfig.SaveConfig(profile, &cliconfig.Config{
+			DecsuiteUrl:    tsDecsuite.URL,
+			TfinferUrl:     tsTfinfer.URL,
+			DefaultDataset: "ds-test",
+		}, ctx))
+
+		cmd := cmdcall.New(ctx)
+		cmd.PersistentFlags().String("profile", profile, "Profile")
+		cmd.PersistentFlags().String("format", "", "Format")
+
+		outBuf := new(bytes.Buffer)
+		cmd.SetOut(outBuf)
+		cmd.SetArgs([]string{
+			"relevance-fashion-fbt",
+			"--profile", profile,
+			"--partitions", "store_id=1",
+			"--params", `{"skus": [{"sku_id": "target-1"}]}`,
+			"--format", "json",
+		})
+
+		err = cmd.ExecuteContext(ctx)
+		require.NoError(t, err)
+
+		out := outBuf.String()
+		require.Contains(t, out, `"sku_id": "v2-params-sku"`)
+		require.NotEmpty(t, capturedTelemetry)
+		require.Contains(t, string(capturedTelemetry), "relevance-fashion-fbt")
 	})
 }

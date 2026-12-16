@@ -62,6 +62,7 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 		partitionsFlags    []string
 		partitionsJsonFlag string
 		inputFlag          string
+		paramsFlag         string
 		reqJsonFlag        string
 	)
 
@@ -78,8 +79,8 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if reqJsonFlag != "" {
-				if inputFlag != "" || len(partitionsFlags) > 0 || partitionsJsonFlag != "" {
-					return exitcode.Wrap(exitcode.Usage, fmt.Errorf("--req-json is mutually exclusive with --input, --partitions, and --partitions-json"))
+				if inputFlag != "" || paramsFlag != "" || len(partitionsFlags) > 0 || partitionsJsonFlag != "" {
+					return exitcode.Wrap(exitcode.Usage, fmt.Errorf("--req-json is mutually exclusive with --input, --params, --partitions, and --partitions-json"))
 				}
 			}
 
@@ -141,6 +142,11 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 				} else {
 					partitionsMap = make(map[string]any)
 				}
+				if p, ok := reqMap["params"]; ok {
+					if inputMap["params"] == nil {
+						inputMap["params"] = p
+					}
+				}
 				if _, hasInp := reqMap["input"]; !hasInp {
 					if _, hasPart := reqMap["partitions"]; !hasPart {
 						if len(reqMap) > 0 {
@@ -175,6 +181,22 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 					}
 				}
 
+				if paramsFlag != "" {
+					raw := paramsFlag
+					if strings.HasPrefix(raw, "@") {
+						content, err := os.ReadFile(strings.TrimPrefix(raw, "@"))
+						if err != nil {
+							return exitcode.Wrap(exitcode.General, fmt.Errorf("failed to read params file: %w", err))
+						}
+						raw = string(content)
+					}
+					var parsed any
+					if err := json.Unmarshal([]byte(raw), &parsed); err != nil {
+						return exitcode.Wrap(exitcode.Usage, fmt.Errorf("invalid params JSON: %w", err))
+					}
+					inputMap["params"] = parsed
+				}
+
 				// 2. Build partitions block
 				resolvedPartitions, err := clipartitions.Resolve(partitionsFlags, partitionsJsonFlag)
 				if err != nil {
@@ -199,12 +221,16 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 				}
 			}
 
-			// 3. Assemble JSON envelope {"req": {"input": {...}, "partitions": {...}}}
+			// 3. Assemble JSON envelope {"req": {"input": {...}, "params": {...}, "partitions": {...}}}
+			envelopeReq := map[string]any{
+				"input":      inputMap,
+				"partitions": partitionsMap,
+			}
+			if inputMap["params"] != nil {
+				envelopeReq["params"] = inputMap["params"]
+			}
 			envelope := map[string]any{
-				"req": map[string]any{
-					"input":      inputMap,
-					"partitions": partitionsMap,
-				},
+				"req": envelopeReq,
 			}
 			envelopeBytes, err := json.Marshal(envelope)
 			if err != nil {
@@ -291,6 +317,7 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 	cmd.Flags().StringArrayVar(&partitionsFlags, "partitions", nil, "Partition 'k=v&x=y' pairs (repeatable, or I6_CLI_PARTITIONS)")
 	cmd.Flags().StringVar(&partitionsJsonFlag, "partitions-json", "", "Partition key-values as JSON string or @filepath")
 	cmd.Flags().StringVar(&inputFlag, "input", "", "Function input JSON string or @filepath")
+	cmd.Flags().StringVar(&paramsFlag, "params", "", "Function params JSON string or @filepath")
 	cmd.Flags().StringVar(&reqJsonFlag, "req-json", "", "Complete composite request JSON string, @filepath, or @- for stdin")
 
 	return cmd
