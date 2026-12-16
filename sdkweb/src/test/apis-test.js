@@ -131,15 +131,15 @@
             const fbtSample = sdk.product.relevance.samples.fashionFbtV1()
             assert.deepEqual(fbtSample, {
                 input: {
-                    dataset: "",
-                    params: {
-                        limit: 0,
-                        session_id: "",
-                        skus: [{ sku_id: "" }],
-                        user_id: ""
-                    }
+                    dataset: ""
                 },
-                partitions: { store_id: "", version: "" }
+                partitions: { store_id: "", version: "" },
+                params: {
+                    limit: 0,
+                    session_id: "",
+                    skus: [{ sku_id: "" }],
+                    user_id: ""
+                }
             })
 
             // 4. Product relevance method access: sdk.product().relevance().samples().<func>()
@@ -191,15 +191,15 @@
             const fbtSample = sdk.product.relevance.samples.fashionFbtV1()
             assert.deepEqual(fbtSample, {
                 input: {
-                    dataset: "",
-                    params: {
-                        limit: 0,
-                        session_id: "",
-                        skus: [{ sku_id: "" }],
-                        user_id: ""
-                    }
+                    dataset: ""
                 },
-                partitions: { store_id: "", version: "" }
+                partitions: { store_id: "", version: "" },
+                params: {
+                    limit: 0,
+                    session_id: "",
+                    skus: [{ sku_id: "" }],
+                    user_id: ""
+                }
             })
             assert.deepEqual(sdk.product().relevance().samples().fashionFbtV1(), fbtSample)
             assert.deepEqual(sdk.product.samples.relevance.fashionFbtV1(), fbtSample)
@@ -271,9 +271,9 @@
             const res = await sdk.product.relevance.fashionFbtV1(req)
             assert.deepEqual(res, { enriched: [], selected: [] })
             assert.ok(capturedRunOpts, "infer.run called")
-            assert.strictEqual(capturedRunOpts.eventApi, "ingestStreamRelevanceFashionEvent")
+            assert.strictEqual(capturedRunOpts.eventTable, "relevance-fashion-infer-event-fbt")
             assert.ok(capturedSelectOpts, "infer.selectResults called")
-            assert.strictEqual(capturedSelectOpts.eventApi, "ingestStreamRelevanceFashionEvent")
+            assert.strictEqual(capturedSelectOpts.eventTable, "relevance-fashion-infer-event-fbt")
         })
 
     })

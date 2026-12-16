@@ -197,11 +197,13 @@ class Infer {
       // The rec_id ties this run to the recommendation events
       const recId = crypto.randomUUID()
       const results = { ...result, rec_id: recId }
-      this.#sendRecEvent(opts, recId, "infer_pre_select", results)
-        .then(
-          () => debug(elapsed(), "infer_pre_select event sent", { rec_id: recId, results: results.results?.length }),
-          (err) => debug(elapsed(), "infer_pre_select event failed", err)
-        )
+      if (opts.eventApi && opts.eventApi !== "none") {
+        this.#sendRecEvent(opts, recId, "infer_pre_select", results)
+          .then(
+            () => debug(elapsed(), "infer_pre_select event sent", { rec_id: recId, results: results.results?.length }),
+            (err) => debug(elapsed(), "infer_pre_select event failed", err)
+          )
+      }
       const totalSec = +((performance.now() - startedAt) / 1000).toFixed(2)
       debug(elapsed(), "run completed", { rec_id: recId, totalSec })
       return results
@@ -240,13 +242,17 @@ class Infer {
       throw new TypeError("infer: opts.selectResults must be a function")
     }
 
-    const { req, results, recId, eventApi } = opts ?? {}
+    const { req, results, recId, eventApi, eventTable } = opts ?? {}
 
     if (!recId) throw new TypeError("infer: opts.recId is required")
-    if (!eventApi) {
+
+    if (eventApi !== undefined && !eventApi) {
       throw new TypeError("infer: opts.eventApi is required")
     }
-    if (eventApi !== "none" && typeof this._services.apis()[eventApi] !== "function") {
+    if (!eventTable && !eventApi) {
+      throw new TypeError("infer: opts.eventApi or opts.eventTable is required")
+    }
+    if (eventApi && eventApi !== "none" && typeof this._services.apis()[eventApi] !== "function") {
       throw new TypeError(`infer: unknown eventApi "${eventApi}"`)
     }
 
@@ -256,11 +262,35 @@ class Infer {
     }
 
     debug("selectResults picked", { rec_id: recId, selected })
-    this.#sendRecEvent(opts, recId, "infer_post_select", selected)
-      .then(
-        () => debug("infer_post_select event sent", { rec_id: recId }),
-        (err) => debug("infer_post_select event failed", err)
-      )
+
+    if (eventTable && eventTable !== "none") {
+      const partitions = opts.partitions || {}
+      const params = opts.params ?? req?.params ?? req?.input?.params ?? req?.input
+      const telemetryRecord = {
+        id: crypto.randomUUID(),
+        rec_id: recId,
+        dataset: opts.dataset || req?.input?.dataset || "",
+        store_id: partitions.store_id || "",
+        model_id: opts.modelName || "",
+        model_version: String(partitions.version || opts.modelVersion || ""),
+        partitions: partitions,
+        params: params,
+        pre_select: results,
+        post_select: selected,
+        created_at: new Date().toISOString(),
+      }
+      this._emitter.emitTableEvent(eventTable, telemetryRecord, opts.serviceOptions)
+        .then(
+          () => debug("unified table telemetry event sent", { rec_id: recId, table: eventTable }),
+          (err) => debug("unified table telemetry event failed", err)
+        )
+    } else if (eventApi && eventApi !== "none") {
+      this.#sendRecEvent(opts, recId, "infer_post_select", selected)
+        .then(
+          () => debug("infer_post_select event sent", { rec_id: recId }),
+          (err) => debug("infer_post_select event failed", err)
+        )
+    }
 
     return selected
   }
@@ -344,8 +374,15 @@ function validateUpdate(opts) {
  * @param {InferOptions} opts - Options given to `Infer.run`.
  */
 function validate(opts) {
-  for (const key of ["modelName", "dataset", "eventApi"]) {
+  for (const key of ["modelName", "dataset"]) {
     if (!opts || !opts[key]) throw new TypeError(`infer: opts.${key} is required`)
+  }
+
+  if (opts.eventApi !== undefined && !opts.eventApi) {
+    throw new TypeError("infer: opts.eventApi is required")
+  }
+  if (!opts.eventTable && !opts.eventApi) {
+    throw new TypeError("infer: opts.eventApi or opts.eventTable is required")
   }
 
   if (!isPartitions(opts.partitions)) {

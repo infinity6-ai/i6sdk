@@ -16,6 +16,38 @@ export class Emitter {
   }
 
   /**
+   * Sends a single unified telemetry event record to the target event table stream.
+   * @param {string} eventTable
+   * @param {Object} evt
+   * @param {ServiceOptions} [serviceOptions]
+   */
+  async emitTableEvent(eventTable, evt, serviceOptions) {
+    if (!eventTable || eventTable === "none") return;
+
+    const dataset = evt.dataset;
+    if (!dataset) return;
+
+    const path = `/api/ingest/dataset/${dataset}/stream/${eventTable}`;
+    try {
+      const invoker = this._services._invoker();
+      const opts = {
+        labels: {
+          token_types: "dataset",
+        },
+        ...(serviceOptions || {}),
+      };
+      await invoker.invoke({
+        method: "POST",
+        path,
+        json: { data: [evt] },
+        opts,
+      });
+    } catch {
+      // Telemetry emission is non-fatal matching sdkgo
+    }
+  }
+
+  /**
    * Sends an infer_pre_select telemetry event to the target eventApi.
    * @param {string} eventApi
    * @param {Object} opts
