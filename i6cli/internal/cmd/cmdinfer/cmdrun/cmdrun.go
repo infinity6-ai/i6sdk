@@ -7,7 +7,6 @@ import (
 	"os"
 	"strings"
 
-	"github.com/google/uuid"
 	"github.com/infinity6-ai/gox/commonz/logz"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/clipartitions"
@@ -29,13 +28,8 @@ func New(ctx context.Context) *cobra.Command {
 		datasetFlag        string
 		partitionsFlags    []string
 		partitionsJsonFlag string
-		versionFlag        string
-		skusFlag           string
-		paramsFlag         string
-		userIdFlag         string
-		sessionIdFlag      string
+		paramsJsonFlag     string
 		eventTableFlag     string
-		limitFlag          int
 	)
 
 	cmd := &cobra.Command{
@@ -71,22 +65,9 @@ func New(ctx context.Context) *cobra.Command {
 				return exitcode.Wrap(exitcode.Usage, err)
 			}
 
-			if versionFlag != "" {
-				partitionsMap["version"] = versionFlag
-			}
-
-			userId := userIdFlag
-			if userId == "" {
-				userId = "u-anon-" + uuid.New().String()[:8]
-			}
-			sessionId := sessionIdFlag
-			if sessionId == "" {
-				sessionId = "s-anon-" + uuid.New().String()[:8]
-			}
-
 			var queryParams any
-			if paramsFlag != "" {
-				raw := paramsFlag
+			if paramsJsonFlag != "" {
+				raw := paramsJsonFlag
 				if strings.HasPrefix(raw, "@") {
 					content, err := os.ReadFile(strings.TrimPrefix(raw, "@"))
 					if err != nil {
@@ -94,23 +75,9 @@ func New(ctx context.Context) *cobra.Command {
 					}
 					raw = string(content)
 				}
-				var parsed any
-				if err := json.Unmarshal([]byte(raw), &parsed); err != nil {
-					return exitcode.Wrap(exitcode.Usage, fmt.Errorf("invalid params JSON: %w", err))
+				if err := json.Unmarshal([]byte(raw), &queryParams); err != nil {
+					return exitcode.Wrap(exitcode.Usage, fmt.Errorf("invalid params-json: %w", err))
 				}
-				queryParams = parsed
-			} else if skusFlag != "" {
-				skuList := strings.Split(skusFlag, ",")
-				var skusObj []map[string]string
-				for _, s := range skuList {
-					trimmed := strings.TrimSpace(s)
-					if trimmed != "" {
-						skusObj = append(skusObj, map[string]string{"sku_id": trimmed})
-					}
-				}
-				queryParams = map[string]any{"skus": skusObj}
-			} else {
-				queryParams = map[string]any{"skus": []any{}}
 			}
 
 			cli, err := cliconfig.NewClient(profile, c)
@@ -130,10 +97,7 @@ func New(ctx context.Context) *cobra.Command {
 				ModelName:  modelName,
 				Partitions: partitionsMap,
 				Params:     queryParams,
-				UserId:     userId,
-				SessionId:  sessionId,
 				EventTable: eventTable,
-				Limit:      limitFlag,
 			}
 
 			resultMap, err := cli.Infer().Run(c, opts)
@@ -162,13 +126,8 @@ func New(ctx context.Context) *cobra.Command {
 	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or default_dataset)")
 	cmd.Flags().StringArrayVar(&partitionsFlags, "partitions", nil, "Partition 'k=v&x=y' pairs (repeatable, or I6_CLI_PARTITIONS)")
 	cmd.Flags().StringVar(&partitionsJsonFlag, "partitions-json", "", "Partition key-values as JSON string or @filepath")
-	cmd.Flags().StringVar(&versionFlag, "version", "", "Model version (or specify in --partitions version=<ver>)")
-	cmd.Flags().StringVar(&skusFlag, "skus", "", "Comma-separated list of SKU IDs for candidate generation")
-	cmd.Flags().StringVar(&paramsFlag, "params-json", "", "Custom inference parameters JSON or @filepath")
-	cmd.Flags().StringVar(&userIdFlag, "user-id", "", "User identifier for attribution tracking")
-	cmd.Flags().StringVar(&sessionIdFlag, "session-id", "", "Session identifier for attribution tracking")
+	cmd.Flags().StringVar(&paramsJsonFlag, "params-json", "", "Custom inference parameters JSON or @filepath")
 	cmd.Flags().StringVar(&eventTableFlag, "event-table", "", "Target lake table for telemetry ingestion")
-	cmd.Flags().IntVar(&limitFlag, "limit", 10, "Maximum number of recommendations to return")
 
 	return cmd
 }
@@ -180,56 +139,34 @@ func formatInferResult(resultMap map[string]any) outfmt.Data {
 
 	rawResults, ok := resultMap["results"].([]any)
 	if !ok || len(rawResults) == 0 {
-		data.Headers = []string{"Property", "Value"}
-		data.Rows = [][]string{
-			{"Status", "success"},
-			{"Results", "0 recommendations found"},
-		}
+		data.Rows = [][]string{}
+		data.Headers = []string{"Index", "Rating", "SKUs"}
 		return data
 	}
 
-	headers := []string{"SKU ID", "Rating", "Matching SKUs"}
-	var rows [][]string
-	var quietIds []string
-
-	for _, item := range rawResults {
-		if itemMap, ok := item.(map[string]any); ok {
-			var matching []string
-			if skusList, ok := itemMap["skus"].([]any); ok {
-				for _, sk := range skusList {
-					if skMap, ok := sk.(map[string]any); ok {
-						if id, ok := skMap["sku_id"]; ok {
-							matching = append(matching, fmt.Sprintf("%v", id))
-						}
+	data.Headers = []string{"Index", "Rating", "SKUs"}
+	for i, item := range rawResults {
+		m, ok := item.(map[string]any)
+		if !ok {
+			continue
+		}
+		ratingStr := fmt.Sprintf("%v", m["rating"])
+		var skus []string
+		if rawSkus, ok := m["skus"].([]any); ok {
+			for _, sku := range rawSkus {
+				if skuMap, ok := sku.(map[string]any); ok {
+					if id, ok := skuMap["sku_id"]; ok {
+						skus = append(skus, fmt.Sprintf("%v", id))
 					}
 				}
 			}
-
-			skuId := ""
-			if id, ok := itemMap["sku_id"]; ok && id != nil {
-				skuId = fmt.Sprintf("%v", id)
-			}
-			if skuId == "" && len(matching) > 0 {
-				skuId = matching[0]
-			}
-
-			ratingStr := "-"
-			if r, ok := itemMap["rating"]; ok && r != nil {
-				ratingStr = fmt.Sprintf("%.4f", r)
-			}
-
-			matchingStr := strings.Join(matching, ", ")
-			if matchingStr == "" {
-				matchingStr = skuId
-			}
-
-			rows = append(rows, []string{skuId, ratingStr, matchingStr})
-			quietIds = append(quietIds, skuId)
 		}
+		data.Rows = append(data.Rows, []string{
+			fmt.Sprintf("%d", i+1),
+			ratingStr,
+			strings.Join(skus, ", "),
+		})
 	}
 
-	data.Headers = headers
-	data.Rows = rows
-	data.QuietId = quietIds
 	return data
 }

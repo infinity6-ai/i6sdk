@@ -61,7 +61,7 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 		datasetFlag        string
 		partitionsFlags    []string
 		partitionsJsonFlag string
-		inputFlag          string
+		inputJsonFlag      string
 		paramsJsonFlag     string
 		reqJsonFlag        string
 	)
@@ -79,8 +79,8 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if reqJsonFlag != "" {
-				if inputFlag != "" || paramsJsonFlag != "" || len(partitionsFlags) > 0 || partitionsJsonFlag != "" {
-					return exitcode.Wrap(exitcode.Usage, fmt.Errorf("--req-json is mutually exclusive with --input, --params-json, --partitions, and --partitions-json"))
+				if inputJsonFlag != "" || paramsJsonFlag != "" || len(partitionsFlags) > 0 || partitionsJsonFlag != "" {
+					return exitcode.Wrap(exitcode.Usage, fmt.Errorf("--req-json is mutually exclusive with --input-json, --params-json, --partitions, and --partitions-json"))
 				}
 			}
 
@@ -126,8 +126,8 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 			var paramsData any
 
 			if reqJsonFlag != "" {
-				if inputFlag != "" || paramsJsonFlag != "" || len(partitionsFlags) > 0 || partitionsJsonFlag != "" {
-					return exitcode.Wrap(exitcode.Usage, fmt.Errorf("--req-json is mutually exclusive with --input, --params-json, --partitions, and --partitions-json"))
+				if inputJsonFlag != "" || paramsJsonFlag != "" || len(partitionsFlags) > 0 || partitionsJsonFlag != "" {
+					return exitcode.Wrap(exitcode.Usage, fmt.Errorf("--req-json is mutually exclusive with --input-json, --params-json, --partitions, and --partitions-json"))
 				}
 				reqMap, err := readJsonOrFile(reqJsonFlag)
 				if err != nil {
@@ -155,7 +155,7 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 				}
 			} else {
 				// 1. Build input parameters block
-				rawInput := inputFlag
+				rawInput := inputJsonFlag
 
 				inputMap = make(map[string]any)
 				if rawInput != "" {
@@ -305,7 +305,7 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 	cmd.Flags().StringVar(&datasetFlag, "dataset", "", "Target dataset identifier (or default_dataset)")
 	cmd.Flags().StringArrayVar(&partitionsFlags, "partitions", nil, "Partition 'k=v&x=y' pairs (repeatable, or I6_CLI_PARTITIONS)")
 	cmd.Flags().StringVar(&partitionsJsonFlag, "partitions-json", "", "Partition key-values as JSON string or @filepath")
-	cmd.Flags().StringVar(&inputFlag, "input", "", "Function input JSON string or @filepath")
+	cmd.Flags().StringVar(&inputJsonFlag, "input-json", "", "Function input JSON string or @filepath")
 	cmd.Flags().StringVar(&paramsJsonFlag, "params-json", "", "Function params JSON string or @filepath")
 	cmd.Flags().StringVar(&reqJsonFlag, "req-json", "", "Complete composite request JSON string, @filepath, or @- for stdin")
 

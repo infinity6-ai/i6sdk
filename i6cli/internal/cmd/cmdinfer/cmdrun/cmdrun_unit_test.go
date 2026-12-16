@@ -117,19 +117,18 @@ func TestUnitInferRun(t *testing.T) {
 			"relevance-fashion-fbt",
 			"--profile", profile,
 			"--partitions", "store_id=1&version=v1",
-			"--skus", "sku-in-cart",
+			"--params-json", `{"skus": [{"sku_id": "sku-in-cart"}]}`,
 		})
 
 		err := cmd.ExecuteContext(ctx)
 		require.NoError(t, err)
 
 		out := outBuf.String()
-		require.Contains(t, out, "SKU ID")
+		require.Contains(t, out, "INDEX")
 		require.Contains(t, out, "RATING")
-		require.Contains(t, out, "sku-rec-1")
-		require.Contains(t, out, "0.9500")
-		require.Contains(t, out, "sku-rec-2")
-		require.Contains(t, out, "0.8500")
+		require.Contains(t, out, "SKUS")
+		require.Contains(t, out, "0.95")
+		require.Contains(t, out, "0.85")
 	})
 
 	t.Run("Fails when version partition is missing", func(t *testing.T) {

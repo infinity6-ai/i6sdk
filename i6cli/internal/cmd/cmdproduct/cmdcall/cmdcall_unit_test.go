@@ -214,7 +214,7 @@ func TestUnitFuncsCall(t *testing.T) {
 			"relevance-fashion-fbt",
 			"--profile", profile,
 			"--partitions", "store_id=1",
-			"--input", `{"skus": []}`,
+			"--input-json", `{"skus": []}`,
 			"--format", "json",
 		})
 
@@ -300,7 +300,7 @@ func TestUnitFuncsCall(t *testing.T) {
 		cmd.SetArgs([]string{
 			"relevance-fashion-fbt",
 			"--req-json", `{"input": {}}`,
-			"--input", `{"skus": []}`,
+			"--input-json", `{"skus": []}`,
 		})
 
 		err := cmd.ExecuteContext(t.Context())

@@ -23,10 +23,6 @@ type QueryOptions struct {
 	Partitions map[string]string `json:"partitions,omitempty"`
 	// Params provides dynamic model feature input parameters.
 	Params any `json:"params,omitempty"`
-	// SessionId is the active user session identifier.
-	SessionId string `json:"session_id,omitempty"`
-	// UserId is the active end-user identifier.
-	UserId string `json:"user_id,omitempty"`
 	// EventTable specifies an optional dedicated lake table for telemetry ingestion.
 	EventTable laketbnamez.TableName `json:"event_table,omitempty"`
 	// Limit specifies the maximum number of recommendation candidates.
@@ -52,6 +48,15 @@ func (c *Client) Run(ctx context.Context, opts QueryOptions) (map[string]any, er
 	}
 
 	limit := opts.Limit
+	if limit <= 0 {
+		if m, ok := opts.Params.(map[string]any); ok {
+			if l, ok := m["limit"].(float64); ok && l > 0 {
+				limit = int(l)
+			} else if l, ok := m["limit"].(int); ok && l > 0 {
+				limit = l
+			}
+		}
+	}
 	if limit <= 0 {
 		limit = 20
 	}
