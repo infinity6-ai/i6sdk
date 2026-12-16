@@ -40,6 +40,15 @@ type testFunc struct {
 
 func (f *testFunc) InferDataRefs() *inferfuncz.InferDataRefs {
 	return &inferfuncz.InferDataRefs{
+		Input: &schemaz.Schema{
+			Object: func(read bool) map[string]*schemaz.Schema {
+				return map[string]*schemaz.Schema{
+					"dataset": {
+						Field: func() any { return &f.input.Dataset },
+					},
+				}
+			},
+		},
 		Params: &schemaz.Schema{
 			Object: func(read bool) map[string]*schemaz.Schema {
 				return map[string]*schemaz.Schema{

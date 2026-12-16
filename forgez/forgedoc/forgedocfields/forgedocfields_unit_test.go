@@ -169,8 +169,11 @@ func TestUnitFlattenModel(t *testing.T) {
 		var c forgedocfields.Collector
 
 		input := c.Flatten("fbt input", fn.Req.Input.Head.Typ, tdfs)
-		require.Contains(t, input, forgedocfields.Row{Path: "skus", Type: "Array<object>", Summary: "Target SKUs to find matches for."})
-		require.Contains(t, input, forgedocfields.Row{Path: "skus[].sku_id", Type: "string", Summary: "SKU identifier."})
+		require.Contains(t, input, forgedocfields.Row{Path: "dataset", Type: "string", Summary: "Dataset identifier."})
+
+		params := c.Flatten("fbt params", fn.Req.Params.Head.Typ, tdfs)
+		require.Contains(t, params, forgedocfields.Row{Path: "skus", Type: "Array<object>", Summary: "Target SKUs to find matches for."})
+		require.Contains(t, params, forgedocfields.Row{Path: "skus[].sku_id", Type: "string", Summary: "SKU identifier."})
 
 		output := c.Flatten("fbt output", fn.Resp.Output.Head.Typ, tdfs)
 		require.Contains(t, output, forgedocfields.Row{Path: "pre_select.results[].skus[].sku_id", Type: "string", Summary: "SKU identifier."})

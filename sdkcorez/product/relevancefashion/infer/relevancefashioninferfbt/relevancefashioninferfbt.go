@@ -13,6 +13,18 @@ type Sku struct {
 	SkuId string `json:"sku_id"`
 }
 
+type Input struct {
+	// Dataset identifier.
+	Dataset lakedsz.Dataset `json:"dataset"`
+}
+
+type Partitions struct {
+	// Store identifier.
+	StoreId string `json:"store_id"`
+	// Model version partition.
+	Version string `json:"version,omitempty"`
+}
+
 type Params struct {
 	// Session identifier.
 	SessionId string `json:"session_id,omitempty"`
@@ -24,23 +36,10 @@ type Params struct {
 	Limit int `json:"limit,omitempty"`
 }
 
-type ReqInput struct {
-	// Dataset identifier.
-	Dataset lakedsz.Dataset `json:"dataset"`
-	// Recommendation request parameters.
-	Params *Params `json:"params,omitempty"`
-}
-
-type ReqPartitions struct {
-	// Store identifier.
-	StoreId string `json:"store_id"`
-	// Model version partition.
-	Version string `json:"version,omitempty"`
-}
-
 type Req struct {
-	Input      *ReqInput      `json:"input,omitempty"`
-	Partitions *ReqPartitions `json:"partitions,omitempty"`
+	Input      *Input      `json:"input,omitempty"`
+	Partitions *Partitions `json:"partitions,omitempty"`
+	Params     *Params     `json:"params,omitempty"`
 }
 
 type Result struct {
@@ -66,7 +65,7 @@ type PostSelect struct {
 	Enrich any `json:"enrich,omitempty"`
 }
 
-type RespOutput struct {
+type Output struct {
 	// Raw model recommendation predictions.
 	PreSelect *PreSelect `json:"pre_select,omitempty"`
 	// Post-select showcase presentation data.
@@ -74,7 +73,7 @@ type RespOutput struct {
 }
 
 type Resp struct {
-	Output *RespOutput `json:"output,omitempty"`
+	Output *Output `json:"output,omitempty"`
 }
 
 // Get Frequently Bought Together

@@ -9,6 +9,28 @@ import (
 
 func (d *Func) InferDataRefs() *inferfuncz.InferDataRefs {
 	return &inferfuncz.InferDataRefs{
+		Input: &schemaz.Schema{
+			Object: func(read bool) map[string]*schemaz.Schema {
+				if read && d.Req == nil {
+					return nil
+				}
+				if d.Req == nil {
+					d.Req = &Req{}
+				}
+				if read && d.Req.Input == nil {
+					return nil
+				}
+				if d.Req.Input == nil {
+					d.Req.Input = &Input{}
+				}
+				return map[string]*schemaz.Schema{
+					"dataset": {
+						Desc:  &schemaz.Desc{Summary: "Dataset identifier."},
+						Field: func() any { return &d.Req.Input.Dataset },
+					},
+				}
+			},
+		},
 		Partitions: &schemaz.Schema{
 			Object: func(read bool) map[string]*schemaz.Schema {
 				if read && d.Req == nil {
@@ -21,7 +43,7 @@ func (d *Func) InferDataRefs() *inferfuncz.InferDataRefs {
 					return nil
 				}
 				if d.Req.Partitions == nil {
-					d.Req.Partitions = &ReqPartitions{}
+					d.Req.Partitions = &Partitions{}
 				}
 				return map[string]*schemaz.Schema{
 					"store_id": {
@@ -43,35 +65,29 @@ func (d *Func) InferDataRefs() *inferfuncz.InferDataRefs {
 				if d.Req == nil {
 					d.Req = &Req{}
 				}
-				if read && d.Req.Input == nil {
+				if read && d.Req.Params == nil {
 					return nil
 				}
-				if d.Req.Input == nil {
-					d.Req.Input = &ReqInput{}
-				}
-				if read && d.Req.Input.Params == nil {
-					return nil
-				}
-				if d.Req.Input.Params == nil {
-					d.Req.Input.Params = &Params{}
+				if d.Req.Params == nil {
+					d.Req.Params = &Params{}
 				}
 				return map[string]*schemaz.Schema{
 					"session_id": {
 						Desc:  &schemaz.Desc{Summary: "Session identifier."},
-						Field: func() any { return &d.Req.Input.Params.SessionId },
+						Field: func() any { return &d.Req.Params.SessionId },
 					},
 					"user_id": {
 						Desc:  &schemaz.Desc{Summary: "User identifier."},
-						Field: func() any { return &d.Req.Input.Params.UserId },
+						Field: func() any { return &d.Req.Params.UserId },
 					},
 					"skus": {
 						Desc: &schemaz.Desc{Summary: "Target SKUs to find matches for."},
 						Array: schemaz.NewArray(schemaz.ArrayOptions[[]*Sku, *Sku]{
 							Slice: func() *[]*Sku {
-								if d.Req.Input.Params.Skus == nil {
-									d.Req.Input.Params.Skus = []*Sku{}
+								if d.Req.Params.Skus == nil {
+									d.Req.Params.Skus = []*Sku{}
 								}
-								return &d.Req.Input.Params.Skus
+								return &d.Req.Params.Skus
 							},
 							NewElement: func(idx int) *Sku { return &Sku{} },
 							Get: func(idx int, element **Sku) *schemaz.Schema {
@@ -90,7 +106,7 @@ func (d *Func) InferDataRefs() *inferfuncz.InferDataRefs {
 					},
 					"limit": {
 						Desc:  &schemaz.Desc{Summary: "Optional maximum number of candidates."},
-						Field: func() any { return &d.Req.Input.Params.Limit },
+						Field: func() any { return &d.Req.Params.Limit },
 					},
 				}
 			},
@@ -107,7 +123,7 @@ func (d *Func) InferDataRefs() *inferfuncz.InferDataRefs {
 					return nil
 				}
 				if d.Resp.Output == nil {
-					d.Resp.Output = &RespOutput{}
+					d.Resp.Output = &Output{}
 				}
 				if read && d.Resp.Output.PreSelect == nil {
 					return nil
@@ -183,7 +199,7 @@ func (d *Func) InferDataRefs() *inferfuncz.InferDataRefs {
 					return nil
 				}
 				if d.Resp.Output == nil {
-					d.Resp.Output = &RespOutput{}
+					d.Resp.Output = &Output{}
 				}
 				if read && d.Resp.Output.PostSelect == nil {
 					return nil

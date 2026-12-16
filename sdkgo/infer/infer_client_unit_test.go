@@ -77,6 +77,17 @@ func (m *mockInferFunc) InferSpec() inferfuncz.InferSpec {
 }
 
 func (m *mockInferFunc) InferDataRefs() *inferfuncz.InferDataRefs {
+	var inputSchema *schemaz.Schema
+	if m.input != nil {
+		inputSchema = &schemaz.Schema{
+			Object: func(read bool) map[string]*schemaz.Schema {
+				return map[string]*schemaz.Schema{
+					"dataset": {Field: func() any { return &m.input.Dataset }},
+				}
+			},
+		}
+	}
+
 	var paramsSchema *schemaz.Schema
 	if m.input != nil && m.input.Params != nil {
 		paramsSchema = &schemaz.Schema{
@@ -182,6 +193,7 @@ func (m *mockInferFunc) InferDataRefs() *inferfuncz.InferDataRefs {
 	}
 
 	return &inferfuncz.InferDataRefs{
+		Input:      inputSchema,
 		Partitions: partSchema,
 		Params:     paramsSchema,
 		PreSelect:  preSelectSchema,

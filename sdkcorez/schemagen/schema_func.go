@@ -208,28 +208,35 @@ func generateFuncDataRefs(pkgName string, funcStruct *ast.StructType, info *type
 		bodyBuf.WriteString("func (d *Func) InferDataRefs() *inferfuncz.InferDataRefs {\n")
 		bodyBuf.WriteString("\treturn &inferfuncz.InferDataRefs{\n")
 
-		// 1. Partitions
+		// 1. Input
+		if inputStruct != nil {
+			writePayloadSlot(&bodyBuf, "Input", "d.Req.Input", "Input", inputTypeName, inputStruct, reqIsPtr, inputIsPtr, info, neededImports)
+		} else {
+			bodyBuf.WriteString("\t\tInput: nil,\n")
+		}
+
+		// 2. Partitions
 		if partStruct != nil {
 			writePayloadSlot(&bodyBuf, "Partitions", "d.Req.Partitions", "Partitions", partTypeName, partStruct, reqIsPtr, partIsPtr, info, neededImports)
 		} else {
 			bodyBuf.WriteString("\t\tPartitions: nil,\n")
 		}
 
-		// 2. Params
+		// 3. Params
 		if paramsStruct != nil {
 			writePayloadSlotEx(&bodyBuf, "Params", paramsAccessor, "Params", paramsTypeName, paramsStruct, reqIsPtr, paramsIsPtr, interAccessor, interTypeName, interIsPtr, info, neededImports)
 		} else {
 			bodyBuf.WriteString("\t\tParams: nil,\n")
 		}
 
-		// 3. PreSelect
+		// 4. PreSelect
 		if preSelectStruct != nil {
 			writePayloadSlotEx(&bodyBuf, "PreSelect", preSelectAccessor, "PreSelect", preSelectTypeName, preSelectStruct, respIsPtr, preSelectIsPtr, preSelectInterAccessor, preSelectInterTypeName, preSelectInterIsPtr, info, neededImports)
 		} else {
 			bodyBuf.WriteString("\t\tPreSelect: nil,\n")
 		}
 
-		// 4. PostSelect
+		// 5. PostSelect
 		if postSelectStruct != nil {
 			writePayloadSlotEx(&bodyBuf, "PostSelect", postSelectAccessor, "PostSelect", postSelectTypeName, postSelectStruct, respIsPtr, postSelectIsPtr, postSelectInterAccessor, postSelectInterTypeName, postSelectInterIsPtr, info, neededImports)
 		} else {

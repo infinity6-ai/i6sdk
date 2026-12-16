@@ -133,6 +133,9 @@ func (c *Collector) Func(fn *forgesdkfunc.SdkFunc) Snippets {
 	if fn.Req.Partitions.Head != nil {
 		req = append(req, field{"partitions", forgesample.SampleFromType(fn.Req.Partitions.Head.Typ, tdfs, visited)})
 	}
+	if fn.Req.Params.Head != nil {
+		req = append(req, field{"params", forgesample.SampleFromType(fn.Req.Params.Head.Typ, tdfs, visited)})
+	}
 
 	return Snippets{
 		Js: jsCall("sdk.product."+grp+"."+forgejssdkfunc.MethodName(fn), req),

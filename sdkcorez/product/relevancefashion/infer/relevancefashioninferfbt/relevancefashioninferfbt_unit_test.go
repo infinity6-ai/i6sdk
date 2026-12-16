@@ -13,24 +13,24 @@ import (
 func TestUnitRelevanceFashionInferFbt(t *testing.T) {
 	fn := &relevancefashioninferfbt.Func{
 		Req: &relevancefashioninferfbt.Req{
-			Input: &relevancefashioninferfbt.ReqInput{
+			Input: &relevancefashioninferfbt.Input{
 				Dataset: lakedsz.MustParse("test-dataset"),
-				Params: &relevancefashioninferfbt.Params{
-					SessionId: "sess_123",
-					UserId:    "user_456",
-					Skus: []*relevancefashioninferfbt.Sku{
-						{SkuId: "sku_target"},
-					},
-					Limit: 10,
-				},
 			},
-			Partitions: &relevancefashioninferfbt.ReqPartitions{
+			Partitions: &relevancefashioninferfbt.Partitions{
 				StoreId: "store_123",
 				Version: "v1",
 			},
+			Params: &relevancefashioninferfbt.Params{
+				SessionId: "sess_123",
+				UserId:    "user_456",
+				Skus: []*relevancefashioninferfbt.Sku{
+					{SkuId: "sku_target"},
+				},
+				Limit: 10,
+			},
 		},
 		Resp: &relevancefashioninferfbt.Resp{
-			Output: &relevancefashioninferfbt.RespOutput{
+			Output: &relevancefashioninferfbt.Output{
 				PreSelect: &relevancefashioninferfbt.PreSelect{
 					RecId: "rec_123",
 					Results: []*relevancefashioninferfbt.Result{
@@ -71,9 +71,10 @@ func TestUnitRelevanceFashionInferFbt(t *testing.T) {
 		require.Equal(t, "relevance-fashion-infer-event-fbt", spec.EventTable.Get())
 	})
 
-	t.Run("InferDataRefs resolves all four schema nodes", func(t *testing.T) {
+	t.Run("InferDataRefs resolves all five schema nodes", func(t *testing.T) {
 		refs := fn.InferDataRefs()
 		require.NotNil(t, refs)
+		require.NotNil(t, refs.Input)
 		require.NotNil(t, refs.Partitions)
 		require.NotNil(t, refs.Params)
 		require.NotNil(t, refs.PreSelect)
@@ -83,8 +84,8 @@ func TestUnitRelevanceFashionInferFbt(t *testing.T) {
 	t.Run("JSON serialization roundtrip works with enrich passthrough", func(t *testing.T) {
 		fnCopy := jsonz.MustCopy(fn, &relevancefashioninferfbt.Func{})
 		require.Equal(t, fn.Req.Input.Dataset, fnCopy.Req.Input.Dataset)
-		require.Equal(t, fn.Req.Input.Params.SessionId, fnCopy.Req.Input.Params.SessionId)
 		require.Equal(t, fn.Req.Partitions.StoreId, fnCopy.Req.Partitions.StoreId)
+		require.Equal(t, fn.Req.Params.SessionId, fnCopy.Req.Params.SessionId)
 		require.Len(t, fnCopy.Resp.Output.PreSelect.Results, 2)
 		require.Equal(t, 0.95, fnCopy.Resp.Output.PreSelect.Results[0].Rating)
 		require.Equal(t, "sku_cand_1", fnCopy.Resp.Output.PreSelect.Results[0].Skus[0].SkuId)

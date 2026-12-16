@@ -12,12 +12,22 @@ func GetDataset(refs *inferfuncz.InferDataRefs) lakedsz.Dataset {
 	if refs == nil {
 		return lakedsz.Dataset{}
 	}
+	if refs.Input != nil {
+		if ptr, ok := navz.GetField(refs.Input, "dataset").(*lakedsz.Dataset); ok && ptr != nil && ptr.String() != "" {
+			return *ptr
+		}
+	}
 	return GetDatasetFromParams(refs.Params)
 }
 
 // SetDataset assigns the lakedsz.Dataset into the function's schema data refs.
 func SetDataset(refs *inferfuncz.InferDataRefs, ds lakedsz.Dataset) {
-	if refs != nil && refs.Params != nil {
+	if refs == nil {
+		return
+	}
+	if refs.Input != nil {
+		navz.SetField(refs.Input, ds, "dataset")
+	} else if refs.Params != nil {
 		navz.SetField(refs.Params, ds, "dataset")
 	}
 }

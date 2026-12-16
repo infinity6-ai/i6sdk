@@ -214,11 +214,16 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 			}
 
 			if fnTemplate.Kind == clifuncs.KindInfer {
-				if _, ok := inputMap["user_id"]; !ok {
-					inputMap["user_id"] = "u-anon-" + uuid.New().String()[:8]
+				paramsObj, _ := inputMap["params"].(map[string]any)
+				if paramsObj == nil {
+					paramsObj = make(map[string]any)
+					inputMap["params"] = paramsObj
 				}
-				if _, ok := inputMap["session_id"]; !ok {
-					inputMap["session_id"] = "s-anon-" + uuid.New().String()[:8]
+				if _, ok := paramsObj["user_id"]; !ok {
+					paramsObj["user_id"] = "u-anon-" + uuid.New().String()[:8]
+				}
+				if _, ok := paramsObj["session_id"]; !ok {
+					paramsObj["session_id"] = "s-anon-" + uuid.New().String()[:8]
 				}
 			}
 

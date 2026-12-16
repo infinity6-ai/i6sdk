@@ -28,6 +28,9 @@ func SampleFuncReq(fn *forgesdkfunc.SdkFunc) string {
 	if fn.Req.Partitions.Head != nil {
 		out["partitions"] = forgesample.SampleFromType(fn.Req.Partitions.Head.Typ, tdfs, visited)
 	}
+	if fn.Req.Params.Head != nil {
+		out["params"] = forgesample.SampleFromType(fn.Req.Params.Head.Typ, tdfs, visited)
+	}
 	if len(out) == 0 {
 		return ""
 	}
@@ -127,6 +130,11 @@ func RenderPartitionsSection(fn *forgesdkfunc.SdkFunc, c *forgedocfields.Collect
 	return renderFieldsSection(fn, c, "partitions", "Partitions", "partitions", "No partitions required.", &fn.Req.Partitions)
 }
 
+// RenderParamsSection renders the Params field table.
+func RenderParamsSection(fn *forgesdkfunc.SdkFunc, c *forgedocfields.Collector) string {
+	return renderFieldsSection(fn, c, "params", "Params", "params", "No params required.", &fn.Req.Params)
+}
+
 // RenderOutputSection renders the Output field table.
 func RenderOutputSection(fn *forgesdkfunc.SdkFunc, c *forgedocfields.Collector) string {
 	return renderFieldsSection(fn, c, "output", "Output", "output", "No output returned.", &fn.Resp.Output)
@@ -184,6 +192,11 @@ func RenderContent(ctx context.Context, fn *forgesdkfunc.SdkFunc, group string, 
 
 	sb.WriteString("\n")
 	sb.WriteString(RenderPartitionsSection(fn, c))
+
+	if fn.Req.Params.Head != nil {
+		sb.WriteString("\n")
+		sb.WriteString(RenderParamsSection(fn, c))
+	}
 
 	sb.WriteString("\n")
 	sb.WriteString(RenderRequestSampleSection(fn))
@@ -251,6 +264,8 @@ func RenderPage(ctx context.Context, templateStr string, fn *forgesdkfunc.SdkFun
 				return RenderInputSection(fn, c), true, nil
 			case "partitions":
 				return RenderPartitionsSection(fn, c), true, nil
+			case "params":
+				return RenderParamsSection(fn, c), true, nil
 			case "output":
 				return RenderOutputSection(fn, c), true, nil
 			case "request_sample":

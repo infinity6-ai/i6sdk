@@ -84,7 +84,8 @@ func ExtractTypedefs(sdkFuncs []*forgesdkfunc.SdkFunc) typeastz.Typedefs {
 
 		hasInput := fn.Req.Input.Head != nil
 		hasPartitions := fn.Req.Partitions.Head != nil
-		hasReq := hasInput || hasPartitions
+		hasParams := fn.Req.Params.Head != nil
+		hasReq := hasInput || hasPartitions || hasParams
 
 		if hasReq {
 			reqTypedef := typeastz.Typedef{
@@ -96,6 +97,9 @@ func ExtractTypedefs(sdkFuncs []*forgesdkfunc.SdkFunc) typeastz.Typedefs {
 			}
 			if hasPartitions {
 				reqTypedef.Properties.Add(typeastz.Tuple{Typ: fn.Req.Partitions.Head.Typ, GoTyp: fn.Req.Partitions.Head.GoTyp, Name: "partitions"})
+			}
+			if hasParams {
+				reqTypedef.Properties.Add(typeastz.Tuple{Typ: fn.Req.Params.Head.Typ, GoTyp: fn.Req.Params.Head.GoTyp, Name: "params"})
 			}
 			tdfs.Add(&reqTypedef)
 		}
@@ -138,6 +142,9 @@ func SampleLiteralPy(fn *forgesdkfunc.SdkFunc) string {
 	if fn.Req.Partitions.Head != nil {
 		out["partitions"] = forgesample.SampleFromType(fn.Req.Partitions.Head.Typ, tdfs, visited)
 	}
+	if fn.Req.Params.Head != nil {
+		out["params"] = forgesample.SampleFromType(fn.Req.Params.Head.Typ, tdfs, visited)
+	}
 
 	return forgesample.ToPythonLiteral(out)
 }
@@ -153,6 +160,9 @@ func SampleLiteralJs(fn *forgesdkfunc.SdkFunc) string {
 	}
 	if fn.Req.Partitions.Head != nil {
 		out["partitions"] = forgesample.SampleFromType(fn.Req.Partitions.Head.Typ, tdfs, visited)
+	}
+	if fn.Req.Params.Head != nil {
+		out["params"] = forgesample.SampleFromType(fn.Req.Params.Head.Typ, tdfs, visited)
 	}
 
 	jsBytes, _ := json.Marshal(out)

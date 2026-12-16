@@ -5,8 +5,10 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/laketbnamez"
 )
 
-// InferDataRefs models the 4 schema nodes of a machine learning recommendation pipeline.
+// InferDataRefs models the 5 schema nodes of a machine learning recommendation pipeline.
 type InferDataRefs struct {
+	// Input provides the schema definition for environment and routing parameters (e.g. dataset).
+	Input *schemaz.Schema
 	// Partitions provides the schema definition for model partition keys (e.g. store_id, version).
 	Partitions *schemaz.Schema
 	// Params provides the schema definition for model input parameters (e.g. skus, session_id, user_id).
@@ -31,7 +33,7 @@ type InferSpec struct {
 type InferFunc interface {
 	// InferSpec returns the ML model specification and telemetry table metadata.
 	InferSpec() InferSpec
-	// InferDataRefs returns the 4 distinct schema nodes governing the pipeline.
+	// InferDataRefs returns the 5 distinct schema nodes governing the pipeline.
 	InferDataRefs() *InferDataRefs
 }
 

@@ -65,6 +65,7 @@ func SearchIndex(opts Options) []SearchEntry {
 		addFields(pageUrl, fn.Spec.Id, "search func "+fn.Spec.Id, tdfs, []searchPart{
 			{"input", &fn.Req.Input},
 			{"partitions", &fn.Req.Partitions},
+			{"params", &fn.Req.Params},
 			{"output", &fn.Resp.Output},
 		})
 	}

@@ -17,8 +17,9 @@ import (
 )
 
 type Req struct {
-	Input      typeastz.Typedef `json:"input"`
-	Partitions typeastz.Typedef `json:"partitions"`
+	Input      typeastz.Typedef `json:"input,omitempty"`
+	Partitions typeastz.Typedef `json:"partitions,omitempty"`
+	Params     typeastz.Typedef `json:"params,omitempty"`
 }
 
 type Resp struct {
@@ -237,8 +238,9 @@ func (p *Parser) ParseInferFunc(ctx context.Context, fn inferfuncz.InferFunc) *S
 			ret.Typedefs.Add(td)
 		}
 
-		parseRefsV2(&ret.Req.Input, "params", refs.Params)
+		parseRefsV2(&ret.Req.Input, "input", refs.Input)
 		parseRefsV2(&ret.Req.Partitions, "partitions", refs.Partitions)
+		parseRefsV2(&ret.Req.Params, "params", refs.Params)
 		parseRefsV2(&ret.Resp.PreSelect, "pre_select", refs.PreSelect)
 		parseRefsV2(&ret.Resp.PostSelect, "post_select", refs.PostSelect)
 
@@ -248,10 +250,10 @@ func (p *Parser) ParseInferFunc(ctx context.Context, fn inferfuncz.InferFunc) *S
 			Properties: &typeastz.Tuples{},
 		}
 		if ret.Resp.PreSelect.Head != nil {
-			outputTd.Properties.Add(typeastz.Tuple{Typ: ret.Resp.PreSelect.Head.Typ, Name: "pre_select"})
+			outputTd.Properties.Add(typeastz.Tuple{Typ: ret.Resp.PreSelect.Head.Typ, Name: "pre_select", Summary: "Raw model recommendation predictions."})
 		}
 		if ret.Resp.PostSelect.Head != nil {
-			outputTd.Properties.Add(typeastz.Tuple{Typ: ret.Resp.PostSelect.Head.Typ, Name: "post_select"})
+			outputTd.Properties.Add(typeastz.Tuple{Typ: ret.Resp.PostSelect.Head.Typ, Name: "post_select", Summary: "Post-select showcase presentation data."})
 		}
 		ret.Typedefs.Add(outputTd)
 		ret.Resp.Output = typeastz.Typedef{

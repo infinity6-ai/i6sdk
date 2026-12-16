@@ -36,17 +36,21 @@ func TestUnitSearchIndex(t *testing.T) {
 		Text: "Business domain the solution runs on for the store, such as fashion.",
 	})
 
-	var fnPage, fnInput bool
+	var fnPage, fnInput, fnParams bool
 	for _, e := range entries {
 		if e.Kind == "Function" && e.Title == "relevance-fashion-fbt" && e.Url == "docfuncs/relevance/relevance-fashion-fbt.html" && e.Context == "relevance" {
 			fnPage = true
 		}
-		if e.Kind == "Field" && e.Title == "skus[].sku_id" && e.Url == "docfuncs/relevance/relevance-fashion-fbt.html#input" {
+		if e.Kind == "Field" && e.Title == "dataset" && e.Url == "docfuncs/relevance/relevance-fashion-fbt.html#input" {
 			fnInput = true
+		}
+		if e.Kind == "Field" && e.Title == "skus[].sku_id" && e.Url == "docfuncs/relevance/relevance-fashion-fbt.html#params" {
+			fnParams = true
 		}
 	}
 	require.True(t, fnPage, "function page entry")
 	require.True(t, fnInput, "function input field entry")
+	require.True(t, fnParams, "function params field entry")
 
 	t.Run("search.json is written with the short field names search.js reads", func(t *testing.T) {
 		files, _, err := forgedocbundle.WriteFiles(ctx, opts)
