@@ -158,7 +158,9 @@ class TestInfer(unittest.TestCase):
         self.assertEqual(selected["rec_id"], "rec-123")
         self.assertEqual(len(events), 1)
         event = events[0]["data"][0]
-        self.assertEqual(event["partitions"], {"store_id": "1", "version": "v1"})
+        self.assertEqual(event["store_id"], "1")
+        self.assertEqual(event["version"], "v1")
+        self.assertNotIn("partitions", event)
         self.assertEqual(event["params"], {"session_id": "sess-abc", "user_id": "user-xyz"})
         self.assertIn("infer_post_select", event)
         post_select = event["infer_post_select"]
@@ -271,7 +273,9 @@ class TestInfer(unittest.TestCase):
             rec_id = results["rec_id"]
             self.assertEqual(len(events), 1)
             event = events[0]["data"][0]
-            self.assertEqual(event["partitions"], {"store_id": "1", "version": "v1"})
+            self.assertEqual(event["store_id"], "1")
+            self.assertEqual(event["version"], "v1")
+            self.assertNotIn("partitions", event)
             self.assertEqual(event["params"], {"cart": []})
             self.assertIn("infer_pre_select", event)
             pre_select = event["infer_pre_select"]
