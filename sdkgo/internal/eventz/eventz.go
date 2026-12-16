@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 
+	"github.com/infinity6-ai/gox/commonz/jsonz"
 	"github.com/infinity6-ai/gox/routez/apiz"
 	"github.com/infinity6-ai/i6sdk/sdkgo/infer"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
@@ -48,13 +49,22 @@ func (e *Emitter) Emit(ctx context.Context, eventApi string, evt infer.Telemetry
 		return fmt.Errorf("eventz: unrecognized inference telemetry event api %q: %w", eventApi, err)
 	}
 
+	data := map[string]any{}
+	if _, err := jsonz.Copy(evt, &data); err != nil {
+		return fmt.Errorf("eventz: telemetry event parsing error [%q]: %w", eventApi, err)
+	}
+	for k, v := range evt.Partitions {
+		data[k] = v
+	}
+	delete(data, "partitions")
+
 	envelope := map[string]any{
 		"req": map[string]any{
 			"params": map[string]any{
 				"dataset": evt.Dataset,
 			},
 			"payload": map[string]any{
-				"data": []any{evt},
+				"data": []any{data},
 			},
 		},
 	}

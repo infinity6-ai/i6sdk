@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/infinity6-ai/gox/routez/apiz"
+	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapistreamevent"
 	"github.com/infinity6-ai/i6sdk/sdkgo/infer"
 	"github.com/infinity6-ai/i6sdk/sdkgo/internal/eventz"
 	"github.com/stretchr/testify/require"
@@ -28,9 +29,10 @@ func TestUnitEventzEmitter(t *testing.T) {
 		emitter := eventz.NewEmitter(doer)
 
 		err := emitter.EmitPreSelect(t.Context(), "ingest-stream-relevance-fashion-event", infer.TelemetryEvent{
-			Dataset:   "fashion-test",
-			Id:        "ev_test_1",
-			CreatedAt: "2026-12-14T12:00:00Z",
+			Dataset:    "fashion-test",
+			Id:         "ev_test_1",
+			CreatedAt:  "2026-12-14T12:00:00Z",
+			Partitions: map[string]string{"store_id": "store_123"},
 			InferPreSelect: &infer.TelemetryInfer{
 				Model: infer.TelemetryModel{
 					Id:      "model-test",
@@ -42,6 +44,14 @@ func TestUnitEventzEmitter(t *testing.T) {
 		require.True(t, doer.called)
 		require.NotNil(t, doer.api)
 		require.Equal(t, "ingest-stream-relevance-fashion-event", doer.api.ApiSpec().Id)
+
+		streamApi, ok := doer.api.(*ingestzapistreamevent.Api)
+		require.True(t, ok)
+		require.NotNil(t, streamApi.Req)
+		require.NotNil(t, streamApi.Req.Payload)
+		require.Len(t, streamApi.Req.Payload.Data, 1)
+		require.NotNil(t, streamApi.Req.Payload.Data[0].StoreId)
+		require.Equal(t, "store_123", *streamApi.Req.Payload.Data[0].StoreId)
 	})
 
 	t.Run("EmitPostSelect sends post-select event to target API", func(t *testing.T) {
