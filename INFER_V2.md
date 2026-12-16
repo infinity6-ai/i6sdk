@@ -68,27 +68,33 @@ Update the SDK code generator and runtime function registry.
    - Update `forgesdkfunc/forgesdkfunc.go` to parse `inferspeczv2.InferFunc`, capturing `EventTable` instead of `EventApi`.
    - Update `forgeinfer` templates to reference table-based stream endpoints.
 
-### Step 4: Cleanup v1, Promote v2 to Standard, and Fix `i6cli` *(Before Python & Web)*
-Perform the unified transition cleanup across the Go core and CLI before updating secondary languages:
-1. **Clean up legacy v1 artifacts:**
+### Step 4: Wire `i6cli` to v2 (End-to-End Verification)
+Wire the CLI to execute through the v2 pipeline while v1 is still in place to prove end-to-end functionality:
+1. Update `i6cli` infer execution commands (`infer run`), flags, and output formatters to invoke the v2 inference execution path.
+2. Verify single-event telemetry emission to `/api/ingest/dataset/{dataset}/stream/{event_table}` end-to-end.
+3. Run CLI unit and integration tests.
+
+### Step 5: Drop v1 and Promote v2 to Standard
+Once verified end-to-end via `i6cli`, clean up legacy v1 code and promote v2 to standard:
+1. **Remove legacy v1 artifacts:**
    - Remove legacy polymorphic telemetry payloads (`InferPreSelectPayload`, `InferPostSelectPayload` from `Event`).
-   - Remove legacy 5-node `InferDataRefs` with `Input`.
+   - Remove legacy 5-node `inferfuncz.InferDataRefs` with `Input`.
 2. **Promote v2 to standard:**
    - Promote `inferspeczv2` back to `inferfuncz`.
    - Rename `InferSpecV2()` -> `InferSpec()` (with `EventTable`).
    - Rename `InferDataRefsV2()` -> `InferDataRefs()` (with `{Partitions, Params, PreSelect, PostSelect}`).
    - Update `schemagen` to generate standard `InferDataRefs()`.
-3. **Fix `i6cli`:**
-   - Update `i6cli` infer execution commands (`infer run`), flags, and output formatters to use the unified table-stream contracts.
-   - Run end-to-end CLI tests.
+   - Update model implementations (`Func`), `sdkgo`, and `i6cli` to the promoted standard names.
+3. Run full Go workspace tests (`sdkcorez`, `sdkgo`, `i6cli`, `sdkspecz`, `forgez`).
 
-### Step 5: Python & Web SDKs (`sdkpy` & `sdkweb`) *(Final Step)*
-Bring the Python and JavaScript/TypeScript SDKs to full parity using the clean, unified contracts.
-1. **Python SDK (`sdkpy`):**
-   - Update `sdkpy/src/i6sdkpy/internal/eventz.py` to support single-event streaming via `event_table`.
-   - Update `sdkpy/src/i6sdkpy/infer/infer.py` to assemble and emit the unified telemetry record.
-   - Update test suites in `sdkpy/tests/test_infer.py` and `sdkpy/tests/test_eventz.py`.
-2. **Web / JS SDK (`sdkweb`):**
-   - Update `sdkweb/src/main/internal/eventz/eventz.js` to dispatch to `/api/ingest/dataset/${dataset}/stream/${eventTable}`.
-   - Update `sdkweb/src/main/infer/infer.js` to build the unified event payload.
-   - Update test suites in `sdkweb/src/test/infer-test.js` and `sdkweb/src/test/eventz-test.js`.
+### Step 6: Python SDK (`sdkpy`)
+Update `sdkpy` to match the clean standard contracts:
+1. Update `sdkpy/src/i6sdkpy/internal/eventz.py` to support single-event streaming via `event_table`.
+2. Update `sdkpy/src/i6sdkpy/infer/infer.py` to assemble and emit the unified telemetry record.
+3. Update test suites in `sdkpy/tests/test_infer.py` and `sdkpy/tests/test_eventz.py`.
+
+### Step 7: Web / JS SDK (`sdkweb`) *(Final Step)*
+Update `sdkweb` to match the clean standard contracts:
+1. Update `sdkweb/src/main/internal/eventz/eventz.js` to dispatch to `/api/ingest/dataset/${dataset}/stream/${eventTable}`.
+2. Update `sdkweb/src/main/infer/infer.js` to build the unified event payload.
+3. Update test suites in `sdkweb/src/test/infer-test.js` and `sdkweb/src/test/eventz-test.js`.
