@@ -94,7 +94,7 @@ github.com/infinity6-ai/i6sdk/apitfz v0.0.60 h1:8w6iFCk+mCSgUJKREMzZzXF6cAkXr2X1
 github.com/infinity6-ai/i6sdk/apitfz v0.0.60/go.mod h1:tba3eV3xwQcTo2sjlOKyaiKNEcVueKXaOJ/mnaV2pAE=
 github.com/infinity6-ai/i6sdk/apiuserz v0.0.60 h1:Do7QqEGl3lFFfSSRt+tRGvFm6r+sGGoVtCVqjJP4+Hs=
 github.com/infinity6-ai/i6sdk/apiuserz v0.0.60/go.mod h1:+jv8jRZpyiJy4JhxKbvaQCGWntJoD3HdH2+EvjgaQJE=
-github.com/infinity6-ai/i6sdk/sdkcorez v0.0.60 h1:csWg77q3BbiWUi/xiASkR6szalFRnNjeUn+ceKd4jeE=
+github.com/infinity6-ai/i6sdk/sdkcorez v0.0.60 h1:Pn7lkqoOgY8ijXR7B9lmZTjCJOwHzU5a11kZP7JNQpc=
 github.com/infinity6-ai/i6sdk/sdkcorez v0.0.60/go.mod h1:2LwKX58bUtoY8vWbBWK0A6dH6SYCU6/TsfdbpdXC5Qk=
 github.com/infinity6-ai/i6sdk/sdkspecz v0.0.60 h1:NpkXqSOzfOuILvC8I4J2y9aZUheuPeYYaJ208/04IdU=
 github.com/infinity6-ai/i6sdk/sdkspecz v0.0.60/go.mod h1:44qnFl/hmi6oD8z1SQWkuwDEQN+6Z+vrCmobxSBpux8=
