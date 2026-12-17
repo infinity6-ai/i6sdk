@@ -3,9 +3,12 @@ package main
 import (
 	"context"
 	"database/sql"
+	_ "embed"
 	"encoding/json"
 	"flag"
 	"fmt"
+	"io"
+	"net/http"
 	"os"
 	"path/filepath"
 	"time"
@@ -13,8 +16,13 @@ import (
 	"github.com/infinity6-ai/gox/brwjsz/brwclient"
 	"github.com/infinity6-ai/gox/brwjsz/brwjsz"
 	"github.com/infinity6-ai/gox/commonz/pathz"
+	"github.com/infinity6-ai/gox/httpz/httpzrequest"
+	"github.com/infinity6-ai/gox/httpz/httpzserver"
 	_ "modernc.org/sqlite"
 )
+
+//go:embed src/infer.js
+var inferJs string
 
 func resolveProfileDir(profile string) (string, error) {
 	baseDir := os.Getenv("I6_CONFIG_DIR")
@@ -134,6 +142,29 @@ func main() {
 	b := brwjsz.New(ctx, opts)
 	defer b.Close()
 
+	// Live HTTP request logging endpoint
+	b.Server().AddHandler("POST", "/api/e2e/log", func(ctx context.Context, resp httpzserver.Resp, req *httpzrequest.Req, params map[string]string) {
+		body, _ := io.ReadAll(req.Body)
+		var logEvt struct {
+			Method string `json:"method"`
+			URL    string `json:"url"`
+			Status int    `json:"status"`
+			Ms     int    `json:"ms"`
+			Error  string `json:"error"`
+		}
+		if err := json.Unmarshal(body, &logEvt); err == nil {
+			if logEvt.Status > 0 {
+				fmt.Fprintf(os.Stderr, "  <-- [%d] %s (%dms)\n", logEvt.Status, logEvt.URL, logEvt.Ms)
+			} else if logEvt.Error != "" {
+				fmt.Fprintf(os.Stderr, "  xxx [ERR] %s: %s (%dms)\n", logEvt.URL, logEvt.Error, logEvt.Ms)
+			} else {
+				fmt.Fprintf(os.Stderr, "  --> [%s] %s\n", logEvt.Method, logEvt.URL)
+			}
+		}
+		w := resp(http.StatusOK, nil)
+		_, _ = w.Write([]byte(`{"ok":true}`))
+	})
+
 	if err := b.Start(ctx); err != nil {
 		fmt.Fprintf(os.Stderr, "Error: failed to start headless browser: %v\n", err)
 		os.Exit(1)
@@ -141,59 +172,15 @@ func main() {
 
 	client := b.Client()
 
-	callJs := `async (profile, tokensJson, configJson, dataset, storeId, version, paramsJson) => {
-		const { Sdk, sandboxConfig, stagingConfig, defaultConfig } = await import('/src/main/index.js');
-		let cfg;
-		if (profile === 'sandbox') cfg = sandboxConfig();
-		else if (profile === 'staging') cfg = stagingConfig();
-		else cfg = defaultConfig();
-
-		const servUrls = { ...(cfg.urls || cfg.servUrls || {}) };
-		try {
-			const c = JSON.parse(configJson || '{}');
-			if (c.decsuite_url) servUrls.decsuite = c.decsuite_url;
-			if (c.tfinfer_url) servUrls.tfinfer = c.tfinfer_url;
-			if (c.userz_url) servUrls.userz = c.userz_url;
-		} catch (_) {}
-
-		const sdk = new Sdk({
-			...cfg,
-			urls: servUrls,
-			servUrls: servUrls,
-		});
-
-		try {
-			const tokens = JSON.parse(tokensJson || '{}');
-			for (const [key, valStr] of Object.entries(tokens)) {
-				try {
-					const valObj = JSON.parse(valStr);
-					if (key === 'i6_user_user_token') {
-						sdk.tokens().setUserToken(valObj);
-					} else if (key.startsWith('i6_ds:')) {
-						sdk.tokens().setDatasetToken(key.slice(6), valObj);
-					}
-				} catch (_) {}
-			}
-		} catch (_) {}
-
-		let paramsObj = { skus: [{ sku_id: '748' }] };
-		try {
-			paramsObj = JSON.parse(paramsJson);
-		} catch (_) {}
-
-		const req = {
-			input: { dataset },
-			partitions: { store_id: storeId, version },
-			params: paramsObj,
-		};
-
-		return await sdk.product.relevance.fashionFbtV1(req);
-	}`
+	callWrapper := fmt.Sprintf(`async (...args) => {
+		%s
+		return await runInfer(...args);
+	}`, inferJs)
 
 	result, err := brwclient.Call[any](
 		ctx,
 		client,
-		callJs,
+		callWrapper,
 		profile,
 		tokensJson,
 		configJson,
@@ -207,10 +194,16 @@ func main() {
 		os.Exit(1)
 	}
 
-	if *formatFlag == "json" {
+	if *formatFlag == "pretty" {
 		formatted, err := json.MarshalIndent(result, "", "  ")
 		if err == nil {
 			fmt.Println(string(formatted))
+			return
+		}
+	} else {
+		compact, err := json.Marshal(result)
+		if err == nil {
+			fmt.Println(string(compact))
 			return
 		}
 	}

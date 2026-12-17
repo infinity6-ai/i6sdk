@@ -46,9 +46,11 @@ def run_infer_test(
     )
     result = client.product.relevance.fashion_fbt_v1(req=req)
 
-    if format_output == "json":
+    if format_output == "pretty":
         print(json.dumps(result, indent=2))
-    else:
+    elif format_output == "raw":
         print(result)
+    else:
+        print(json.dumps(result))
 
     return result
