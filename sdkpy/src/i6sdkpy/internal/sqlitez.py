@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import pathlib
+import re
 import sqlite3
 from typing import Any, Dict, List, Optional, Union
 
@@ -31,6 +32,16 @@ class SqliteConn:
         """Executes a SQL query and returns rows as dictionaries."""
         if self.db is None:
             raise RuntimeError("sqlitez: connection is closed")
+        if sqlite3.sqlite_version_info < (3, 38):
+            query = re.sub(r"(\b\w+(?:\.\w+)?\b)\s*->>\s*('[^']+')", r"json_extract(\1, \2)", query)
+            query = re.sub(r"(\b\w+(?:\.\w+)?\b)\s*->\s*('[^']+')", r"json_extract(\1, \2)", query)
+        if sqlite3.sqlite_version_info < (3, 39):
+            query = re.sub(
+                r"FROM\s+(\w+(?:\s+AS\s+\w+)?)\s+RIGHT\s+JOIN\s+(\w+(?:\s+AS\s+\w+)?)\s+ON\s+([^;\n]+)",
+                r"FROM \2 LEFT JOIN \1 ON \3",
+                query,
+                flags=re.IGNORECASE,
+            )
         cur = self.db.cursor()
         try:
             cur.execute(query, params or [])

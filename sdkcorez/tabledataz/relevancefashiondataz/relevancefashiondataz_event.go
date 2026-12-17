@@ -23,7 +23,7 @@ type EventParams struct {
 	// DisplayId is the optional showcase or display identifier where recommendations were presented.
 	DisplayId *string `json:"display_id,omitempty" bigquery:"display_id,nullable"`
 	// UserId is the optional identifier of the user who performed the action.
-	UserId    *string `json:"user_id,omitempty" bigquery:"user_id,nullable"`
+	UserId *string `json:"user_id,omitempty" bigquery:"user_id,nullable"`
 }
 
 // Event represents an interaction event in the Relevance Fashion domain.

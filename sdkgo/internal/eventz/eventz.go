@@ -29,9 +29,9 @@ func NewEmitter(doer Doer) *Emitter {
 // TableStreamApi implements apiz.Api to dispatch stream events to a specific lake table.
 type TableStreamApi struct {
 	apiz.UnimplementedApi `json:"-"`
-	TableName             string              `json:"-"`
-	Req                   *TableStreamReq     `json:"req,omitempty"`
-	Resp                  *TableStreamResp    `json:"resp,omitempty"`
+	TableName             string           `json:"-"`
+	Req                   *TableStreamReq  `json:"req,omitempty"`
+	Resp                  *TableStreamResp `json:"resp,omitempty"`
 }
 
 type TableStreamReq struct {

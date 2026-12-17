@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gzip
 import json
 import urllib.error
 import urllib.parse
@@ -115,13 +116,13 @@ class Resp(Generic[T]):
 
 
 def extract_dataset_from_url(url_str: str) -> Optional[str]:
-    """Extracts the dataset segment when parts[2] is 'dataset' (returning parts[3])."""
+    """Extracts the dataset segment following 'dataset' in the URL path."""
     parsed = urllib.parse.urlparse(url_str)
     parts = [p for p in parsed.path.split("/") if p]
-    if len(parts) >= 3 and parts[2] == "dataset":
-        if len(parts) <= 3 or not parts[3]:
-            raise ValueError("/dataset not followed by /{dataset}")
-        return parts[3]
+    if "dataset" in parts:
+        idx = parts.index("dataset")
+        if idx + 1 < len(parts) and parts[idx + 1]:
+            return parts[idx + 1]
     return None
 
 
@@ -155,6 +156,7 @@ class Invoker:
         headers: Dict[str, str] = {
             "User-Agent": "i6sdkpy/0.0.1",
             "Accept": "application/json",
+            "Accept-Encoding": "gzip",
         }
 
         # Auth token resolution
@@ -231,13 +233,19 @@ class Invoker:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 resp_status = resp.status
                 resp_headers = {k.lower(): v for k, v in resp.headers.items()}
-                resp_text = resp.read().decode("utf-8", errors="replace")
+                raw_data = resp.read()
+                if resp_headers.get("content-encoding") == "gzip":
+                    raw_data = gzip.decompress(raw_data)
+                resp_text = raw_data.decode("utf-8", errors="replace")
                 return resp_status, resp_headers, resp_text
         except urllib.error.HTTPError as e:
             err_headers = {k.lower(): v for k, v in e.headers.items()} if e.headers else {}
             err_text = ""
             try:
-                err_text = e.read().decode("utf-8", errors="replace")
+                raw_err = e.read()
+                if err_headers.get("content-encoding") == "gzip":
+                    raw_err = gzip.decompress(raw_err)
+                err_text = raw_err.decode("utf-8", errors="replace")
             except Exception:
                 pass
             return e.code, err_headers, err_text

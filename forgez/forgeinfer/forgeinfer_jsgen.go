@@ -74,6 +74,7 @@ func WriteCallBodyJs(b *strings.Builder, fn *forgesdkfunc.SdkFunc, servicesVar, 
 	writeln(b, "%s  params: req?.params || req?.input?.params || req?.input,", indentStr)
 	writeln(b, "%s  partitions: partitions,", indentStr)
 	writeln(b, "%s  eventTable: %q,", indentStr, eventTable)
+	writeln(b, "%s  sqliteUrl: %s?.sqliteUrl,", indentStr, optsVar)
 	writeln(b, "%s  serviceOptions: %s,", indentStr, optsVar)
 	writeln(b, "%s});", indentStr)
 

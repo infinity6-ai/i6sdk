@@ -37,13 +37,13 @@ type SdkFunc struct {
 }
 
 type SdkFuncSpec struct {
-	Id         string               `json:"id,omitempty"`
-	CamelId    string               `json:"camel_id"`
-	Version    string               `json:"version,omitempty"`
-	Desc       *schemaz.Desc        `json:"desc,omitempty"`
-	Typ        sdkfuncz.Typ         `json:"typ,omitempty"`
-	FuncName   string               `json:"func_name,omitempty"`
-	Table      string               `json:"table,omitempty"`
+	Id         string                `json:"id,omitempty"`
+	CamelId    string                `json:"camel_id"`
+	Version    string                `json:"version,omitempty"`
+	Desc       *schemaz.Desc         `json:"desc,omitempty"`
+	Typ        sdkfuncz.Typ          `json:"typ,omitempty"`
+	FuncName   string                `json:"func_name,omitempty"`
+	Table      string                `json:"table,omitempty"`
 	EventTable laketbnamez.TableName `json:"event_table,omitempty"`
 }
 

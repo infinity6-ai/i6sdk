@@ -151,7 +151,7 @@ class Infer {
   async run(opts) {
     validate(opts)
 
-    if (opts.eventApi !== "none" && typeof this._services.apis()[opts.eventApi] !== "function") {
+    if (opts.eventApi && opts.eventApi !== "none" && typeof this._services.apis()[opts.eventApi] !== "function") {
       throw new TypeError(`infer: unknown eventApi "${opts.eventApi}"`)
     }
 

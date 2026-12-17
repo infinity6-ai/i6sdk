@@ -241,14 +241,10 @@ class Invoker {
                 ret.token = await this._services.tokens().getValidAccessToken()
             } else if (tokenType === 'dataset') {
                 const url = new URL(opts.url);
-                const parts = url.pathname.split('/')
-                if (parts[0] === '') parts.shift()
-                if (parts[2] !== 'dataset') {
-                    return ret
-                }
-                const dataset = parts[3]
-                if (dataset) {
-                    ret.token = await this._services.tokens().getValidDatasetAccessToken(dataset)
+                const parts = url.pathname.split('/').filter(Boolean);
+                const dsIdx = parts.indexOf('dataset');
+                if (dsIdx !== -1 && parts[dsIdx + 1]) {
+                    ret.token = await this._services.tokens().getValidDatasetAccessToken(parts[dsIdx + 1]);
                 }
             }
             if (ret.token) {

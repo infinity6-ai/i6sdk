@@ -467,6 +467,9 @@ class Tokens {
    * @returns {boolean} True if the token is missing, expired, or expiring within skewSeconds.
    */
   isDatasetTokenExpired(token, skewSeconds = 30) {
+    if (typeof token === "string" && token.length > 0) {
+      return false;
+    }
     if (!token || !token.access_token || typeof token.expires_at !== "number") {
       return true;
     }
@@ -496,7 +499,7 @@ class Tokens {
 
     const cached = this.getDatasetToken(dataset);
     if (cached && !this.isDatasetTokenExpired(cached, skewSeconds)) {
-      return cached.access_token;
+      return typeof cached === "string" ? cached : cached.access_token;
     }
 
     if (this._datasetTokenPromises.has(dataset)) {

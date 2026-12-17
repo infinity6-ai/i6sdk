@@ -111,19 +111,33 @@ class Downloader {
      * @private
      */
     async _fetchAndUpdate(opts) {
-        // HEAD (gcs) to get the current etag
-        const head = await fetch(opts.url, { method: 'HEAD' })
-        if (!head.ok) throw httpError(`downloader: HEAD ${opts.url} failed (${head.status})`, head.status)
-            
-        const etag = head.headers.get('etag')
-        if (!etag) throw new Error('downloader: no etag in HEAD response')
+        let etag = null
+        try {
+            const head = await fetch(opts.url, { method: 'HEAD' })
+            if (head.ok) {
+                etag = head.headers.get('etag')
+            }
+        } catch {
+            // HEAD may fail due to CORS or signed URL restrictions
+        }
 
         // Same etag as the released version, nothing to download
         const current = await fs.get({ name: opts.name })
-        if (current && current.etag === etag) {
+        if (etag && current && current.etag === etag) {
             debug(`${opts.name}: remote etag matches released version (${etag}), touching checkedat.txt`)
             const checkedAt = await fs.touch({ name: opts.name })
             return { ...current, checkedAt }
+        }
+
+        let response = null
+        if (!etag) {
+            response = await fetch(opts.url)
+            if (!response.ok) throw httpError(`downloader: GET ${opts.url} failed (${response.status})`, response.status)
+            etag = response.headers.get('etag') || ('etag-' + Date.now())
+            if (current && current.etag === etag) {
+                const checkedAt = await fs.touch({ name: opts.name })
+                return { ...current, checkedAt }
+            }
         }
 
         debug(`${opts.name}: new etag detected (${etag}), downloading from ${opts.url}`)
@@ -133,8 +147,10 @@ class Downloader {
 
         let success = false
         try {
-            const response = await fetch(opts.url)
-            if (!response.ok) throw httpError(`downloader: GET ${opts.url} failed (${response.status})`, response.status)
+            if (!response) {
+                response = await fetch(opts.url)
+                if (!response.ok) throw httpError(`downloader: GET ${opts.url} failed (${response.status})`, response.status)
+            }
 
             // Stream the body straight into the opfs file, never held in memory
             let dir = await navigator.storage.getDirectory()

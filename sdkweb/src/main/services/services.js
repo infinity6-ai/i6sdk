@@ -39,7 +39,10 @@ class Services {
          * @private
          * @type {SdkConfig}
          */
-        this._config = config;
+        this._config = {
+            ...config,
+            servUrls: config?.servUrls || config?.urls || {},
+        };
 
         const origApis = this.apis.bind(this);
         const apisFn = () => origApis();

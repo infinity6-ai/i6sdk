@@ -25,7 +25,7 @@ func TestUnitDashClientRun(t *testing.T) {
 
 	check := func(t *testing.T, s testScenario) {
 		t.Helper()
-		
+
 		db, err := sql.Open("sqlite", ":memory:")
 		require.NoError(t, err)
 		defer db.Close()
@@ -42,7 +42,7 @@ func TestUnitDashClientRun(t *testing.T) {
 		cli := dash.NewClient(dash.Options{
 			DBProvider: provider,
 		})
-		
+
 		got, err := cli.Run(ctx, s.opts)
 		if s.wantErr != "" {
 			require.Error(t, err)
@@ -93,7 +93,7 @@ func TestUnitDashClientExecute(t *testing.T) {
 
 	check := func(t *testing.T, s testScenario) {
 		t.Helper()
-		
+
 		db, err := sql.Open("sqlite", ":memory:")
 		require.NoError(t, err)
 		defer db.Close()
@@ -115,7 +115,7 @@ func TestUnitDashClientExecute(t *testing.T) {
 		cli := dash.NewClient(dash.Options{
 			DBProvider: provider,
 		})
-		
+
 		fn := &relevancefashiondashfunnel.Func{
 			Req: &relevancefashiondashfunnel.Req{
 				Input: &relevancefashiondashfunnel.ReqInput{
