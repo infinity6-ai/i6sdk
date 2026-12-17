@@ -239,9 +239,8 @@
             assert.strictEqual(capturedOpts.partitions.store_id, "store_123")
         })
 
-        QUnit.test("fashionFbtV1 passes valid camelCase eventApi to infer", async function (assert) {
+        QUnit.test("fashionFbtV1 passes valid eventTable to infer", async function (assert) {
             const sdk = new Sdk()
-            assert.strictEqual(typeof sdk.apis().ingestStreamRelevanceFashionEvent, "function")
 
             let capturedRunOpts = null
             let capturedSelectOpts = null

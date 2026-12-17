@@ -168,6 +168,7 @@ class TestApis(unittest.TestCase):
                 "input": {"dataset": ""},
                 "partitions": {"store_id": "", "version": ""},
                 "params": {
+                    "display_id": "",
                     "limit": 0,
                     "session_id": "",
                     "skus": [{"sku_id": ""}],
@@ -233,6 +234,7 @@ class TestApis(unittest.TestCase):
                 "input": {"dataset": ""},
                 "partitions": {"store_id": "", "version": ""},
                 "params": {
+                    "display_id": "",
                     "limit": 0,
                     "session_id": "",
                     "skus": [{"sku_id": ""}],

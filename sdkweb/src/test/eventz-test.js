@@ -6,45 +6,40 @@
             ({ Emitter } = await import('../main/internal/eventz/eventz.js'))
             events = []
             services = {
-                apis: () => ({
-                    ingestStreamRelevanceFashionEvent: async (req) => {
+                _invoker: () => ({
+                    invoke: async (req) => {
                         events.push(req)
-                        return { ok: true, status: 200 }
+                        return { status: 200, headers: {}, text: '{"ok":true}' }
                     },
                 }),
             }
         })
 
-        QUnit.test("emitPreSelect and emitPostSelect format payload and headers", async function (assert) {
+        QUnit.test("emitTableEvent sends unified record to dataset stream path", async function (assert) {
             const emitter = new Emitter(services)
-            const opts = {
+            const record = {
+                id: 'evt-1',
+                rec_id: 'rec-1',
                 dataset: 'dectest',
-                modelName: 'relevance-fashion-fbt',
-                partitions: { store_id: 's1', version: 'v1' },
-                params: { session_id: 'sess-1', user_id: 'user-1' },
+                store_id: 's1',
+                model_id: 'relevance-fashion-fbt',
+                pre_select: { results: [] },
+                post_select: { selected: ['sku-1'] },
             }
 
-            await emitter.emitPreSelect('ingestStreamRelevanceFashionEvent', opts, { rec_id: 'r1', results: [] })
+            await emitter.emitTableEvent('relevance-fashion-infer-event-fbt', record)
             assert.strictEqual(events.length, 1)
-            const preEvt = events[0].payload.data[0]
-            assert.strictEqual(preEvt.store_id, 's1')
-            assert.strictEqual(preEvt.version, undefined)
-            assert.strictEqual(preEvt.partitions, undefined)
-            assert.deepEqual(preEvt.params, { session_id: 'sess-1', user_id: 'user-1' })
-            assert.strictEqual(preEvt.infer_pre_select.model.id, 'relevance-fashion-fbt')
-            assert.strictEqual(preEvt.infer_pre_select.payload.rec_id, 'r1')
-
-            await emitter.emitPostSelect('ingestStreamRelevanceFashionEvent', opts, { rec_id: 'r1', selected: ['sku-1'] })
-            assert.strictEqual(events.length, 2)
-            const postEvt = events[1].payload.data[0]
-            assert.strictEqual(postEvt.infer_post_select.model.id, 'relevance-fashion-fbt')
-            assert.deepEqual(postEvt.infer_post_select.payload.selected, ['sku-1'])
+            assert.strictEqual(events[0].method, 'POST')
+            assert.strictEqual(events[0].path, '/api/ingest/dataset/dectest/stream/relevance-fashion-infer-event-fbt')
+            assert.deepEqual(events[0].json, { data: [record] })
+            assert.strictEqual(events[0].opts.labels.token_types, 'dataset')
         })
 
-        QUnit.test("emit ignores empty or none eventApi", async function (assert) {
+        QUnit.test("emitTableEvent ignores empty or none eventTable", async function (assert) {
             const emitter = new Emitter(services)
-            await emitter.emitPreSelect('none', {}, {})
-            await emitter.emitPreSelect('', {}, {})
+            await emitter.emitTableEvent('none', { dataset: 'dectest' })
+            await emitter.emitTableEvent('', { dataset: 'dectest' })
+            await emitter.emitTableEvent(undefined, { dataset: 'dectest' })
             assert.strictEqual(events.length, 0)
         })
     })
