@@ -72,6 +72,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="Partition store_id value (default: '1')",
     )
     dash_parser.add_argument(
+        "--query",
+        "-q",
+        default="all",
+        help="Specific dash query name to run, or 'all' to run all 7 (default: 'all')",
+    )
+    dash_parser.add_argument(
         "--params-json",
         default='{"min_year_month": "2026-01", "max_year_month": "2026-12"}',
         help="JSON string for dash query parameters",
@@ -113,6 +119,7 @@ def main() -> None:
             profile=args.profile,
             dataset=args.dataset,
             store_id=args.store_id,
+            query=args.query,
             params=args.params_json,
             format_output=args.format,
         )

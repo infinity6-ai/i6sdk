@@ -123,6 +123,7 @@ func main() {
 	datasetFlag := fs.String("dataset", "dectest", "Dataset name")
 	storeIdFlag := fs.String("store-id", "1", "Partition store_id")
 	versionFlag := fs.String("version", "v1", "Partition version")
+	queryFlag := fs.String("query", "all", "Specific dash query or 'all'")
 	paramsJsonFlag := fs.String("params-json", defaultParams, "Params JSON")
 	formatFlag := fs.String("format", "compact", "Output format")
 
@@ -198,6 +199,7 @@ func main() {
 			configJson,
 			*datasetFlag,
 			*storeIdFlag,
+			*queryFlag,
 			*paramsJsonFlag,
 		}
 	} else {

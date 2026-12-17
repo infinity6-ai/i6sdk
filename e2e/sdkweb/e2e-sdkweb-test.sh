@@ -22,13 +22,16 @@ function cmd_dash_test() {
   [ ! -z "$I6_CLI_CONFIG_PROFILE" ]
 
   local _store_id="${_store_id:-1}"
+  local _query="${1:-all}"
+  if [ $# -ge 1 ]; then shift; fi
 
-  echo "Running fashion-dash-funnel call in sdkweb (profile: $I6_CLI_CONFIG_PROFILE, _store_id: $_store_id)..."
+  echo "Running fashion-dash query in sdkweb (profile: $I6_CLI_CONFIG_PROFILE, _store_id: $_store_id, query: $_query)..."
 
   go run "./e2e/sdkweb" dash_test \
     --profile "$I6_CLI_CONFIG_PROFILE" \
     --store-id "$_store_id" \
-    --params-json '{"min_year_month": "2026-01", "max_year_month": "2026-12"}'
+    --query "$_query" \
+    "$@"
 }
 
 

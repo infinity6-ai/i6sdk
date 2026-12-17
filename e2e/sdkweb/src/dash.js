@@ -1,5 +1,5 @@
 /**
- * Browser-side test runner for sdkweb relevance fashion-dash-funnel query with live HTTP request logging.
+ * Browser-side test runner for sdkweb relevance fashion-dash queries with live HTTP request logging.
  */
 
 // Install live HTTP request interceptor
@@ -54,12 +54,23 @@ if (!window.__e2eLoggingInstalled) {
   };
 }
 
+const DASH_QUERIES = [
+  "funnel",
+  "attached-revenue",
+  "coverage",
+  "display-metrics-status",
+  "impacted-metrics-by-showcase-category",
+  "impacted-metrics-by-sku",
+  "list-showcase-categories",
+];
+
 async function runDash(
   profile,
   tokensJson,
   configJson,
   dataset,
   storeId,
+  query,
   paramsJson
 ) {
   const { Sdk, sandboxConfig, stagingConfig, defaultConfig } = await import('/src/main/index.js');
@@ -106,15 +117,39 @@ async function runDash(
     paramsObj = JSON.parse(paramsJson);
   } catch (_) {}
 
-  const req = {
-    input: {
-      dataset,
-      params: paramsObj,
-    },
-    partitions: {
-      store_id: storeId,
-    },
+  const rel = sdk.product.relevance;
+
+  const dispatch = {
+    "funnel": (req) => rel.fashionDashFunnelV1(req),
+    "attached-revenue": (req) => rel.fashionDashAttachedRevenueV1(req),
+    "coverage": (req) => rel.fashionDashCoverageV1(req),
+    "display-metrics-status": (req) => rel.fashionDashDisplayMetricsStatusV1(req),
+    "impacted-metrics-by-showcase-category": (req) => rel.fashionDashImpactedMetricsByShowcaseCategoryV1(req),
+    "impacted-metrics-by-sku": (req) => rel.fashionDashImpactedMetricsBySkuV1(req),
+    "list-showcase-categories": (req) => rel.fashionDashListShowcaseCategoriesV1(req),
   };
 
-  return await sdk.product.relevance.fashionDashFunnelV1(req);
+  const targets = (!query || query === "all") ? DASH_QUERIES : [query];
+  const combined = {};
+
+  for (const qName of targets) {
+    const fn = dispatch[qName];
+    if (!fn) throw new Error(`Unknown dash query "${qName}". Supported: ${DASH_QUERIES.join(", ")}, all`);
+
+    const req = {
+      input: {
+        dataset,
+      },
+      partitions: {
+        store_id: storeId,
+      },
+    };
+    if (qName !== "list-showcase-categories") {
+      req.input.params = paramsObj;
+    }
+
+    combined[qName] = await fn(req);
+  }
+
+  return (!query || query === "all") ? combined : combined[query];
 }

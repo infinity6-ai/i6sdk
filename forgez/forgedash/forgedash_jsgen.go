@@ -69,7 +69,9 @@ func WriteCallBodyJs(b *strings.Builder, fn *forgesdkfunc.SdkFunc, servicesVar, 
 	}
 	writeln(b, "%s    ...(req?.partitions || {})", indentStr)
 	writeln(b, "%s  },", indentStr)
-	writeln(b, "%s  params: req?.input?.params || req?.input,", indentStr)
+	if HasInputParams(fn) || fn.Spec.Id == "dash-query" {
+		writeln(b, "%s  params: req?.input?.params || req?.input,", indentStr)
+	}
 	writeln(b, "%s  serviceOptions: %s,", indentStr, optsVar)
 	writeln(b, "%s});", indentStr)
 }
