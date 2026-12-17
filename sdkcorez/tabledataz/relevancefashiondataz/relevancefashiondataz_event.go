@@ -29,9 +29,9 @@ type EventParams struct {
 // Event represents an interaction event in the Relevance Fashion domain.
 //
 // Validation rules:
-//   - ID and CreatedAt are required.
+//   - ID, StoreId, and CreatedAt are required.
 //   - Exactly one event payload (Click, AddToCart, RemoveFromCart, Search, Purchase, Recraw, Recshow, InferPreSelect, InferPostSelect) must be set.
-//   - StoreId, SessionId, DisplayId, and UserId are optional.
+//   - SessionId, DisplayId, and UserId are optional.
 //   - Dataset and IngestedAt are read-only fields populated by the system during ingestion.
 type Event struct {
 	// UnimplementedTableData can be embedded to satisfy the TableData interface.
@@ -45,9 +45,7 @@ type Event struct {
 	// Params provides session parameters matching Func.Req.
 	Params *EventParams `json:"params,omitempty" bigquery:"params,nullable"`
 	// StoreId is the identifier of the store where the event occurred.
-	//
-	// Deprecated: Use Partitions.StoreId instead.
-	StoreId *string `json:"store_id,omitempty" bigquery:"store_id,nullable"`
+	StoreId string `json:"store_id" bigquery:"store_id"`
 	// SessionId is the user browsing session identifier.
 	//
 	// Deprecated: Use Params.SessionId instead.
@@ -96,6 +94,13 @@ type Event struct {
 func (e *Event) Validate() error {
 	if err := validation.StrNotEmpty(e.ID, "id is required"); err != nil {
 		return fmt.Errorf("failed to validate id: %w", err)
+	}
+
+	if e.StoreId == "" && e.Partitions != nil {
+		e.StoreId = e.Partitions.StoreId
+	}
+	if err := validation.StrNotEmpty(e.StoreId, "store_id is required"); err != nil {
+		return fmt.Errorf("failed to validate store_id: %w", err)
 	}
 
 	if err := validation.False(e.CreatedAt.IsZero(), "created_at is required"); err != nil {

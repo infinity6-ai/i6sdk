@@ -60,7 +60,7 @@ func TestUnitEventSerialization(t *testing.T) {
 			}`,
 			event: relevancefashiondataz.Event{
 				ID:        "evt_123",
-				StoreId:   new("ABC"),
+				StoreId:   "ABC",
 				SessionId: new("sess_456"),
 				UserId:    new("usr_789"),
 				CreatedAt: time.Date(2026, 10, 8, 12, 0, 0, 0, time.UTC),
@@ -83,7 +83,7 @@ func TestUnitEventSerialization(t *testing.T) {
 			}`,
 			event: relevancefashiondataz.Event{
 				ID:        "evt_123",
-				StoreId:   new("ABC"),
+				StoreId:   "ABC",
 				SessionId: new("sess_456"),
 				UserId:    new("usr_789"),
 				CreatedAt: time.Date(2026, 10, 8, 12, 0, 0, 0, time.UTC),
@@ -110,7 +110,7 @@ func TestUnitEventSerialization(t *testing.T) {
 			}`,
 			event: relevancefashiondataz.Event{
 				ID:        "evt_123",
-				StoreId:   new("ABC"),
+				StoreId:   "ABC",
 				SessionId: new("sess_456"),
 				UserId:    new("usr_789"),
 				CreatedAt: time.Date(2026, 10, 8, 12, 0, 0, 0, time.UTC),
@@ -137,7 +137,7 @@ func TestUnitEventSerialization(t *testing.T) {
 			}`,
 			event: relevancefashiondataz.Event{
 				ID:        "evt_123",
-				StoreId:   new("ABC"),
+				StoreId:   "ABC",
 				SessionId: new("sess_456"),
 				UserId:    new("usr_789"),
 				CreatedAt: time.Date(2026, 10, 8, 12, 0, 0, 0, time.UTC),
@@ -163,7 +163,7 @@ func TestUnitEventSerialization(t *testing.T) {
 			}`,
 			event: relevancefashiondataz.Event{
 				ID:        "evt_123",
-				StoreId:   new("ABC"),
+				StoreId:   "ABC",
 				SessionId: new("sess_456"),
 				UserId:    new("usr_789"),
 				CreatedAt: time.Date(2026, 10, 8, 12, 0, 0, 0, time.UTC),
@@ -195,7 +195,7 @@ func TestUnitEventSerialization(t *testing.T) {
 			}`,
 			event: relevancefashiondataz.Event{
 				ID:        "evt_123",
-				StoreId:   new("ABC"),
+				StoreId:   "ABC",
 				SessionId: new("sess_456"),
 				UserId:    new("usr_789"),
 				CreatedAt: time.Date(2026, 10, 8, 12, 0, 0, 0, time.UTC),
@@ -229,7 +229,7 @@ func TestUnitEventSerialization(t *testing.T) {
 			}`,
 			event: relevancefashiondataz.Event{
 				ID:        "evt_123",
-				StoreId:   new("ABC"),
+				StoreId:   "ABC",
 				SessionId: new("sess_456"),
 				UserId:    new("usr_789"),
 				CreatedAt: time.Date(2026, 10, 8, 12, 0, 0, 0, time.UTC),
@@ -265,7 +265,7 @@ func TestUnitEventSerialization(t *testing.T) {
 			}`,
 			event: relevancefashiondataz.Event{
 				ID:        "evt_123",
-				StoreId:   new("ABC"),
+				StoreId:   "ABC",
 				SessionId: new("sess_456"),
 				UserId:    new("usr_789"),
 				CreatedAt: time.Date(2026, 10, 8, 12, 0, 0, 0, time.UTC),
@@ -312,7 +312,7 @@ func TestUnitEventSerialization(t *testing.T) {
 			}`,
 			event: relevancefashiondataz.Event{
 				ID:        "evt_123",
-				StoreId:   new("ABC"),
+				StoreId:   "ABC",
 				SessionId: new("sess_456"),
 				UserId:    new("usr_789"),
 				CreatedAt: time.Date(2026, 10, 8, 12, 0, 0, 0, time.UTC),
@@ -346,7 +346,7 @@ func TestUnitEventSerialization(t *testing.T) {
 			}`,
 			event: relevancefashiondataz.Event{
 				ID:        "evt_123",
-				StoreId:   new("ABC"),
+				StoreId:   "ABC",
 				SessionId: new("sess_456"),
 				UserId:    new("usr_789"),
 				CreatedAt: time.Date(2026, 10, 8, 12, 0, 0, 0, time.UTC),
@@ -370,7 +370,7 @@ func TestUnitEventSerialization(t *testing.T) {
 			}`,
 			event: relevancefashiondataz.Event{
 				ID:         "evt_123",
-				StoreId:    new("ABC"),
+				StoreId:    "ABC",
 				SessionId:  new("sess_456"),
 				UserId:     new("usr_789"),
 				CreatedAt:  time.Date(2026, 10, 8, 12, 0, 0, 0, time.UTC),
@@ -631,7 +631,7 @@ func TestUnitEventValidation(t *testing.T) {
 	validBaseEvent := func() relevancefashiondataz.Event {
 		return relevancefashiondataz.Event{
 			ID:        "evt_123",
-			StoreId:   new("store_abc"),
+			StoreId:   "store_abc",
 			SessionId: new("sess_xyz"),
 			CreatedAt: time.Date(2026, 10, 8, 12, 0, 0, 0, time.UTC),
 		}
@@ -759,13 +759,16 @@ func TestUnitEventValidation(t *testing.T) {
 		check(t, testScenario{event: evt})
 	})
 
-	t.Run("Valid event without StoreId", func(t *testing.T) {
+	t.Run("Invalid: Missing StoreId", func(t *testing.T) {
 		evt := relevancefashiondataz.Event{
 			ID:        "evt_123",
 			CreatedAt: time.Date(2026, 10, 8, 12, 0, 0, 0, time.UTC),
 			Click:     &relevancefashiondataz.Click{Price: 10.5, SkuId: "sku_1"},
 		}
-		check(t, testScenario{event: evt})
+		check(t, testScenario{
+			event:  evt,
+			errMsg: "store_id is required",
+		})
 	})
 
 	t.Run("Invalid: No payload set", func(t *testing.T) {
