@@ -151,6 +151,11 @@ class TestInfer(unittest.TestCase):
         self.assertEqual(event["model_version"], "v1")
         self.assertEqual(event["pre_select"], results)
         self.assertEqual(event["post_select"], selected)
+        self.assertIn("created_at", event)
+        self.assertIn("finished_at", event)
+        self.assertNotIn("error", event)
+        self.assertIn("created_at", event["pre_select"])
+        self.assertIn("created_at", event["post_select"])
 
     def test_select_results_emits_table_event(self) -> None:
         events = []
@@ -207,6 +212,11 @@ class TestInfer(unittest.TestCase):
         self.assertEqual(event["params"], req["params"])
         self.assertEqual(event["pre_select"], results)
         self.assertEqual(event["post_select"], selected)
+        self.assertIn("created_at", event)
+        self.assertIn("finished_at", event)
+        self.assertNotIn("error", event)
+        self.assertIn("created_at", event["pre_select"])
+        self.assertIn("created_at", event["post_select"])
 
     def test_select_results_generic_and_opt_out(self) -> None:
         events = []
@@ -304,8 +314,105 @@ class TestInfer(unittest.TestCase):
             })
 
             self.assertIn("rec_id", results)
+            self.assertIn("created_at", results)
             self.assertEqual(len(results["results"]), 1)
             self.assertEqual(results["results"][0]["sku_id"], "sku-100")
+
+    def test_select_results_emits_error_telemetry_on_callback_failure(self) -> None:
+        events = []
+
+        def mock_fetcher(
+            url: str, method: str, headers: Dict[str, str], body: Any, timeout: float
+        ) -> Tuple[int, Dict[str, str], str]:
+            if "/stream/relevance-fashion-infer-event-fbt" in url:
+                payload = json.loads(body.decode("utf-8") if isinstance(body, (bytes, bytearray)) else body)
+                events.append(payload)
+                return 200, {"content-type": "application/json"}, "{}"
+            return 404, {}, ""
+
+        client = Sdk(SdkConfig(
+            serv_urls={"decsuite": "https://api.i6.test"},
+            fetcher=mock_fetcher,
+        ))
+
+        def failing_callback(req: Any, results: Any) -> Any:
+            raise ValueError("custom filtering failed")
+
+        with self.assertRaises(ValueError):
+            client._infer().select_results({
+                "dataset": "dectest",
+                "model_name": "relevance-fashion-fbt",
+                "partitions": {"store_id": "1", "version": "v1"},
+                "params": {"cart": []},
+                "event_table": "relevance-fashion-infer-event-fbt",
+                "req": {},
+                "results": {"results": [{"sku_id": "sku-1"}]},
+                "rec_id": "rec-err",
+                "select_results": failing_callback,
+            })
+
+        self.assertEqual(len(events), 1)
+        event = events[0]["data"][0]
+        self.assertIn("error", event)
+        self.assertEqual(event["error"], {"message": "custom filtering failed"})
+        self.assertIn("created_at", event)
+        self.assertIn("finished_at", event)
+        self.assertIn("created_at", event["pre_select"])
+        self.assertIsNone(event["post_select"])
+
+    def test_run_emits_error_telemetry_on_predict_failure(self) -> None:
+        import sqlite3
+        import tempfile
+        from pathlib import Path
+
+        events = []
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            db_path = Path(tmpdir) / "test_model.sqlite"
+            conn = sqlite3.connect(str(db_path))
+            cur = conn.cursor()
+            cur.execute("CREATE TABLE namedqueries (name TEXT PRIMARY KEY, query TEXT)")
+            cur.execute(
+                "INSERT INTO namedqueries (name, query) VALUES ('relevance-fashion-fbt-input', 'SELECT json_object(\"inputs\", ?1) as ret')"
+            )
+            conn.commit()
+            conn.close()
+
+            def mock_fetcher(
+                url: str, method: str, headers: Dict[str, str], body: Any, timeout: float
+            ) -> Tuple[int, Dict[str, str], str]:
+                if "/stream/relevance-fashion-infer-event-fbt" in url:
+                    payload = json.loads(body.decode("utf-8") if isinstance(body, (bytes, bytearray)) else body)
+                    events.append(payload)
+                    return 200, {"content-type": "application/json"}, "{}"
+                if "predict" in url:
+                    return 500, {"content-type": "application/json"}, "predict failure"
+                return 404, {}, ""
+
+            client = Sdk(SdkConfig(
+                serv_urls={"decsuite": "https://api.i6.test", "tfinfer": "https://api.i6.test"},
+                fetcher=mock_fetcher,
+            ))
+
+            client._infer().update = lambda opts: db_path  # type: ignore
+
+            with self.assertRaises(Exception):
+                client._infer().run({
+                    "dataset": "dectest",
+                    "model_name": "relevance-fashion-fbt",
+                    "partitions": {"store_id": "1", "version": "v1"},
+                    "params": {"cart": []},
+                    "event_table": "relevance-fashion-infer-event-fbt",
+                })
+
+            self.assertEqual(len(events), 1)
+            event = events[0]["data"][0]
+            self.assertIn("error", event)
+            self.assertIn("Model prediction API failed", event["error"]["message"])
+            self.assertIn("created_at", event)
+            self.assertIn("finished_at", event)
+            self.assertIsNone(event["pre_select"])
+            self.assertIsNone(event["post_select"])
 
 
 if __name__ == "__main__":

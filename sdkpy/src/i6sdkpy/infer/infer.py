@@ -156,54 +156,82 @@ class Infer:
         service_options = opts.get("service_options")
         params = opts.get("params")
 
-        # 1. Download or get cached SQLite database
-        sqlite_path = self.update(opts)
-
-        # 2. Run input query to format model inputs
-        query_input = f"{model_name}-input"
-        query_output = f"{model_name}-output"
-
-        with sqlitez.open(sqlite_path) as conn:
-            inputs_str = conn.named_string_query(name=query_input, params=[params])
-            if not inputs_str:
-                raise RuntimeError(f"Input query {query_input!r} returned no inputs")
-
-            # 3. Call server-side predict API (apitfz)
-            predict_resp = self._services.apis.tf.model_predict(
-                req={
-                    "params": {
-                        "dataset": dataset,
-                        "model_name": model_name,
-                        "version": partitions.get("version", ""),
-                    },
-                    "payload": {
-                        "model_partitions": partitions,
-                        "inputs": inputs_str,
-                    },
-                },
-                opts=service_options,
-            )
-            if not predict_resp.ok:
-                raise I6ApiError(
-                    message=f"Model prediction API failed: {predict_resp.text}",
-                    status=predict_resp.status,
-                )
-
-            data = predict_resp.parse() or {}
-            raw_outputs = data.get("outputs", "{}")
-            model_outputs = json.loads(raw_outputs) if isinstance(raw_outputs, str) else raw_outputs
-
-            # 4. Run output query to format final ranked recommendations
-            result = conn.named_json_query(name=query_output, params=[model_outputs, limit])
-
+        start_time = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         rec_id = str(uuid.uuid4())
+
+        try:
+            # 1. Download or get cached SQLite database
+            sqlite_path = self.update(opts)
+
+            # 2. Run input query to format model inputs
+            query_input = f"{model_name}-input"
+            query_output = f"{model_name}-output"
+
+            with sqlitez.open(sqlite_path) as conn:
+                inputs_str = conn.named_string_query(name=query_input, params=[params])
+                if not inputs_str:
+                    raise RuntimeError(f"Input query {query_input!r} returned no inputs")
+
+                # 3. Call server-side predict API (apitfz)
+                predict_resp = self._services.apis.tf.model_predict(
+                    req={
+                        "params": {
+                            "dataset": dataset,
+                            "model_name": model_name,
+                            "version": partitions.get("version", ""),
+                        },
+                        "payload": {
+                            "model_partitions": partitions,
+                            "inputs": inputs_str,
+                        },
+                    },
+                    opts=service_options,
+                )
+                if not predict_resp.ok:
+                    raise I6ApiError(
+                        message=f"Model prediction API failed: {predict_resp.text}",
+                        status=predict_resp.status,
+                    )
+
+                data = predict_resp.parse() or {}
+                raw_outputs = data.get("outputs", "{}")
+                model_outputs = json.loads(raw_outputs) if isinstance(raw_outputs, str) else raw_outputs
+
+                # 4. Run output query to format final ranked recommendations
+                result = conn.named_json_query(name=query_output, params=[model_outputs, limit])
+        except Exception as exc:
+            if event_table and event_table != "none":
+                finished_at = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+                telemetry_record = {
+                    "id": str(uuid.uuid4()),
+                    "rec_id": rec_id,
+                    "dataset": dataset,
+                    "store_id": partitions.get("store_id", "") if isinstance(partitions, dict) else "",
+                    "model_id": model_name,
+                    "model_version": str(partitions.get("version") or ""),
+                    "partitions": partitions if isinstance(partitions, dict) else {},
+                    "params": params,
+                    "pre_select": None,
+                    "post_select": None,
+                    "error": {"message": str(exc)},
+                    "created_at": start_time,
+                    "finished_at": finished_at,
+                }
+                try:
+                    self._emitter.emit_table_event(event_table, telemetry_record, service_options)
+                except Exception:
+                    pass
+            raise
+
+        pre_select_created_at = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         results = dict(result or {})
         results["rec_id"] = rec_id
+        results["created_at"] = pre_select_created_at
 
         return results
 
     def select_results(self, opts: Dict[str, Any]) -> Dict[str, Any]:
-        """Applies selection logic, dispatches infer_post_select telemetry, and returns final recommendation payload."""
+        """Applies selection logic, dispatches telemetry, and returns final recommendation payload."""
         if not opts:
             raise I6ValidationError("infer: opts is required")
 
@@ -224,13 +252,6 @@ class Infer:
         req = opts.get("req")
         results = opts.get("results")
 
-        selected = callback(req, results)
-        if selected is None:
-            raise TypeError("infer: select_results must return a value")
-
-        if isinstance(selected, dict) and "rec_id" not in selected:
-            selected["rec_id"] = str(rec_id)
-
         req_input = (req.get("input") or {}) if isinstance(req, dict) else {}
         dataset = opts.get("dataset") or req_input.get("dataset") or ""
         model_name = opts.get("model_name") or ""
@@ -239,19 +260,68 @@ class Infer:
         params = opts.get("params") or (req.get("params") if isinstance(req, dict) else None) or req_input.get("params", req_input)
         service_options = opts.get("service_options")
 
+        # Determine start time (created_at)
+        start_time = opts.get("created_at")
+        if not start_time:
+            if isinstance(results, dict) and results.get("created_at"):
+                start_time = results["created_at"]
+            else:
+                start_time = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+        if isinstance(results, dict) and "created_at" not in results:
+            results["created_at"] = start_time
+
+        try:
+            selected = callback(req, results)
+            if selected is None:
+                raise TypeError("infer: select_results must return a value")
+        except Exception as exc:
+            if event_table and event_table != "none":
+                finished_at = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+                telemetry_record = {
+                    "id": str(uuid.uuid4()),
+                    "rec_id": str(rec_id),
+                    "dataset": dataset,
+                    "store_id": partitions.get("store_id", "") if isinstance(partitions, dict) else "",
+                    "model_id": model_name,
+                    "model_version": model_version,
+                    "partitions": partitions if isinstance(partitions, dict) else {},
+                    "params": params,
+                    "pre_select": results,
+                    "post_select": None,
+                    "error": {"message": str(exc)},
+                    "created_at": start_time,
+                    "finished_at": finished_at,
+                }
+                try:
+                    self._emitter.emit_table_event(event_table, telemetry_record, service_options)
+                except Exception:
+                    pass
+            raise
+
+        post_select_created_at = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        if isinstance(selected, dict):
+            if "rec_id" not in selected:
+                selected["rec_id"] = str(rec_id)
+            if "created_at" not in selected:
+                selected["created_at"] = post_select_created_at
+
+        finished_at = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
         if event_table and event_table != "none":
             telemetry_record = {
                 "id": str(uuid.uuid4()),
                 "rec_id": str(rec_id),
                 "dataset": dataset,
-                "store_id": partitions.get("store_id", ""),
+                "store_id": partitions.get("store_id", "") if isinstance(partitions, dict) else "",
                 "model_id": model_name,
                 "model_version": model_version,
-                "partitions": partitions,
+                "partitions": partitions if isinstance(partitions, dict) else {},
                 "params": params,
                 "pre_select": results,
                 "post_select": selected,
-                "created_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "created_at": start_time,
+                "finished_at": finished_at,
             }
             self._emitter.emit_table_event(event_table, telemetry_record, service_options)
 
