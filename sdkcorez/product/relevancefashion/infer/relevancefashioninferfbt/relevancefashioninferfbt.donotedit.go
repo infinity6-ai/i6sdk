@@ -80,6 +80,10 @@ func (d *Func) InferDataRefs() *inferfuncz.InferDataRefs {
 						Desc:  &schemaz.Desc{Summary: "User identifier."},
 						Field: func() any { return &d.Req.Params.UserId },
 					},
+					"display_id": {
+						Desc:  &schemaz.Desc{Summary: "Showcase or display identifier."},
+						Field: func() any { return &d.Req.Params.DisplayId },
+					},
 					"skus": {
 						Desc: &schemaz.Desc{Summary: "Target SKUs to find matches for."},
 						Array: schemaz.NewArray(schemaz.ArrayOptions[[]*Sku, *Sku]{

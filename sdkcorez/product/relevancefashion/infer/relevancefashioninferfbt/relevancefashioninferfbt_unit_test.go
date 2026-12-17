@@ -23,6 +23,7 @@ func TestUnitRelevanceFashionInferFbt(t *testing.T) {
 			Params: &relevancefashioninferfbt.Params{
 				SessionId: "sess_123",
 				UserId:    "user_456",
+				DisplayId: "disp_789",
 				Skus: []*relevancefashioninferfbt.Sku{
 					{SkuId: "sku_target"},
 				},
@@ -86,6 +87,7 @@ func TestUnitRelevanceFashionInferFbt(t *testing.T) {
 		require.Equal(t, fn.Req.Input.Dataset, fnCopy.Req.Input.Dataset)
 		require.Equal(t, fn.Req.Partitions.StoreId, fnCopy.Req.Partitions.StoreId)
 		require.Equal(t, fn.Req.Params.SessionId, fnCopy.Req.Params.SessionId)
+		require.Equal(t, fn.Req.Params.DisplayId, fnCopy.Req.Params.DisplayId)
 		require.Len(t, fnCopy.Resp.Output.PreSelect.Results, 2)
 		require.Equal(t, 0.95, fnCopy.Resp.Output.PreSelect.Results[0].Rating)
 		require.Equal(t, "sku_cand_1", fnCopy.Resp.Output.PreSelect.Results[0].Skus[0].SkuId)
