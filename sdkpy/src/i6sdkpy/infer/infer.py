@@ -37,7 +37,6 @@ class InferQueryOptions(TypedDict, total=False):
     partitions: Optional[Dict[str, str]]
     params: Optional[Dict[str, Any]]
     event_table: Optional[str]
-    event_api: Optional[str]
     limit: Optional[int]
     sqlite_url: Optional[str]
     service_options: Optional[Union[ServiceOptions, Dict[str, Any]]]
@@ -75,31 +74,6 @@ class Infer:
         self._fs = fs or Fs()
         self._downloader = downloader or Downloader(self._fs)
         self._emitter = emitter or Emitter(self._services)
-
-    def _send_rec_event(
-        self,
-        dataset: str,
-        model_name: str,
-        model_version: str,
-        kind: str,
-        payload: Any,
-        event_api: str,
-        partitions: Optional[Dict[str, str]] = None,
-        params: Optional[Any] = None,
-        service_options: Optional[Union[ServiceOptions, Dict[str, Any]]] = None,
-    ) -> None:
-        """Sends a recommendation telemetry event (infer_pre_select or infer_post_select) to the data lake."""
-        self._emitter.emit(
-            event_api=event_api,
-            kind=kind,
-            dataset=dataset,
-            model_id=model_name,
-            model_version=model_version,
-            partitions=partitions,
-            params=params,
-            payload=payload,
-            service_options=service_options,
-        )
 
     def _sqlite_url(self, opts: Union[InferQueryOptions, Dict[str, Any]]) -> str:
         """Retrieves the signed download URL for the model SQLite database."""
@@ -165,11 +139,8 @@ class Infer:
             raise I6ValidationError("infer: dataset is required")
 
         event_table = opts.get("event_table")
-        event_api = opts.get("event_api")
-        if not event_table and not event_api:
+        if not event_table:
             event_table = f"{model_name}-infer-event"
-        if event_api and event_api != "none" and not callable(getattr(self._services.apis(), event_api, None)):
-            raise I6ValidationError(f"infer: unknown event_api {event_api!r}")
 
         partitions = opts.get("partitions")
         if not isinstance(partitions, dict):
@@ -229,20 +200,6 @@ class Infer:
         results = dict(result or {})
         results["rec_id"] = rec_id
 
-        # 5. Dispatch infer_pre_select telemetry event if event_api configured
-        if event_api and event_api != "none":
-            self._send_rec_event(
-                dataset=dataset,
-                model_name=model_name,
-                model_version=str(partitions.get("version", "")),
-                kind="infer_pre_select",
-                payload=results,
-                event_api=event_api,
-                partitions=partitions,
-                params=params,
-                service_options=service_options,
-            )
-
         return results
 
     def select_results(self, opts: Dict[str, Any]) -> Dict[str, Any]:
@@ -259,13 +216,10 @@ class Infer:
             raise I6ValidationError("infer: rec_id is required")
 
         event_table = opts.get("event_table")
-        event_api = opts.get("event_api")
-        if not event_table and not event_api:
+        if not event_table:
             model_name_hint = opts.get("model_name") or ""
             if model_name_hint:
                 event_table = f"{model_name_hint}-infer-event"
-        if event_api and event_api != "none" and not callable(getattr(self._services.apis(), event_api, None)):
-            raise I6ValidationError(f"infer: unknown event_api {event_api!r}")
 
         req = opts.get("req")
         results = opts.get("results")
@@ -300,18 +254,6 @@ class Infer:
                 "created_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             }
             self._emitter.emit_table_event(event_table, telemetry_record, service_options)
-        elif event_api and event_api != "none":
-            self._send_rec_event(
-                dataset=dataset,
-                model_name=model_name,
-                model_version=model_version,
-                kind="infer_post_select",
-                payload=selected,
-                event_api=event_api,
-                partitions=partitions,
-                params=params,
-                service_options=service_options,
-            )
 
         return selected
 

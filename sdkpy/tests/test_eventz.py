@@ -9,15 +9,15 @@ from i6sdkpy.internal.eventz import Emitter
 
 
 class TestEventz(unittest.TestCase):
-    def test_emit_pre_and_post_select(self) -> None:
+    def test_emit_table_event(self) -> None:
         events = []
 
         def mock_fetcher(
             url: str, method: str, headers: Dict[str, str], body: Any, timeout: float
         ) -> Tuple[int, Dict[str, str], str]:
-            if "relevance-fashion-event" in url:
+            if "stream" in url:
                 payload = json.loads(body.decode("utf-8") if isinstance(body, (bytes, bytearray)) else body)
-                events.append(payload)
+                events.append({"url": url, "payload": payload, "headers": headers})
                 return 200, {"content-type": "application/json"}, "{}"
             return 404, {}, ""
 
@@ -28,53 +28,32 @@ class TestEventz(unittest.TestCase):
 
         emitter = Emitter(client)
 
-        # Emit pre-select with generic partitions and params
-        emitter.emit_pre_select(
-            event_api="ingest_stream_relevance_fashion_event",
-            dataset="dectest",
-            model_id="relevance-fashion-fbt",
-            model_version="v1",
-            partitions={"store_id": "s1", "version": "v1"},
-            params={"session_id": "sess-1", "user_id": "usr-1"},
-            payload={"rec_id": "r1", "results": []},
-        )
+        record = {
+            "id": "evt-1",
+            "rec_id": "rec-1",
+            "dataset": "dectest",
+            "store_id": "s1",
+            "model_id": "relevance-fashion-fbt",
+            "model_version": "v1",
+            "pre_select": {"results": []},
+            "post_select": {"selected": [1, 2]},
+        }
+
+        emitter.emit_table_event("relevance-fashion-infer-event-fbt", record)
 
         self.assertEqual(len(events), 1)
-        pre_event = events[0]["data"][0]
-        self.assertEqual(pre_event["store_id"], "s1")
-        self.assertNotIn("version", pre_event)
-        self.assertNotIn("partitions", pre_event)
-        self.assertEqual(pre_event["params"], {"session_id": "sess-1", "user_id": "usr-1"})
-        self.assertIn("infer_pre_select", pre_event)
-        self.assertEqual(pre_event["infer_pre_select"]["model"]["id"], "relevance-fashion-fbt")
-        self.assertEqual(pre_event["infer_pre_select"]["payload"]["rec_id"], "r1")
+        self.assertIn("/api/ingest/dataset/dectest/stream/relevance-fashion-infer-event-fbt", events[0]["url"])
+        self.assertEqual(events[0]["payload"]["data"][0]["rec_id"], "rec-1")
+        self.assertEqual(events[0]["payload"]["data"][0]["store_id"], "s1")
+        self.assertEqual(events[0]["payload"]["data"][0]["model_id"], "relevance-fashion-fbt")
 
-        # Emit post-select with generic partitions and params
-        emitter.emit_post_select(
-            event_api="ingest_stream_relevance_fashion_event",
-            dataset="dectest",
-            model_id="relevance-fashion-fbt",
-            model_version="v1",
-            partitions={"store_id": "s1", "version": "v1"},
-            params={"session_id": "sess-1", "user_id": "usr-1"},
-            payload={"rec_id": "r1", "selected": [1, 2]},
-        )
-
-        self.assertEqual(len(events), 2)
-        post_event = events[1]["data"][0]
-        self.assertEqual(post_event["store_id"], "s1")
-        self.assertNotIn("version", post_event)
-        self.assertNotIn("partitions", post_event)
-        self.assertEqual(post_event["params"], {"session_id": "sess-1", "user_id": "usr-1"})
-        self.assertIn("infer_post_select", post_event)
-        self.assertEqual(post_event["infer_post_select"]["payload"]["selected"], [1, 2])
-
-    def test_emit_none_or_empty_is_noop(self) -> None:
+    def test_emit_table_event_none_or_empty_is_noop(self) -> None:
         client = Sdk(SdkConfig(serv_urls={"decsuite": "https://api.i6.test"}))
         emitter = Emitter(client)
-        # Should not raise
-        emitter.emit_pre_select("none", "dectest", "m", "v1", None, None, {})
-        emitter.emit_pre_select("", "dectest", "m", "v1", None, None, {})
+        # Should not raise or make calls
+        emitter.emit_table_event("none", {"dataset": "dectest"})
+        emitter.emit_table_event("", {"dataset": "dectest"})
+        emitter.emit_table_event("table", {})  # no dataset
 
 
 if __name__ == "__main__":

@@ -40,7 +40,7 @@ import { Emitter } from "../internal/eventz/eventz.js";
  * @property {*} params - Model input, any JSON (e.g. `{ skus: [...] }`). Bound as `?1` of the input query.
  * @property {string} sessionId - Id of the user session; sent in the recommendation events.
  * @property {string} userId - Id of the user; sent in the recommendation events.
- * @property {string} eventApi - API name to send events to (e.g. "ingestStreamRelevanceFashionEvent" or "none").
+ * @property {string} [eventTable] - Table to send telemetry events to (default: "{modelName}-infer-event", or "none" to opt-out).
  * @property {number} [limit] - Max number of results asked from the output query (its `?2`). Default 20.
  * @property {string} [sqliteUrl] - Tests only: URL of the sqlite (must answer HEAD with an etag). Default: the model API.
  * @property {ServiceOptions} [serviceOptions] - Given to the API calls (the model API and the `recraw` event).
@@ -56,7 +56,7 @@ import { Emitter } from "../internal/eventz/eventz.js";
  * @property {string} userId - Id of the user.
  * @property {string} dataset - Dataset of the model.
  * @property {string} modelName - Model name.
- * @property {string} eventApi - API name to send events to (e.g. "ingestStreamRelevanceFashionEvent" or "none").
+ * @property {string} [eventTable] - Table to send telemetry events to (default: "{modelName}-infer-event", or "none" to opt-out).
  * @property {Object<string, string>} [partitions] - Partitions of the model (e.g. `{ version: "v1", store_id: "s1" }`).
  * @property {string} [modelVersion] - Model version (optional if in partitions).
  * @property {string} [storeId] - Store partition (optional if in partitions).
@@ -151,10 +151,6 @@ class Infer {
   async run(opts) {
     validate(opts)
 
-    if (opts.eventApi !== "none" && typeof this._services.apis()[opts.eventApi] !== "function") {
-      throw new TypeError(`infer: unknown eventApi "${opts.eventApi}"`)
-    }
-
     const startedAt = performance.now()
     const elapsed = () => `[${((performance.now() - startedAt) / 1000).toFixed(2)}s]`
     const { modelName, params, sessionId, userId } = opts
@@ -197,13 +193,6 @@ class Infer {
       // The rec_id ties this run to the recommendation events
       const recId = crypto.randomUUID()
       const results = { ...result, rec_id: recId }
-      if (opts.eventApi && opts.eventApi !== "none") {
-        this.#sendRecEvent(opts, recId, "infer_pre_select", results)
-          .then(
-            () => debug(elapsed(), "infer_pre_select event sent", { rec_id: recId, results: results.results?.length }),
-            (err) => debug(elapsed(), "infer_pre_select event failed", err)
-          )
-      }
       const totalSec = +((performance.now() - startedAt) / 1000).toFixed(2)
       debug(elapsed(), "run completed", { rec_id: recId, totalSec })
       return results
@@ -242,19 +231,9 @@ class Infer {
       throw new TypeError("infer: opts.selectResults must be a function")
     }
 
-    const { req, results, recId, eventApi, eventTable } = opts ?? {}
+    const { req, results, recId, eventTable } = opts ?? {}
 
     if (!recId) throw new TypeError("infer: opts.recId is required")
-
-    if (eventApi !== undefined && !eventApi) {
-      throw new TypeError("infer: opts.eventApi is required")
-    }
-    if (!eventTable && !eventApi) {
-      throw new TypeError("infer: opts.eventApi or opts.eventTable is required")
-    }
-    if (eventApi && eventApi !== "none" && typeof this._services.apis()[eventApi] !== "function") {
-      throw new TypeError(`infer: unknown eventApi "${eventApi}"`)
-    }
 
     const selected = await selectResults(req, results)
     if (selected === undefined || selected === null) {
@@ -263,7 +242,8 @@ class Infer {
 
     debug("selectResults picked", { rec_id: recId, selected })
 
-    if (eventTable && eventTable !== "none") {
+    const table = eventTable || (opts?.modelName ? `${opts.modelName}-infer-event` : "")
+    if (table && table !== "none") {
       const partitions = opts.partitions || {}
       const params = opts.params ?? req?.params ?? req?.input?.params ?? req?.input
       const telemetryRecord = {
@@ -279,34 +259,14 @@ class Infer {
         post_select: selected,
         created_at: new Date().toISOString(),
       }
-      this._emitter.emitTableEvent(eventTable, telemetryRecord, opts.serviceOptions)
+      this._emitter.emitTableEvent(table, telemetryRecord, opts.serviceOptions)
         .then(
-          () => debug("unified table telemetry event sent", { rec_id: recId, table: eventTable }),
+          () => debug("unified table telemetry event sent", { rec_id: recId, table }),
           (err) => debug("unified table telemetry event failed", err)
-        )
-    } else if (eventApi && eventApi !== "none") {
-      this.#sendRecEvent(opts, recId, "infer_post_select", selected)
-        .then(
-          () => debug("infer_post_select event sent", { rec_id: recId }),
-          (err) => debug("infer_post_select event failed", err)
         )
     }
 
     return selected
-  }
-
-  /**
-   * Sends one recommendation event.
-   * @private
-   * @param {SelectResultsOptions|InferOptions} opts - Event options.
-   * @param {string} recId - Id of the recommendation, the same in the pre and post select events.
-   * @param {"infer_pre_select"|"infer_post_select"} kind - Which event.
-   * @param {*} payload - What the event carries, any JSON.
-   * @returns {Promise<void>}
-   */
-  async #sendRecEvent(opts, recId, kind, payload) {
-    const params = opts.params ?? opts.req?.input?.params ?? opts.req?.input;
-    return this._emitter.emit(opts.eventApi, kind, { ...opts, params }, payload, opts.serviceOptions);
   }
 
   /**
@@ -378,11 +338,8 @@ function validate(opts) {
     if (!opts || !opts[key]) throw new TypeError(`infer: opts.${key} is required`)
   }
 
-  if (opts.eventApi !== undefined && !opts.eventApi) {
-    throw new TypeError("infer: opts.eventApi is required")
-  }
-  if (!opts.eventTable && !opts.eventApi) {
-    throw new TypeError("infer: opts.eventApi or opts.eventTable is required")
+  if (opts.eventTable !== undefined && !opts.eventTable) {
+    throw new TypeError("infer: opts.eventTable cannot be empty")
   }
 
   if (!isPartitions(opts.partitions)) {

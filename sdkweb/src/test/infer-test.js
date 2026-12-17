@@ -6,7 +6,7 @@
         const assets = {
             sqliteUrl: new URL('../main/infer/gen/sqlite.bin', location.href).href,
         }
-        const base = { modelName: 'relevance-fashion-fbt', partitions: { store_id: 's1', version: 'v1' }, dataset: 'dectest', sessionId: 'sess-1', userId: 'user-1', eventApi: 'ingestStreamRelevanceFashionEvent' }
+        const base = { modelName: 'relevance-fashion-fbt', partitions: { store_id: 's1', version: 'v1' }, dataset: 'dectest', sessionId: 'sess-1', userId: 'user-1', eventTable: 'relevance-fashion-infer-event-fbt' }
         const cart = { skus: [{ sku_id: '150' }, { sku_id: '77' }] }
 
         /** @type {import('../main/infer/infer.js').Infer} */
@@ -26,7 +26,13 @@
 
         const stubServices = (events, apis = {}) => ({
             config: () => ({}),
-            apis: () => ({ ingestStreamRelevanceFashionEvent: async (req) => { events.push(req); return { ok: true, status: 200 } }, ...apis }),
+            _invoker: () => ({
+                invoke: async (req) => {
+                    events.push(req)
+                    return { status: 200, text: '{"ok":true}' }
+                },
+            }),
+            apis: () => ({ ...apis }),
         })
 
         hooks.beforeEach(async function () {
@@ -38,7 +44,7 @@
         QUnit.test("run validates its opts", async function (assert) {
             const ok = { ...base, params: cart, ...assets }
             await assertRejects(assert, infer.run(), /opts.modelName/)
-            for (const key of ['modelName', 'dataset', 'eventApi']) {
+            for (const key of ['modelName', 'dataset']) {
                 await assertRejects(assert, infer.run({ ...ok, [key]: '' }), new RegExp(`opts.${key}`))
             }
             for (const partitions of [undefined, 'x', ['a'], { store_id: 1 }]) {
@@ -58,8 +64,7 @@
             const { results, rec_id } = await infer.run({ ...opts, limit: 5 })
 
             assert.strictEqual(results.length, 5, 'limit is honored')
-            assert.strictEqual(events.length, 1, 'run sends the infer_pre_select event')
-            assert.strictEqual(events[0].payload.data[0].infer_pre_select.payload.rec_id, rec_id, 'with the rec_id it returns')
+            assert.ok(rec_id, 'returns rec_id')
             assert.true(results.every((r) => Array.isArray(r.skus) && r.skus.every((k) => typeof k.sku_id === 'string')), 'skus are {sku_id}')
             assert.true(results.every((r, i) => i === 0 || results[i - 1].rating >= r.rating), 'best rating first')
             await assertRejects(assert, infer.run({ ...opts, limit: 0 }), /opts.limit/)
@@ -70,17 +75,25 @@
             const calls = []
             const services = stubServices([], {
                 dszModelGet: async (req, opts) => { calls.push(['dszModelGet', opts]); return { ok: true, status: 200, parse: () => ({ urls: [] }) } },
-                ingestStreamRelevanceFashionEvent: async (req, opts) => { calls.push(['event', opts]); return { ok: true, status: 200 } },
+            })
+            services._invoker = () => ({
+                invoke: async (req) => {
+                    calls.push(['event', req.opts])
+                    return { status: 200, text: '{"ok":true}' }
+                },
             })
             const { Infer } = await import('../main/infer/infer.js')
 
             await assertRejects(assert, new Infer(services).run({ ...base, params: cart, serviceOptions }), /no "sqlite.bin" file/)
             const opts = {
-                dataset: 'dectest', modelName: 'relevance-fashion-fbt', partitions: { version: 'v1', store_id: 's1' }, eventApi: 'ingestStreamRelevanceFashionEvent', req: { input: cart },
+                dataset: 'dectest', modelName: 'relevance-fashion-fbt', partitions: { version: 'v1', store_id: 's1' }, eventTable: 'relevance-fashion-infer-event-fbt', req: { input: cart },
                 results: { results: [{ skus: [{ sku_id: '1' }], rating: 0.5 }] }, recId: 'rec-1', sessionId: 'sess-1', userId: 'user-1', serviceOptions,
             }
             await new Infer(services).selectResults(opts)
-            assert.deepEqual(calls, [['dszModelGet', serviceOptions], ['event', serviceOptions]])
+            assert.strictEqual(calls[0][0], 'dszModelGet')
+            assert.strictEqual(calls[0][1], serviceOptions)
+            assert.strictEqual(calls[1][0], 'event')
+            assert.strictEqual(calls[1][1].bearerToken, 'tok-1')
         })
 
         QUnit.test("run finds the model files with the model api", async function (assert) {
@@ -104,19 +117,25 @@
             await assertRejects(assert, new Infer(noSqlite).run({ ...base, params: cart }), /no "sqlite.bin" file/)
         })
 
-        QUnit.test("selectResults returns the selection as is and sends payload as recshow", async function (assert) {
+        QUnit.test("selectResults returns the selection as is and sends unified table event", async function (assert) {
             const requests = []
-            const services = { config: () => ({}), apis: () => ({ ingestStreamRelevanceFashionEvent: async (req) => {
-                requests.push(req)
-                return { ok: true, status: 200 }
-            } }) }
+            const services = {
+                config: () => ({}),
+                _invoker: () => ({
+                    invoke: async (req) => {
+                        requests.push(req)
+                        return { status: 200, text: '{"ok":true}' }
+                    },
+                }),
+                apis: () => ({}),
+            }
             const { Infer } = await import('../main/infer/infer.js')
             const req = { input: { dataset: 'dectest' } }
             const results = { results: [{ skus: [{ sku_id: '1' }, { sku_id: '2' }], rating: 0.5 }, { skus: [{ sku_id: '1' }], rating: 0.8 }] }
             const selected = { results: [{ sku_id: '1', enriched: { name: 'shirt' } }] }
             const calls = []
             const opts = {
-                dataset: 'dectest', modelName: 'relevance-fashion-fbt', partitions: { version: 'v1', store_id: 's1' }, eventApi: 'ingestStreamRelevanceFashionEvent',
+                dataset: 'dectest', modelName: 'relevance-fashion-fbt', partitions: { version: 'v1', store_id: 's1' }, eventTable: 'relevance-fashion-infer-event-fbt',
                 req, results, recId: 'rec-1', sessionId: 'sess-1', userId: 'user-1',
                 selectResults: async (...args) => { calls.push(args); return selected },
             }
@@ -125,20 +144,13 @@
                 selected, 'returned as is')
             assert.deepEqual(calls, [[req, results]], 'selectResults gets req and results')
             assert.strictEqual(requests.length, 1)
-            const sent = requests.map((r) => {
-                assert.deepEqual(r.params, { dataset: 'dectest' })
-                assert.strictEqual(r.payload.data.length, 1)
-                const event = r.payload.data[0]
-                assert.strictEqual(event.store_id, 's1')
-                assert.strictEqual(event.version, undefined)
-                assert.strictEqual(event.partitions, undefined)
-                assert.true(/^[0-9a-f-]{36}$/.test(event.id), 'id is a uuid')
-                const kind = event.infer_pre_select ? 'infer_pre_select' : 'infer_post_select'
-                assert.strictEqual(event[kind === 'infer_pre_select' ? 'infer_post_select' : 'infer_pre_select'], undefined, `${kind} only`)
-                return [kind, event[kind]]
-            })
-            const rec = (payload) => ({ model: { id: 'relevance-fashion-fbt', version: 'v1' }, payload })
-            assert.deepEqual(sent, [['infer_post_select', rec(selected)]], 'infer_post_select with selection payload')
+            assert.strictEqual(requests[0].path, '/api/ingest/dataset/dectest/stream/relevance-fashion-infer-event-fbt')
+            const event = requests[0].json.data[0]
+            assert.strictEqual(event.store_id, 's1')
+            assert.strictEqual(event.rec_id, 'rec-1')
+            assert.deepEqual(event.pre_select, results)
+            assert.deepEqual(event.post_select, selected)
+            assert.true(/^[0-9a-f-]{36}$/.test(event.id), 'id is a uuid')
 
             // Default: json copy matching sdkgo
             const defaults = {
@@ -160,17 +172,24 @@
             })
             assert.deepEqual(genericRes, genericSelected, 'arbitrary payload accepted')
 
-            // Opt-out telemetry with eventApi: "none"
+            // Opt-out telemetry with eventTable: "none"
             const noEvents = []
-            const noEventServices = { config: () => ({}), apis: () => ({ ingestStreamRelevanceFashionEvent: async (req) => { noEvents.push(req); return { ok: true, status: 200 } } }) }
-            await new Infer(noEventServices).selectResults({ ...opts, eventApi: 'none' })
-            assert.strictEqual(noEvents.length, 0, 'no events sent when eventApi is none')
+            const noEventServices = {
+                config: () => ({}),
+                _invoker: () => ({
+                    invoke: async (req) => {
+                        noEvents.push(req)
+                        return { status: 200, text: '{"ok":true}' }
+                    },
+                }),
+                apis: () => ({}),
+            }
+            await new Infer(noEventServices).selectResults({ ...opts, eventTable: 'none' })
+            assert.strictEqual(noEvents.length, 0, 'no events sent when eventTable is none')
 
             const returning = (ret) => ({ ...opts, selectResults: async () => ret })
             await assertRejects(assert, new Infer(services).selectResults({ ...opts, selectResults: 'x' }), /opts.selectResults/)
             await assertRejects(assert, new Infer(services).selectResults(returning(undefined)), /must return a value/)
-            await assertRejects(assert, new Infer(services).selectResults({ ...opts, eventApi: undefined }), /opts.eventApi/)
-            await assertRejects(assert, new Infer(services).selectResults({ ...opts, eventApi: 'unknownApi' }), /unknown eventApi/)
             await assertRejects(assert, new Infer(services).selectResults({ ...opts, recId: undefined }), /opts.recId/)
         })
 
