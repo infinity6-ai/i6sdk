@@ -473,7 +473,7 @@ func NewClient(profile string, ctx ...context.Context) (*client.Client, error) {
 
 	sdkCfg := sdkspecz.SdkConfig{
 		Urls:     urls,
-		CacheUrl: "file://" + filepath.Clean(cacheDir),
+		CacheUrl: "file://" + filepath.Clean(filepath.Join(cacheDir, "sdkgo")),
 	}
 
 	clientOpts := []client.Option{

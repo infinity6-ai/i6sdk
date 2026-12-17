@@ -62,7 +62,7 @@ def create_e2e_client(
         except Exception as e:
             print(f"Warning: Failed to read {config_json_path}: {e}")
 
-    active_cache_dir = cache_dir or str(profile_dir / "sdkpy_cache")
+    active_cache_dir = cache_dir or str(profile_dir / "cache")
 
     return i6sdkpy.create_client(
         serv_urls=serv_urls,

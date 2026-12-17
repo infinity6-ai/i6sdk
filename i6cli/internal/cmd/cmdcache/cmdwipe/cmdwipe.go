@@ -3,6 +3,8 @@ package cmdwipe
 import (
 	"context"
 	"fmt"
+	"os"
+	"path/filepath"
 
 	"github.com/infinity6-ai/gox/commonz/logz"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
@@ -31,24 +33,33 @@ removing all cached assets, models, and SQLite bundles across all datasets.`,
 			profileFlag, _ := cmd.Flags().GetString("profile")
 			profile := cliconfig.ResolveProfile(profileFlag, c)
 
+			cacheDir, err := cliconfig.ResolveCacheDir(profile, c)
+			if err != nil {
+				return err
+			}
+
 			cli, err := cliconfig.NewClient(profile, c)
 			if err != nil {
 				return err
 			}
 
-			cachePath := cli.Cache().Path()
-
 			if err := cli.Cache().Wipe(c); err != nil {
 				return fmt.Errorf("failed to wipe cache: %w", err)
 			}
 
+			// Cleanly remove all entries within the root profile cache directory (wiping sdkgo, sdkpy, etc.)
+			entries, _ := os.ReadDir(cacheDir)
+			for _, entry := range entries {
+				_ = os.RemoveAll(filepath.Join(cacheDir, entry.Name()))
+			}
+
 			logger.Info(c, "cache-wiped", map[string]any{
 				"profile": profile,
-				"path":    cachePath,
+				"path":    cacheDir,
 			})
 
-			if cachePath != "" {
-				fmt.Fprintf(cmd.OutOrStdout(), "Successfully wiped local cache at %s\n", cachePath)
+			if cacheDir != "" {
+				fmt.Fprintf(cmd.OutOrStdout(), "Successfully wiped local cache at %s\n", cacheDir)
 			} else {
 				fmt.Fprintln(cmd.OutOrStdout(), "Successfully wiped local cache")
 			}
