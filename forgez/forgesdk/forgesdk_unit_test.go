@@ -99,7 +99,7 @@ func TestUnitSdkModelParser(t *testing.T) {
 		}
 		require.True(t, inferFieldNames["Dataset"])
 		require.True(t, inferFieldNames["ModelName"])
-		require.True(t, inferFieldNames["SessionId"])
+		require.True(t, inferFieldNames["EventTable"])
 
 		// 3. Ingest
 		ingestEngine, hasIngest := engines["ingest"]

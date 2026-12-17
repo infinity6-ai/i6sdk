@@ -11,7 +11,7 @@ function cmd_infer_test() {
 
   echo "Running fashion-fbt call in sdkweb (profile: $I6_CLI_CONFIG_PROFILE, _store_id: $_store_id, _part_version: $_part_version)..."
 
-  node "e2e/sdkweb/src/main.js" infer_test \
+  go run "./e2e/sdkweb" infer_test \
     --profile "$I6_CLI_CONFIG_PROFILE" \
     --store-id "$_store_id" \
     --version "$_part_version" \
