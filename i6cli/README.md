@@ -325,11 +325,14 @@ Scripts can reliably inspect exit codes for error handling:
 * `6` (`Conflict`): Resource collision or concurrent conflict.
 * `7` (`Timeout`): Network timeout or context deadline exceeded.
 
-### HTTP Inspection & Request Trace Dumping (`I6_CLI_HTTP_TRACE_DIR`, `I6_CLI_HTTP_EXEC`)
+### HTTP Inspection & Request Trace Dumping (`I6_CLI_HTTP_TRACE_DIR`, `I6_CLI_HTTP_EXEC`, `I6_CLI_HTTP_LOG`)
 
-Every HTTP API request dispatched by the CLI can be transparently executed through an external command-line tool (default: `curl`) and dumped to runnable shell scripts for immediate debugging, replay, or sharing:
+Every HTTP API request dispatched by the CLI can be transparently executed through an external command-line tool (default: `curl`), logged structured to stderr/collector, or dumped to runnable shell scripts for immediate debugging, replay, or sharing:
 
 ```bash
+# Enable structured logging for all outbound HTTP requests:
+$ I6_CLI_HTTP_LOG=true i6 auth status
+
 # Dump reproducible curl scripts into /tmp/dump:
 $ I6_CLI_HTTP_TRACE_DIR=/tmp/dump i6 apis call dsz-dataset-solutions --dataset my-dataset
 $ ls /tmp/dump/

@@ -369,6 +369,35 @@ func TestUnitNewClientHttpexecz(t *testing.T) {
 	require.True(t, hasSh, "expected .sh curl dump script in dumpDir")
 }
 
+func TestUnitNewClientWithHttpLog(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"status":"logged"}`))
+	}))
+	defer srv.Close()
+
+	configDir := t.TempDir()
+	ctx := cliconfig.WithConfigDir(t.Context(), configDir)
+	t.Setenv("I6_CLI_HTTP_LOG", "true")
+
+	profile := "log-test-prof"
+	err := cliconfig.SaveConfig(profile, &cliconfig.Config{
+		DecsuiteUrl: srv.URL,
+		UserzUrl:    srv.URL,
+	}, ctx)
+	require.NoError(t, err)
+
+	client, err := cliconfig.NewClient(profile, ctx)
+	require.NoError(t, err)
+	require.NotNil(t, client)
+
+	req := httpzrequest.New(http.MethodGet, "/test/log")
+	resp, err := client.DecsuiteClient().Do(ctx, req)
+	require.NoError(t, err)
+	defer resp.Body.Close()
+	require.Equal(t, http.StatusOK, resp.StatusCode)
+}
+
 func TestUnitDeleteProfile(t *testing.T) {
 	type testScenario struct {
 		profile     string

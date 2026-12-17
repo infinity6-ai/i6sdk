@@ -12,6 +12,7 @@ import (
 
 	"github.com/infinity6-ai/gox/commonz/configz"
 	"github.com/infinity6-ai/gox/commonz/httpexecz"
+	"github.com/infinity6-ai/gox/commonz/logz/logzhttp"
 	"github.com/infinity6-ai/gox/commonz/urlz"
 	"github.com/infinity6-ai/gox/httpz/httpzclient"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
@@ -49,6 +50,9 @@ var (
 
 	// PropHttpExec overrides the executable binary for HTTP transactions (defaults to curl).
 	PropHttpExec = configz.Create("I6_CLI_HTTP_EXEC", "")
+
+	// PropHttpLog enables structured logging for HTTP transactions via logzhttp.
+	PropHttpLog = configz.Create("I6_CLI_HTTP_LOG", "false")
 )
 
 type contextKeyConfigDir struct{}
@@ -483,7 +487,7 @@ func NewClient(profile string, ctx ...context.Context) (*client.Client, error) {
 		clientOpts = append(clientOpts, client.WithTokenStore(store))
 	}
 
-	// Support external HTTP execution and request dumps via httpexecz
+	// Support external HTTP execution, request dumps, and HTTP logging
 	dumpDir := os.Getenv("I6_CLI_HTTP_TRACE_DIR")
 	if prop, err := PropHttpTraceDir.Get(c); err == nil && prop != "" {
 		dumpDir = prop
@@ -492,18 +496,33 @@ func NewClient(profile string, ctx ...context.Context) (*client.Client, error) {
 	if prop, err := PropHttpExec.Get(c); err == nil && prop != "" {
 		execCmd = prop
 	}
+	httpLogStr := os.Getenv("I6_CLI_HTTP_LOG")
+	if prop, err := PropHttpLog.Get(c); err == nil && prop != "" {
+		httpLogStr = prop
+	}
 
 	dumpDir = strings.TrimSpace(dumpDir)
 	execCmd = strings.TrimSpace(execCmd)
+	httpLog := strings.EqualFold(strings.TrimSpace(httpLogStr), "true") || strings.TrimSpace(httpLogStr) == "1"
 
-	if dumpDir != "" || execCmd != "" {
-		execOpts := httpexecz.Options{
-			Command:   execCmd,
-			OutScript: dumpDir,
-		}
+	if dumpDir != "" || execCmd != "" || httpLog {
 		clientOpts = append(clientOpts, client.WithHttpOptions(httpzclient.Options{
 			GetClient: func(ctx context.Context) *http.Client {
-				return httpexecz.NewClient(execOpts)
+				var tr http.RoundTripper
+				if dumpDir != "" || execCmd != "" {
+					tr = httpexecz.NewTransport(httpexecz.Options{
+						Command:   execCmd,
+						OutScript: dumpDir,
+					})
+				} else {
+					tr = http.DefaultTransport
+				}
+				if httpLog {
+					tr = logzhttp.NewTransport(tr)
+				}
+				return &http.Client{
+					Transport: tr,
+				}
 			},
 		}))
 	}
