@@ -47,6 +47,8 @@ func (c *Client) Run(ctx context.Context, opts QueryOptions) (map[string]any, er
 		return nil, fmt.Errorf("infer: ModelPredictor is not configured")
 	}
 
+	createdAt := time.Now().UTC().Format(time.RFC3339Nano)
+
 	limit := opts.Limit
 	if limit <= 0 {
 		if m, ok := opts.Params.(map[string]any); ok {
@@ -124,6 +126,8 @@ func (c *Client) Run(ctx context.Context, opts QueryOptions) (map[string]any, er
 		return nil, fmt.Errorf("infer: output query %q failed: %w", queryOutput, err)
 	}
 
+	preSelectCreatedAt := time.Now().UTC().Format(time.RFC3339Nano)
+
 	var results map[string]any
 	if len(rawResult) > 0 {
 		if err := json.Unmarshal(rawResult, &results); err != nil {
@@ -139,6 +143,7 @@ func (c *Client) Run(ctx context.Context, opts QueryOptions) (map[string]any, er
 
 	if c.eventSink != nil {
 		if opts.EventTable.Optional().Or("") != "" {
+			finishedAt := time.Now().UTC().Format(time.RFC3339Nano)
 			telemetryRecord := map[string]any{
 				"id":            uuid.NewString(),
 				"rec_id":        recId,
@@ -149,10 +154,12 @@ func (c *Client) Run(ctx context.Context, opts QueryOptions) (map[string]any, er
 				"partitions":    opts.Partitions,
 				"params":        opts.Params,
 				"pre_select": map[string]any{
-					"rec_id":  recId,
-					"results": results["results"],
+					"rec_id":     recId,
+					"results":    results["results"],
+					"created_at": preSelectCreatedAt,
 				},
-				"created_at": time.Now().UTC().Format(time.RFC3339Nano),
+				"created_at":  createdAt,
+				"finished_at": finishedAt,
 			}
 			err = c.eventSink.EmitTableEvent(ctx, opts.EventTable, telemetryRecord)
 			errorz.Check(err)

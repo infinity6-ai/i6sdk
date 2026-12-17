@@ -96,3 +96,17 @@ func SetRecId(s *schemaz.Schema, recId string) {
 	}
 	navz.SetField(s, recId, "rec_id")
 }
+
+// SetCreatedAt assigns the created_at timestamp to a schema node if the field exists.
+func SetCreatedAt(s *schemaz.Schema, createdAt string) {
+	if s == nil {
+		return
+	}
+	if s.Object != nil {
+		obj := s.Object(false)
+		if _, ok := obj["created_at"]; !ok {
+			return
+		}
+	}
+	navz.SetField(s, createdAt, "created_at")
+}

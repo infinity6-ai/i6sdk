@@ -36,6 +36,7 @@ type testFunc struct {
 	input      *testReqInput
 	partitions *testReqPartitions
 	recId      string
+	createdAt  string
 }
 
 func (f *testFunc) InferDataRefs() *inferfuncz.InferDataRefs {
@@ -102,6 +103,9 @@ func (f *testFunc) InferDataRefs() *inferfuncz.InferDataRefs {
 					"rec_id": {
 						Field: func() any { return &f.recId },
 					},
+					"created_at": {
+						Field: func() any { return &f.createdAt },
+					},
 				}
 			},
 		},
@@ -165,5 +169,10 @@ func TestUnitInferNavExtractors(t *testing.T) {
 		infernav.SetRecId(refs.PreSelect, "rec_updated")
 		require.Equal(t, "rec_updated", fn.recId)
 		infernav.SetRecId(refs.PreSelect, "rec_alpha") // restore
+	})
+
+	t.Run("SetCreatedAt assigns created_at to schema", func(t *testing.T) {
+		infernav.SetCreatedAt(refs.PreSelect, "2026-10-08T12:00:00Z")
+		require.Equal(t, "2026-10-08T12:00:00Z", fn.createdAt)
 	})
 }

@@ -221,11 +221,15 @@ func TestUnitInferClientExecute(t *testing.T) {
 	ctx := t.Context()
 
 	emittedTable := false
+	var capturedTelemetry map[string]any
 	mockSink := infer.EventSinkFunc{
 		OnTableEvent: func(_ context.Context, table laketbnamez.TableName, evt any) error {
 			emittedTable = true
 			require.Equal(t, "relevance-fashion-infer-event-fbt", table.String())
 			require.NotNil(t, evt)
+			if m, ok := evt.(map[string]any); ok {
+				capturedTelemetry = m
+			}
 			return nil
 		},
 	}
@@ -282,6 +286,39 @@ func TestUnitInferClientExecute(t *testing.T) {
 
 		// 2. Verify Telemetry emission
 		require.True(t, emittedTable)
+		require.NotEmpty(t, capturedTelemetry["created_at"])
+		require.NotEmpty(t, capturedTelemetry["finished_at"])
+		require.Nil(t, capturedTelemetry["error"])
+
+		preSel, ok := capturedTelemetry["pre_select"].(map[string]any)
+		require.True(t, ok)
+		require.NotEmpty(t, preSel["created_at"])
+
+		postSel, ok := capturedTelemetry["post_select"].(map[string]any)
+		require.True(t, ok)
+		require.NotEmpty(t, postSel["created_at"])
+	})
+
+	t.Run("Emits error telemetry with finished_at and error details on callback failure", func(t *testing.T) {
+		failingCallback := func(_ context.Context, _, _, _ any) error {
+			return errors.New("business rules assertion failed")
+		}
+
+		capturedTelemetry = nil
+		status, err := client.Execute(ctx, fn, infer.WithCallback(failingCallback))
+		require.Error(t, err)
+		require.Equal(t, 500, status)
+
+		require.NotNil(t, capturedTelemetry)
+		require.NotEmpty(t, capturedTelemetry["created_at"])
+		require.NotEmpty(t, capturedTelemetry["finished_at"])
+		errMap, ok := capturedTelemetry["error"].(map[string]any)
+		require.True(t, ok)
+		require.Contains(t, errMap["message"], "business rules assertion failed")
+
+		preSel, ok := capturedTelemetry["pre_select"].(map[string]any)
+		require.True(t, ok)
+		require.NotEmpty(t, preSel["created_at"])
 	})
 
 	t.Run("Executes pipeline with custom business callback and enrich passthrough", func(t *testing.T) {
