@@ -192,6 +192,9 @@ $ i6 pipe list --dataset my-dataset --limit 5
 
 # Inspect step execution timings and error diagnostics for a run:
 $ i6 pipe get "pipe-run-456" --dataset my-dataset
+
+# List automated recurring pipeline schedulers:
+$ i6 pipe scheduler list --dataset my-dataset
 ```
 
 ---

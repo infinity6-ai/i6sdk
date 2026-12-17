@@ -48,9 +48,11 @@ i6
 │    │   ├── store                 ──► Store operations (create, list, display)
 │    │   └── keys                  ──► Manage remote machine / robot keys
 │    │
-│    └── pipe ─────────────────────► Pipelines and execution status
+│    └── pipe ─────────────────────► Pipelines and automated schedulers
 │        ├── list                  ──► List active data processing pipelines
-│        └── get                   ──► Inspect pipeline run status
+│        ├── get                   ──► Inspect pipeline run status
+│        └── scheduler             ──► Manage recurring automated schedulers
+│            └── list              ──► List pipeline schedulers
 │
 ├─── 4. AUTHENTICATION & SECURITY
 │    │
