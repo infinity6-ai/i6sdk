@@ -202,6 +202,10 @@ func (s *InferEventFbtPreSelect) Schema() *schemaz.Schema {
 						},
 					}),
 				},
+				"created_at": {
+					Desc:  &schemaz.Desc{Summary: "CreatedAt is the timestamp when pre-selection candidate generation occurred."},
+					Field: func() any { return &s.CreatedAt },
+				},
 			}
 		},
 	}
@@ -276,6 +280,27 @@ func (s *InferEventFbtPostSelect) Schema() *schemaz.Schema {
 				"unavailable_sku_ids": {
 					Desc:  &schemaz.Desc{Summary: "UnavailableSkuIds is the list of SKU IDs filtered out due to inventory or business rules."},
 					Field: func() any { return &s.UnavailableSkuIds },
+				},
+				"created_at": {
+					Desc:  &schemaz.Desc{Summary: "CreatedAt is the timestamp when post-selection business filtering occurred."},
+					Field: func() any { return &s.CreatedAt },
+				},
+			}
+		},
+	}
+}
+
+func (s *InferEventFbtError) Schema() *schemaz.Schema {
+	if s == nil {
+		s = &InferEventFbtError{}
+	}
+	return &schemaz.Schema{
+		Desc: &schemaz.Desc{Summary: "InferEventFbtError represents error information for an inference execution failure."},
+		Object: func(read bool) map[string]*schemaz.Schema {
+			return map[string]*schemaz.Schema{
+				"message": {
+					Desc:  &schemaz.Desc{Summary: "Message is the error message describing the failure."},
+					Field: func() any { return &s.Message },
 				},
 			}
 		},
@@ -453,6 +478,10 @@ func (s *InferEventFbt) Schema() *schemaz.Schema {
 									},
 								}),
 							},
+							"created_at": {
+								Desc:  &schemaz.Desc{Summary: "CreatedAt is the timestamp when pre-selection candidate generation occurred."},
+								Field: func() any { return &s.PreSelect.CreatedAt },
+							},
 						}
 					},
 				},
@@ -528,12 +557,37 @@ func (s *InferEventFbt) Schema() *schemaz.Schema {
 								Desc:  &schemaz.Desc{Summary: "UnavailableSkuIds is the list of SKU IDs filtered out due to inventory or business rules."},
 								Field: func() any { return &s.PostSelect.UnavailableSkuIds },
 							},
+							"created_at": {
+								Desc:  &schemaz.Desc{Summary: "CreatedAt is the timestamp when post-selection business filtering occurred."},
+								Field: func() any { return &s.PostSelect.CreatedAt },
+							},
+						}
+					},
+				},
+				"error": {
+					Desc: &schemaz.Desc{Summary: "Error provides error information if the inference failed."},
+					Object: func(read bool) map[string]*schemaz.Schema {
+						if read && s.Error == nil {
+							return nil
+						}
+						if s.Error == nil {
+							s.Error = &InferEventFbtError{}
+						}
+						return map[string]*schemaz.Schema{
+							"message": {
+								Desc:  &schemaz.Desc{Summary: "Message is the error message describing the failure."},
+								Field: func() any { return &s.Error.Message },
+							},
 						}
 					},
 				},
 				"created_at": {
 					Desc:  &schemaz.Desc{Summary: "CreatedAt is the timestamp when the event occurred."},
 					Field: func() any { return &s.CreatedAt },
+				},
+				"finished_at": {
+					Desc:  &schemaz.Desc{Summary: "FinishedAt is the timestamp when the inference execution finished."},
+					Field: func() any { return &s.FinishedAt },
 				},
 				"ingested_at": {
 					Desc:  &schemaz.Desc{Summary: "IngestedAt is the timestamp when the event was ingested."},

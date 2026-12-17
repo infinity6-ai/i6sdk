@@ -94,6 +94,8 @@ type InferEventFbtPreSelect struct {
 	RecId string `json:"rec_id,omitempty" bigquery:"rec_id,nullable"`
 	// Results is the list of raw candidate results evaluated by the model.
 	Results []*InferEventFbtResult `json:"results,omitempty" bigquery:"results,nullable"`
+	// CreatedAt is the timestamp when pre-selection candidate generation occurred.
+	CreatedAt *time.Time `json:"created_at,omitempty" bigquery:"created_at,nullable"`
 }
 
 // Validate checks that results are valid.
@@ -119,6 +121,8 @@ type InferEventFbtPostSelect struct {
 	SelectedSkuIds []string `json:"selected_sku_ids,omitempty" bigquery:"selected_sku_ids,nullable"`
 	// UnavailableSkuIds is the list of SKU IDs filtered out due to inventory or business rules.
 	UnavailableSkuIds []string `json:"unavailable_sku_ids,omitempty" bigquery:"unavailable_sku_ids,nullable"`
+	// CreatedAt is the timestamp when post-selection business filtering occurred.
+	CreatedAt *time.Time `json:"created_at,omitempty" bigquery:"created_at,nullable"`
 }
 
 // Validate checks that results are valid.
@@ -130,6 +134,20 @@ func (u *InferEventFbtPostSelect) Validate() error {
 		if err := r.Validate(); err != nil {
 			return fmt.Errorf("failed to validate result at index %d: %w", i, err)
 		}
+	}
+	return nil
+}
+
+// InferEventFbtError represents error information for an inference execution failure.
+type InferEventFbtError struct {
+	// Message is the error message describing the failure.
+	Message string `json:"message" bigquery:"message"`
+}
+
+// Validate checks that Message is not empty.
+func (u *InferEventFbtError) Validate() error {
+	if err := validation.StrNotEmpty(u.Message, "message is required"); err != nil {
+		return fmt.Errorf("failed to validate message: %w", err)
 	}
 	return nil
 }
@@ -158,8 +176,12 @@ type InferEventFbt struct {
 	PreSelect *InferEventFbtPreSelect `json:"pre_select,omitempty" bigquery:"pre_select,nullable"`
 	// PostSelect provides presentation-filtered recommendations.
 	PostSelect *InferEventFbtPostSelect `json:"post_select,omitempty" bigquery:"post_select,nullable"`
+	// Error provides error information if the inference failed.
+	Error *InferEventFbtError `json:"error,omitempty" bigquery:"error,nullable"`
 	// CreatedAt is the timestamp when the event occurred.
 	CreatedAt time.Time `json:"created_at,omitempty" bigquery:"created_at"`
+	// FinishedAt is the timestamp when the inference execution finished.
+	FinishedAt *time.Time `json:"finished_at,omitempty" bigquery:"finished_at,nullable"`
 	// IngestedAt is the timestamp when the event was ingested.
 	IngestedAt string `json:"ingested_at,omitempty" bigquery:"ingested_at"`
 }
@@ -214,6 +236,11 @@ func (e *InferEventFbt) Validate() error {
 			return fmt.Errorf("failed to validate post_select: %w", err)
 		}
 	}
+	if e.Error != nil {
+		if err := e.Error.Validate(); err != nil {
+			return fmt.Errorf("failed to validate error: %w", err)
+		}
+	}
 	return nil
 }
 
@@ -223,6 +250,11 @@ func (e *InferEventFbt) GetCreatedAt() *time.Time {
 		return nil
 	}
 	return &e.CreatedAt
+}
+
+// GetFinishedAt returns the inference completion timestamp.
+func (e *InferEventFbt) GetFinishedAt() *time.Time {
+	return e.FinishedAt
 }
 
 // Table returns the lake table name ("relevance-fashion-infer-event-fbt").

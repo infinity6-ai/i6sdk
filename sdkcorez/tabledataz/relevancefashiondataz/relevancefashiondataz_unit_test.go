@@ -870,6 +870,7 @@ func TestUnitInferEventFbtSerialization(t *testing.T) {
 		},
 		"pre_select": {
 			"rec_id": "rec_001",
+			"created_at": "2026-10-08T12:00:00Z",
 			"results": [
 				{
 					"rating": 0.98,
@@ -879,6 +880,7 @@ func TestUnitInferEventFbtSerialization(t *testing.T) {
 		},
 		"post_select": {
 			"rec_id": "rec_001",
+			"created_at": "2026-10-08T12:00:01Z",
 			"results": [
 				{
 					"rating": 0.98,
@@ -888,7 +890,11 @@ func TestUnitInferEventFbtSerialization(t *testing.T) {
 			"selected_sku_ids": ["cand_sku_1"],
 			"unavailable_sku_ids": ["cand_sku_2"]
 		},
+		"error": {
+			"message": "partial pipeline warning"
+		},
 		"created_at": "2026-10-08T12:00:00Z",
+		"finished_at": "2026-10-08T12:00:01Z",
 		"ingested_at": "2026-10-08T12:00:01Z"
 	}`
 
@@ -914,12 +920,17 @@ func TestUnitInferEventFbtSerialization(t *testing.T) {
 	require.Equal(t, 10, got.Params.Limit)
 	require.NotNil(t, got.PreSelect)
 	require.Equal(t, "rec_001", got.PreSelect.RecId)
+	require.NotNil(t, got.PreSelect.CreatedAt)
 	require.Len(t, got.PreSelect.Results, 1)
 	require.Equal(t, 0.98, got.PreSelect.Results[0].Rating)
 	require.NotNil(t, got.PostSelect)
 	require.Equal(t, "rec_001", got.PostSelect.RecId)
+	require.NotNil(t, got.PostSelect.CreatedAt)
 	require.Equal(t, []string{"cand_sku_1"}, got.PostSelect.SelectedSkuIds)
 	require.Equal(t, []string{"cand_sku_2"}, got.PostSelect.UnavailableSkuIds)
+	require.NotNil(t, got.Error)
+	require.Equal(t, "partial pipeline warning", got.Error.Message)
+	require.NotNil(t, got.FinishedAt)
 
 	// Round-trip marshal
 	bytes, err := json.Marshal(got)
@@ -948,9 +959,23 @@ func TestUnitInferEventFbtSchema(t *testing.T) {
 	require.Contains(t, props, "params")
 	require.Contains(t, props, "pre_select")
 	require.Contains(t, props, "post_select")
+	require.Contains(t, props, "error")
+	require.Contains(t, props, "finished_at")
 	require.NotContains(t, props, "spec")
 	require.Contains(t, props, "created_at")
 	require.Contains(t, props, "ingested_at")
+
+	errSchema := (&relevancefashiondataz.InferEventFbtError{}).Schema()
+	require.NotNil(t, errSchema)
+	require.Contains(t, errSchema.Object(true), "message")
+
+	preSchema := (&relevancefashiondataz.InferEventFbtPreSelect{}).Schema()
+	require.NotNil(t, preSchema)
+	require.Contains(t, preSchema.Object(true), "created_at")
+
+	postSchema := (&relevancefashiondataz.InferEventFbtPostSelect{}).Schema()
+	require.NotNil(t, postSchema)
+	require.Contains(t, postSchema.Object(true), "created_at")
 }
 
 func TestUnitInferEventFbtValidation(t *testing.T) {
@@ -1044,6 +1069,20 @@ func TestUnitInferEventFbtValidation(t *testing.T) {
 		evt.ModelVersion = ""
 		require.NoError(t, evt.Validate())
 	})
+
+	t.Run("Valid event with Error passes validation", func(t *testing.T) {
+		evt := validEvent()
+		evt.Error = &relevancefashiondataz.InferEventFbtError{Message: "timeout"}
+		require.NoError(t, evt.Validate())
+	})
+
+	t.Run("Invalid Error with empty message fails validation", func(t *testing.T) {
+		evt := validEvent()
+		evt.Error = &relevancefashiondataz.InferEventFbtError{Message: ""}
+		err := evt.Validate()
+		require.Error(t, err)
+		require.Contains(t, err.Error(), "message is required")
+	})
 }
 
 func TestUnitInferEventFbtTableDataMethods(t *testing.T) {
@@ -1057,4 +1096,9 @@ func TestUnitInferEventFbtTableDataMethods(t *testing.T) {
 	now := time.Now()
 	evt.CreatedAt = now
 	require.Equal(t, &now, evt.GetCreatedAt())
+
+	require.Nil(t, evt.GetFinishedAt())
+	finished := now.Add(time.Second)
+	evt.FinishedAt = &finished
+	require.Equal(t, &finished, evt.GetFinishedAt())
 }
