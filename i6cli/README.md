@@ -184,24 +184,14 @@ $ i6 ingest summary catalog-items --dataset my-dataset --partitions "store_id=1"
 
 ## Pipeline Orchestration (`i6 pipe`)
 
-Trigger and track analytical and machine learning pipelines:
+Inspect and track analytical and machine learning pipelines:
 
 ```bash
 # List recent pipeline runs:
 $ i6 pipe list --dataset my-dataset --limit 5
 
-# Trigger batch ingestion processing for newly uploaded data:
-$ i6 pipe start batch-ingest --table catalog-items --ingest-id "ingest-123" --dataset my-dataset
-
-# Trigger main ML training and recommendation generation:
-$ i6 pipe start main --dataset my-dataset
-
 # Inspect step execution timings and error diagnostics for a run:
 $ i6 pipe get "pipe-run-456" --dataset my-dataset
-
-# Manage automated recurring schedules:
-$ i6 pipe scheduler activate main --dataset my-dataset
-$ i6 pipe scheduler deactivate main --dataset my-dataset
 ```
 
 ---

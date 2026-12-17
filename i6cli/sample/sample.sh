@@ -194,9 +194,8 @@ function cmd_pipe_start_batch() {
   fi
   local _ingest_id="${1?"ingest_id is required"}"
   shift || true
-  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" pipe start batch-ingest \
-    --table "$_table" \
-    --ingest-id "$_ingest_id" \
+  go run "$CLI_DIR" --profile "${I6_CLI_CONFIG_PROFILE:-sandbox}" apis relevance fashion-pipe-batch-ingest-start call \
+    --payload "{\"table\":\"$_table\",\"ingest_id\":\"$_ingest_id\"}" \
     --dataset "${SAMPLE_DATASET:-dectest}" \
     "$@"
 }

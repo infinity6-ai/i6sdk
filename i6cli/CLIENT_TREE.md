@@ -48,16 +48,9 @@ i6
 │    │   ├── store                 ──► Store operations (create, list, display)
 │    │   └── keys                  ──► Manage remote machine / robot keys
 │    │
-│    └── pipe ─────────────────────► Pipelines and automated schedulers
+│    └── pipe ─────────────────────► Pipelines and execution status
 │        ├── list                  ──► List active data processing pipelines
-│        ├── get                   ──► Inspect pipeline run status
-│        ├── start                 ──► Trigger pipeline executions
-│        │   ├── batch-ingest      ──► Start batch ingestion processing pipeline
-│        │   └── main              ──► Start main dataset processing pipeline
-│        └── scheduler             ──► Manage recurring automated schedulers
-│            ├── list              ──► List pipeline schedulers
-│            ├── activate          ──► Enable recurring automated scheduler
-│            └── deactivate        ──► Disable recurring automated scheduler
+│        └── get                   ──► Inspect pipeline run status
 │
 ├─── 4. AUTHENTICATION & SECURITY
 │    │
