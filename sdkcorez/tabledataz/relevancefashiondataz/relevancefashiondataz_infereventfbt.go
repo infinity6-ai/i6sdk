@@ -67,6 +67,8 @@ type InferEventFbtParams struct {
 	SessionId *string `json:"session_id,omitempty" bigquery:"session_id,nullable"`
 	// UserId is the user identifier.
 	UserId *string `json:"user_id,omitempty" bigquery:"user_id,nullable"`
+	// DisplayId is the optional showcase or display identifier where recommendations were presented.
+	DisplayId *string `json:"display_id,omitempty" bigquery:"display_id,nullable"`
 	// Skus is the list of target SKUs to find matches for.
 	Skus []*InferEventFbtSku `json:"skus,omitempty" bigquery:"skus,nullable"`
 	// Limit is the optional maximum number of candidates.

@@ -30,6 +30,8 @@ type Params struct {
 	SessionId string `json:"session_id,omitempty"`
 	// User identifier.
 	UserId string `json:"user_id,omitempty"`
+	// Showcase or display identifier.
+	DisplayId string `json:"display_id,omitempty"`
 	// Target SKUs to find matches for.
 	Skus []*Sku `json:"skus"`
 	// Optional maximum number of candidates.

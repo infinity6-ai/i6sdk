@@ -102,6 +102,10 @@ func (s *InferEventFbtParams) Schema() *schemaz.Schema {
 					Desc:  &schemaz.Desc{Summary: "UserId is the user identifier."},
 					Field: func() any { return &s.UserId },
 				},
+				"display_id": {
+					Desc:  &schemaz.Desc{Summary: "DisplayId is the optional showcase or display identifier where recommendations were presented."},
+					Field: func() any { return &s.DisplayId },
+				},
 				"skus": {
 					Desc: &schemaz.Desc{Summary: "Skus is the list of target SKUs to find matches for."},
 					Array: schemaz.NewArray(schemaz.ArrayOptions[[]*InferEventFbtSku, *InferEventFbtSku]{
@@ -348,6 +352,10 @@ func (s *InferEventFbt) Schema() *schemaz.Schema {
 							"user_id": {
 								Desc:  &schemaz.Desc{Summary: "UserId is the user identifier."},
 								Field: func() any { return &s.Params.UserId },
+							},
+							"display_id": {
+								Desc:  &schemaz.Desc{Summary: "DisplayId is the optional showcase or display identifier where recommendations were presented."},
+								Field: func() any { return &s.Params.DisplayId },
 							},
 							"skus": {
 								Desc: &schemaz.Desc{Summary: "Skus is the list of target SKUs to find matches for."},
