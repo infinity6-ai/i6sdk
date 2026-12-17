@@ -30,8 +30,8 @@ func TestUnitRelevanceFashionDashFunnel(t *testing.T) {
 					Rows: []*relevancefashiondashfunnel.Row{
 						{
 							EventType: "view",
-							FromRec:   "true",
-							QtEvents:  "42",
+							FromRec:   1,
+							QtEvents:  42,
 						},
 					},
 				},
@@ -64,6 +64,6 @@ func TestUnitRelevanceFashionDashFunnel(t *testing.T) {
 		require.Equal(t, fn.Req.Input.Dataset, fnCopy.Req.Input.Dataset)
 		require.Equal(t, fn.Req.Partitions.StoreId, fnCopy.Req.Partitions.StoreId)
 		require.Len(t, fnCopy.Resp.Output.Results.Rows, 1)
-		require.Equal(t, "42", fnCopy.Resp.Output.Results.Rows[0].QtEvents)
+		require.Equal(t, int64(42), fnCopy.Resp.Output.Results.Rows[0].QtEvents)
 	})
 }

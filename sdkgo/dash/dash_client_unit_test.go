@@ -104,7 +104,7 @@ func TestUnitDashClientExecute(t *testing.T) {
 		// Insert named query for relevance-fashion-dash-funnel returning JSON formatted results
 		_, err = db.Exec(`INSERT INTO namedqueries (name, query) VALUES (
 			'relevance-fashion-dash-funnel', 
-			'SELECT json_object("results", json_object("rows", json_array(json_object("event_type", "view", "from_rec", "true", "qt_events", "10")))) AS ret'
+			'SELECT json_object("results", json_object("rows", json_array(json_object("event_type", "view", "from_rec", 1, "qt_events", 10)))) AS ret'
 		)`)
 		require.NoError(t, err)
 
@@ -141,8 +141,8 @@ func TestUnitDashClientExecute(t *testing.T) {
 		require.Len(t, fn.Resp.Output.Results.Rows, 1)
 		row := fn.Resp.Output.Results.Rows[0]
 		require.Equal(t, "view", row.EventType)
-		require.Equal(t, "true", row.FromRec)
-		require.Equal(t, "10", row.QtEvents)
+		require.Equal(t, int8(1), row.FromRec)
+		require.Equal(t, int64(10), row.QtEvents)
 	}
 
 	t.Run("Populates Resp.Output on modern relevancefashiondashfunnel.Func", func(t *testing.T) {
