@@ -6,7 +6,7 @@ from typing import Any, Dict, Tuple
 
 from i6sdkpy import Sdk, SdkConfig
 from i6sdkpy.exceptions import I6ApiError, I6ConnectionError
-from i6sdkpy.invoker import Invoker, Resp, code_from_status
+from i6sdkpy.invoker import Invoker, Resp, code_from_status, extract_dataset_from_url
 
 
 class TestInvoker(unittest.TestCase):
@@ -126,6 +126,37 @@ class TestInvoker(unittest.TestCase):
         self.assertIn("/api/userz/refresh-user", calls[0]["url"])
         self.assertIn("/api/test", calls[1]["url"])
         self.assertEqual(calls[1]["headers"]["Authorization"], "Bearer renewed-user-token")
+
+    def test_extract_dataset_from_url(self) -> None:
+        self.assertEqual(
+            extract_dataset_from_url("https://example.com/api/ds/dataset/dectest/model-signed-get/m1"),
+            "dectest",
+        )
+        self.assertEqual(
+            extract_dataset_from_url("https://example.com/api/ingest/dataset/dectest/stream/tbl"),
+            "dectest",
+        )
+        self.assertIsNone(extract_dataset_from_url("https://example.com/api/user/auth/me"))
+        with self.assertRaises(ValueError):
+            extract_dataset_from_url("https://example.com/api/ds/dataset/")
+
+    def test_invoker_default_accept_encoding_gzip(self) -> None:
+        recorded_headers = {}
+
+        def mock_fetcher(
+            url: str, method: str, headers: Dict[str, str], body: Any, timeout: float
+        ) -> Tuple[int, Dict[str, str], str]:
+            recorded_headers.update(headers)
+            return 200, {"content-type": "application/json"}, json.dumps({"ok": True})
+
+        config = SdkConfig(
+            serv_urls={"decsuite": "https://api.i6.test"},
+            fetcher=mock_fetcher,
+        )
+        client = Sdk(config)
+        resp = client._invoker().invoke_result(method="GET", path="api/test")
+        self.assertTrue(resp.ok)
+        self.assertEqual(recorded_headers.get("Accept-Encoding"), "gzip")
 
 
 if __name__ == "__main__":

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gzip
 import json
 import urllib.error
 import urllib.parse
@@ -155,6 +156,7 @@ class Invoker:
         headers: Dict[str, str] = {
             "User-Agent": "i6sdkpy/0.0.1",
             "Accept": "application/json",
+            "Accept-Encoding": "gzip",
         }
 
         # Auth token resolution
@@ -231,13 +233,19 @@ class Invoker:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 resp_status = resp.status
                 resp_headers = {k.lower(): v for k, v in resp.headers.items()}
-                resp_text = resp.read().decode("utf-8", errors="replace")
+                raw_data = resp.read()
+                if resp_headers.get("content-encoding") == "gzip":
+                    raw_data = gzip.decompress(raw_data)
+                resp_text = raw_data.decode("utf-8", errors="replace")
                 return resp_status, resp_headers, resp_text
         except urllib.error.HTTPError as e:
             err_headers = {k.lower(): v for k, v in e.headers.items()} if e.headers else {}
             err_text = ""
             try:
-                err_text = e.read().decode("utf-8", errors="replace")
+                raw_err = e.read()
+                if err_headers.get("content-encoding") == "gzip":
+                    raw_err = gzip.decompress(raw_err)
+                err_text = raw_err.decode("utf-8", errors="replace")
             except Exception:
                 pass
             return e.code, err_headers, err_text
