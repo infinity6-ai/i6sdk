@@ -7,8 +7,10 @@ import os
 import sys
 
 try:
+    from .dash_test import run_dash_test
     from .infer_test import run_infer_test
 except (ImportError, ValueError):
+    from dash_test import run_dash_test
     from infer_test import run_infer_test
 
 
@@ -46,8 +48,38 @@ def build_parser() -> argparse.ArgumentParser:
     )
     infer_parser.add_argument(
         "--format",
-        choices=["json", "raw"],
-        default="json",
+        choices=["compact", "pretty", "raw"],
+        default="compact",
+        help="Output display format",
+    )
+
+    dash_parser = subparsers.add_parser("dash_test", help="Run relevance fashion-dash-funnel query test")
+    dash_parser.add_argument(
+        "--profile",
+        "-p",
+        default=os.environ.get("I6_CLI_CONFIG_PROFILE", "sandbox"),
+        help="CLI profile to use for credentials and endpoints (default: $I6_CLI_CONFIG_PROFILE or 'sandbox')",
+    )
+    dash_parser.add_argument(
+        "--dataset",
+        "-d",
+        default="dectest",
+        help="Target dataset name (default: 'dectest')",
+    )
+    dash_parser.add_argument(
+        "--store-id",
+        default="1",
+        help="Partition store_id value (default: '1')",
+    )
+    dash_parser.add_argument(
+        "--params-json",
+        default='{"min_year_month": "2026-01", "max_year_month": "2026-12"}',
+        help="JSON string for dash query parameters",
+    )
+    dash_parser.add_argument(
+        "--format",
+        choices=["compact", "pretty", "raw"],
+        default="compact",
         help="Output display format",
     )
 
@@ -61,7 +93,7 @@ def main() -> None:
     args_list = sys.argv[1:]
     if not args_list:
         args_list = ["infer_test"]
-    elif args_list[0] not in ("infer_test", "-h", "--help"):
+    elif args_list[0] not in ("infer_test", "dash_test", "-h", "--help"):
         # If first arg is not a command, prepend infer_test
         args_list = ["infer_test"] + args_list
 
@@ -73,6 +105,14 @@ def main() -> None:
             dataset=args.dataset,
             store_id=args.store_id,
             version=args.version,
+            params=args.params_json,
+            format_output=args.format,
+        )
+    elif args.command == "dash_test":
+        run_dash_test(
+            profile=args.profile,
+            dataset=args.dataset,
+            store_id=args.store_id,
             params=args.params_json,
             format_output=args.format,
         )

@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/infinity6-ai/gox/brwjsz/brwclient"
@@ -23,6 +24,9 @@ import (
 
 //go:embed src/infer.js
 var inferJs string
+
+//go:embed src/dash.js
+var dashJs string
 
 func resolveProfileDir(profile string) (string, error) {
 	baseDir := os.Getenv("I6_CONFIG_DIR")
@@ -102,18 +106,26 @@ func main() {
 		profileEnv = "sandbox"
 	}
 
+	command := "infer_test"
+	args := os.Args[1:]
+	if len(args) > 0 && !strings.HasPrefix(args[0], "-") {
+		command = args[0]
+		args = args[1:]
+	}
+
+	defaultParams := `{"skus": [{"sku_id": "748"}]}`
+	if command == "dash_test" {
+		defaultParams = `{"min_year_month": "2026-01", "max_year_month": "2026-12"}`
+	}
+
 	fs := flag.NewFlagSet("sdkweb-e2e", flag.ExitOnError)
 	profileFlag := fs.String("profile", profileEnv, "Profile name")
 	datasetFlag := fs.String("dataset", "dectest", "Dataset name")
 	storeIdFlag := fs.String("store-id", "1", "Partition store_id")
 	versionFlag := fs.String("version", "v1", "Partition version")
-	paramsJsonFlag := fs.String("params-json", `{"skus": [{"sku_id": "748"}]}`, "Params JSON")
-	formatFlag := fs.String("format", "json", "Output format")
+	paramsJsonFlag := fs.String("params-json", defaultParams, "Params JSON")
+	formatFlag := fs.String("format", "compact", "Output format")
 
-	args := os.Args[1:]
-	if len(args) > 0 && args[0] == "infer_test" {
-		args = args[1:]
-	}
 	_ = fs.Parse(args)
 
 	profile := *profileFlag
@@ -172,22 +184,43 @@ func main() {
 
 	client := b.Client()
 
-	callWrapper := fmt.Sprintf(`async (...args) => {
+	var callWrapper string
+	var callArgs []any
+
+	if command == "dash_test" {
+		callWrapper = fmt.Sprintf(`async (...args) => {
+		%s
+		return await runDash(...args);
+	}`, dashJs)
+		callArgs = []any{
+			profile,
+			tokensJson,
+			configJson,
+			*datasetFlag,
+			*storeIdFlag,
+			*paramsJsonFlag,
+		}
+	} else {
+		callWrapper = fmt.Sprintf(`async (...args) => {
 		%s
 		return await runInfer(...args);
 	}`, inferJs)
+		callArgs = []any{
+			profile,
+			tokensJson,
+			configJson,
+			*datasetFlag,
+			*storeIdFlag,
+			*versionFlag,
+			*paramsJsonFlag,
+		}
+	}
 
 	result, err := brwclient.Call[any](
 		ctx,
 		client,
 		callWrapper,
-		profile,
-		tokensJson,
-		configJson,
-		*datasetFlag,
-		*storeIdFlag,
-		*versionFlag,
-		*paramsJsonFlag,
+		callArgs...,
 	)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "%v\n", err)

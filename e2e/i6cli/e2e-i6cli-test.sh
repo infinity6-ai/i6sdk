@@ -17,5 +17,18 @@ function cmd_infer_test() {
     --params-json '{"skus": [{"sku_id": "748"}]}'
 }
 
+function cmd_dash_test() {
+  [ ! -z "$I6_CLI_CONFIG_PROFILE" ]
+
+  local _store_id="${_store_id:-1}"
+
+  echo "Running fashion-dash-funnel call (profile: $I6_CLI_CONFIG_PROFILE, _store_id: $_store_id)..."
+
+  go run "./i6cli" product relevance fashion-dash-funnel call \
+    --format json \
+    --partitions "store_id=${_store_id}" \
+    --params-json '{"min_year_month": "2026-01", "max_year_month": "2026-12"}'
+}
+
 
 cd "$(dirname "$0")/../.."; _cmd="${1?"cmd is required"}"; shift; "cmd_${_cmd}" "$@"
