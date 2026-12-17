@@ -111,6 +111,9 @@ class Sdk {
     Object.defineProperty(apisFn, 'pipe', {
       get: () => this._service.apis().pipe,
     })
+    Object.defineProperty(apisFn, 'relevance', {
+      get: () => this._service.apis().relevance,
+    })
     Object.defineProperty(apisFn, 'tf', {
       get: () => this._service.apis().tf,
     })

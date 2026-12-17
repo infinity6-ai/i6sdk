@@ -1,4 +1,4 @@
-package pipezlist
+package pipelist
 
 import (
 	"context"

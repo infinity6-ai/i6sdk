@@ -68,15 +68,20 @@
       </div>
     </details>
     <details class="nav-group">
-      <summary class="nav-group-btn"><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></svg><span class="nav-group-label">Pipe</span><span class="nav-count">7</span><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <summary class="nav-group-btn"><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></svg><span class="nav-group-label">Pipe</span><span class="nav-count">3</span><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
       <div class="nav-sublist">
         <a class="nav-sublink" href="/sdkdocs/docapis/pipe/pipe-get.html" title="pipe-get"><span class="badge badge-get">GET</span><span class="nav-label">pipe-<wbr>get</span></a>
         <a class="nav-sublink" href="/sdkdocs/docapis/pipe/pipe-list.html" title="pipe-list"><span class="badge badge-get">GET</span><span class="nav-label">pipe-<wbr>list</span></a>
-        <a class="nav-sublink" href="/sdkdocs/docapis/pipe/pipe-relevance-fashion-batch-ingest-start.html" title="pipe-relevance-fashion-batch-ingest-start"><span class="badge badge-post">POST</span><span class="nav-label">pipe-<wbr>relevance-<wbr>fashion-<wbr>batch-<wbr>ingest-<wbr>start</span></a>
-        <a class="nav-sublink" href="/sdkdocs/docapis/pipe/pipe-relevance-fashion-main-start.html" title="pipe-relevance-fashion-main-start"><span class="badge badge-post">POST</span><span class="nav-label">pipe-<wbr>relevance-<wbr>fashion-<wbr>main-<wbr>start</span></a>
         <a class="nav-sublink" href="/sdkdocs/docapis/pipe/pipe-scheduler-list.html" title="pipe-scheduler-list"><span class="badge badge-get">GET</span><span class="nav-label">pipe-<wbr>scheduler-<wbr>list</span></a>
-        <a class="nav-sublink" href="/sdkdocs/docapis/pipe/pipe-scheduler-relevance-fashion-main-activate.html" title="pipe-scheduler-relevance-fashion-main-activate"><span class="badge badge-post">POST</span><span class="nav-label">pipe-<wbr>scheduler-<wbr>relevance-<wbr>fashion-<wbr>main-<wbr>activate</span></a>
-        <a class="nav-sublink" href="/sdkdocs/docapis/pipe/pipe-scheduler-relevance-fashion-main-deactivate.html" title="pipe-scheduler-relevance-fashion-main-deactivate"><span class="badge badge-post">POST</span><span class="nav-label">pipe-<wbr>scheduler-<wbr>relevance-<wbr>fashion-<wbr>main-<wbr>deactivate</span></a>
+      </div>
+    </details>
+    <details class="nav-group">
+      <summary class="nav-group-btn"><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span class="nav-group-label">Relevance</span><span class="nav-count">4</span><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="nav-sublist">
+        <a class="nav-sublink" href="/sdkdocs/docapis/relevance/relevance-fashion-pipe-batch-ingest-start.html" title="relevance-fashion-pipe-batch-ingest-start"><span class="badge badge-post">POST</span><span class="nav-label">relevance-<wbr>fashion-<wbr>pipe-<wbr>batch-<wbr>ingest-<wbr>start</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/relevance/relevance-fashion-pipe-main-start.html" title="relevance-fashion-pipe-main-start"><span class="badge badge-post">POST</span><span class="nav-label">relevance-<wbr>fashion-<wbr>pipe-<wbr>main-<wbr>start</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/relevance/relevance-fashion-scheduler-main-activate.html" title="relevance-fashion-scheduler-main-activate"><span class="badge badge-post">POST</span><span class="nav-label">relevance-<wbr>fashion-<wbr>scheduler-<wbr>main-<wbr>activate</span></a>
+        <a class="nav-sublink" href="/sdkdocs/docapis/relevance/relevance-fashion-scheduler-main-deactivate.html" title="relevance-fashion-scheduler-main-deactivate"><span class="badge badge-post">POST</span><span class="nav-label">relevance-<wbr>fashion-<wbr>scheduler-<wbr>main-<wbr>deactivate</span></a>
       </div>
     </details>
     <details class="nav-group">
@@ -389,23 +394,34 @@ client = i6sdkpy.create_client()
           <td>Lists the pipelines of a dataset, optionally filtered, with cursor pagination.</td>
         </tr>
         <tr>
-          <td><a href="/sdkdocs/docapis/pipe/pipe-relevance-fashion-batch-ingest-start.html"><code>pipe-relevance-fashion-batch-ingest-start</code></a></td>
-          <td>Starts a batch ingestion pipeline on a dataset with the given params and returns its id.</td>
-        </tr>
-        <tr>
-          <td><a href="/sdkdocs/docapis/pipe/pipe-relevance-fashion-main-start.html"><code>pipe-relevance-fashion-main-start</code></a></td>
-          <td>Starts the main relevance fashion pipeline on a dataset and returns its id.</td>
-        </tr>
-        <tr>
           <td><a href="/sdkdocs/docapis/pipe/pipe-scheduler-list.html"><code>pipe-scheduler-list</code></a></td>
           <td>Lists all pipeline schedulers configured for a dataset.</td>
         </tr>
+      </tbody>
+    </table>
+    <h3>relevance</h3>
+    <table class="fields">
+      <thead>
         <tr>
-          <td><a href="/sdkdocs/docapis/pipe/pipe-scheduler-relevance-fashion-main-activate.html"><code>pipe-scheduler-relevance-fashion-main-activate</code></a></td>
+          <th>Name</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href="/sdkdocs/docapis/relevance/relevance-fashion-pipe-batch-ingest-start.html"><code>relevance-fashion-pipe-batch-ingest-start</code></a></td>
+          <td>Starts a batch ingestion pipeline on a dataset with the given params and returns its id.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/relevance/relevance-fashion-pipe-main-start.html"><code>relevance-fashion-pipe-main-start</code></a></td>
+          <td>Starts the main relevance fashion pipeline on a dataset and returns its id.</td>
+        </tr>
+        <tr>
+          <td><a href="/sdkdocs/docapis/relevance/relevance-fashion-scheduler-main-activate.html"><code>relevance-fashion-scheduler-main-activate</code></a></td>
           <td>Activates a scheduler for the relevance fashion main pipeline on a dataset.</td>
         </tr>
         <tr>
-          <td><a href="/sdkdocs/docapis/pipe/pipe-scheduler-relevance-fashion-main-deactivate.html"><code>pipe-scheduler-relevance-fashion-main-deactivate</code></a></td>
+          <td><a href="/sdkdocs/docapis/relevance/relevance-fashion-scheduler-main-deactivate.html"><code>relevance-fashion-scheduler-main-deactivate</code></a></td>
           <td>Deactivates a scheduler for the relevance fashion main pipeline on a dataset.</td>
         </tr>
       </tbody>

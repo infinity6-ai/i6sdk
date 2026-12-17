@@ -6,7 +6,7 @@ import (
 
 	"github.com/infinity6-ai/gox/commonz/logz"
 	"github.com/infinity6-ai/gox/commonz/validation/checked"
-	"github.com/infinity6-ai/i6sdk/apipipez/pipezlist"
+	"github.com/infinity6-ai/i6sdk/apipipez/pipe/pipelist"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
@@ -73,11 +73,11 @@ func New(ctx context.Context) *cobra.Command {
 				}
 			}
 
-			req := &pipezlist.Req{
-				Params: &pipezlist.ReqParams{
+			req := &pipelist.Req{
+				Params: &pipelist.ReqParams{
 					Dataset: ds,
 				},
-				Query: &pipezlist.ReqQuery{
+				Query: &pipelist.ReqQuery{
 					SolutionDomain: sd,
 					Status:         statusFlag,
 					Name:           nameFlag,
@@ -86,7 +86,7 @@ func New(ctx context.Context) *cobra.Command {
 				},
 			}
 
-			api := &pipezlist.Api{
+			api := &pipelist.Api{
 				Req: req,
 			}
 

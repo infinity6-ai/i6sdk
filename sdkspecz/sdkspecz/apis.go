@@ -32,13 +32,13 @@ import (
 	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapibatchsummary"
 	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapigeturl"
 	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapistreamevent"
-	"github.com/infinity6-ai/i6sdk/apipipez/pipezget"
-	"github.com/infinity6-ai/i6sdk/apipipez/pipezlist"
-	"github.com/infinity6-ai/i6sdk/apipipez/pipezstartbatchingest"
-	"github.com/infinity6-ai/i6sdk/apipipez/pipezstartmain"
-	"github.com/infinity6-ai/i6sdk/apipipez/scheduleractivatemain"
-	"github.com/infinity6-ai/i6sdk/apipipez/schedulerdeactivatemain"
-	"github.com/infinity6-ai/i6sdk/apipipez/schedulerlist"
+	"github.com/infinity6-ai/i6sdk/apipipez/pipe/pipeget"
+	"github.com/infinity6-ai/i6sdk/apipipez/pipe/pipelist"
+	"github.com/infinity6-ai/i6sdk/apipipez/pipe/schedulerlist"
+	"github.com/infinity6-ai/i6sdk/apipipez/relevance/pipebatchingeststart"
+	"github.com/infinity6-ai/i6sdk/apipipez/relevance/pipemainstart"
+	"github.com/infinity6-ai/i6sdk/apipipez/relevance/schedulermainactivate"
+	"github.com/infinity6-ai/i6sdk/apipipez/relevance/schedulermaindeactivate"
 	"github.com/infinity6-ai/i6sdk/apitfz/tfzapimodelmetadata"
 	"github.com/infinity6-ai/i6sdk/apitfz/tfzapimodelpredict"
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapiauthdevicecode"
@@ -102,16 +102,23 @@ type IngestApis struct {
 
 // PipeApis groups all pipeline execution and scheduler endpoints from apipipez.
 type PipeApis struct {
-	pipezget.PipeGetId
-	pipezlist.PipeListId
-	pipezstartbatchingest.PipeRelevanceFashionBatchIngestStartId
-	pipezstartmain.PipeRelevanceFashionMainStartId
-	scheduleractivatemain.PipeSchedulerRelevanceFashionMainActivateId
-	schedulerdeactivatemain.PipeSchedulerRelevanceFashionMainDeactivateId
+	pipeget.PipeGetId
+	pipelist.PipeListId
 	schedulerlist.PipeSchedulerListId
 
 	Invoker InvokerFunc
 	samples PipeSamples
+}
+
+// RelevanceApis groups all relevance domain pipeline and scheduler endpoints from apipipez.
+type RelevanceApis struct {
+	pipebatchingeststart.RelevanceFashionPipeBatchIngestStartId
+	pipemainstart.RelevanceFashionPipeMainStartId
+	schedulermainactivate.RelevanceFashionSchedulerMainActivateId
+	schedulermaindeactivate.RelevanceFashionSchedulerMainDeactivateId
+
+	Invoker InvokerFunc
+	samples RelevanceSamples
 }
 
 // TfApis groups all model metadata and prediction endpoints from apitfz.
@@ -150,11 +157,12 @@ type UserApis struct {
 
 // SdkApis holds references to each domain group's API client and provides top-level accessors.
 type SdkApis struct {
-	user    *UserApis
-	dataset *DatasetApis
-	ingest  *IngestApis
-	pipe    *PipeApis
-	tf      *TfApis
+	user      *UserApis
+	dataset   *DatasetApis
+	ingest    *IngestApis
+	pipe      *PipeApis
+	relevance *RelevanceApis
+	tf        *TfApis
 
 	Invoker InvokerFunc
 	samples ApiSamples
@@ -193,6 +201,9 @@ func (a *SdkApis) initMaps() {
 		}
 		if a.Pipe() != nil {
 			indexGroup("pipe", a.Pipe().Apis())
+		}
+		if a.Relevance() != nil {
+			indexGroup("relevance", a.Relevance().Apis())
 		}
 		if a.Tf() != nil {
 			indexGroup("tf", a.Tf().Apis())

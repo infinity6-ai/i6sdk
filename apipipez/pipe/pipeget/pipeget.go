@@ -1,4 +1,4 @@
-package pipezget
+package pipeget
 
 import (
 	"context"

@@ -1,4 +1,4 @@
-package scheduleractivatemain
+package schedulermaindeactivate
 
 import (
 	"context"
@@ -21,8 +21,8 @@ type Req struct {
 	Payload *relevancefashionpipez.Main `json:"payload,omitempty"`
 }
 
-// Activate Relevance Fashion Main Pipeline Scheduler
-// Activates a scheduler for the relevance fashion main pipeline on a dataset.
+// Deactivate Relevance Fashion Main Pipeline Scheduler
+// Deactivates a scheduler for the relevance fashion main pipeline on a dataset.
 type Api struct {
 	apiz.UnimplementedApi `json:"-"`
 	Req                   *Req `json:"req,omitempty"`
@@ -31,7 +31,7 @@ type Api struct {
 func (d *Api) ApiRoute() apiz.ApiSpec {
 	return apiz.ApiSpec{
 		Method: "POST",
-		Path:   "/api/pipe/dataset/{dataset}/scheduler/activate/relevance-fashion/relevance-fashion-main",
+		Path:   "/api/pipe/dataset/{dataset}/scheduler/deactivate/relevance-fashion/relevance-fashion-main",
 		Desc: func() *schemaz.Desc {
 			return &schemaz.Desc{
 				Labels: map[string]string{
@@ -56,8 +56,8 @@ func (d *Api) Pipe() pipez.Pipe {
 	return d.Req.Payload
 }
 
-type PipeSchedulerRelevanceFashionMainActivateId struct{}
+type RelevanceFashionSchedulerMainDeactivateId struct{}
 
-func (PipeSchedulerRelevanceFashionMainActivateId) PipeSchedulerRelevanceFashionMainActivate(ctx context.Context, api *Api) (int, error) {
-	panic("PipezSchedulerRelevanceFashionMainActivate not implemented: run 'go generate ./...'")
+func (RelevanceFashionSchedulerMainDeactivateId) RelevanceFashionSchedulerMainDeactivate(ctx context.Context, api *Api) (int, error) {
+	panic("RelevanceFashionSchedulerMainDeactivate not implemented: run 'go generate ./...'")
 }

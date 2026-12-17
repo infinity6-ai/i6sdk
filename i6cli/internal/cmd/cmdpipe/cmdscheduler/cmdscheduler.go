@@ -6,8 +6,8 @@ import (
 
 	"github.com/infinity6-ai/gox/commonz/logz"
 	"github.com/infinity6-ai/gox/commonz/validation/checked"
-	"github.com/infinity6-ai/i6sdk/apipipez/scheduleractivatemain"
-	"github.com/infinity6-ai/i6sdk/apipipez/schedulerdeactivatemain"
+	"github.com/infinity6-ai/i6sdk/apipipez/relevance/schedulermainactivate"
+	"github.com/infinity6-ai/i6sdk/apipipez/relevance/schedulermaindeactivate"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
@@ -93,15 +93,15 @@ func newActivateMainCmd(ctx context.Context) *cobra.Command {
 				return err
 			}
 
-			api := &scheduleractivatemain.Api{
-				Req: &scheduleractivatemain.Req{
-					Params: &scheduleractivatemain.ReqParams{
+			api := &schedulermainactivate.Api{
+				Req: &schedulermainactivate.Req{
+					Params: &schedulermainactivate.ReqParams{
 						Dataset: ds,
 					},
 				},
 			}
 
-			code, err := cli.Apis().Pipe().SchedulerRelevanceFashionMainActivate(c, api)
+			code, err := cli.Apis().Relevance().FashionSchedulerMainActivate(c, api)
 			if err != nil {
 				return exitcode.Wrap(exitcode.FromHttpStatus(code), fmt.Errorf("failed to activate main scheduler: %w", err))
 			}
@@ -175,15 +175,15 @@ func newDeactivateMainCmd(ctx context.Context) *cobra.Command {
 				return err
 			}
 
-			api := &schedulerdeactivatemain.Api{
-				Req: &schedulerdeactivatemain.Req{
-					Params: &schedulerdeactivatemain.ReqParams{
+			api := &schedulermaindeactivate.Api{
+				Req: &schedulermaindeactivate.Req{
+					Params: &schedulermaindeactivate.ReqParams{
 						Dataset: ds,
 					},
 				},
 			}
 
-			code, err := cli.Apis().Pipe().SchedulerRelevanceFashionMainDeactivate(c, api)
+			code, err := cli.Apis().Relevance().FashionSchedulerMainDeactivate(c, api)
 			if err != nil {
 				return exitcode.Wrap(exitcode.FromHttpStatus(code), fmt.Errorf("failed to deactivate main scheduler: %w", err))
 			}

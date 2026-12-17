@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/infinity6-ai/gox/commonz/jsonz"
-	"github.com/infinity6-ai/i6sdk/apipipez/schedulerlist"
+	"github.com/infinity6-ai/i6sdk/apipipez/pipe/schedulerlist"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/solutiondomain"
 	"github.com/stretchr/testify/require"

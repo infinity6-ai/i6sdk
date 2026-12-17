@@ -162,6 +162,7 @@ func TestUnitSdkModelParser(t *testing.T) {
 		require.True(t, apiGroups["dataset"])
 		require.True(t, apiGroups["ingest"])
 		require.True(t, apiGroups["pipe"])
+		require.True(t, apiGroups["relevance"])
 		require.True(t, apiGroups["tf"])
 	})
 

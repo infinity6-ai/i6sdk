@@ -1,6 +1,6 @@
 ((QUnit) => {
 
-    const EXPECTED_API_GROUPS = ["dataset", "dummy", "ingest", "pipe", "samples", "tf", "user"];
+    const EXPECTED_API_GROUPS = ["dataset", "dummy", "ingest", "pipe", "relevance", "samples", "tf", "user"];
 
     const EXPECTED_DATASET_METHODS = [
         "customerPortalCreate", "datasetsList", "domainGet", "modelGet",
@@ -18,9 +18,12 @@
     ];
 
     const EXPECTED_PIPE_METHODS = [
-        "get", "list", "relevanceFashionBatchIngestStart",
-        "relevanceFashionMainStart", "schedulerList",
-        "schedulerRelevanceFashionMainActivate", "schedulerRelevanceFashionMainDeactivate"
+        "get", "list", "schedulerList"
+    ];
+
+    const EXPECTED_RELEVANCE_METHODS = [
+        "fashionPipeBatchIngestStart", "fashionPipeMainStart",
+        "fashionSchedulerMainActivate", "fashionSchedulerMainDeactivate"
     ];
 
     const EXPECTED_TF_METHODS = ["modelMetadataGet", "modelPredict"];
@@ -139,6 +142,7 @@
             checkGroup("dummy", EXPECTED_DUMMY_METHODS);
             checkGroup("ingest", EXPECTED_INGEST_METHODS);
             checkGroup("pipe", EXPECTED_PIPE_METHODS);
+            checkGroup("relevance", EXPECTED_RELEVANCE_METHODS);
             checkGroup("tf", EXPECTED_TF_METHODS);
             checkGroup("user", EXPECTED_USER_METHODS);
         });
@@ -155,7 +159,7 @@
         QUnit.test("_wrapCallable enables 4-way dual syntax for API groups", function (assert) {
             const sdk = createTestSdk();
 
-            const groups = ["dataset", "dummy", "ingest", "pipe", "tf", "user"];
+            const groups = ["dataset", "dummy", "ingest", "pipe", "relevance", "tf", "user"];
             for (const grp of groups) {
                 const apisInst = sdk.apis();
                 const instance = apisInst[grp]();

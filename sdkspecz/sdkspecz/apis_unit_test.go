@@ -7,7 +7,8 @@ import (
 	"github.com/infinity6-ai/gox/routez/apiz"
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapidatasetlist"
 	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapigeturl"
-	"github.com/infinity6-ai/i6sdk/apipipez/pipezget"
+	"github.com/infinity6-ai/i6sdk/apipipez/pipe/pipeget"
+	"github.com/infinity6-ai/i6sdk/apipipez/relevance/pipemainstart"
 	"github.com/infinity6-ai/i6sdk/apitfz/tfzapimodelpredict"
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapiauthme"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
@@ -102,6 +103,7 @@ func TestUnitSdkApisGroupAccessors(t *testing.T) {
 	require.NotNil(t, apis.Dataset())
 	require.NotNil(t, apis.Ingest())
 	require.NotNil(t, apis.Pipe())
+	require.NotNil(t, apis.Relevance())
 	require.NotNil(t, apis.Tf())
 
 	// Test User group
@@ -124,10 +126,16 @@ func TestUnitSdkApisGroupAccessors(t *testing.T) {
 	require.NotEmpty(t, apis.Ingest().Apis())
 
 	// Test Pipe group
-	code, err = apis.Pipe().Get(context.Background(), &pipezget.Api{})
+	code, err = apis.Pipe().Get(context.Background(), &pipeget.Api{})
 	require.NoError(t, err)
 	require.Equal(t, 201, code)
 	require.NotEmpty(t, apis.Pipe().Apis())
+
+	// Test Relevance group
+	code, err = apis.Relevance().FashionPipeMainStart(context.Background(), &pipemainstart.Api{})
+	require.NoError(t, err)
+	require.Equal(t, 201, code)
+	require.NotEmpty(t, apis.Relevance().Apis())
 
 	// Test Tf group
 	code, err = apis.Tf().ModelPredict(context.Background(), &tfzapimodelpredict.Api{})
@@ -137,7 +145,7 @@ func TestUnitSdkApisGroupAccessors(t *testing.T) {
 
 	// Test Total List aggregation
 	allList := apis.List()
-	totalCount := len(apis.User().Apis()) + len(apis.Dataset().Apis()) + len(apis.Ingest().Apis()) + len(apis.Pipe().Apis()) + len(apis.Tf().Apis()) + 1 // includes routezsamplefraction
+	totalCount := len(apis.User().Apis()) + len(apis.Dataset().Apis()) + len(apis.Ingest().Apis()) + len(apis.Pipe().Apis()) + len(apis.Relevance().Apis()) + len(apis.Tf().Apis()) + 1 // includes routezsamplefraction
 	require.Equal(t, totalCount, len(allList))
 }
 
@@ -146,6 +154,7 @@ func TestUnitApiGroup(t *testing.T) {
 	require.Equal(t, "dataset", sdkspecz.ApiGroup("dataset-datasets-list"))
 	require.Equal(t, "ingest", sdkspecz.ApiGroup("ingest-url-get"))
 	require.Equal(t, "pipe", sdkspecz.ApiGroup("pipe-list"))
+	require.Equal(t, "relevance", sdkspecz.ApiGroup("relevance-fashion-pipe-main-start"))
 	require.Equal(t, "tf", sdkspecz.ApiGroup("tf-model-predict"))
 	require.Equal(t, "dummy", sdkspecz.ApiGroup("sample-fraction"))
 	require.Equal(t, "", sdkspecz.ApiGroup("non-existent-api"))

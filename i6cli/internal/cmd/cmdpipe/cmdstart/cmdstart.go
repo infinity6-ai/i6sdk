@@ -8,8 +8,8 @@ import (
 
 	"github.com/infinity6-ai/gox/commonz/logz"
 	"github.com/infinity6-ai/gox/commonz/validation/checked"
-	"github.com/infinity6-ai/i6sdk/apipipez/pipezstartbatchingest"
-	"github.com/infinity6-ai/i6sdk/apipipez/pipezstartmain"
+	"github.com/infinity6-ai/i6sdk/apipipez/relevance/pipebatchingeststart"
+	"github.com/infinity6-ai/i6sdk/apipipez/relevance/pipemainstart"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
@@ -90,19 +90,19 @@ func newStartBatchIngestCmd(ctx context.Context) *cobra.Command {
 				return err
 			}
 
-			api := &pipezstartbatchingest.Api{
-				Req: &pipezstartbatchingest.Req{
-					Params: &pipezstartbatchingest.Params{
+			api := &pipebatchingeststart.Api{
+				Req: &pipebatchingeststart.Req{
+					Params: &pipebatchingeststart.Params{
 						Dataset: ds,
 					},
-					Payload: &pipezstartbatchingest.Payload{
+					Payload: &pipebatchingeststart.Payload{
 						IngestId: ingestIdFlag,
 						Table:    tb,
 					},
 				},
 			}
 
-			code, err := cli.Apis().Pipe().RelevanceFashionBatchIngestStart(c, api)
+			code, err := cli.Apis().Relevance().FashionPipeBatchIngestStart(c, api)
 			if err != nil {
 				return exitcode.Wrap(exitcode.FromHttpStatus(code), fmt.Errorf("failed to start batch ingestion pipeline: %w", err))
 			}
@@ -210,15 +210,15 @@ func newStartMainCmd(ctx context.Context) *cobra.Command {
 				return err
 			}
 
-			api := &pipezstartmain.Api{
-				Req: &pipezstartmain.Req{
-					Params: &pipezstartmain.Params{
+			api := &pipemainstart.Api{
+				Req: &pipemainstart.Req{
+					Params: &pipemainstart.Params{
 						Dataset: ds,
 					},
 				},
 			}
 
-			code, err := cli.Apis().Pipe().RelevanceFashionMainStart(c, api)
+			code, err := cli.Apis().Relevance().FashionPipeMainStart(c, api)
 			if err != nil {
 				return exitcode.Wrap(exitcode.FromHttpStatus(code), fmt.Errorf("failed to start main pipeline: %w", err))
 			}

@@ -47,7 +47,7 @@ func New(ctx context.Context) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:           "list",
 		Short:         "List all registered platform RPC endpoints",
-		Long:          `Lists all 40+ HTTP endpoints registered in the SDK catalog across user, dataset, ingest, pipe, and tf groups.`,
+		Long:          `Lists all 40+ HTTP endpoints registered in the SDK catalog across user, dataset, ingest, pipe, relevance, and tf groups.`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -125,7 +125,7 @@ func New(ctx context.Context) *cobra.Command {
 		},
 	}
 
-	cmd.Flags().StringVar(&groupFlag, "group", "", "Filter by API group (user|dataset|ingest|pipe|tf)")
+	cmd.Flags().StringVar(&groupFlag, "group", "", "Filter by API group (user|dataset|ingest|pipe|relevance|tf)")
 	cmd.Flags().StringVar(&serviceFlag, "service", "", "Filter by backend service (userz|decsuite|tfinfer)")
 	cmd.Flags().StringVar(&methodFlag, "method", "", "Filter by HTTP method (GET|POST|PUT|DELETE)")
 

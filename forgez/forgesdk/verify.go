@@ -186,7 +186,7 @@ func verifyWebSdk(repoRoot string, model *SdkModel) ConformanceResult {
 
 	addCheck("class Sdk definition", strings.Contains(indexStr, "class Sdk"), "canonical Sdk class")
 	addCheck("sdk.product capability", strings.Contains(indexStr, "'product'"), "direct product getter")
-	addCheck("no redundant root relevance alias", !strings.Contains(indexStr, "'relevance'"), "single canonical path under sdk.product")
+	addCheck("no redundant root relevance alias", !strings.Contains(indexStr, "defineProperty(this, 'relevance'") && !strings.Contains(indexStr, "this.relevance ="), "single canonical path under sdk.product")
 	addCheck("sdk.apis capability", strings.Contains(indexStr, "this.apis = apisFn"), "direct apis getter")
 	addCheck("sdk.ingest capability", strings.Contains(indexStr, "ingest() {"), "direct ingest method")
 	addCheck("sdk.auth capability", strings.Contains(indexStr, "auth() {"), "direct auth method")

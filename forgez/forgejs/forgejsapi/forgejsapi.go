@@ -70,6 +70,8 @@ func GroupClassName(groupName string) string {
 		return "IngestApis"
 	case "pipe":
 		return "PipeApis"
+	case "relevance":
+		return "RelevanceApis"
 	case "tf":
 		return "TfApis"
 	case "user":

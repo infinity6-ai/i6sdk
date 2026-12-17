@@ -1,26 +1,26 @@
-package pipezget_test
+package pipeget_test
 
 import (
 	"testing"
 
 	"github.com/infinity6-ai/gox/commonz/jsonz"
-	"github.com/infinity6-ai/i6sdk/apipipez/pipezget"
+	"github.com/infinity6-ai/i6sdk/apipipez/pipe/pipeget"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/solutiondomain"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/pipez"
 	"github.com/stretchr/testify/require"
 )
 
-func TestUnitPipezGetApi(t *testing.T) {
-	api := &pipezget.Api{
-		Req: &pipezget.Req{
-			Params: &pipezget.ReqParams{
+func TestUnitPipeGetApi(t *testing.T) {
+	api := &pipeget.Api{
+		Req: &pipeget.Req{
+			Params: &pipeget.ReqParams{
 				Dataset: lakedsz.MustParse("myds"),
 				Id:      "pipe-123",
 			},
 		},
-		Resp: &pipezget.Resp{
-			Payload: &pipezget.RespPayload{
+		Resp: &pipeget.Resp{
+			Payload: &pipeget.RespPayload{
 				Pipeline: &pipez.Pipeline{
 					Id:             "pipe-123",
 					ConcurrentId:   "concurrent-123",
@@ -39,7 +39,7 @@ func TestUnitPipezGetApi(t *testing.T) {
 		},
 	}
 
-	api2 := jsonz.MustCopy(api, &pipezget.Api{})
+	api2 := jsonz.MustCopy(api, &pipeget.Api{})
 
 	require.Equal(t, api.Req.Params.Dataset, api2.Req.Params.Dataset)
 	require.Equal(t, api.Req.Params.Id, api2.Req.Params.Id)

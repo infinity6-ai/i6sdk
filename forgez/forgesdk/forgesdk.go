@@ -243,6 +243,7 @@ func (p *Parser) parseApis() []ApiGroupModel {
 		{name: "dataset", doc: "Dataset and table management endpoints", apis: apisObj.Dataset().Apis()},
 		{name: "ingest", doc: "Data streaming and ingestion endpoints", apis: apisObj.Ingest().Apis()},
 		{name: "pipe", doc: "Pipeline management and scheduling endpoints", apis: apisObj.Pipe().Apis()},
+		{name: "relevance", doc: "Relevance domain pipeline execution and scheduler endpoints", apis: apisObj.Relevance().Apis()},
 		{name: "tf", doc: "TensorFlow model prediction and metadata endpoints", apis: apisObj.Tf().Apis()},
 	}
 

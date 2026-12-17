@@ -65,7 +65,7 @@ class TestApis(unittest.TestCase):
         )
         client = Sdk(config)
 
-        resp = client.apis().pipe_relevance_fashion_batch_ingest_start(
+        resp = client.apis().relevance_fashion_pipe_batch_ingest_start(
             req={
                 "params": {"dataset": "my-fashion-dataset"},
                 "payload": {"ingest_id": "ingest_456", "table": "catalog"},
@@ -96,7 +96,7 @@ class TestApis(unittest.TestCase):
         )
         client = Sdk(config)
 
-        resp = client.apis().pipe_relevance_fashion_main_start(
+        resp = client.apis().relevance_fashion_pipe_main_start(
             req={
                 "params": {"dataset": "my-fashion-dataset"},
             }
@@ -188,6 +188,7 @@ class TestApis(unittest.TestCase):
         self.assertIsNotNone(client.apis.dataset)
         self.assertIsNotNone(client.apis.ingest)
         self.assertIsNotNone(client.apis.pipe)
+        self.assertIsNotNone(client.apis.relevance)
         self.assertIsNotNone(client.apis.tf)
         self.assertIsNotNone(client.apis.dummy)
 
@@ -197,6 +198,7 @@ class TestApis(unittest.TestCase):
         self.assertIs(client.apis().dataset(), client.apis.dataset)
         self.assertIs(client.apis().ingest(), client.apis.ingest)
         self.assertIs(client.apis().pipe(), client.apis.pipe)
+        self.assertIs(client.apis().relevance(), client.apis.relevance)
         self.assertIs(client.apis().tf(), client.apis.tf)
         self.assertIs(client.apis().dummy(), client.apis.dummy)
 
@@ -205,6 +207,7 @@ class TestApis(unittest.TestCase):
         self.assertTrue(hasattr(client.apis.dataset, "datasets_list"))
         self.assertTrue(hasattr(client.apis.ingest, "url_get"))
         self.assertTrue(hasattr(client.apis.pipe, "get"))
+        self.assertTrue(hasattr(client.apis.relevance, "fashion_pipe_main_start"))
         self.assertTrue(hasattr(client.apis.tf, "model_predict"))
         self.assertTrue(hasattr(client.apis.dummy, "sample_fraction"))
 

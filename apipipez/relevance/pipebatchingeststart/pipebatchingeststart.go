@@ -1,4 +1,4 @@
-package pipezstartmain
+package pipebatchingeststart
 
 import (
 	"context"
@@ -6,6 +6,7 @@ import (
 	"github.com/infinity6-ai/gox/routez/apiz"
 	"github.com/infinity6-ai/gox/schemaz/schemaz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/laketbnamez"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/pipez"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/product/relevancefashion/pipe/relevancefashionpipez"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/speclabels/speclabeltokentype"
@@ -17,6 +18,14 @@ type Params struct {
 	Dataset lakedsz.Dataset `json:"dataset"`
 }
 
+// Payload contains pipeline parameters for batch ingestion.
+type Payload struct {
+	// Batch ingestion id.
+	IngestId string `json:"ingest_id"`
+	// Table that received the batch.
+	Table laketbnamez.TableName `json:"table"`
+}
+
 // RespPayload contains the execution result of starting the pipeline.
 type RespPayload struct {
 	// Pipeline run identifier.
@@ -25,7 +34,8 @@ type RespPayload struct {
 
 // Req encapsulates all incoming HTTP data for the endpoint.
 type Req struct {
-	Params *Params `json:"params,omitempty"`
+	Params  *Params  `json:"params,omitempty"`
+	Payload *Payload `json:"payload,omitempty"`
 }
 
 // Resp encapsulates all outgoing HTTP data for the endpoint.
@@ -33,8 +43,8 @@ type Resp struct {
 	Payload *RespPayload `json:"payload"`
 }
 
-// Start Main Pipeline
-// Starts the main relevance fashion pipeline on a dataset and returns its id.
+// Start Batch Ingestion Pipeline
+// Starts a batch ingestion pipeline on a dataset with the given params and returns its id.
 type Api struct {
 	apiz.UnimplementedApi `json:"-"`
 	Req                   *Req  `json:"req"`
@@ -44,7 +54,7 @@ type Api struct {
 func (d *Api) ApiRoute() apiz.ApiSpec {
 	return apiz.ApiSpec{
 		Method: "POST",
-		Path:   "/api/pipe/dataset/{dataset}/start/relevance_fashion/relevance-fashion-main",
+		Path:   "/api/pipe/dataset/{dataset}/start/relevance_fashion/relevance-fashion-batch-ingest",
 		Desc: func() *schemaz.Desc {
 			return &schemaz.Desc{
 				Labels: map[string]string{
@@ -55,10 +65,10 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 	}
 }
 
-type PipeRelevanceFashionMainStartId struct{}
+type RelevanceFashionPipeBatchIngestStartId struct{}
 
-func (PipeRelevanceFashionMainStartId) PipeRelevanceFashionMainStart(ctx context.Context, api *Api) (int, error) {
-	panic("PipezRelevanceFashionMainStart not implemented: run 'go generate ./...'")
+func (RelevanceFashionPipeBatchIngestStartId) RelevanceFashionPipeBatchIngestStart(ctx context.Context, api *Api) (int, error) {
+	panic("RelevanceFashionPipeBatchIngestStart not implemented: run 'go generate ./...'")
 }
 
 func (d *Api) Dataset() lakedsz.Dataset {
@@ -69,9 +79,10 @@ func (d *Api) Dataset() lakedsz.Dataset {
 }
 
 func (d *Api) Pipe() pipez.Pipe {
-	p := &relevancefashionpipez.Main{}
-	if d.Req != nil && d.Req.Params != nil {
-		p.Dataset = d.Req.Params.Dataset.String()
+	p := &relevancefashionpipez.BatchIngest{}
+	if d.Req != nil && d.Req.Payload != nil {
+		p.IngestId = d.Req.Payload.IngestId
+		p.Table = d.Req.Payload.Table
 	}
 	return p
 }

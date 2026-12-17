@@ -6,7 +6,7 @@ import (
 
 	"github.com/infinity6-ai/gox/commonz/logz"
 	"github.com/infinity6-ai/gox/commonz/validation/checked"
-	"github.com/infinity6-ai/i6sdk/apipipez/pipezget"
+	"github.com/infinity6-ai/i6sdk/apipipez/pipe/pipeget"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
@@ -57,9 +57,9 @@ func New(ctx context.Context) *cobra.Command {
 				return err
 			}
 
-			api := &pipezget.Api{
-				Req: &pipezget.Req{
-					Params: &pipezget.ReqParams{
+			api := &pipeget.Api{
+				Req: &pipeget.Req{
+					Params: &pipeget.ReqParams{
 						Dataset: ds,
 						Id:      pipeId,
 					},

@@ -1,16 +1,16 @@
-package pipezstartbatchingest_test
+package pipebatchingeststart_test
 
 import (
 	"testing"
 
 	"github.com/infinity6-ai/gox/commonz/jsonz"
-	"github.com/infinity6-ai/i6sdk/apipipez/pipezstartbatchingest"
+	"github.com/infinity6-ai/i6sdk/apipipez/relevance/pipebatchingeststart"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/laketbnamez"
 	"github.com/stretchr/testify/require"
 )
 
-func TestUnitPipezStartBatchIngestApi(t *testing.T) {
+func TestUnitPipeBatchIngestStartApi(t *testing.T) {
 	type testScenario struct {
 		name     string
 		dataset  string
@@ -22,29 +22,29 @@ func TestUnitPipezStartBatchIngestApi(t *testing.T) {
 	check := func(t *testing.T, s testScenario) {
 		t.Helper()
 
-		api := &pipezstartbatchingest.Api{
-			Req: &pipezstartbatchingest.Req{
-				Params: &pipezstartbatchingest.Params{
+		api := &pipebatchingeststart.Api{
+			Req: &pipebatchingeststart.Req{
+				Params: &pipebatchingeststart.Params{
 					Dataset: lakedsz.MustParse(s.dataset),
 				},
-				Payload: &pipezstartbatchingest.Payload{
+				Payload: &pipebatchingeststart.Payload{
 					IngestId: s.ingestId,
 					Table:    laketbnamez.MustParse(s.table),
 				},
 			},
-			Resp: &pipezstartbatchingest.Resp{
-				Payload: &pipezstartbatchingest.RespPayload{
+			Resp: &pipebatchingeststart.Resp{
+				Payload: &pipebatchingeststart.RespPayload{
 					Id: s.runId,
 				},
 			},
 		}
 
-		apiCopy := jsonz.MustCopy(api, &pipezstartbatchingest.Api{})
+		apiCopy := jsonz.MustCopy(api, &pipebatchingeststart.Api{})
 		require.Equal(t, api.Req, apiCopy.Req)
 		require.Equal(t, api.Resp, apiCopy.Resp)
 
 		spec := api.ApiSpec()
-		require.Equal(t, "pipe-relevance-fashion-batch-ingest-start", spec.Id)
+		require.Equal(t, "relevance-fashion-pipe-batch-ingest-start", spec.Id)
 		require.Equal(t, "POST", spec.Method)
 		require.Equal(t, "/api/pipe/dataset/{dataset}/start/relevance_fashion/relevance-fashion-batch-ingest", spec.Path)
 		require.NotNil(t, spec.Desc)

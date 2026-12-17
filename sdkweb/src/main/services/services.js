@@ -55,6 +55,9 @@ class Services {
         Object.defineProperty(apisFn, 'pipe', {
             get: () => origApis().pipe,
         });
+        Object.defineProperty(apisFn, 'relevance', {
+            get: () => origApis().relevance,
+        });
         Object.defineProperty(apisFn, 'tf', {
             get: () => origApis().tf,
         });

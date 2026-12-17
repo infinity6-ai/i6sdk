@@ -1,23 +1,23 @@
-package pipezlist_test
+package pipelist_test
 
 import (
 	"testing"
 
 	"github.com/infinity6-ai/gox/commonz/jsonz"
-	"github.com/infinity6-ai/i6sdk/apipipez/pipezlist"
+	"github.com/infinity6-ai/i6sdk/apipipez/pipe/pipelist"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/solutiondomain"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/pipez"
 	"github.com/stretchr/testify/require"
 )
 
-func TestUnitPipezListApi(t *testing.T) {
-	api := &pipezlist.Api{
-		Req: &pipezlist.Req{
-			Params: &pipezlist.ReqParams{
+func TestUnitPipeListApi(t *testing.T) {
+	api := &pipelist.Api{
+		Req: &pipelist.Req{
+			Params: &pipelist.ReqParams{
 				Dataset: lakedsz.MustParse("myds"),
 			},
-			Query: &pipezlist.ReqQuery{
+			Query: &pipelist.ReqQuery{
 				SolutionDomain: solutiondomain.RelevanceFashion,
 				Name:           "mypipe",
 				Status:         "CREATED",
@@ -25,8 +25,8 @@ func TestUnitPipezListApi(t *testing.T) {
 				Limit:          10,
 			},
 		},
-		Resp: &pipezlist.Resp{
-			Payload: &pipezlist.RespPayload{
+		Resp: &pipelist.Resp{
+			Payload: &pipelist.RespPayload{
 				Pipelines: []*pipez.Pipeline{
 					{
 						Id:             "pipe-123",
@@ -48,7 +48,7 @@ func TestUnitPipezListApi(t *testing.T) {
 		},
 	}
 
-	api2 := jsonz.MustCopy(api, &pipezlist.Api{})
+	api2 := jsonz.MustCopy(api, &pipelist.Api{})
 
 	require.Equal(t, api.Req.Params.Dataset, api2.Req.Params.Dataset)
 	require.Equal(t, api.Req.Query.SolutionDomain, api2.Req.Query.SolutionDomain)

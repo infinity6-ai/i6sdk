@@ -57,7 +57,7 @@
             assert.strictEqual(getHeader("Authorization"), "Bearer mock-user-token-123")
         })
 
-        QUnit.test("pipeRelevanceFashionBatchIngestStart sends payload and parses id", async function (assert) {
+        QUnit.test("relevanceFashionPipeBatchIngestStart sends payload and parses id", async function (assert) {
             mockFetch({ payload: { id: "run_batch_999" } })
 
             const sdk = new Sdk({ servUrls: { decsuite: 'https://api.i6.test' } })
@@ -68,7 +68,7 @@
                 expires_at: Date.now() + 1000000,
             })
 
-            const resp = await sdk.apis().pipeRelevanceFashionBatchIngestStart({
+            const resp = await sdk.apis().relevanceFashionPipeBatchIngestStart({
                 params: { dataset: 'fashion-ds' },
                 payload: { ingest_id: 'ing_55', table: 'catalog' }
             })
@@ -87,7 +87,7 @@
             assert.deepEqual(body, { ingest_id: 'ing_55', table: 'catalog' })
         })
 
-        QUnit.test("pipeRelevanceFashionMainStart interpolates dataset in path", async function (assert) {
+        QUnit.test("relevanceFashionPipeMainStart interpolates dataset in path", async function (assert) {
             mockFetch({ payload: { id: "run_main_111" } })
 
             const sdk = new Sdk({ servUrls: { decsuite: 'https://api.i6.test' } })
@@ -98,7 +98,7 @@
                 expires_at: Date.now() + 1000000,
             })
 
-            const resp = await sdk.apis().pipeRelevanceFashionMainStart({
+            const resp = await sdk.apis().relevanceFashionPipeMainStart({
                 params: { dataset: 'fashion-ds' }
             })
 
@@ -157,6 +157,7 @@
             assert.strictEqual(sdk.apis().dataset().datasetsList, sdk.apis.dataset.datasetsList)
             assert.strictEqual(sdk.apis().ingest().urlGet, sdk.apis.ingest.urlGet)
             assert.strictEqual(sdk.apis().pipe().get, sdk.apis.pipe.get)
+            assert.strictEqual(sdk.apis().relevance().fashionPipeMainStart, sdk.apis.relevance.fashionPipeMainStart)
             assert.strictEqual(sdk.apis().tf().modelPredict, sdk.apis.tf.modelPredict)
             assert.strictEqual(sdk.apis().dummy().sampleFraction, sdk.apis.dummy.sampleFraction)
 
@@ -165,6 +166,7 @@
             assert.strictEqual(typeof sdk.apis.dataset.datasetsList, "function")
             assert.strictEqual(typeof sdk.apis.ingest.urlGet, "function")
             assert.strictEqual(typeof sdk.apis.pipe.get, "function")
+            assert.strictEqual(typeof sdk.apis.relevance.fashionPipeMainStart, "function")
             assert.strictEqual(typeof sdk.apis.tf.modelPredict, "function")
             assert.strictEqual(typeof sdk.apis.dummy.sampleFraction, "function")
 

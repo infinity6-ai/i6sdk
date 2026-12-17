@@ -29,13 +29,13 @@ import (
 	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapibatchsummary"
 	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapigeturl"
 	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapistreamevent"
-	"github.com/infinity6-ai/i6sdk/apipipez/pipezget"
-	"github.com/infinity6-ai/i6sdk/apipipez/pipezlist"
-	"github.com/infinity6-ai/i6sdk/apipipez/pipezstartbatchingest"
-	"github.com/infinity6-ai/i6sdk/apipipez/pipezstartmain"
-	"github.com/infinity6-ai/i6sdk/apipipez/scheduleractivatemain"
-	"github.com/infinity6-ai/i6sdk/apipipez/schedulerdeactivatemain"
-	"github.com/infinity6-ai/i6sdk/apipipez/schedulerlist"
+	"github.com/infinity6-ai/i6sdk/apipipez/pipe/pipeget"
+	"github.com/infinity6-ai/i6sdk/apipipez/pipe/pipelist"
+	"github.com/infinity6-ai/i6sdk/apipipez/pipe/schedulerlist"
+	"github.com/infinity6-ai/i6sdk/apipipez/relevance/pipebatchingeststart"
+	"github.com/infinity6-ai/i6sdk/apipipez/relevance/pipemainstart"
+	"github.com/infinity6-ai/i6sdk/apipipez/relevance/schedulermainactivate"
+	"github.com/infinity6-ai/i6sdk/apipipez/relevance/schedulermaindeactivate"
 	"github.com/infinity6-ai/i6sdk/apitfz/tfzapimodelmetadata"
 	"github.com/infinity6-ai/i6sdk/apitfz/tfzapimodelpredict"
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapiauthdevicecode"
@@ -310,19 +310,11 @@ func (a *IngestApis) Apis() []apiz.Api {
 	}
 }
 
-func (a *PipeApis) Get(ctx context.Context, api *pipezget.Api) (int, error) {
+func (a *PipeApis) Get(ctx context.Context, api *pipeget.Api) (int, error) {
 	return a.Invoker(ctx, api)
 }
 
-func (a *PipeApis) List(ctx context.Context, api *pipezlist.Api) (int, error) {
-	return a.Invoker(ctx, api)
-}
-
-func (a *PipeApis) RelevanceFashionBatchIngestStart(ctx context.Context, api *pipezstartbatchingest.Api) (int, error) {
-	return a.Invoker(ctx, api)
-}
-
-func (a *PipeApis) RelevanceFashionMainStart(ctx context.Context, api *pipezstartmain.Api) (int, error) {
+func (a *PipeApis) List(ctx context.Context, api *pipelist.Api) (int, error) {
 	return a.Invoker(ctx, api)
 }
 
@@ -330,48 +322,20 @@ func (a *PipeApis) SchedulerList(ctx context.Context, api *schedulerlist.Api) (i
 	return a.Invoker(ctx, api)
 }
 
-func (a *PipeApis) SchedulerRelevanceFashionMainActivate(ctx context.Context, api *scheduleractivatemain.Api) (int, error) {
-	return a.Invoker(ctx, api)
-}
-
-func (a *PipeApis) SchedulerRelevanceFashionMainDeactivate(ctx context.Context, api *schedulerdeactivatemain.Api) (int, error) {
-	return a.Invoker(ctx, api)
-}
-
 type PipeSamples struct{}
 
 func (s PipeSamples) Get() map[string]any {
-	res, _ := Sample(&pipezget.Api{}).(map[string]any)
+	res, _ := Sample(&pipeget.Api{}).(map[string]any)
 	return res
 }
 
 func (s PipeSamples) List() map[string]any {
-	res, _ := Sample(&pipezlist.Api{}).(map[string]any)
-	return res
-}
-
-func (s PipeSamples) RelevanceFashionBatchIngestStart() map[string]any {
-	res, _ := Sample(&pipezstartbatchingest.Api{}).(map[string]any)
-	return res
-}
-
-func (s PipeSamples) RelevanceFashionMainStart() map[string]any {
-	res, _ := Sample(&pipezstartmain.Api{}).(map[string]any)
+	res, _ := Sample(&pipelist.Api{}).(map[string]any)
 	return res
 }
 
 func (s PipeSamples) SchedulerList() map[string]any {
 	res, _ := Sample(&schedulerlist.Api{}).(map[string]any)
-	return res
-}
-
-func (s PipeSamples) SchedulerRelevanceFashionMainActivate() map[string]any {
-	res, _ := Sample(&scheduleractivatemain.Api{}).(map[string]any)
-	return res
-}
-
-func (s PipeSamples) SchedulerRelevanceFashionMainDeactivate() map[string]any {
-	res, _ := Sample(&schedulerdeactivatemain.Api{}).(map[string]any)
 	return res
 }
 
@@ -381,13 +345,60 @@ func (a *PipeApis) Samples() PipeSamples {
 
 func (a *PipeApis) Apis() []apiz.Api {
 	return []apiz.Api{
-		&pipezget.Api{},
-		&pipezlist.Api{},
-		&pipezstartbatchingest.Api{},
-		&pipezstartmain.Api{},
+		&pipeget.Api{},
+		&pipelist.Api{},
 		&schedulerlist.Api{},
-		&scheduleractivatemain.Api{},
-		&schedulerdeactivatemain.Api{},
+	}
+}
+
+func (a *RelevanceApis) FashionPipeBatchIngestStart(ctx context.Context, api *pipebatchingeststart.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *RelevanceApis) FashionPipeMainStart(ctx context.Context, api *pipemainstart.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *RelevanceApis) FashionSchedulerMainActivate(ctx context.Context, api *schedulermainactivate.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *RelevanceApis) FashionSchedulerMainDeactivate(ctx context.Context, api *schedulermaindeactivate.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+type RelevanceSamples struct{}
+
+func (s RelevanceSamples) FashionPipeBatchIngestStart() map[string]any {
+	res, _ := Sample(&pipebatchingeststart.Api{}).(map[string]any)
+	return res
+}
+
+func (s RelevanceSamples) FashionPipeMainStart() map[string]any {
+	res, _ := Sample(&pipemainstart.Api{}).(map[string]any)
+	return res
+}
+
+func (s RelevanceSamples) FashionSchedulerMainActivate() map[string]any {
+	res, _ := Sample(&schedulermainactivate.Api{}).(map[string]any)
+	return res
+}
+
+func (s RelevanceSamples) FashionSchedulerMainDeactivate() map[string]any {
+	res, _ := Sample(&schedulermaindeactivate.Api{}).(map[string]any)
+	return res
+}
+
+func (a *RelevanceApis) Samples() RelevanceSamples {
+	return a.samples
+}
+
+func (a *RelevanceApis) Apis() []apiz.Api {
+	return []apiz.Api{
+		&pipebatchingeststart.Api{},
+		&pipemainstart.Api{},
+		&schedulermainactivate.Api{},
+		&schedulermaindeactivate.Api{},
 	}
 }
 
@@ -615,13 +626,14 @@ func (a *UserApis) Apis() []apiz.Api {
 
 func NewApis(invoker InvokerFunc) *SdkApis {
 	return &SdkApis{
-		dataset: &DatasetApis{Invoker: invoker, samples: DatasetSamples{}},
-		ingest:  &IngestApis{Invoker: invoker, samples: IngestSamples{}},
-		pipe:    &PipeApis{Invoker: invoker, samples: PipeSamples{}},
-		tf:      &TfApis{Invoker: invoker, samples: TfSamples{}},
-		user:    &UserApis{Invoker: invoker, samples: UserSamples{}},
-		Invoker: invoker,
-		samples: ApiSamples{},
+		dataset:   &DatasetApis{Invoker: invoker, samples: DatasetSamples{}},
+		ingest:    &IngestApis{Invoker: invoker, samples: IngestSamples{}},
+		pipe:      &PipeApis{Invoker: invoker, samples: PipeSamples{}},
+		relevance: &RelevanceApis{Invoker: invoker, samples: RelevanceSamples{}},
+		tf:        &TfApis{Invoker: invoker, samples: TfSamples{}},
+		user:      &UserApis{Invoker: invoker, samples: UserSamples{}},
+		Invoker:   invoker,
+		samples:   ApiSamples{},
 	}
 }
 
@@ -650,6 +662,15 @@ func (a *SdkApis) Pipe() *PipeApis {
 		a.pipe.Invoker = a.Invoker
 	}
 	return a.pipe
+}
+
+func (a *SdkApis) Relevance() *RelevanceApis {
+	if a.relevance == nil {
+		a.relevance = &RelevanceApis{Invoker: a.Invoker, samples: RelevanceSamples{}}
+	} else if a.relevance.Invoker == nil && a.Invoker != nil {
+		a.relevance.Invoker = a.Invoker
+	}
+	return a.relevance
 }
 
 func (a *SdkApis) Tf() *TfApis {
@@ -684,6 +705,9 @@ func (a *SdkApis) List() []apiz.Api {
 	}
 	if a.Pipe() != nil {
 		list = append(list, a.Pipe().Apis()...)
+	}
+	if a.Relevance() != nil {
+		list = append(list, a.Relevance().Apis()...)
 	}
 	if a.Tf() != nil {
 		list = append(list, a.Tf().Apis()...)
@@ -787,32 +811,32 @@ func (a *SdkApis) IngestUrlGet(ctx context.Context, api *ingestzapigeturl.Api) (
 	return a.Ingest().UrlGet(ctx, api)
 }
 
-func (a *SdkApis) PipeGet(ctx context.Context, api *pipezget.Api) (int, error) {
+func (a *SdkApis) PipeGet(ctx context.Context, api *pipeget.Api) (int, error) {
 	return a.Pipe().Get(ctx, api)
 }
 
-func (a *SdkApis) PipeList(ctx context.Context, api *pipezlist.Api) (int, error) {
+func (a *SdkApis) PipeList(ctx context.Context, api *pipelist.Api) (int, error) {
 	return a.Pipe().List(ctx, api)
-}
-
-func (a *SdkApis) PipeRelevanceFashionBatchIngestStart(ctx context.Context, api *pipezstartbatchingest.Api) (int, error) {
-	return a.Pipe().RelevanceFashionBatchIngestStart(ctx, api)
-}
-
-func (a *SdkApis) PipeRelevanceFashionMainStart(ctx context.Context, api *pipezstartmain.Api) (int, error) {
-	return a.Pipe().RelevanceFashionMainStart(ctx, api)
 }
 
 func (a *SdkApis) PipeSchedulerList(ctx context.Context, api *schedulerlist.Api) (int, error) {
 	return a.Pipe().SchedulerList(ctx, api)
 }
 
-func (a *SdkApis) PipeSchedulerRelevanceFashionMainActivate(ctx context.Context, api *scheduleractivatemain.Api) (int, error) {
-	return a.Pipe().SchedulerRelevanceFashionMainActivate(ctx, api)
+func (a *SdkApis) RelevanceFashionPipeBatchIngestStart(ctx context.Context, api *pipebatchingeststart.Api) (int, error) {
+	return a.Relevance().FashionPipeBatchIngestStart(ctx, api)
 }
 
-func (a *SdkApis) PipeSchedulerRelevanceFashionMainDeactivate(ctx context.Context, api *schedulerdeactivatemain.Api) (int, error) {
-	return a.Pipe().SchedulerRelevanceFashionMainDeactivate(ctx, api)
+func (a *SdkApis) RelevanceFashionPipeMainStart(ctx context.Context, api *pipemainstart.Api) (int, error) {
+	return a.Relevance().FashionPipeMainStart(ctx, api)
+}
+
+func (a *SdkApis) RelevanceFashionSchedulerMainActivate(ctx context.Context, api *schedulermainactivate.Api) (int, error) {
+	return a.Relevance().FashionSchedulerMainActivate(ctx, api)
+}
+
+func (a *SdkApis) RelevanceFashionSchedulerMainDeactivate(ctx context.Context, api *schedulermaindeactivate.Api) (int, error) {
+	return a.Relevance().FashionSchedulerMainDeactivate(ctx, api)
 }
 
 func (a *SdkApis) TfModelMetadataGet(ctx context.Context, api *tfzapimodelmetadata.Api) (int, error) {
@@ -1013,22 +1037,12 @@ func (s ApiSamples) IngestUrlGet() map[string]any {
 }
 
 func (s ApiSamples) PipeGet() map[string]any {
-	res, _ := Sample(&pipezget.Api{}).(map[string]any)
+	res, _ := Sample(&pipeget.Api{}).(map[string]any)
 	return res
 }
 
 func (s ApiSamples) PipeList() map[string]any {
-	res, _ := Sample(&pipezlist.Api{}).(map[string]any)
-	return res
-}
-
-func (s ApiSamples) PipeRelevanceFashionBatchIngestStart() map[string]any {
-	res, _ := Sample(&pipezstartbatchingest.Api{}).(map[string]any)
-	return res
-}
-
-func (s ApiSamples) PipeRelevanceFashionMainStart() map[string]any {
-	res, _ := Sample(&pipezstartmain.Api{}).(map[string]any)
+	res, _ := Sample(&pipelist.Api{}).(map[string]any)
 	return res
 }
 
@@ -1037,13 +1051,23 @@ func (s ApiSamples) PipeSchedulerList() map[string]any {
 	return res
 }
 
-func (s ApiSamples) PipeSchedulerRelevanceFashionMainActivate() map[string]any {
-	res, _ := Sample(&scheduleractivatemain.Api{}).(map[string]any)
+func (s ApiSamples) RelevanceFashionPipeBatchIngestStart() map[string]any {
+	res, _ := Sample(&pipebatchingeststart.Api{}).(map[string]any)
 	return res
 }
 
-func (s ApiSamples) PipeSchedulerRelevanceFashionMainDeactivate() map[string]any {
-	res, _ := Sample(&schedulerdeactivatemain.Api{}).(map[string]any)
+func (s ApiSamples) RelevanceFashionPipeMainStart() map[string]any {
+	res, _ := Sample(&pipemainstart.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) RelevanceFashionSchedulerMainActivate() map[string]any {
+	res, _ := Sample(&schedulermainactivate.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) RelevanceFashionSchedulerMainDeactivate() map[string]any {
+	res, _ := Sample(&schedulermaindeactivate.Api{}).(map[string]any)
 	return res
 }
 

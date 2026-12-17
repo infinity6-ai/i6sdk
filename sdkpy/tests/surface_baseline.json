@@ -730,7 +730,17 @@
       },
       "url": "https://decsuite.test/api/pipe/dataset//list"
     },
-    "flat.pipe_relevance_fashion_batch_ingest_start": {
+    "flat.pipe_scheduler_list": {
+      "method": "GET",
+      "opts": {
+        "labels": {
+          "flat": "1",
+          "token_types": "dataset"
+        }
+      },
+      "url": "https://decsuite.test/api/pipe/dataset//scheduler/list"
+    },
+    "flat.relevance_fashion_pipe_batch_ingest_start": {
       "json": {
         "ingest_id": "",
         "table": ""
@@ -744,7 +754,7 @@
       },
       "url": "https://decsuite.test/api/pipe/dataset//start/relevance_fashion/relevance-fashion-batch-ingest"
     },
-    "flat.pipe_relevance_fashion_main_start": {
+    "flat.relevance_fashion_pipe_main_start": {
       "method": "POST",
       "opts": {
         "labels": {
@@ -754,17 +764,7 @@
       },
       "url": "https://decsuite.test/api/pipe/dataset//start/relevance_fashion/relevance-fashion-main"
     },
-    "flat.pipe_scheduler_list": {
-      "method": "GET",
-      "opts": {
-        "labels": {
-          "flat": "1",
-          "token_types": "dataset"
-        }
-      },
-      "url": "https://decsuite.test/api/pipe/dataset//scheduler/list"
-    },
-    "flat.pipe_scheduler_relevance_fashion_main_activate": {
+    "flat.relevance_fashion_scheduler_main_activate": {
       "method": "POST",
       "opts": {
         "labels": {
@@ -774,7 +774,7 @@
       },
       "url": "https://decsuite.test/api/pipe/dataset//scheduler/activate/relevance-fashion/relevance-fashion-main"
     },
-    "flat.pipe_scheduler_relevance_fashion_main_deactivate": {
+    "flat.relevance_fashion_scheduler_main_deactivate": {
       "method": "POST",
       "opts": {
         "labels": {
@@ -1302,7 +1302,17 @@
       },
       "url": "https://decsuite.test/api/pipe/dataset//list"
     },
-    "pipe.relevance_fashion_batch_ingest_start": {
+    "pipe.scheduler_list": {
+      "method": "GET",
+      "opts": {
+        "labels": {
+          "test_opt": "1",
+          "token_types": "dataset"
+        }
+      },
+      "url": "https://decsuite.test/api/pipe/dataset//scheduler/list"
+    },
+    "relevance.fashion_pipe_batch_ingest_start": {
       "json": {
         "ingest_id": "",
         "table": ""
@@ -1316,7 +1326,7 @@
       },
       "url": "https://decsuite.test/api/pipe/dataset//start/relevance_fashion/relevance-fashion-batch-ingest"
     },
-    "pipe.relevance_fashion_main_start": {
+    "relevance.fashion_pipe_main_start": {
       "method": "POST",
       "opts": {
         "labels": {
@@ -1326,17 +1336,7 @@
       },
       "url": "https://decsuite.test/api/pipe/dataset//start/relevance_fashion/relevance-fashion-main"
     },
-    "pipe.scheduler_list": {
-      "method": "GET",
-      "opts": {
-        "labels": {
-          "test_opt": "1",
-          "token_types": "dataset"
-        }
-      },
-      "url": "https://decsuite.test/api/pipe/dataset//scheduler/list"
-    },
-    "pipe.scheduler_relevance_fashion_main_activate": {
+    "relevance.fashion_scheduler_main_activate": {
       "method": "POST",
       "opts": {
         "labels": {
@@ -1346,7 +1346,7 @@
       },
       "url": "https://decsuite.test/api/pipe/dataset//scheduler/activate/relevance-fashion/relevance-fashion-main"
     },
-    "pipe.scheduler_relevance_fashion_main_deactivate": {
+    "relevance.fashion_scheduler_main_deactivate": {
       "method": "POST",
       "opts": {
         "labels": {
@@ -1791,24 +1791,24 @@
           "doc": "Sample request for pipe_list.",
           "signature": "(self) -> 'Dict[str, Any]'"
         },
-        "pipe_relevance_fashion_batch_ingest_start": {
-          "doc": "Sample request for pipe_relevance_fashion_batch_ingest_start.",
-          "signature": "(self) -> 'Dict[str, Any]'"
-        },
-        "pipe_relevance_fashion_main_start": {
-          "doc": "Sample request for pipe_relevance_fashion_main_start.",
-          "signature": "(self) -> 'Dict[str, Any]'"
-        },
         "pipe_scheduler_list": {
           "doc": "Sample request for pipe_scheduler_list.",
           "signature": "(self) -> 'Dict[str, Any]'"
         },
-        "pipe_scheduler_relevance_fashion_main_activate": {
-          "doc": "Sample request for pipe_scheduler_relevance_fashion_main_activate.",
+        "relevance_fashion_pipe_batch_ingest_start": {
+          "doc": "Sample request for relevance_fashion_pipe_batch_ingest_start.",
           "signature": "(self) -> 'Dict[str, Any]'"
         },
-        "pipe_scheduler_relevance_fashion_main_deactivate": {
-          "doc": "Sample request for pipe_scheduler_relevance_fashion_main_deactivate.",
+        "relevance_fashion_pipe_main_start": {
+          "doc": "Sample request for relevance_fashion_pipe_main_start.",
+          "signature": "(self) -> 'Dict[str, Any]'"
+        },
+        "relevance_fashion_scheduler_main_activate": {
+          "doc": "Sample request for relevance_fashion_scheduler_main_activate.",
+          "signature": "(self) -> 'Dict[str, Any]'"
+        },
+        "relevance_fashion_scheduler_main_deactivate": {
+          "doc": "Sample request for relevance_fashion_scheduler_main_deactivate.",
           "signature": "(self) -> 'Dict[str, Any]'"
         },
         "sample_fraction": {
@@ -2004,25 +2004,25 @@
           "doc": "List Pipelines\n\n        Lists the pipelines of a dataset, optionally filtered, with cursor pagination.\n\n        :param req: apiPipeListReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiPipeListRespPayload.",
           "signature": "(self, req: 'Optional[Union[apiPipeListReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiPipeListRespPayload]'"
         },
-        "pipe_relevance_fashion_batch_ingest_start": {
-          "doc": "Start Batch Ingestion Pipeline\n\n        Starts a batch ingestion pipeline on a dataset with the given params and returns its id.\n\n        :param req: apiPipeRelevanceFashionBatchIngestStartReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiPipeRelevanceFashionBatchIngestStartRespPayload.",
-          "signature": "(self, req: 'Optional[Union[apiPipeRelevanceFashionBatchIngestStartReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiPipeRelevanceFashionBatchIngestStartRespPayload]'"
-        },
-        "pipe_relevance_fashion_main_start": {
-          "doc": "Start Main Pipeline\n\n        Starts the main relevance fashion pipeline on a dataset and returns its id.\n\n        :param req: apiPipeRelevanceFashionMainStartReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiPipeRelevanceFashionMainStartRespPayload.",
-          "signature": "(self, req: 'Optional[Union[apiPipeRelevanceFashionMainStartReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiPipeRelevanceFashionMainStartRespPayload]'"
-        },
         "pipe_scheduler_list": {
           "doc": "List Pipeline Schedulers\n\n        Lists all pipeline schedulers configured for a dataset.\n\n        :param req: apiPipeSchedulerListReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiPipeSchedulerListRespPayload.",
           "signature": "(self, req: 'Optional[Union[apiPipeSchedulerListReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiPipeSchedulerListRespPayload]'"
         },
-        "pipe_scheduler_relevance_fashion_main_activate": {
-          "doc": "Activate Relevance Fashion Main Pipeline Scheduler\n\n        Activates a scheduler for the relevance fashion main pipeline on a dataset.\n\n        :param req: apiPipeSchedulerRelevanceFashionMainActivateReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiPipeSchedulerRelevanceFashionMainActivateResp.",
-          "signature": "(self, req: 'Optional[Union[apiPipeSchedulerRelevanceFashionMainActivateReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiPipeSchedulerRelevanceFashionMainActivateResp]'"
+        "relevance_fashion_pipe_batch_ingest_start": {
+          "doc": "Start Batch Ingestion Pipeline\n\n        Starts a batch ingestion pipeline on a dataset with the given params and returns its id.\n\n        :param req: apiRelevanceFashionPipeBatchIngestStartReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiRelevanceFashionPipeBatchIngestStartRespPayload.",
+          "signature": "(self, req: 'Optional[Union[apiRelevanceFashionPipeBatchIngestStartReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiRelevanceFashionPipeBatchIngestStartRespPayload]'"
         },
-        "pipe_scheduler_relevance_fashion_main_deactivate": {
-          "doc": "Deactivate Relevance Fashion Main Pipeline Scheduler\n\n        Deactivates a scheduler for the relevance fashion main pipeline on a dataset.\n\n        :param req: apiPipeSchedulerRelevanceFashionMainDeactivateReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiPipeSchedulerRelevanceFashionMainDeactivateResp.",
-          "signature": "(self, req: 'Optional[Union[apiPipeSchedulerRelevanceFashionMainDeactivateReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiPipeSchedulerRelevanceFashionMainDeactivateResp]'"
+        "relevance_fashion_pipe_main_start": {
+          "doc": "Start Main Pipeline\n\n        Starts the main relevance fashion pipeline on a dataset and returns its id.\n\n        :param req: apiRelevanceFashionPipeMainStartReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiRelevanceFashionPipeMainStartRespPayload.",
+          "signature": "(self, req: 'Optional[Union[apiRelevanceFashionPipeMainStartReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiRelevanceFashionPipeMainStartRespPayload]'"
+        },
+        "relevance_fashion_scheduler_main_activate": {
+          "doc": "Activate Relevance Fashion Main Pipeline Scheduler\n\n        Activates a scheduler for the relevance fashion main pipeline on a dataset.\n\n        :param req: apiRelevanceFashionSchedulerMainActivateReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiRelevanceFashionSchedulerMainActivateResp.",
+          "signature": "(self, req: 'Optional[Union[apiRelevanceFashionSchedulerMainActivateReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiRelevanceFashionSchedulerMainActivateResp]'"
+        },
+        "relevance_fashion_scheduler_main_deactivate": {
+          "doc": "Deactivate Relevance Fashion Main Pipeline Scheduler\n\n        Deactivates a scheduler for the relevance fashion main pipeline on a dataset.\n\n        :param req: apiRelevanceFashionSchedulerMainDeactivateReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiRelevanceFashionSchedulerMainDeactivateResp.",
+          "signature": "(self, req: 'Optional[Union[apiRelevanceFashionSchedulerMainDeactivateReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiRelevanceFashionSchedulerMainDeactivateResp]'"
         },
         "sample_fraction": {
           "doc": "Sample Fraction\n\n        Sample API that performs a fraction operation\n\n        :param req: apiSampleFractionReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiSampleFractionRespPayload.",
@@ -2343,24 +2343,8 @@
           "doc": "Sample request for list.",
           "signature": "(self) -> 'Dict[str, Any]'"
         },
-        "relevance_fashion_batch_ingest_start": {
-          "doc": "Sample request for relevance_fashion_batch_ingest_start.",
-          "signature": "(self) -> 'Dict[str, Any]'"
-        },
-        "relevance_fashion_main_start": {
-          "doc": "Sample request for relevance_fashion_main_start.",
-          "signature": "(self) -> 'Dict[str, Any]'"
-        },
         "scheduler_list": {
           "doc": "Sample request for scheduler_list.",
-          "signature": "(self) -> 'Dict[str, Any]'"
-        },
-        "scheduler_relevance_fashion_main_activate": {
-          "doc": "Sample request for scheduler_relevance_fashion_main_activate.",
-          "signature": "(self) -> 'Dict[str, Any]'"
-        },
-        "scheduler_relevance_fashion_main_deactivate": {
-          "doc": "Sample request for scheduler_relevance_fashion_main_deactivate.",
           "signature": "(self) -> 'Dict[str, Any]'"
         }
       }
@@ -2376,25 +2360,9 @@
           "doc": "List Pipelines\n\n        Lists the pipelines of a dataset, optionally filtered, with cursor pagination.\n\n        :param req: apiPipeListReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiPipeListRespPayload.",
           "signature": "(self, req: 'Optional[Union[apiPipeListReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiPipeListRespPayload]'"
         },
-        "relevance_fashion_batch_ingest_start": {
-          "doc": "Start Batch Ingestion Pipeline\n\n        Starts a batch ingestion pipeline on a dataset with the given params and returns its id.\n\n        :param req: apiPipeRelevanceFashionBatchIngestStartReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiPipeRelevanceFashionBatchIngestStartRespPayload.",
-          "signature": "(self, req: 'Optional[Union[apiPipeRelevanceFashionBatchIngestStartReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiPipeRelevanceFashionBatchIngestStartRespPayload]'"
-        },
-        "relevance_fashion_main_start": {
-          "doc": "Start Main Pipeline\n\n        Starts the main relevance fashion pipeline on a dataset and returns its id.\n\n        :param req: apiPipeRelevanceFashionMainStartReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiPipeRelevanceFashionMainStartRespPayload.",
-          "signature": "(self, req: 'Optional[Union[apiPipeRelevanceFashionMainStartReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiPipeRelevanceFashionMainStartRespPayload]'"
-        },
         "scheduler_list": {
           "doc": "List Pipeline Schedulers\n\n        Lists all pipeline schedulers configured for a dataset.\n\n        :param req: apiPipeSchedulerListReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiPipeSchedulerListRespPayload.",
           "signature": "(self, req: 'Optional[Union[apiPipeSchedulerListReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiPipeSchedulerListRespPayload]'"
-        },
-        "scheduler_relevance_fashion_main_activate": {
-          "doc": "Activate Relevance Fashion Main Pipeline Scheduler\n\n        Activates a scheduler for the relevance fashion main pipeline on a dataset.\n\n        :param req: apiPipeSchedulerRelevanceFashionMainActivateReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiPipeSchedulerRelevanceFashionMainActivateResp.",
-          "signature": "(self, req: 'Optional[Union[apiPipeSchedulerRelevanceFashionMainActivateReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiPipeSchedulerRelevanceFashionMainActivateResp]'"
-        },
-        "scheduler_relevance_fashion_main_deactivate": {
-          "doc": "Deactivate Relevance Fashion Main Pipeline Scheduler\n\n        Deactivates a scheduler for the relevance fashion main pipeline on a dataset.\n\n        :param req: apiPipeSchedulerRelevanceFashionMainDeactivateReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiPipeSchedulerRelevanceFashionMainDeactivateResp.",
-          "signature": "(self, req: 'Optional[Union[apiPipeSchedulerRelevanceFashionMainDeactivateReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiPipeSchedulerRelevanceFashionMainDeactivateResp]'"
         }
       }
     },
@@ -2673,6 +2641,8 @@
       "IngestApiSamples",
       "PipeApis",
       "PipeApiSamples",
+      "RelevanceApis",
+      "RelevanceApiSamples",
       "TfApis",
       "TfApiSamples",
       "UserApis",
@@ -2713,6 +2683,8 @@
       "PipeApis",
       "Product",
       "ProductSamples",
+      "RelevanceApiSamples",
+      "RelevanceApis",
       "RelevanceFuncSamples",
       "RelevanceFuncs",
       "Sdk",
@@ -2894,15 +2866,6 @@
       "apiPipeListRespPayloadPipelinesElementStatesElement",
       "apiPipeListRespPayloadPipelinesElementStatesElementParamsKey",
       "apiPipeListRespPayloadPipelinesElementStatesElementParamsValue",
-      "apiPipeRelevanceFashionBatchIngestStartParams",
-      "apiPipeRelevanceFashionBatchIngestStartReq",
-      "apiPipeRelevanceFashionBatchIngestStartReqPayload",
-      "apiPipeRelevanceFashionBatchIngestStartResp",
-      "apiPipeRelevanceFashionBatchIngestStartRespPayload",
-      "apiPipeRelevanceFashionMainStartParams",
-      "apiPipeRelevanceFashionMainStartReq",
-      "apiPipeRelevanceFashionMainStartResp",
-      "apiPipeRelevanceFashionMainStartRespPayload",
       "apiPipeSchedulerListParams",
       "apiPipeSchedulerListReq",
       "apiPipeSchedulerListResp",
@@ -2910,12 +2873,21 @@
       "apiPipeSchedulerListRespPayloadSchedulersElement",
       "apiPipeSchedulerListRespPayloadSchedulersElementParamsKey",
       "apiPipeSchedulerListRespPayloadSchedulersElementParamsValue",
-      "apiPipeSchedulerRelevanceFashionMainActivateParams",
-      "apiPipeSchedulerRelevanceFashionMainActivateReq",
-      "apiPipeSchedulerRelevanceFashionMainActivateResp",
-      "apiPipeSchedulerRelevanceFashionMainDeactivateParams",
-      "apiPipeSchedulerRelevanceFashionMainDeactivateReq",
-      "apiPipeSchedulerRelevanceFashionMainDeactivateResp",
+      "apiRelevanceFashionPipeBatchIngestStartParams",
+      "apiRelevanceFashionPipeBatchIngestStartReq",
+      "apiRelevanceFashionPipeBatchIngestStartReqPayload",
+      "apiRelevanceFashionPipeBatchIngestStartResp",
+      "apiRelevanceFashionPipeBatchIngestStartRespPayload",
+      "apiRelevanceFashionPipeMainStartParams",
+      "apiRelevanceFashionPipeMainStartReq",
+      "apiRelevanceFashionPipeMainStartResp",
+      "apiRelevanceFashionPipeMainStartRespPayload",
+      "apiRelevanceFashionSchedulerMainActivateParams",
+      "apiRelevanceFashionSchedulerMainActivateReq",
+      "apiRelevanceFashionSchedulerMainActivateResp",
+      "apiRelevanceFashionSchedulerMainDeactivateParams",
+      "apiRelevanceFashionSchedulerMainDeactivateReq",
+      "apiRelevanceFashionSchedulerMainDeactivateResp",
       "apiSampleFractionParams",
       "apiSampleFractionQuery",
       "apiSampleFractionQuerySmsg",
@@ -3143,6 +3115,8 @@
       "Optional",
       "PipeApiSamples",
       "PipeApis",
+      "RelevanceApiSamples",
+      "RelevanceApis",
       "Resp",
       "ServiceOptions",
       "TfApiSamples",
@@ -3320,15 +3294,6 @@
       "apiPipeListRespPayloadPipelinesElementStatesElement",
       "apiPipeListRespPayloadPipelinesElementStatesElementParamsKey",
       "apiPipeListRespPayloadPipelinesElementStatesElementParamsValue",
-      "apiPipeRelevanceFashionBatchIngestStartParams",
-      "apiPipeRelevanceFashionBatchIngestStartReq",
-      "apiPipeRelevanceFashionBatchIngestStartReqPayload",
-      "apiPipeRelevanceFashionBatchIngestStartResp",
-      "apiPipeRelevanceFashionBatchIngestStartRespPayload",
-      "apiPipeRelevanceFashionMainStartParams",
-      "apiPipeRelevanceFashionMainStartReq",
-      "apiPipeRelevanceFashionMainStartResp",
-      "apiPipeRelevanceFashionMainStartRespPayload",
       "apiPipeSchedulerListParams",
       "apiPipeSchedulerListReq",
       "apiPipeSchedulerListResp",
@@ -3336,12 +3301,21 @@
       "apiPipeSchedulerListRespPayloadSchedulersElement",
       "apiPipeSchedulerListRespPayloadSchedulersElementParamsKey",
       "apiPipeSchedulerListRespPayloadSchedulersElementParamsValue",
-      "apiPipeSchedulerRelevanceFashionMainActivateParams",
-      "apiPipeSchedulerRelevanceFashionMainActivateReq",
-      "apiPipeSchedulerRelevanceFashionMainActivateResp",
-      "apiPipeSchedulerRelevanceFashionMainDeactivateParams",
-      "apiPipeSchedulerRelevanceFashionMainDeactivateReq",
-      "apiPipeSchedulerRelevanceFashionMainDeactivateResp",
+      "apiRelevanceFashionPipeBatchIngestStartParams",
+      "apiRelevanceFashionPipeBatchIngestStartReq",
+      "apiRelevanceFashionPipeBatchIngestStartReqPayload",
+      "apiRelevanceFashionPipeBatchIngestStartResp",
+      "apiRelevanceFashionPipeBatchIngestStartRespPayload",
+      "apiRelevanceFashionPipeMainStartParams",
+      "apiRelevanceFashionPipeMainStartReq",
+      "apiRelevanceFashionPipeMainStartResp",
+      "apiRelevanceFashionPipeMainStartRespPayload",
+      "apiRelevanceFashionSchedulerMainActivateParams",
+      "apiRelevanceFashionSchedulerMainActivateReq",
+      "apiRelevanceFashionSchedulerMainActivateResp",
+      "apiRelevanceFashionSchedulerMainDeactivateParams",
+      "apiRelevanceFashionSchedulerMainDeactivateReq",
+      "apiRelevanceFashionSchedulerMainDeactivateResp",
       "apiSampleFractionParams",
       "apiSampleFractionQuery",
       "apiSampleFractionQuerySmsg",
@@ -3477,6 +3451,7 @@
       "dummy",
       "ingest",
       "pipe",
+      "relevance",
       "sdkFuncRelevanceFashionDashAttachedRevenueInput",
       "sdkFuncRelevanceFashionDashAttachedRevenueInputParams",
       "sdkFuncRelevanceFashionDashAttachedRevenueOutput",
@@ -3738,15 +3713,6 @@
       "apiPipeListRespPayloadPipelinesElementStatesElement",
       "apiPipeListRespPayloadPipelinesElementStatesElementParamsKey",
       "apiPipeListRespPayloadPipelinesElementStatesElementParamsValue",
-      "apiPipeRelevanceFashionBatchIngestStartParams",
-      "apiPipeRelevanceFashionBatchIngestStartReq",
-      "apiPipeRelevanceFashionBatchIngestStartReqPayload",
-      "apiPipeRelevanceFashionBatchIngestStartResp",
-      "apiPipeRelevanceFashionBatchIngestStartRespPayload",
-      "apiPipeRelevanceFashionMainStartParams",
-      "apiPipeRelevanceFashionMainStartReq",
-      "apiPipeRelevanceFashionMainStartResp",
-      "apiPipeRelevanceFashionMainStartRespPayload",
       "apiPipeSchedulerListParams",
       "apiPipeSchedulerListReq",
       "apiPipeSchedulerListResp",
@@ -3754,12 +3720,21 @@
       "apiPipeSchedulerListRespPayloadSchedulersElement",
       "apiPipeSchedulerListRespPayloadSchedulersElementParamsKey",
       "apiPipeSchedulerListRespPayloadSchedulersElementParamsValue",
-      "apiPipeSchedulerRelevanceFashionMainActivateParams",
-      "apiPipeSchedulerRelevanceFashionMainActivateReq",
-      "apiPipeSchedulerRelevanceFashionMainActivateResp",
-      "apiPipeSchedulerRelevanceFashionMainDeactivateParams",
-      "apiPipeSchedulerRelevanceFashionMainDeactivateReq",
-      "apiPipeSchedulerRelevanceFashionMainDeactivateResp",
+      "apiRelevanceFashionPipeBatchIngestStartParams",
+      "apiRelevanceFashionPipeBatchIngestStartReq",
+      "apiRelevanceFashionPipeBatchIngestStartReqPayload",
+      "apiRelevanceFashionPipeBatchIngestStartResp",
+      "apiRelevanceFashionPipeBatchIngestStartRespPayload",
+      "apiRelevanceFashionPipeMainStartParams",
+      "apiRelevanceFashionPipeMainStartReq",
+      "apiRelevanceFashionPipeMainStartResp",
+      "apiRelevanceFashionPipeMainStartRespPayload",
+      "apiRelevanceFashionSchedulerMainActivateParams",
+      "apiRelevanceFashionSchedulerMainActivateReq",
+      "apiRelevanceFashionSchedulerMainActivateResp",
+      "apiRelevanceFashionSchedulerMainDeactivateParams",
+      "apiRelevanceFashionSchedulerMainDeactivateReq",
+      "apiRelevanceFashionSchedulerMainDeactivateResp",
       "apiSampleFractionParams",
       "apiSampleFractionQuery",
       "apiSampleFractionQuerySmsg",

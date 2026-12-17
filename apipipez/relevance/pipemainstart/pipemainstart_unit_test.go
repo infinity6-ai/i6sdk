@@ -1,15 +1,15 @@
-package pipezstartmain_test
+package pipemainstart_test
 
 import (
 	"testing"
 
 	"github.com/infinity6-ai/gox/commonz/jsonz"
-	"github.com/infinity6-ai/i6sdk/apipipez/pipezstartmain"
+	"github.com/infinity6-ai/i6sdk/apipipez/relevance/pipemainstart"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
 	"github.com/stretchr/testify/require"
 )
 
-func TestUnitPipezStartMainApi(t *testing.T) {
+func TestUnitPipeMainStartApi(t *testing.T) {
 	type testScenario struct {
 		name    string
 		dataset string
@@ -19,25 +19,25 @@ func TestUnitPipezStartMainApi(t *testing.T) {
 	check := func(t *testing.T, s testScenario) {
 		t.Helper()
 
-		api := &pipezstartmain.Api{
-			Req: &pipezstartmain.Req{
-				Params: &pipezstartmain.Params{
+		api := &pipemainstart.Api{
+			Req: &pipemainstart.Req{
+				Params: &pipemainstart.Params{
 					Dataset: lakedsz.MustParse(s.dataset),
 				},
 			},
-			Resp: &pipezstartmain.Resp{
-				Payload: &pipezstartmain.RespPayload{
+			Resp: &pipemainstart.Resp{
+				Payload: &pipemainstart.RespPayload{
 					Id: s.runId,
 				},
 			},
 		}
 
-		apiCopy := jsonz.MustCopy(api, &pipezstartmain.Api{})
+		apiCopy := jsonz.MustCopy(api, &pipemainstart.Api{})
 		require.Equal(t, api.Req, apiCopy.Req)
 		require.Equal(t, api.Resp, apiCopy.Resp)
 
 		spec := api.ApiSpec()
-		require.Equal(t, "pipe-relevance-fashion-main-start", spec.Id)
+		require.Equal(t, "relevance-fashion-pipe-main-start", spec.Id)
 		require.Equal(t, "POST", spec.Method)
 		require.Equal(t, "/api/pipe/dataset/{dataset}/start/relevance_fashion/relevance-fashion-main", spec.Path)
 		require.NotNil(t, spec.Desc)
