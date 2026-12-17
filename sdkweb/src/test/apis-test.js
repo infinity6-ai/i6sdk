@@ -236,7 +236,11 @@
             assert.strictEqual(capturedOpts.dataset, "fashion_ds")
             assert.strictEqual(capturedOpts.dashName, "relevance-fashion-dash-attached-revenue")
             assert.strictEqual(capturedOpts.table, "results.relevance-fashion-store-dash")
-            assert.deepEqual(capturedOpts.params, req.input.params, "req.input.params passed as params to dash.query")
+            assert.deepEqual(capturedOpts.params, {
+                dataset: "fashion_ds",
+                partitions: { version: "v1", store_id: "store_123" },
+                params: req.input.params,
+            }, "full request payload passed as params to dash.query")
             assert.strictEqual(capturedOpts.partitions.version, "v1")
             assert.strictEqual(capturedOpts.partitions.store_id, "store_123")
         })

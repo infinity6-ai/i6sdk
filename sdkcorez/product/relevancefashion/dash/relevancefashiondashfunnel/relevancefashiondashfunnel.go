@@ -18,9 +18,9 @@ type Row struct {
 	// Event type name.
 	EventType string `json:"event_type"`
 	// Whether event originated from recommendation.
-	FromRec string `json:"from_rec"`
+	FromRec int8 `json:"from_rec"`
 	// Event count.
-	QtEvents string `json:"qt_events"`
+	QtEvents int64 `json:"qt_events"`
 }
 
 type Result struct {

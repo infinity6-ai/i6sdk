@@ -3,6 +3,7 @@ package dash
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"fmt"
 
 	"github.com/infinity6-ai/gox/commonz/jsonz"
@@ -141,12 +142,18 @@ func (c *Client) Execute(ctx context.Context, fn dashfuncz.DashFunc) (int, error
 	}
 	params := dashnav.GetParams(refs)
 
+	queryPayload := map[string]any{
+		"dataset":    dataset.String(),
+		"partitions": partitions,
+		"params":     params,
+	}
+
 	rawRet, err := c.Run(ctx, RunOptions{
 		Dataset:    dataset.String(),
 		Table:      table,
 		DashName:   dashName,
 		Partitions: partitions,
-		Params:     params,
+		Params:     queryPayload,
 	})
 	if err != nil {
 		return 500, err
@@ -156,7 +163,17 @@ func (c *Client) Execute(ctx context.Context, fn dashfuncz.DashFunc) (int, error
 		return 200, nil
 	}
 
-	if _, err := jsonz.Parse(rawRet, refs.Output); err != nil {
+	toParse := rawRet
+	var checkMap map[string]any
+	if err := json.Unmarshal(rawRet, &checkMap); err == nil {
+		if _, hasResults := checkMap["results"]; !hasResults {
+			if _, hasRows := checkMap["rows"]; hasRows {
+				toParse = []byte(`{"results":` + string(rawRet) + `}`)
+			}
+		}
+	}
+
+	if _, err := jsonz.Parse(toParse, refs.Output); err != nil {
 		return 500, fmt.Errorf("dash: failed to populate sdkfunc response: %w", err)
 	}
 

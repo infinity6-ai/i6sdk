@@ -79,7 +79,11 @@ func WriteCallBodyPy(b *strings.Builder, fn *forgesdkfunc.SdkFunc, servicesVar, 
 	writeln(b, "%s    \"service_options\": %s,", indentStr, optsVar)
 	writeln(b, "%s}", indentStr)
 	if HasInputParams(fn) || fn.Spec.Id == "dash-query" {
-		writeln(b, "%squery_opts[\"params\"] = req_input.get(\"params\", req_input)", indentStr)
+		writeln(b, "%squery_opts[\"params\"] = {", indentStr)
+		writeln(b, "%s    \"dataset\": req_input.get(\"dataset\"),", indentStr)
+		writeln(b, "%s    \"partitions\": partitions,", indentStr)
+		writeln(b, "%s    \"params\": req_input.get(\"params\", req_input),", indentStr)
+		writeln(b, "%s}", indentStr)
 	}
 	writeln(b, "%sreturn dash.query(query_opts)", indentStr)
 }

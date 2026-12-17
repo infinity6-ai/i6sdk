@@ -57,20 +57,25 @@ func WriteCallBodyJs(b *strings.Builder, fn *forgesdkfunc.SdkFunc, servicesVar, 
 		dashLiteral = fmt.Sprintf("req?.input?.dash_name || %q", fn.Spec.Id)
 	}
 	writeln(b, "%sconst dash = %s._dash();", indentStr, servicesVar)
+	writeln(b, "%sconst partitions = {", indentStr)
+	if fn.Spec.Version != "" {
+		writeln(b, "%s  version: %q,", indentStr, fn.Spec.Version)
+	}
+	writeln(b, "%s  ...(req?.partitions || {})", indentStr)
+	writeln(b, "%s};", indentStr)
 	writeln(b, "%sreturn await dash.query({", indentStr)
 	writeln(b, "%s  dataset: req?.input?.dataset,", indentStr)
 	writeln(b, "%s  dashName: %s,", indentStr, dashLiteral)
 	if fn.Spec.Table != "" {
 		writeln(b, "%s  table: %q,", indentStr, fn.Spec.Table)
 	}
-	writeln(b, "%s  partitions: {", indentStr)
-	if fn.Spec.Version != "" {
-		writeln(b, "%s    version: %q,", indentStr, fn.Spec.Version)
-	}
-	writeln(b, "%s    ...(req?.partitions || {})", indentStr)
-	writeln(b, "%s  },", indentStr)
+	writeln(b, "%s  partitions,", indentStr)
 	if HasInputParams(fn) || fn.Spec.Id == "dash-query" {
-		writeln(b, "%s  params: req?.input?.params || req?.input,", indentStr)
+		writeln(b, "%s  params: {", indentStr)
+		writeln(b, "%s    dataset: req?.input?.dataset,", indentStr)
+		writeln(b, "%s    partitions,", indentStr)
+		writeln(b, "%s    params: req?.input?.params || req?.input,", indentStr)
+		writeln(b, "%s  },", indentStr)
 	}
 	writeln(b, "%s  serviceOptions: %s,", indentStr, optsVar)
 	writeln(b, "%s});", indentStr)

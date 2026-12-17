@@ -214,6 +214,9 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 			}
 			if paramsData != nil {
 				envelopeReq["params"] = paramsData
+				if _, ok := inputMap["params"]; !ok {
+					inputMap["params"] = paramsData
+				}
 			}
 			envelope := map[string]any{
 				"req": envelopeReq,
