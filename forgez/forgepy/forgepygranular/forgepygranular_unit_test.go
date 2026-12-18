@@ -15,7 +15,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestUnitFilePathsMatchMethodNames(t *testing.T) {
+func TestUnitGeneratePathParity(t *testing.T) {
 	ctx := t.Context()
 
 	schemaParser := forgepyschema.NewSdk()
@@ -25,10 +25,15 @@ func TestUnitFilePathsMatchMethodNames(t *testing.T) {
 	apis := sdkspecz.Apis()
 	parsedApis := apiParser.ParseApis(ctx, apis)
 
-	funcs := sdkspecz.Funcs()
-	parsedSdkFuncs := sdkFuncParser.ParseSdkFuncs(ctx, funcs)
+	var parsedFuncs []*forgesdkfunc.SdkFunc
+	for _, fn := range sdkspecz.AllDashFuncs() {
+		parsedFuncs = append(parsedFuncs, sdkFuncParser.ParseDashFunc(ctx, fn))
+	}
+	for _, fn := range sdkspecz.AllInferFuncs() {
+		parsedFuncs = append(parsedFuncs, sdkFuncParser.ParseInferFunc(ctx, fn))
+	}
 
-	files := forgepygranular.Generate(ctx, parsedApis.Apis, parsedSdkFuncs.SdkFuncs, typeastz.Typedefs{}, nil)
+	files := forgepygranular.Generate(ctx, parsedApis.Apis, parsedFuncs, typeastz.Typedefs{}, nil)
 
 	// Verify for every API that its generated file path equals apis/<group>/<MethodName>.py
 	for _, api := range parsedApis.Apis {
@@ -41,9 +46,12 @@ func TestUnitFilePathsMatchMethodNames(t *testing.T) {
 	}
 
 	// Verify for every SdkFunc that its generated file path equals sdkfuncs/<group>/<MethodName>.py
-	for _, fn := range parsedSdkFuncs.SdkFuncs {
-		grp := sdkspecz.FuncGroup(fn.Spec.Id)
-		if grp == "" {
+	for _, fn := range parsedFuncs {
+		grp, ok := sdkspecz.FindDashFuncGroup(fn.Spec.Id)
+		if !ok {
+			grp, ok = sdkspecz.FindInferFuncGroup(fn.Spec.Id)
+		}
+		if !ok || grp == "" {
 			grp = "relevance"
 		}
 		expectedPath := fmt.Sprintf("sdkfuncs/%s/%s.py", grp, forgepysdkfunc.MethodName(fn))
@@ -61,10 +69,15 @@ func TestUnitRootInitDataDriven(t *testing.T) {
 	apis := sdkspecz.Apis()
 	parsedApis := apiParser.ParseApis(ctx, apis)
 
-	funcs := sdkspecz.Funcs()
-	parsedSdkFuncs := sdkFuncParser.ParseSdkFuncs(ctx, funcs)
+	var parsedFuncs []*forgesdkfunc.SdkFunc
+	for _, fn := range sdkspecz.AllDashFuncs() {
+		parsedFuncs = append(parsedFuncs, sdkFuncParser.ParseDashFunc(ctx, fn))
+	}
+	for _, fn := range sdkspecz.AllInferFuncs() {
+		parsedFuncs = append(parsedFuncs, sdkFuncParser.ParseInferFunc(ctx, fn))
+	}
 
-	files := forgepygranular.Generate(ctx, parsedApis.Apis, parsedSdkFuncs.SdkFuncs, typeastz.Typedefs{}, nil)
+	files := forgepygranular.Generate(ctx, parsedApis.Apis, parsedFuncs, typeastz.Typedefs{}, nil)
 
 	rootInit, ok := files["__init__.py"]
 	require.True(t, ok, "root __init__.py must be present")
@@ -76,6 +89,5 @@ func TestUnitRootInitDataDriven(t *testing.T) {
 	require.Contains(t, rootInit, "\"DummyApiSamples\",")
 
 	// Dynamic exports for funcs
-	require.Contains(t, rootInit, "AuthFuncs,")
-	require.Contains(t, rootInit, "IngestFuncs,")
+	require.Contains(t, rootInit, "RelevanceFuncs,")
 }

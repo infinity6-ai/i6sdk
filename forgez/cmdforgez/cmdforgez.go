@@ -59,8 +59,13 @@ func preparePyCmd() *cobra.Command {
 			apis := sdkspecz.Apis()
 			parsedApis := apiParser.ParseApis(ctx, apis)
 
-			funcs := sdkspecz.Funcs()
-			parsedSdkFuncs := sdkFuncParser.ParseSdkFuncs(ctx, funcs)
+			var parsedFuncs []*forgesdkfunc.SdkFunc
+			for _, df := range sdkspecz.AllDashFuncs() {
+				parsedFuncs = append(parsedFuncs, sdkFuncParser.ParseDashFunc(ctx, df))
+			}
+			for _, inf := range sdkspecz.AllInferFuncs() {
+				parsedFuncs = append(parsedFuncs, sdkFuncParser.ParseInferFunc(ctx, inf))
+			}
 
 			sdkModel, err := forgesdk.New().Parse(ctx)
 			if err != nil {
@@ -78,7 +83,7 @@ func preparePyCmd() *cobra.Command {
 
 			if err := forgepybundle.WriteDir(ctx, targetDir, forgepybundle.Options{
 				Apis:     parsedApis.Apis,
-				SdkFuncs: parsedSdkFuncs.SdkFuncs,
+				SdkFuncs: parsedFuncs,
 				SdkModel: sdkModel,
 			}); err != nil {
 				return fmt.Errorf("failed to generate python SDK: %w", err)
@@ -109,8 +114,13 @@ func prepareDocCmd() *cobra.Command {
 			apis := sdkspecz.Apis()
 			parsedApis := apiParser.ParseApis(ctx, apis)
 
-			funcs := sdkspecz.Funcs()
-			parsedSdkFuncs := sdkFuncParser.ParseSdkFuncs(ctx, funcs)
+			var parsedFuncs []*forgesdkfunc.SdkFunc
+			for _, df := range sdkspecz.AllDashFuncs() {
+				parsedFuncs = append(parsedFuncs, sdkFuncParser.ParseDashFunc(ctx, df))
+			}
+			for _, inf := range sdkspecz.AllInferFuncs() {
+				parsedFuncs = append(parsedFuncs, sdkFuncParser.ParseInferFunc(ctx, inf))
+			}
 
 			repoRoot, err := forgesdk.FindRepoRoot()
 			if err != nil {
@@ -129,7 +139,7 @@ func prepareDocCmd() *cobra.Command {
 
 			if err := forgedocbundle.WriteDir(ctx, targetDir, forgedocbundle.Options{
 				Apis:         parsedApis.Apis,
-				SdkFuncs:     parsedSdkFuncs.SdkFuncs,
+				SdkFuncs:     parsedFuncs,
 				TemplatesDir: templatesDir,
 			}); err != nil {
 				return fmt.Errorf("failed to generate HTML docs: %w", err)

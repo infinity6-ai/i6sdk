@@ -8,7 +8,6 @@ import (
 	"github.com/infinity6-ai/gox/schemaz/schemaz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/dashfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/inferfuncz"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
 
@@ -86,7 +85,7 @@ func All() []*CliFunc {
 		cf := &CliFunc{
 			Id:      spec.Id,
 			Group:   grp,
-			Type:    string(sdkfuncz.TypClientQuery),
+			Type:    "client_query",
 			Version: spec.Version,
 			Table:   spec.Table,
 			Summary: summary,
@@ -117,7 +116,7 @@ func All() []*CliFunc {
 		cf := &CliFunc{
 			Id:         spec.ModelId,
 			Group:      grp,
-			Type:       string(sdkfuncz.TypClientInfer),
+			Type:       "client_infer",
 			Version:    spec.Version,
 			EventTable: table,
 			Table:      table,

@@ -140,14 +140,6 @@ executes pre-aggregated analytical named queries (e.g. funnel, coverage, display
 				}
 			}
 			if resolvedTable == "" {
-				for _, fn := range sdkspecz.Funcs() {
-					if fn.SdkFuncSpec().Id == queryName || fn.SdkFuncSpec().Id == cleanQuery {
-						resolvedTable = fn.SdkFuncSpec().Table
-						break
-					}
-				}
-			}
-			if resolvedTable == "" {
 				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("table is required for query %q; specify --table", queryName))
 			}
 

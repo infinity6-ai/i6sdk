@@ -9,25 +9,8 @@ import (
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapicustomerportalcreate"
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapidatasettokenaccesscreate"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesample"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/authz/authzsignin"
 	"github.com/stretchr/testify/require"
 )
-
-func TestUnitSampleFromFunc(t *testing.T) {
-	ctx := context.Background()
-	fn := &authzsignin.Func{}
-
-	sample := forgesample.SampleFromFunc(ctx, fn)
-	require.NotNil(t, sample)
-
-	jsonBytes, err := json.Marshal(sample)
-	require.NoError(t, err)
-	jsonStr := string(jsonBytes)
-
-	// Verify exact structure
-	require.Contains(t, jsonStr, `"email":""`)
-	require.Contains(t, jsonStr, `"password":""`)
-}
 
 func TestUnitSampleFromApi(t *testing.T) {
 	ctx := context.Background()

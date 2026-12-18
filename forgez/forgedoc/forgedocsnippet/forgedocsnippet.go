@@ -118,7 +118,10 @@ func (c *Collector) Api(api *apispecz.Api) Snippets {
 
 // Func returns the call snippets of fn: sdk.funcs.<group>.<name>(req) and client.funcs.<group>.<name>(req).
 func (c *Collector) Func(fn *forgesdkfunc.SdkFunc) Snippets {
-	grp, ok := sdkspecz.FindFuncGroup(fn.Spec.Id)
+	grp, ok := sdkspecz.FindDashFuncGroup(fn.Spec.Id)
+	if !ok {
+		grp, ok = sdkspecz.FindInferFuncGroup(fn.Spec.Id)
+	}
 	if !ok || grp == "" {
 		c.Gaps = append(c.Gaps, fmt.Sprintf("func %s: no group in sdkspecz", fn.Spec.Id))
 		return Snippets{}

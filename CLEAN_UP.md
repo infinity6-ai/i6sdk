@@ -149,38 +149,39 @@ Delete the `sdkfuncz.Func` layer and its 8 phantom implementations, leaving the 
 ## 5. Concrete File Modification Checklist
 
 ### 1. `sdkcorez`
-- [ ] `sdkcorez/sdkfunc/sdkfunckindz/sdkfunckindz.go`: Create lightweight package for `Typ` (`TypClientQuery`, `TypClientInfer`).
-- [ ] `sdkcorez/sdkfunc/dashfuncz/dashfuncz.go` & `inferfuncz/inferfuncz.go`: Update references to `Typ`.
-- [ ] `sdkcorez/authz/`: Delete entire directory (`authzme`, `authzsignin`, `authzsignout`, `authzsignup`).
-- [ ] `sdkcorez/tokenz/`: Delete entire directory (`tokenzaccess`, `tokenzingest`, `tokenzregister`).
-- [ ] `sdkcorez/ingestz/`: Delete entire directory (`ingestzupload`).
-- [ ] `sdkcorez/sdkfuncz/`: Delete entire directory.
-- [ ] `sdkcorez/schemagen/schema_func.go`: Clean up unused `sdkfuncz.Func` generator branches.
-- [ ] Run `./build.sh comp sdkcorez test`.
+- [x] `sdkcorez/sdkfunc/sdkfunckindz/sdkfunckindz.go`: Create lightweight package for `Typ` (`TypClientQuery`, `TypClientInfer`).
+- [x] `sdkcorez/sdkfunc/dashfuncz/dashfuncz.go` & `inferfuncz/inferfuncz.go`: Verified independent of `sdkfuncz`.
+- [x] `sdkcorez/authz/`: Delete entire directory (`authzme`, `authzsignin`, `authzsignout`, `authzsignup`).
+- [x] `sdkcorez/tokenz/`: Delete entire directory (`tokenzaccess`, `tokenzingest`, `tokenzregister`).
+- [x] `sdkcorez/ingestz/`: Delete entire directory (`ingestzupload`).
+- [x] `sdkcorez/sdkfuncz/`: Delete entire directory.
+- [x] `sdkcorez/schemagen/schema_func.go`: Clean up unused `sdkfuncz.Func` generator branches.
+- [x] Run `./build.sh comp sdkcorez test`.
 
 ### 2. `sdkspecz`
-- [ ] `sdkspecz/sdkspecz/sdkfuncs.go`: Delete file.
-- [ ] `sdkspecz/sdkspecz/sdkfuncs_unit_test.go`: Delete file.
-- [ ] `sdkspecz/sdkspecz/sample.go`: Remove `case sdkfuncz.Func` branch.
-- [ ] Run `./build.sh comp sdkspecz test`.
+- [x] `sdkspecz/sdkspecz/sdkfuncs.go`: Delete file.
+- [x] `sdkspecz/sdkspecz/sdkfuncs_unit_test.go`: Delete file.
+- [x] `sdkspecz/sdkspecz/sample.go`: Remove `case sdkfuncz.Func` branch.
+- [x] Run `./build.sh comp sdkspecz test`.
 
 ### 3. `i6cli`
-- [ ] `i6cli/internal/clifuncs/clifuncs.go`: Update import of `TypClientQuery` and `TypClientInfer` to `sdkfunckindz`.
-- [ ] Run `./build.sh comp i6cli test`.
+- [x] `i6cli/internal/clifuncs/clifuncs.go`: Replaced `sdkfuncz` constants with string literals `"client_query"` and `"client_infer"`.
+- [x] `i6cli/internal/cmd/cmddash/cmdquery/cmdquery.go`: Removed dead fallback to `sdkspecz.Funcs()`.
+- [x] Run `./build.sh comp i6cli test`.
 
 ### 4. `forgez`
-- [ ] `forgez/forgesdkfunc/forgesdkfunc.go`: Remove `ParseSdkFunc` and `ParseSdkFuncs`; update `SdkFuncSpec.Typ` to `sdkfunckindz.Typ`.
-- [ ] `forgez/forgesdkfunc/forgesdkfunc_unit_test.go`: Remove `sdkfuncz.Func` test cases.
-- [ ] `forgez/forgejs/forgejssdkfunc/`: Delete entire package.
-- [ ] `forgez/forgepy/forgepysdkfunc/`: Delete entire package.
-- [ ] `forgez/forgesdk/forgesdk.go`: Remove generic `sdkfuncs` loop.
-- [ ] `forgez/forgepy/forgepybundle/forgepybundle.go`: Remove generic `sdkfuncs` loop.
-- [ ] `forgez/forgejs/forgejsbundle/forgejsbundle.go`: Remove generic `sdkfuncs` loop.
-- [ ] `forgez/cmdforgez/cmdforgez.go`: Feed `AllDashFuncs()` and `AllInferFuncs()` into documentation generator.
-- [ ] `forgez/forgesample/forgesample.go`: Remove `case sdkfuncz.Func` branch.
-- [ ] Run `./build.sh comp forgez test`.
+- [x] `forgez/forgesdkfunc/forgesdkfunc.go`: Removed `ParseSdkFunc` and `ParseSdkFuncs`; defined `Typ` locally.
+- [x] `forgez/forgesdkfunc/forgesdkfunc_unit_test.go`: Removed `sdkfuncz.Func` test cases.
+- [x] `forgez/forgejs/forgejssdkfunc/`: Cleaned of `sdkfuncz` and simplified to product Dash/Infer calls.
+- [x] `forgez/forgepy/forgepysdkfunc/`: Cleaned of `sdkfuncz` and simplified to product Dash/Infer calls.
+- [x] `forgez/forgesdk/forgesdk.go`: Removed generic `sdkfuncs` loop.
+- [x] `forgez/forgepy/forgepybundle/forgepybundle.go`: Removed generic `sdkfuncs` loop.
+- [x] `forgez/forgejs/forgejsbundle/forgejsbundle.go`: Removed generic `sdkfuncs` loop.
+- [x] `forgez/cmdforgez/cmdforgez.go`: Fed `AllDashFuncs()` and `AllInferFuncs()` into documentation and python SDK generators.
+- [x] `forgez/forgesample/forgesample.go`: Removed `case sdkfuncz.Func` branch and `SampleFromFunc`.
+- [x] Run `./build.sh comp forgez test`.
 
 ### 5. Final Monorepo Validation
-- [ ] `./build.sh fmt && ./build.sh lint`
-- [ ] `./build.sh verify`
-- [ ] `./build.sh test-unit`
+- [x] `./build.sh fmt && ./build.sh lint`
+- [x] `./build.sh verify`
+- [x] `./build.sh test-unit`

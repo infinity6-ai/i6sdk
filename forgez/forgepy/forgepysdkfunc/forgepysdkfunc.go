@@ -15,9 +15,19 @@ import (
 	"github.com/infinity6-ai/i6sdk/forgez/forgepy/forgepyschema"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesample"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
+
+func funcGroup(id string) string {
+	grp, ok := sdkspecz.FindDashFuncGroup(id)
+	if !ok {
+		grp, ok = sdkspecz.FindInferFuncGroup(id)
+	}
+	if !ok || grp == "" {
+		return "relevance"
+	}
+	return grp
+}
 
 // NewSdk returns an SDK function parser that maps schema types to Python types.
 func NewSdk() *forgesdkfunc.Parser {
@@ -76,7 +86,7 @@ func ExtractTypedefs(sdkFuncs []*forgesdkfunc.SdkFunc) typeastz.Typedefs {
 		}
 		tdfs.Add(&respTypedef)
 
-		if fn.Spec.Typ == sdkfuncz.TypClientInfer {
+		if fn.Spec.Typ == forgesdkfunc.TypClientInfer {
 			enriched, selected := forgeinfer.BuildSelectedTypedefs(fn)
 			tdfs.Add(&enriched)
 			tdfs.Add(&selected)
@@ -124,7 +134,7 @@ func cleanFuncMethodName(group, fullSnake string) string {
 
 // MethodName returns the method name of fn on its group in the Python SDK.
 func MethodName(fn *forgesdkfunc.SdkFunc) string {
-	return cleanFuncMethodName(sdkspecz.FuncGroup(fn.Spec.Id), funcName(fn.Spec.CamelId, fn.Spec.Version))
+	return cleanFuncMethodName(funcGroup(fn.Spec.Id), funcName(fn.Spec.CamelId, fn.Spec.Version))
 }
 
 func hasInputParams(fn *forgesdkfunc.SdkFunc) bool {
@@ -175,7 +185,7 @@ func writeFuncDocstring(b *strings.Builder, fn *forgesdkfunc.SdkFunc, indentStr 
 	hasInput := fn.Req.Input.Head != nil
 	hasPartitions := fn.Req.Partitions.Head != nil
 	hasReq := hasInput || hasPartitions
-	isInfer := fn.Spec.Typ == sdkfuncz.TypClientInfer
+	isInfer := fn.Spec.Typ == forgesdkfunc.TypClientInfer
 
 	var docLines []string
 	if fn.Spec.Desc != nil {
@@ -193,7 +203,7 @@ func writeFuncDocstring(b *strings.Builder, fn *forgesdkfunc.SdkFunc, indentStr 
 		docLines = append(docLines, ":param select_results: Optional custom scoring/filtering callback.")
 		docLines = append(docLines, ":param opts: Optional per-request execution overrides.")
 		docLines = append(docLines, fmt.Sprintf(":return: %sSelected with recommendation results.", funcId))
-	} else if fn.Spec.Typ == sdkfuncz.TypClientQuery {
+	} else if fn.Spec.Typ == forgesdkfunc.TypClientQuery {
 		docLines = append(docLines, ":param opts: Optional per-request execution overrides.")
 		docLines = append(docLines, fmt.Sprintf(":return: %sOutput query result.", funcId))
 	}
@@ -204,55 +214,10 @@ func writeFuncDocstring(b *strings.Builder, fn *forgesdkfunc.SdkFunc, indentStr 
 
 func writeFuncCallBody(b *strings.Builder, fn *forgesdkfunc.SdkFunc, servicesVar, optsVar, indentStr string) {
 	switch fn.Spec.Typ {
-	case sdkfuncz.TypClientInfer:
+	case forgesdkfunc.TypClientInfer:
 		forgeinfer.WriteCallBodyPy(b, fn, servicesVar, optsVar, indentStr)
-	case sdkfuncz.TypClientQuery:
+	case forgesdkfunc.TypClientQuery:
 		forgedash.WriteCallBodyPy(b, fn, servicesVar, optsVar, indentStr)
-	case sdkfuncz.TypClientIngest:
-		writeln(b, "%singest = %s.ingest()", indentStr, servicesVar)
-		writeln(b, "%sreq = req or {}", indentStr)
-		writeln(b, "%sreq_input = req.get(\"input\") or {}", indentStr)
-		writeln(b, "%spartitions = dict(req.get(\"partitions\") or {})", indentStr)
-		writeln(b, "%sreturn ingest.upload({", indentStr)
-		writeln(b, "%s    \"dataset\": req_input.get(\"dataset\"),", indentStr)
-		writeln(b, "%s    \"table\": req_input.get(\"table\"),", indentStr)
-		writeln(b, "%s    \"file\": req_input.get(\"file\"),", indentStr)
-		writeln(b, "%s    \"records\": req_input.get(\"records\"),", indentStr)
-		writeln(b, "%s    \"partitions\": partitions,", indentStr)
-		writeln(b, "%s})", indentStr)
-	case sdkfuncz.TypClientTokens:
-		writeln(b, "%stokens = %s.tokens()", indentStr, servicesVar)
-		writeln(b, "%sreq = req or {}", indentStr)
-		writeln(b, "%sreq_input = req.get(\"input\") or {}", indentStr)
-		if fn.Spec.Id == "tokens-access" {
-			writeln(b, "%stok = tokens.get_valid_access_token(skew_seconds=req_input.get(\"skew_seconds\", 0.0))", indentStr)
-			writeln(b, "%sreturn {\"access_token\": tok}", indentStr)
-		} else {
-			writeln(b, "%stok = tokens.get_valid_dataset_access_token(req_input.get(\"dataset\"))", indentStr)
-			writeln(b, "%sreturn {\"ingest_token\": tok, \"dataset\": req_input.get(\"dataset\")}", indentStr)
-		}
-	case sdkfuncz.TypClientAuth:
-		writeln(b, "%sauth = %s.auth()", indentStr, servicesVar)
-		writeln(b, "%sreq = req or {}", indentStr)
-		writeln(b, "%sreq_input = req.get(\"input\") or {}", indentStr)
-		switch fn.Spec.Id {
-		case "auth-sign-in":
-			writeln(b, "%stok = auth.sign_in(req_input.get(\"email\"), req_input.get(\"password\"))", indentStr)
-			writeln(b, "%sreturn tok.to_dict() if hasattr(tok, \"to_dict\") else {\"user_access_token\": getattr(tok, \"user_access_token\", \"\")}", indentStr)
-		case "auth-sign-out":
-			writeln(b, "%sok = auth.sign_out()", indentStr)
-			writeln(b, "%sreturn {\"ok\": ok}", indentStr)
-		case "auth-sign-up":
-			writeln(b, "%sres = auth.sign_up(req_input.get(\"email\"), req_input.get(\"password\"))", indentStr)
-			writeln(b, "%sreturn res if isinstance(res, dict) else {\"status\": getattr(res, \"status\", \"ok\")}", indentStr)
-		case "auth-me":
-			writeln(b, "%sme = auth.me()", indentStr)
-			writeln(b, "%sreturn me.to_dict() if hasattr(me, \"to_dict\") else (me or {})", indentStr)
-		default:
-			writeln(b, "%sreturn {}", indentStr)
-		}
-	default:
-		writeln(b, "%sreturn {}", indentStr)
 	}
 }
 
@@ -263,7 +228,7 @@ func WriteFuncFile(ctx context.Context, fn *forgesdkfunc.SdkFunc) string {
 	hasInput := fn.Req.Input.Head != nil
 	hasPartitions := fn.Req.Partitions.Head != nil
 	hasReq := hasInput || hasPartitions
-	isInfer := fn.Spec.Typ == sdkfuncz.TypClientInfer
+	isInfer := fn.Spec.Typ == forgesdkfunc.TypClientInfer
 
 	var b strings.Builder
 	writeln(&b, "# Code generated by mold/forgez. DO NOT EDIT.")
@@ -285,7 +250,7 @@ func WriteFuncFile(ctx context.Context, fn *forgesdkfunc.SdkFunc) string {
 		writeln(&b, "    select_results: Optional[Callable[[%sReq, %sOutput], %sSelected]] = None,", funcId, funcId, funcId)
 		writeln(&b, "    opts: Optional[Union[ServiceOptions, Dict[str, Any]]] = None,")
 		writeln(&b, ") -> %sSelected:", funcId)
-	} else if fn.Spec.Typ == sdkfuncz.TypClientQuery {
+	} else if fn.Spec.Typ == forgesdkfunc.TypClientQuery {
 		writeln(&b, "def call(")
 		writeln(&b, "    services: Any,")
 		if hasReq {
@@ -376,8 +341,8 @@ func WriteGroupPackage(ctx context.Context, groupName string, funcs []*forgesdkf
 	for _, fn := range sortedFuncs {
 		mName := MethodName(fn)
 		funcId := fn.Spec.CamelId
-		isInfer := fn.Spec.Typ == sdkfuncz.TypClientInfer
-		isQuery := fn.Spec.Typ == sdkfuncz.TypClientQuery
+		isInfer := fn.Spec.Typ == forgesdkfunc.TypClientInfer
+		isQuery := fn.Spec.Typ == forgesdkfunc.TypClientQuery
 		hasInput := fn.Req.Input.Head != nil
 		hasPartitions := fn.Req.Partitions.Head != nil
 		hasReq := hasInput || hasPartitions
@@ -433,7 +398,7 @@ func WriteRootAggregator(ctx context.Context, funcs []*forgesdkfunc.SdkFunc) str
 		if fn.Spec.Version == "" {
 			panic(fmt.Sprintf("forgepy: func %s has empty version", fn.Spec.Id))
 		}
-		grpId := sdkspecz.FuncGroup(fn.Spec.Id)
+		grpId := funcGroup(fn.Spec.Id)
 		if grpId == "" {
 			panic(fmt.Sprintf("forgepy: func %s has empty group", fn.Spec.Id))
 		}

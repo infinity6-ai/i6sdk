@@ -6,22 +6,8 @@ import (
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejssdkfunc"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/product/relevancefashion/infer/relevancefashioninferfbt"
-	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/stretchr/testify/require"
 )
-
-func TestUnitAllSdkFuncs(t *testing.T) {
-	ctx := t.Context()
-	funcs := sdkspecz.Funcs()
-	require.NotEmpty(t, funcs)
-	p := forgejssdkfunc.NewSdk()
-	for _, fn := range funcs {
-		parsed := p.ParseSdkFunc(ctx, fn)
-		require.NotNil(t, parsed)
-		require.Equal(t, fn.SdkFuncSpec().Id, parsed.Spec.Id)
-		require.NotEmpty(t, parsed.Spec.CamelId)
-	}
-}
 
 func TestUnitWriteFuncFile(t *testing.T) {
 	ctx := t.Context()

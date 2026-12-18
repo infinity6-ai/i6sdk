@@ -60,7 +60,7 @@ Content-Type: application/json
 
 	t.Run("functions have no REST snippets", func(t *testing.T) {
 		var c forgedocsnippet.Collector
-		got := c.Func(findFunc(t, fns, "auth-me"))
+		got := c.Func(findFunc(t, fns, "relevance-fashion-fbt"))
 		require.Empty(t, got.Curl)
 		require.Empty(t, got.Http)
 	})

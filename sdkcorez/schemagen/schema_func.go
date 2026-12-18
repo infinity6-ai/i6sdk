@@ -14,16 +14,6 @@ func generateFuncDataRefs(pkgName string, funcStruct *ast.StructType, info *type
 	var bodyBuf bytes.Buffer
 	neededImports := make(map[string]string)
 
-	docStr := info.rawTypeDocs["Func"]
-	lines := strings.Split(strings.TrimSpace(docStr), "\n")
-	var title, summary string
-	if len(lines) > 0 {
-		title = strings.TrimSpace(lines[0])
-		if len(lines) > 1 {
-			summary = strings.TrimSpace(strings.Join(lines[1:], " "))
-		}
-	}
-
 	reqField := findFieldInStruct(funcStruct, "Req")
 	respField := findFieldInStruct(funcStruct, "Resp")
 
@@ -135,9 +125,8 @@ func generateFuncDataRefs(pkgName string, funcStruct *ast.StructType, info *type
 	}
 
 	normalizedDir := filepath.ToSlash(info.dir)
-	isSdkFunc := info.embeddedFuncTyp == "sdkfunc" || info.hasSdkFuncRoute || info.hasSdkFuncSpec
-	isDash := !isSdkFunc && (info.embeddedFuncTyp == "dash" || info.hasDashRoute || info.hasDashSpec || strings.Contains(normalizedDir, "/dash/") || strings.HasSuffix(normalizedDir, "/dash"))
-	isInfer := !isSdkFunc && (info.embeddedFuncTyp == "infer" || info.hasInferRoute || info.hasInferSpec || strings.Contains(normalizedDir, "/infer/") || strings.HasSuffix(normalizedDir, "/infer"))
+	isDash := info.embeddedFuncTyp == "dash" || info.hasDashRoute || info.hasDashSpec || strings.Contains(normalizedDir, "/dash/") || strings.HasSuffix(normalizedDir, "/dash")
+	isInfer := info.embeddedFuncTyp == "infer" || info.hasInferRoute || info.hasInferSpec || strings.Contains(normalizedDir, "/infer/") || strings.HasSuffix(normalizedDir, "/infer")
 
 	if isDash {
 		if info.hasDashRoute && !info.hasDashSpec {
@@ -246,69 +235,7 @@ func generateFuncDataRefs(pkgName string, funcStruct *ast.StructType, info *type
 		bodyBuf.WriteString("\t}\n")
 		bodyBuf.WriteString("}\n")
 	} else {
-		if info.hasSdkFuncRoute {
-			neededImports["sdkfuncz"] = "github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
-			bodyBuf.WriteString("func (d *Func) SdkFuncSpec() sdkfuncz.Spec {\n")
-			bodyBuf.WriteString("\tspec := d.SdkFuncRoute()\n")
-			if info.apiMethodName != "" {
-				baseName := strings.TrimSuffix(info.apiMethodName, "V1")
-				inferredId := camelz.P(baseName).QL()
-				bodyBuf.WriteString("\tif spec.Id == \"\" {\n")
-				bodyBuf.WriteString(fmt.Sprintf("\t\tspec.Id = %q\n", inferredId))
-				bodyBuf.WriteString("\t}\n")
-			}
-			bodyBuf.WriteString("\tif spec.Version == \"\" {\n")
-			bodyBuf.WriteString("\t\tpanic(\"SdkFuncRoute: spec.Version is required\")\n")
-			bodyBuf.WriteString("\t}\n")
-			bodyBuf.WriteString("\torigDesc := spec.Desc\n")
-			bodyBuf.WriteString("\tspec.Desc = func() *schemaz.Desc {\n")
-			bodyBuf.WriteString("\t\tvar desc *schemaz.Desc\n")
-			bodyBuf.WriteString("\t\tif origDesc != nil {\n")
-			bodyBuf.WriteString("\t\t\tdesc = origDesc()\n")
-			bodyBuf.WriteString("\t\t}\n")
-			bodyBuf.WriteString("\t\tif desc == nil {\n")
-			bodyBuf.WriteString("\t\t\tdesc = &schemaz.Desc{}\n")
-			bodyBuf.WriteString("\t\t}\n")
-			bodyBuf.WriteString("\t\tif desc.Name == \"\" {\n")
-			bodyBuf.WriteString(fmt.Sprintf("\t\t\tdesc.Name = %q\n", title))
-			bodyBuf.WriteString("\t\t}\n")
-			bodyBuf.WriteString("\t\tif desc.Summary == \"\" {\n")
-			bodyBuf.WriteString(fmt.Sprintf("\t\t\tdesc.Summary = %q\n", summary))
-			bodyBuf.WriteString("\t\t}\n")
-			bodyBuf.WriteString("\t\treturn desc\n")
-			bodyBuf.WriteString("\t}\n")
-			bodyBuf.WriteString("\treturn spec\n")
-			bodyBuf.WriteString("}\n\n")
-		}
-
-		bodyBuf.WriteString("func (d *Func) SdkFuncDataRefs() *sdkfuncz.DataRefs {\n")
-		neededImports["sdkfuncz"] = "github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
-
-		bodyBuf.WriteString("\treturn &sdkfuncz.DataRefs{\n")
-
-		// 1. Input
-		if inputStruct != nil {
-			writePayloadSlot(&bodyBuf, "Input", "d.Req.Input", "Input", inputTypeName, inputStruct, reqIsPtr, inputIsPtr, info, neededImports)
-		} else {
-			bodyBuf.WriteString("\t\tInput: nil,\n")
-		}
-
-		// 2. Partitions
-		if partStruct != nil {
-			writePayloadSlot(&bodyBuf, "Partitions", "d.Req.Partitions", "Partitions", partTypeName, partStruct, reqIsPtr, partIsPtr, info, neededImports)
-		} else {
-			bodyBuf.WriteString("\t\tPartitions: nil,\n")
-		}
-
-		// 3. Output
-		if outputStruct != nil {
-			writePayloadSlot(&bodyBuf, "Output", "d.Resp.Output", "Output", outputTypeName, outputStruct, respIsPtr, outputIsPtr, info, neededImports)
-		} else {
-			bodyBuf.WriteString("\t\tOutput: nil,\n")
-		}
-
-		bodyBuf.WriteString("\t}\n")
-		bodyBuf.WriteString("}\n")
+		return nil, nil
 	}
 
 	var b bytes.Buffer

@@ -173,28 +173,6 @@ func (p *Parser) parseWorkflows(ctx context.Context) []WorkflowGroupModel {
 		}
 	}
 
-	// 3. Generic sdkfunc workflow functions (excluding platform engine/service wrappers)
-	for _, fn := range sdkspecz.Funcs() {
-		spec := fn.SdkFuncSpec()
-		id := spec.Id
-		if !seenIds[id] {
-			grp := sdkspecz.FuncGroup(id)
-			if grp == "infer" || grp == "dash" || grp == "ingest" || grp == "tokens" || grp == "auth" {
-				continue
-			}
-			if spec.Version == "" {
-				panic(fmt.Sprintf("forgesdk: func %s has empty version", id))
-			}
-			if grp == "" {
-				panic(fmt.Sprintf("forgesdk: func %s has empty group", id))
-			}
-			if parsed := p.funcParser.ParseSdkFunc(ctx, fn); parsed != nil {
-				groupFuncs[grp] = append(groupFuncs[grp], parsed)
-				seenIds[id] = true
-			}
-		}
-	}
-
 	var grpNames []string
 	for grp := range groupFuncs {
 		grpNames = append(grpNames, grp)

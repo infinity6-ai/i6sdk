@@ -407,7 +407,10 @@ func apiGroup(api *apispecz.Api) string {
 }
 
 func funcGroup(fn *forgesdkfunc.SdkFunc) string {
-	grp, ok := sdkspecz.FindFuncGroup(fn.Spec.Id)
+	grp, ok := sdkspecz.FindDashFuncGroup(fn.Spec.Id)
+	if !ok {
+		grp, ok = sdkspecz.FindInferFuncGroup(fn.Spec.Id)
+	}
 	if !ok || grp == "" {
 		return "misc"
 	}

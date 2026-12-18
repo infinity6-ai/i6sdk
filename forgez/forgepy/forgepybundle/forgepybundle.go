@@ -121,19 +121,6 @@ func Generate(ctx context.Context, outDir string) error {
 			seenIds[parsed.Spec.Id] = true
 		}
 	}
-	for _, fn := range sdkspecz.Funcs() {
-		id := fn.SdkFuncSpec().Id
-		grp := sdkspecz.FuncGroup(id)
-		if grp == "infer" || grp == "dash" || grp == "ingest" || grp == "tokens" || grp == "auth" {
-			continue
-		}
-		if !seenIds[id] {
-			if parsed := sdkFuncParser.ParseSdkFunc(ctx, fn); parsed != nil {
-				allSdkFuncs = append(allSdkFuncs, parsed)
-				seenIds[id] = true
-			}
-		}
-	}
 
 	sdkModel, err := forgesdk.New().Parse(ctx)
 	if err != nil {
