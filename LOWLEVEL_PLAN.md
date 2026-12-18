@@ -589,6 +589,6 @@ Update `verifyGoSdk`, `verifyPythonSdk`, and `verifyWebSdk` to assert that Lowle
 - [x] Codegen: Re-generate docs bundle via `go run ./forgez doc`.
 
 ### 6. Phase 6: Monorepo Conformance & Validation
-- [ ] Run `./build.sh fmt && ./build.sh lint`.
-- [ ] Run `./build.sh verify` (schema & engine conformance across all 3 languages).
-- [ ] Run `./build.sh test-unit` (all unit tests across all 14 components).
+- [x] Run `./build.sh fmt && ./build.sh lint`.
+- [x] Run `./build.sh verify` (schema & engine conformance across all 3 languages).
+- [x] Run `./build.sh test-unit` (all unit tests across all 14 components).
