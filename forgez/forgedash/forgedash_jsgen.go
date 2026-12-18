@@ -53,9 +53,6 @@ func writeDocstringJs(b *strings.Builder, fn *forgesdkfunc.SdkFunc, indentStr st
 // WriteCallBodyJs writes the analytical SQLite query runner logic in JavaScript/TypeScript.
 func WriteCallBodyJs(b *strings.Builder, fn *forgesdkfunc.SdkFunc, servicesVar, optsVar, indentStr string) {
 	dashLiteral := fmt.Sprintf("%q", fn.Spec.Id)
-	if fn.Spec.Id == "dash-query" {
-		dashLiteral = fmt.Sprintf("req?.input?.dash_name || %q", fn.Spec.Id)
-	}
 	writeln(b, "%sconst dash = %s._dash();", indentStr, servicesVar)
 	writeln(b, "%sconst partitions = {", indentStr)
 	if fn.Spec.Version != "" {
@@ -70,7 +67,7 @@ func WriteCallBodyJs(b *strings.Builder, fn *forgesdkfunc.SdkFunc, servicesVar, 
 		writeln(b, "%s  table: %q,", indentStr, fn.Spec.Table)
 	}
 	writeln(b, "%s  partitions,", indentStr)
-	if HasInputParams(fn) || fn.Spec.Id == "dash-query" {
+	if HasInputParams(fn) {
 		writeln(b, "%s  params: {", indentStr)
 		writeln(b, "%s    dataset: req?.input?.dataset,", indentStr)
 		writeln(b, "%s    partitions,", indentStr)

@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/infinity6-ai/gox/commonz/pathz"
 	"github.com/infinity6-ai/gox/commonz/urlz"
@@ -139,6 +140,8 @@ func TestUnitDownloader(t *testing.T) {
 		path1, err := dl.Update(ctx, "prune-asset", ts1.URL, 0, nil)
 		require.NoError(t, err)
 		require.FileExists(t, path1)
+
+		time.Sleep(2 * time.Millisecond)
 
 		ts2 := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("ETag", `"etag-v2"`)

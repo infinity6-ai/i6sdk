@@ -124,19 +124,6 @@
   <div class="nav-section">
     <p class="nav-title">Functions</p>
     <details class="nav-group">
-      <summary class="nav-group-btn"><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg><span class="nav-group-label">Infer</span><span class="nav-count">2</span><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-      <div class="nav-sublist">
-        <a class="nav-sublink" href="/sdkdocs/docfuncs/infer/infer-metadata.html" title="infer-metadata"><span class="nav-label">infer-<wbr>metadata</span></a>
-        <a class="nav-sublink" href="/sdkdocs/docfuncs/infer/infer-run.html" title="infer-run"><span class="nav-label">infer-<wbr>run</span></a>
-      </div>
-    </details>
-    <details class="nav-group">
-      <summary class="nav-group-btn"><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/></svg><span class="nav-group-label">Dash</span><span class="nav-count">1</span><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-      <div class="nav-sublist">
-        <a class="nav-sublink" href="/sdkdocs/docfuncs/dash/dash-query.html" title="dash-query"><span class="nav-label">dash-<wbr>query</span></a>
-      </div>
-    </details>
-    <details class="nav-group">
       <summary class="nav-group-btn"><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg><span class="nav-group-label">Ingest</span><span class="nav-count">1</span><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
       <div class="nav-sublist">
         <a class="nav-sublink" href="/sdkdocs/docfuncs/ingest/ingest-upload.html" title="ingest-upload"><span class="nav-label">ingest-<wbr>upload</span></a>
@@ -546,40 +533,6 @@ client = i6sdkpy.create_client()
   </section>
   <section id="index-functions">
     <h2>Functions</h2>
-    <h3>infer</h3>
-    <table class="fields">
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Description</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><a href="/sdkdocs/docfuncs/infer/infer-metadata.html"><code>infer-metadata</code></a></td>
-          <td>Inspects tensor signatures and input/output shapes of registered ML models.</td>
-        </tr>
-        <tr>
-          <td><a href="/sdkdocs/docfuncs/infer/infer-run.html"><code>infer-run</code></a></td>
-          <td>Executes model scoring pipeline against local SQLite models.</td>
-        </tr>
-      </tbody>
-    </table>
-    <h3>dash</h3>
-    <table class="fields">
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Description</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><a href="/sdkdocs/docfuncs/dash/dash-query.html"><code>dash-query</code></a></td>
-          <td>Executes pre-aggregated analytical SQL queries against local SQLite dashboard bundles.  Deprecated: dashzquery.Func is deprecated and will be removed. sdkgo gets rid of dashzquery in favor of executing arbitrary queries directly via sdkgo/dash.Client.Run(ctx, opts).</td>
-        </tr>
-      </tbody>
-    </table>
     <h3>ingest</h3>
     <table class="fields">
       <thead>

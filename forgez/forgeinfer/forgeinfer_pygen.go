@@ -70,9 +70,6 @@ func WriteCallBodyPy(b *strings.Builder, fn *forgesdkfunc.SdkFunc, servicesVar, 
 		writeln(b, "%spartitions[\"version\"] = %q", indentStr, fn.Spec.Version)
 	}
 	modelLiteral := fmt.Sprintf("%q", modelName)
-	if fn.Spec.Id == "infer-run" {
-		modelLiteral = fmt.Sprintf("req_input.get(\"model_name\", %q)", modelName)
-	}
 	writeln(b, "%sresults = infer.run({", indentStr)
 	writeln(b, "%s    \"dataset\": req_input.get(\"dataset\"),", indentStr)
 	writeln(b, "%s    \"model_name\": %s,", indentStr, modelLiteral)
@@ -81,11 +78,6 @@ func WriteCallBodyPy(b *strings.Builder, fn *forgesdkfunc.SdkFunc, servicesVar, 
 	writeln(b, "%s    \"event_table\": %q,", indentStr, eventTable)
 	writeln(b, "%s    \"service_options\": %s,", indentStr, optsVar)
 	writeln(b, "%s})", indentStr)
-
-	if fn.Spec.Id == "infer-run" {
-		writeln(b, "%sreturn results", indentStr)
-		return
-	}
 
 	writeln(b, "%sreturn infer.select_results({", indentStr)
 	writeln(b, "%s    \"dataset\": req_input.get(\"dataset\"),", indentStr)

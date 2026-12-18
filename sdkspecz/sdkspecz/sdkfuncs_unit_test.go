@@ -12,20 +12,20 @@ func TestUnitSdkFuncs(t *testing.T) {
 	funcs := sdkspecz.Funcs()
 	require.NotEmpty(t, funcs)
 
-	f := sdkspecz.SdkFunc("infer-run")
+	f := sdkspecz.SdkFunc("ingest-upload")
 	require.NotNil(t, f)
-	require.Equal(t, "infer-run", f.SdkFuncSpec().Id)
+	require.Equal(t, "ingest-upload", f.SdkFuncSpec().Id)
 	require.Equal(t, "v1", f.SdkFuncSpec().Version)
-	require.Equal(t, sdkfuncz.TypClientInfer, f.SdkFuncSpec().Typ)
+	require.Equal(t, sdkfuncz.TypClientIngest, f.SdkFuncSpec().Typ)
 
 	// Test aliases
 	sdkFuncs := sdkspecz.Funcs()
 	require.Equal(t, len(funcs), len(sdkFuncs))
 
-	sdkFunc := sdkspecz.SdkFunc("infer-run")
+	sdkFunc := sdkspecz.SdkFunc("ingest-upload")
 	require.Equal(t, f, sdkFunc)
 
-	foundFn, ok := sdkspecz.FindFunc("infer-run")
+	foundFn, ok := sdkspecz.FindFunc("ingest-upload")
 	require.True(t, ok)
 	require.Equal(t, f, foundFn)
 
@@ -34,9 +34,6 @@ func TestUnitSdkFuncs(t *testing.T) {
 }
 
 func TestUnitFuncGroup(t *testing.T) {
-	require.Equal(t, "infer", sdkspecz.FuncGroup("infer-run"))
-	require.Equal(t, "infer", sdkspecz.FuncGroup("infer-metadata"))
-	require.Equal(t, "dash", sdkspecz.FuncGroup("dash-query"))
 	require.Equal(t, "ingest", sdkspecz.FuncGroup("ingest-upload"))
 	require.Equal(t, "tokens", sdkspecz.FuncGroup("tokens-access"))
 	require.Equal(t, "tokens", sdkspecz.FuncGroup("tokens-ingest"))

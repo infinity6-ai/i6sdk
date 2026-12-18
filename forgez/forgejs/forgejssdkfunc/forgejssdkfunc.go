@@ -219,12 +219,7 @@ func WriteFuncFile(ctx context.Context, fn *forgesdkfunc.SdkFunc) string {
 
 	switch fn.Spec.Typ {
 	case sdkfuncz.TypClientInfer:
-		if fn.Spec.Id == "infer-metadata" {
-			writeln(&b, "  const infer = services._infer();")
-			writeln(&b, "  return await infer.metadata(req?.input?.model_name, req?.partitions?.version || \"v1\");")
-		} else {
-			forgeinfer.WriteCallBodyJs(&b, fn, "services", "opts", "  ")
-		}
+		forgeinfer.WriteCallBodyJs(&b, fn, "services", "opts", "  ")
 	case sdkfuncz.TypClientQuery:
 		forgedash.WriteCallBodyJs(&b, fn, "services", "opts", "  ")
 	case sdkfuncz.TypClientIngest:
