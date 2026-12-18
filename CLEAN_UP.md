@@ -159,10 +159,10 @@ Delete the `sdkfuncz.Func` layer and its 8 phantom implementations, leaving the 
 - [x] Run `./build.sh comp sdkcorez test`.
 
 ### 2. `sdkspecz`
-- [ ] `sdkspecz/sdkspecz/sdkfuncs.go`: Delete file.
-- [ ] `sdkspecz/sdkspecz/sdkfuncs_unit_test.go`: Delete file.
-- [ ] `sdkspecz/sdkspecz/sample.go`: Remove `case sdkfuncz.Func` branch.
-- [ ] Run `./build.sh comp sdkspecz test`.
+- [x] `sdkspecz/sdkspecz/sdkfuncs.go`: Delete file.
+- [x] `sdkspecz/sdkspecz/sdkfuncs_unit_test.go`: Delete file.
+- [x] `sdkspecz/sdkspecz/sample.go`: Remove `case sdkfuncz.Func` branch.
+- [x] Run `./build.sh comp sdkspecz test`.
 
 ### 3. `i6cli`
 - [ ] `i6cli/internal/clifuncs/clifuncs.go`: Update import of `TypClientQuery` and `TypClientInfer` to `sdkfunckindz`.
