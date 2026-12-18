@@ -233,7 +233,7 @@
             }
 
             const res = await sdk.product.relevance.fashionDashAttachedRevenueV1(req)
-            assert.deepEqual(res, { rows: [] })
+            assert.deepEqual(res, { results: { rows: [] } })
             assert.ok(capturedOpts, "dash.query was called")
             assert.strictEqual(capturedOpts.dataset, "fashion_ds")
             assert.strictEqual(capturedOpts.dashName, "relevance-fashion-dash-attached-revenue")
