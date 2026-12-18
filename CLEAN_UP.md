@@ -149,14 +149,14 @@ Delete the `sdkfuncz.Func` layer and its 8 phantom implementations, leaving the 
 ## 5. Concrete File Modification Checklist
 
 ### 1. `sdkcorez`
-- [ ] `sdkcorez/sdkfunc/sdkfunckindz/sdkfunckindz.go`: Create lightweight package for `Typ` (`TypClientQuery`, `TypClientInfer`).
-- [ ] `sdkcorez/sdkfunc/dashfuncz/dashfuncz.go` & `inferfuncz/inferfuncz.go`: Update references to `Typ`.
-- [ ] `sdkcorez/authz/`: Delete entire directory (`authzme`, `authzsignin`, `authzsignout`, `authzsignup`).
-- [ ] `sdkcorez/tokenz/`: Delete entire directory (`tokenzaccess`, `tokenzingest`, `tokenzregister`).
-- [ ] `sdkcorez/ingestz/`: Delete entire directory (`ingestzupload`).
-- [ ] `sdkcorez/sdkfuncz/`: Delete entire directory.
-- [ ] `sdkcorez/schemagen/schema_func.go`: Clean up unused `sdkfuncz.Func` generator branches.
-- [ ] Run `./build.sh comp sdkcorez test`.
+- [x] `sdkcorez/sdkfunc/sdkfunckindz/sdkfunckindz.go`: Create lightweight package for `Typ` (`TypClientQuery`, `TypClientInfer`).
+- [x] `sdkcorez/sdkfunc/dashfuncz/dashfuncz.go` & `inferfuncz/inferfuncz.go`: Verified independent of `sdkfuncz`.
+- [x] `sdkcorez/authz/`: Delete entire directory (`authzme`, `authzsignin`, `authzsignout`, `authzsignup`).
+- [x] `sdkcorez/tokenz/`: Delete entire directory (`tokenzaccess`, `tokenzingest`, `tokenzregister`).
+- [x] `sdkcorez/ingestz/`: Delete entire directory (`ingestzupload`).
+- [x] `sdkcorez/sdkfuncz/`: Delete entire directory.
+- [x] `sdkcorez/schemagen/schema_func.go`: Clean up unused `sdkfuncz.Func` generator branches.
+- [x] Run `./build.sh comp sdkcorez test`.
 
 ### 2. `sdkspecz`
 - [ ] `sdkspecz/sdkspecz/sdkfuncs.go`: Delete file.

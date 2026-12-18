@@ -18,8 +18,6 @@ type typeInfo struct {
 	imports         map[string]string            // alias -> importPath
 	hasApiRoute     bool
 	hasApiSpec      bool
-	hasSdkFuncRoute bool
-	hasSdkFuncSpec  bool
 	hasDashRoute    bool
 	hasDashSpec     bool
 	hasInferRoute   bool
@@ -65,12 +63,6 @@ func collectTypeInfo(pkg *ast.Package, docPkg *doc.Package, dir string) *typeInf
 					}
 				}
 				if recvType == "Func" {
-					if fd.Name.Name == "SdkFuncRoute" {
-						info.hasSdkFuncRoute = true
-					}
-					if fd.Name.Name == "SdkFuncSpec" {
-						info.hasSdkFuncSpec = true
-					}
 					if fd.Name.Name == "DashRoute" {
 						info.hasDashRoute = true
 					}
@@ -124,8 +116,6 @@ func collectTypeInfo(pkg *ast.Package, docPkg *doc.Package, dir string) *typeInf
 								info.embeddedFuncTyp = "dash"
 							} else if strings.HasSuffix(typeName, "UnimplementedInferFunc") {
 								info.embeddedFuncTyp = "infer"
-							} else if strings.HasSuffix(typeName, "UnimplementedFunc") {
-								info.embeddedFuncTyp = "sdkfunc"
 							}
 						}
 						for _, ident := range f.Names {
