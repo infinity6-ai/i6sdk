@@ -182,6 +182,6 @@ Delete the `sdkfuncz.Func` layer and its 8 phantom implementations, leaving the 
 - [x] Run `./build.sh comp forgez test`.
 
 ### 5. Final Monorepo Validation
-- [ ] `./build.sh fmt && ./build.sh lint`
-- [ ] `./build.sh verify`
-- [ ] `./build.sh test-unit`
+- [x] `./build.sh fmt && ./build.sh lint`
+- [x] `./build.sh verify`
+- [x] `./build.sh test-unit`
