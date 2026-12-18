@@ -13,7 +13,13 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/laketbnamez"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/dashfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/inferfuncz"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
+)
+
+type Typ string
+
+const (
+	TypClientInfer Typ = "client_infer"
+	TypClientQuery Typ = "client_query"
 )
 
 type Req struct {
@@ -41,7 +47,7 @@ type SdkFuncSpec struct {
 	CamelId    string               `json:"camel_id"`
 	Version    string               `json:"version,omitempty"`
 	Desc       *schemaz.Desc        `json:"desc,omitempty"`
-	Typ        sdkfuncz.Typ         `json:"typ,omitempty"`
+	Typ        Typ                  `json:"typ,omitempty"`
 	FuncName   string               `json:"func_name,omitempty"`
 	Table      string               `json:"table,omitempty"`
 	EventTable laketbnamez.TableName `json:"event_table,omitempty"`
@@ -67,64 +73,6 @@ func New(schemaParser *schemamold.Parser) *Parser {
 	return &Parser{schemaParser: schemaParser}
 }
 
-func (p *Parser) ParseSdkFunc(ctx context.Context, fn sdkfuncz.Func) *SdkFunc {
-	refs := fn.SdkFuncDataRefs()
-
-	funcId := ""
-	if id := fn.SdkFuncSpec().Id; id != "" {
-		funcId = "sdkFunc" + camelz.P(id).P()
-	}
-
-	parseSpec := func() SdkFuncSpec {
-		s := fn.SdkFuncSpec()
-		ret := SdkFuncSpec{
-			Id:         s.Id,
-			CamelId:    funcId,
-			Version:    s.Version,
-			Typ:        s.Typ,
-			EventTable: s.EventTable,
-			Table:      s.Table,
-		}
-		if s.Desc != nil {
-			ret.Desc = s.Desc()
-		}
-		return ret
-	}
-
-	ret := &SdkFunc{
-		Spec: parseSpec(),
-	}
-
-	xxx := typeastz.BasicTypes()
-	ret.Typedefs.ExtractFrom(xxx)
-
-	if refs != nil {
-		validateDataRef(refs.Input, "Input")
-		validateDataRef(refs.Partitions, "Partitions")
-		validateDataRef(refs.Output, "Output")
-
-		parseRefsV2 := func(out *typeastz.Typedef, suffix string, s *schemaz.Schema) {
-			if s == nil {
-				return
-			}
-			fieldName := ret.Spec.CamelId + strings.ToUpper(suffix[0:1]) + suffix[1:]
-			td, tdfs := p.schemaParser.ParseSchema(ctx, fieldName, s)
-			checker.Equal("object", td.Head.Typ, "must be object")
-			out.Properties = &typeastz.Tuples{}
-			out.Head = &typeastz.Tuple{Typ: fieldName, JsonTyp: typeastz.JsonTypObject, Name: suffix}
-			td.Head.Summary = fmt.Sprintf("%s %s", ret.Spec.CamelId, suffix)
-			ret.Typedefs.ExtractFrom(tdfs)
-			ret.Typedefs.Add(td)
-		}
-
-		parseRefsV2(&ret.Req.Input, "input", refs.Input)
-		parseRefsV2(&ret.Req.Partitions, "partitions", refs.Partitions)
-		parseRefsV2(&ret.Resp.Output, "output", refs.Output)
-	}
-
-	return ret
-}
-
 func (p *Parser) ParseDashFunc(ctx context.Context, fn dashfuncz.DashFunc) *SdkFunc {
 	refs := fn.DashDataRefs()
 	spec := fn.DashSpec()
@@ -139,7 +87,7 @@ func (p *Parser) ParseDashFunc(ctx context.Context, fn dashfuncz.DashFunc) *SdkF
 			Id:      spec.Id,
 			CamelId: funcId,
 			Version: spec.Version,
-			Typ:     sdkfuncz.TypClientQuery,
+			Typ:     TypClientQuery,
 			Table:   spec.Table,
 		},
 	}
@@ -203,7 +151,7 @@ func (p *Parser) ParseInferFunc(ctx context.Context, fn inferfuncz.InferFunc) *S
 			Id:         spec.ModelId,
 			CamelId:    funcId,
 			Version:    spec.Version,
-			Typ:        sdkfuncz.TypClientInfer,
+			Typ:        TypClientInfer,
 			Table:      eventTable,
 			EventTable: spec.EventTable,
 		},
@@ -266,19 +214,6 @@ func (p *Parser) ParseInferFuncs(ctx context.Context, funcs []inferfuncz.InferFu
 	}
 	for idx, fn := range funcs {
 		parsed := p.ParseInferFunc(ctx, fn)
-		ret.Typedefs.Merge(parsed.Typedefs)
-		ret.SdkFuncs[idx] = parsed
-	}
-	return &ret
-}
-
-func (p *Parser) ParseSdkFuncs(ctx context.Context, funcs []sdkfuncz.Func) *SdkFuncs {
-	ret := SdkFuncs{
-		SdkFuncs: make([]*SdkFunc, len(funcs)),
-		Typedefs: typeastz.NewTypedefs(nil),
-	}
-	for idx, fn := range funcs {
-		parsed := p.ParseSdkFunc(ctx, fn)
 		ret.Typedefs.Merge(parsed.Typedefs)
 		ret.SdkFuncs[idx] = parsed
 	}

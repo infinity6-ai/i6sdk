@@ -165,8 +165,9 @@ Delete the `sdkfuncz.Func` layer and its 8 phantom implementations, leaving the 
 - [x] Run `./build.sh comp sdkspecz test`.
 
 ### 3. `i6cli`
-- [ ] `i6cli/internal/clifuncs/clifuncs.go`: Update import of `TypClientQuery` and `TypClientInfer` to `sdkfunckindz`.
-- [ ] Run `./build.sh comp i6cli test`.
+- [x] `i6cli/internal/clifuncs/clifuncs.go`: Replaced `sdkfuncz` constants with string literals `"client_query"` and `"client_infer"`.
+- [x] `i6cli/internal/cmd/cmddash/cmdquery/cmdquery.go`: Removed dead fallback to `sdkspecz.Funcs()`.
+- [x] Run `./build.sh comp i6cli test`.
 
 ### 4. `forgez`
 - [ ] `forgez/forgesdkfunc/forgesdkfunc.go`: Remove `ParseSdkFunc` and `ParseSdkFuncs`; update `SdkFuncSpec.Typ` to `sdkfunckindz.Typ`.
