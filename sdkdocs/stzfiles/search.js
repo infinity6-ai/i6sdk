@@ -7,8 +7,8 @@
   const sidebar = document.getElementById("sidebar");
   if (!input || !results || !sidebar) return;
 
-  // Docs root (where search.json lives): this script's own folder, /sdkdocs/.
-  const DOCS_ROOT_URL = new URL(".", (document.currentScript && document.currentScript.src) || window.location.origin + "/sdkdocs/").href;
+  // Docs root (where search.json lives): this script's own folder.
+  const DOCS_ROOT_URL = new URL(".", (document.currentScript && document.currentScript.src) || window.location.href).href;
   const MAX_RESULTS = 30;
   const KIND_ORDER = { Method: 0, API: 0, Function: 0, Module: 1, Group: 1, Type: 1, Field: 2 };
 

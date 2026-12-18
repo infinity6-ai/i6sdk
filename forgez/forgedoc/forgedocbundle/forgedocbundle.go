@@ -30,16 +30,16 @@ const DefaultApiTemplate = `<!DOCTYPE html>
   <title>{{title}}</title>
   <meta name="description" content="{{meta_description}}">
   <link rel="canonical" href="{{canonical}}">
-  <link rel="icon" type="image/png" sizes="64x64" href="/sdkdocs/favicon.png">
-  <link rel="stylesheet" href="/sdkdocs/docs.css">
-  <script src="/sdkdocs/docs.js" defer></script>
+  <link rel="icon" type="image/png" sizes="64x64" href="{{root}}favicon.png">
+  <link rel="stylesheet" href="{{root}}docs.css">
+  <script src="{{root}}docs.js" defer></script>
 </head>
 <body>
   <header id="top-bar">
     <div class="shell header-row">
       <button id="nav-toggle" class="icon-btn" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false"><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg></button>
-      <a href="/sdkdocs/index.html" class="logo" aria-label="infinity6 SDK reference">
-        <img src="/sdkdocs/i6creation-stack-logo.png" alt="i6Creation Stack" class="logo-img">
+      <a href="{{root}}index.html" class="logo" aria-label="infinity6 SDK reference">
+        <img src="{{root}}i6creation-stack-logo.png" alt="i6Creation Stack" class="logo-img">
         <span class="logo-divider" aria-hidden="true"></span>
         <span class="logo-product">Reference</span>
       </a>
@@ -58,7 +58,7 @@ const DefaultApiTemplate = `<!DOCTYPE html>
     <main id="content">
       <div class="method-header">
         <nav class="breadcrumb">
-          <a href="/sdkdocs/index.html">Reference</a> /
+          <a href="{{root}}index.html">Reference</a> /
           <span>{{group}}</span> /
           <span>{{id}}</span>
         </nav>
@@ -113,8 +113,8 @@ const DefaultApiTemplate = `<!DOCTYPE html>
     </aside>
   </div>
 
-  <script src="/sdkdocs/search.js" defer></script>
-  <script src="/sdkdocs/nav.js" defer></script>
+  <script src="{{root}}search.js" defer></script>
+  <script src="{{root}}nav.js" defer></script>
 </body>
 </html>
 `
@@ -128,16 +128,16 @@ const DefaultFuncTemplate = `<!DOCTYPE html>
   <title>{{title}}</title>
   <meta name="description" content="{{meta_description}}">
   <link rel="canonical" href="{{canonical}}">
-  <link rel="icon" type="image/png" sizes="64x64" href="/sdkdocs/favicon.png">
-  <link rel="stylesheet" href="/sdkdocs/docs.css">
-  <script src="/sdkdocs/docs.js" defer></script>
+  <link rel="icon" type="image/png" sizes="64x64" href="{{root}}favicon.png">
+  <link rel="stylesheet" href="{{root}}docs.css">
+  <script src="{{root}}docs.js" defer></script>
 </head>
 <body>
   <header id="top-bar">
     <div class="shell header-row">
       <button id="nav-toggle" class="icon-btn" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false"><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg></button>
-      <a href="/sdkdocs/index.html" class="logo" aria-label="infinity6 SDK reference">
-        <img src="/sdkdocs/i6creation-stack-logo.png" alt="i6Creation Stack" class="logo-img">
+      <a href="{{root}}index.html" class="logo" aria-label="infinity6 SDK reference">
+        <img src="{{root}}i6creation-stack-logo.png" alt="i6Creation Stack" class="logo-img">
         <span class="logo-divider" aria-hidden="true"></span>
         <span class="logo-product">Reference</span>
       </a>
@@ -156,7 +156,7 @@ const DefaultFuncTemplate = `<!DOCTYPE html>
     <main id="content">
       <div class="method-header">
         <nav class="breadcrumb">
-          <a href="/sdkdocs/index.html">Reference</a> /
+          <a href="{{root}}index.html">Reference</a> /
           <span>{{group}}</span> /
           <span>{{id}}</span>
         </nav>
@@ -211,8 +211,8 @@ const DefaultFuncTemplate = `<!DOCTYPE html>
     </aside>
   </div>
 
-  <script src="/sdkdocs/search.js" defer></script>
-  <script src="/sdkdocs/nav.js" defer></script>
+  <script src="{{root}}search.js" defer></script>
+  <script src="{{root}}nav.js" defer></script>
 </body>
 </html>
 `
@@ -226,16 +226,16 @@ const DefaultIndexTemplate = `<!DOCTYPE html>
   <title>{{title}}</title>
   <meta name="description" content="{{meta_description}}">
   <link rel="canonical" href="{{canonical}}">
-  <link rel="icon" type="image/png" sizes="64x64" href="/sdkdocs/favicon.png">
-  <link rel="stylesheet" href="/sdkdocs/docs.css">
-  <script src="/sdkdocs/docs.js" defer></script>
+  <link rel="icon" type="image/png" sizes="64x64" href="{{root}}favicon.png">
+  <link rel="stylesheet" href="{{root}}docs.css">
+  <script src="{{root}}docs.js" defer></script>
 </head>
 <body>
   <header id="top-bar">
     <div class="shell header-row">
       <button id="nav-toggle" class="icon-btn" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false"><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg></button>
-      <a href="/sdkdocs/index.html" class="logo" aria-label="infinity6 SDK reference">
-        <img src="/sdkdocs/i6creation-stack-logo.png" alt="i6Creation Stack" class="logo-img">
+      <a href="{{root}}index.html" class="logo" aria-label="infinity6 SDK reference">
+        <img src="{{root}}i6creation-stack-logo.png" alt="i6Creation Stack" class="logo-img">
         <span class="logo-divider" aria-hidden="true"></span>
         <span class="logo-product">Reference</span>
       </a>
@@ -304,8 +304,8 @@ const DefaultIndexTemplate = `<!DOCTYPE html>
     </aside>
   </div>
 
-  <script src="/sdkdocs/search.js" defer></script>
-  <script src="/sdkdocs/nav.js" defer></script>
+  <script src="{{root}}search.js" defer></script>
+  <script src="{{root}}nav.js" defer></script>
 </body>
 </html>
 `
@@ -379,10 +379,12 @@ func RenderIndexPage(ctx context.Context, templateStr string, nav forgedocnav.Na
 				return html.EscapeString(IndexDescription), true, nil
 			case "canonical":
 				return html.EscapeString(forgedocnav.CanonicalUrl(forgedocnav.IndexHref())), true, nil
+			case "root":
+				return "", true, nil
 			case "sidebar":
-				return nav.RenderSidebar(forgedocnav.IndexHref()), true, nil
+				return nav.RenderSidebar(forgedocnav.IndexHref(), ""), true, nil
 			case "content":
-				return nav.RenderIndex(), true, nil
+				return nav.RenderIndex(""), true, nil
 			case "setup_sample":
 				return setupSample, true, nil
 			default:
@@ -446,7 +448,7 @@ func WriteFiles(ctx context.Context, opts Options) (map[string]string, []string,
 
 	for _, api := range opts.Apis {
 		grp := apiGroup(api)
-		sidebar := nav.RenderSidebar(forgedocnav.ApiHref(grp, api.Spec.Id))
+		sidebar := nav.RenderSidebar(forgedocnav.ApiHref(grp, api.Spec.Id), "../../")
 		codeSample := forgedocsnippet.RenderSection("code-sample", "Code Sample", sc.Api(api))
 		htmlContent, err := forgedocapi.RenderPage(ctx, apiTpl, api, grp, &c, sidebar, codeSample)
 		if err != nil {
@@ -458,7 +460,7 @@ func WriteFiles(ctx context.Context, opts Options) (map[string]string, []string,
 
 	for _, fn := range opts.SdkFuncs {
 		grp := funcGroup(fn)
-		sidebar := nav.RenderSidebar(forgedocnav.FuncHref(grp, fn.Spec.Id))
+		sidebar := nav.RenderSidebar(forgedocnav.FuncHref(grp, fn.Spec.Id), "../../")
 		codeSample := forgedocsnippet.RenderSection("code-sample", "Code Sample", sc.Func(fn))
 		htmlContent, err := forgedocfunc.RenderPage(ctx, funcTpl, fn, grp, &c, sidebar, codeSample)
 		if err != nil {

@@ -54,16 +54,16 @@ func TestUnitRenderSidebar(t *testing.T) {
 		check(t, testScenario{
 			want: []string{
 				`<nav id="sidebar" aria-label="Documentation">`,
-				`<a class="nav-group-btn" href="/sdkdocs/index.html">`,
+				`<a class="nav-group-btn" href="index.html">`,
 				`<span class="nav-group-label">Overview</span>`,
 				`<p class="nav-title">APIs</p>`,
 				`<details class="nav-group">`,
 				`<ellipse cx="12" cy="5" rx="9" ry="3"/>`, // database icon on dataset
 				`<span class="nav-group-label">Dataset</span><span class="nav-count">2</span>`,
-				`<a class="nav-sublink" href="/sdkdocs/docapis/dataset/dataset-list.html" title="dataset-list"><span class="badge badge-get">GET</span><span class="nav-label">dataset-<wbr>list</span></a>`,
+				`<a class="nav-sublink" href="docapis/dataset/dataset-list.html" title="dataset-list"><span class="badge badge-get">GET</span><span class="nav-label">dataset-<wbr>list</span></a>`,
 				`<span class="badge badge-post">POST</span>`,
 				`<p class="nav-title">Functions</p>`,
-				`<a class="nav-sublink" href="/sdkdocs/docfuncs/auth/auth-me.html" title="auth-me"><span class="nav-label">auth-<wbr>me</span></a>`,
+				`<a class="nav-sublink" href="docfuncs/auth/auth-me.html" title="auth-me"><span class="nav-label">auth-<wbr>me</span></a>`,
 				`<span class="nav-group-label">Custom</span><span class="nav-count">1</span>`,
 			},
 			avoid: []string{"active", " open"},
@@ -78,9 +78,15 @@ func TestUnitRenderSidebar(t *testing.T) {
 			active: forgedocnav.FuncHref("auth", "auth-me"),
 			want: []string{
 				`<summary class="nav-group-btn active">`,
-				`<a class="nav-sublink active" href="/sdkdocs/docfuncs/auth/auth-me.html"`,
+				`<a class="nav-sublink active" href="docfuncs/auth/auth-me.html"`,
 			},
 		})
+	})
+
+	t.Run("supports rootRel prefix for subpages", func(t *testing.T) {
+		outSub := n.RenderSidebar(forgedocnav.FuncHref("auth", "auth-me"), "../../")
+		require.Contains(t, outSub, `<a class="nav-group-btn" href="../../index.html">`)
+		require.Contains(t, outSub, `<a class="nav-sublink active" href="../../docfuncs/auth/auth-me.html"`)
 	})
 }
 
@@ -88,7 +94,7 @@ func TestUnitRenderSidebarIndexActive(t *testing.T) {
 	var n forgedocnav.Nav
 	n.Add("APIs", "dataset", forgedocnav.Item{Id: "dataset-list", Href: forgedocnav.ApiHref("dataset", "dataset-list")})
 	out := n.RenderSidebar(forgedocnav.IndexHref())
-	require.Contains(t, out, `<a class="nav-group-btn active" href="/sdkdocs/index.html">`)
+	require.Contains(t, out, `<a class="nav-group-btn active" href="index.html">`)
 	require.Equal(t, 1, strings.Count(out, "active"))
 }
 
@@ -105,12 +111,12 @@ func TestUnitRenderIndex(t *testing.T) {
 		`<section id="index-apis">`,
 		`<h2>APIs</h2>`,
 		`<h3>dataset</h3>`,
-		`<a href="/sdkdocs/docapis/dataset/dataset-list.html"><code>dataset-list</code></a>`,
+		`<a href="docapis/dataset/dataset-list.html"><code>dataset-list</code></a>`,
 		`<td>Lists &lt;datasets&gt;.</td>`,
 		`<h3>user</h3>`,
 		`<section id="index-functions">`,
 		`<h2>Functions</h2>`,
-		`<a href="/sdkdocs/docfuncs/auth/auth-me.html"><code>auth-me</code></a>`,
+		`<a href="docfuncs/auth/auth-me.html"><code>auth-me</code></a>`,
 	} {
 		require.Contains(t, out, w)
 	}

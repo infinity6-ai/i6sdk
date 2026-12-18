@@ -8,16 +8,13 @@ import (
 	"strings"
 )
 
-// Base is the served path of the docs site.
-const Base = "/sdkdocs"
-
-// PublicBaseUrl is a placeholder for the public URL of the docs root (what Base is served as),
+// PublicBaseUrl is a placeholder for the public URL of the docs root,
 // without a trailing slash. It is replaced when the site is published.
 const PublicBaseUrl = "__i6_docsbaseurl__"
 
-// CanonicalUrl is the public URL of a served path (an href under Base).
+// CanonicalUrl is the public URL of a served path (an href relative to the docs root).
 func CanonicalUrl(href string) string {
-	return PublicBaseUrl + strings.TrimPrefix(href, Base)
+	return PublicBaseUrl + "/" + strings.TrimPrefix(href, "/")
 }
 
 // SiteName is the name of the docs site, used at the end of page titles.
@@ -145,25 +142,30 @@ func (n *Nav) Add(section, group string, item Item) {
 	s.Groups[gi].Items = append(s.Groups[gi].Items, item)
 }
 
-// ApiHref is the served path of an API page.
+// ApiHref is the served path of an API page relative to the docs root.
 func ApiHref(group, id string) string {
-	return fmt.Sprintf("%s/docapis/%s/%s.html", Base, group, id)
+	return fmt.Sprintf("docapis/%s/%s.html", group, id)
 }
 
-// FuncHref is the served path of a function page.
+// FuncHref is the served path of a function page relative to the docs root.
 func FuncHref(group, id string) string {
-	return fmt.Sprintf("%s/docfuncs/%s/%s.html", Base, group, id)
+	return fmt.Sprintf("docfuncs/%s/%s.html", group, id)
 }
 
-// IndexHref is the served path of the index page.
+// IndexHref is the served path of the index page relative to the docs root.
 func IndexHref() string {
-	return Base + "/index.html"
+	return "index.html"
 }
 
 // RenderSidebar renders the sidebar, marking the link to active (an href) as current.
+// rootRel is the optional relative prefix to the docs root (e.g. "" for root or "../../" for subpages).
 // Each section lists its groups as collapsible <details>, open when they hold the active page,
 // with the group icon, the item count and one link per item (with its HTTP method badge on APIs).
-func (n Nav) RenderSidebar(active string) string {
+func (n Nav) RenderSidebar(active string, rootRel ...string) string {
+	rel := ""
+	if len(rootRel) > 0 {
+		rel = rootRel[0]
+	}
 	var sb strings.Builder
 	sb.WriteString("<nav id=\"sidebar\" aria-label=\"Documentation\">\n")
 	homeClass := "nav-group-btn"
@@ -171,7 +173,7 @@ func (n Nav) RenderSidebar(active string) string {
 		homeClass += " active"
 	}
 	sb.WriteString("  <div class=\"nav-section nav-home\">\n")
-	fmt.Fprintf(&sb, "    <a class=\"%s\" href=\"%s\">%s<span class=\"nav-group-label\">Overview</span></a>\n", homeClass, html.EscapeString(IndexHref()), icon("braces"))
+	fmt.Fprintf(&sb, "    <a class=\"%s\" href=\"%s%s\">%s<span class=\"nav-group-label\">Overview</span></a>\n", homeClass, rel, html.EscapeString(IndexHref()), icon("braces"))
 	sb.WriteString("  </div>\n")
 	for _, s := range n.Sections {
 		sb.WriteString("  <div class=\"nav-section\">\n")
@@ -201,8 +203,8 @@ func (n Nav) RenderSidebar(active string) string {
 					m := strings.ToUpper(it.Method)
 					badge = fmt.Sprintf("<span class=\"badge badge-%s\">%s</span>", html.EscapeString(strings.ToLower(m)), html.EscapeString(m))
 				}
-				fmt.Fprintf(&sb, "        <a class=\"%s\" href=\"%s\" title=\"%s\">%s<span class=\"nav-label\">%s</span></a>\n",
-					class, html.EscapeString(it.Href), html.EscapeString(it.Id), badge, wordBreaks(it.Id))
+				fmt.Fprintf(&sb, "        <a class=\"%s\" href=\"%s%s\" title=\"%s\">%s<span class=\"nav-label\">%s</span></a>\n",
+					class, rel, html.EscapeString(it.Href), html.EscapeString(it.Id), badge, wordBreaks(it.Id))
 			}
 			sb.WriteString("      </div>\n")
 			sb.WriteString("    </details>\n")
@@ -215,7 +217,11 @@ func (n Nav) RenderSidebar(active string) string {
 
 // RenderIndex renders one table per group (id linked to its page, and summary), under a
 // heading per section.
-func (n Nav) RenderIndex() string {
+func (n Nav) RenderIndex(rootRel ...string) string {
+	rel := ""
+	if len(rootRel) > 0 {
+		rel = rootRel[0]
+	}
 	var sb strings.Builder
 	sb.WriteString("<article class=\"index\">\n")
 	for _, s := range n.Sections {
@@ -227,7 +233,7 @@ func (n Nav) RenderIndex() string {
 			sb.WriteString("      <tbody>\n")
 			for _, it := range g.Items {
 				sb.WriteString("        <tr>\n")
-				sb.WriteString(fmt.Sprintf("          <td><a href=\"%s\"><code>%s</code></a></td>\n", html.EscapeString(it.Href), html.EscapeString(it.Id)))
+				sb.WriteString(fmt.Sprintf("          <td><a href=\"%s%s\"><code>%s</code></a></td>\n", rel, html.EscapeString(it.Href), html.EscapeString(it.Id)))
 				sb.WriteString(fmt.Sprintf("          <td>%s</td>\n", html.EscapeString(it.Summary)))
 				sb.WriteString("        </tr>\n")
 			}
