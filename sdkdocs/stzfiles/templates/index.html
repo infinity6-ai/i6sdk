@@ -43,10 +43,10 @@
             <h2>What is in this reference</h2>
             <p>The infinity6 SDK gives your app one client for the whole platform. It organizes calls into three distinct tiers:</p>
             <dl>
-              <dt>APIs</dt>
-              <dd>REST microservices endpoints, grouped by service (<code>dataset</code>, <code>ingest</code>, <code>pipe</code>, <code>tf</code>, <code>user</code>). Called as <code>sdk.apis.&lt;group&gt;.&lt;name&gt;(req)</code> in JavaScript, <code>client.apis.&lt;group&gt;.&lt;name&gt;(req)</code> in Python, and <code>cli.Apis().&lt;group&gt;.&lt;name&gt;(req)</code> in Go.</dd>
               <dt>Solutions</dt>
               <dd>Strongly-typed product domain workflows, grouped by product (<code>relevance</code>). A solution coordinates inference, data hydration, and client queries into a single typed workflow. Called as <code>sdk.product.relevance.*</code> in Web, <code>client.product.relevance.*</code> in Python, and typed structs in Go.</dd>
+              <dt>APIs</dt>
+              <dd>REST microservices endpoints, grouped by service (<code>dataset</code>, <code>ingest</code>, <code>pipe</code>, <code>tf</code>, <code>user</code>). Called as <code>sdk.apis.&lt;group&gt;.&lt;name&gt;(req)</code> in JavaScript, <code>client.apis.&lt;group&gt;.&lt;name&gt;(req)</code> in Python, and <code>cli.Apis().&lt;group&gt;.&lt;name&gt;(req)</code> in Go.</dd>
               <dt>Lowlevel</dt>
               <dd>High-performance local engines and operational tools (<code>infer</code>, <code>dash</code>, <code>downloader</code>, <code>cache</code>). Fully functional and documented, but carry no backwards compatibility guarantee. Called as <code>sdk.lowlevel.*</code> in Web, <code>client.lowlevel.*</code> in Python, and <code>cli.Lowlevel().*</code> in Go.</dd>
             </dl>

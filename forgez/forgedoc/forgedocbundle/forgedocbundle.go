@@ -419,9 +419,19 @@ func funcGroup(fn *forgesdkfunc.SdkFunc) string {
 	return grp
 }
 
-// BuildNav lists every API and function page, grouped in the order the options list them.
+// BuildNav lists every API, solution, and lowlevel engine page, grouped in the order the options list them.
 func BuildNav(opts Options) forgedocnav.Nav {
 	var nav forgedocnav.Nav
+	for _, fn := range opts.SdkFuncs {
+		grp := funcGroup(fn)
+		isLowlevel := forgedocfunc.IsLowlevel(fn)
+		nav.Add("Solutions", grp, forgedocnav.Item{
+			Id:       fn.Spec.Id,
+			Href:     forgedocnav.FuncHref(grp, fn.Spec.Id),
+			Summary:  schemamold.DescSummary(fn.Spec.Desc),
+			Lowlevel: isLowlevel,
+		})
+	}
 	for _, api := range opts.Apis {
 		grp := apiGroup(api)
 		isLowlevel := grp == "lowlevel" || strings.HasPrefix(api.Spec.Id, "lowlevel-")
@@ -430,16 +440,6 @@ func BuildNav(opts Options) forgedocnav.Nav {
 			Href:     forgedocnav.ApiHref(grp, api.Spec.Id),
 			Summary:  schemamold.DescSummary(api.Spec.Desc),
 			Method:   api.Spec.Method,
-			Lowlevel: isLowlevel,
-		})
-	}
-	for _, fn := range opts.SdkFuncs {
-		grp := funcGroup(fn)
-		isLowlevel := forgedocfunc.IsLowlevel(fn)
-		nav.Add("Solutions", grp, forgedocnav.Item{
-			Id:       fn.Spec.Id,
-			Href:     forgedocnav.FuncHref(grp, fn.Spec.Id),
-			Summary:  schemamold.DescSummary(fn.Spec.Desc),
 			Lowlevel: isLowlevel,
 		})
 	}
