@@ -3,22 +3,26 @@ package client_test
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"sync/atomic"
 	"testing"
 
 	"github.com/infinity6-ai/gox/commonz/urlz"
 	"github.com/infinity6-ai/gox/httpz/httpzclient"
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapidatasetlist"
+	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapigeturl"
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapiauthme"
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapiauthrefresh"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/laketbnamez"
 	"github.com/infinity6-ai/i6sdk/sdkgo/client"
 	"github.com/infinity6-ai/i6sdk/sdkgo/config"
 	"github.com/infinity6-ai/i6sdk/sdkgo/infer"
+	"github.com/infinity6-ai/i6sdk/sdkgo/ingest"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/stretchr/testify/require"
 )
@@ -348,6 +352,12 @@ func TestUnitClientApi(t *testing.T) {
 		require.NotNil(t, cli.Downloader())
 		require.NotNil(t, cli.Cache())
 	})
+
+	t.Run("c.Ingest client is distinct from DecsuiteClient and has no BaseUrl", func(t *testing.T) {
+		require.NotNil(t, cli.Ingest())
+		require.NotEqual(t, cli.DecsuiteClient(), cli.Ingest().Client())
+		require.Nil(t, cli.Ingest().Client().Options.BaseUrl)
+	})
 }
 
 func TestUnitClientCache(t *testing.T) {
@@ -456,4 +466,61 @@ func TestUnitExtractDatasetFromPath(t *testing.T) {
 			want: "",
 		})
 	})
+}
+
+func TestUnitClientIngestUpload(t *testing.T) {
+	ctx := t.Context()
+
+	var putAuthHeader string
+	var putCount int32
+
+	storageSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodPut {
+			atomic.AddInt32(&putCount, 1)
+			putAuthHeader = r.Header.Get("Authorization")
+			w.WriteHeader(http.StatusOK)
+			return
+		}
+		http.NotFound(w, r)
+	}))
+	defer storageSrv.Close()
+
+	decSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodPost && r.URL.Path == "/api/ingest/dataset/test-dataset/get-url" {
+			w.Header().Set("Content-Type", "application/json")
+			resp := &ingestzapigeturl.RespPayload{
+				IngestId: "ing_123",
+				Uploads:  []string{storageSrv.URL + "/upload/part-0"},
+			}
+			_ = json.NewEncoder(w).Encode(resp)
+			return
+		}
+		http.NotFound(w, r)
+	}))
+	defer decSrv.Close()
+
+	cfg := config.Config{
+		Urls: config.Urls{
+			Decsuite: decSrv.URL,
+			Tfinfer:  "http://localhost:8081",
+			Userz:    "http://localhost:8082",
+		},
+		Token: "test-token-secret",
+	}
+
+	cli, err := client.NewWithConfig(ctx, cfg)
+	require.NoError(t, err)
+
+	res, err := cli.Ingest().Upload(ctx, ingest.UploadOptions{
+		Dataset: "test-dataset",
+		Table:   "relevance-fashion-catalog",
+		Format:  ingest.FormatJsonlGzip,
+		Streams: []ingest.StreamItem{
+			ingest.FromString(`{"id": 1}`),
+		},
+	})
+	require.NoError(t, err)
+	require.Equal(t, "ing_123", res.IngestId)
+	require.Equal(t, int32(1), atomic.LoadInt32(&putCount))
+	require.Empty(t, putAuthHeader, "upload PUT to external storage must not leak Authorization header")
 }

@@ -106,6 +106,26 @@
       gap: 8px;
       letter-spacing: -0.01em;
     }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+    .card-header h2 {
+      margin: 0;
+    }
+    .card-header .links {
+      margin: 0;
+    }
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
     .card p {
       font-size: 0.92rem;
       color: var(--muted);
@@ -133,6 +153,12 @@
       letter-spacing: 0.05em;
       margin-top: 8px;
     }
+    .code-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 6px 0 12px 0;
+    }
     .code-box {
       font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
       font-size: 0.82rem;
@@ -142,11 +168,48 @@
       border-radius: 6px;
       overflow-x: auto;
       white-space: nowrap;
-      margin: 6px 0 12px 0;
       color: var(--code-fg);
+      flex: 1;
+      margin: 0;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      transition: border-color 0.15s ease;
+    }
+    .code-box::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
     }
     .code-box:hover {
       border-color: rgba(0, 255, 102, 0.4);
+    }
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      border-radius: 6px;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 0;
+      transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+      flex-shrink: 0;
+      user-select: none;
+    }
+    .copy-btn:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: rgba(0, 255, 102, 0.08);
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+    .copy-btn.copied {
+      color: #000000;
+      background: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 0 12px var(--accent-glow);
     }
     .links {
       display: flex;
@@ -185,60 +248,83 @@
 
     <div class="section-title">💻 Command-Line Interface</div>
     <div class="card cli-card">
-      <h2>
-        <span>i6cli</span>
-        <span class="badge">CLI</span>
-      </h2>
+      <div class="card-header">
+        <h2>
+          <span>i6cli</span>
+          <span class="badge">CLI</span>
+        </h2>
+        <div class="links">
+          <a href="https://github.com/infinity6-ai/i6sdk/releases" target="_blank" rel="noopener">Prebuilt Binaries &rarr;</a>
+          <a href="https://github.com/infinity6-ai/i6sdk/tree/main/i6cli" target="_blank" rel="noopener">Install Guide &rarr;</a>
+        </div>
+      </div>
       <p>Developer CLI tool for authentication, token management, and data ingestion pipelines.</p>
-      <div class="code-box">curl -fsSL https://sdk.lp.infinity6.ai/install.sh | sh</div>
-      <div class="links">
-        <a href="https://github.com/infinity6-ai/i6sdk/releases" target="_blank" rel="noopener">Prebuilt Binaries &rarr;</a>
-        <a href="https://github.com/infinity6-ai/i6sdk/tree/main/i6cli" target="_blank" rel="noopener">Install Guide &rarr;</a>
+      <div class="code-row">
+        <div class="code-box">curl -fsSL https://sdk.lp.infinity6.ai/install.sh | sh</div>
+        <button class="copy-btn" type="button" aria-label="Copy command" title="Copy to clipboard" onclick="copySnippet(this)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>
       </div>
     </div>
 
     <div class="section-title">⚡ Language SDKs</div>
-    <div class="grid">
+    <div class="stack">
       <div class="card">
-        <h2>
-          <span>Go SDK</span>
-          <span class="badge">sdkgo</span>
-        </h2>
+        <div class="card-header">
+          <h2>
+            <span>Go SDK</span>
+            <span class="badge">sdkgo</span>
+          </h2>
+          <div class="links">
+            <a href="https://github.com/infinity6-ai/i6sdk/tree/main/sdkgo" target="_blank" rel="noopener">Repository &rarr;</a>
+            <a href="https://pkg.go.dev/github.com/infinity6-ai/i6sdk/sdkgo" target="_blank" rel="noopener">Go Reference &rarr;</a>
+          </div>
+        </div>
         <p>Idiomatic Go client for real-time inference, dashboards, data ingestion, and token security.</p>
-        <div class="code-box">go get github.com/infinity6-ai/i6sdk/sdkgo</div>
-        <div class="links">
-          <a href="https://github.com/infinity6-ai/i6sdk/tree/main/sdkgo" target="_blank" rel="noopener">Repository &rarr;</a>
-          <a href="https://pkg.go.dev/github.com/infinity6-ai/i6sdk/sdkgo" target="_blank" rel="noopener">Go Reference &rarr;</a>
+        <div class="code-row">
+          <div class="code-box">go get github.com/infinity6-ai/i6sdk/sdkgo</div>
+          <button class="copy-btn" type="button" aria-label="Copy command" title="Copy to clipboard" onclick="copySnippet(this)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>
         </div>
       </div>
 
       <div class="card">
-        <h2>
-          <span>Python SDK</span>
-          <span class="badge">sdkpy</span>
-        </h2>
+        <div class="card-header">
+          <h2>
+            <span>Python SDK</span>
+            <span class="badge">sdkpy</span>
+          </h2>
+          <div class="links">
+            <a href="https://github.com/infinity6-ai/i6sdk/tree/main/sdkpy" target="_blank" rel="noopener">Repository &rarr;</a>
+            <a href="https://github.com/infinity6-ai/i6sdk/releases" target="_blank" rel="noopener">Releases &rarr;</a>
+          </div>
+        </div>
         <p>Async and sync Python library for machine learning models, streaming, and dataset services.</p>
         <div class="code-label">Install Latest Wheel</div>
-        <div class="code-box">pip install --upgrade "https://github.com/infinity6-ai/i6sdk/releases/latest/download/i6sdkpy-latest-py3-none-any.whl"</div>
-        <div class="links">
-          <a href="https://github.com/infinity6-ai/i6sdk/tree/main/sdkpy" target="_blank" rel="noopener">Repository &rarr;</a>
-          <a href="https://github.com/infinity6-ai/i6sdk/releases" target="_blank" rel="noopener">Releases &rarr;</a>
+        <div class="code-row">
+          <div class="code-box">pip install --upgrade "https://github.com/infinity6-ai/i6sdk/releases/latest/download/i6sdkpy-latest-py3-none-any.whl"</div>
+          <button class="copy-btn" type="button" aria-label="Copy command" title="Copy to clipboard" onclick="copySnippet(this)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>
         </div>
       </div>
 
       <div class="card">
-        <h2>
-          <span>Web &amp; TypeScript</span>
-          <span class="badge">sdkweb</span>
-        </h2>
+        <div class="card-header">
+          <h2>
+            <span>Web &amp; TypeScript</span>
+            <span class="badge">sdkweb</span>
+          </h2>
+          <div class="links">
+            <a href="release/sdkweb/">Browse CDN &rarr;</a>
+            <a href="https://github.com/infinity6-ai/i6sdk/tree/main/sdkweb" target="_blank" rel="noopener">Repository &rarr;</a>
+          </div>
+        </div>
         <p>Zero-dependency browser standalone bundle, ES modules, and TypeScript definitions.</p>
         <div class="code-label">UMD Bundle (global Sdk)</div>
-        <div class="code-box">&lt;script src="https://sdk.lp.infinity6.ai/release/sdkweb/latest/bundle/i6sdkweb.min.js"&gt;&lt;/script&gt;</div>
+        <div class="code-row">
+          <div class="code-box">&lt;script src="https://sdk.lp.infinity6.ai/release/sdkweb/latest/bundle/i6sdkweb.min.js"&gt;&lt;/script&gt;</div>
+          <button class="copy-btn" type="button" aria-label="Copy snippet" title="Copy to clipboard" onclick="copySnippet(this)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>
+        </div>
         <div class="code-label">ES Module</div>
-        <div class="code-box">&lt;script type="module"&gt;import { Sdk } from "https://sdk.lp.infinity6.ai/release/sdkweb/latest/module-min/index.js";&lt;/script&gt;</div>
-        <div class="links">
-          <a href="release/sdkweb/">Browse CDN &rarr;</a>
-          <a href="https://github.com/infinity6-ai/i6sdk/tree/main/sdkweb" target="_blank" rel="noopener">Repository &rarr;</a>
+        <div class="code-row">
+          <div class="code-box">&lt;script type="module"&gt;import { Sdk } from "https://sdk.lp.infinity6.ai/release/sdkweb/latest/module-min/index.js";&lt;/script&gt;</div>
+          <button class="copy-btn" type="button" aria-label="Copy snippet" title="Copy to clipboard" onclick="copySnippet(this)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>
         </div>
       </div>
     </div>
@@ -263,5 +349,27 @@
       Powered by <a href="https://infinity6.ai/" target="_blank" rel="noopener">Infinity6</a>
     </footer>
   </div>
+
+  <script>
+    var checkSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+    var copySvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>';
+
+    function copySnippet(btn) {
+      var row = btn.closest('.code-row');
+      var box = row ? row.querySelector('.code-box') : null;
+      if (!box) return;
+      var text = box.innerText.trim();
+      navigator.clipboard.writeText(text).then(function() {
+        btn.classList.add('copied');
+        btn.innerHTML = checkSvg;
+        btn.setAttribute('title', 'Copied!');
+        setTimeout(function() {
+          btn.classList.remove('copied');
+          btn.innerHTML = copySvg;
+          btn.setAttribute('title', 'Copy to clipboard');
+        }, 1800);
+      }).catch(function() {});
+    }
+  </script>
 </body>
 </html>
