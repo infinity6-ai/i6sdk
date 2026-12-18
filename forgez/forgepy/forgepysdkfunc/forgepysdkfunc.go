@@ -205,15 +205,7 @@ func writeFuncDocstring(b *strings.Builder, fn *forgesdkfunc.SdkFunc, indentStr 
 func writeFuncCallBody(b *strings.Builder, fn *forgesdkfunc.SdkFunc, servicesVar, optsVar, indentStr string) {
 	switch fn.Spec.Typ {
 	case sdkfuncz.TypClientInfer:
-		if fn.Spec.Id == "infer-metadata" {
-			writeln(b, "%sinfer = %s._infer()", indentStr, servicesVar)
-			writeln(b, "%sreq = req or {}", indentStr)
-			writeln(b, "%sreq_input = req.get(\"input\") or {}", indentStr)
-			writeln(b, "%spartitions = dict(req.get(\"partitions\") or {})", indentStr)
-			writeln(b, "%sreturn infer.metadata(req_input.get(\"model_name\"), partitions.get(\"version\", \"v1\"))", indentStr)
-		} else {
-			forgeinfer.WriteCallBodyPy(b, fn, servicesVar, optsVar, indentStr)
-		}
+		forgeinfer.WriteCallBodyPy(b, fn, servicesVar, optsVar, indentStr)
 	case sdkfuncz.TypClientQuery:
 		forgedash.WriteCallBodyPy(b, fn, servicesVar, optsVar, indentStr)
 	case sdkfuncz.TypClientIngest:

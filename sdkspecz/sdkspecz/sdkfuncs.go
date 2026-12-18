@@ -9,9 +9,6 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkcorez/authz/authzsignin"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/authz/authzsignout"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/authz/authzsignup"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/dashz/dashzquery"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/inferz/inferzmetadata"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/inferz/inferzrun"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/ingestz/ingestzupload"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/tokenz/tokenzaccess"
@@ -22,9 +19,6 @@ import (
 type SdkFuncInvokerFunc func(ctx context.Context, fn sdkfuncz.Func) (int, error)
 
 var allFuncs = []sdkfuncz.Func{
-	&inferzmetadata.Func{},
-	&inferzrun.Func{},
-	&dashzquery.Func{},
 	&ingestzupload.Func{},
 	&tokenzaccess.Func{},
 	&tokenzingest.Func{},
@@ -52,17 +46,6 @@ func init() {
 		sdkFuncGroups[id] = grp
 	}
 
-	for _, fn := range []sdkfuncz.Func{
-		&inferzmetadata.Func{},
-		&inferzrun.Func{},
-	} {
-		add("infer", fn)
-	}
-	for _, fn := range []sdkfuncz.Func{
-		&dashzquery.Func{},
-	} {
-		add("dash", fn)
-	}
 	for _, fn := range []sdkfuncz.Func{
 		&ingestzupload.Func{},
 	} {

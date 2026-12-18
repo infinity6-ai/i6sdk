@@ -541,19 +541,19 @@ Update `verifyGoSdk`, `verifyPythonSdk`, and `verifyWebSdk` to assert that Lowle
 ## 7. Concrete File Modification Checklist
 
 ### 1. Phase 1: Legacy Code Cleanup (Step 1)
-- [ ] `sdkcorez/dashz/dashzquery/`: Delete entire directory and parent `sdkcorez/dashz/`.
-- [ ] `sdkcorez/inferz/inferzrun/`: Delete entire directory.
-- [ ] `sdkcorez/inferz/inferzmetadata/`: Delete entire directory and parent `sdkcorez/inferz/`.
-- [ ] `sdkspecz/sdkspecz/sdkfuncs.go`: Remove `dashzquery`, `inferzrun`, and `inferzmetadata` from `allFuncs` and `init()`.
-- [ ] `sdkspecz/sdkspecz/sdkfuncs_unit_test.go`: Remove assertions for `infer-run`, `infer-metadata`, and `dash-query`.
-- [ ] `forgez/forgedash/forgedash_pygen.go`: Remove `if fn.Spec.Id == "dash-query"` branch.
-- [ ] `forgez/forgedash/forgedash_jsgen.go`: Remove `if fn.Spec.Id == "dash-query"` branch.
-- [ ] `forgez/forgeinfer/forgeinfer_pygen.go`: Remove `if fn.Spec.Id == "infer-run"` branch.
-- [ ] `forgez/forgeinfer/forgeinfer_jsgen.go`: Remove `if fn.Spec.Id == "infer-run"` branch.
-- [ ] `forgez/forgejs/forgejssdkfunc/forgejssdkfunc.go`: Remove `if fn.Spec.Id == "infer-metadata"` branch.
-- [ ] `forgez/forgepy/forgepysdkfunc/forgepysdkfunc.go`: Remove `if fn.Spec.Id == "infer-metadata"` branch.
-- [ ] `i6cli/bla`: Delete stale scratch file.
-- [ ] Validate cleanup: Run `./build.sh comp sdkcorez test && ./build.sh comp sdkspecz test && ./build.sh comp forgez test`.
+- [x] `sdkcorez/dashz/dashzquery/`: Delete entire directory and parent `sdkcorez/dashz/`.
+- [x] `sdkcorez/inferz/inferzrun/`: Delete entire directory.
+- [x] `sdkcorez/inferz/inferzmetadata/`: Delete entire directory and parent `sdkcorez/inferz/`.
+- [x] `sdkspecz/sdkspecz/sdkfuncs.go`: Remove `dashzquery`, `inferzrun`, and `inferzmetadata` from `allFuncs` and `init()`.
+- [x] `sdkspecz/sdkspecz/sdkfuncs_unit_test.go`: Remove assertions for `infer-run`, `infer-metadata`, and `dash-query`.
+- [x] `forgez/forgedash/forgedash_pygen.go`: Remove `if fn.Spec.Id == "dash-query"` branch.
+- [x] `forgez/forgedash/forgedash_jsgen.go`: Remove `if fn.Spec.Id == "dash-query"` branch.
+- [x] `forgez/forgeinfer/forgeinfer_pygen.go`: Remove `if fn.Spec.Id == "infer-run"` branch.
+- [x] `forgez/forgeinfer/forgeinfer_jsgen.go`: Remove `if fn.Spec.Id == "infer-run"` branch.
+- [x] `forgez/forgejs/forgejssdkfunc/forgejssdkfunc.go`: Remove `if fn.Spec.Id == "infer-metadata"` branch.
+- [x] `forgez/forgepy/forgepysdkfunc/forgepysdkfunc.go`: Remove `if fn.Spec.Id == "infer-metadata"` branch.
+- [x] `i6cli/bla`: Delete stale scratch file.
+- [x] Validate cleanup: Run `./build.sh comp sdkcorez test && ./build.sh comp sdkspecz test && ./build.sh comp forgez test`.
 
 ### 2. Phase 2: Go SDK (`sdkgo`)
 - [ ] `sdkgo/client/lowlevel.go`: Create `LowlevelClient` struct with `Infer()`, `Dash()`, `Downloader()`, `Cache()`.

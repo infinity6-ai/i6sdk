@@ -66,9 +66,6 @@ func WriteCallBodyPy(b *strings.Builder, fn *forgesdkfunc.SdkFunc, servicesVar, 
 		writeln(b, "%spartitions[\"version\"] = %q", indentStr, fn.Spec.Version)
 	}
 	dashLiteral := fmt.Sprintf("%q", fn.Spec.Id)
-	if fn.Spec.Id == "dash-query" {
-		dashLiteral = fmt.Sprintf("req_input.get(\"dash_name\", %q)", fn.Spec.Id)
-	}
 	writeln(b, "%squery_opts: Dict[str, Any] = {", indentStr)
 	writeln(b, "%s    \"dataset\": req_input.get(\"dataset\"),", indentStr)
 	writeln(b, "%s    \"dash_name\": %s,", indentStr, dashLiteral)
@@ -78,7 +75,7 @@ func WriteCallBodyPy(b *strings.Builder, fn *forgesdkfunc.SdkFunc, servicesVar, 
 	writeln(b, "%s    \"partitions\": partitions,", indentStr)
 	writeln(b, "%s    \"service_options\": %s,", indentStr, optsVar)
 	writeln(b, "%s}", indentStr)
-	if HasInputParams(fn) || fn.Spec.Id == "dash-query" {
+	if HasInputParams(fn) {
 		writeln(b, "%squery_opts[\"params\"] = {", indentStr)
 		writeln(b, "%s    \"dataset\": req_input.get(\"dataset\"),", indentStr)
 		writeln(b, "%s    \"partitions\": partitions,", indentStr)

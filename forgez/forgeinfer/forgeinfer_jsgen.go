@@ -56,9 +56,6 @@ func WriteCallBodyJs(b *strings.Builder, fn *forgesdkfunc.SdkFunc, servicesVar, 
 	eventTable := fn.Spec.EventTable.Optional().Or("")
 
 	modelLiteral := fmt.Sprintf("%q", modelName)
-	if fn.Spec.Id == "infer-run" {
-		modelLiteral = fmt.Sprintf("req?.input?.model_name || %q", modelName)
-	}
 
 	writeln(b, "%sconst infer = %s._infer();", indentStr, servicesVar)
 	writeln(b, "%sconst partitions = {", indentStr)
@@ -76,11 +73,6 @@ func WriteCallBodyJs(b *strings.Builder, fn *forgesdkfunc.SdkFunc, servicesVar, 
 	writeln(b, "%s  eventTable: %q,", indentStr, eventTable)
 	writeln(b, "%s  serviceOptions: %s,", indentStr, optsVar)
 	writeln(b, "%s});", indentStr)
-
-	if fn.Spec.Id == "infer-run" {
-		writeln(b, "%sreturn results;", indentStr)
-		return
-	}
 
 	writeln(b, "%sreturn await infer.selectResults({", indentStr)
 	writeln(b, "%s  dataset: req?.input?.dataset,", indentStr)
