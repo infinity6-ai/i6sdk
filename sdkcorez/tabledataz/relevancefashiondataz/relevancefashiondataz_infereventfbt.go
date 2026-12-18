@@ -113,10 +113,6 @@ func (u *InferEventFbtPreSelect) Validate() error {
 
 // InferEventFbtPostSelect represents surviving items and stockouts post selection.
 type InferEventFbtPostSelect struct {
-	// RecId is the recommendation generation identifier.
-	RecId string `json:"rec_id,omitempty" bigquery:"rec_id,nullable"`
-	// Results is the list of candidate results evaluated by the model.
-	Results []*InferEventFbtResult `json:"results,omitempty" bigquery:"results,nullable"`
 	// SelectedSkuIds is the list of SKU IDs selected for display to the user.
 	SelectedSkuIds []string `json:"selected_sku_ids,omitempty" bigquery:"selected_sku_ids,nullable"`
 	// UnavailableSkuIds is the list of SKU IDs filtered out due to inventory or business rules.
@@ -127,14 +123,6 @@ type InferEventFbtPostSelect struct {
 
 // Validate checks that results are valid.
 func (u *InferEventFbtPostSelect) Validate() error {
-	for i, r := range u.Results {
-		if r == nil {
-			return fmt.Errorf("failed to validate result at index %d: result cannot be nil", i)
-		}
-		if err := r.Validate(); err != nil {
-			return fmt.Errorf("failed to validate result at index %d: %w", i, err)
-		}
-	}
 	return nil
 }
 

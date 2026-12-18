@@ -882,14 +882,7 @@ func TestUnitInferEventFbtSerialization(t *testing.T) {
 			]
 		},
 		"post_select": {
-			"rec_id": "rec_001",
 			"created_at": "2026-10-08T12:00:01Z",
-			"results": [
-				{
-					"rating": 0.98,
-					"skus": [{"sku_id": "cand_sku_1"}]
-				}
-			],
 			"selected_sku_ids": ["cand_sku_1"],
 			"unavailable_sku_ids": ["cand_sku_2"]
 		},
@@ -927,7 +920,6 @@ func TestUnitInferEventFbtSerialization(t *testing.T) {
 	require.Len(t, got.PreSelect.Results, 1)
 	require.Equal(t, 0.98, got.PreSelect.Results[0].Rating)
 	require.NotNil(t, got.PostSelect)
-	require.Equal(t, "rec_001", got.PostSelect.RecId)
 	require.NotNil(t, got.PostSelect.CreatedAt)
 	require.Equal(t, []string{"cand_sku_1"}, got.PostSelect.SelectedSkuIds)
 	require.Equal(t, []string{"cand_sku_2"}, got.PostSelect.UnavailableSkuIds)
@@ -1008,7 +1000,6 @@ func TestUnitInferEventFbtValidation(t *testing.T) {
 				},
 			},
 			PostSelect: &relevancefashiondataz.InferEventFbtPostSelect{
-				RecId:          "rec_01",
 				SelectedSkuIds: []string{"sku_match"},
 			},
 		}
