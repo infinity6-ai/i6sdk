@@ -115,6 +115,14 @@
       color: var(--accent-badge-fg);
       margin-left: auto;
     }
+    .code-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-top: 4px;
+    }
     .code-box {
       font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
       font-size: 0.82rem;
@@ -161,27 +169,21 @@
       <p class="desc">Official multi-language client libraries, command-line tools, and distribution CDN for the Infinity6 platform.</p>
     </header>
 
-    <div class="section-title">📦 Resources &amp; Documentation</div>
-    <div class="grid">
-      <a class="card" href="https://github.com/infinity6-ai/i6sdk" target="_blank" rel="noopener">
-        <h2>🐙 Source Code</h2>
-        <p>GitHub repository source code, issues, development setup, and client libraries.</p>
-      </a>
-      <a class="card" href="https://github.com/infinity6-ai/i6sdk/releases" target="_blank" rel="noopener">
-        <h2>📦 GitHub Releases</h2>
-        <p>Official release packages, prebuilt CLI binaries, Python wheels, and release notes.</p>
-      </a>
-      <a class="card" href="release/sdkdocs/latest/">
-        <h2>📖 SDK Docs (Latest)</h2>
-        <p>Production reference documentation for Go, Python, and TypeScript SDK APIs and functions.</p>
-      </a>
-      <a class="card" href="release/sdkdocs/edge/">
-        <h2>🧪 SDK Docs (Edge)</h2>
-        <p>Pre-release reference documentation generated from the edge development branch.</p>
-      </a>
+    <div class="section-title">💻 Command-Line Interface</div>
+    <div class="card cli-card">
+      <h2>
+        <span>i6cli</span>
+        <span class="badge">CLI</span>
+      </h2>
+      <p>Developer CLI tool for authentication, token management, and data ingestion pipelines.</p>
+      <div class="code-box">curl -fsSL https://sdk.lp.infinity6.ai/install.sh | sh</div>
+      <div class="links">
+        <a href="https://github.com/infinity6-ai/i6sdk/releases" target="_blank" rel="noopener">Prebuilt Binaries &rarr;</a>
+        <a href="https://github.com/infinity6-ai/i6sdk/tree/main/i6cli" target="_blank" rel="noopener">Install Guide &rarr;</a>
+      </div>
     </div>
 
-    <div class="section-title">⚡ SDK Clients &amp; Tools</div>
+    <div class="section-title">⚡ Language SDKs</div>
     <div class="grid">
       <div class="card">
         <h2>
@@ -202,11 +204,11 @@
           <span class="badge">sdkpy</span>
         </h2>
         <p>Async and sync Python library for machine learning models, streaming, and dataset services.</p>
-        <div class="code-box">pip install i6sdkpy</div>
+        <div class="code-label">Install Latest Wheel</div>
+        <div class="code-box">pip install --upgrade "https://github.com/infinity6-ai/i6sdk/releases/latest/download/i6sdkpy-latest-py3-none-any.whl"</div>
         <div class="links">
-          <a href="https://pypi.org/project/i6sdkpy/" target="_blank" rel="noopener">PyPI &rarr;</a>
           <a href="https://github.com/infinity6-ai/i6sdk/tree/main/sdkpy" target="_blank" rel="noopener">Repository &rarr;</a>
-          <a href="https://github.com/infinity6-ai/i6sdk/releases" target="_blank" rel="noopener">Wheels &rarr;</a>
+          <a href="https://github.com/infinity6-ai/i6sdk/releases" target="_blank" rel="noopener">Releases &rarr;</a>
         </div>
       </div>
 
@@ -216,40 +218,37 @@
           <span class="badge">sdkweb</span>
         </h2>
         <p>Zero-dependency browser standalone bundle, ES modules, and TypeScript definitions.</p>
+        <div class="code-label">UMD Bundle (global Sdk)</div>
         <div class="code-box">&lt;script src="https://sdk.lp.infinity6.ai/release/sdkweb/latest/bundle/i6sdkweb.min.js"&gt;&lt;/script&gt;</div>
+        <div class="code-label">ES Module</div>
+        <div class="code-box">&lt;script type="module"&gt;import { Sdk } from "https://sdk.lp.infinity6.ai/release/sdkweb/latest/module-min/index.js";&lt;/script&gt;</div>
         <div class="links">
           <a href="release/sdkweb/">Browse CDN &rarr;</a>
           <a href="https://github.com/infinity6-ai/i6sdk/tree/main/sdkweb" target="_blank" rel="noopener">Repository &rarr;</a>
         </div>
       </div>
-
-      <div class="card">
-        <h2>
-          <span>Command-Line CLI</span>
-          <span class="badge">i6cli</span>
-        </h2>
-        <p>Developer CLI tool for authentication, token management, and data ingestion pipelines.</p>
-        <div class="code-box">curl -fsSL https://sdk.lp.infinity6.ai/install.sh | sh</div>
-        <div class="links">
-          <a href="https://github.com/infinity6-ai/i6sdk/releases" target="_blank" rel="noopener">Binaries &rarr;</a>
-          <a href="https://github.com/infinity6-ai/i6sdk/tree/main/i6cli" target="_blank" rel="noopener">Guide &rarr;</a>
-        </div>
-      </div>
     </div>
 
-    <div class="section-title">📁 Distribution CDN</div>
+    <div class="section-title">📦 Resources &amp; Documentation</div>
     <div class="grid">
-      <a class="card" href="release/">
-        <h2>📂 Raw CDN Directory Listing</h2>
-        <p>Directly explore compiled JavaScript bundles, source maps, ES modules, and channel archives.</p>
+      <a class="card" href="release/sdkdocs/latest/">
+        <h2>📖 SDK Documentation</h2>
+        <p>Complete API and function reference for Go, Python, and TypeScript SDKs.</p>
+      </a>
+      <a class="card" href="https://github.com/infinity6-ai/i6sdk/releases" target="_blank" rel="noopener">
+        <h2>📦 GitHub Releases</h2>
+        <p>Official release packages, prebuilt CLI binaries, Python wheels, and release notes.</p>
+      </a>
+      <a class="card" href="https://github.com/infinity6-ai/i6sdk" target="_blank" rel="noopener">
+        <h2>🐙 Source Code</h2>
+        <p>GitHub repository source code, issues, development setup, and client libraries.</p>
       </a>
     </div>
 
     <footer>
       Powered by <a href="https://github.com/infinity6-ai/i6sdk" target="_blank" rel="noopener">i6sdk</a> &bull;
       <a href="https://github.com/infinity6-ai/i6sdk/releases" target="_blank" rel="noopener">Releases</a> &bull;
-      <a href="release/sdkdocs/latest/">Docs</a> &bull;
-      <a href="release/">/release/</a>
+      <a href="release/sdkdocs/latest/">Docs</a>
     </footer>
   </div>
 </body>
