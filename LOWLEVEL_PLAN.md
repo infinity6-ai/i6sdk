@@ -1,13 +1,13 @@
-# Infinity6 SDK: Hazmat API Architecture & Implementation Plan (`HAZMAT_PLAN.md`)
+# Infinity6 SDK: Low-Level API Architecture & Implementation Plan (`LOWLEVEL_PLAN.md`)
 
-This document defines the architectural specification, technical rationale, multi-language developer experience, and phased implementation roadmap for establishing the **Hazmat** tier across the Infinity6 SDK ecosystem.
+This document defines the architectural specification, technical rationale, multi-language developer experience, and phased implementation roadmap for establishing the **Lowlevel** tier across the Infinity6 SDK ecosystem.
 
 ---
 
 ## 1. Executive Summary & Boundary Scope
 
-### What is a "Hazmat" Call?
-Borrowing from the established pattern in systems programming and cryptographic libraries (such as Python's `cryptography.hazmat`), a **Hazmat** ("Hazardous Materials") call in the Infinity6 SDK is defined as:
+### What is a "Lowlevel" Call?
+In the Infinity6 SDK, a **Lowlevel** call or engine is defined as:
 
 > **An official, fully supported, first-class SDK call or engine that works just like any standard call—it has typed inputs, options, and responses, can be invoked directly by users, and is comprehensively documented—but carries an explicit contractual disclaimer: NO BACKWARDS COMPATIBILITY GUARANTEES.**
 
@@ -30,7 +30,7 @@ Borrowing from the established pattern in systems programming and cryptographic 
                                            │
                                            ▼
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│ HAZMAT TIER (Cross-Language, Callable & Documented — NO Backwards Compatibility)      │
+│ LOWLEVEL TIER (Cross-Language, Callable & Documented — NO Backwards Compatibility)     │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
 │ 1. Core Query & Scoring Engines:                                                       │
 │    • infer: Local ML Recommendation & Tensor Scoring Engine                            │
@@ -48,7 +48,7 @@ Borrowing from the established pattern in systems programming and cryptographic 
                                            │
                                            ▼
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│ PRIVATE INTERNAL HELPERS (Not in Hazmat, Not Publicly Exported)                       │
+│ PRIVATE INTERNAL HELPERS (Not in Lowlevel, Not Publicly Exported)                      │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
 │ • reqsign: Internal Ed25519 PoP signing helper used under the hood by tokens manager   │
 │ • bitmapz: Internal roaring bitmap bitmask parser for Lake and partition filters       │
@@ -57,7 +57,7 @@ Borrowing from the established pattern in systems programming and cryptographic 
 
 ---
 
-## 2. Technical Rationale: Why These Components are Hazmat
+## 2. Technical Rationale: Why These Components are Lowlevel
 
 ### 1. `infer` and `dash` (Local Hybrid Query Engines)
 - **Local SQLite Bundle Coupling:** Both engines download, unpack, and query versioned SQLite bundle databases (`${dataset}-${table}-${partitions}-sqlite`). Embedded SQL queries (`${modelName}-input`, `${modelName}-output`, analytical tables) and indices (such as `bootstrap` indexing on `encoded_catalog`) evolve rapidly to deliver massive performance optimizations (e.g. the 184x speedup documented in `INFER_PERFORMANCE_ISSUES.md`).
@@ -70,10 +70,10 @@ Borrowing from the established pattern in systems programming and cryptographic 
 - **Store Path Introspection:** Exposing raw filesystem directory structures or internal `i6tb://` table paths under stable SemVer would prevent future transitions to in-memory caches, WASM OPFS, or custom bundle formats.
 
 ### 3. Dynamic SdkFuncs (`infer-run`, `infer-metadata`, `dash-query`)
-- These reflect untyped legacy execution pipelines and dynamic model runners. Marking them as Hazmat signals to consumers that typed `product.relevance.*` workflows should be preferred for production integrations.
+- These reflect untyped legacy execution pipelines and dynamic model runners. Marking them as Lowlevel signals to consumers that typed `product.relevance.*` workflows should be preferred for production integrations.
 
-### 4. Why `reqsign` and `bitmapz` are NOT in Hazmat
-- **`reqsign`:** Only exists in Go (`sdkcorez/reqsign`) and Python (`sdkpy/internal/reqsign.py`). It is completely absent from the Web SDK (`sdkweb/src/main`) and is not exposed as a client capability in Go or Python. It is strictly an internal cryptographic PoP assertion helper used privately by `tokens.Manager` to refresh dataset tokens. Exposing it in the public Hazmat namespace would violate cross-language symmetry and leak token manager internals.
+### 4. Why `reqsign` and `bitmapz` are NOT in Lowlevel
+- **`reqsign`:** Only exists in Go (`sdkcorez/reqsign`) and Python (`sdkpy/internal/reqsign.py`). It is completely absent from the Web SDK (`sdkweb/src/main`) and is not exposed as a client capability in Go or Python. It is strictly an internal cryptographic PoP assertion helper used privately by `tokens.Manager` to refresh dataset tokens. Exposing it in the public Lowlevel namespace would violate cross-language symmetry and leak token manager internals.
 - **`bitmapz`:** Roaring bitmap utilities are internal data-structure helpers for feature compression and partition bitmaps; they are not user-invocable SDK workflows.
 
 ---
@@ -90,20 +90,20 @@ SDK Unified Client Architecture
 │    ├── .tokens.*             ──► Token management client
 │    └── .apis.*               ──► Platform REST microservices catalog (including .tf)
 │
-└─── 2. Hazmat Namespace (Callable & Documented — No Backwards Compatibility)
-     └── .Hazmat() / .hazmat   ──► Hazmat Services Container
-         ├── .Infer() / .infer ──► Machine Learning recommendation engine
-         ├── .Dash()  / .dash  ──► Analytical SQLite query engine
-         ├── .Downloader()     ──► Versioned bundle downloader & asset store
-         └── .Cache() / .cache ──► Cache storage management & path introspection
+└─── 2. Lowlevel Namespace (Callable & Documented — No Backwards Compatibility)
+     └── .Lowlevel() / .lowlevel ──► Lowlevel Services Container
+         ├── .Infer() / .infer   ──► Machine Learning recommendation engine
+         ├── .Dash()  / .dash    ──► Analytical SQLite query engine
+         ├── .Downloader()       ──► Versioned bundle downloader & asset store
+         └── .Cache() / .cache   ──► Cache storage management & path introspection
 ```
 
 ---
 
 ### A. Go SDK (`sdkgo`)
 
-#### 1. Canonical Access via `client.Hazmat()`
-In `sdkgo/client/hazmat.go`:
+#### 1. Canonical Access via `client.Lowlevel()`
+In `sdkgo/client/lowlevel.go`:
 
 ```go
 package client
@@ -115,76 +115,76 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkgo/infer"
 )
 
-// HazmatClient provides access to experimental engines and low-level SDK primitives.
+// LowlevelClient provides access to low-level engines and experimental primitives.
 //
-// HAZMAT DISCLAIMER:
-// Methods and engines under Hazmat are fully operational and documented,
+// LOWLEVEL DISCLAIMER:
+// Methods and engines under Lowlevel are fully operational and documented,
 // but carry NO BACKWARDS COMPATIBILITY GUARANTEES. APIs, query formats,
 // partition structures, and engine contracts may change without notice.
-type HazmatClient struct {
+type LowlevelClient struct {
 	client *Client
 }
 
-// Hazmat returns the Hazmat engine and low-level utilities namespace.
-func (c *Client) Hazmat() *HazmatClient {
-	return &HazmatClient{client: c}
+// Lowlevel returns the low-level engine and utilities namespace.
+func (c *Client) Lowlevel() *LowlevelClient {
+	return &LowlevelClient{client: c}
 }
 
-// Infer returns the recommendation inference client (HAZMAT).
-func (h *HazmatClient) Infer() *infer.Client {
-	return h.client.infer
+// Infer returns the recommendation inference client (LOWLEVEL).
+func (l *LowlevelClient) Infer() *infer.Client {
+	return l.client.infer
 }
 
-// Dash returns the analytical SQLite query engine client (HAZMAT).
-func (h *HazmatClient) Dash() *dash.Client {
-	return h.client.dash
+// Dash returns the analytical SQLite query engine client (LOWLEVEL).
+func (l *LowlevelClient) Dash() *dash.Client {
+	return l.client.dash
 }
 
-// Downloader returns the SQLite bundle cache downloader and versioned store (HAZMAT).
-func (h *HazmatClient) Downloader() *downloader.Downloader {
-	return h.client.downloader
+// Downloader returns the SQLite bundle cache downloader and versioned store (LOWLEVEL).
+func (l *LowlevelClient) Downloader() *downloader.Downloader {
+	return l.client.downloader
 }
 
-// Cache returns the local cache store management client (HAZMAT).
-func (h *HazmatClient) Cache() *cache.Client {
-	return h.client.cache
+// Cache returns the local cache store management client (LOWLEVEL).
+func (l *LowlevelClient) Cache() *cache.Client {
+	return l.client.cache
 }
 ```
 
-#### 2. Root Convenience Forwarders with Hazmat Documentation
-In `sdkgo/client/client.go`, retain direct accessors for ergonomics while explicitly documenting their Hazmat classification:
+#### 2. Root Convenience Forwarders with Lowlevel Documentation
+In `sdkgo/client/client.go`, retain direct accessors for ergonomics while explicitly documenting their Lowlevel classification:
 
 ```go
 // Dash returns the analytical query engine client.
 //
-// HAZMAT CALL: Dash is an experimental engine call with NO backwards compatibility
+// LOWLEVEL CALL: Dash is an experimental engine call with NO backwards compatibility
 // guarantee. Schemas, query parameters, and SQLite bundle contracts may change across any
-// release. Canonical access is via client.Hazmat().Dash().
+// release. Canonical access is via client.Lowlevel().Dash().
 func (c *Client) Dash() *dash.Client {
 	return c.dash
 }
 
 // Infer returns the recommendation inference client.
 //
-// HAZMAT CALL: Infer is an experimental engine call with NO backwards compatibility
+// LOWLEVEL CALL: Infer is an experimental engine call with NO backwards compatibility
 // guarantee. Model contracts, tensor layouts, and SQLite bundle contracts may change across any
-// release. Canonical access is via client.Hazmat().Infer().
+// release. Canonical access is via client.Lowlevel().Infer().
 func (c *Client) Infer() *infer.Client {
 	return c.infer
 }
 
 // Downloader returns the SQLite bundle cache downloader.
 //
-// HAZMAT CALL: Downloader exposes internal versioned asset store plumbing with NO backwards
-// compatibility guarantee. Canonical access is via client.Hazmat().Downloader().
+// LOWLEVEL CALL: Downloader exposes internal versioned asset store plumbing with NO backwards
+// compatibility guarantee. Canonical access is via client.Lowlevel().Downloader().
 func (c *Client) Downloader() *downloader.Downloader {
 	return c.downloader
 }
 
 // Cache returns the local cache management client.
 //
-// HAZMAT CALL: Cache exposes local disk layout introspection with NO backwards
-// compatibility guarantee. Canonical access is via client.Hazmat().Cache().
+// LOWLEVEL CALL: Cache exposes local disk layout introspection with NO backwards
+// compatibility guarantee. Canonical access is via client.Lowlevel().Cache().
 func (c *Client) Cache() *cache.Client {
 	return c.cache
 }
@@ -194,9 +194,9 @@ func (c *Client) Cache() *cache.Client {
 
 ### B. Python SDK (`sdkpy`)
 
-In `sdkpy/src/i6sdkpy/hazmat.py`:
+In `sdkpy/src/i6sdkpy/lowlevel.py`:
 ```python
-"""Hazmat service container for experimental engines and low-level tools."""
+"""Lowlevel service container for experimental engines and low-level tools."""
 
 from __future__ import annotations
 from typing import TYPE_CHECKING
@@ -210,8 +210,8 @@ if TYPE_CHECKING:
     from .services import Sdk
 
 
-class Hazmat:
-    """Hazmat (Hazardous Materials) services container.
+class Lowlevel:
+    """Lowlevel services container.
 
     WARNING: Calls under this namespace are fully functional and documented,
     but do NOT provide backwards compatibility guarantees. Breaking changes
@@ -223,49 +223,67 @@ class Hazmat:
 
     @property
     def infer(self) -> Infer:
-        """Returns the ML recommendation inference client (HAZMAT)."""
+        """Returns the ML recommendation inference client (LOWLEVEL)."""
         return self._sdk._infer()
 
     @property
     def dash(self) -> Dash:
-        """Returns the analytical SQLite dashboard query client (HAZMAT)."""
+        """Returns the analytical SQLite dashboard query client (LOWLEVEL)."""
         return self._sdk._dash()
 
     @property
     def downloader(self) -> Downloader:
-        """Returns the internal versioned file downloader (HAZMAT)."""
+        """Returns the internal versioned file downloader (LOWLEVEL)."""
         return self._sdk._downloader()
 
     @property
     def fs(self) -> Fs:
-        """Returns the internal versioned filesystem cache store (HAZMAT)."""
+        """Returns the internal versioned filesystem cache store (LOWLEVEL)."""
         return self._sdk._fs()
 
     @property
     def cache(self) -> Cache:
-        """Returns the cache management client (HAZMAT)."""
+        """Returns the cache management client (LOWLEVEL)."""
         return self._sdk.cache()
 ```
 
 In `sdkpy/src/i6sdkpy/services.py`:
 ```python
     @property
-    def hazmat(self) -> Hazmat:
-        """Returns the Hazmat namespace for low-level engines and experimental tools."""
-        return Hazmat(self)
+    def lowlevel(self) -> Lowlevel:
+        """Returns the Lowlevel namespace for low-level engines and experimental tools."""
+        return Lowlevel(self)
+```
+
+Usage in Python:
+```python
+from i6sdkpy import create_client
+
+client = create_client()
+
+# Canonical Lowlevel ML query execution:
+result = client.lowlevel.infer.run(
+    dataset="fashion_store",
+    model_name="relevance-fashion-fbt",
+    partitions={"store_id": "1", "version": "v1"},
+    params={"skus": ["SKU123"]},
+)
+
+# Cache management via Lowlevel:
+client.lowlevel.cache.wipe()
 ```
 
 ---
 
 ### C. Web / TypeScript SDK (`sdkweb`)
 
-In `sdkweb/src/main/hazmat/hazmat.js`:
+In `sdkweb/src/main/lowlevel/lowlevel.js`:
 ```javascript
 /**
- * @fileoverview Hazmat service container for experimental engines and low-level tools.
+ * @fileoverview Lowlevel service container for experimental engines and low-level tools.
  */
 
-export class Hazmat {
+export class Lowlevel {
     /**
      * @param {import("../services/services.js").Services} services
      */
@@ -274,7 +292,7 @@ export class Hazmat {
     }
 
     /**
-     * Returns the Infer ML prediction engine (HAZMAT: No backwards compatibility guarantee).
+     * Returns the Infer ML prediction engine (LOWLEVEL: No backwards compatibility guarantee).
      * @returns {import("../infer/infer.js").Infer}
      */
     infer() {
@@ -282,7 +300,7 @@ export class Hazmat {
     }
 
     /**
-     * Returns the Dash analytical SQLite query engine (HAZMAT: No backwards compatibility guarantee).
+     * Returns the Dash analytical SQLite query engine (LOWLEVEL: No backwards compatibility guarantee).
      * @returns {import("../dash/dash.js").Dash}
      */
     dash() {
@@ -290,7 +308,7 @@ export class Hazmat {
     }
 
     /**
-     * Returns the internal SQLite bundle downloader (HAZMAT).
+     * Returns the internal SQLite bundle downloader (LOWLEVEL).
      * @returns {import("../internal/downloader/downloader.js").Downloader}
      */
     downloader() {
@@ -298,7 +316,7 @@ export class Hazmat {
     }
 
     /**
-     * Returns the internal filesystem store manager (HAZMAT).
+     * Returns the internal filesystem store manager (LOWLEVEL).
      * @returns {import("../internal/fs/fs.js").Fs}
      */
     fs() {
@@ -306,7 +324,7 @@ export class Hazmat {
     }
 
     /**
-     * Returns the cache management client (HAZMAT).
+     * Returns the cache management client (LOWLEVEL).
      * @returns {import("../cache/cache.js").Cache}
      */
     cache() {
@@ -317,11 +335,11 @@ export class Hazmat {
 
 In `sdkweb/src/main/services/services.js`:
 ```javascript
-    hazmat() {
-        if (!this._hazmat) {
-            this._hazmat = new Hazmat(this);
+    lowlevel() {
+        if (!this._lowlevel) {
+            this._lowlevel = new Lowlevel(this);
         }
-        return this._hazmat;
+        return this._lowlevel;
     }
 ```
 
@@ -329,42 +347,42 @@ In `sdkweb/src/main/services/services.js`:
 
 ### D. CLI Tooling (`i6cli`)
 
-CLI commands for Hazmat features will prominently display the `[HAZMAT]` disclaimer in their help descriptions:
+CLI commands for Lowlevel features will prominently display the `[LOWLEVEL]` disclaimer in their help descriptions:
 
 ```bash
 $ i6 infer --help
-[HAZMAT] Execute model inference and inspect tensor metadata (No backwards compatibility guarantee).
+[LOWLEVEL] Execute model inference and inspect tensor metadata (No backwards compatibility guarantee).
 
 $ i6 dash --help
-[HAZMAT] Query pre-aggregated SQLite analytical dashboard bundles (No backwards compatibility guarantee).
+[LOWLEVEL] Query pre-aggregated SQLite analytical dashboard bundles (No backwards compatibility guarantee).
 
 $ i6 cache wipe --help
-[HAZMAT] Wipe local SDK SQLite bundle cache and versioned storage (No backwards compatibility guarantee).
+[LOWLEVEL] Wipe local SDK SQLite bundle cache and versioned storage (No backwards compatibility guarantee).
 ```
 
-Convenience aliases `i6 hazmat infer`, `i6 hazmat dash`, and `i6 hazmat cache` can be registered for symmetry with SDKs.
+Convenience aliases `i6 lowlevel infer`, `i6 lowlevel dash`, and `i6 lowlevel cache` can be registered for symmetry with SDKs.
 
 ---
 
 ## 4. Documentation Architecture (`sdkdocs` & `forgez/forgedoc`)
 
-Documentation is an explicit requirement: **Hazmat calls must have 100% complete, rich documentation, but with unmistakable visual indicators that the API is exempt from SemVer guarantees.**
+Documentation is an explicit requirement: **Lowlevel calls must have 100% complete, rich documentation, but with unmistakable visual indicators that the API is exempt from SemVer guarantees.**
 
 ### A. Visual Badging & Callout Box
-1. **Header Badge:** An amber/hazard badge next to the function/method title:
+1. **Header Badge:** An amber/accent badge next to the function/method title:
    ```html
-   <span class="badge badge-hazmat">HAZMAT</span>
+   <span class="badge badge-lowlevel">LOWLEVEL</span>
    ```
-2. **Prominent Callout Banner:** Positioned at the top of all Hazmat documentation pages (`docfuncs/infer/*.html`, `docfuncs/dash/*.html`):
+2. **Prominent Callout Banner:** Positioned at the top of all Lowlevel documentation pages (`docfuncs/infer/*.html`, `docfuncs/dash/*.html`):
    ```html
-   <aside class="callout callout-hazmat" role="alert">
+   <aside class="callout callout-lowlevel" role="alert">
      <div class="callout-header">
        <svg class="icon icon-hazard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
          <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
          <line x1="12" y1="9" x2="12" y2="13"/>
          <line x1="12" y1="17" x2="12.01" y2="17"/>
        </svg>
-       <strong>HAZMAT API &mdash; No Backwards Compatibility Guarantee</strong>
+       <strong>LOWLEVEL API &mdash; No Backwards Compatibility Guarantee</strong>
      </div>
      <p>
        This API is fully supported, callable, and documented, but is explicitly exempt from backwards compatibility
@@ -376,40 +394,40 @@ Documentation is an explicit requirement: **Hazmat calls must have 100% complete
 
 ### B. Styling in `sdkdocs/stzfiles/docs.css`
 ```css
-/* Hazmat Badging & Callout Tokens */
+/* Lowlevel Badging & Callout Tokens */
 :root {
-  --hazmat-bg: oklch(94% .08 75 / .15);
-  --hazmat-border: oklch(75% .18 65);
-  --hazmat-text: oklch(48% .18 55);
+  --lowlevel-bg: oklch(94% .08 75 / .15);
+  --lowlevel-border: oklch(75% .18 65);
+  --lowlevel-text: oklch(48% .18 55);
 }
 
-.badge-hazmat {
+.badge-lowlevel {
   display: inline-flex;
   align-items: center;
   padding: 0.15rem 0.5rem;
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.05em;
-  color: var(--hazmat-text);
-  background: var(--hazmat-bg);
-  border: 1px solid var(--hazmat-border);
+  color: var(--lowlevel-text);
+  background: var(--lowlevel-bg);
+  border: 1px solid var(--lowlevel-border);
   border-radius: var(--radius-md);
   text-transform: uppercase;
 }
 
-.callout-hazmat {
+.callout-lowlevel {
   margin-block: 1.5rem;
   padding: 1rem 1.25rem;
-  background: var(--hazmat-bg);
-  border-left: 4px solid var(--hazmat-border);
+  background: var(--lowlevel-bg);
+  border-left: 4px solid var(--lowlevel-border);
   border-radius: var(--radius-md);
 }
 
-.callout-hazmat .callout-header {
+.callout-lowlevel .callout-header {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: var(--hazmat-text);
+  color: var(--lowlevel-text);
   font-weight: 700;
   margin-bottom: 0.5rem;
 }
@@ -420,7 +438,7 @@ Documentation is an explicit requirement: **Hazmat calls must have 100% complete
 ## 5. Specification & Code Generator Integration (`sdkspecz` & `forgez`)
 
 ### A. Spec Metadata (`sdkcorez/sdkfuncz`)
-Add `Hazmat bool` to `sdkfuncz.Spec`:
+Add `Lowlevel bool` to `sdkfuncz.Spec`:
 
 ```go
 type Spec struct {
@@ -430,42 +448,42 @@ type Spec struct {
 	Typ        Typ
 	EventTable laketbnamez.TableName
 	Table      string
-	Hazmat     bool // Indicates experimental call without backwards compatibility guarantee
+	Lowlevel   bool // Indicates low-level call without backwards compatibility guarantee
 }
 ```
 
-Set `Hazmat: true` on dynamic funcs:
+Set `Lowlevel: true` on dynamic funcs:
 - `sdkcorez/inferz/inferzrun/inferzrun.go` (`infer-run`)
 - `sdkcorez/inferz/inferzmetadata/inferzmetadata.go` (`infer-metadata`)
 - `sdkcorez/dashz/dashzquery/dashzquery.go` (`dash-query`)
 
 ### B. Unified Model Representation (`forgez/forgesdk/model.go`)
-Reflect Hazmat status in the language-agnostic `SdkModel`:
+Reflect Lowlevel status in the language-agnostic `SdkModel`:
 
 ```go
 type EngineGroupModel struct {
-	Name    string              `json:"name"`
-	Doc     string              `json:"doc,omitempty"`
-	Private bool                `json:"private,omitempty"`
-	Hazmat  bool                `json:"hazmat,omitempty"`
-	Methods []EngineMethodModel `json:"methods"`
+	Name     string              `json:"name"`
+	Doc      string              `json:"doc,omitempty"`
+	Private  bool                `json:"private,omitempty"`
+	Lowlevel bool                `json:"lowlevel,omitempty"`
+	Methods  []EngineMethodModel `json:"methods"`
 }
 ```
 
 In `forgez/forgesdk/forgesdk.go`:
 ```go
-// Mark Hazmat engine groups
-dashGroup.Hazmat = true
-inferGroup.Hazmat = true
-downloaderGroup.Hazmat = true
-cacheGroup.Hazmat = true
+// Mark Lowlevel engine groups
+dashGroup.Lowlevel = true
+inferGroup.Lowlevel = true
+downloaderGroup.Lowlevel = true
+cacheGroup.Lowlevel = true
 ```
 
 ### C. Conformance Verification (`forgez/forgesdk/verify.go`)
-Update `verifyGoSdk`, `verifyPythonSdk`, and `verifyWebSdk` to assert that Hazmat accessors are correctly exposed:
-- `sdkgo`: `c.Hazmat()` getter returns `*HazmatClient` with `.Infer()`, `.Dash()`, `.Downloader()`, `.Cache()`.
-- `sdkpy`: `client.hazmat.infer`, `client.hazmat.dash`, `client.hazmat.downloader`, `client.hazmat.cache` exist.
-- `sdkweb`: `services.hazmat().infer()`, `services.hazmat().dash()`, `services.hazmat().downloader()`, `services.hazmat().cache()` exist.
+Update `verifyGoSdk`, `verifyPythonSdk`, and `verifyWebSdk` to assert that Lowlevel accessors are correctly exposed:
+- `sdkgo`: `c.Lowlevel()` getter returns `*LowlevelClient` with `.Infer()`, `.Dash()`, `.Downloader()`, `.Cache()`.
+- `sdkpy`: `client.lowlevel.infer`, `client.lowlevel.dash`, `client.lowlevel.downloader`, `client.lowlevel.cache` exist.
+- `sdkweb`: `services.lowlevel().infer()`, `services.lowlevel().dash()`, `services.lowlevel().downloader()`, `services.lowlevel().cache()` exist.
 
 ---
 
@@ -474,41 +492,41 @@ Update `verifyGoSdk`, `verifyPythonSdk`, and `verifyWebSdk` to assert that Hazma
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
 │ Phase 1: Specifications & Metadata                                    │
-│ • sdkcorez: Add Hazmat field to sdkfuncz.Spec                          │
-│ • sdkspecz: Mark infer-run, infer-metadata, dash-query as Hazmat       │
+│ • sdkcorez: Add Lowlevel field to sdkfuncz.Spec                        │
+│ • sdkspecz: Mark infer-run, infer-metadata, dash-query as Lowlevel     │
 └──────────────────────────────────┬─────────────────────────────────────┘
                                    │
                                    ▼
 ┌────────────────────────────────────────────────────────────────────────┐
 │ Phase 2: Go SDK Implementation (`sdkgo`)                               │
-│ • Implement sdkgo/client/hazmat.go (*HazmatClient)                     │
-│ • Wire Hazmat(), Infer(), Dash(), Downloader(), Cache() in client.go   │
-│ • Unit tests in sdkgo/client/client_hazmat_unit_test.go                │
+│ • Implement sdkgo/client/lowlevel.go (*LowlevelClient)                 │
+│ • Wire Lowlevel(), Infer(), Dash(), Downloader(), Cache() in client.go │
+│ • Unit tests in sdkgo/client/client_lowlevel_unit_test.go              │
 │ • Update sdkgo/CLIENT_TREE.md & README.md                              │
 └──────────────────────────────────┬─────────────────────────────────────┘
                                    │
                                    ▼
 ┌────────────────────────────────────────────────────────────────────────┐
 │ Phase 3: Multi-Language Generator & SDK Parity                         │
-│ • forgez/forgesdk: Expose Hazmat on EngineGroupModel in SdkModel       │
-│ • sdkpy: Implement hazmat.py container (infer, dash, downloader, cache)│
-│ • sdkweb: Implement hazmat.js container (infer, dash, downloader, cache)│
-│ • forgez/forgesdk/verify.go: Add Hazmat conformance assertions        │
+│ • forgez/forgesdk: Expose Lowlevel on EngineGroupModel in SdkModel     │
+│ • sdkpy: Implement lowlevel.py (infer, dash, downloader, cache)        │
+│ • sdkweb: Implement lowlevel.js (infer, dash, downloader, cache)       │
+│ • forgez/forgesdk/verify.go: Add Lowlevel conformance assertions      │
 └──────────────────────────────────┬─────────────────────────────────────┘
                                    │
                                    ▼
 ┌────────────────────────────────────────────────────────────────────────┐
 │ Phase 4: CLI Tooling (`i6cli`)                                         │
-│ • Add [HAZMAT] disclaimer in cmdinfer, cmddash, and cmdcache help text │
-│ • Add i6 hazmat infer, i6 hazmat dash, and i6 hazmat cache aliases     │
+│ • Add [LOWLEVEL] disclaimer in cmdinfer, cmddash, and cmdcache help    │
+│ • Add i6 lowlevel infer, i6 lowlevel dash, i6 lowlevel cache aliases   │
 │ • Update i6cli/CLIENT_TREE.md                                          │
 └──────────────────────────────────┬─────────────────────────────────────┘
                                    │
                                    ▼
 ┌────────────────────────────────────────────────────────────────────────┐
 │ Phase 5: Documentation Generation (`forgez/forgedoc`)                  │
-│ • Update forgedocfunc to render .badge-hazmat & warning callout        │
-│ • Update docs.css with hazard design tokens                            │
+│ • Update forgedocfunc to render .badge-lowlevel & warning callout      │
+│ • Update docs.css with hazard/accent design tokens                     │
 │ • Re-generate sdkdocs bundle via forgez doc                            │
 └──────────────────────────────────┬─────────────────────────────────────┘
                                    │
@@ -526,44 +544,44 @@ Update `verifyGoSdk`, `verifyPythonSdk`, and `verifyWebSdk` to assert that Hazma
 ## 7. Concrete File Modification Checklist
 
 ### 1. `sdkcorez`
-- [ ] `sdkcorez/sdkfuncz/sdkfuncz.go`: Add `Hazmat bool` to `Spec`.
-- [ ] `sdkcorez/inferz/inferzrun/inferzrun.go`: Set `Hazmat: true` in `SdkFuncRoute()`.
-- [ ] `sdkcorez/inferz/inferzmetadata/inferzmetadata.go`: Set `Hazmat: true` in `SdkFuncRoute()`.
-- [ ] `sdkcorez/dashz/dashzquery/dashzquery.go`: Set `Hazmat: true` in `SdkFuncRoute()`.
+- [ ] `sdkcorez/sdkfuncz/sdkfuncz.go`: Add `Lowlevel bool` to `Spec`.
+- [ ] `sdkcorez/inferz/inferzrun/inferzrun.go`: Set `Lowlevel: true` in `SdkFuncRoute()`.
+- [ ] `sdkcorez/inferz/inferzmetadata/inferzmetadata.go`: Set `Lowlevel: true` in `SdkFuncRoute()`.
+- [ ] `sdkcorez/dashz/dashzquery/dashzquery.go`: Set `Lowlevel: true` in `SdkFuncRoute()`.
 
 ### 2. `sdkspecz`
-- [ ] `sdkspecz/sdkspecz/sdkfuncs.go`: Validate Hazmat metadata propagation.
-- [ ] `sdkspecz/sdkspecz/sdkfuncs_unit_test.go`: Add assertion verifying `infer-run`, `infer-metadata`, and `dash-query` have `Hazmat == true`.
+- [ ] `sdkspecz/sdkspecz/sdkfuncs.go`: Validate Lowlevel metadata propagation.
+- [ ] `sdkspecz/sdkspecz/sdkfuncs_unit_test.go`: Add assertion verifying `infer-run`, `infer-metadata`, and `dash-query` have `Lowlevel == true`.
 
 ### 3. `sdkgo`
-- [ ] `sdkgo/client/hazmat.go`: Create `HazmatClient` struct with `Infer()`, `Dash()`, `Downloader()`, `Cache()`.
-- [ ] `sdkgo/client/client.go`: Add `func (c *Client) Hazmat() *HazmatClient`; add Hazmat docstrings to `Infer()`, `Dash()`, `Downloader()`, `Cache()`.
-- [ ] `sdkgo/client/client_hazmat_unit_test.go`: Add unit tests verifying `cli.Hazmat().*` getters return non-nil configured instances.
+- [ ] `sdkgo/client/lowlevel.go`: Create `LowlevelClient` struct with `Infer()`, `Dash()`, `Downloader()`, `Cache()`.
+- [ ] `sdkgo/client/client.go`: Add `func (c *Client) Lowlevel() *LowlevelClient`; add Lowlevel docstrings to `Infer()`, `Dash()`, `Downloader()`, `Cache()`.
+- [ ] `sdkgo/client/client_lowlevel_unit_test.go`: Add unit tests verifying `cli.Lowlevel().*` getters return non-nil configured instances.
 - [ ] `sdkgo/CLIENT_TREE.md`: Update feature tree.
-- [ ] `sdkgo/README.md`: Document Hazmat namespace and stability policy.
+- [ ] `sdkgo/README.md`: Document Lowlevel namespace and stability policy.
 
 ### 4. `sdkpy`
-- [ ] `sdkpy/src/i6sdkpy/hazmat.py`: Create `Hazmat` class wrapping `_infer()`, `_dash()`, `_downloader()`, `_fs()`, `cache()`.
-- [ ] `sdkpy/src/i6sdkpy/services.py`: Expose `@property def hazmat(self) -> Hazmat`.
-- [ ] `sdkpy/src/i6sdkpy/__init__.py`: Export `Hazmat` type.
-- [ ] `sdkpy/tests/test_hazmat.py`: Unit test verifying `client.hazmat.*` capabilities.
+- [ ] `sdkpy/src/i6sdkpy/lowlevel.py`: Create `Lowlevel` class wrapping `_infer()`, `_dash()`, `_downloader()`, `_fs()`, `cache()`.
+- [ ] `sdkpy/src/i6sdkpy/services.py`: Expose `@property def lowlevel(self) -> Lowlevel`.
+- [ ] `sdkpy/src/i6sdkpy/__init__.py`: Export `Lowlevel` type.
+- [ ] `sdkpy/tests/test_lowlevel.py`: Unit test verifying `client.lowlevel.*` capabilities.
 - [ ] `sdkpy/CLIENT_TREE.md`: Update feature tree.
 
 ### 5. `sdkweb`
-- [ ] `sdkweb/src/main/hazmat/hazmat.js`: Create `Hazmat` class wrapping `_infer()`, `_dash()`, `_downloader()`, `_fs()`, `cache()`.
-- [ ] `sdkweb/src/main/services/services.js`: Add `hazmat()` method.
-- [ ] `sdkweb/src/test/hazmat-test.js`: Add test verifying `services.hazmat().*`.
+- [ ] `sdkweb/src/main/lowlevel/lowlevel.js`: Create `Lowlevel` class wrapping `_infer()`, `_dash()`, `_downloader()`, `_fs()`, `cache()`.
+- [ ] `sdkweb/src/main/services/services.js`: Add `lowlevel()` method.
+- [ ] `sdkweb/src/test/lowlevel-test.js`: Add test verifying `services.lowlevel().*`.
 
 ### 6. `i6cli`
-- [ ] `i6cli/internal/cmd/cmdinfer/cmdinfer.go`: Add `[HAZMAT]` banner in help descriptions.
-- [ ] `i6cli/internal/cmd/cmddash/cmddash.go`: Add `[HAZMAT]` banner in help descriptions.
-- [ ] `i6cli/internal/cmd/cmdcache/cmdcache.go`: Add `[HAZMAT]` banner in help descriptions.
+- [ ] `i6cli/internal/cmd/cmdinfer/cmdinfer.go`: Add `[LOWLEVEL]` banner in help descriptions.
+- [ ] `i6cli/internal/cmd/cmddash/cmddash.go`: Add `[LOWLEVEL]` banner in help descriptions.
+- [ ] `i6cli/internal/cmd/cmdcache/cmdcache.go`: Add `[LOWLEVEL]` banner in help descriptions.
 - [ ] `i6cli/CLIENT_TREE.md`: Update feature tree.
 
 ### 7. `forgez` & `sdkdocs`
-- [ ] `forgez/forgesdk/model.go`: Add `Hazmat bool` to `EngineGroupModel` and `SdkFunc`.
-- [ ] `forgez/forgesdk/forgesdk.go`: Set `Hazmat = true` on Infer, Dash, Downloader, Cache engine models.
-- [ ] `forgez/forgesdk/verify.go`: Add verification checks for `Hazmat` across Go, Python, and Web.
-- [ ] `forgez/forgedoc/forgedocfunc/forgedocfunc.go`: Render Hazmat badge and warning callout.
-- [ ] `forgez/forgedoc/forgedocnav/forgedocnav.go`: Add Hazmat styling hooks in sidebar and index.
-- [ ] `sdkdocs/stzfiles/docs.css`: Add CSS classes for `.badge-hazmat` and `.callout-hazmat`.
+- [ ] `forgez/forgesdk/model.go`: Add `Lowlevel bool` to `EngineGroupModel` and `SdkFunc`.
+- [ ] `forgez/forgesdk/forgesdk.go`: Set `Lowlevel = true` on Infer, Dash, Downloader, Cache engine models.
+- [ ] `forgez/forgesdk/verify.go`: Add verification checks for `Lowlevel` across Go, Python, and Web.
+- [ ] `forgez/forgedoc/forgedocfunc/forgedocfunc.go`: Render Lowlevel badge and warning callout.
+- [ ] `forgez/forgedoc/forgedocnav/forgedocnav.go`: Add Lowlevel styling hooks in sidebar and index.
+- [ ] `sdkdocs/stzfiles/docs.css`: Add CSS classes for `.badge-lowlevel` and `.callout-lowlevel`.
