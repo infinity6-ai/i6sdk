@@ -79,7 +79,7 @@ class TestInfer(unittest.TestCase):
             client._infer().run({**base, "params": None})
 
         with self.assertRaises(I6ValidationError):
-            client._infer().run({**base, "limit": 0})
+            client._infer().run({**base, "max_results": 0})
 
     def test_select_results_validation_errors(self) -> None:
         client = Sdk(SdkConfig())

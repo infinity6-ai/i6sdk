@@ -25,8 +25,8 @@ type QueryOptions struct {
 	Params any `json:"params,omitempty"`
 	// EventTable specifies an optional dedicated lake table for telemetry ingestion.
 	EventTable laketbnamez.TableName `json:"event_table,omitempty"`
-	// Limit specifies the maximum number of recommendation candidates.
-	Limit int `json:"limit,omitempty"`
+	// MaxResults specifies the maximum number of recommendation candidates.
+	MaxResults int `json:"max_results,omitempty"`
 }
 
 // Run executes the 3-step inference pipeline:
@@ -49,18 +49,18 @@ func (c *Client) Run(ctx context.Context, opts QueryOptions) (map[string]any, er
 
 	createdAt := time.Now().UTC().Format(time.RFC3339Nano)
 
-	limit := opts.Limit
-	if limit <= 0 {
+	maxResults := opts.MaxResults
+	if maxResults <= 0 {
 		if m, ok := opts.Params.(map[string]any); ok {
-			if l, ok := m["limit"].(float64); ok && l > 0 {
-				limit = int(l)
-			} else if l, ok := m["limit"].(int); ok && l > 0 {
-				limit = l
+			if l, ok := m["max_results"].(float64); ok && l > 0 {
+				maxResults = int(l)
+			} else if l, ok := m["max_results"].(int); ok && l > 0 {
+				maxResults = l
 			}
 		}
 	}
-	if limit <= 0 {
-		limit = 20
+	if maxResults <= 0 {
+		maxResults = 20
 	}
 
 	db, err := c.dbProvider.OpenDB(ctx, opts.Dataset, opts.ModelName, opts.Partitions)
@@ -121,7 +121,7 @@ func (c *Client) Run(ctx context.Context, opts QueryOptions) (map[string]any, er
 
 	// 3. Run Step 3: Output query
 	queryOutput := fmt.Sprintf("%s-output", opts.ModelName)
-	rawResult, err := sqliteExec(ctx, db, queryOutput, rawOutputs, limit)
+	rawResult, err := sqliteExec(ctx, db, queryOutput, rawOutputs, maxResults)
 	if err != nil {
 		return nil, fmt.Errorf("infer: output query %q failed: %w", queryOutput, err)
 	}

@@ -184,12 +184,12 @@ func (c *Client) Execute(ctx context.Context, fn inferfuncz.InferFunc, opts ...E
 	}
 
 	// 4. Stage 3: Candidate Hydration query ({modelId}-output)
-	limit := execOpts.Limit
-	if limit <= 0 {
-		limit = infernav.GetLimitFromParams(paramsSchema, 10)
+	maxResults := execOpts.MaxResults
+	if maxResults <= 0 {
+		maxResults = infernav.GetMaxResultsFromParams(paramsSchema, 20)
 	}
 
-	candidatesJSON, err := sqliteExec(ctx, db, spec.ModelId+"-output", modelOutputs, limit)
+	candidatesJSON, err := sqliteExec(ctx, db, spec.ModelId+"-output", modelOutputs, maxResults)
 	if err != nil {
 		execErr := fmt.Errorf("infer: output query failed: %w", err)
 		emitTelemetry(execErr)

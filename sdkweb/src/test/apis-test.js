@@ -136,7 +136,7 @@
                 partitions: { store_id: "", version: "" },
                 params: {
                     display_id: "",
-                    limit: 0,
+                    max_results: 0,
                     session_id: "",
                     skus: [{ sku_id: "" }],
                     user_id: ""
@@ -199,7 +199,7 @@
                 partitions: { store_id: "", version: "" },
                 params: {
                     display_id: "",
-                    limit: 0,
+                    max_results: 0,
                     session_id: "",
                     skus: [{ sku_id: "" }],
                     user_id: ""

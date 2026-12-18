@@ -20,10 +20,10 @@ type mockSku struct {
 }
 
 type mockParams struct {
-	SessionId string     `json:"session_id,omitempty"`
-	UserId    string     `json:"user_id,omitempty"`
-	Skus      []*mockSku `json:"skus,omitempty"`
-	Limit     int        `json:"limit,omitempty"`
+	SessionId  string     `json:"session_id,omitempty"`
+	UserId     string     `json:"user_id,omitempty"`
+	Skus       []*mockSku `json:"skus,omitempty"`
+	MaxResults int        `json:"max_results,omitempty"`
 }
 
 type mockReqInput struct {
@@ -93,10 +93,10 @@ func (m *mockInferFunc) InferDataRefs() *inferfuncz.InferDataRefs {
 		paramsSchema = &schemaz.Schema{
 			Object: func(read bool) map[string]*schemaz.Schema {
 				return map[string]*schemaz.Schema{
-					"dataset":    {Field: func() any { return &m.input.Dataset }},
-					"session_id": {Field: func() any { return &m.input.Params.SessionId }},
-					"user_id":    {Field: func() any { return &m.input.Params.UserId }},
-					"limit":      {Field: func() any { return &m.input.Params.Limit }},
+					"dataset":     {Field: func() any { return &m.input.Dataset }},
+					"session_id":  {Field: func() any { return &m.input.Params.SessionId }},
+					"user_id":     {Field: func() any { return &m.input.Params.UserId }},
+					"max_results": {Field: func() any { return &m.input.Params.MaxResults }},
 					"skus": {
 						Array: schemaz.NewArray(schemaz.ArrayOptions[[]*mockSku, *mockSku]{
 							Slice:      func() *[]*mockSku { return &m.input.Params.Skus },
@@ -257,7 +257,7 @@ func TestUnitInferClientExecute(t *testing.T) {
 				SessionId: "sess_123",
 				UserId:    "usr_456",
 				Skus:      []*mockSku{{SkuId: "target_sku_100"}},
-				Limit:     10,
+				MaxResults: 10,
 			},
 		},
 		partitions: &mockReqPartitions{
@@ -350,8 +350,8 @@ func TestUnitInferClientExecute(t *testing.T) {
 			input: &mockReqInput{
 				Dataset: lakedsz.MustParse("fashion-store"),
 				Params: &mockParams{
-					Skus:  []*mockSku{{SkuId: "target_sku_100"}},
-					Limit: 5,
+					Skus:       []*mockSku{{SkuId: "target_sku_100"}},
+					MaxResults: 5,
 				},
 			},
 			partitions: &mockReqPartitions{

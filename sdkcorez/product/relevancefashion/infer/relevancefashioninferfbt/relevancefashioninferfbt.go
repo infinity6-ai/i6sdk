@@ -35,7 +35,7 @@ type Params struct {
 	// Target SKUs to find matches for.
 	Skus []*Sku `json:"skus"`
 	// Optional maximum number of candidates.
-	Limit int `json:"limit,omitempty"`
+	MaxResults int `json:"max_results,omitempty"`
 }
 
 type Req struct {
