@@ -73,16 +73,19 @@ func SearchIndex(opts Options) []SearchEntry {
 	}
 
 	for _, engine := range opts.Engines {
-		if !engine.Lowlevel {
-			continue
+		kind := "Service"
+		urlFn := forgedocnav.ServiceHref
+		if engine.Lowlevel {
+			kind = "Lowlevel"
+			urlFn = forgedocnav.EngineHref
 		}
 		for _, m := range engine.Methods {
 			methodId := strings.ToLower(m.Name)
 			pageId := engine.Name + "-" + methodId
-			pageUrl := forgedocnav.EngineHref(engine.Name, methodId)
+			pageUrl := urlFn(engine.Name, methodId)
 			entries = append(entries, SearchEntry{
 				Title:   pageId,
-				Kind:    "Lowlevel",
+				Kind:    kind,
 				Url:     pageUrl,
 				Context: engine.Name,
 				Text:    m.Doc,

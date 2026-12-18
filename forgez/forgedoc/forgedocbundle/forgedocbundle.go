@@ -432,6 +432,25 @@ func BuildNav(opts Options) forgedocnav.Nav {
 			Lowlevel: isLowlevel,
 		})
 	}
+	for _, engine := range opts.Engines {
+		if engine.Lowlevel {
+			continue
+		}
+		for _, m := range engine.Methods {
+			methodId := strings.ToLower(m.Name)
+			pageId := engine.Name + "-" + methodId
+			summary := m.Doc
+			if summary == "" {
+				summary = fmt.Sprintf("Execute %s.%s service method", engine.Name, m.Name)
+			}
+			nav.Add("Services", engine.Name, forgedocnav.Item{
+				Id:       pageId,
+				Href:     forgedocnav.ServiceHref(engine.Name, methodId),
+				Summary:  summary,
+				Lowlevel: false,
+			})
+		}
+	}
 	for _, api := range opts.Apis {
 		grp := apiGroup(api)
 		isLowlevel := grp == "lowlevel" || strings.HasPrefix(api.Spec.Id, "lowlevel-")
@@ -496,6 +515,23 @@ func WriteFiles(ctx context.Context, opts Options) (map[string]string, []string,
 		}
 		relPath := filepath.Join("docfuncs", grp, fn.Spec.Id+".html")
 		files[relPath] = htmlContent
+	}
+
+	for _, engine := range opts.Engines {
+		if engine.Lowlevel {
+			continue
+		}
+		for _, m := range engine.Methods {
+			methodId := strings.ToLower(m.Name)
+			pageId := engine.Name + "-" + methodId
+			sidebar := nav.RenderSidebar(forgedocnav.ServiceHref(engine.Name, methodId), "../../")
+			htmlContent, err := renderServicePage(ctx, funcTpl, engine, m, sidebar)
+			if err != nil {
+				return nil, nil, fmt.Errorf("failed to render service doc for %s: %w", pageId, err)
+			}
+			relPath := filepath.Join("docservices", engine.Name, methodId+".html")
+			files[relPath] = htmlContent
+		}
 	}
 
 	for _, engine := range opts.Engines {
@@ -677,6 +713,104 @@ func renderEnginePage(ctx context.Context, templateStr string, engine forgesdk.E
 				return fmt.Sprintf("%s.%s", engine.Name, m.Name), true, nil
 			case "badge":
 				return ` <span class="badge badge-lowlevel">LOWLEVEL</span>`, true, nil
+			case "summary":
+				return html.EscapeString(m.Doc), true, nil
+			case "content":
+				return content.String(), true, nil
+			default:
+				return "", false, nil
+			}
+		},
+	})
+}
+
+func renderServicePage(ctx context.Context, templateStr string, engine forgesdk.EngineGroupModel, m forgesdk.EngineMethodModel, sidebar string) (string, error) {
+	methodId := strings.ToLower(m.Name)
+	canonical := forgedocnav.CanonicalUrl(forgedocnav.ServiceHref(engine.Name, methodId))
+	title := fmt.Sprintf("%s.%s · Platform Service · %s", engine.Name, m.Name, forgedocnav.SiteName)
+	callPath := fmt.Sprintf("client.%s.%s()", engine.Name, m.Name)
+	if engine.Name == "auth" {
+		callPath = fmt.Sprintf("cli.Auth().%s()", m.Name)
+	} else if engine.Name == "tokens" {
+		callPath = fmt.Sprintf("cli.Tokens().%s()", m.Name)
+	} else if engine.Name == "ingest" {
+		callPath = fmt.Sprintf("cli.Ingest().%s()", m.Name)
+	}
+
+	var content strings.Builder
+	content.WriteString("<article class=\"func-doc\">\n")
+
+	// Overview
+	content.WriteString("  <section id=\"overview\">\n    <h2>Overview</h2>\n")
+	content.WriteString(fmt.Sprintf("    <p>%s</p>\n", html.EscapeString(m.Doc)))
+	content.WriteString("  </section>\n")
+
+	// Parameters Table (if Options exist)
+	if m.Options != nil && len(m.Options.Fields) > 0 {
+		content.WriteString(fmt.Sprintf("  <section id=\"parameters\">\n    <h2>Parameters (<code>%s</code>)</h2>\n", html.EscapeString(m.Options.Name)))
+		var rows []forgedocfields.Row
+		for _, f := range m.Options.Fields {
+			path := f.JsonName
+			if !f.Required {
+				path += " (optional)"
+			}
+			rows = append(rows, forgedocfields.Row{
+				Path:    path,
+				Type:    f.Type,
+				Summary: f.Doc,
+			})
+		}
+		content.WriteString(forgedocfields.RenderTable(rows))
+		content.WriteString("  </section>\n")
+	}
+
+	// Code Sample Section
+	var jsSnippet, pySnippet strings.Builder
+	switch engine.Name {
+	case "auth":
+		jsSnippet.WriteString(fmt.Sprintf("await sdk.auth().%s(...);\n", m.CamelName))
+		pySnippet.WriteString(fmt.Sprintf("client.auth.%s(...)\n", m.CamelName))
+	case "tokens":
+		jsSnippet.WriteString(fmt.Sprintf("const token = await sdk.tokens().%s(...);\nconsole.log(token);", m.CamelName))
+		pySnippet.WriteString(fmt.Sprintf("token = client.tokens.%s(...)\nprint(token)", m.CamelName))
+	case "ingest":
+		jsSnippet.WriteString(fmt.Sprintf("await sdk.ingest().%s(options);\n", m.CamelName))
+		pySnippet.WriteString(fmt.Sprintf("client.ingest.%s(**options)\n", m.CamelName))
+	default:
+		jsSnippet.WriteString(fmt.Sprintf("await sdk.%s().%s();\n", engine.Name, m.CamelName))
+		pySnippet.WriteString(fmt.Sprintf("client.%s.%s()\n", engine.Name, m.CamelName))
+	}
+
+	content.WriteString(forgedocsnippet.RenderSection("code-sample", "Code Sample", forgedocsnippet.Snippets{
+		Js: jsSnippet.String(),
+		Py: pySnippet.String(),
+	}))
+	content.WriteString("</article>\n")
+
+	return trokerz.Troke(templateStr, trokerz.Options{
+		Ctx:   ctx,
+		Begin: "{{",
+		End:   "}}",
+		Get: func(k string) (string, bool, error) {
+			switch strings.TrimSpace(k) {
+			case "title":
+				return html.EscapeString(title), true, nil
+			case "meta_description":
+				return html.EscapeString(m.Doc), true, nil
+			case "canonical":
+				return html.EscapeString(canonical), true, nil
+			case "root":
+				return "../../", true, nil
+			case "sidebar":
+				return sidebar, true, nil
+			case "id":
+				return callPath, true, nil
+			case "group":
+				return engine.Name, true, nil
+			case "name":
+				return fmt.Sprintf("%s.%s", engine.Name, m.Name), true, nil
+			case "badge":
+				return "", true, nil
 			case "summary":
 				return html.EscapeString(m.Doc), true, nil
 			case "content":

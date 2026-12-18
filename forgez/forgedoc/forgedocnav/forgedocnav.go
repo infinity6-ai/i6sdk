@@ -159,6 +159,11 @@ func FuncHref(group, id string) string {
 	return fmt.Sprintf("docfuncs/%s/%s.html", group, id)
 }
 
+// ServiceHref is the served path of a platform service method page relative to the docs root.
+func ServiceHref(group, id string) string {
+	return fmt.Sprintf("docservices/%s/%s.html", group, id)
+}
+
 // EngineHref is the served path of a low-level engine method page relative to the docs root.
 func EngineHref(group, id string) string {
 	return fmt.Sprintf("doclowlevel/%s/%s.html", group, id)

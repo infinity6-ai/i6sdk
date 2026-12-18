@@ -128,6 +128,18 @@ func TestUnitSdkModelParser(t *testing.T) {
 		require.True(t, tokensMethodNames["GetValidDatasetAccessToken"])
 		require.True(t, tokensMethodNames["ImportToken"])
 
+		// Auth
+		authEngine, hasAuth := engines["auth"]
+		require.True(t, hasAuth)
+		require.False(t, authEngine.Private, "auth service must be public")
+		require.False(t, authEngine.Lowlevel, "auth service must not be lowlevel")
+		authMethodNames := make(map[string]bool)
+		for _, m := range authEngine.Methods {
+			authMethodNames[m.Name] = true
+		}
+		require.True(t, authMethodNames["SignIn"])
+		require.True(t, authMethodNames["SignOut"])
+
 		// 5. Downloader
 		dlEngine, hasDl := engines["downloader"]
 		require.True(t, hasDl)
