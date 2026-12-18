@@ -37,7 +37,6 @@ class InferQueryOptions(TypedDict, total=False):
     partitions: Optional[Dict[str, str]]
     params: Optional[Dict[str, Any]]
     event_table: Optional[str]
-    max_results: Optional[int]
     sqlite_url: Optional[str]
     service_options: Optional[Union[ServiceOptions, Dict[str, Any]]]
 
@@ -152,14 +151,6 @@ class Infer:
         service_options = opts.get("service_options")
         params = opts.get("params")
 
-        max_results = opts.get("max_results")
-        if max_results is None and isinstance(params, dict):
-            max_results = params.get("max_results")
-        if max_results is None:
-            max_results = 20
-        if not isinstance(max_results, int) or max_results <= 0:
-            raise I6ValidationError("infer: max_results must be a positive integer")
-
         start_time = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         rec_id = str(uuid.uuid4())
 
@@ -201,8 +192,8 @@ class Infer:
                 raw_outputs = data.get("outputs", "{}")
                 model_outputs = json.loads(raw_outputs) if isinstance(raw_outputs, str) else raw_outputs
 
-                # 4. Run output query to format final ranked recommendations
-                result = conn.named_json_query(name=query_output, params=[model_outputs, max_results])
+                # 4. Run output query to format final ranked recommendations (?1: params, ?2: model_outputs)
+                result = conn.named_json_query(name=query_output, params=[params, model_outputs])
         except Exception as exc:
             if event_table and event_table != "none":
                 finished_at = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")

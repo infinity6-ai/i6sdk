@@ -83,7 +83,10 @@ res, err := cli.Infer().Run(ctx, infer.QueryOptions{
 		"store_id": "1",
 		"version":  "v1",
 	},
-	MaxResults: 20,
+	Params: map[string]any{
+		"skus":        []map[string]string{{"sku_id": "sku-100"}},
+		"max_results": 20,
+	},
 })
 if err != nil {
 	log.Fatalf("inference failed: %v", err)

@@ -211,7 +211,7 @@ func setupTestDB(t *testing.T) *sql.DB {
 
 	_, err = db.Exec(`INSERT INTO namedqueries (name, query) VALUES 
 		('relevance-fashion-fbt-input', 'SELECT json_object("inputs", json(?1)) AS ret'),
-		('relevance-fashion-fbt-output', 'SELECT json_object("candidates", json_array(json_object("sku_id", "cand_1", "score", 0.95), json_object("sku_id", "cand_2", "score", 0.85))) AS ret WHERE ?1 IS NOT NULL AND ?2 > 0')
+		('relevance-fashion-fbt-output', 'SELECT json_object("candidates", json_array(json_object("sku_id", "cand_1", "score", 0.95), json_object("sku_id", "cand_2", "score", 0.85))) AS ret WHERE ?1 IS NOT NULL AND ?2 IS NOT NULL')
 	`)
 	require.NoError(t, err)
 	return db

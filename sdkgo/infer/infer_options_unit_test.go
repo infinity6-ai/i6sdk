@@ -73,11 +73,9 @@ func TestUnitInferExecuteOptions(t *testing.T) {
 		}
 		mockSink := infer.EventSinkFunc{}
 
-		infer.WithMaxResults(42)(&opts)
 		infer.WithCallback(customCb)(&opts)
 		infer.WithEventSink(mockSink)(&opts)
 
-		require.Equal(t, 42, opts.MaxResults)
 		require.NotNil(t, opts.Callback)
 		require.NotNil(t, opts.EventSink)
 	})

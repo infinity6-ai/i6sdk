@@ -70,20 +70,12 @@ type Options struct {
 
 // ExecuteOptions configures per-call inference execution settings.
 type ExecuteOptions struct {
-	MaxResults int
-	Callback   InferCallback
-	EventSink  EventSink
+	Callback  InferCallback
+	EventSink EventSink
 }
 
 // ExecuteOption configures an ExecuteOptions struct.
 type ExecuteOption func(*ExecuteOptions)
-
-// WithMaxResults overrides the maximum number of recommendation candidates to return.
-func WithMaxResults(maxResults int) ExecuteOption {
-	return func(o *ExecuteOptions) {
-		o.MaxResults = maxResults
-	}
-}
 
 // WithCallback attaches a custom post-processing callback to filter inventory and enrich items.
 func WithCallback(cb InferCallback) ExecuteOption {

@@ -78,9 +78,6 @@ class TestInfer(unittest.TestCase):
         with self.assertRaises(I6ValidationError):
             client._infer().run({**base, "params": None})
 
-        with self.assertRaises(I6ValidationError):
-            client._infer().run({**base, "max_results": 0})
-
     def test_select_results_validation_errors(self) -> None:
         client = Sdk(SdkConfig())
         self.assertFalse(hasattr(client._infer(), "selectResults"))
@@ -282,7 +279,7 @@ class TestInfer(unittest.TestCase):
                 "INSERT INTO namedqueries (name, query) VALUES ('relevance-fashion-fbt-input', 'SELECT json_object(\"inputs\", ?1) as ret')"
             )
             cur.execute(
-                "INSERT INTO namedqueries (name, query) VALUES ('relevance-fashion-fbt-output', 'SELECT json_object(\"results\", json_array(json_object(\"sku_id\", \"sku-100\", \"rating\", 0.95))) as ret WHERE ?1 IS NOT NULL AND ?2 > 0')"
+                "INSERT INTO namedqueries (name, query) VALUES ('relevance-fashion-fbt-output', 'SELECT json_object(\"results\", json_array(json_object(\"sku_id\", \"sku-100\", \"rating\", 0.95))) as ret WHERE ?1 IS NOT NULL AND ?2 IS NOT NULL')"
             )
             conn.commit()
             conn.close()

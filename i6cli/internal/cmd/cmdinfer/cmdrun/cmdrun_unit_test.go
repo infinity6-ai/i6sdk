@@ -39,7 +39,7 @@ func createTestModelSqliteDb(t *testing.T, dir string) string {
 					json_object("sku_id", "sku-rec-1", "rating", 0.95),
 					json_object("sku_id", "sku-rec-2", "rating", 0.85)
 				)
-			) AS ret WHERE ?1 IS NOT NULL AND ?2 > 0'
+			) AS ret WHERE ?1 IS NOT NULL AND ?2 IS NOT NULL'
 		)
 	`)
 	require.NoError(t, err)
