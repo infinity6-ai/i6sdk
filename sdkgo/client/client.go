@@ -262,9 +262,11 @@ func New(ctx context.Context, opts ...Option) (*Client, error) {
 	if optState.ingestClient != nil {
 		c.ingest = optState.ingestClient
 	} else {
+		ingestHttpOpts := optState.httpOptions
+		ingestHttpOpts.BaseUrl = nil
 		c.ingest = ingest.New(ctx, ingest.Options{
 			Apis:   c.apis,
-			Client: c.decsuiteClient,
+			Client: httpzclient.New(ctx, ingestHttpOpts),
 		})
 	}
 

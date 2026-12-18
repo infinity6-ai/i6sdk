@@ -283,4 +283,66 @@ func TestUnitCmdUpload(t *testing.T) {
 			_ = cmd.ExecuteContext(ctx)
 		})
 	})
+
+	t.Run("Uploads to distinct external storage server without base URL mismatch or leaking Authorization header", func(t *testing.T) {
+		var externalPutAuth string
+		var externalPutCount int32
+		storageSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.Method == http.MethodPut {
+				atomic.AddInt32(&externalPutCount, 1)
+				externalPutAuth = r.Header.Get("Authorization")
+				w.WriteHeader(http.StatusOK)
+				return
+			}
+			http.NotFound(w, r)
+		}))
+		defer storageSrv.Close()
+
+		decSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.Method == "POST" && r.URL.Path == "/api/ingest/dataset/ds-upload-test/get-url" {
+				w.Header().Set("Content-Type", "application/json")
+				resp := &ingestzapigeturl.RespPayload{
+					IngestId: "ing_external_456",
+					Uploads: []string{
+						storageSrv.URL + "/upload/part-0.json.gz",
+					},
+				}
+				_ = json.NewEncoder(w).Encode(resp)
+				return
+			}
+			http.NotFound(w, r)
+		}))
+		defer decSrv.Close()
+
+		tmpDir := t.TempDir()
+		f := filepath.Join(tmpDir, "data.json")
+		require.NoError(t, os.WriteFile(f, []byte(`{"a": 1}`), 0644))
+
+		ctx := cliconfig.WithConfigDir(t.Context(), tmpDir)
+		profile := "upload-external"
+		require.NoError(t, cliconfig.SaveConfig(profile, &cliconfig.Config{
+			UserzUrl:       decSrv.URL,
+			DecsuiteUrl:    decSrv.URL,
+			DefaultDataset: "ds-upload-test",
+		}, ctx))
+
+		cmd := cmdupload.New(ctx)
+		cmd.PersistentFlags().String("profile", profile, "Profile")
+		cmd.PersistentFlags().String("format", "", "Format")
+
+		outBuf := new(bytes.Buffer)
+		cmd.SetOut(outBuf)
+		cmd.SetArgs([]string{
+			"--table", "relevance-fashion-catalog",
+			"--profile", profile,
+			"--data-format", "jsonl",
+			f,
+		})
+
+		err := cmd.ExecuteContext(ctx)
+		require.NoError(t, err)
+		require.Equal(t, int32(1), atomic.LoadInt32(&externalPutCount))
+		require.Empty(t, externalPutAuth, "upload PUT must not contain Authorization header")
+		require.Contains(t, outBuf.String(), "ing_external_456")
+	})
 }
