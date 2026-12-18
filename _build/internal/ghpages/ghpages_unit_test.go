@@ -200,11 +200,11 @@ func TestUnitGhPagesPublish(t *testing.T) {
 		require.NoError(t, err)
 		require.Equal(t, "<html>SdkDocs Content</html>", string(docsContent))
 
-		// Verify root /sdkdocs was staged with latest documentation
+		// Verify root /sdkdocs was staged with backwards-compatible redirect
 		require.FileExists(t, filepath.Join(inspectDir, "sdkdocs", "index.html"))
 		rootDocsContent, err := os.ReadFile(filepath.Join(inspectDir, "sdkdocs", "index.html"))
 		require.NoError(t, err)
-		require.Equal(t, "<html>SdkDocs Content</html>", string(rootDocsContent))
+		require.Contains(t, string(rootDocsContent), `url=/release/sdkdocs/latest/`)
 
 		// Verify single 0-parent commit
 		countOut, err := exec.Command("git", "-C", inspectDir, "rev-list", "--count", "HEAD").Output()
