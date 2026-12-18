@@ -121,7 +121,10 @@
         QUnit.test("search filters the sidebar", async function (assert) {
             const win = await load(API_PAGE_2);
             const sidebar = win.document.getElementById("sidebar");
-            const link = (href) => sidebar.querySelector(`a.nav-sublink[href="${href}"]`);
+            const link = (href) => {
+                const suffix = href.replace(/^\/sdkdocs\//, "");
+                return sidebar.querySelector(`a.nav-sublink[href$="${suffix}"]`);
+            };
             type(win, "sample-fraction");
             assert.true(visible(win, link(API_PAGE)), "the matching link is shown and its group opened");
             assert.equal(link(API_PAGE_2).style.display, "none", "other links are hidden");
@@ -134,7 +137,7 @@
             const win = await load(API_PAGE);
             const sidebar = win.document.getElementById("sidebar");
             const active = sidebar.querySelector("a.nav-sublink.active");
-            assert.equal(active.getAttribute("href"), API_PAGE, "current page is active");
+            assert.ok(active.getAttribute("href").endsWith("docapis/dummy/sample-fraction.html"), "current page is active");
             assert.true(active.closest("details").open, "its group is open");
             assert.equal(active.querySelector(".badge").textContent, "POST", "method badge");
             assert.ok(sidebar.querySelector(".nav-group-btn svg.icon"), "group icon");

@@ -12,7 +12,7 @@ import (
 )
 
 // PublicDocsBaseUrl is the live production CDN base URL for sdkdocs.
-const PublicDocsBaseUrl = "https://sdk.lp.infinity6.ai/sdkdocs"
+const PublicDocsBaseUrl = "https://sdk.lp.infinity6.ai/release/sdkdocs/latest"
 
 // PublicDocsEdgeBaseUrl is the edge CDN base URL for sdkdocs.
 const PublicDocsEdgeBaseUrl = "https://sdk.lp.infinity6.ai/release/sdkdocs/edge"

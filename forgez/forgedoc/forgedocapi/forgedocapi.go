@@ -231,6 +231,8 @@ func RenderPage(ctx context.Context, templateStr string, api *apispecz.Api, grou
 				return html.EscapeString(summary), true, nil
 			case "canonical":
 				return html.EscapeString(canonical), true, nil
+			case "root":
+				return "../../", true, nil
 			case "sidebar":
 				return sidebar, true, nil
 			case "id":

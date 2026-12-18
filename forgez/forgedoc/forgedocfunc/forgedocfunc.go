@@ -236,6 +236,8 @@ func RenderPage(ctx context.Context, templateStr string, fn *forgesdkfunc.SdkFun
 				return html.EscapeString(summary), true, nil
 			case "canonical":
 				return html.EscapeString(canonical), true, nil
+			case "root":
+				return "../../", true, nil
 			case "sidebar":
 				return sidebar, true, nil
 			case "id":

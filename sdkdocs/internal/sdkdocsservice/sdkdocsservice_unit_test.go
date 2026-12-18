@@ -129,7 +129,7 @@ func TestUnitSdkDocsServiceGeneratedDocs(t *testing.T) {
 	})
 
 	t.Run("Index links the stylesheet and lists pages", func(t *testing.T) {
-		check(t, testScenario{path: "/sdkdocs/index.html", want: `<link rel="stylesheet" href="/sdkdocs/docs.css">`})
+		check(t, testScenario{path: "/sdkdocs/index.html", want: `<link rel="stylesheet" href="docs.css">`})
 		check(t, testScenario{path: "/sdkdocs/index.html", want: `<nav id="sidebar" aria-label="Documentation">`})
 		check(t, testScenario{path: "/sdkdocs/search.json", want: `"k":"API"`})
 		check(t, testScenario{path: "/sdkdocs/search.js", want: "search.json"})
