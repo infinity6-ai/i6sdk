@@ -23,13 +23,18 @@ i6
 │            ├── fashion-dash-impacted-metrics-by-sku
 │            └── fashion-dash-list-showcase-categories
 │
-├─── 2. RUNTIME ENGINES (Cross-Group Catalogs & Execution)
+├─── 2. LOWLEVEL TIER (No Backwards Compatibility Guarantee)
 │    │
-│    ├── dash ─────────────────────► Analytics and SQLite dashboard querying
+│    ├── lowlevel ─────────────────► Low-level engines and internal operational tools
+│    │   ├── infer                 ──► Model inference and tensor inspection (list, metadata, run)
+│    │   ├── dash                  ──► Analytical SQLite dashboard querying (list, query)
+│    │   └── cache                 ──► Local SQLite bundle cache and versioned storage (wipe)
+│    │
+│    ├── dash ─────────────────────► [LOWLEVEL] Analytics and SQLite dashboard querying
 │    │   ├── list                  ──► List supported analytical queries across groups
 │    │   └── query                 ──► Execute an analytical query against a SQLite bundle
 │    │
-│    └── infer ────────────────────► Model inference and tensor inspection
+│    └── infer ────────────────────► [LOWLEVEL] Model inference and tensor inspection
 │        ├── list                  ──► List supported ML models across groups
 │        ├── run                   ──► Execute ML model prediction pipeline with local SQLite DB
 │        └── metadata              ──► Inspect ML model metadata and tensor I/O definitions
@@ -91,7 +96,7 @@ i6
 │
 └─── 6. CLI CONFIGURATION & SYSTEM
      │
-     ├── cache ────────────────────► Manage local SDK filesystem cache
+     ├── cache ────────────────────► [LOWLEVEL] Manage local SDK filesystem cache
      │   └── wipe                  ──► Wipe all local cached SQLite bundles and assets
      │
      ├── config ───────────────────► Local profile configuration and defaults

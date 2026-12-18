@@ -576,10 +576,11 @@ Update `verifyGoSdk`, `verifyPythonSdk`, and `verifyWebSdk` to assert that Lowle
 - [x] `sdkweb/src/test/lowlevel-test.js`: Add test verifying `services.lowlevel().*`.
 
 ### 4. Phase 4: CLI (`i6cli`)
-- [ ] `i6cli/internal/cmd/cmdinfer/cmdinfer.go`: Add `[LOWLEVEL]` banner in help descriptions.
-- [ ] `i6cli/internal/cmd/cmddash/cmddash.go`: Add `[LOWLEVEL]` banner in help descriptions.
-- [ ] `i6cli/internal/cmd/cmdcache/cmdcache.go`: Add `[LOWLEVEL]` banner in help descriptions.
-- [ ] `i6cli/CLIENT_TREE.md`: Update feature tree.
+- [x] `i6cli/internal/cmd/cmdinfer/cmdinfer.go`: Add `[LOWLEVEL]` banner in help descriptions.
+- [x] `i6cli/internal/cmd/cmddash/cmddash.go`: Add `[LOWLEVEL]` banner in help descriptions.
+- [x] `i6cli/internal/cmd/cmdcache/cmdcache.go`: Add `[LOWLEVEL]` banner in help descriptions.
+- [x] `i6cli/internal/cmd/cmdlowlevel/cmdlowlevel.go`: Create 'lowlevel' command group.
+- [x] `i6cli/CLIENT_TREE.md`: Update feature tree.
 
 ### 5. Phase 5: Documentation Site (`forgez/forgedoc` & `sdkdocs`)
 - [ ] `forgez/forgedoc/forgedocfunc/forgedocfunc.go`: Render Lowlevel badge and warning callout.

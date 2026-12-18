@@ -15,6 +15,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmddataset"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdinfer"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdingest"
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdlowlevel"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdpipe"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdproduct"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdtokens"
@@ -94,6 +95,9 @@ func Prepare(ctx context.Context) *cobra.Command {
 
 	// Model inference and tensor metadata command group
 	rootCmd.AddCommand(cmdinfer.New(ctx))
+
+	// Lowlevel command group (infer, dash, cache)
+	rootCmd.AddCommand(cmdlowlevel.New(ctx))
 
 	// Product domain workflows and pipelines
 	rootCmd.AddCommand(cmdproduct.New(ctx))

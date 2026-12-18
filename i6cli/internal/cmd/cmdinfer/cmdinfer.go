@@ -9,12 +9,15 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// New constructs the top-level 'infer' command.
+// New constructs the 'infer' command.
 func New(ctx context.Context) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "infer",
-		Short: "Execute model inference and inspect tensor metadata",
-		Long:  `Run interactive machine learning recommendation scoring pipelines and inspect tensor metadata.`,
+		Short: "[LOWLEVEL] Execute model inference and inspect tensor metadata (No backwards compatibility guarantee)",
+		Long: `[LOWLEVEL] Run machine learning recommendation scoring pipelines and inspect tensor metadata.
+
+DISCLAIMER: This is a low-level engine command with no backwards compatibility guarantee.
+Contracts and local bundle layouts may change across minor or patch releases without notice.`,
 	}
 
 	cmd.AddCommand(cmdlist.New(ctx))
