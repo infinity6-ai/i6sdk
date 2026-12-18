@@ -39,11 +39,17 @@ In the Infinity6 SDK, a **Lowlevel** call or engine is defined as:
 │ 2. Local Asset & Cache Management:                                                     │
 │    • downloader: Versioned asset streaming, atomic swaps, ETags, beforeRelease hooks   │
 │    • cache: Local filesystem cache root inspection, bundle path resolution, wipe       │
-│                                                                                        │
-│ 3. Dynamic Untyped SdkFuncs:                                                           │
-│    • infer-run (inferzrun.Func)                                                        │
-│    • infer-metadata (inferzmetadata.Func)                                              │
-│    • dash-query (dashzquery.Func)                                                      │
+└────────────────────────────────────────────────────────────────────────────────────────┘
+                                           │
+                                           ▼
+┌────────────────────────────────────────────────────────────────────────────────────────┐
+│ STEP 1 CLEANUP: PRUNED LEGACY & DEPRECATED ARTIFACTS                                  │
+├────────────────────────────────────────────────────────────────────────────────────────┤
+│ • sdkcorez/dashz/dashzquery (dash-query): Deleted (superseded by dash.Client.Run)      │
+│ • sdkcorez/inferz/inferzrun (infer-run): Deleted (superseded by infer.Client.Run)      │
+│ • sdkcorez/inferz/inferzmetadata (infer-metadata): Deleted (superseded by apis.Tf)    │
+│ • forgez generator special-case hacks for dash-query/infer-run: Deleted                │
+│ • i6cli/bla: Deleted (stale scratch file)                                              │
 └────────────────────────────────────────────────────────────────────────────────────────┘
                                            │
                                            ▼
@@ -69,8 +75,14 @@ In the Infinity6 SDK, a **Lowlevel** call or engine is defined as:
 - **Pre-Release Execution Hooks:** The `beforeRelease` hook runs SQLite commands directly against downloaded binary blobs before committing versions.
 - **Store Path Introspection:** Exposing raw filesystem directory structures or internal `i6tb://` table paths under stable SemVer would prevent future transitions to in-memory caches, WASM OPFS, or custom bundle formats.
 
-### 3. Dynamic SdkFuncs (`infer-run`, `infer-metadata`, `dash-query`)
-- These reflect untyped legacy execution pipelines and dynamic model runners. Marking them as Lowlevel signals to consumers that typed `product.relevance.*` workflows should be preferred for production integrations.
+### 3. Why Untyped SdkFuncs are Removed Instead of Kept in Lowlevel
+- `dashzquery`, `inferzrun`, and `inferzmetadata` were untyped SdkFunc wrappers created before `sdkgo/dash.Client.Run`, `sdkgo/infer.Client.Run`, and `cli.Apis().Tf().ModelMetadata` were standardized.
+- `dashzquery` already carries an explicit deprecation notice:
+  ```go
+  // Deprecated: dashzquery is deprecated and will be removed. sdkgo gets rid of
+  // dashzquery in favor of executing arbitrary queries directly via sdkgo/dash.Client.Run(ctx, opts).
+  ```
+- Neither `sdkgo`, `i6cli`, `sdkpy`, nor `sdkweb` actually calls them anymore. Rather than keeping dead wrappers alive under Lowlevel, Step 1 removes them completely, keeping `sdkspecz.Funcs()` clean.
 
 ### 4. Why `reqsign` and `bitmapz` are NOT in Lowlevel
 - **`reqsign`:** Only exists in Go (`sdkcorez/reqsign`) and Python (`sdkpy/internal/reqsign.py`). It is completely absent from the Web SDK (`sdkweb/src/main`) and is not exposed as a client capability in Go or Python. It is strictly an internal cryptographic PoP assertion helper used privately by `tokens.Manager` to refresh dataset tokens. Exposing it in the public Lowlevel namespace would violate cross-language symmetry and leak token manager internals.
@@ -373,7 +385,7 @@ Documentation is an explicit requirement: **Lowlevel calls must have 100% comple
    ```html
    <span class="badge badge-lowlevel">LOWLEVEL</span>
    ```
-2. **Prominent Callout Banner:** Positioned at the top of all Lowlevel documentation pages (`docfuncs/infer/*.html`, `docfuncs/dash/*.html`):
+2. **Prominent Callout Banner:** Positioned at the top of all Lowlevel documentation pages:
    ```html
    <aside class="callout callout-lowlevel" role="alert">
      <div class="callout-header">
@@ -437,27 +449,7 @@ Documentation is an explicit requirement: **Lowlevel calls must have 100% comple
 
 ## 5. Specification & Code Generator Integration (`sdkspecz` & `forgez`)
 
-### A. Spec Metadata (`sdkcorez/sdkfuncz`)
-Add `Lowlevel bool` to `sdkfuncz.Spec`:
-
-```go
-type Spec struct {
-	Id         string
-	Version    string
-	Desc       func() *schemaz.Desc
-	Typ        Typ
-	EventTable laketbnamez.TableName
-	Table      string
-	Lowlevel   bool // Indicates low-level call without backwards compatibility guarantee
-}
-```
-
-Set `Lowlevel: true` on dynamic funcs:
-- `sdkcorez/inferz/inferzrun/inferzrun.go` (`infer-run`)
-- `sdkcorez/inferz/inferzmetadata/inferzmetadata.go` (`infer-metadata`)
-- `sdkcorez/dashz/dashzquery/dashzquery.go` (`dash-query`)
-
-### B. Unified Model Representation (`forgez/forgesdk/model.go`)
+### A. Unified Model Representation (`forgez/forgesdk/model.go`)
 Reflect Lowlevel status in the language-agnostic `SdkModel`:
 
 ```go
@@ -479,7 +471,7 @@ downloaderGroup.Lowlevel = true
 cacheGroup.Lowlevel = true
 ```
 
-### C. Conformance Verification (`forgez/forgesdk/verify.go`)
+### B. Conformance Verification (`forgez/forgesdk/verify.go`)
 Update `verifyGoSdk`, `verifyPythonSdk`, and `verifyWebSdk` to assert that Lowlevel accessors are correctly exposed:
 - `sdkgo`: `c.Lowlevel()` getter returns `*LowlevelClient` with `.Infer()`, `.Dash()`, `.Downloader()`, `.Cache()`.
 - `sdkpy`: `client.lowlevel.infer`, `client.lowlevel.dash`, `client.lowlevel.downloader`, `client.lowlevel.cache` exist.
@@ -491,9 +483,14 @@ Update `verifyGoSdk`, `verifyPythonSdk`, and `verifyWebSdk` to assert that Lowle
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
-│ Phase 1: Specifications & Metadata                                    │
-│ • sdkcorez: Add Lowlevel field to sdkfuncz.Spec                        │
-│ • sdkspecz: Mark infer-run, infer-metadata, dash-query as Lowlevel     │
+│ Phase 1: Legacy Code Cleanup & Pruning (Pre-implementation)            │
+│ • Remove sdkcorez/dashz/dashzquery (deprecated in favor of dash.Run)   │
+│ • Remove sdkcorez/inferz/inferzrun & inferzmetadata (superseded)       │
+│ • Remove empty sdkcorez/dashz & sdkcorez/inferz directories            │
+│ • Prune registrations from sdkspecz/sdkspecz/sdkfuncs.go & unit tests  │
+│ • Remove generator special cases in forgez/forgedash & forgeinfer      │
+│ • Remove stale i6cli/bla script                                        │
+│ • Validate baseline: ./build.sh comp sdkcorez test && comp sdkspecz... │
 └──────────────────────────────────┬─────────────────────────────────────┘
                                    │
                                    ▼
@@ -543,45 +540,54 @@ Update `verifyGoSdk`, `verifyPythonSdk`, and `verifyWebSdk` to assert that Lowle
 
 ## 7. Concrete File Modification Checklist
 
-### 1. `sdkcorez`
-- [ ] `sdkcorez/sdkfuncz/sdkfuncz.go`: Add `Lowlevel bool` to `Spec`.
-- [ ] `sdkcorez/inferz/inferzrun/inferzrun.go`: Set `Lowlevel: true` in `SdkFuncRoute()`.
-- [ ] `sdkcorez/inferz/inferzmetadata/inferzmetadata.go`: Set `Lowlevel: true` in `SdkFuncRoute()`.
-- [ ] `sdkcorez/dashz/dashzquery/dashzquery.go`: Set `Lowlevel: true` in `SdkFuncRoute()`.
+### 1. Phase 1: Legacy Code Cleanup (Step 1)
+- [ ] `sdkcorez/dashz/dashzquery/`: Delete entire directory and parent `sdkcorez/dashz/`.
+- [ ] `sdkcorez/inferz/inferzrun/`: Delete entire directory.
+- [ ] `sdkcorez/inferz/inferzmetadata/`: Delete entire directory and parent `sdkcorez/inferz/`.
+- [ ] `sdkspecz/sdkspecz/sdkfuncs.go`: Remove `dashzquery`, `inferzrun`, and `inferzmetadata` from `allFuncs` and `init()`.
+- [ ] `sdkspecz/sdkspecz/sdkfuncs_unit_test.go`: Remove assertions for `infer-run`, `infer-metadata`, and `dash-query`.
+- [ ] `forgez/forgedash/forgedash_pygen.go`: Remove `if fn.Spec.Id == "dash-query"` branch.
+- [ ] `forgez/forgedash/forgedash_jsgen.go`: Remove `if fn.Spec.Id == "dash-query"` branch.
+- [ ] `forgez/forgeinfer/forgeinfer_pygen.go`: Remove `if fn.Spec.Id == "infer-run"` branch.
+- [ ] `forgez/forgeinfer/forgeinfer_jsgen.go`: Remove `if fn.Spec.Id == "infer-run"` branch.
+- [ ] `forgez/forgejs/forgejssdkfunc/forgejssdkfunc.go`: Remove `if fn.Spec.Id == "infer-metadata"` branch.
+- [ ] `forgez/forgepy/forgepysdkfunc/forgepysdkfunc.go`: Remove `if fn.Spec.Id == "infer-metadata"` branch.
+- [ ] `i6cli/bla`: Delete stale scratch file.
+- [ ] Validate cleanup: Run `./build.sh comp sdkcorez test && ./build.sh comp sdkspecz test && ./build.sh comp forgez test`.
 
-### 2. `sdkspecz`
-- [ ] `sdkspecz/sdkspecz/sdkfuncs.go`: Validate Lowlevel metadata propagation.
-- [ ] `sdkspecz/sdkspecz/sdkfuncs_unit_test.go`: Add assertion verifying `infer-run`, `infer-metadata`, and `dash-query` have `Lowlevel == true`.
-
-### 3. `sdkgo`
+### 2. Phase 2: Go SDK (`sdkgo`)
 - [ ] `sdkgo/client/lowlevel.go`: Create `LowlevelClient` struct with `Infer()`, `Dash()`, `Downloader()`, `Cache()`.
 - [ ] `sdkgo/client/client.go`: Add `func (c *Client) Lowlevel() *LowlevelClient`; add Lowlevel docstrings to `Infer()`, `Dash()`, `Downloader()`, `Cache()`.
 - [ ] `sdkgo/client/client_lowlevel_unit_test.go`: Add unit tests verifying `cli.Lowlevel().*` getters return non-nil configured instances.
 - [ ] `sdkgo/CLIENT_TREE.md`: Update feature tree.
 - [ ] `sdkgo/README.md`: Document Lowlevel namespace and stability policy.
 
-### 4. `sdkpy`
+### 3. Phase 3: Multi-Language Generator & Parity (`forgez`, `sdkpy`, `sdkweb`)
+- [ ] `forgez/forgesdk/model.go`: Add `Lowlevel bool` to `EngineGroupModel`.
+- [ ] `forgez/forgesdk/forgesdk.go`: Set `Lowlevel = true` on Infer, Dash, Downloader, Cache engine models.
+- [ ] `forgez/forgesdk/verify.go`: Add verification checks for `Lowlevel` across Go, Python, and Web.
 - [ ] `sdkpy/src/i6sdkpy/lowlevel.py`: Create `Lowlevel` class wrapping `_infer()`, `_dash()`, `_downloader()`, `_fs()`, `cache()`.
 - [ ] `sdkpy/src/i6sdkpy/services.py`: Expose `@property def lowlevel(self) -> Lowlevel`.
 - [ ] `sdkpy/src/i6sdkpy/__init__.py`: Export `Lowlevel` type.
 - [ ] `sdkpy/tests/test_lowlevel.py`: Unit test verifying `client.lowlevel.*` capabilities.
 - [ ] `sdkpy/CLIENT_TREE.md`: Update feature tree.
-
-### 5. `sdkweb`
 - [ ] `sdkweb/src/main/lowlevel/lowlevel.js`: Create `Lowlevel` class wrapping `_infer()`, `_dash()`, `_downloader()`, `_fs()`, `cache()`.
 - [ ] `sdkweb/src/main/services/services.js`: Add `lowlevel()` method.
 - [ ] `sdkweb/src/test/lowlevel-test.js`: Add test verifying `services.lowlevel().*`.
 
-### 6. `i6cli`
+### 4. Phase 4: CLI (`i6cli`)
 - [ ] `i6cli/internal/cmd/cmdinfer/cmdinfer.go`: Add `[LOWLEVEL]` banner in help descriptions.
 - [ ] `i6cli/internal/cmd/cmddash/cmddash.go`: Add `[LOWLEVEL]` banner in help descriptions.
 - [ ] `i6cli/internal/cmd/cmdcache/cmdcache.go`: Add `[LOWLEVEL]` banner in help descriptions.
 - [ ] `i6cli/CLIENT_TREE.md`: Update feature tree.
 
-### 7. `forgez` & `sdkdocs`
-- [ ] `forgez/forgesdk/model.go`: Add `Lowlevel bool` to `EngineGroupModel` and `SdkFunc`.
-- [ ] `forgez/forgesdk/forgesdk.go`: Set `Lowlevel = true` on Infer, Dash, Downloader, Cache engine models.
-- [ ] `forgez/forgesdk/verify.go`: Add verification checks for `Lowlevel` across Go, Python, and Web.
+### 5. Phase 5: Documentation Site (`forgez/forgedoc` & `sdkdocs`)
 - [ ] `forgez/forgedoc/forgedocfunc/forgedocfunc.go`: Render Lowlevel badge and warning callout.
 - [ ] `forgez/forgedoc/forgedocnav/forgedocnav.go`: Add Lowlevel styling hooks in sidebar and index.
 - [ ] `sdkdocs/stzfiles/docs.css`: Add CSS classes for `.badge-lowlevel` and `.callout-lowlevel`.
+- [ ] Codegen: Re-generate docs bundle via `go run ./forgez doc`.
+
+### 6. Phase 6: Monorepo Conformance & Validation
+- [ ] Run `./build.sh fmt && ./build.sh lint`.
+- [ ] Run `./build.sh verify` (schema & engine conformance across all 3 languages).
+- [ ] Run `./build.sh test-unit` (all unit tests across all 14 components).
