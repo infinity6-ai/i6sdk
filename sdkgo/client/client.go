@@ -283,43 +283,9 @@ func (c *Client) Auth() *auth.Client {
 	return c.auth
 }
 
-// Dash returns the analytical query engine client.
-//
-// LOWLEVEL CALL: Dash is a low-level engine call with NO backwards compatibility
-// guarantee. Schemas, query parameters, and SQLite bundle contracts may change across any
-// release. Canonical access is via client.Lowlevel().Dash().
-func (c *Client) Dash() *dash.Client {
-	return c.dash
-}
-
-// Infer returns the recommendation inference client.
-//
-// LOWLEVEL CALL: Infer is a low-level engine call with NO backwards compatibility
-// guarantee. Model contracts, tensor layouts, and SQLite bundle contracts may change across any
-// release. Canonical access is via client.Lowlevel().Infer().
-func (c *Client) Infer() *infer.Client {
-	return c.infer
-}
-
 // Ingest returns the lake data ingestion client.
 func (c *Client) Ingest() *ingest.Client {
 	return c.ingest
-}
-
-// Downloader returns the SQLite bundle cache downloader.
-//
-// LOWLEVEL CALL: Downloader exposes internal versioned asset store plumbing with NO backwards
-// compatibility guarantee. Canonical access is via client.Lowlevel().Downloader().
-func (c *Client) Downloader() *downloader.Downloader {
-	return c.downloader
-}
-
-// Cache returns the local cache management client.
-//
-// LOWLEVEL CALL: Cache exposes local disk layout introspection with NO backwards
-// compatibility guarantee. Canonical access is via client.Lowlevel().Cache().
-func (c *Client) Cache() *cache.Client {
-	return c.cache
 }
 
 // ImportToken inspects, classifies, and activates a credential token into the client's token manager.

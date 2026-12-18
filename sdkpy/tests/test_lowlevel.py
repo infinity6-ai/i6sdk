@@ -30,7 +30,7 @@ class TestLowlevel(unittest.TestCase):
         self.assertIs(self.sdk.lowlevel.fs, self.sdk._fs())
 
     def test_lowlevel_cache(self) -> None:
-        self.assertIs(self.sdk.lowlevel.cache, self.sdk.cache)
+        self.assertIs(self.sdk.lowlevel.cache, self.sdk._cache())
 
 
 if __name__ == "__main__":

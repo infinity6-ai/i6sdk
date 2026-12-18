@@ -151,7 +151,7 @@ executes pre-aggregated analytical named queries (e.g. funnel, coverage, display
 				Params:     queryParams,
 			}
 
-			rawBytes, err := cli.Dash().Run(c, opts)
+			rawBytes, err := cli.Lowlevel().Dash().Run(c, opts)
 			if err != nil {
 				return exitcode.Wrap(exitcode.General, fmt.Errorf("dash query %q failed: %w", queryName, err))
 			}

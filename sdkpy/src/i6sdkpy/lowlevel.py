@@ -47,4 +47,4 @@ class Lowlevel:
     @property
     def cache(self) -> Cache:
         """Returns the cache management client (LOWLEVEL)."""
-        return self._sdk.cache
+        return self._sdk._cache()

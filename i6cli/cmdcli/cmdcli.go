@@ -9,11 +9,8 @@ import (
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdapis"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdauth"
-	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdcache"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdconfig"
-	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmddash"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmddataset"
-	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdinfer"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdingest"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdlowlevel"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdpipe"
@@ -69,9 +66,6 @@ func Prepare(ctx context.Context) *cobra.Command {
 	// Profile configuration command group
 	rootCmd.AddCommand(cmdconfig.New(ctx))
 
-	// Cache management command group
-	rootCmd.AddCommand(cmdcache.New(ctx))
-
 	// Authentication and session command group
 	rootCmd.AddCommand(cmdauth.New(ctx))
 
@@ -89,12 +83,6 @@ func Prepare(ctx context.Context) *cobra.Command {
 
 	// Data processing pipelines and schedulers command group
 	rootCmd.AddCommand(cmdpipe.New(ctx))
-
-	// Analytics and SQLite dashboard querying command group
-	rootCmd.AddCommand(cmddash.New(ctx))
-
-	// Model inference and tensor metadata command group
-	rootCmd.AddCommand(cmdinfer.New(ctx))
 
 	// Lowlevel command group (infer, dash, cache)
 	rootCmd.AddCommand(cmdlowlevel.New(ctx))

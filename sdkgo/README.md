@@ -224,10 +224,10 @@ Engines under `client.Lowlevel()` are fully operational, first-class SDK calls w
 
 Canonical access is provided via `client.Lowlevel()`:
 
-- **ML Inference Engine**: `cli.Lowlevel().Infer()` (also available via root `cli.Infer()`)
-- **Analytical Query Engine**: `cli.Lowlevel().Dash()` (also available via root `cli.Dash()`)
-- **Bundle Downloader & Store**: `cli.Lowlevel().Downloader()` (also available via root `cli.Downloader()`)
-- **Cache Management**: `cli.Lowlevel().Cache()` (also available via root `cli.Cache()`)
+- **ML Inference Engine**: `cli.Lowlevel().Infer()`
+- **Analytical Query Engine**: `cli.Lowlevel().Dash()`
+- **Bundle Downloader & Store**: `cli.Lowlevel().Downloader()`
+- **Cache Management**: `cli.Lowlevel().Cache()`
 
 ### Example: Wiping Local SQLite Cache
 

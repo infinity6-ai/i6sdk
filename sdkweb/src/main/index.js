@@ -130,10 +130,6 @@ class Sdk {
       get: () => this._service.product,
     })
 
-    Object.defineProperty(this, 'cache', {
-      get: () => this._service.cache,
-    })
-
     Object.defineProperty(this, 'lowlevel', {
       get: () => this._service.lowlevel(),
     })
@@ -214,14 +210,6 @@ class Sdk {
   }
 
   /**
-   * Returns the Cache service instance.
-   * @returns {import("./cache/cache.js").Cache} An instance of the Cache client.
-   */
-  cache() {
-    return this._service.cache()
-  }
-
-  /**
    * Returns the Apis service instance, one typed method per i6 server API.
    * Each call resolves with `{status, ok, payload?, error?}` and does not throw on an HTTP error.
    * @returns {Apis} An instance of the generated Apis client.
@@ -250,7 +238,7 @@ class Sdk {
     if (!Array.isArray(opts.models)) throw new TypeError("i6sdk: opts.models must be an array")
 
     const serviceOptions = opts.serviceOptions
-    const infer = this.infer()
+    const infer = this.lowlevel().infer()
 
     return Promise.all(
       opts.models.map((m) =>

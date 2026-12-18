@@ -124,9 +124,8 @@ class Sdk:
             self._ingest_inst = Ingest(self)
         return self._ingest_inst
 
-    @property
-    def cache(self) -> Cache:
-        """Returns the Cache management client."""
+    def _cache(self) -> Cache:
+        """Returns the internal Cache management client."""
         if self._cache_inst is None:
             self._cache_inst = Cache(self._downloader())
         return self._cache_inst

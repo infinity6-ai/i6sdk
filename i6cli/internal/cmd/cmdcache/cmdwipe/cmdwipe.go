@@ -43,7 +43,7 @@ removing all cached assets, models, and SQLite bundles across all datasets.`,
 				return err
 			}
 
-			if err := cli.Cache().Wipe(c); err != nil {
+			if err := cli.Lowlevel().Cache().Wipe(c); err != nil {
 				return fmt.Errorf("failed to wipe cache: %w", err)
 			}
 

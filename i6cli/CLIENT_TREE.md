@@ -25,19 +25,10 @@ i6
 │
 ├─── 2. LOWLEVEL TIER (No Backwards Compatibility Guarantee)
 │    │
-│    ├── lowlevel ─────────────────► Low-level engines and internal operational tools
-│    │   ├── infer                 ──► Model inference and tensor inspection (list, metadata, run)
-│    │   ├── dash                  ──► Analytical SQLite dashboard querying (list, query)
-│    │   └── cache                 ──► Local SQLite bundle cache and versioned storage (wipe)
-│    │
-│    ├── dash ─────────────────────► [LOWLEVEL] Analytics and SQLite dashboard querying
-│    │   ├── list                  ──► List supported analytical queries across groups
-│    │   └── query                 ──► Execute an analytical query against a SQLite bundle
-│    │
-│    └── infer ────────────────────► [LOWLEVEL] Model inference and tensor inspection
-│        ├── list                  ──► List supported ML models across groups
-│        ├── run                   ──► Execute ML model prediction pipeline with local SQLite DB
-│        └── metadata              ──► Inspect ML model metadata and tensor I/O definitions
+│    └── lowlevel ─────────────────► Low-level engines and internal operational tools
+│        ├── infer                 ──► Model inference and tensor inspection (list, metadata, run)
+│        ├── dash                  ──► Analytical SQLite dashboard querying (list, query)
+│        └── cache                 ──► Local SQLite bundle cache and versioned storage (wipe)
 │
 ├─── 3. PLATFORM DATA & PIPELINES
 │    │
@@ -95,9 +86,6 @@ i6
 │        └── dummy                 ──► Platform test endpoints (sample-fraction)
 │
 └─── 6. CLI CONFIGURATION & SYSTEM
-     │
-     ├── cache ────────────────────► [LOWLEVEL] Manage local SDK filesystem cache
-     │   └── wipe                  ──► Wipe all local cached SQLite bundles and assets
      │
      ├── config ───────────────────► Local profile configuration and defaults
      │   ├── init                  ──► Initialize a new configuration profile

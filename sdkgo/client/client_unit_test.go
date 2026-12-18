@@ -278,7 +278,7 @@ func TestUnitClientInferIntegration(t *testing.T) {
 	t.Run("Infer client is initialized by default", func(t *testing.T) {
 		cli, err := client.New(ctx)
 		require.NoError(t, err)
-		require.NotNil(t, cli.Infer())
+		require.NotNil(t, cli.Lowlevel().Infer())
 	})
 
 	t.Run("Custom infer options are wired", func(t *testing.T) {
@@ -308,7 +308,7 @@ func TestUnitClientInferIntegration(t *testing.T) {
 			client.WithInferEventSink(sink),
 		)
 		require.NoError(t, err)
-		require.NotNil(t, cli.Infer())
+		require.NotNil(t, cli.Lowlevel().Infer())
 		require.False(t, providerCalled)
 		require.False(t, predictorCalled)
 		require.False(t, sinkCalled)
@@ -347,10 +347,10 @@ func TestUnitClientApi(t *testing.T) {
 		require.Nil(t, api)
 	})
 
-	t.Run("c.Ingest, c.Downloader, and c.Cache are initialized by default", func(t *testing.T) {
+	t.Run("c.Ingest, c.Lowlevel().Downloader, and c.Lowlevel().Cache are initialized by default", func(t *testing.T) {
 		require.NotNil(t, cli.Ingest())
-		require.NotNil(t, cli.Downloader())
-		require.NotNil(t, cli.Cache())
+		require.NotNil(t, cli.Lowlevel().Downloader())
+		require.NotNil(t, cli.Lowlevel().Cache())
 	})
 
 	t.Run("c.Ingest client is distinct from DecsuiteClient and has no BaseUrl", func(t *testing.T) {
@@ -374,8 +374,8 @@ func TestUnitClientCache(t *testing.T) {
 	}
 	cli, err := client.NewWithConfig(ctx, cfg)
 	require.NoError(t, err)
-	require.NotNil(t, cli.Cache())
-	require.Equal(t, filepath.Clean(tmpDir), cli.Cache().Path())
+	require.NotNil(t, cli.Lowlevel().Cache())
+	require.Equal(t, filepath.Clean(tmpDir), cli.Lowlevel().Cache().Path())
 
 	t.Run("Wipe clears local cache store", func(t *testing.T) {
 		sampleFile := filepath.Join(tmpDir, "test.txt")
@@ -383,7 +383,7 @@ func TestUnitClientCache(t *testing.T) {
 		require.NoError(t, err)
 		require.FileExists(t, sampleFile)
 
-		err = cli.Cache().Wipe(ctx)
+		err = cli.Lowlevel().Cache().Wipe(ctx)
 		require.NoError(t, err)
 		require.NoFileExists(t, sampleFile)
 	})

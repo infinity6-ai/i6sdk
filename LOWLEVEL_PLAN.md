@@ -163,44 +163,14 @@ func (l *LowlevelClient) Cache() *cache.Client {
 }
 ```
 
-#### 2. Root Convenience Forwarders with Lowlevel Documentation
-In `sdkgo/client/client.go`, retain direct accessors for ergonomics while explicitly documenting their Lowlevel classification:
+#### 2. Strict Scoping to `client.Lowlevel()` (One Operation, One Path)
+In `sdkgo/client/client.go`, low-level engines are strictly scoped to `client.Lowlevel()` with no redundant forwarders on root `Client`:
+- `cli.Lowlevel().Infer()`
+- `cli.Lowlevel().Dash()`
+- `cli.Lowlevel().Downloader()`
+- `cli.Lowlevel().Cache()`
 
-```go
-// Dash returns the analytical query engine client.
-//
-// LOWLEVEL CALL: Dash is a low-level engine call with NO backwards compatibility
-// guarantee. Schemas, query parameters, and SQLite bundle contracts may change across any
-// release. Canonical access is via client.Lowlevel().Dash().
-func (c *Client) Dash() *dash.Client {
-	return c.dash
-}
-
-// Infer returns the recommendation inference client.
-//
-// LOWLEVEL CALL: Infer is a low-level engine call with NO backwards compatibility
-// guarantee. Model contracts, tensor layouts, and SQLite bundle contracts may change across any
-// release. Canonical access is via client.Lowlevel().Infer().
-func (c *Client) Infer() *infer.Client {
-	return c.infer
-}
-
-// Downloader returns the SQLite bundle cache downloader.
-//
-// LOWLEVEL CALL: Downloader exposes internal versioned asset store plumbing with NO backwards
-// compatibility guarantee. Canonical access is via client.Lowlevel().Downloader().
-func (c *Client) Downloader() *downloader.Downloader {
-	return c.downloader
-}
-
-// Cache returns the local cache management client.
-//
-// LOWLEVEL CALL: Cache exposes local disk layout introspection with NO backwards
-// compatibility guarantee. Canonical access is via client.Lowlevel().Cache().
-func (c *Client) Cache() *cache.Client {
-	return c.cache
-}
-```
+This eliminates ambiguity, enforces the boundary between SemVer-protected Stable APIs and volatile Lowlevel engines, and ensures there is only one canonical path to reach each leaf capability.
 
 ---
 
@@ -359,20 +329,18 @@ In `sdkweb/src/main/services/services.js`:
 
 ### D. CLI Tooling (`i6cli`)
 
-CLI commands for Lowlevel features will prominently display the `[LOWLEVEL]` disclaimer in their help descriptions:
+Low-level commands are mounted exclusively under the `i6 lowlevel` command group, prominently displaying the `[LOWLEVEL]` disclaimer:
 
 ```bash
-$ i6 infer --help
+$ i6 lowlevel infer --help
 [LOWLEVEL] Execute model inference and inspect tensor metadata (No backwards compatibility guarantee).
 
-$ i6 dash --help
+$ i6 lowlevel dash --help
 [LOWLEVEL] Query pre-aggregated SQLite analytical dashboard bundles (No backwards compatibility guarantee).
 
-$ i6 cache wipe --help
+$ i6 lowlevel cache wipe --help
 [LOWLEVEL] Wipe local SDK SQLite bundle cache and versioned storage (No backwards compatibility guarantee).
 ```
-
-Convenience aliases `i6 lowlevel infer`, `i6 lowlevel dash`, and `i6 lowlevel cache` can be registered for symmetry with SDKs.
 
 ---
 

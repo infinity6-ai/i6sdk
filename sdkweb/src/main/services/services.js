@@ -71,9 +71,6 @@ class Services {
 
         const origProduct = this.product.bind(this);
         this.product = origProduct();
-
-        const origCache = this.cache.bind(this);
-        this.cache = origCache();
     }
 
     /**
@@ -184,10 +181,6 @@ class Services {
         return ret
     }
 
-    infer() {
-        return this._infer()
-    }
-
     /**
      * Creates and returns a Dash service instance (internal engine).
      * @returns {Dash} An instance of the Dash client.
@@ -198,10 +191,6 @@ class Services {
             ret.prepare()
         }
         return ret
-    }
-
-    dash() {
-        return this._dash()
     }
 
     /**
@@ -229,10 +218,10 @@ class Services {
     }
 
     /**
-     * Creates and returns a Cache management service instance.
+     * Creates and returns a Cache management service instance (internal engine).
      * @returns {Cache}
      */
-    cache() {
+    _cache() {
         if (!this._cache_inst) {
             const ret = new Cache()
             this._cache_inst = _wrapCallable(ret)

@@ -100,7 +100,7 @@ func New(ctx context.Context) *cobra.Command {
 				EventTable: eventTable,
 			}
 
-			resultMap, err := cli.Infer().Run(c, opts)
+			resultMap, err := cli.Lowlevel().Infer().Run(c, opts)
 			if err != nil {
 				return exitcode.Wrap(exitcode.General, fmt.Errorf("inference failed: %w", err))
 			}

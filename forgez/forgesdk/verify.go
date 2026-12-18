@@ -77,13 +77,14 @@ func verifyGoSdk(repoRoot string, model *SdkModel) ConformanceResult {
 	clientStr := string(clientContent)
 
 	addCheck("Client struct exists", strings.Contains(clientStr, "type Client struct"), "Client struct definition in client.go")
-	addCheck("Infer() capability", strings.Contains(clientStr, "func (c *Client) Infer()"), "Infer() getter on Client")
-	addCheck("Dash() capability", strings.Contains(clientStr, "func (c *Client) Dash()"), "Dash() getter on Client")
 	addCheck("Ingest() capability", strings.Contains(clientStr, "func (c *Client) Ingest()"), "Ingest() getter on Client")
 	addCheck("Tokens() capability", strings.Contains(clientStr, "func (c *Client) Tokens()"), "Tokens() getter on Client")
 	addCheck("Auth() capability", strings.Contains(clientStr, "func (c *Client) Auth()"), "Auth() getter on Client")
 	addCheck("Apis() capability", strings.Contains(clientStr, "func (c *Client) Apis()"), "Apis() getter on Client")
-	addCheck("Downloader() capability", strings.Contains(clientStr, "func (c *Client) Downloader()"), "Downloader() getter on Client")
+	addCheck("no root Infer forwarder", !strings.Contains(clientStr, "func (c *Client) Infer()"), "Infer strictly under Lowlevel")
+	addCheck("no root Dash forwarder", !strings.Contains(clientStr, "func (c *Client) Dash()"), "Dash strictly under Lowlevel")
+	addCheck("no root Downloader forwarder", !strings.Contains(clientStr, "func (c *Client) Downloader()"), "Downloader strictly under Lowlevel")
+	addCheck("no root Cache forwarder", !strings.Contains(clientStr, "func (c *Client) Cache()"), "Cache strictly under Lowlevel")
 
 	lowlevelPath := filepath.Join(repoRoot, "sdkgo/client/lowlevel.go")
 	lowlevelContent, err := os.ReadFile(lowlevelPath)
@@ -146,6 +147,7 @@ func verifyPythonSdk(repoRoot string, model *SdkModel) ConformanceResult {
 	addCheck("sdk.auth capability", strings.Contains(servicesStr, "def auth(self)"), "sdk.auth accessor")
 	addCheck("sdk.apis capability", strings.Contains(servicesStr, "def apis(self)"), "sdk.apis accessor")
 	addCheck("sdk.lowlevel capability", strings.Contains(servicesStr, "def lowlevel(self)"), "sdk.lowlevel accessor")
+	addCheck("no redundant root cache alias", !strings.Contains(servicesStr, "def cache(self)"), "single canonical path under sdk.lowlevel")
 
 	// 3. Check lowlevel.py
 	lowlevelPyPath := filepath.Join(repoRoot, "sdkpy/src/i6sdkpy/lowlevel.py")
@@ -221,6 +223,7 @@ func verifyWebSdk(repoRoot string, model *SdkModel) ConformanceResult {
 	addCheck("sdk.ingest capability", strings.Contains(indexStr, "ingest() {"), "direct ingest method")
 	addCheck("sdk.auth capability", strings.Contains(indexStr, "auth() {"), "direct auth method")
 	addCheck("sdk.lowlevel capability", strings.Contains(indexStr, "'lowlevel'"), "direct lowlevel getter")
+	addCheck("no redundant root cache alias", !strings.Contains(indexStr, "defineProperty(this, 'cache'") && !strings.Contains(indexStr, "cache() {"), "single canonical path under sdk.lowlevel")
 	addCheck("Sdk exported", strings.Contains(indexStr, "export { Sdk"), "Sdk exported from index.js")
 	addCheck("Lowlevel exported", strings.Contains(indexStr, "Lowlevel"), "Lowlevel exported from index.js")
 	addCheck("defaultConfig exported", strings.Contains(indexStr, "defaultConfig"), "defaultConfig exported from index.js")

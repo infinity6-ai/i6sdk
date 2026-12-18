@@ -53,6 +53,9 @@
             // Product workflows (strictly under sdk.product: One Operation, One Path)
             assert.strictEqual(sdk.funcs, undefined, "sdk.funcs is removed")
             assert.strictEqual(sdk.relevance, undefined, "sdk.relevance root alias is removed")
+            assert.strictEqual(sdk.cache, undefined, "sdk.cache root alias is removed")
+            assert.strictEqual(sdk.infer, undefined, "sdk.infer root alias is removed")
+            assert.strictEqual(sdk.dash, undefined, "sdk.dash root alias is removed")
             assert.ok(sdk.product, "sdk.product is available")
             assert.ok(sdk.product.relevance, "sdk.product.relevance is available")
             assert.ok(typeof sdk.product.relevance.fashionFbtV1 === 'function', "product.relevance.fashionFbtV1 is callable")
@@ -97,15 +100,16 @@
             assert.throws(() => sdk.api("non-existent-api"), /api not found/)
         })
 
-        QUnit.test("Sdk exposes cache management client and supports wipe", async function (assert) {
+        QUnit.test("Sdk exposes lowlevel cache management client and supports wipe", async function (assert) {
             const sdk = new Sdk(defaultConfig())
-            assert.ok(sdk.cache, "sdk.cache is available")
-            assert.strictEqual(typeof sdk.cache.wipe, "function", "sdk.cache.wipe is a function")
-            assert.strictEqual(typeof sdk.cache().wipe, "function", "sdk.cache().wipe is callable")
+            assert.ok(typeof sdk.lowlevel.cache === 'function', "sdk.lowlevel.cache is a function")
+            const cache = sdk.lowlevel.cache()
+            assert.ok(cache, "sdk.lowlevel.cache() returns cache client")
+            assert.strictEqual(typeof cache.wipe, "function", "cache.wipe is a function")
 
             // Calling wipe does not throw
-            await sdk.cache.wipe()
-            assert.ok(true, "sdk.cache.wipe() executed without error")
+            await cache.wipe()
+            assert.ok(true, "cache.wipe() executed without error")
         })
 
         QUnit.test("window.I6Sdk is exposed globally and window.Sdk is not polluted", async function (assert) {

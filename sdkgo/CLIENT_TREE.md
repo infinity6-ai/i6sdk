@@ -52,9 +52,6 @@ cli (*client.Client)
 │        ├── .Downloader()         ──► Versioned Bundle Downloader & Asset Store (*downloader.Downloader)
 │        └── .Cache()              ──► Local Disk Cache Inspection & Management (*cache.Client)
 │
-│    [Note: Convenience forwarders .Infer(), .Dash(), .Downloader(), and .Cache()
-│     are also available directly on root client.Client, documented as LOWLEVEL calls.]
-│
 └─── 4. RUNTIME UTILITIES & CONFIG
      │
      ├── .Config()                 ──► Active configuration (URLs, timeouts, storage)

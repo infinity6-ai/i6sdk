@@ -89,18 +89,18 @@ class TestSdk(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmpdir:
             sdk = Sdk({"cache_dir": tmpdir})
-            self.assertIsNotNone(sdk.cache)
-            self.assertTrue(callable(sdk.cache.wipe))
+            self.assertIsNotNone(sdk.lowlevel.cache)
+            self.assertTrue(callable(sdk.lowlevel.cache.wipe))
 
             # Create dummy file in cache
-            sample_file = pathlib.Path(sdk.cache.path()) / "test.txt"
+            sample_file = pathlib.Path(sdk.lowlevel.cache.path()) / "test.txt"
             sample_file.write_text("hello", encoding="utf-8")
             self.assertTrue(sample_file.exists())
 
-            # Wipe via property or callable
-            sdk.cache.wipe()
+            # Wipe via lowlevel cache
+            sdk.lowlevel.cache.wipe()
             self.assertFalse(sample_file.exists())
-            self.assertTrue(pathlib.Path(sdk.cache.path()).exists())
+            self.assertTrue(pathlib.Path(sdk.lowlevel.cache.path()).exists())
 
     def test_dash_query_validation(self) -> None:
         from i6sdkpy import I6ValidationError

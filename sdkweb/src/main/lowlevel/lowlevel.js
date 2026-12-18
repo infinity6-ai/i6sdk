@@ -47,6 +47,6 @@ export class Lowlevel {
      * @returns {import("../cache/cache.js").Cache}
      */
     cache() {
-        return this._services.cache();
+        return this._services._cache();
     }
 }

@@ -20,24 +20,20 @@ func TestUnitClientLowlevel(t *testing.T) {
 	t.Run("Infer capability", func(t *testing.T) {
 		got := lowlevel.Infer()
 		require.NotNil(t, got)
-		require.Same(t, cli.Infer(), got)
 	})
 
 	t.Run("Dash capability", func(t *testing.T) {
 		got := lowlevel.Dash()
 		require.NotNil(t, got)
-		require.Same(t, cli.Dash(), got)
 	})
 
 	t.Run("Downloader capability", func(t *testing.T) {
 		got := lowlevel.Downloader()
 		require.NotNil(t, got)
-		require.Same(t, cli.Downloader(), got)
 	})
 
 	t.Run("Cache capability", func(t *testing.T) {
 		got := lowlevel.Cache()
 		require.NotNil(t, got)
-		require.Same(t, cli.Cache(), got)
 	})
 }

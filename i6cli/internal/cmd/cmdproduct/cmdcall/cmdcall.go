@@ -244,7 +244,7 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 				if !ok {
 					return exitcode.Wrap(exitcode.General, fmt.Errorf("function %q does not implement DashFunc", funcId))
 				}
-				code, err = cli.Dash().Execute(c, dashFn)
+				code, err = cli.Lowlevel().Dash().Execute(c, dashFn)
 			case clifuncs.KindInfer:
 				inferFn, ok := fnInstance.(inferfuncz.InferFunc)
 				if !ok {
@@ -253,7 +253,7 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 				if targetDataset != "" {
 					c = sdkspecz.WithDataset(c, targetDataset)
 				}
-				code, err = cli.Infer().Execute(c, inferFn)
+				code, err = cli.Lowlevel().Infer().Execute(c, inferFn)
 			default:
 				return exitcode.Wrap(exitcode.General, fmt.Errorf("unsupported function kind %q", fnTemplate.Kind))
 			}
