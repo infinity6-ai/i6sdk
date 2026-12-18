@@ -38,7 +38,7 @@ func TestUnitSearchIndex(t *testing.T) {
 
 	var fnPage, fnInput, fnParams bool
 	for _, e := range entries {
-		if e.Kind == "Function" && e.Title == "relevance-fashion-fbt" && e.Url == "docfuncs/relevance/relevance-fashion-fbt.html" && e.Context == "relevance" {
+		if (e.Kind == "Solution" || e.Kind == "Function") && e.Title == "relevance-fashion-fbt" && e.Url == "docfuncs/relevance/relevance-fashion-fbt.html" && e.Context == "relevance" {
 			fnPage = true
 		}
 		if e.Kind == "Field" && e.Title == "dataset" && e.Url == "docfuncs/relevance/relevance-fashion-fbt.html#input" {
@@ -48,7 +48,7 @@ func TestUnitSearchIndex(t *testing.T) {
 			fnParams = true
 		}
 	}
-	require.True(t, fnPage, "function page entry")
+	require.True(t, fnPage, "solution page entry")
 	require.True(t, fnInput, "function input field entry")
 	require.True(t, fnParams, "function params field entry")
 

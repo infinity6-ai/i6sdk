@@ -3,10 +3,12 @@ package forgedocbundle
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 
 	"github.com/infinity6-ai/gox/schemaz/schemamold"
 	"github.com/infinity6-ai/gox/schemaz/typeastz"
 	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocfields"
+	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocnav"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesample"
 )
 
@@ -60,7 +62,7 @@ func SearchIndex(opts Options) []SearchEntry {
 	for _, fn := range opts.SdkFuncs {
 		grp := funcGroup(fn)
 		pageUrl := fmt.Sprintf("docfuncs/%s/%s.html", grp, fn.Spec.Id)
-		entries = append(entries, SearchEntry{Title: fn.Spec.Id, Kind: "Function", Url: pageUrl, Context: grp, Text: schemamold.DescSummary(fn.Spec.Desc)})
+		entries = append(entries, SearchEntry{Title: fn.Spec.Id, Kind: "Solution", Url: pageUrl, Context: grp, Text: schemamold.DescSummary(fn.Spec.Desc)})
 		tdfs := forgesample.IndexTypedefs(&fn.Typedefs)
 		addFields(pageUrl, fn.Spec.Id, "search func "+fn.Spec.Id, tdfs, []searchPart{
 			{"input", &fn.Req.Input},
@@ -68,6 +70,24 @@ func SearchIndex(opts Options) []SearchEntry {
 			{"params", &fn.Req.Params},
 			{"output", &fn.Resp.Output},
 		})
+	}
+
+	for _, engine := range opts.Engines {
+		if !engine.Lowlevel {
+			continue
+		}
+		for _, m := range engine.Methods {
+			methodId := strings.ToLower(m.Name)
+			pageId := engine.Name + "-" + methodId
+			pageUrl := forgedocnav.EngineHref(engine.Name, methodId)
+			entries = append(entries, SearchEntry{
+				Title:   pageId,
+				Kind:    "Lowlevel",
+				Url:     pageUrl,
+				Context: engine.Name,
+				Text:    m.Doc,
+			})
+		}
 	}
 	return entries
 }

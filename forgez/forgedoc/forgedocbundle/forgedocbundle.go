@@ -17,6 +17,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocfunc"
 	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocnav"
 	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocsnippet"
+	"github.com/infinity6-ai/i6sdk/forgez/forgesdk"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
@@ -315,10 +316,11 @@ const IndexDescription = "Reference for every API and SDK function of the infini
 
 // Options holds the parsed model and the templates for one doc generation run.
 type Options struct {
-	Apis         []*apispecz.Api
-	SdkFuncs     []*forgesdkfunc.SdkFunc
-	ApiTemplate  string
-	FuncTemplate string
+	Apis          []*apispecz.Api
+	SdkFuncs      []*forgesdkfunc.SdkFunc
+	Engines       []forgesdk.EngineGroupModel
+	ApiTemplate   string
+	FuncTemplate  string
 	// IndexTemplate overrides templates/index.html.
 	IndexTemplate string
 	TemplatesDir  string
@@ -434,12 +436,31 @@ func BuildNav(opts Options) forgedocnav.Nav {
 	for _, fn := range opts.SdkFuncs {
 		grp := funcGroup(fn)
 		isLowlevel := forgedocfunc.IsLowlevel(fn)
-		nav.Add("Functions", grp, forgedocnav.Item{
+		nav.Add("Solutions", grp, forgedocnav.Item{
 			Id:       fn.Spec.Id,
 			Href:     forgedocnav.FuncHref(grp, fn.Spec.Id),
 			Summary:  schemamold.DescSummary(fn.Spec.Desc),
 			Lowlevel: isLowlevel,
 		})
+	}
+	for _, engine := range opts.Engines {
+		if !engine.Lowlevel {
+			continue
+		}
+		for _, m := range engine.Methods {
+			methodId := strings.ToLower(m.Name)
+			pageId := engine.Name + "-" + methodId
+			summary := m.Doc
+			if summary == "" {
+				summary = fmt.Sprintf("Execute %s.%s engine method", engine.Name, m.Name)
+			}
+			nav.Add("Lowlevel", engine.Name, forgedocnav.Item{
+				Id:       pageId,
+				Href:     forgedocnav.EngineHref(engine.Name, methodId),
+				Summary:  summary,
+				Lowlevel: true,
+			})
+		}
 	}
 	return nav
 }
@@ -475,6 +496,23 @@ func WriteFiles(ctx context.Context, opts Options) (map[string]string, []string,
 		}
 		relPath := filepath.Join("docfuncs", grp, fn.Spec.Id+".html")
 		files[relPath] = htmlContent
+	}
+
+	for _, engine := range opts.Engines {
+		if !engine.Lowlevel {
+			continue
+		}
+		for _, m := range engine.Methods {
+			methodId := strings.ToLower(m.Name)
+			pageId := engine.Name + "-" + methodId
+			sidebar := nav.RenderSidebar(forgedocnav.EngineHref(engine.Name, methodId), "../../")
+			htmlContent, err := renderEnginePage(ctx, funcTpl, engine, m, sidebar)
+			if err != nil {
+				return nil, nil, fmt.Errorf("failed to render engine doc for %s: %w", pageId, err)
+			}
+			relPath := filepath.Join("doclowlevel", engine.Name, methodId+".html")
+			files[relPath] = htmlContent
+		}
 	}
 
 	if err := errors.Join(c.Err(), sc.Err()); err != nil {
@@ -531,4 +569,121 @@ func WriteDir(ctx context.Context, targetDir string, opts Options) error {
 	}
 
 	return nil
+}
+
+func capitalize(name string) string {
+	r := []rune(name)
+	if len(r) == 0 {
+		return name
+	}
+	return strings.ToUpper(string(r[0])) + string(r[1:])
+}
+
+func renderEnginePage(ctx context.Context, templateStr string, engine forgesdk.EngineGroupModel, m forgesdk.EngineMethodModel, sidebar string) (string, error) {
+	methodId := strings.ToLower(m.Name)
+	canonical := forgedocnav.CanonicalUrl(forgedocnav.EngineHref(engine.Name, methodId))
+	title := fmt.Sprintf("%s.%s · Lowlevel Engine · %s", engine.Name, m.Name, forgedocnav.SiteName)
+	callPath := fmt.Sprintf("client.Lowlevel().%s().%s()", capitalize(engine.Name), m.Name)
+
+	var content strings.Builder
+	content.WriteString("<article class=\"func-doc\">\n")
+	content.WriteString(`<aside class="callout callout-lowlevel" role="alert">
+  <div class="callout-header">
+    <svg class="icon icon-hazard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+      <line x1="12" y1="9" x2="12" y2="13"/>
+      <line x1="12" y1="17" x2="12.01" y2="17"/>
+    </svg>
+    <strong>LOWLEVEL ENGINE &mdash; No Backwards Compatibility Guarantee</strong>
+  </div>
+  <p>
+    This engine method is fully operational, callable, and documented, but is explicitly exempt from backwards compatibility
+    guarantees. Parameters, query formats, partition structures, and SQLite schemas may change across releases without notice.
+  </p>
+</aside>
+`)
+
+	// Overview
+	content.WriteString("  <section id=\"overview\">\n    <h2>Overview</h2>\n")
+	content.WriteString(fmt.Sprintf("    <p>%s</p>\n", html.EscapeString(m.Doc)))
+	content.WriteString("  </section>\n")
+
+	// Parameters Table (if Options exist)
+	if m.Options != nil && len(m.Options.Fields) > 0 {
+		content.WriteString(fmt.Sprintf("  <section id=\"parameters\">\n    <h2>Parameters (<code>%s</code>)</h2>\n", html.EscapeString(m.Options.Name)))
+		var rows []forgedocfields.Row
+		for _, f := range m.Options.Fields {
+			path := f.JsonName
+			if !f.Required {
+				path += " (optional)"
+			}
+			rows = append(rows, forgedocfields.Row{
+				Path:    path,
+				Type:    f.Type,
+				Summary: f.Doc,
+			})
+		}
+		content.WriteString(forgedocfields.RenderTable(rows))
+		content.WriteString("  </section>\n")
+	}
+
+	// Code Sample Section
+	var jsSnippet, pySnippet strings.Builder
+	switch engine.Name {
+	case "infer":
+		jsSnippet.WriteString(fmt.Sprintf("const res = await sdk.lowlevel.infer().%s(options);\nconsole.log(res);", m.CamelName))
+		pySnippet.WriteString(fmt.Sprintf("res = client.lowlevel.infer.%s(**options)\nprint(res)", m.CamelName))
+	case "dash":
+		jsSnippet.WriteString(fmt.Sprintf("const res = await sdk.lowlevel.dash().%s(options);\nconsole.log(res);", m.CamelName))
+		pySnippet.WriteString(fmt.Sprintf("res = client.lowlevel.dash.%s(**options)\nprint(res)", m.CamelName))
+	case "downloader":
+		jsSnippet.WriteString(fmt.Sprintf("const res = await sdk.lowlevel.downloader().%s(options);\nconsole.log(res);", m.CamelName))
+		pySnippet.WriteString(fmt.Sprintf("res = client.lowlevel.downloader.%s(**options)\nprint(res)", m.CamelName))
+	case "cache":
+		jsSnippet.WriteString(fmt.Sprintf("await sdk.lowlevel.cache().%s();\nconsole.log(\"Cache wiped\");", m.CamelName))
+		pySnippet.WriteString(fmt.Sprintf("client.lowlevel.cache.%s()\nprint(\"Cache wiped\")", m.CamelName))
+	default:
+		jsSnippet.WriteString(fmt.Sprintf("const res = await sdk.lowlevel.%s().%s();\nconsole.log(res);", engine.Name, m.CamelName))
+		pySnippet.WriteString(fmt.Sprintf("res = client.lowlevel.%s.%s()\nprint(res)", engine.Name, m.CamelName))
+	}
+
+	content.WriteString(forgedocsnippet.RenderSection("code-sample", "Code Sample", forgedocsnippet.Snippets{
+		Js: jsSnippet.String(),
+		Py: pySnippet.String(),
+	}))
+	content.WriteString("</article>\n")
+
+	return trokerz.Troke(templateStr, trokerz.Options{
+		Ctx:   ctx,
+		Begin: "{{",
+		End:   "}}",
+		Get: func(k string) (string, bool, error) {
+			switch strings.TrimSpace(k) {
+			case "title":
+				return html.EscapeString(title), true, nil
+			case "meta_description":
+				return html.EscapeString(m.Doc), true, nil
+			case "canonical":
+				return html.EscapeString(canonical), true, nil
+			case "root":
+				return "../../", true, nil
+			case "sidebar":
+				return sidebar, true, nil
+			case "id":
+				return callPath, true, nil
+			case "group":
+				return engine.Name, true, nil
+			case "name":
+				return fmt.Sprintf("%s.%s", engine.Name, m.Name), true, nil
+			case "badge":
+				return ` <span class="badge badge-lowlevel">LOWLEVEL</span>`, true, nil
+			case "summary":
+				return html.EscapeString(m.Doc), true, nil
+			case "content":
+				return content.String(), true, nil
+			default:
+				return "", false, nil
+			}
+		},
+	})
 }

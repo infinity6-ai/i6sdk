@@ -137,9 +137,16 @@ func prepareDocCmd() *cobra.Command {
 				templatesDir = filepath.Join(repoRoot, templatesVal)
 			}
 
+			modelParser := forgesdk.New()
+			sdkModel, err := modelParser.Parse(ctx)
+			if err != nil {
+				return fmt.Errorf("failed to parse sdkmodel for doc generation: %w", err)
+			}
+
 			if err := forgedocbundle.WriteDir(ctx, targetDir, forgedocbundle.Options{
 				Apis:         parsedApis.Apis,
 				SdkFuncs:     parsedFuncs,
+				Engines:      sdkModel.Engines,
 				TemplatesDir: templatesDir,
 			}); err != nil {
 				return fmt.Errorf("failed to generate HTML docs: %w", err)

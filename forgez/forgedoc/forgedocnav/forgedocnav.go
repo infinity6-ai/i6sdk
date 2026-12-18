@@ -63,21 +63,25 @@ var lucideIcons = map[string]string{
 	"user":             `<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>`,
 	"target":           `<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>`,
 	"hazard":           `<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>`,
+	"download":         `<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>`,
+	"hard-drive":       `<line x1="22" y1="12" x2="2" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" y1="16" x2="6.01" y2="16"/><line x1="10" y1="16" x2="10.01" y2="16"/>`,
 }
 
 // groupIcons are the sidebar icons of the API and function groups. A group not listed gets braces.
 var groupIcons = map[string]string{
-	"dataset":   "database",
-	"ingest":    "upload",
-	"pipe":      "workflow",
-	"tf":        "box",
-	"user":      "user",
-	"auth":      "file-code-corner",
-	"dash":      "chart-line",
-	"infer":     "sparkles",
-	"lowlevel":  "hazard",
-	"relevance": "target",
-	"tokens":    "tags",
+	"dataset":    "database",
+	"ingest":     "upload",
+	"pipe":       "workflow",
+	"tf":         "box",
+	"user":       "user",
+	"auth":       "file-code-corner",
+	"dash":       "chart-line",
+	"infer":      "sparkles",
+	"lowlevel":   "hazard",
+	"downloader": "download",
+	"cache":      "hard-drive",
+	"relevance":  "target",
+	"tokens":     "tags",
 }
 
 // icon renders a Lucide icon; an unknown name renders nothing.
@@ -153,6 +157,11 @@ func ApiHref(group, id string) string {
 // FuncHref is the served path of a function page relative to the docs root.
 func FuncHref(group, id string) string {
 	return fmt.Sprintf("docfuncs/%s/%s.html", group, id)
+}
+
+// EngineHref is the served path of a low-level engine method page relative to the docs root.
+func EngineHref(group, id string) string {
+	return fmt.Sprintf("doclowlevel/%s/%s.html", group, id)
 }
 
 // IndexHref is the served path of the index page relative to the docs root.
