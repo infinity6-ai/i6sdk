@@ -131,9 +131,9 @@ func (s *InferEventFbtParams) Schema() *schemaz.Schema {
 						},
 					}),
 				},
-				"limit": {
-					Desc:  &schemaz.Desc{Summary: "Limit is the optional maximum number of candidates."},
-					Field: func() any { return &s.Limit },
+				"max_results": {
+					Desc:  &schemaz.Desc{Summary: "MaxResults is the optional maximum number of candidates."},
+					Field: func() any { return &s.MaxResults },
 				},
 			}
 		},
@@ -353,9 +353,9 @@ func (s *InferEventFbt) Schema() *schemaz.Schema {
 									},
 								}),
 							},
-							"limit": {
-								Desc:  &schemaz.Desc{Summary: "Limit is the optional maximum number of candidates."},
-								Field: func() any { return &s.Params.Limit },
+							"max_results": {
+								Desc:  &schemaz.Desc{Summary: "MaxResults is the optional maximum number of candidates."},
+								Field: func() any { return &s.Params.MaxResults },
 							},
 						}
 					},

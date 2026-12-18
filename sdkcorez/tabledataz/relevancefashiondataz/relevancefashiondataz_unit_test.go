@@ -869,7 +869,7 @@ func TestUnitInferEventFbtSerialization(t *testing.T) {
 			"user_id": "usr_abc",
 			"display_id": "disp_789",
 			"skus": [{"sku_id": "target_sku_1"}],
-			"limit": 10
+			"max_results": 10
 		},
 		"pre_select": {
 			"rec_id": "rec_001",
@@ -913,7 +913,7 @@ func TestUnitInferEventFbtSerialization(t *testing.T) {
 	require.Equal(t, "disp_789", *got.Params.DisplayId)
 	require.Len(t, got.Params.Skus, 1)
 	require.Equal(t, "target_sku_1", got.Params.Skus[0].SkuId)
-	require.Equal(t, 10, got.Params.Limit)
+	require.Equal(t, 10, got.Params.MaxResults)
 	require.NotNil(t, got.PreSelect)
 	require.Equal(t, "rec_001", got.PreSelect.RecId)
 	require.NotNil(t, got.PreSelect.CreatedAt)

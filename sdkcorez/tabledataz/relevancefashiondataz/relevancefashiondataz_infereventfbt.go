@@ -71,8 +71,8 @@ type InferEventFbtParams struct {
 	DisplayId *string `json:"display_id,omitempty" bigquery:"display_id,nullable"`
 	// Skus is the list of target SKUs to find matches for.
 	Skus []*InferEventFbtSku `json:"skus,omitempty" bigquery:"skus,nullable"`
-	// Limit is the optional maximum number of candidates.
-	Limit int `json:"limit,omitempty" bigquery:"limit,nullable"`
+	// MaxResults is the optional maximum number of candidates.
+	MaxResults int `json:"max_results,omitempty" bigquery:"max_results,nullable"`
 }
 
 // Validate checks that all target SKUs are valid.

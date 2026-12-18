@@ -83,7 +83,7 @@ res, err := cli.Infer().Run(ctx, infer.QueryOptions{
 		"store_id": "1",
 		"version":  "v1",
 	},
-	Limit: 10,
+	MaxResults: 20,
 })
 if err != nil {
 	log.Fatalf("inference failed: %v", err)

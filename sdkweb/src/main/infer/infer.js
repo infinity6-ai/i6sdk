@@ -41,7 +41,7 @@ import { Emitter } from "../internal/eventz/eventz.js";
  * @property {string} sessionId - Id of the user session; sent in the recommendation events.
  * @property {string} userId - Id of the user; sent in the recommendation events.
  * @property {string} [eventTable] - Table to send telemetry events to (default: "{modelName}-infer-event", or "none" to opt-out).
- * @property {number} [limit] - Max number of results asked from the output query (its `?2`). Default 20.
+ * @property {number} [maxResults] - Max number of results asked from the output query (its `?2`). Default 20.
  * @property {string} [sqliteUrl] - Tests only: URL of the sqlite (must answer HEAD with an etag). Default: the model API.
  * @property {ServiceOptions} [serviceOptions] - Given to the API calls (the model API and the `recraw` event).
  */
@@ -67,8 +67,8 @@ import { Emitter } from "../internal/eventz/eventz.js";
 /** The two files every model needs, by their role. */
 const FILES = { sqlite: "sqlite.bin" }
 
-/** Default limit when opts has none. */
-const DEFAULT_LIMIT = 20
+/** Default maxResults when opts has none. */
+const DEFAULT_MAX_RESULTS = 20
 
 /** Seconds before checking for model file updates in the background (5 minutes). */
 const UPDATE_INTERVAL = 5 * 60
@@ -185,10 +185,11 @@ class Infer {
       const data = outputs.parse()
       debug(elapsed(), "3/4 model answered", { sec: +((performance.now() - modelStartedAt) / 1000).toFixed(2), ok: outputs?.ok, status: outputs?.status, error: outputs?.error, outputs: preview(data?.outputs) })
 
-      let modelOutputsAndLimit = [JSON.parse(data.outputs), opts.limit ?? DEFAULT_LIMIT]
-      debug(elapsed(), "4/4 output query", queryName("output"), "| bound as ?1 (model outputs) and ?2 (limit):", preview(modelOutputsAndLimit))
+      let maxResults = opts.maxResults ?? opts.params?.max_results ?? DEFAULT_MAX_RESULTS
+      let modelOutputsAndMaxResults = [JSON.parse(data.outputs), maxResults]
+      debug(elapsed(), "4/4 output query", queryName("output"), "| bound as ?1 (model outputs) and ?2 (max_results):", preview(modelOutputsAndMaxResults))
       // 4. The sqlite turns the outputs into the result
-      const result = await conn.namedJsonQuery({ name: queryName("output"), params: modelOutputsAndLimit })
+      const result = await conn.namedJsonQuery({ name: queryName("output"), params: modelOutputsAndMaxResults })
       debug(elapsed(), "output query returned (after namedJsonQuery)", result)
       // The rec_id ties this run to the recommendation events
       const recId = crypto.randomUUID()
@@ -346,8 +347,8 @@ function validate(opts) {
     throw new TypeError("infer: opts.partitions must be an object of string values")
   }
   if (opts.params === undefined) throw new TypeError("infer: opts.params is required")
-  if (opts.limit !== undefined && !(Number.isInteger(opts.limit) && opts.limit > 0)) {
-    throw new TypeError("infer: opts.limit must be a positive integer")
+  if (opts.maxResults !== undefined && !(Number.isInteger(opts.maxResults) && opts.maxResults > 0)) {
+    throw new TypeError("infer: opts.maxResults must be a positive integer")
   }
 }
 

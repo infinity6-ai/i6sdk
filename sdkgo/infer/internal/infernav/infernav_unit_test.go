@@ -15,10 +15,10 @@ type testSku struct {
 }
 
 type testParams struct {
-	SessionId string     `json:"session_id,omitempty"`
-	UserId    string     `json:"user_id,omitempty"`
-	Skus      []*testSku `json:"skus"`
-	Limit     int        `json:"limit,omitempty"`
+	SessionId  string     `json:"session_id,omitempty"`
+	UserId     string     `json:"user_id,omitempty"`
+	Skus       []*testSku `json:"skus"`
+	MaxResults int        `json:"max_results,omitempty"`
 }
 
 type testReqInput struct {
@@ -79,8 +79,8 @@ func (f *testFunc) InferDataRefs() *inferfuncz.InferDataRefs {
 							},
 						}),
 					},
-					"limit": {
-						Field: func() any { return &f.input.Params.Limit },
+					"max_results": {
+						Field: func() any { return &f.input.Params.MaxResults },
 					},
 				}
 			},
@@ -125,7 +125,7 @@ func TestUnitInferNavExtractors(t *testing.T) {
 					{SkuId: "sku_target_1"},
 					{SkuId: "sku_target_2"},
 				},
-				Limit: 15,
+				MaxResults: 15,
 			},
 		},
 		partitions: &testReqPartitions{
@@ -154,9 +154,9 @@ func TestUnitInferNavExtractors(t *testing.T) {
 		require.Equal(t, "v1", parts["version"])
 	})
 
-	t.Run("GetLimit resolves custom limit", func(t *testing.T) {
-		limit := infernav.GetLimit(refs, 20)
-		require.Equal(t, 15, limit)
+	t.Run("GetMaxResults resolves custom max_results", func(t *testing.T) {
+		maxResults := infernav.GetMaxResults(refs, 20)
+		require.Equal(t, 15, maxResults)
 	})
 
 	t.Run("GetParams returns params schema node", func(t *testing.T) {

@@ -108,9 +108,9 @@ func (d *Func) InferDataRefs() *inferfuncz.InferDataRefs {
 							},
 						}),
 					},
-					"limit": {
+					"max_results": {
 						Desc:  &schemaz.Desc{Summary: "Optional maximum number of candidates."},
-						Field: func() any { return &d.Req.Params.Limit },
+						Field: func() any { return &d.Req.Params.MaxResults },
 					},
 				}
 			},

@@ -63,24 +63,24 @@ func GetParams(refs *inferfuncz.InferDataRefs) *schemaz.Schema {
 	return refs.Params
 }
 
-// GetLimit extracts the candidate limit from the params schema, falling back to defaultLimit if <= 0.
-func GetLimit(refs *inferfuncz.InferDataRefs, defaultLimit int) int {
-	return GetLimitFromParams(GetParams(refs), defaultLimit)
+// GetMaxResults extracts the candidate max_results from the params schema, falling back to defaultMaxResults if <= 0.
+func GetMaxResults(refs *inferfuncz.InferDataRefs, defaultMaxResults int) int {
+	return GetMaxResultsFromParams(GetParams(refs), defaultMaxResults)
 }
 
-// GetLimitFromParams extracts candidate limit from a params schema node.
-func GetLimitFromParams(params *schemaz.Schema, defaultLimit int) int {
+// GetMaxResultsFromParams extracts candidate max_results from a params schema node.
+func GetMaxResultsFromParams(params *schemaz.Schema, defaultMaxResults int) int {
 	if params == nil {
-		return defaultLimit
+		return defaultMaxResults
 	}
-	field := navz.GetField(params, "limit")
+	field := navz.GetField(params, "max_results")
 	if ptr, ok := field.(*int); ok && ptr != nil && *ptr > 0 {
 		return *ptr
 	}
 	if val, ok := field.(int); ok && val > 0 {
 		return val
 	}
-	return defaultLimit
+	return defaultMaxResults
 }
 
 // SetRecId assigns the recommendation batch rec_id to a schema node if the field exists.

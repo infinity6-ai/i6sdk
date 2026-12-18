@@ -27,7 +27,7 @@ func TestUnitRelevanceFashionInferFbt(t *testing.T) {
 				Skus: []*relevancefashioninferfbt.Sku{
 					{SkuId: "sku_target"},
 				},
-				Limit: 10,
+				MaxResults: 10,
 			},
 		},
 		Resp: &relevancefashioninferfbt.Resp{

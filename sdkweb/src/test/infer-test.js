@@ -61,13 +61,13 @@
             if (!(await fetch(assets.sqliteUrl, { method: 'HEAD' })).ok) return assert.ok(true, 'skipped: no assets in src/infer/gen')
 
             const opts = { ...base, params: cart, ...assets }
-            const { results, rec_id } = await infer.run({ ...opts, limit: 5 })
+            const { results, rec_id } = await infer.run({ ...opts, maxResults: 5 })
 
-            assert.strictEqual(results.length, 5, 'limit is honored')
+            assert.strictEqual(results.length, 5, 'maxResults is honored')
             assert.ok(rec_id, 'returns rec_id')
             assert.true(results.every((r) => Array.isArray(r.skus) && r.skus.every((k) => typeof k.sku_id === 'string')), 'skus are {sku_id}')
             assert.true(results.every((r, i) => i === 0 || results[i - 1].rating >= r.rating), 'best rating first')
-            await assertRejects(assert, infer.run({ ...opts, limit: 0 }), /opts.limit/)
+            await assertRejects(assert, infer.run({ ...opts, maxResults: 0 }), /opts.maxResults/)
         })
 
         QUnit.test("run and selectResults give serviceOptions to the api calls", async function (assert) {
@@ -107,7 +107,7 @@
             const { Infer } = await import('../main/infer/infer.js')
 
             const result = await new Infer(services).run({ ...base, params: cart })
-            assert.strictEqual(result.results.length, 20, 'default limit')
+            assert.strictEqual(result.results.length, 20, 'default maxResults')
             assert.deepEqual(requests, [{
                 params: { dataset: 'dectest', model_name: 'relevance-fashion-fbt' },
                 payload: { model_version: 'v1', model_partitions: { store_id: 's1', version: 'v1' } },
