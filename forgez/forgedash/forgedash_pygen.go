@@ -82,7 +82,12 @@ func WriteCallBodyPy(b *strings.Builder, fn *forgesdkfunc.SdkFunc, servicesVar, 
 		writeln(b, "%s    \"params\": req_input.get(\"params\", req_input),", indentStr)
 		writeln(b, "%s}", indentStr)
 	}
-	writeln(b, "%sreturn dash.query(query_opts)", indentStr)
+	// Same contract as sdkgo (dash_client.go): the named query answers {"rows": [...]}, and the
+	// func's Output is {"results": {"rows": [...]}}.
+	writeln(b, "%sresult = dash.query(query_opts)", indentStr)
+	writeln(b, "%sif isinstance(result, dict) and \"results\" not in result and \"rows\" in result:", indentStr)
+	writeln(b, "%s    result = {\"results\": result}", indentStr)
+	writeln(b, "%sreturn result", indentStr)
 }
 
 // WriteFuncFilePy generates a standalone Python module for a DashFunc query.

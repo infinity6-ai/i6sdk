@@ -60,7 +60,7 @@ func WriteCallBodyJs(b *strings.Builder, fn *forgesdkfunc.SdkFunc, servicesVar, 
 	}
 	writeln(b, "%s  ...(req?.partitions || {})", indentStr)
 	writeln(b, "%s};", indentStr)
-	writeln(b, "%sreturn await dash.query({", indentStr)
+	writeln(b, "%sconst result = await dash.query({", indentStr)
 	writeln(b, "%s  dataset: req?.input?.dataset,", indentStr)
 	writeln(b, "%s  dashName: %s,", indentStr, dashLiteral)
 	if fn.Spec.Table != "" {
@@ -76,6 +76,12 @@ func WriteCallBodyJs(b *strings.Builder, fn *forgesdkfunc.SdkFunc, servicesVar, 
 	}
 	writeln(b, "%s  serviceOptions: %s,", indentStr, optsVar)
 	writeln(b, "%s});", indentStr)
+	// Same contract as sdkgo (dash_client.go): the named query answers {"rows": [...]}, and the
+	// func's Output is {"results": {"rows": [...]}}.
+	writeln(b, "%sif (result && typeof result === \"object\" && !(\"results\" in result) && \"rows\" in result) {", indentStr)
+	writeln(b, "%s  return { results: result };", indentStr)
+	writeln(b, "%s}", indentStr)
+	writeln(b, "%sreturn result;", indentStr)
 }
 
 // WriteFuncFileJs generates a standalone TypeScript/JavaScript module for a DashFunc query.
