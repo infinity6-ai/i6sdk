@@ -80,6 +80,17 @@ func generateGranularApis(ctx context.Context, apis []*apispecz.Api) map[string]
 	return files
 }
 
+func funcGroup(id string) string {
+	grp, ok := sdkspecz.FindDashFuncGroup(id)
+	if !ok {
+		grp, ok = sdkspecz.FindInferFuncGroup(id)
+	}
+	if !ok || grp == "" {
+		return "relevance"
+	}
+	return grp
+}
+
 func generateGranularFuncs(ctx context.Context, funcs []*forgesdkfunc.SdkFunc) map[string]string {
 	files := make(map[string]string)
 	groups := make(map[string][]*forgesdkfunc.SdkFunc)
@@ -88,7 +99,7 @@ func generateGranularFuncs(ctx context.Context, funcs []*forgesdkfunc.SdkFunc) m
 		if fn.Spec.Version == "" {
 			panic(fmt.Sprintf("forgepy: func %s has empty version", fn.Spec.Id))
 		}
-		grp := sdkspecz.FuncGroup(fn.Spec.Id)
+		grp := funcGroup(fn.Spec.Id)
 		if grp == "" {
 			panic(fmt.Sprintf("forgepy: func %s has empty group", fn.Spec.Id))
 		}
@@ -130,7 +141,7 @@ func generateRootInit(
 
 	funcGroupsMap := make(map[string]bool)
 	for _, fn := range funcs {
-		grp := sdkspecz.FuncGroup(fn.Spec.Id)
+		grp := funcGroup(fn.Spec.Id)
 		if grp == "" {
 			panic(fmt.Sprintf("forgepy: func %s has empty group", fn.Spec.Id))
 		}

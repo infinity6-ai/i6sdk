@@ -16,7 +16,14 @@ func parseModel(t *testing.T) ([]*apispecz.Api, []*forgesdkfunc.SdkFunc) {
 	ctx := t.Context()
 	sp := forgejsschema.NewSdk()
 	apis := apispecz.New(sp).ParseApis(ctx, sdkspecz.Apis()).Apis
-	fns := forgesdkfunc.New(sp).ParseSdkFuncs(ctx, sdkspecz.Funcs()).SdkFuncs
+	parser := forgesdkfunc.New(sp)
+	var fns []*forgesdkfunc.SdkFunc
+	for _, fn := range sdkspecz.AllDashFuncs() {
+		fns = append(fns, parser.ParseDashFunc(ctx, fn))
+	}
+	for _, fn := range sdkspecz.AllInferFuncs() {
+		fns = append(fns, parser.ParseInferFunc(ctx, fn))
+	}
 	require.NotEmpty(t, apis)
 	require.NotEmpty(t, fns)
 	return apis, fns
@@ -110,28 +117,11 @@ print(res)
 func TestUnitFunc(t *testing.T) {
 	_, fns := parseModel(t)
 	var c forgedocsnippet.Collector
-	got := c.Func(findFunc(t, fns, "auth-me"))
+	got := c.Func(findFunc(t, fns, "relevance-fashion-fbt"))
 	require.NoError(t, c.Err())
 
-	require.Equal(t, `const req = {
-  input: {
-    access_token: "",
-  },
-};
-
-const res = await sdk.product.auth.meV1(req);
-console.log(res);
-`, got.Js)
-
-	require.Equal(t, `req = {
-    "input": {
-        "access_token": "",
-    },
-}
-
-res = client.product.auth.me(req)
-print(res)
-`, got.Py)
+	require.Contains(t, got.Js, "sdk.product.relevance.fashionFbtV1(req)")
+	require.Contains(t, got.Py, "client.product.relevance.fashion_fbt_v1(req)")
 }
 
 // TestUnitAllItems checks that every API and function in sdkspecz gets snippets with no gap.

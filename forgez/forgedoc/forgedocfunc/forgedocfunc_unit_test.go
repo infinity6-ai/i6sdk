@@ -9,7 +9,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/forgez/forgedoc/forgedocfunc"
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsschema"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/authz/authzsignin"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/product/relevancefashion/dash/relevancefashiondashfunnel"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/product/relevancefashion/infer/relevancefashioninferfbt"
 	"github.com/stretchr/testify/require"
 )
@@ -70,18 +70,16 @@ func TestUnitRenderContent(t *testing.T) {
 		})
 	})
 
-	t.Run("Auth signin function generates parameters and info", func(t *testing.T) {
-		fn := parser.ParseSdkFunc(ctx, &authzsignin.Func{})
+	t.Run("Dash funnel function generates parameters and info", func(t *testing.T) {
+		fn := parser.ParseDashFunc(ctx, &relevancefashiondashfunnel.Func{})
 		check(t, testScenario{
 			fn:    fn,
-			group: "auth",
+			group: "relevance",
 			wantContains: []string{
 				"<article class=\"func-doc\">",
-				"<code>auth-sign-in</code>",
+				"<code>relevance-fashion-dash-funnel</code>",
 				"<dt>Group</dt>",
-				"<dd><code>auth</code></dd>",
-				"<section id=\"input\">",
-				"<code>password</code>",
+				"<dd><code>relevance</code></dd>",
 			},
 		})
 	})

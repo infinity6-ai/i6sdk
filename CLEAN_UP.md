@@ -170,16 +170,16 @@ Delete the `sdkfuncz.Func` layer and its 8 phantom implementations, leaving the 
 - [x] Run `./build.sh comp i6cli test`.
 
 ### 4. `forgez`
-- [ ] `forgez/forgesdkfunc/forgesdkfunc.go`: Remove `ParseSdkFunc` and `ParseSdkFuncs`; update `SdkFuncSpec.Typ` to `sdkfunckindz.Typ`.
-- [ ] `forgez/forgesdkfunc/forgesdkfunc_unit_test.go`: Remove `sdkfuncz.Func` test cases.
-- [ ] `forgez/forgejs/forgejssdkfunc/`: Delete entire package.
-- [ ] `forgez/forgepy/forgepysdkfunc/`: Delete entire package.
-- [ ] `forgez/forgesdk/forgesdk.go`: Remove generic `sdkfuncs` loop.
-- [ ] `forgez/forgepy/forgepybundle/forgepybundle.go`: Remove generic `sdkfuncs` loop.
-- [ ] `forgez/forgejs/forgejsbundle/forgejsbundle.go`: Remove generic `sdkfuncs` loop.
-- [ ] `forgez/cmdforgez/cmdforgez.go`: Feed `AllDashFuncs()` and `AllInferFuncs()` into documentation generator.
-- [ ] `forgez/forgesample/forgesample.go`: Remove `case sdkfuncz.Func` branch.
-- [ ] Run `./build.sh comp forgez test`.
+- [x] `forgez/forgesdkfunc/forgesdkfunc.go`: Removed `ParseSdkFunc` and `ParseSdkFuncs`; defined `Typ` locally.
+- [x] `forgez/forgesdkfunc/forgesdkfunc_unit_test.go`: Removed `sdkfuncz.Func` test cases.
+- [x] `forgez/forgejs/forgejssdkfunc/`: Cleaned of `sdkfuncz` and simplified to product Dash/Infer calls.
+- [x] `forgez/forgepy/forgepysdkfunc/`: Cleaned of `sdkfuncz` and simplified to product Dash/Infer calls.
+- [x] `forgez/forgesdk/forgesdk.go`: Removed generic `sdkfuncs` loop.
+- [x] `forgez/forgepy/forgepybundle/forgepybundle.go`: Removed generic `sdkfuncs` loop.
+- [x] `forgez/forgejs/forgejsbundle/forgejsbundle.go`: Removed generic `sdkfuncs` loop.
+- [x] `forgez/cmdforgez/cmdforgez.go`: Fed `AllDashFuncs()` and `AllInferFuncs()` into documentation and python SDK generators.
+- [x] `forgez/forgesample/forgesample.go`: Removed `case sdkfuncz.Func` branch and `SampleFromFunc`.
+- [x] Run `./build.sh comp forgez test`.
 
 ### 5. Final Monorepo Validation
 - [ ] `./build.sh fmt && ./build.sh lint`

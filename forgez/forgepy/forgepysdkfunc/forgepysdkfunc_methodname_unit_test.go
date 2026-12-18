@@ -12,13 +12,23 @@ import (
 // TestUnitMethodName checks that MethodName gives, for every function, a method that WriteGroupPackage emits on the function's group class.
 func TestUnitMethodName(t *testing.T) {
 	ctx := t.Context()
-	fns := forgepysdkfunc.NewSdk().ParseSdkFuncs(ctx, sdkspecz.Funcs()).SdkFuncs
+	sdk := forgepysdkfunc.NewSdk()
+	var fns []*forgesdkfunc.SdkFunc
+	for _, fn := range sdkspecz.AllDashFuncs() {
+		fns = append(fns, sdk.ParseDashFunc(ctx, fn))
+	}
+	for _, fn := range sdkspecz.AllInferFuncs() {
+		fns = append(fns, sdk.ParseInferFunc(ctx, fn))
+	}
 	require.NotEmpty(t, fns)
 
 	groups := make(map[string][]*forgesdkfunc.SdkFunc)
 	for _, fn := range fns {
-		grp := sdkspecz.FuncGroup(fn.Spec.Id)
-		if grp == "" {
+		grp, ok := sdkspecz.FindDashFuncGroup(fn.Spec.Id)
+		if !ok {
+			grp, ok = sdkspecz.FindInferFuncGroup(fn.Spec.Id)
+		}
+		if !ok || grp == "" {
 			grp = "relevance"
 		}
 		groups[grp] = append(groups[grp], fn)

@@ -24,8 +24,11 @@ func TestUnitFilePathsMatchMethodNames(t *testing.T) {
 
 	sdkFunc := forgejssdkfunc.NewSdk()
 	var parsedFuncs []*forgesdkfunc.SdkFunc
-	for _, fn := range sdkspecz.Funcs() {
-		parsedFuncs = append(parsedFuncs, sdkFunc.ParseSdkFunc(ctx, fn))
+	for _, fn := range sdkspecz.AllDashFuncs() {
+		parsedFuncs = append(parsedFuncs, sdkFunc.ParseDashFunc(ctx, fn))
+	}
+	for _, fn := range sdkspecz.AllInferFuncs() {
+		parsedFuncs = append(parsedFuncs, sdkFunc.ParseInferFunc(ctx, fn))
 	}
 
 	files := forgejsgranular.Generate(ctx, parsedApis, parsedFuncs, typeastz.Typedefs{}, nil)
@@ -42,8 +45,11 @@ func TestUnitFilePathsMatchMethodNames(t *testing.T) {
 
 	// Verify for every SdkFunc that its generated file path equals sdkfuncs/<group>/<MethodName>.js
 	for _, fn := range parsedFuncs {
-		grp := sdkspecz.FuncGroup(fn.Spec.Id)
-		if grp == "" {
+		grp, ok := sdkspecz.FindDashFuncGroup(fn.Spec.Id)
+		if !ok {
+			grp, ok = sdkspecz.FindInferFuncGroup(fn.Spec.Id)
+		}
+		if !ok || grp == "" {
 			grp = "relevance"
 		}
 		expectedPath := fmt.Sprintf("sdkfuncs/%s/%s.js", grp, forgejssdkfunc.MethodName(fn))

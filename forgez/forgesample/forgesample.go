@@ -11,8 +11,6 @@ import (
 	"github.com/infinity6-ai/gox/routez/apispecz"
 	"github.com/infinity6-ai/gox/routez/apiz"
 	"github.com/infinity6-ai/gox/schemaz/typeastz"
-	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
 )
 
 // Sample produces an empty documentation sample value from an Api, SdkFunc, or Typedef.
@@ -25,33 +23,12 @@ import (
 // - object: { ...all fields populated recursively... }
 func Sample(ctx context.Context, target any) any {
 	switch v := target.(type) {
-	case sdkfuncz.Func:
-		return SampleFromFunc(ctx, v)
 	case apiz.Api:
 		return SampleFromApi(ctx, v)
 	case *typeastz.Typedef:
 		return SampleFromTypedef(v, nil, make(map[string]bool))
 	}
 	return nil
-}
-
-// SampleFromFunc produces a sample request map for an SdkFunc.
-func SampleFromFunc(ctx context.Context, fn sdkfuncz.Func) map[string]any {
-	if fn == nil {
-		return nil
-	}
-	parsed := forgesdkfunc.New(nil).ParseSdkFunc(ctx, fn)
-	tdfs := IndexTypedefs(&parsed.Typedefs)
-	visited := make(map[string]bool)
-
-	out := make(map[string]any)
-	if parsed.Req.Input.Head != nil {
-		out["input"] = SampleFromTuple(*parsed.Req.Input.Head, tdfs, visited)
-	}
-	if parsed.Req.Partitions.Head != nil {
-		out["partitions"] = SampleFromTuple(*parsed.Req.Partitions.Head, tdfs, visited)
-	}
-	return out
 }
 
 // SampleFromApi produces a sample request map for a REST Api.

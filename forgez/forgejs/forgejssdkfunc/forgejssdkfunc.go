@@ -15,9 +15,19 @@ import (
 	"github.com/infinity6-ai/i6sdk/forgez/forgejs/forgejsschema"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesample"
 	"github.com/infinity6-ai/i6sdk/forgez/forgesdkfunc"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
+
+func funcGroup(id string) string {
+	grp, ok := sdkspecz.FindDashFuncGroup(id)
+	if !ok {
+		grp, ok = sdkspecz.FindInferFuncGroup(id)
+	}
+	if !ok || grp == "" {
+		return "relevance"
+	}
+	return grp
+}
 
 // NewSdk returns an SDK function parser that maps schema types to JS types.
 func NewSdk() *forgesdkfunc.Parser {
@@ -66,7 +76,7 @@ func ExtractTypedefs(sdkFuncs []*forgesdkfunc.SdkFunc) typeastz.Typedefs {
 		}
 		tdfs.Add(&respTypedef)
 
-		if fn.Spec.Typ == sdkfuncz.TypClientInfer {
+		if fn.Spec.Typ == forgesdkfunc.TypClientInfer {
 			enriched, selected := forgeinfer.BuildSelectedTypedefs(fn)
 			tdfs.Add(&enriched, &selected)
 		}
@@ -94,7 +104,7 @@ func cleanFuncMethodNameJs(group, fullCamel string) string {
 
 // MethodName returns the method name of fn on its group in the JS SDK (sdk.funcs.<group>.<name>).
 func MethodName(fn *forgesdkfunc.SdkFunc) string {
-	return cleanFuncMethodNameJs(sdkspecz.FuncGroup(fn.Spec.Id), funcName(fn.Spec.CamelId, fn.Spec.Version))
+	return cleanFuncMethodNameJs(funcGroup(fn.Spec.Id), funcName(fn.Spec.CamelId, fn.Spec.Version))
 }
 
 // FlatMethodName returns the flat method name of fn on the root SdkFuncs client (sdk.funcs.<name>).
@@ -174,7 +184,7 @@ func WriteFuncFile(ctx context.Context, fn *forgesdkfunc.SdkFunc) string {
 	hasPartitions := fn.Req.Partitions.Head != nil
 	hasReq := hasInput || hasPartitions
 
-	isInfer := fn.Spec.Typ == sdkfuncz.TypClientInfer
+	isInfer := fn.Spec.Typ == forgesdkfunc.TypClientInfer
 
 	writeln(&b, "/**")
 	if fn.Spec.Desc != nil {
@@ -218,38 +228,10 @@ func WriteFuncFile(ctx context.Context, fn *forgesdkfunc.SdkFunc) string {
 	}
 
 	switch fn.Spec.Typ {
-	case sdkfuncz.TypClientInfer:
+	case forgesdkfunc.TypClientInfer:
 		forgeinfer.WriteCallBodyJs(&b, fn, "services", "opts", "  ")
-	case sdkfuncz.TypClientQuery:
+	case forgesdkfunc.TypClientQuery:
 		forgedash.WriteCallBodyJs(&b, fn, "services", "opts", "  ")
-	case sdkfuncz.TypClientIngest:
-		writeln(&b, "  const ingest = services.ingest();")
-		writeln(&b, "  return await ingest.upload(req?.input || {});")
-	case sdkfuncz.TypClientTokens:
-		writeln(&b, "  const tokens = services.tokens();")
-		if fn.Spec.Id == "tokens-access" {
-			writeln(&b, "  const token = await tokens.getValidAccessToken();")
-			writeln(&b, "  return { access_token: token };")
-		} else {
-			writeln(&b, "  const token = await tokens.getValidDatasetAccessToken(req?.input?.dataset || \"\");")
-			writeln(&b, "  return { ingest_token: token, dataset: req?.input?.dataset || \"\" };")
-		}
-	case sdkfuncz.TypClientAuth:
-		writeln(&b, "  const auth = services.auth();")
-		switch fn.Spec.Id {
-		case "auth-sign-in":
-			writeln(&b, "  return await auth.signIn(req?.input?.email || \"\", req?.input?.password || \"\");")
-		case "auth-sign-out":
-			writeln(&b, "  return await auth.signOut();")
-		case "auth-sign-up":
-			writeln(&b, "  return await auth.signUp(req?.input?.email || \"\", req?.input?.password || \"\");")
-		case "auth-me":
-			writeln(&b, "  return await auth.me();")
-		default:
-			writeln(&b, "  return {};")
-		}
-	default:
-		writeln(&b, "  return {};")
 	}
 
 	writeln(&b, "}")
@@ -337,7 +319,7 @@ func WriteGroupPackage(ctx context.Context, groupName string, funcs []*forgesdkf
 		hasPartitions := fn.Req.Partitions.Head != nil
 		hasReq := hasInput || hasPartitions
 
-		isInfer := fn.Spec.Typ == sdkfuncz.TypClientInfer
+		isInfer := fn.Spec.Typ == forgesdkfunc.TypClientInfer
 
 		writeln(&b, "")
 		writeln(&b, "  /**")
@@ -401,7 +383,7 @@ func WriteRootAggregator(ctx context.Context, funcs []*forgesdkfunc.SdkFunc) str
 		if fn.Spec.Version == "" {
 			panic(fmt.Sprintf("forgejs: func %s has empty version", fn.Spec.Id))
 		}
-		grp := sdkspecz.FuncGroup(fn.Spec.Id)
+		grp := funcGroup(fn.Spec.Id)
 		if grp == "" {
 			panic(fmt.Sprintf("forgejs: func %s has empty group", fn.Spec.Id))
 		}
