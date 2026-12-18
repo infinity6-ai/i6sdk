@@ -121,17 +121,25 @@ func BundleSdkWeb(r *execllel.Runner, repoDir string, version string, isEdge boo
 
 	sdkwebDir := filepath.Join(repoDir, "sdkweb")
 	pkgJsonPath := filepath.Join(sdkwebDir, "package.json")
+	pkgLockPath := filepath.Join(sdkwebDir, "package-lock.json")
 	if isEdge {
 		origPkgJson := must.Must1(os.ReadFile(pkgJsonPath))
+		var origPkgLock []byte
+		if lockData, err := os.ReadFile(pkgLockPath); err == nil {
+			origPkgLock = lockData
+		}
 		defer func() {
 			_ = os.WriteFile(pkgJsonPath, origPkgJson, 0o644)
+			if origPkgLock != nil {
+				_ = os.WriteFile(pkgLockPath, origPkgLock, 0o644)
+			}
 		}()
 	}
 	must.Must(SetPackageJsonVersion(pkgJsonPath, webVer))
 
 	// Ensure node_modules exists
 	if _, err := os.Stat(filepath.Join(sdkwebDir, "node_modules")); os.IsNotExist(err) {
-		r.Push(r.Command("id:sdkweb:npm-install", "npm", "install").WithDir(sdkwebDir)).MustWait()
+		r.Push(r.Command("id:sdkweb:npm-install", "npm", "install", "--no-save").WithDir(sdkwebDir)).MustWait()
 	}
 
 	sdkwebDist := filepath.Join(sdkwebDir, "dist")

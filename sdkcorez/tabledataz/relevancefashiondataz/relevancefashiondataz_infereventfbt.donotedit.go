@@ -219,60 +219,6 @@ func (s *InferEventFbtPostSelect) Schema() *schemaz.Schema {
 		Desc: &schemaz.Desc{Summary: "InferEventFbtPostSelect represents surviving items and stockouts post selection."},
 		Object: func(read bool) map[string]*schemaz.Schema {
 			return map[string]*schemaz.Schema{
-				"rec_id": {
-					Desc:  &schemaz.Desc{Summary: "RecId is the recommendation generation identifier."},
-					Field: func() any { return &s.RecId },
-				},
-				"results": {
-					Desc: &schemaz.Desc{Summary: "Results is the list of candidate results evaluated by the model."},
-					Array: schemaz.NewArray(schemaz.ArrayOptions[[]*InferEventFbtResult, *InferEventFbtResult]{
-						Slice: func() *[]*InferEventFbtResult {
-							if s.Results == nil {
-								s.Results = []*InferEventFbtResult{}
-							}
-							return &s.Results
-						},
-						NewElement: func(idx int) *InferEventFbtResult { return &InferEventFbtResult{} },
-						Get: func(idx int, element **InferEventFbtResult) *schemaz.Schema {
-							return &schemaz.Schema{
-								Desc: &schemaz.Desc{Summary: "InferEventFbtResult represents a single recommendation rating and matching SKUs."},
-								Object: func(_ bool) map[string]*schemaz.Schema {
-									return map[string]*schemaz.Schema{
-										"rating": {
-											Desc:  &schemaz.Desc{Summary: "Rating is the association or prediction rating score."},
-											Field: func() any { return &(*element).Rating },
-										},
-										"skus": {
-											Desc: &schemaz.Desc{Summary: "Skus is the list of matching SKUs."},
-											Array: schemaz.NewArray(schemaz.ArrayOptions[[]*InferEventFbtSku, *InferEventFbtSku]{
-												Slice: func() *[]*InferEventFbtSku {
-													if (*element).Skus == nil {
-														(*element).Skus = []*InferEventFbtSku{}
-													}
-													return &(*element).Skus
-												},
-												NewElement: func(idx int) *InferEventFbtSku { return &InferEventFbtSku{} },
-												Get: func(idx int, element **InferEventFbtSku) *schemaz.Schema {
-													return &schemaz.Schema{
-														Desc: &schemaz.Desc{Summary: "InferEventFbtSku represents a target SKU in recommendation request parameters or candidate results."},
-														Object: func(_ bool) map[string]*schemaz.Schema {
-															return map[string]*schemaz.Schema{
-																"sku_id": {
-																	Desc:  &schemaz.Desc{Summary: "SkuId is the SKU identifier."},
-																	Field: func() any { return &(*element).SkuId },
-																},
-															}
-														},
-													}
-												},
-											}),
-										},
-									}
-								},
-							}
-						},
-					}),
-				},
 				"selected_sku_ids": {
 					Desc:  &schemaz.Desc{Summary: "SelectedSkuIds is the list of SKU IDs selected for display to the user."},
 					Field: func() any { return &s.SelectedSkuIds },
@@ -495,60 +441,6 @@ func (s *InferEventFbt) Schema() *schemaz.Schema {
 							s.PostSelect = &InferEventFbtPostSelect{}
 						}
 						return map[string]*schemaz.Schema{
-							"rec_id": {
-								Desc:  &schemaz.Desc{Summary: "RecId is the recommendation generation identifier."},
-								Field: func() any { return &s.PostSelect.RecId },
-							},
-							"results": {
-								Desc: &schemaz.Desc{Summary: "Results is the list of candidate results evaluated by the model."},
-								Array: schemaz.NewArray(schemaz.ArrayOptions[[]*InferEventFbtResult, *InferEventFbtResult]{
-									Slice: func() *[]*InferEventFbtResult {
-										if s.PostSelect.Results == nil {
-											s.PostSelect.Results = []*InferEventFbtResult{}
-										}
-										return &s.PostSelect.Results
-									},
-									NewElement: func(idx int) *InferEventFbtResult { return &InferEventFbtResult{} },
-									Get: func(idx int, element **InferEventFbtResult) *schemaz.Schema {
-										return &schemaz.Schema{
-											Desc: &schemaz.Desc{Summary: "InferEventFbtResult represents a single recommendation rating and matching SKUs."},
-											Object: func(_ bool) map[string]*schemaz.Schema {
-												return map[string]*schemaz.Schema{
-													"rating": {
-														Desc:  &schemaz.Desc{Summary: "Rating is the association or prediction rating score."},
-														Field: func() any { return &(*element).Rating },
-													},
-													"skus": {
-														Desc: &schemaz.Desc{Summary: "Skus is the list of matching SKUs."},
-														Array: schemaz.NewArray(schemaz.ArrayOptions[[]*InferEventFbtSku, *InferEventFbtSku]{
-															Slice: func() *[]*InferEventFbtSku {
-																if (*element).Skus == nil {
-																	(*element).Skus = []*InferEventFbtSku{}
-																}
-																return &(*element).Skus
-															},
-															NewElement: func(idx int) *InferEventFbtSku { return &InferEventFbtSku{} },
-															Get: func(idx int, element **InferEventFbtSku) *schemaz.Schema {
-																return &schemaz.Schema{
-																	Desc: &schemaz.Desc{Summary: "InferEventFbtSku represents a target SKU in recommendation request parameters or candidate results."},
-																	Object: func(_ bool) map[string]*schemaz.Schema {
-																		return map[string]*schemaz.Schema{
-																			"sku_id": {
-																				Desc:  &schemaz.Desc{Summary: "SkuId is the SKU identifier."},
-																				Field: func() any { return &(*element).SkuId },
-																			},
-																		}
-																	},
-																}
-															},
-														}),
-													},
-												}
-											},
-										}
-									},
-								}),
-							},
 							"selected_sku_ids": {
 								Desc:  &schemaz.Desc{Summary: "SelectedSkuIds is the list of SKU IDs selected for display to the user."},
 								Field: func() any { return &s.PostSelect.SelectedSkuIds },

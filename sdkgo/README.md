@@ -89,9 +89,11 @@ if err != nil {
 	log.Fatalf("inference failed: %v", err)
 }
 
-fmt.Printf("Recommendation Batch: %s\n", res.RecId)
-for _, cand := range res.Results {
-	fmt.Printf("Rating: %f, Data: %v\n", cand.Rating, cand.Skus)
+fmt.Printf("Recommendation Batch: %v\n", res["rec_id"])
+if results, ok := res["results"].([]any); ok {
+	for _, cand := range results {
+		fmt.Printf("Candidate: %v\n", cand)
+	}
 }
 ```
 
@@ -117,7 +119,7 @@ if err != nil || status != 200 {
 	log.Fatalf("execution failed (status %d): %v", status, err)
 }
 
-for _, res := range fn.Resp.PostSelect.Results {
+for _, res := range fn.Resp.Output.PreSelect.Results {
 	fmt.Printf("Result score: %f\n", res.Rating)
 }
 ```

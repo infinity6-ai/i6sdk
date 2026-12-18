@@ -375,7 +375,8 @@ See [i6cli/README.md](i6cli/README.md) for manual binary downloads across platfo
 
 Interactive reference documentation for all SDK APIs and functions is hosted directly on GitHub Pages:
 
-- **Live Documentation**: [https://sdk.lp.infinity6.ai/sdkdocs/index.html](https://sdk.lp.infinity6.ai/sdkdocs/index.html)
+- **Live Documentation (Latest)**: [https://sdk.lp.infinity6.ai/release/sdkdocs/latest/](https://sdk.lp.infinity6.ai/release/sdkdocs/latest/)
+- **Edge Documentation**: [https://sdk.lp.infinity6.ai/release/sdkdocs/edge/](https://sdk.lp.infinity6.ai/release/sdkdocs/edge/)
 
 See [sdkdocs/README.md](sdkdocs/README.md) for local server execution and test details.
 

@@ -123,8 +123,11 @@ func TestUnitTasksBundleSdkWeb(t *testing.T) {
 	tmpSdkWeb := filepath.Join(tmpDir, "sdkweb")
 	require.NoError(t, os.MkdirAll(tmpSdkWeb, 0o755))
 
-	// Copy package.json, tsconfig.json, and src/
+	// Copy package.json, package-lock.json, tsconfig.json, and src/
 	require.NoError(t, copyFile(filepath.Join(realSdkWeb, "package.json"), filepath.Join(tmpSdkWeb, "package.json")))
+	if _, err := os.Stat(filepath.Join(realSdkWeb, "package-lock.json")); err == nil {
+		require.NoError(t, copyFile(filepath.Join(realSdkWeb, "package-lock.json"), filepath.Join(tmpSdkWeb, "package-lock.json")))
+	}
 	require.NoError(t, copyFile(filepath.Join(realSdkWeb, "tsconfig.json"), filepath.Join(tmpSdkWeb, "tsconfig.json")))
 	require.NoError(t, copyDirAll(filepath.Join(realSdkWeb, "src"), filepath.Join(tmpSdkWeb, "src")))
 
@@ -164,9 +167,21 @@ func TestUnitTasksBundleSdkWeb(t *testing.T) {
 	})
 
 	t.Run("BundleSdkWeb edge channel", func(t *testing.T) {
+		lockPath := filepath.Join(tmpSdkWeb, "package-lock.json")
+		var origLock []byte
+		if data, err := os.ReadFile(lockPath); err == nil {
+			origLock = data
+		}
+
 		require.NotPanics(t, func() {
 			BundleSdkWeb(r, tmpDir, "v0.0.99", true)
 		})
+
+		if origLock != nil {
+			afterLock, err := os.ReadFile(lockPath)
+			require.NoError(t, err)
+			require.Equal(t, string(origLock), string(afterLock), "package-lock.json must remain clean and unmodified after edge bundle")
+		}
 
 		edgeDir := filepath.Join(tmpDir, "dist", "sdkweb", "edge")
 		require.NoFileExists(t, filepath.Join(edgeDir, "i6sdkweb-edge.tar.gz"))
