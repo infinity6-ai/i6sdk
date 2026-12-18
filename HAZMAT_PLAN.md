@@ -30,10 +30,10 @@ Borrowing from the established pattern in systems programming and cryptographic 
                                            │
                                            ▼
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│ HAZMAT TIER (Fully Callable & Documented — NO Backwards Compatibility Guarantees)      │
+│ HAZMAT TIER (Cross-Language, Callable & Documented — NO Backwards Compatibility)      │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
-│ 1. Core Runtime Engines:                                                               │
-│    • infer: Local ML Recommendation & Tensor Pipeline Engine                           │
+│ 1. Core Query & Scoring Engines:                                                       │
+│    • infer: Local ML Recommendation & Tensor Scoring Engine                            │
 │    • dash: Local SQLite Analytical Query Execution Engine                              │
 │                                                                                        │
 │ 2. Local Asset & Cache Management:                                                     │
@@ -44,10 +44,14 @@ Borrowing from the established pattern in systems programming and cryptographic 
 │    • infer-run (inferzrun.Func)                                                        │
 │    • infer-metadata (inferzmetadata.Func)                                              │
 │    • dash-query (dashzquery.Func)                                                      │
-│                                                                                        │
-│ 4. Low-Level Cryptographic & Data Primitives:                                         │
-│    • reqsign: Ed25519 request signing, key serialization, and header generation        │
-│    • bitmapz: Roaring bitmap compression, decompression, and bitmask operations        │
+└────────────────────────────────────────────────────────────────────────────────────────┘
+                                           │
+                                           ▼
+┌────────────────────────────────────────────────────────────────────────────────────────┐
+│ PRIVATE INTERNAL HELPERS (Not in Hazmat, Not Publicly Exported)                       │
+├────────────────────────────────────────────────────────────────────────────────────────┤
+│ • reqsign: Internal Ed25519 PoP signing helper used under the hood by tokens manager   │
+│ • bitmapz: Internal roaring bitmap bitmask parser for Lake and partition filters       │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -68,9 +72,9 @@ Borrowing from the established pattern in systems programming and cryptographic 
 ### 3. Dynamic SdkFuncs (`infer-run`, `infer-metadata`, `dash-query`)
 - These reflect untyped legacy execution pipelines and dynamic model runners. Marking them as Hazmat signals to consumers that typed `product.relevance.*` workflows should be preferred for production integrations.
 
-### 4. `reqsign` and `bitmapz` (Low-Level Primitives)
-- **`reqsign`:** Implements Ed25519 signature generation and request signing headers for robot authentication. If signature headers or key representations evolve, Hazmat classification allows immediate updates without deprecation windows.
-- **`bitmapz`:** Provides raw roaring bitmap compression/decompression for feature bitmasks and partition sets. While useful for specialized performance-critical integrations, it represents internal data-structure plumbing.
+### 4. Why `reqsign` and `bitmapz` are NOT in Hazmat
+- **`reqsign`:** Only exists in Go (`sdkcorez/reqsign`) and Python (`sdkpy/internal/reqsign.py`). It is completely absent from the Web SDK (`sdkweb/src/main`) and is not exposed as a client capability in Go or Python. It is strictly an internal cryptographic PoP assertion helper used privately by `tokens.Manager` to refresh dataset tokens. Exposing it in the public Hazmat namespace would violate cross-language symmetry and leak token manager internals.
+- **`bitmapz`:** Roaring bitmap utilities are internal data-structure helpers for feature compression and partition bitmaps; they are not user-invocable SDK workflows.
 
 ---
 
@@ -91,9 +95,7 @@ SDK Unified Client Architecture
          ├── .Infer() / .infer ──► Machine Learning recommendation engine
          ├── .Dash()  / .dash  ──► Analytical SQLite query engine
          ├── .Downloader()     ──► Versioned bundle downloader & asset store
-         ├── .Cache() / .cache ──► Cache storage management & path introspection
-         ├── .ReqSign()        ──► Ed25519 cryptographic request signing
-         └── .Bitmapz          ──► Roaring bitmap bitmask operations
+         └── .Cache() / .cache ──► Cache storage management & path introspection
 ```
 
 ---
@@ -107,7 +109,6 @@ In `sdkgo/client/hazmat.go`:
 package client
 
 import (
-	"github.com/infinity6-ai/i6sdk/sdkcorez/reqsign"
 	"github.com/infinity6-ai/i6sdk/sdkgo/cache"
 	"github.com/infinity6-ai/i6sdk/sdkgo/dash"
 	"github.com/infinity6-ai/i6sdk/sdkgo/downloader"
@@ -147,11 +148,6 @@ func (h *HazmatClient) Downloader() *downloader.Downloader {
 // Cache returns the local cache store management client (HAZMAT).
 func (h *HazmatClient) Cache() *cache.Client {
 	return h.client.cache
-}
-
-// ReqSign returns cryptographic Ed25519 request signing utilities (HAZMAT).
-func (h *HazmatClient) ReqSign() reqsign.Signer {
-	return h.client.reqSigner
 }
 ```
 
@@ -200,13 +196,10 @@ func (c *Client) Cache() *cache.Client {
 
 In `sdkpy/src/i6sdkpy/hazmat.py`:
 ```python
-"""Hazmat service container for experimental engines and low-level primitives."""
+"""Hazmat service container for experimental engines and low-level tools."""
 
 from __future__ import annotations
 from typing import TYPE_CHECKING
-
-from .internal import bitmapz
-from .internal import reqsign
 
 if TYPE_CHECKING:
     from .cache import Cache
@@ -224,9 +217,6 @@ class Hazmat:
     but do NOT provide backwards compatibility guarantees. Breaking changes
     may occur in any minor or patch release.
     """
-
-    bitmapz = bitmapz
-    reqsign = reqsign
 
     def __init__(self, sdk: Sdk) -> None:
         self._sdk = sdk
@@ -265,24 +255,6 @@ In `sdkpy/src/i6sdkpy/services.py`:
         return Hazmat(self)
 ```
 
-Usage in Python:
-```python
-from i6sdkpy import create_client
-
-client = create_client()
-
-# Canonical Hazmat ML query execution:
-result = client.hazmat.infer.run(
-    dataset="fashion_store",
-    model_name="relevance-fashion-fbt",
-    partitions={"store_id": "1", "version": "v1"},
-    params={"skus": ["SKU123"]},
-)
-
-# Cache management via Hazmat:
-client.hazmat.cache.wipe()
-```
-
 ---
 
 ### C. Web / TypeScript SDK (`sdkweb`)
@@ -293,15 +265,12 @@ In `sdkweb/src/main/hazmat/hazmat.js`:
  * @fileoverview Hazmat service container for experimental engines and low-level tools.
  */
 
-import * as bitmapz from "../internal/bitmapz/bitmapz.js";
-
 export class Hazmat {
     /**
      * @param {import("../services/services.js").Services} services
      */
     constructor(services) {
         this._services = services;
-        this.bitmapz = bitmapz;
     }
 
     /**
@@ -574,14 +543,14 @@ Update `verifyGoSdk`, `verifyPythonSdk`, and `verifyWebSdk` to assert that Hazma
 - [ ] `sdkgo/README.md`: Document Hazmat namespace and stability policy.
 
 ### 4. `sdkpy`
-- [ ] `sdkpy/src/i6sdkpy/hazmat.py`: Create `Hazmat` class wrapping `_infer()`, `_dash()`, `_downloader()`, `_fs()`, `cache()`, `bitmapz`, `reqsign`.
+- [ ] `sdkpy/src/i6sdkpy/hazmat.py`: Create `Hazmat` class wrapping `_infer()`, `_dash()`, `_downloader()`, `_fs()`, `cache()`.
 - [ ] `sdkpy/src/i6sdkpy/services.py`: Expose `@property def hazmat(self) -> Hazmat`.
 - [ ] `sdkpy/src/i6sdkpy/__init__.py`: Export `Hazmat` type.
 - [ ] `sdkpy/tests/test_hazmat.py`: Unit test verifying `client.hazmat.*` capabilities.
 - [ ] `sdkpy/CLIENT_TREE.md`: Update feature tree.
 
 ### 5. `sdkweb`
-- [ ] `sdkweb/src/main/hazmat/hazmat.js`: Create `Hazmat` class wrapping `_infer()`, `_dash()`, `_downloader()`, `_fs()`, `cache()`, `bitmapz`.
+- [ ] `sdkweb/src/main/hazmat/hazmat.js`: Create `Hazmat` class wrapping `_infer()`, `_dash()`, `_downloader()`, `_fs()`, `cache()`.
 - [ ] `sdkweb/src/main/services/services.js`: Add `hazmat()` method.
 - [ ] `sdkweb/src/test/hazmat-test.js`: Add test verifying `services.hazmat().*`.
 
