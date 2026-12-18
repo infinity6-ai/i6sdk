@@ -17,6 +17,7 @@ from .internal import bitmapz
 from .internal.downloader import Downloader
 from .internal.fs import Fs
 from .invoker import Invoker
+from .lowlevel import Lowlevel
 from .sdkapis.apis import Apis
 from .sdkapis.sdkfuncs import Product
 from .tokens.storage import SqliteTokenStorage
@@ -147,6 +148,11 @@ class Sdk:
         if self._product_inst is None:
             self._product_inst = Product(self)
         return self._product_inst
+
+    @property
+    def lowlevel(self) -> Lowlevel:
+        """Returns the Lowlevel namespace for low-level engines and tools."""
+        return Lowlevel(self)
 
 
 __all__ = ["Sdk"]

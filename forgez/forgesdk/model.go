@@ -34,10 +34,11 @@ type FieldModel struct {
 
 // EngineGroupModel describes a core hand-written engine group (Infer, Dash, Ingest, Tokens).
 type EngineGroupModel struct {
-	Name    string              `json:"name"`
-	Doc     string              `json:"doc,omitempty"`
-	Private bool                `json:"private,omitempty"`
-	Methods []EngineMethodModel `json:"methods"`
+	Name     string              `json:"name"`
+	Doc      string              `json:"doc,omitempty"`
+	Private  bool                `json:"private,omitempty"`
+	Lowlevel bool                `json:"lowlevel,omitempty"`
+	Methods  []EngineMethodModel `json:"methods"`
 }
 
 // EngineMethodModel describes a public method on an engine client.

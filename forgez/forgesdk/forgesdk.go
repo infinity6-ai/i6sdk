@@ -355,30 +355,76 @@ func (p *Parser) parseEngines() ([]EngineGroupModel, error) {
 		tokensDoc = "Authentication and token manager with automatic silent renewal and token ingestion"
 	}
 
+	// 5. Downloader
+	dlPkg, err := ParsePackageDir(filepath.Join(p.repoRoot, "sdkgo/downloader"))
+	if err != nil {
+		return nil, fmt.Errorf("failed to parse sdkgo/downloader: %w", err)
+	}
+	dlMethods, err := dlPkg.ExtractMethods("Downloader")
+	if err != nil {
+		return nil, fmt.Errorf("failed to extract downloader methods: %w", err)
+	}
+	dlDoc := dlPkg.Doc
+	if dlDoc == "" {
+		dlDoc = "SQLite bundle cache downloader and versioned asset store"
+	}
+
+	// 6. Cache
+	cachePkg, err := ParsePackageDir(filepath.Join(p.repoRoot, "sdkgo/cache"))
+	if err != nil {
+		return nil, fmt.Errorf("failed to parse sdkgo/cache: %w", err)
+	}
+	cacheMethods, err := cachePkg.ExtractMethods("Client")
+	if err != nil {
+		return nil, fmt.Errorf("failed to extract cache methods: %w", err)
+	}
+	cacheDoc := cachePkg.Doc
+	if cacheDoc == "" {
+		cacheDoc = "Local disk cache inspection and management"
+	}
+
 	return []EngineGroupModel{
 		{
-			Name:    "infer",
-			Doc:     inferDoc,
-			Private: true,
-			Methods: inferMethods,
+			Name:     "infer",
+			Doc:      inferDoc,
+			Private:  true,
+			Lowlevel: true,
+			Methods:  inferMethods,
 		},
 		{
-			Name:    "dash",
-			Doc:     dashDoc,
-			Private: true,
-			Methods: dashMethods,
+			Name:     "dash",
+			Doc:      dashDoc,
+			Private:  true,
+			Lowlevel: true,
+			Methods:  dashMethods,
 		},
 		{
-			Name:    "ingest",
-			Doc:     ingestDoc,
-			Private: false,
-			Methods: ingestMethods,
+			Name:     "ingest",
+			Doc:      ingestDoc,
+			Private:  false,
+			Lowlevel: false,
+			Methods:  ingestMethods,
 		},
 		{
-			Name:    "tokens",
-			Doc:     tokensDoc,
-			Private: false,
-			Methods: tokensMethods,
+			Name:     "tokens",
+			Doc:      tokensDoc,
+			Private:  false,
+			Lowlevel: false,
+			Methods:  tokensMethods,
+		},
+		{
+			Name:     "downloader",
+			Doc:      dlDoc,
+			Private:  true,
+			Lowlevel: true,
+			Methods:  dlMethods,
+		},
+		{
+			Name:     "cache",
+			Doc:      cacheDoc,
+			Private:  true,
+			Lowlevel: true,
+			Methods:  cacheMethods,
 		},
 	}, nil
 }

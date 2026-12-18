@@ -218,6 +218,28 @@ for _, ds := range api.Resp.Payload.Datasets {
 
 ---
 
+## Lowlevel Tier (`client.Lowlevel()`)
+
+Engines under `client.Lowlevel()` are fully operational, first-class SDK calls with typed inputs and options, but carry an explicit disclaimer: **NO BACKWARDS COMPATIBILITY GUARANTEES**. Query names, schema layouts, tensor contracts, and local SQLite caching mechanisms may change across minor or patch releases without deprecation windows.
+
+Canonical access is provided via `client.Lowlevel()`:
+
+- **ML Inference Engine**: `cli.Lowlevel().Infer()` (also available via root `cli.Infer()`)
+- **Analytical Query Engine**: `cli.Lowlevel().Dash()` (also available via root `cli.Dash()`)
+- **Bundle Downloader & Store**: `cli.Lowlevel().Downloader()` (also available via root `cli.Downloader()`)
+- **Cache Management**: `cli.Lowlevel().Cache()` (also available via root `cli.Cache()`)
+
+### Example: Wiping Local SQLite Cache
+
+```go
+err := cli.Lowlevel().Cache().Wipe(ctx)
+if err != nil {
+	log.Fatalf("failed to wipe local cache: %v", err)
+}
+```
+
+---
+
 ## License
 
 Apache 2.0. Copyright (c) Infinity6 AI.

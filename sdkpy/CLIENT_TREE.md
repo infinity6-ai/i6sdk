@@ -56,13 +56,25 @@ client (from i6sdkpy import create_client; client = create_client())
 │        ├── .tf ──────────────────► Model inference RPCs
 │        └── .samples ─────────────► Request sample templates for every endpoint
 │
-├─── 4. CACHE & STORAGE
+├─── 4. LOWLEVEL TIER (No Backwards Compatibility Guarantee)
+│    │
+│    └── .lowlevel ────────────────► Lowlevel Services Container (Lowlevel)
+│        ├── .infer ───────────────► ML Recommendation & Scoring Engine (Infer)
+│        │   └── .run(dataset=..., model_name=..., partitions=..., params=...)
+│        ├── .dash ────────────────► Analytical SQLite Query Engine (Dash)
+│        │   ├── .run(dataset=..., table=..., partitions=..., query_name=...)
+│        │   └── .query(opts=...)
+│        ├── .downloader ──────────► Versioned Bundle Downloader & Asset Store
+│        ├── .fs ──────────────────► Versioned Filesystem Cache Store
+│        └── .cache ───────────────► Local SQLite Bundle & Asset Cache (Cache)
+│
+├─── 5. CACHE & STORAGE
 │    │
 │    └── .cache ───────────────────► Local SQLite Bundle & Asset Cache
 │        ├── .wipe()               ──► Unconditionally wipe all local cached bundles
 │        └── .path()               ──► Local filesystem cache directory path
 │
-└─── 5. CONFIG & UTILITIES
+└─── 6. CONFIG & UTILITIES
      ├── .config() ────────────────► Get active SdkConfig
      └── .set_config({...}) ───────► Overwrite config (urls, storage, timeouts)
 

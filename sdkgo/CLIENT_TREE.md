@@ -5,19 +5,7 @@ This document outlines the complete feature tree and operational access paths av
 ```
 cli (*client.Client)
 │
-├─── 1. DOMAIN OPERATIONS (Business Workflows)
-│    │
-│    ├── .Dash() ──────────────────► Dashboards Engine (*dash.Client)
-│    │   ├── .Execute(ctx, fn)     ──► Strongly-typed dashboard query (&relevancefashiondashfunnel.Func{})
-│    │   ├── .Query(ctx, opts)     ──► Named analytical SQLite query (by table & query name)
-│    │   └── .Run(ctx, opts)       ──► Dynamic raw query execution (used by i6cli)
-│    │
-│    └── .Infer() ─────────────────► ML Recommendation Engine (*infer.Client)
-│        ├── .Execute(ctx, fn, ...)──► Strongly-typed ML pipeline with hydration callback (&fashioninferfbt.Func{})
-│        ├── .Run(ctx, opts)       ──► Dynamic 3-stage model execution (feature gen + predict + filter)
-│        └── .Metadata(ctx, m, v)  ──► Inspect model tensor shapes and metadata
-│
-├─── 2. PLATFORM SERVICES (No "Func" Abstraction)
+├─── 1. PLATFORM SERVICES & WORKFLOWS (SemVer Protected)
 │    │
 │    ├── .Ingest() ────────────────► Lake Ingestion Client (*ingest.Client)
 │    │   ├── .Upload(ctx, opts)    ──► Parallel multipart chunked gzip streaming to lake
@@ -35,7 +23,7 @@ cli (*client.Client)
 │        ├── .SetDatasetToken(dataset, token)
 │        └── .Clear()
 │
-├─── 3. REST APIS (Platform Microservices Catalog)
+├─── 2. REST APIS (Platform Microservices Catalog)
 │    │
 │    ├── .Do(ctx, &api) ───────────► Execute any raw endpoint struct (e.g. &userapiauthme.Api{})
 │    │
@@ -48,12 +36,29 @@ cli (*client.Client)
 │        ├── .Samples()            ──► Pre-filled request templates for every endpoint
 │        └── .List()               ──► Reflection list of all 51 registered APIs
 │
+├─── 3. LOWLEVEL TIER (No Backwards Compatibility Guarantee)
+│    │
+│    └── .Lowlevel() ──────────────► Lowlevel Services Container (*client.LowlevelClient)
+│        ├── .Infer()              ──► ML Recommendation & Tensor Scoring Engine (*infer.Client)
+│        │   ├── .Execute(ctx, fn, ...)──► Strongly-typed ML pipeline with hydration callback
+│        │   ├── .Run(ctx, opts)       ──► Dynamic 3-stage model execution
+│        │   └── .Metadata(ctx, m, v)  ──► Inspect model tensor shapes and metadata
+│        │
+│        ├── .Dash()               ──► Analytical SQLite Query Engine (*dash.Client)
+│        │   ├── .Execute(ctx, fn)     ──► Strongly-typed dashboard query
+│        │   ├── .Query(ctx, opts)     ──► Named analytical SQLite query
+│        │   └── .Run(ctx, opts)       ──► Dynamic raw query execution
+│        │
+│        ├── .Downloader()         ──► Versioned Bundle Downloader & Asset Store (*downloader.Downloader)
+│        └── .Cache()              ──► Local Disk Cache Inspection & Management (*cache.Client)
+│
+│    [Note: Convenience forwarders .Infer(), .Dash(), .Downloader(), and .Cache()
+│     are also available directly on root client.Client, documented as LOWLEVEL calls.]
+│
 └─── 4. RUNTIME UTILITIES & CONFIG
      │
      ├── .Config()                 ──► Active configuration (URLs, timeouts, storage)
      ├── .Token(ctx)               ──► Resolve active bearer token string
      ├── .Sample(&apiOrFunc)       ──► Auto-generate sample request struct for any target
-     ├── .Api(id)                  ──► Instantiate empty API struct dynamically by ID
-     ├── .Cache()                  ──► Cache management client (.Wipe, .Path, .BaseUrl)
-     └── .Downloader()             ──► Internal SQLite bundle downloader & cache validator
+     └── .Api(id)                  ──► Instantiate empty API struct dynamically by ID
 ```

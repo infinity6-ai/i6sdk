@@ -127,7 +127,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkgo/infer"
 )
 
-// LowlevelClient provides access to low-level engines and experimental primitives.
+// LowlevelClient provides access to low-level engines and internal operational primitives.
 //
 // LOWLEVEL DISCLAIMER:
 // Methods and engines under Lowlevel are fully operational and documented,
@@ -169,7 +169,7 @@ In `sdkgo/client/client.go`, retain direct accessors for ergonomics while explic
 ```go
 // Dash returns the analytical query engine client.
 //
-// LOWLEVEL CALL: Dash is an experimental engine call with NO backwards compatibility
+// LOWLEVEL CALL: Dash is a low-level engine call with NO backwards compatibility
 // guarantee. Schemas, query parameters, and SQLite bundle contracts may change across any
 // release. Canonical access is via client.Lowlevel().Dash().
 func (c *Client) Dash() *dash.Client {
@@ -178,7 +178,7 @@ func (c *Client) Dash() *dash.Client {
 
 // Infer returns the recommendation inference client.
 //
-// LOWLEVEL CALL: Infer is an experimental engine call with NO backwards compatibility
+// LOWLEVEL CALL: Infer is a low-level engine call with NO backwards compatibility
 // guarantee. Model contracts, tensor layouts, and SQLite bundle contracts may change across any
 // release. Canonical access is via client.Lowlevel().Infer().
 func (c *Client) Infer() *infer.Client {
@@ -208,7 +208,7 @@ func (c *Client) Cache() *cache.Client {
 
 In `sdkpy/src/i6sdkpy/lowlevel.py`:
 ```python
-"""Lowlevel service container for experimental engines and low-level tools."""
+"""Lowlevel service container for internal engines and low-level tools."""
 
 from __future__ import annotations
 from typing import TYPE_CHECKING
@@ -256,14 +256,14 @@ class Lowlevel:
     @property
     def cache(self) -> Cache:
         """Returns the cache management client (LOWLEVEL)."""
-        return self._sdk.cache()
+        return self._sdk.cache
 ```
 
 In `sdkpy/src/i6sdkpy/services.py`:
 ```python
     @property
     def lowlevel(self) -> Lowlevel:
-        """Returns the Lowlevel namespace for low-level engines and experimental tools."""
+        """Returns the Lowlevel namespace for low-level engines and tools."""
         return Lowlevel(self)
 ```
 
@@ -292,7 +292,7 @@ client.lowlevel.cache.wipe()
 In `sdkweb/src/main/lowlevel/lowlevel.js`:
 ```javascript
 /**
- * @fileoverview Lowlevel service container for experimental engines and low-level tools.
+ * @fileoverview Lowlevel service container for internal engines and low-level tools.
  */
 
 export class Lowlevel {
@@ -556,24 +556,24 @@ Update `verifyGoSdk`, `verifyPythonSdk`, and `verifyWebSdk` to assert that Lowle
 - [x] Validate cleanup: Run `./build.sh comp sdkcorez test && ./build.sh comp sdkspecz test && ./build.sh comp forgez test`.
 
 ### 2. Phase 2: Go SDK (`sdkgo`)
-- [ ] `sdkgo/client/lowlevel.go`: Create `LowlevelClient` struct with `Infer()`, `Dash()`, `Downloader()`, `Cache()`.
-- [ ] `sdkgo/client/client.go`: Add `func (c *Client) Lowlevel() *LowlevelClient`; add Lowlevel docstrings to `Infer()`, `Dash()`, `Downloader()`, `Cache()`.
-- [ ] `sdkgo/client/client_lowlevel_unit_test.go`: Add unit tests verifying `cli.Lowlevel().*` getters return non-nil configured instances.
-- [ ] `sdkgo/CLIENT_TREE.md`: Update feature tree.
-- [ ] `sdkgo/README.md`: Document Lowlevel namespace and stability policy.
+- [x] `sdkgo/client/lowlevel.go`: Create `LowlevelClient` struct with `Infer()`, `Dash()`, `Downloader()`, `Cache()`.
+- [x] `sdkgo/client/client.go`: Add `func (c *Client) Lowlevel() *LowlevelClient`; add Lowlevel docstrings to `Infer()`, `Dash()`, `Downloader()`, `Cache()`.
+- [x] `sdkgo/client/client_lowlevel_unit_test.go`: Add unit tests verifying `cli.Lowlevel().*` getters return non-nil configured instances.
+- [x] `sdkgo/CLIENT_TREE.md`: Update feature tree.
+- [x] `sdkgo/README.md`: Document Lowlevel namespace and stability policy.
 
 ### 3. Phase 3: Multi-Language Generator & Parity (`forgez`, `sdkpy`, `sdkweb`)
-- [ ] `forgez/forgesdk/model.go`: Add `Lowlevel bool` to `EngineGroupModel`.
-- [ ] `forgez/forgesdk/forgesdk.go`: Set `Lowlevel = true` on Infer, Dash, Downloader, Cache engine models.
-- [ ] `forgez/forgesdk/verify.go`: Add verification checks for `Lowlevel` across Go, Python, and Web.
-- [ ] `sdkpy/src/i6sdkpy/lowlevel.py`: Create `Lowlevel` class wrapping `_infer()`, `_dash()`, `_downloader()`, `_fs()`, `cache()`.
-- [ ] `sdkpy/src/i6sdkpy/services.py`: Expose `@property def lowlevel(self) -> Lowlevel`.
-- [ ] `sdkpy/src/i6sdkpy/__init__.py`: Export `Lowlevel` type.
-- [ ] `sdkpy/tests/test_lowlevel.py`: Unit test verifying `client.lowlevel.*` capabilities.
-- [ ] `sdkpy/CLIENT_TREE.md`: Update feature tree.
-- [ ] `sdkweb/src/main/lowlevel/lowlevel.js`: Create `Lowlevel` class wrapping `_infer()`, `_dash()`, `_downloader()`, `_fs()`, `cache()`.
-- [ ] `sdkweb/src/main/services/services.js`: Add `lowlevel()` method.
-- [ ] `sdkweb/src/test/lowlevel-test.js`: Add test verifying `services.lowlevel().*`.
+- [x] `forgez/forgesdk/model.go`: Add `Lowlevel bool` to `EngineGroupModel`.
+- [x] `forgez/forgesdk/forgesdk.go`: Set `Lowlevel = true` on Infer, Dash, Downloader, Cache engine models.
+- [x] `forgez/forgesdk/verify.go`: Add verification checks for `Lowlevel` across Go, Python, and Web.
+- [x] `sdkpy/src/i6sdkpy/lowlevel.py`: Create `Lowlevel` class wrapping `_infer()`, `_dash()`, `_downloader()`, `_fs()`, `cache`.
+- [x] `sdkpy/src/i6sdkpy/services.py`: Expose `@property def lowlevel(self) -> Lowlevel`.
+- [x] `sdkpy/src/i6sdkpy/__init__.py`: Export `Lowlevel` type.
+- [x] `sdkpy/tests/test_lowlevel.py`: Unit test verifying `client.lowlevel.*` capabilities.
+- [x] `sdkpy/CLIENT_TREE.md`: Update feature tree.
+- [x] `sdkweb/src/main/lowlevel/lowlevel.js`: Create `Lowlevel` class wrapping `_infer()`, `_dash()`, `_downloader()`, `_fs()`, `cache()`.
+- [x] `sdkweb/src/main/services/services.js`: Add `lowlevel()` method.
+- [x] `sdkweb/src/test/lowlevel-test.js`: Add test verifying `services.lowlevel().*`.
 
 ### 4. Phase 4: CLI (`i6cli`)
 - [ ] `i6cli/internal/cmd/cmdinfer/cmdinfer.go`: Add `[LOWLEVEL]` banner in help descriptions.

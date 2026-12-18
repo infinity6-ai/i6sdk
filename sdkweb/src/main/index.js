@@ -2,7 +2,7 @@
  * @fileoverview Main entry point for the Infinity6 Web SDK.
  */
 
-import { Services, Apis, Product, Cache } from "./services/services.js";
+import { Services, Apis, Product, Cache, Lowlevel } from "./services/services.js";
 import { Resp } from "./invoker/invoker.js";
 import { bitmapz } from "./internal/bitmapz/bitmapz.js";
 import { Format } from "./ingest/ingest.js";
@@ -133,6 +133,18 @@ class Sdk {
     Object.defineProperty(this, 'cache', {
       get: () => this._service.cache,
     })
+
+    Object.defineProperty(this, 'lowlevel', {
+      get: () => this._service.lowlevel(),
+    })
+  }
+
+  /**
+   * Returns the Lowlevel service container.
+   * @returns {import("./lowlevel/lowlevel.js").Lowlevel}
+   */
+  lowlevel() {
+    return this._service.lowlevel()
   }
 
   /**
@@ -279,10 +291,11 @@ Sdk.Resp = Resp;
 Sdk.bitmapz = bitmapz;
 Sdk.Grants = Grants;
 Sdk.Format = Format;
+Sdk.Lowlevel = Lowlevel;
 
 if (typeof window !== "undefined") {
   window.I6Sdk = Sdk;
 }
 
-export { Sdk, Sdk as I6Sdk, Cache, Resp, bitmapz, Grants, Format, defaultConfig, sandboxConfig, stagingConfig };
+export { Sdk, Sdk as I6Sdk, Cache, Lowlevel, Resp, bitmapz, Grants, Format, defaultConfig, sandboxConfig, stagingConfig };
 

@@ -26,6 +26,7 @@ from .grants import Grants
 from .ingest import Format
 from .internal import bitmapz
 from .invoker import Resp, ServiceOptions
+from .lowlevel import Lowlevel
 from .sdkapis import (
     DashQueryOptions,
     InferRunOptions,
@@ -63,6 +64,7 @@ def create_client(
 
 __all__ = [
     "Sdk",
+    "Lowlevel",
     "Cache",
     "SdkConfig",
     "Format",

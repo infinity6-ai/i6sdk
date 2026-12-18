@@ -57,6 +57,7 @@ func TestUnitSdkModelParser(t *testing.T) {
 		dashEngine, hasDash := engines["dash"]
 		require.True(t, hasDash)
 		require.True(t, dashEngine.Private, "dash engine must be private")
+		require.True(t, dashEngine.Lowlevel, "dash engine must be lowlevel")
 		var queryMethod *forgesdk.EngineMethodModel
 		for i := range dashEngine.Methods {
 			if dashEngine.Methods[i].Name == "Query" {
@@ -81,6 +82,7 @@ func TestUnitSdkModelParser(t *testing.T) {
 		inferEngine, hasInfer := engines["infer"]
 		require.True(t, hasInfer)
 		require.True(t, inferEngine.Private, "infer engine must be private")
+		require.True(t, inferEngine.Lowlevel, "infer engine must be lowlevel")
 		var runMethod *forgesdk.EngineMethodModel
 		for i := range inferEngine.Methods {
 			if inferEngine.Methods[i].Name == "Run" {
@@ -105,6 +107,7 @@ func TestUnitSdkModelParser(t *testing.T) {
 		ingestEngine, hasIngest := engines["ingest"]
 		require.True(t, hasIngest)
 		require.False(t, ingestEngine.Private, "ingest service must be public")
+		require.False(t, ingestEngine.Lowlevel, "ingest service must not be lowlevel")
 		ingestMethodNames := make(map[string]bool)
 		for _, m := range ingestEngine.Methods {
 			ingestMethodNames[m.Name] = true
@@ -116,6 +119,7 @@ func TestUnitSdkModelParser(t *testing.T) {
 		tokensEngine, hasTokens := engines["tokens"]
 		require.True(t, hasTokens)
 		require.False(t, tokensEngine.Private, "tokens service must be public")
+		require.False(t, tokensEngine.Lowlevel, "tokens service must not be lowlevel")
 		tokensMethodNames := make(map[string]bool)
 		for _, m := range tokensEngine.Methods {
 			tokensMethodNames[m.Name] = true
@@ -123,6 +127,16 @@ func TestUnitSdkModelParser(t *testing.T) {
 		require.True(t, tokensMethodNames["GetValidAccessToken"])
 		require.True(t, tokensMethodNames["GetValidDatasetAccessToken"])
 		require.True(t, tokensMethodNames["ImportToken"])
+
+		// 5. Downloader
+		dlEngine, hasDl := engines["downloader"]
+		require.True(t, hasDl)
+		require.True(t, dlEngine.Lowlevel, "downloader must be lowlevel")
+
+		// 6. Cache
+		cacheEngine, hasCache := engines["cache"]
+		require.True(t, hasCache)
+		require.True(t, cacheEngine.Lowlevel, "cache must be lowlevel")
 	})
 
 	t.Run("Product workflow groups are extracted", func(t *testing.T) {

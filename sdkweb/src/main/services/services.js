@@ -11,6 +11,9 @@ import { Product } from "../sdkapis/sdkfuncs/index.js";
 import { Infer } from "../infer/infer.js";
 import { Dash } from "../dash/dash.js";
 import { Cache } from "../cache/cache.js";
+import { Lowlevel } from "../lowlevel/lowlevel.js";
+import { downloader } from "../internal/downloader/downloader.js";
+import { fs } from "../internal/fs/fs.js";
 
 /**
  * @typedef {import("../index.js").SdkConfig} SdkConfig
@@ -236,7 +239,34 @@ class Services {
         }
         return this._cache_inst
     }
+
+    /**
+     * Returns the internal Downloader singleton (internal engine).
+     * @returns {import("../internal/downloader/downloader.js").downloader}
+     */
+    _downloader() {
+        return downloader;
+    }
+
+    /**
+     * Returns the internal Fs singleton (internal engine).
+     * @returns {import("../internal/fs/fs.js").fs}
+     */
+    _fs() {
+        return fs;
+    }
+
+    /**
+     * Returns the Lowlevel service container.
+     * @returns {Lowlevel}
+     */
+    lowlevel() {
+        if (!this._lowlevel) {
+            this._lowlevel = new Lowlevel(this);
+        }
+        return this._lowlevel;
+    }
 }
 
-export { Services, Apis, Product, Cache };
+export { Services, Apis, Product, Cache, Lowlevel };
 

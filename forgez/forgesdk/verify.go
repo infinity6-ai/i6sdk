@@ -85,6 +85,20 @@ func verifyGoSdk(repoRoot string, model *SdkModel) ConformanceResult {
 	addCheck("Apis() capability", strings.Contains(clientStr, "func (c *Client) Apis()"), "Apis() getter on Client")
 	addCheck("Downloader() capability", strings.Contains(clientStr, "func (c *Client) Downloader()"), "Downloader() getter on Client")
 
+	lowlevelPath := filepath.Join(repoRoot, "sdkgo/client/lowlevel.go")
+	lowlevelContent, err := os.ReadFile(lowlevelPath)
+	if err != nil {
+		addCheck("sdkgo/client/lowlevel.go", false, "file missing")
+	} else {
+		lowlevelStr := string(lowlevelContent)
+		addCheck("LowlevelClient struct exists", strings.Contains(lowlevelStr, "type LowlevelClient struct"), "LowlevelClient struct definition")
+		addCheck("Lowlevel() getter exists", strings.Contains(lowlevelStr, "func (c *Client) Lowlevel() *LowlevelClient"), "Lowlevel() getter on Client")
+		addCheck("Lowlevel Infer()", strings.Contains(lowlevelStr, "func (l *LowlevelClient) Infer() *infer.Client"), "Lowlevel.Infer() accessor")
+		addCheck("Lowlevel Dash()", strings.Contains(lowlevelStr, "func (l *LowlevelClient) Dash() *dash.Client"), "Lowlevel.Dash() accessor")
+		addCheck("Lowlevel Downloader()", strings.Contains(lowlevelStr, "func (l *LowlevelClient) Downloader() *downloader.Downloader"), "Lowlevel.Downloader() accessor")
+		addCheck("Lowlevel Cache()", strings.Contains(lowlevelStr, "func (l *LowlevelClient) Cache() *cache.Client"), "Lowlevel.Cache() accessor")
+	}
+
 	return res
 }
 
@@ -131,8 +145,23 @@ func verifyPythonSdk(repoRoot string, model *SdkModel) ConformanceResult {
 	addCheck("sdk.tokens capability", strings.Contains(servicesStr, "def tokens(self)"), "sdk.tokens accessor")
 	addCheck("sdk.auth capability", strings.Contains(servicesStr, "def auth(self)"), "sdk.auth accessor")
 	addCheck("sdk.apis capability", strings.Contains(servicesStr, "def apis(self)"), "sdk.apis accessor")
+	addCheck("sdk.lowlevel capability", strings.Contains(servicesStr, "def lowlevel(self)"), "sdk.lowlevel accessor")
 
-	// 3. Check __init__.py exports
+	// 3. Check lowlevel.py
+	lowlevelPyPath := filepath.Join(repoRoot, "sdkpy/src/i6sdkpy/lowlevel.py")
+	lowlevelPyBytes, err := os.ReadFile(lowlevelPyPath)
+	if err != nil {
+		addCheck("lowlevel.py", false, "file missing")
+	} else {
+		lowlevelPyStr := string(lowlevelPyBytes)
+		addCheck("Lowlevel class definition", strings.Contains(lowlevelPyStr, "class Lowlevel:"), "canonical Lowlevel class")
+		addCheck("Lowlevel infer", strings.Contains(lowlevelPyStr, "def infer(self)"), "Lowlevel.infer property")
+		addCheck("Lowlevel dash", strings.Contains(lowlevelPyStr, "def dash(self)"), "Lowlevel.dash property")
+		addCheck("Lowlevel downloader", strings.Contains(lowlevelPyStr, "def downloader(self)"), "Lowlevel.downloader property")
+		addCheck("Lowlevel cache", strings.Contains(lowlevelPyStr, "def cache(self)"), "Lowlevel.cache property")
+	}
+
+	// 4. Check __init__.py exports
 	initPath := filepath.Join(repoRoot, "sdkpy/src/i6sdkpy/__init__.py")
 	initBytes, err := os.ReadFile(initPath)
 	if err != nil {
@@ -142,6 +171,7 @@ func verifyPythonSdk(repoRoot string, model *SdkModel) ConformanceResult {
 	initStr := string(initBytes)
 
 	addCheck("Sdk exported", strings.Contains(initStr, "\"Sdk\""), "Sdk in __all__")
+	addCheck("Lowlevel exported", strings.Contains(initStr, "\"Lowlevel\""), "Lowlevel in __all__")
 	addCheck("SdkConfig exported", strings.Contains(initStr, "\"SdkConfig\""), "SdkConfig in __all__")
 	addCheck("presets exported", strings.Contains(initStr, "\"default_config\""), "presets in __all__")
 
@@ -190,8 +220,24 @@ func verifyWebSdk(repoRoot string, model *SdkModel) ConformanceResult {
 	addCheck("sdk.apis capability", strings.Contains(indexStr, "this.apis = apisFn"), "direct apis getter")
 	addCheck("sdk.ingest capability", strings.Contains(indexStr, "ingest() {"), "direct ingest method")
 	addCheck("sdk.auth capability", strings.Contains(indexStr, "auth() {"), "direct auth method")
+	addCheck("sdk.lowlevel capability", strings.Contains(indexStr, "'lowlevel'"), "direct lowlevel getter")
 	addCheck("Sdk exported", strings.Contains(indexStr, "export { Sdk"), "Sdk exported from index.js")
+	addCheck("Lowlevel exported", strings.Contains(indexStr, "Lowlevel"), "Lowlevel exported from index.js")
 	addCheck("defaultConfig exported", strings.Contains(indexStr, "defaultConfig"), "defaultConfig exported from index.js")
+
+	// 3. Check lowlevel.js
+	lowlevelJsPath := filepath.Join(repoRoot, "sdkweb/src/main/lowlevel/lowlevel.js")
+	lowlevelJsBytes, err := os.ReadFile(lowlevelJsPath)
+	if err != nil {
+		addCheck("lowlevel.js", false, "file missing")
+	} else {
+		lowlevelJsStr := string(lowlevelJsBytes)
+		addCheck("Lowlevel class definition", strings.Contains(lowlevelJsStr, "export class Lowlevel"), "canonical Lowlevel class")
+		addCheck("Lowlevel infer()", strings.Contains(lowlevelJsStr, "infer()"), "Lowlevel.infer() method")
+		addCheck("Lowlevel dash()", strings.Contains(lowlevelJsStr, "dash()"), "Lowlevel.dash() method")
+		addCheck("Lowlevel downloader()", strings.Contains(lowlevelJsStr, "downloader()"), "Lowlevel.downloader() method")
+		addCheck("Lowlevel cache()", strings.Contains(lowlevelJsStr, "cache()"), "Lowlevel.cache() method")
+	}
 
 	return res
 }
