@@ -8,9 +8,10 @@ The pages are generated from the SDK model (`sdkspecz`) by `forgez doc`, embedde
 
 The interactive reference documentation is hosted live on GitHub Pages:
 
-- **Online Docs**: [https://sdk.lp.infinity6.ai/sdkdocs/index.html](https://sdk.lp.infinity6.ai/sdkdocs/index.html)
-- **API Reference**: `https://sdk.lp.infinity6.ai/sdkdocs/docapis/<group>/<id>.html`
-- **Function Reference**: `https://sdk.lp.infinity6.ai/sdkdocs/docfuncs/<group>/<id>.html`
+- **Online Docs (Latest)**: [https://sdk.lp.infinity6.ai/release/sdkdocs/latest/](https://sdk.lp.infinity6.ai/release/sdkdocs/latest/)
+- **Online Docs (Edge)**: [https://sdk.lp.infinity6.ai/release/sdkdocs/edge/](https://sdk.lp.infinity6.ai/release/sdkdocs/edge/)
+- **API Reference**: `https://sdk.lp.infinity6.ai/release/sdkdocs/latest/docapis/<group>/<id>.html`
+- **Function Reference**: `https://sdk.lp.infinity6.ai/release/sdkdocs/latest/docfuncs/<group>/<id>.html`
 
 ## Local Development & Commands
 

@@ -271,14 +271,27 @@ func Publish(opts Options) error {
 			}
 		}
 
-		// Stage latest sdkdocs directly under /sdkdocs at root for live online documentation
-		latestDocsDir := filepath.Join(targetReleaseDir, "sdkdocs", "latest")
-		if _, err := os.Stat(latestDocsDir); err == nil {
-			rootDocsDir := filepath.Join(tmpDir, "sdkdocs")
-			_ = os.RemoveAll(rootDocsDir)
-			if err := CopyDir(latestDocsDir, rootDocsDir); err != nil {
-				return fmt.Errorf("failed copying sdkdocs/latest to root sdkdocs/: %w", err)
-			}
+		// Purge any legacy root /sdkdocs tree and write backwards-compatible redirect to /release/sdkdocs/latest/
+		rootDocsDir := filepath.Join(tmpDir, "sdkdocs")
+		_ = os.RemoveAll(rootDocsDir)
+		if err := os.MkdirAll(rootDocsDir, 0o755); err != nil {
+			return fmt.Errorf("failed creating root sdkdocs redirect dir: %w", err)
+		}
+		redirectHtml := `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Redirecting to Infinity6 SDK Documentation...</title>
+  <link rel="canonical" href="https://sdk.lp.infinity6.ai/release/sdkdocs/latest/">
+  <meta http-equiv="refresh" content="0; url=/release/sdkdocs/latest/">
+</head>
+<body>
+  <p>Redirecting to <a href="/release/sdkdocs/latest/">/release/sdkdocs/latest/</a>...</p>
+</body>
+</html>
+`
+		if err := os.WriteFile(filepath.Join(rootDocsDir, "index.html"), []byte(redirectHtml), 0o644); err != nil {
+			return fmt.Errorf("failed writing sdkdocs redirect index: %w", err)
 		}
 	}
 
