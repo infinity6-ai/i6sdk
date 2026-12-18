@@ -212,7 +212,7 @@ func (n Nav) RenderSidebar(active string, rootRel ...string) string {
 				}
 				badge := ""
 				if it.Lowlevel {
-					badge = `<span class="badge badge-lowlevel">LOWLEVEL</span> `
+					badge = `<span class="nav-badge-hazard" title="Lowlevel: No backwards compatibility guarantee">` + icon("hazard") + `</span>`
 				} else if it.Method != "" {
 					m := strings.ToUpper(it.Method)
 					badge = fmt.Sprintf("<span class=\"badge badge-%s\">%s</span>", html.EscapeString(strings.ToLower(m)), html.EscapeString(m))

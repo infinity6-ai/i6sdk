@@ -316,11 +316,11 @@ const IndexDescription = "Reference for every API and SDK function of the infini
 
 // Options holds the parsed model and the templates for one doc generation run.
 type Options struct {
-	Apis          []*apispecz.Api
-	SdkFuncs      []*forgesdkfunc.SdkFunc
-	Engines       []forgesdk.EngineGroupModel
-	ApiTemplate   string
-	FuncTemplate  string
+	Apis         []*apispecz.Api
+	SdkFuncs     []*forgesdkfunc.SdkFunc
+	Engines      []forgesdk.EngineGroupModel
+	ApiTemplate  string
+	FuncTemplate string
 	// IndexTemplate overrides templates/index.html.
 	IndexTemplate string
 	TemplatesDir  string
