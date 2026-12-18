@@ -247,6 +247,30 @@ func RenderPage(ctx context.Context, templateStr string, api *apispecz.Api, grou
 				return summary, true, nil
 			case "description":
 				return summary, true, nil
+			case "badge":
+				if group == "lowlevel" || strings.HasPrefix(api.Spec.Id, "lowlevel-") {
+					return ` <span class="badge badge-lowlevel">LOWLEVEL</span>`, true, nil
+				}
+				return "", true, nil
+			case "callout":
+				if group == "lowlevel" || strings.HasPrefix(api.Spec.Id, "lowlevel-") {
+					return `<aside class="callout callout-lowlevel" role="alert">
+  <div class="callout-header">
+    <svg class="icon icon-hazard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+      <line x1="12" y1="9" x2="12" y2="13"/>
+      <line x1="12" y1="17" x2="12.01" y2="17"/>
+    </svg>
+    <strong>LOWLEVEL API &mdash; No Backwards Compatibility Guarantee</strong>
+  </div>
+  <p>
+    This API is fully supported, callable, and documented, but is explicitly exempt from backwards compatibility
+    guarantees. Parameters, return types, query names, tensor layouts, and local SQLite schemas may change across
+    minor and patch releases without notice.
+  </p>
+</aside>`, true, nil
+				}
+				return "", true, nil
 			case "content":
 				return RenderContent(ctx, api, group, c, codeSample), true, nil
 			case "code_sample":

@@ -63,7 +63,7 @@ const DefaultApiTemplate = `<!DOCTYPE html>
           <span>{{id}}</span>
         </nav>
         <div class="call-path"><code>{{id}}</code></div>
-        <h1 class="method-title">{{name}}</h1>
+        <h1 class="method-title">{{name}}{{badge}}</h1>
         <p class="method-summary">{{summary}}</p>
       </div>
 
@@ -161,7 +161,7 @@ const DefaultFuncTemplate = `<!DOCTYPE html>
           <span>{{id}}</span>
         </nav>
         <div class="call-path"><code>{{id}}</code></div>
-        <h1 class="method-title">{{name}}</h1>
+        <h1 class="method-title">{{name}}{{badge}}</h1>
         <p class="method-summary">{{summary}}</p>
       </div>
 
@@ -422,19 +422,23 @@ func BuildNav(opts Options) forgedocnav.Nav {
 	var nav forgedocnav.Nav
 	for _, api := range opts.Apis {
 		grp := apiGroup(api)
+		isLowlevel := grp == "lowlevel" || strings.HasPrefix(api.Spec.Id, "lowlevel-")
 		nav.Add("APIs", grp, forgedocnav.Item{
-			Id:      api.Spec.Id,
-			Href:    forgedocnav.ApiHref(grp, api.Spec.Id),
-			Summary: schemamold.DescSummary(api.Spec.Desc),
-			Method:  api.Spec.Method,
+			Id:       api.Spec.Id,
+			Href:     forgedocnav.ApiHref(grp, api.Spec.Id),
+			Summary:  schemamold.DescSummary(api.Spec.Desc),
+			Method:   api.Spec.Method,
+			Lowlevel: isLowlevel,
 		})
 	}
 	for _, fn := range opts.SdkFuncs {
 		grp := funcGroup(fn)
+		isLowlevel := forgedocfunc.IsLowlevel(fn)
 		nav.Add("Functions", grp, forgedocnav.Item{
-			Id:      fn.Spec.Id,
-			Href:    forgedocnav.FuncHref(grp, fn.Spec.Id),
-			Summary: schemamold.DescSummary(fn.Spec.Desc),
+			Id:       fn.Spec.Id,
+			Href:     forgedocnav.FuncHref(grp, fn.Spec.Id),
+			Summary:  schemamold.DescSummary(fn.Spec.Desc),
+			Lowlevel: isLowlevel,
 		})
 	}
 	return nav

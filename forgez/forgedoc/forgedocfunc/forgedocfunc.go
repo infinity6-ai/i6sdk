@@ -170,10 +170,52 @@ func RenderResponseSampleSection(fn *forgesdkfunc.SdkFunc) string {
 	return sb.String()
 }
 
+// IsLowlevel reports whether the SdkFunc is classified under the low-level tier.
+func IsLowlevel(fn *forgesdkfunc.SdkFunc) bool {
+	if strings.HasPrefix(fn.Spec.Id, "lowlevel-") || strings.HasPrefix(fn.Spec.Id, "infer-") || strings.HasPrefix(fn.Spec.Id, "dash-") {
+		return true
+	}
+	return false
+}
+
+// RenderBadge returns the LOWLEVEL badge HTML if fn is low-level, or empty string.
+func RenderBadge(fn *forgesdkfunc.SdkFunc) string {
+	if !IsLowlevel(fn) {
+		return ""
+	}
+	return ` <span class="badge badge-lowlevel">LOWLEVEL</span>`
+}
+
+// RenderCallout returns the prominent LOWLEVEL warning callout HTML if fn is low-level, or empty string.
+func RenderCallout(fn *forgesdkfunc.SdkFunc) string {
+	if !IsLowlevel(fn) {
+		return ""
+	}
+	return `<aside class="callout callout-lowlevel" role="alert">
+  <div class="callout-header">
+    <svg class="icon icon-hazard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+      <line x1="12" y1="9" x2="12" y2="13"/>
+      <line x1="12" y1="17" x2="12.01" y2="17"/>
+    </svg>
+    <strong>LOWLEVEL API &mdash; No Backwards Compatibility Guarantee</strong>
+  </div>
+  <p>
+    This API is fully supported, callable, and documented, but is explicitly exempt from backwards compatibility
+    guarantees. Parameters, return types, query names, tensor layouts, and local SQLite schemas may change across
+    minor and patch releases without notice.
+  </p>
+</aside>`
+}
+
 // RenderContent renders the page body. codeSample is the rendered code sample section, placed after the description.
 func RenderContent(ctx context.Context, fn *forgesdkfunc.SdkFunc, group string, c *forgedocfields.Collector, codeSample string) string {
 	var sb strings.Builder
 	sb.WriteString("<article class=\"func-doc\">\n")
+	if IsLowlevel(fn) {
+		sb.WriteString(RenderCallout(fn))
+		sb.WriteString("\n")
+	}
 	sb.WriteString(RenderFuncInfoSection(fn, group))
 
 	desc := RenderDescriptionSection(fn)
@@ -274,6 +316,10 @@ func RenderPage(ctx context.Context, templateStr string, fn *forgesdkfunc.SdkFun
 				return RenderRequestSampleSection(fn), true, nil
 			case "response_sample":
 				return RenderResponseSampleSection(fn), true, nil
+			case "badge":
+				return RenderBadge(fn), true, nil
+			case "callout":
+				return RenderCallout(fn), true, nil
 			default:
 				return "", false, nil
 			}

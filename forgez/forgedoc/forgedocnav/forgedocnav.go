@@ -26,7 +26,8 @@ type Item struct {
 	Href    string
 	Summary string
 	// Method is the HTTP method of an API page, shown as a badge; empty for function pages.
-	Method string
+	Method   string
+	Lowlevel bool
 }
 
 // Group is a product group of a section (dataset, relevance, ...).
@@ -61,6 +62,7 @@ var lucideIcons = map[string]string{
 	"box":              `<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>`,
 	"user":             `<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>`,
 	"target":           `<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>`,
+	"hazard":           `<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>`,
 }
 
 // groupIcons are the sidebar icons of the API and function groups. A group not listed gets braces.
@@ -73,6 +75,7 @@ var groupIcons = map[string]string{
 	"auth":      "file-code-corner",
 	"dash":      "chart-line",
 	"infer":     "sparkles",
+	"lowlevel":  "hazard",
 	"relevance": "target",
 	"tokens":    "tags",
 }
@@ -199,7 +202,9 @@ func (n Nav) RenderSidebar(active string, rootRel ...string) string {
 					class += " active"
 				}
 				badge := ""
-				if it.Method != "" {
+				if it.Lowlevel {
+					badge = `<span class="badge badge-lowlevel">LOWLEVEL</span> `
+				} else if it.Method != "" {
 					m := strings.ToUpper(it.Method)
 					badge = fmt.Sprintf("<span class=\"badge badge-%s\">%s</span>", html.EscapeString(strings.ToLower(m)), html.EscapeString(m))
 				}
@@ -232,8 +237,12 @@ func (n Nav) RenderIndex(rootRel ...string) string {
 			sb.WriteString("      <thead>\n        <tr>\n          <th>Name</th>\n          <th>Description</th>\n        </tr>\n      </thead>\n")
 			sb.WriteString("      <tbody>\n")
 			for _, it := range g.Items {
+				badge := ""
+				if it.Lowlevel {
+					badge = ` <span class="badge badge-lowlevel">LOWLEVEL</span>`
+				}
 				sb.WriteString("        <tr>\n")
-				sb.WriteString(fmt.Sprintf("          <td><a href=\"%s%s\"><code>%s</code></a></td>\n", rel, html.EscapeString(it.Href), html.EscapeString(it.Id)))
+				sb.WriteString(fmt.Sprintf("          <td><a href=\"%s%s\"><code>%s</code></a>%s</td>\n", rel, html.EscapeString(it.Href), html.EscapeString(it.Id), badge))
 				sb.WriteString(fmt.Sprintf("          <td>%s</td>\n", html.EscapeString(it.Summary)))
 				sb.WriteString("        </tr>\n")
 			}

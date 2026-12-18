@@ -50,6 +50,11 @@
   --accent-soft: color-mix(in oklch, var(--product-accent) 10%, transparent);
   --target-bg: color-mix(in oklch, var(--product-accent) 6%, transparent);
 
+  /* Lowlevel Badging & Callout Tokens */
+  --lowlevel-bg: oklch(94% .08 75 / .15);
+  --lowlevel-border: oklch(75% .18 65);
+  --lowlevel-text: oklch(48% .18 55);
+
   /* Set by nav.js to the real header height. */
   --header-h: 4rem;
   color-scheme: light;
@@ -489,6 +494,43 @@ pre::-webkit-scrollbar-thumb { background-color: oklch(100% 0 0 / .22); }
 .badge-put { background: #fbf2dc; color: #8a5a0c; }
 .badge-patch { background: #efeaf7; color: #5d4590; }
 .badge-delete { background: #fbe9e7; color: #a33a2c; }
+
+.badge-lowlevel {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: var(--lowlevel-text);
+  background: var(--lowlevel-bg);
+  border: 1px solid var(--lowlevel-border);
+  border-radius: var(--radius-md);
+  text-transform: uppercase;
+}
+
+.callout-lowlevel {
+  margin-block: 1.5rem;
+  padding: 1rem 1.25rem;
+  background: var(--lowlevel-bg);
+  border-left: 4px solid var(--lowlevel-border);
+  border-radius: var(--radius-md);
+}
+
+.callout-lowlevel .callout-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--lowlevel-text);
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.icon-hazard {
+  width: 18px;
+  height: 18px;
+  stroke: var(--lowlevel-text);
+}
 
 .tag-token {
   padding: 3px 9px;

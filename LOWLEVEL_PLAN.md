@@ -583,10 +583,10 @@ Update `verifyGoSdk`, `verifyPythonSdk`, and `verifyWebSdk` to assert that Lowle
 - [x] `i6cli/CLIENT_TREE.md`: Update feature tree.
 
 ### 5. Phase 5: Documentation Site (`forgez/forgedoc` & `sdkdocs`)
-- [ ] `forgez/forgedoc/forgedocfunc/forgedocfunc.go`: Render Lowlevel badge and warning callout.
-- [ ] `forgez/forgedoc/forgedocnav/forgedocnav.go`: Add Lowlevel styling hooks in sidebar and index.
-- [ ] `sdkdocs/stzfiles/docs.css`: Add CSS classes for `.badge-lowlevel` and `.callout-lowlevel`.
-- [ ] Codegen: Re-generate docs bundle via `go run ./forgez doc`.
+- [x] `forgez/forgedoc/forgedocfunc/forgedocfunc.go`: Render Lowlevel badge and warning callout.
+- [x] `forgez/forgedoc/forgedocnav/forgedocnav.go`: Add Lowlevel styling hooks in sidebar and index.
+- [x] `sdkdocs/stzfiles/docs.css`: Add CSS classes for `.badge-lowlevel` and `.callout-lowlevel`.
+- [x] Codegen: Re-generate docs bundle via `go run ./forgez doc`.
 
 ### 6. Phase 6: Monorepo Conformance & Validation
 - [ ] Run `./build.sh fmt && ./build.sh lint`.
