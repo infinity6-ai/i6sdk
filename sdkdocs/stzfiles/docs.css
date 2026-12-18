@@ -270,7 +270,7 @@ kbd {
   position: fixed;
   inset: 0 auto 0 0;
   z-index: 120;
-  width: min(18rem, 85vw);
+  width: min(23rem, 88vw);
   padding: 1.5rem .75rem;
   overflow-y: auto;
   background: var(--sidebar);
@@ -303,7 +303,7 @@ body.nav-open #sidebar { transform: none; }
 @media (min-width: 768px) { .search-box { display: block; } }
 
 @media (min-width: 1024px) {
-  #container { grid-template-columns: 15rem minmax(0, 1fr); }
+  #container { grid-template-columns: 21rem minmax(0, 1fr); }
   #nav-toggle, #nav-backdrop { display: none; }
   #sidebar {
     position: sticky;
@@ -318,8 +318,8 @@ body.nav-open #sidebar { transform: none; }
 }
 
 @media (min-width: 1280px) {
-  #container { grid-template-columns: 15rem minmax(0, 1fr) 13rem; }
-  #content { padding-inline: 3.5rem; }
+  #container { grid-template-columns: 23rem minmax(0, 1fr) 13rem; }
+  #content { padding-inline: 3rem; }
   #page-rail {
     display: block;
     position: sticky;
@@ -332,9 +332,14 @@ body.nav-open #sidebar { transform: none; }
   }
 
   /* Collapsed side panel: a thin strip with only its toggle; the content takes the room. */
-  body.rail-collapsed #container { grid-template-columns: 15rem minmax(0, 1fr) 3.25rem; }
+  body.rail-collapsed #container { grid-template-columns: 23rem minmax(0, 1fr) 3.25rem; }
   body.rail-collapsed #page-rail { padding-inline: .5rem; overflow: hidden; }
   body.rail-collapsed #page-rail > :not(.rail-toggle) { display: none; }
+}
+
+@media (min-width: 1536px) {
+  #container { grid-template-columns: 26rem minmax(0, 1fr) 14rem; }
+  body.rail-collapsed #container { grid-template-columns: 26rem minmax(0, 1fr) 3.25rem; }
 }
 
 /* Side panel toggle, at the top of the panel. */
