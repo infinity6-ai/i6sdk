@@ -41,10 +41,12 @@
         <article class="index">
           <section id="about">
             <h2>What is in this reference</h2>
-            <p>The infinity6 SDK gives your app one client for the whole platform. It organizes calls into three distinct tiers:</p>
+            <p>The infinity6 SDK gives your app one client for the whole platform. It organizes calls into four distinct tiers:</p>
             <dl>
               <dt>Solutions</dt>
               <dd>Strongly-typed product domain workflows, grouped by product (<code>relevance</code>). A solution coordinates inference, data hydration, and client queries into a single typed workflow. Called as <code>sdk.product.relevance.*</code> in Web, <code>client.product.relevance.*</code> in Python, and typed structs in Go.</dd>
+              <dt>Services</dt>
+              <dd>Core client-side platform services (<code>auth</code>, <code>tokens</code>, <code>ingest</code>). Coordinates user identity, silent token renewal, and chunked multipart lake streaming. Called as <code>sdk.&lt;service&gt;().*</code> in Web, <code>client.&lt;service&gt;.*</code> in Python, and <code>cli.&lt;Service&gt;().*</code> in Go.</dd>
               <dt>APIs</dt>
               <dd>REST microservices endpoints, grouped by service (<code>dataset</code>, <code>ingest</code>, <code>pipe</code>, <code>tf</code>, <code>user</code>). Called as <code>sdk.apis.&lt;group&gt;.&lt;name&gt;(req)</code> in JavaScript, <code>client.apis.&lt;group&gt;.&lt;name&gt;(req)</code> in Python, and <code>cli.Apis().&lt;group&gt;.&lt;name&gt;(req)</code> in Go.</dd>
               <dt>Lowlevel</dt>

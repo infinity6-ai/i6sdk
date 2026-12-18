@@ -383,6 +383,20 @@ func (p *Parser) parseEngines() ([]EngineGroupModel, error) {
 		cacheDoc = "Local disk cache inspection and management"
 	}
 
+	// 7. Auth
+	authPkg, err := ParsePackageDir(filepath.Join(p.repoRoot, "sdkgo/auth"))
+	if err != nil {
+		return nil, fmt.Errorf("failed to parse sdkgo/auth: %w", err)
+	}
+	authMethods, err := authPkg.ExtractMethods("Client")
+	if err != nil {
+		return nil, fmt.Errorf("failed to extract auth methods: %w", err)
+	}
+	authDoc := authPkg.Doc
+	if authDoc == "" {
+		authDoc = "User authentication and session management client"
+	}
+
 	return []EngineGroupModel{
 		{
 			Name:     "infer",
@@ -397,6 +411,13 @@ func (p *Parser) parseEngines() ([]EngineGroupModel, error) {
 			Private:  true,
 			Lowlevel: true,
 			Methods:  dashMethods,
+		},
+		{
+			Name:     "auth",
+			Doc:      authDoc,
+			Private:  false,
+			Lowlevel: false,
+			Methods:  authMethods,
 		},
 		{
 			Name:     "ingest",
