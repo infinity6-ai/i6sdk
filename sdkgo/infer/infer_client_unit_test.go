@@ -254,9 +254,9 @@ func TestUnitInferClientExecute(t *testing.T) {
 		input: &mockReqInput{
 			Dataset: lakedsz.MustParse("fashion-store"),
 			Params: &mockParams{
-				SessionId: "sess_123",
-				UserId:    "usr_456",
-				Skus:      []*mockSku{{SkuId: "target_sku_100"}},
+				SessionId:  "sess_123",
+				UserId:     "usr_456",
+				Skus:       []*mockSku{{SkuId: "target_sku_100"}},
 				MaxResults: 10,
 			},
 		},
@@ -430,6 +430,33 @@ func TestUnitInferClientErrorCases(t *testing.T) {
 		status, err := c.Execute(ctx, fn)
 		require.Equal(t, 400, status)
 		require.ErrorContains(t, err, "dataset is required")
+	})
+
+	t.Run("Resolves dataset strictly from refs", func(t *testing.T) {
+		var capturedDataset string
+		c := infer.NewClient(infer.Options{
+			DBProvider: infer.DBProviderFunc(func(_ context.Context, ds, _ string, _ map[string]string) (*sql.DB, error) {
+				capturedDataset = ds
+				return nil, errors.New("db stop")
+			}),
+			Predictor: infer.PredictorFunc(func(_ context.Context, _, _, _ string, _ map[string]string, _ string) (string, error) {
+				return "", nil
+			}),
+		})
+		fn := &mockInferFunc{
+			input: &mockReqInput{
+				Dataset: lakedsz.MustParse("refs-dataset-xyz"),
+			},
+			resp: &mockResp{},
+			spec: inferfuncz.InferSpec{
+				ModelId: "test-model",
+				Version: "v1",
+			},
+		}
+		status, err := c.Execute(ctx, fn)
+		require.Equal(t, 500, status)
+		require.ErrorContains(t, err, "db stop")
+		require.Equal(t, "refs-dataset-xyz", capturedDataset)
 	})
 
 	t.Run("Returns 500 when DBProvider fails", func(t *testing.T) {

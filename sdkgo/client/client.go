@@ -26,17 +26,21 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
 
-type authSkipKey struct{}
-type tokenOverrideKey struct{}
+var publicAuthPaths = func() map[string]bool {
+	m := make(map[string]bool)
+	for _, a := range sdkspecz.ApisList() {
+		spec := a.ApiSpec()
+		if spec.Desc != nil {
+			if desc := spec.Desc(); desc != nil && desc.Labels != nil && desc.Labels[speclabeltokentype.Key] == speclabeltokentype.None {
+				m[spec.Path] = true
+			}
+		}
+	}
+	return m
+}()
 
-// WithAuthSkip instructs the client HTTP transport to skip injecting an Authorization header.
-func WithAuthSkip(ctx context.Context) context.Context {
-	return context.WithValue(ctx, authSkipKey{}, true)
-}
-
-// WithTokenOverride overrides the Authorization bearer token for a specific request context.
-func WithTokenOverride(ctx context.Context, token string) context.Context {
-	return context.WithValue(ctx, tokenOverrideKey{}, token)
+func isPublicAuthPath(path string) bool {
+	return publicAuthPaths[path]
 }
 
 // Client is the primary entrypoint for communicating with Infinity6 backend services.
@@ -97,29 +101,22 @@ func New(ctx context.Context, opts ...Option) (*Client, error) {
 	c.userzUrl = userUrl
 
 	authFilter := func(reqCtx context.Context, req *httpzrequest.Req, next httpzclient.Handler) (*httpzclient.Resp, error) {
-		if reqCtx.Value(authSkipKey{}) == true {
-			return next(reqCtx, req)
-		}
 		if req.Headers.Get("Authorization") != "" {
 			return next(reqCtx, req)
 		}
 
-		if override, ok := reqCtx.Value(tokenOverrideKey{}).(string); ok && override != "" {
-			req.Headers.Set("Authorization", "Bearer "+override)
+		var pathStr string
+		if req.Path != nil {
+			pathStr = req.Path.String()
+		} else if req.Url != nil && req.Url.Path != nil {
+			pathStr = req.Url.Path.String()
+		}
+		if isPublicAuthPath(pathStr) {
 			return next(reqCtx, req)
 		}
 
 		var tokenToInject string
-		targetDataset := sdkspecz.DatasetFromContext(reqCtx)
-		if targetDataset == "" {
-			var pathStr string
-			if req.Path != nil {
-				pathStr = req.Path.String()
-			} else if req.Url != nil && req.Url.Path != nil {
-				pathStr = req.Url.Path.String()
-			}
-			targetDataset = extractDatasetFromPath(pathStr)
-		}
+		targetDataset := extractDatasetFromPath(pathStr)
 
 		if targetDataset != "" && c.tokens != nil {
 			dsTok, err := c.tokens.GetValidDatasetAccessToken(reqCtx, targetDataset)
@@ -338,13 +335,7 @@ func (c *Client) Api(id string) (apiz.Api, error) {
 // Do executes an individual API specification call through the appropriate service client.
 func (c *Client) Do(ctx context.Context, api apiz.Api) (int, error) {
 	spec := api.ApiSpec()
-	targetClient := c.ClientForPath(spec.Path)
-	if spec.Desc != nil {
-		if desc := spec.Desc(); desc != nil && desc.Labels != nil && desc.Labels[speclabeltokentype.Key] == speclabeltokentype.None {
-			ctx = WithAuthSkip(ctx)
-		}
-	}
-	return apiclientz.Do(ctx, targetClient, api)
+	return apiclientz.Do(ctx, c.ClientForPath(spec.Path), api)
 }
 
 // ClientForPath routes an API endpoint path to the appropriate backend service client.

@@ -14,6 +14,7 @@ import (
 
 	"github.com/infinity6-ai/gox/commonz/urlz"
 	"github.com/infinity6-ai/gox/httpz/httpzclient"
+	"github.com/infinity6-ai/gox/httpz/httpzrequest"
 	"github.com/infinity6-ai/i6sdk/apidatasetz/dszapidatasetlist"
 	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapigeturl"
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapiauthme"
@@ -209,20 +210,35 @@ func TestUnitClientRequestExecution(t *testing.T) {
 		})
 	})
 
-	t.Run("Context token override takes precedence", func(t *testing.T) {
-		check(t, testScenario{
-			opts:       []client.Option{client.WithToken("static-token-abc")},
-			callCtx:    client.WithTokenOverride(ctx, "override-token-xyz"),
-			wantBearer: "Bearer override-token-xyz",
-		})
+	t.Run("Explicit Authorization header takes precedence", func(t *testing.T) {
+		receivedAuthHeader = ""
+		cli, err := client.New(ctx, client.WithUrls(customUrls), client.WithToken("static-token-abc"))
+		require.NoError(t, err)
+
+		req, err := httpzrequest.Format("GET", "/api/ds/dataset/list", nil)
+		require.NoError(t, err)
+		req.Headers.Set("Authorization", "Bearer override-token-xyz")
+
+		_, err = cli.DecsuiteClient().Do(ctx, req)
+		require.NoError(t, err)
+		require.Equal(t, "Bearer override-token-xyz", receivedAuthHeader)
 	})
 
-	t.Run("Context auth skip suppresses Authorization header", func(t *testing.T) {
-		check(t, testScenario{
-			opts:       []client.Option{client.WithToken("static-token-abc")},
-			callCtx:    client.WithAuthSkip(ctx),
-			wantBearer: "",
-		})
+	t.Run("Public auth endpoint suppresses Authorization header", func(t *testing.T) {
+		receivedAuthHeader = ""
+		cli, err := client.New(ctx, client.WithUrls(customUrls), client.WithToken("static-token-abc"))
+		require.NoError(t, err)
+
+		api := &userapiauthrefresh.Api{
+			Req: &userapiauthrefresh.Req{
+				Payload: &userapiauthrefresh.ReqPayload{
+					RefreshToken: "my-refresh-token",
+				},
+			},
+		}
+		_, err = cli.Do(ctx, api)
+		require.NoError(t, err)
+		require.Empty(t, receivedAuthHeader)
 	})
 
 	t.Run("Custom TokenProvider is invoked", func(t *testing.T) {

@@ -12,7 +12,6 @@ import (
 	"github.com/infinity6-ai/gox/schemaz/schemaz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/inferfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkgo/infer/internal/infernav"
-	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
 
 // Client coordinates local candidate generation, model prediction, and hydration.
@@ -83,10 +82,7 @@ func (c *Client) Execute(ctx context.Context, fn inferfuncz.InferFunc, opts ...E
 		partitions = make(map[string]string)
 	}
 
-	dataset := sdkspecz.DatasetFromContext(ctx)
-	if dataset == "" {
-		dataset = infernav.GetDataset(refs).Optional().Or("")
-	}
+	dataset := infernav.GetDataset(refs).Optional().Or("")
 	if dataset == "" {
 		return 400, fmt.Errorf("infer: dataset is required")
 	}
@@ -175,8 +171,7 @@ func (c *Client) Execute(ctx context.Context, fn inferfuncz.InferFunc, opts ...E
 	}
 
 	// 3. Stage 2: TensorFlow Model Prediction
-	predictCtx := sdkspecz.WithDataset(ctx, dataset)
-	modelOutputs, err := c.predictor.Predict(predictCtx, dataset, spec.ModelId, version, partitions, normalizeTensorData(inputsJSON))
+	modelOutputs, err := c.predictor.Predict(ctx, dataset, spec.ModelId, version, partitions, normalizeTensorData(inputsJSON))
 	if err != nil {
 		execErr := fmt.Errorf("infer: model prediction failed: %w", err)
 		emitTelemetry(execErr)
