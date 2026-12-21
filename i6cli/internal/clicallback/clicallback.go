@@ -11,6 +11,7 @@ import (
 
 	"github.com/infinity6-ai/execllel/execllel"
 	"github.com/infinity6-ai/execllel/execpool"
+	"github.com/infinity6-ai/gox/commonz/errorz"
 	"github.com/infinity6-ai/i6sdk/sdkgo/infer"
 )
 
@@ -76,13 +77,17 @@ func Run(ctx context.Context, cmdArgs []string, inputData any, outputTarget any,
 	if err != nil {
 		return fmt.Errorf("failed to create input temp file: %w", err)
 	}
-	defer os.Remove(inTmp.Name())
+	defer func() {
+		errorz.Check(os.Remove(inTmp.Name()))
+	}()
 
 	outTmp, err := os.CreateTemp("", "i6infer-out-*.json")
 	if err != nil {
 		return fmt.Errorf("failed to create output temp file: %w", err)
 	}
-	defer os.Remove(outTmp.Name())
+	defer func() {
+		errorz.Check(os.Remove(outTmp.Name()))
+	}()
 
 	inputBytes, err := json.MarshalIndent(inputData, "", "  ")
 	if err != nil {
@@ -107,8 +112,8 @@ func Run(ctx context.Context, cmdArgs []string, inputData any, outputTarget any,
 		WithStderr(stderrWriter)
 
 	res, err := execllel.RunOne(ctx, cmd)
-	_ = stdoutWriter.Flush()
-	_ = stderrWriter.Flush()
+	errorz.Check(stdoutWriter.Flush())
+	errorz.Check(stderrWriter.Flush())
 
 	if err != nil {
 		exitCode := -1
