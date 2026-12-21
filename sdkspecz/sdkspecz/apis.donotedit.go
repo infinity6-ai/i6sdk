@@ -36,6 +36,13 @@ import (
 	"github.com/infinity6-ai/i6sdk/apipipez/relevance/pipemainstart"
 	"github.com/infinity6-ai/i6sdk/apipipez/relevance/schedulermainactivate"
 	"github.com/infinity6-ai/i6sdk/apipipez/relevance/schedulermaindeactivate"
+	"github.com/infinity6-ai/i6sdk/apistatecachez/statecacheapidelete"
+	"github.com/infinity6-ai/i6sdk/apistatecachez/statecacheapideletecache"
+	"github.com/infinity6-ai/i6sdk/apistatecachez/statecacheapiget"
+	"github.com/infinity6-ai/i6sdk/apistatecachez/statecacheapigetsqlite"
+	"github.com/infinity6-ai/i6sdk/apistatecachez/statecacheapiinit"
+	"github.com/infinity6-ai/i6sdk/apistatecachez/statecacheapilist"
+	"github.com/infinity6-ai/i6sdk/apistatecachez/statecacheapiput"
 	"github.com/infinity6-ai/i6sdk/apitfz/tfzapimodelmetadata"
 	"github.com/infinity6-ai/i6sdk/apitfz/tfzapimodelpredict"
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapiauthdevicecode"
@@ -402,6 +409,87 @@ func (a *RelevanceApis) Apis() []apiz.Api {
 	}
 }
 
+func (a *StatecacheApis) Delete(ctx context.Context, api *statecacheapidelete.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *StatecacheApis) DeleteCache(ctx context.Context, api *statecacheapideletecache.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *StatecacheApis) Get(ctx context.Context, api *statecacheapiget.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *StatecacheApis) GetSqlite(ctx context.Context, api *statecacheapigetsqlite.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *StatecacheApis) Init(ctx context.Context, api *statecacheapiinit.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *StatecacheApis) List(ctx context.Context, api *statecacheapilist.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+func (a *StatecacheApis) Put(ctx context.Context, api *statecacheapiput.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
+type StatecacheSamples struct{}
+
+func (s StatecacheSamples) Delete() map[string]any {
+	res, _ := Sample(&statecacheapidelete.Api{}).(map[string]any)
+	return res
+}
+
+func (s StatecacheSamples) DeleteCache() map[string]any {
+	res, _ := Sample(&statecacheapideletecache.Api{}).(map[string]any)
+	return res
+}
+
+func (s StatecacheSamples) Get() map[string]any {
+	res, _ := Sample(&statecacheapiget.Api{}).(map[string]any)
+	return res
+}
+
+func (s StatecacheSamples) GetSqlite() map[string]any {
+	res, _ := Sample(&statecacheapigetsqlite.Api{}).(map[string]any)
+	return res
+}
+
+func (s StatecacheSamples) Init() map[string]any {
+	res, _ := Sample(&statecacheapiinit.Api{}).(map[string]any)
+	return res
+}
+
+func (s StatecacheSamples) List() map[string]any {
+	res, _ := Sample(&statecacheapilist.Api{}).(map[string]any)
+	return res
+}
+
+func (s StatecacheSamples) Put() map[string]any {
+	res, _ := Sample(&statecacheapiput.Api{}).(map[string]any)
+	return res
+}
+
+func (a *StatecacheApis) Samples() StatecacheSamples {
+	return a.samples
+}
+
+func (a *StatecacheApis) Apis() []apiz.Api {
+	return []apiz.Api{
+		&statecacheapidelete.Api{},
+		&statecacheapideletecache.Api{},
+		&statecacheapiget.Api{},
+		&statecacheapigetsqlite.Api{},
+		&statecacheapiinit.Api{},
+		&statecacheapilist.Api{},
+		&statecacheapiput.Api{},
+	}
+}
+
 func (a *TfApis) ModelMetadataGet(ctx context.Context, api *tfzapimodelmetadata.Api) (int, error) {
 	return a.Invoker(ctx, api)
 }
@@ -626,14 +714,15 @@ func (a *UserApis) Apis() []apiz.Api {
 
 func NewApis(invoker InvokerFunc) *SdkApis {
 	return &SdkApis{
-		dataset:   &DatasetApis{Invoker: invoker, samples: DatasetSamples{}},
-		ingest:    &IngestApis{Invoker: invoker, samples: IngestSamples{}},
-		pipe:      &PipeApis{Invoker: invoker, samples: PipeSamples{}},
-		relevance: &RelevanceApis{Invoker: invoker, samples: RelevanceSamples{}},
-		tf:        &TfApis{Invoker: invoker, samples: TfSamples{}},
-		user:      &UserApis{Invoker: invoker, samples: UserSamples{}},
-		Invoker:   invoker,
-		samples:   ApiSamples{},
+		dataset:    &DatasetApis{Invoker: invoker, samples: DatasetSamples{}},
+		ingest:     &IngestApis{Invoker: invoker, samples: IngestSamples{}},
+		pipe:       &PipeApis{Invoker: invoker, samples: PipeSamples{}},
+		relevance:  &RelevanceApis{Invoker: invoker, samples: RelevanceSamples{}},
+		statecache: &StatecacheApis{Invoker: invoker, samples: StatecacheSamples{}},
+		tf:         &TfApis{Invoker: invoker, samples: TfSamples{}},
+		user:       &UserApis{Invoker: invoker, samples: UserSamples{}},
+		Invoker:    invoker,
+		samples:    ApiSamples{},
 	}
 }
 
@@ -673,6 +762,15 @@ func (a *SdkApis) Relevance() *RelevanceApis {
 	return a.relevance
 }
 
+func (a *SdkApis) Statecache() *StatecacheApis {
+	if a.statecache == nil {
+		a.statecache = &StatecacheApis{Invoker: a.Invoker, samples: StatecacheSamples{}}
+	} else if a.statecache.Invoker == nil && a.Invoker != nil {
+		a.statecache.Invoker = a.Invoker
+	}
+	return a.statecache
+}
+
 func (a *SdkApis) Tf() *TfApis {
 	if a.tf == nil {
 		a.tf = &TfApis{Invoker: a.Invoker, samples: TfSamples{}}
@@ -708,6 +806,9 @@ func (a *SdkApis) List() []apiz.Api {
 	}
 	if a.Relevance() != nil {
 		list = append(list, a.Relevance().Apis()...)
+	}
+	if a.Statecache() != nil {
+		list = append(list, a.Statecache().Apis()...)
 	}
 	if a.Tf() != nil {
 		list = append(list, a.Tf().Apis()...)
@@ -837,6 +938,34 @@ func (a *SdkApis) RelevanceFashionSchedulerMainActivate(ctx context.Context, api
 
 func (a *SdkApis) RelevanceFashionSchedulerMainDeactivate(ctx context.Context, api *schedulermaindeactivate.Api) (int, error) {
 	return a.Relevance().FashionSchedulerMainDeactivate(ctx, api)
+}
+
+func (a *SdkApis) StatecacheDelete(ctx context.Context, api *statecacheapidelete.Api) (int, error) {
+	return a.Statecache().Delete(ctx, api)
+}
+
+func (a *SdkApis) StatecacheDeleteCache(ctx context.Context, api *statecacheapideletecache.Api) (int, error) {
+	return a.Statecache().DeleteCache(ctx, api)
+}
+
+func (a *SdkApis) StatecacheGet(ctx context.Context, api *statecacheapiget.Api) (int, error) {
+	return a.Statecache().Get(ctx, api)
+}
+
+func (a *SdkApis) StatecacheGetSqlite(ctx context.Context, api *statecacheapigetsqlite.Api) (int, error) {
+	return a.Statecache().GetSqlite(ctx, api)
+}
+
+func (a *SdkApis) StatecacheInit(ctx context.Context, api *statecacheapiinit.Api) (int, error) {
+	return a.Statecache().Init(ctx, api)
+}
+
+func (a *SdkApis) StatecacheList(ctx context.Context, api *statecacheapilist.Api) (int, error) {
+	return a.Statecache().List(ctx, api)
+}
+
+func (a *SdkApis) StatecachePut(ctx context.Context, api *statecacheapiput.Api) (int, error) {
+	return a.Statecache().Put(ctx, api)
 }
 
 func (a *SdkApis) TfModelMetadataGet(ctx context.Context, api *tfzapimodelmetadata.Api) (int, error) {
@@ -1068,6 +1197,41 @@ func (s ApiSamples) RelevanceFashionSchedulerMainActivate() map[string]any {
 
 func (s ApiSamples) RelevanceFashionSchedulerMainDeactivate() map[string]any {
 	res, _ := Sample(&schedulermaindeactivate.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) StatecacheDelete() map[string]any {
+	res, _ := Sample(&statecacheapidelete.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) StatecacheDeleteCache() map[string]any {
+	res, _ := Sample(&statecacheapideletecache.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) StatecacheGet() map[string]any {
+	res, _ := Sample(&statecacheapiget.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) StatecacheGetSqlite() map[string]any {
+	res, _ := Sample(&statecacheapigetsqlite.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) StatecacheInit() map[string]any {
+	res, _ := Sample(&statecacheapiinit.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) StatecacheList() map[string]any {
+	res, _ := Sample(&statecacheapilist.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) StatecachePut() map[string]any {
+	res, _ := Sample(&statecacheapiput.Api{}).(map[string]any)
 	return res
 }
 

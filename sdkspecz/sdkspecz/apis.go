@@ -39,6 +39,13 @@ import (
 	"github.com/infinity6-ai/i6sdk/apipipez/relevance/pipemainstart"
 	"github.com/infinity6-ai/i6sdk/apipipez/relevance/schedulermainactivate"
 	"github.com/infinity6-ai/i6sdk/apipipez/relevance/schedulermaindeactivate"
+	"github.com/infinity6-ai/i6sdk/apistatecachez/statecacheapidelete"
+	"github.com/infinity6-ai/i6sdk/apistatecachez/statecacheapideletecache"
+	"github.com/infinity6-ai/i6sdk/apistatecachez/statecacheapiget"
+	"github.com/infinity6-ai/i6sdk/apistatecachez/statecacheapigetsqlite"
+	"github.com/infinity6-ai/i6sdk/apistatecachez/statecacheapiinit"
+	"github.com/infinity6-ai/i6sdk/apistatecachez/statecacheapilist"
+	"github.com/infinity6-ai/i6sdk/apistatecachez/statecacheapiput"
 	"github.com/infinity6-ai/i6sdk/apitfz/tfzapimodelmetadata"
 	"github.com/infinity6-ai/i6sdk/apitfz/tfzapimodelpredict"
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapiauthdevicecode"
@@ -121,6 +128,20 @@ type RelevanceApis struct {
 	samples RelevanceSamples
 }
 
+// StatecacheApis groups all state cache endpoints from apistatecachez.
+type StatecacheApis struct {
+	statecacheapiinit.StatecacheInitId
+	statecacheapiput.StatecachePutId
+	statecacheapiget.StatecacheGetId
+	statecacheapigetsqlite.StatecacheGetSqliteId
+	statecacheapidelete.StatecacheDeleteId
+	statecacheapideletecache.StatecacheDeleteCacheId
+	statecacheapilist.StatecacheListId
+
+	Invoker InvokerFunc
+	samples StatecacheSamples
+}
+
 // TfApis groups all model metadata and prediction endpoints from apitfz.
 type TfApis struct {
 	tfzapimodelmetadata.TfModelMetadataGetId
@@ -157,12 +178,13 @@ type UserApis struct {
 
 // SdkApis holds references to each domain group's API client and provides top-level accessors.
 type SdkApis struct {
-	user      *UserApis
-	dataset   *DatasetApis
-	ingest    *IngestApis
-	pipe      *PipeApis
-	relevance *RelevanceApis
-	tf        *TfApis
+	user       *UserApis
+	dataset    *DatasetApis
+	ingest     *IngestApis
+	pipe       *PipeApis
+	relevance  *RelevanceApis
+	statecache *StatecacheApis
+	tf         *TfApis
 
 	Invoker InvokerFunc
 	samples ApiSamples
@@ -204,6 +226,9 @@ func (a *SdkApis) initMaps() {
 		}
 		if a.Relevance() != nil {
 			indexGroup("relevance", a.Relevance().Apis())
+		}
+		if a.Statecache() != nil {
+			indexGroup("statecache", a.Statecache().Apis())
 		}
 		if a.Tf() != nil {
 			indexGroup("tf", a.Tf().Apis())
