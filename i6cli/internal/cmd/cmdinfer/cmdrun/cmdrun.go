@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/infinity6-ai/gox/commonz/logz"
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/clicallback"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/clipartitions"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
@@ -41,14 +42,35 @@ func New(ctx context.Context) *cobra.Command {
 3. Recommendation hydration and ranking`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
-		Args:          cobra.ExactArgs(1),
+		Args: func(cmd *cobra.Command, args []string) error {
+			dashIdx := cmd.ArgsLenAtDash()
+			cmdArgs := args
+			if dashIdx != -1 {
+				cmdArgs = args[:dashIdx]
+				if len(args[dashIdx:]) == 0 {
+					return exitcode.Wrap(exitcode.Usage, fmt.Errorf("expected callback command after '--'"))
+				}
+			}
+			if len(cmdArgs) != 1 {
+				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("accepts 1 arg(s), received %d", len(cmdArgs)))
+			}
+			return nil
+		},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c := cmd.Context()
 			if c == nil {
 				c = ctx
 			}
 
-			modelName := args[0]
+			dashIdx := cmd.ArgsLenAtDash()
+			cmdArgs := args
+			var callbackCmd []string
+			if dashIdx != -1 {
+				cmdArgs = args[:dashIdx]
+				callbackCmd = args[dashIdx:]
+			}
+
+			modelName := cmdArgs[0]
 			profile, _ := cmd.Flags().GetString("profile")
 			cfg, err := cliconfig.ResolveConfig(profile, c)
 			if err != nil {
@@ -90,6 +112,8 @@ func New(ctx context.Context) *cobra.Command {
 				eventTable = laketbnamez.MustParse(eventTableFlag)
 			} else if fn, ok := sdkspecz.FindInferFunc(modelName); ok {
 				eventTable = fn.InferSpec().EventTable
+			} else if modelName != "" {
+				eventTable = laketbnamez.MustParse(fmt.Sprintf("%s-infer-event", modelName))
 			}
 
 			opts := infer.QueryOptions{
@@ -105,13 +129,34 @@ func New(ctx context.Context) *cobra.Command {
 				return exitcode.Wrap(exitcode.General, fmt.Errorf("inference failed: %w", err))
 			}
 
+			finalMap := resultMap
+			if len(callbackCmd) > 0 {
+				var postSelect any = make(map[string]any)
+				inputPayload := map[string]any{
+					"params":     queryParams,
+					"pre_select": resultMap,
+				}
+				if err := clicallback.Run(c, callbackCmd, inputPayload, &postSelect); err != nil {
+					return exitcode.Wrap(exitcode.General, fmt.Errorf("callback failed: %w", err))
+				}
+				finalMap = map[string]any{
+					"pre_select":  resultMap,
+					"post_select": postSelect,
+					"rec_id":      resultMap["rec_id"],
+				}
+			}
+
 			formatFlag, _ := cmd.Flags().GetString("format")
-			format, err := outfmt.ParseFormat(formatFlag, outfmt.FormatTable)
+			defaultFmt := outfmt.FormatTable
+			if len(callbackCmd) > 0 {
+				defaultFmt = outfmt.FormatJSON
+			}
+			format, err := outfmt.ParseFormat(formatFlag, defaultFmt)
 			if err != nil {
 				return err
 			}
 
-			data := formatInferResult(resultMap)
+			data := formatInferResult(finalMap)
 
 			logger.Debug(c, "infer-run-complete", map[string]any{
 				"dataset":    targetDataset,

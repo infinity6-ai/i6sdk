@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -224,6 +225,95 @@ func TestUnitFuncsCall(t *testing.T) {
 		out := outBuf.String()
 		require.Contains(t, out, `"sku_id": "dynamic-sku"`)
 		require.True(t, strings.Contains(out, `"score": 0.99`) || strings.Contains(out, `"rating": 0.99`))
+		require.Contains(t, out, `"rec_id":`)
+	})
+
+	t.Run("Executes client_infer with external callback after --", func(t *testing.T) {
+		tmpDir := t.TempDir()
+		dbPath := filepath.Join(tmpDir, "model.bin")
+		db, err := sql.Open("sqlite", dbPath)
+		require.NoError(t, err)
+		_, err = db.Exec("CREATE TABLE namedqueries (name TEXT PRIMARY KEY, query TEXT NOT NULL)")
+		require.NoError(t, err)
+		_, err = db.Exec(`
+			INSERT INTO namedqueries (name, query) VALUES 
+			('relevance-fashion-fbt-input', 'SELECT json_object("tensors", json_array()) AS ret'),
+			('relevance-fashion-fbt-output', 'SELECT json_object("results", json_array(json_object("rating", 0.99, "skus", json_array(json_object("sku_id", "cb-sku-100"))))) AS ret')
+		`)
+		require.NoError(t, err)
+		db.Close()
+
+		tsStorage := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.Method == http.MethodGet {
+				http.ServeFile(w, r, dbPath)
+				return
+			}
+			w.WriteHeader(http.StatusOK)
+		}))
+		defer tsStorage.Close()
+
+		tsDecsuite := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusOK)
+			if strings.Contains(r.URL.Path, "/signed-url") || strings.Contains(r.URL.Path, "/model-signed-get") {
+				_, _ = w.Write([]byte(fmt.Sprintf(`{"urls":[{"name":"sqlite.bin","url":%q}]}`, tsStorage.URL)))
+			} else {
+				_, _ = w.Write([]byte(`{}`))
+			}
+		}))
+		defer tsDecsuite.Close()
+
+		tsTfinfer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			if strings.HasSuffix(r.URL.Path, "/predict") {
+				_ = json.NewEncoder(w).Encode(map[string]any{
+					"outputs": `{"scores": [0.99]}`,
+				})
+				return
+			}
+			http.NotFound(w, r)
+		}))
+		defer tsTfinfer.Close()
+
+		// Create a mock script that writes selected_sku_ids to the second arg ($2)
+		scriptPath := filepath.Join(tmpDir, "filter.sh")
+		scriptContent := `#!/bin/sh
+OUTPUT="$2"
+echo '{"selected_sku_ids": ["selected-by-external-script"], "enrich": {"custom_tag": "vip"}}' > "$OUTPUT"
+`
+		require.NoError(t, os.WriteFile(scriptPath, []byte(scriptContent), 0o755))
+
+		ctx := cliconfig.WithConfigDir(t.Context(), tmpDir)
+		profile := "funcs-callback-profile"
+		require.NoError(t, cliconfig.SaveConfig(profile, &cliconfig.Config{
+			DecsuiteUrl:    tsDecsuite.URL,
+			TfinferUrl:     tsTfinfer.URL,
+			DefaultDataset: "ds-test",
+		}, ctx))
+
+		cmd := cmdcall.New(ctx)
+		cmd.PersistentFlags().String("profile", profile, "Profile")
+		cmd.PersistentFlags().String("format", "", "Format")
+
+		outBuf := new(bytes.Buffer)
+		cmd.SetOut(outBuf)
+		cmd.SetArgs([]string{
+			"relevance-fashion-fbt",
+			"--profile", profile,
+			"--partitions", "store_id=1",
+			"--input-json", `{"skus": []}`,
+			"--format", "json",
+			"--",
+			"/bin/sh",
+			scriptPath,
+		})
+
+		err = cmd.ExecuteContext(ctx)
+		require.NoError(t, err)
+
+		out := outBuf.String()
+		require.Contains(t, out, `"selected-by-external-script"`)
+		require.Contains(t, out, `"custom_tag": "vip"`)
 		require.Contains(t, out, `"rec_id":`)
 	})
 

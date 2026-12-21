@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/infinity6-ai/gox/commonz/logz"
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/clicallback"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/clifuncs"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/clipartitions"
@@ -16,6 +17,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/dashfuncz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/sdkfunc/inferfuncz"
+	"github.com/infinity6-ai/i6sdk/sdkgo/infer"
 	"github.com/spf13/cobra"
 )
 
@@ -88,9 +90,20 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 				c = ctx
 			}
 
+			dashIdx := cmd.ArgsLenAtDash()
+			cmdArgs := args
+			var callbackCmd []string
+			if dashIdx != -1 {
+				cmdArgs = args[:dashIdx]
+				callbackCmd = args[dashIdx:]
+				if len(callbackCmd) == 0 {
+					return exitcode.Wrap(exitcode.Usage, fmt.Errorf("expected callback command after '--'"))
+				}
+			}
+
 			funcId := defaultFuncId
-			if len(args) > 0 {
-				funcId = args[0]
+			if len(cmdArgs) > 0 {
+				funcId = cmdArgs[0]
 			}
 			if funcId == "" {
 				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("function id or alias is required (e.g. 'relevance/fashion-fbt', 'relevance/fashion-dash-funnel')"))
@@ -236,9 +249,21 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 				return err
 			}
 
+			var callbackOutput map[string]any
+			var execOpts []infer.ExecuteOption
+			if len(callbackCmd) > 0 {
+				cb := clicallback.MakeInferCallback(callbackCmd, func(post map[string]any) {
+					callbackOutput = post
+				})
+				execOpts = append(execOpts, infer.WithCallback(cb))
+			}
+
 			var code int
 			switch fnTemplate.Kind {
 			case clifuncs.KindDash:
+				if len(callbackCmd) > 0 {
+					return exitcode.Wrap(exitcode.Usage, fmt.Errorf("callbacks after '--' are only supported for infer functions, not dashboard query functions"))
+				}
 				dashFn, ok := fnInstance.(dashfuncz.DashFunc)
 				if !ok {
 					return exitcode.Wrap(exitcode.General, fmt.Errorf("function %q does not implement DashFunc", funcId))
@@ -249,7 +274,7 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 				if !ok {
 					return exitcode.Wrap(exitcode.General, fmt.Errorf("function %q does not implement InferFunc", funcId))
 				}
-				code, err = cli.Lowlevel().Infer().Execute(c, inferFn)
+				code, err = cli.Lowlevel().Infer().Execute(c, inferFn, execOpts...)
 			default:
 				return exitcode.Wrap(exitcode.General, fmt.Errorf("unsupported function kind %q", fnTemplate.Kind))
 			}
@@ -289,6 +314,17 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 						if recId, ok := pre["rec_id"]; ok && recId != "" {
 							outMap["rec_id"] = recId
 						}
+					}
+				}
+				if callbackOutput != nil {
+					if postMap, ok := outMap["post_select"].(map[string]any); ok {
+						for k, v := range callbackOutput {
+							if _, exists := postMap[k]; !exists {
+								postMap[k] = v
+							}
+						}
+					} else {
+						outMap["post_select"] = callbackOutput
 					}
 				}
 			}
