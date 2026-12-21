@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -129,6 +130,79 @@ func TestUnitInferRun(t *testing.T) {
 		require.Contains(t, out, "SKUS")
 		require.Contains(t, out, "0.95")
 		require.Contains(t, out, "0.85")
+	})
+
+	t.Run("Runs inference with external callback after -- and outputs dual envelope JSON", func(t *testing.T) {
+		predictSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			if r.URL.Path == "/api/model/dataset/ds-test/relevance-fashion-fbt/v1/predict" {
+				_ = json.NewEncoder(w).Encode(map[string]any{
+					"outputs": `{"scores": [0.95]}`,
+				})
+				return
+			}
+			if r.URL.Path == "/api/ds/dataset/ds-test/model-signed-get/relevance-fashion-fbt" {
+				_ = json.NewEncoder(w).Encode(map[string]any{
+					"urls": []any{
+						map[string]any{
+							"name": "sqlite.bin",
+							"url":  storageSrv.URL,
+						},
+					},
+				})
+				return
+			}
+			if strings.Contains(r.URL.Path, "stream/relevance-fashion-infer-event-fbt") || strings.Contains(r.URL.Path, "stream/relevance-fashion-event") {
+				_ = json.NewEncoder(w).Encode(map[string]any{
+					"payload": map[string]any{
+						"count": 1,
+					},
+				})
+				return
+			}
+			http.NotFound(w, r)
+		}))
+		defer predictSrv.Close()
+
+		scriptPath := filepath.Join(tmpDir, "run_filter.sh")
+		scriptContent := `#!/bin/sh
+OUTPUT="$2"
+echo '{"selected": ["sku-filter-hit"], "status": "filtered"}' > "$OUTPUT"
+`
+		require.NoError(t, os.WriteFile(scriptPath, []byte(scriptContent), 0o755))
+
+		ctx := cliconfig.WithConfigDir(t.Context(), tmpDir)
+		profile := "infer-cb-profile"
+		require.NoError(t, cliconfig.SaveConfig(profile, &cliconfig.Config{
+			TfinferUrl:     predictSrv.URL,
+			DecsuiteUrl:    predictSrv.URL,
+			DefaultDataset: "ds-test",
+		}, ctx))
+
+		cmd := cmdrun.New(ctx)
+		cmd.PersistentFlags().String("profile", profile, "Profile")
+		cmd.PersistentFlags().String("format", "", "Format")
+
+		outBuf := new(bytes.Buffer)
+		cmd.SetOut(outBuf)
+		cmd.SetArgs([]string{
+			"relevance-fashion-fbt",
+			"--profile", profile,
+			"--partitions", "store_id=1&version=v1",
+			"--params-json", `{"skus": [{"sku_id": "sku-in-cart"}]}`,
+			"--",
+			"/bin/sh",
+			scriptPath,
+		})
+
+		err := cmd.ExecuteContext(ctx)
+		require.NoError(t, err)
+
+		out := outBuf.String()
+		require.Contains(t, out, `"sku-filter-hit"`)
+		require.Contains(t, out, `"pre_select":`)
+		require.Contains(t, out, `"post_select":`)
+		require.Contains(t, out, `"rec_id":`)
 	})
 
 	t.Run("Fails when version partition is missing", func(t *testing.T) {

@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/infinity6-ai/gox/routez/apiz"
+	"github.com/infinity6-ai/gox/schemaz/schemaz"
 )
 
 // TensorDetail describes an input or output tensor of a model.
@@ -53,6 +54,14 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 	return apiz.ApiSpec{
 		Method: "GET",
 		Path:   "/api/model/metadata/{model_name}/{version}",
+		Desc: func() *schemaz.Desc {
+			return &schemaz.Desc{
+				Labels: map[string]string{
+					// Served by tfinfer, like tf-model-predict; without it the generated SDKs call decsuite.
+					"servname": "tfinfer",
+				},
+			}
+		},
 	}
 }
 

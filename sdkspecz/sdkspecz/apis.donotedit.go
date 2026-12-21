@@ -29,6 +29,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapibatchsummary"
 	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapigeturl"
 	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapistreamevent"
+	"github.com/infinity6-ai/i6sdk/apipipez/pipe/clearstorestart"
 	"github.com/infinity6-ai/i6sdk/apipipez/pipe/pipeget"
 	"github.com/infinity6-ai/i6sdk/apipipez/pipe/pipelist"
 	"github.com/infinity6-ai/i6sdk/apipipez/pipe/schedulerlist"
@@ -317,6 +318,10 @@ func (a *IngestApis) Apis() []apiz.Api {
 	}
 }
 
+func (a *PipeApis) ClearStoreStart(ctx context.Context, api *clearstorestart.Api) (int, error) {
+	return a.Invoker(ctx, api)
+}
+
 func (a *PipeApis) Get(ctx context.Context, api *pipeget.Api) (int, error) {
 	return a.Invoker(ctx, api)
 }
@@ -330,6 +335,11 @@ func (a *PipeApis) SchedulerList(ctx context.Context, api *schedulerlist.Api) (i
 }
 
 type PipeSamples struct{}
+
+func (s PipeSamples) ClearStoreStart() map[string]any {
+	res, _ := Sample(&clearstorestart.Api{}).(map[string]any)
+	return res
+}
 
 func (s PipeSamples) Get() map[string]any {
 	res, _ := Sample(&pipeget.Api{}).(map[string]any)
@@ -352,6 +362,7 @@ func (a *PipeApis) Samples() PipeSamples {
 
 func (a *PipeApis) Apis() []apiz.Api {
 	return []apiz.Api{
+		&clearstorestart.Api{},
 		&pipeget.Api{},
 		&pipelist.Api{},
 		&schedulerlist.Api{},
@@ -912,6 +923,10 @@ func (a *SdkApis) IngestUrlGet(ctx context.Context, api *ingestzapigeturl.Api) (
 	return a.Ingest().UrlGet(ctx, api)
 }
 
+func (a *SdkApis) PipeClearStoreStart(ctx context.Context, api *clearstorestart.Api) (int, error) {
+	return a.Pipe().ClearStoreStart(ctx, api)
+}
+
 func (a *SdkApis) PipeGet(ctx context.Context, api *pipeget.Api) (int, error) {
 	return a.Pipe().Get(ctx, api)
 }
@@ -1162,6 +1177,11 @@ func (s ApiSamples) IngestStreamRelevanceFashionEvent() map[string]any {
 
 func (s ApiSamples) IngestUrlGet() map[string]any {
 	res, _ := Sample(&ingestzapigeturl.Api{}).(map[string]any)
+	return res
+}
+
+func (s ApiSamples) PipeClearStoreStart() map[string]any {
+	res, _ := Sample(&clearstorestart.Api{}).(map[string]any)
 	return res
 }
 

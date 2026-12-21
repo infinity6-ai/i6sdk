@@ -320,5 +320,9 @@ class Infer:
             }
             self._emitter.emit_table_event(event_table, telemetry_record, service_options)
 
-        return selected
+        return {
+            "pre_select": results,
+            "post_select": selected,
+            "rec_id": str(rec_id),
+        }
 

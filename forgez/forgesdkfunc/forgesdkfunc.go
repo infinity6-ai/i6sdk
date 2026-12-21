@@ -197,6 +197,7 @@ func (p *Parser) ParseInferFunc(ctx context.Context, fn inferfuncz.InferFunc) *S
 		if ret.Resp.PostSelect.Head != nil {
 			outputTd.Properties.Add(typeastz.Tuple{Typ: ret.Resp.PostSelect.Head.Typ, Name: "post_select", Summary: "Post-select showcase presentation data."})
 		}
+		outputTd.Properties.Add(typeastz.Tuple{Typ: "string", Name: "rec_id", Summary: "Recommendation generation identifier."})
 		ret.Typedefs.Add(outputTd)
 		ret.Resp.Output = typeastz.Typedef{
 			Head:       &typeastz.Tuple{Typ: outputName, JsonTyp: typeastz.JsonTypObject, Name: "output"},

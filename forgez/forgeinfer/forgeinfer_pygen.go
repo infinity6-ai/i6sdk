@@ -50,7 +50,7 @@ func writeDocstringPy(b *strings.Builder, fn *forgesdkfunc.SdkFunc, indentStr st
 	}
 	docLines = append(docLines, ":param select_results: Optional custom scoring/filtering callback.")
 	docLines = append(docLines, ":param opts: Optional per-request execution overrides.")
-	docLines = append(docLines, fmt.Sprintf(":return: %sSelected with recommendation results.", funcId))
+	docLines = append(docLines, fmt.Sprintf(":return: %sOutput with dual envelope recommendation results.", funcId))
 
 	if len(docLines) > 0 {
 		writeln(b, "%s\"\"\"%s\"\"\"", indentStr, strings.Join(docLines, "\n\n"+indentStr))
@@ -123,9 +123,9 @@ func WriteFuncFilePy(ctx context.Context, fn *forgesdkfunc.SdkFunc) string {
 	if hasReq {
 		writeln(&b, "    req: Optional[Union[%sReq, Dict[str, Any]]] = None,", funcId)
 	}
-	writeln(&b, "    select_results: Optional[Callable[[%sReq, %sOutput], %sSelected]] = None,", funcId, funcId, funcId)
+	writeln(&b, "    select_results: Optional[Callable[[%sReq, %sPreSelect], Union[%sPostSelect, %sSelected]]] = None,", funcId, funcId, funcId, funcId)
 	writeln(&b, "    opts: Optional[Union[ServiceOptions, Dict[str, Any]]] = None,")
-	writeln(&b, ") -> %sSelected:", funcId)
+	writeln(&b, ") -> %sOutput:", funcId)
 
 	writeDocstringPy(&b, fn, "    ")
 	WriteCallBodyPy(&b, fn, "services", "opts", "    ")
@@ -169,9 +169,9 @@ func WriteInferClassPy(ctx context.Context, funcs []*forgesdkfunc.SdkFunc) strin
 		if hasReq {
 			writeln(&b, "        req: Optional[Union[%sReq, Dict[str, Any]]] = None,", funcId)
 		}
-		writeln(&b, "        select_results: Optional[Callable[[%sReq, %sOutput], %sSelected]] = None,", funcId, funcId, funcId)
+		writeln(&b, "        select_results: Optional[Callable[[%sReq, %sPreSelect], Union[%sPostSelect, %sSelected]]] = None,", funcId, funcId, funcId, funcId)
 		writeln(&b, "        opts: Optional[Union[ServiceOptions, Dict[str, Any]]] = None,")
-		writeln(&b, "    ) -> %sSelected:", funcId)
+		writeln(&b, "    ) -> %sOutput:", funcId)
 
 		writeDocstringPy(&b, fn, "        ")
 		WriteCallBodyPy(&b, fn, "self._services", "opts", "        ")
