@@ -283,6 +283,16 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 				output = fullMap
 			}
 
+			if outMap, ok := output.(map[string]any); ok {
+				if _, hasRecId := outMap["rec_id"]; !hasRecId {
+					if pre, ok := outMap["pre_select"].(map[string]any); ok {
+						if recId, ok := pre["rec_id"]; ok && recId != "" {
+							outMap["rec_id"] = recId
+						}
+					}
+				}
+			}
+
 			data := outfmt.Data{
 				Headers: []string{"Property", "Value"},
 				Rows: [][]string{
