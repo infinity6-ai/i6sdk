@@ -7,7 +7,7 @@ func Version() string {
 	if customVersion != "" {
 		return customVersion
 	}
-	return "v0.0.70"
+	return "v0.0.71"
 }
 
 // SetCustomVersion sets an in-memory custom version override (primarily for testing and custom wrappers).

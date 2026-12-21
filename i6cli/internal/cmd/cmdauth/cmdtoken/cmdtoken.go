@@ -38,7 +38,8 @@ Automatically detects the token type:
   - Standalone Dataset Bearer Token: Stored as a cached bearer token (i6_ds:<dataset>).
 
 Use '-' to read the token string from standard input (stdin).
-With --offline, network verification is bypassed and the token is parsed and stored locally.`,
+With --offline, network verification is bypassed and the token is stored locally:
+with --dataset it is stored as that dataset's bearer token, otherwise as a user access token.`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		Args:          cobra.ExactArgs(1),
