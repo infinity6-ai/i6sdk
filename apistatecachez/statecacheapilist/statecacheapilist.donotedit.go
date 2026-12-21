@@ -126,6 +126,10 @@ func (d *Api) ApiDataRefs() *apiz.DataRefs {
 												Desc:  &schemaz.Desc{Summary: "The persisted max capacity."},
 												Field: func() any { return &element.MaxRows },
 											},
+											"updated_at": {
+												Desc:  &schemaz.Desc{Summary: "Unix epoch in milliseconds when the state cache was last updated."},
+												Field: func() any { return &element.UpdatedAt },
+											},
 										}
 									},
 								}
