@@ -8,12 +8,13 @@ import (
 	"github.com/infinity6-ai/gox/routez/apiz"
 	"github.com/infinity6-ai/gox/schemaz/schemaz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/storeid"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/speclabels/speclabeltokentype"
 )
 
 // CachePrefix constructs the ID prefix for all caches under a dataset and store_id.
-func CachePrefix(dataset lakedsz.Dataset, storeID string) string {
-	return fmt.Sprintf("%s-%s-", dataset.String(), storeID)
+func CachePrefix(dataset lakedsz.Dataset, storeID storeid.StoreId) string {
+	return fmt.Sprintf("%s-%s-", dataset.String(), storeID.String())
 }
 
 // StateCacheInfo contains metadata for a state cache without its data payload.
@@ -31,7 +32,7 @@ type ReqParams struct {
 
 type ReqQuery struct {
 	// Store ID.
-	StoreId string `json:"store_id"`
+	StoreId storeid.StoreId `json:"store_id"`
 }
 
 type Req struct {

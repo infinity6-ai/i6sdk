@@ -6,6 +6,7 @@ import (
 	"github.com/infinity6-ai/gox/commonz/jsonz"
 	"github.com/infinity6-ai/i6sdk/apistatecachez/statecacheapilist"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/storeid"
 	"github.com/stretchr/testify/require"
 )
 
@@ -16,7 +17,7 @@ func TestUnitStatecacheListApi(t *testing.T) {
 				Dataset: lakedsz.MustParse("myds"),
 			},
 			Query: &statecacheapilist.ReqQuery{
-				StoreId: "store-1",
+				StoreId: storeid.MustParse("store-1"),
 			},
 		},
 		Resp: &statecacheapilist.Resp{

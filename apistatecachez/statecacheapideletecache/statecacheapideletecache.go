@@ -8,12 +8,13 @@ import (
 	"github.com/infinity6-ai/gox/routez/apiz"
 	"github.com/infinity6-ai/gox/schemaz/schemaz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/storeid"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/speclabels/speclabeltokentype"
 )
 
 // CacheID constructs the cache line ID from dataset, store_id, and custom objective name.
-func CacheID(dataset lakedsz.Dataset, storeID, name string) string {
-	return fmt.Sprintf("%s-%s-%s", dataset.String(), storeID, name)
+func CacheID(dataset lakedsz.Dataset, storeID storeid.StoreId, name string) string {
+	return fmt.Sprintf("%s-%s-%s", dataset.String(), storeID.String(), name)
 }
 
 type ReqParams struct {
@@ -25,7 +26,7 @@ type ReqParams struct {
 
 type ReqQuery struct {
 	// Store ID.
-	StoreId string `json:"store_id"`
+	StoreId storeid.StoreId `json:"store_id"`
 }
 
 type Req struct {

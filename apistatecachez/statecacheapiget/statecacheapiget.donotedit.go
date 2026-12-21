@@ -6,6 +6,7 @@ import (
 	"github.com/infinity6-ai/gox/routez/apiz"
 	"github.com/infinity6-ai/gox/schemaz/schemaz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/storeid"
 )
 
 func (d *Api) ApiSpec() apiz.ApiSpec {
@@ -77,8 +78,13 @@ func (d *Api) ApiDataRefs() *apiz.DataRefs {
 				}
 				return map[string]*schemaz.Schema{
 					"store_id": {
-						Desc:     &schemaz.Desc{Summary: "Store ID."},
-						UrlValue: schemaz.ParseStr(&d.Req.Query.StoreId),
+						Desc: &schemaz.Desc{Summary: "Store ID."},
+						UrlValue: schemaz.ParseStrGet(&d.Req.Query.StoreId, func(v string) storeid.StoreId {
+							if v == "" {
+								return storeid.StoreId{}
+							}
+							return storeid.MustParse(v)
+						}),
 					},
 					"etag": {
 						Desc:     &schemaz.Desc{Summary: "Client ETag for change validation."},
