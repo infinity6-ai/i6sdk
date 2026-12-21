@@ -1,6 +1,7 @@
 package clicallback_test
 
 import (
+	"bytes"
 	"os"
 	"path/filepath"
 	"testing"
@@ -13,11 +14,13 @@ func TestUnitRun(t *testing.T) {
 	ctx := t.Context()
 	tmpDir := t.TempDir()
 
-	// Create a dummy script that reads $1 and writes uppercase results to $2
+	// Create a dummy script that prints to stdout and stderr and writes results to $2
 	scriptPath := filepath.Join(tmpDir, "filter.sh")
 	scriptContent := `#!/bin/sh
 INPUT="$1"
 OUTPUT="$2"
+echo "log message from stdout"
+echo "warning message from stderr" >&2
 echo '{"selected_sku_ids": ["sku-filter-1"]}' > "$OUTPUT"
 `
 	require.NoError(t, os.WriteFile(scriptPath, []byte(scriptContent), 0o755))
@@ -28,10 +31,16 @@ echo '{"selected_sku_ids": ["sku-filter-1"]}' > "$OUTPUT"
 		},
 	}
 
+	var capturedStderr bytes.Buffer
 	var outputTarget map[string]any
-	err := clicallback.Run(ctx, []string{"/bin/sh", scriptPath}, inputData, &outputTarget)
+	err := clicallback.Run(ctx, []string{"/bin/sh", scriptPath}, inputData, &outputTarget, &capturedStderr)
 	require.NoError(t, err)
 	require.Equal(t, []any{"sku-filter-1"}, outputTarget["selected_sku_ids"])
+
+	// Verify both stdout and stderr of the child process were routed to our stderr writer
+	stderrOutput := capturedStderr.String()
+	require.Contains(t, stderrOutput, "log message from stdout")
+	require.Contains(t, stderrOutput, "warning message from stderr")
 }
 
 func TestUnitMakeInferCallback(t *testing.T) {
@@ -42,6 +51,7 @@ func TestUnitMakeInferCallback(t *testing.T) {
 	scriptContent := `#!/bin/sh
 INPUT="$1"
 OUTPUT="$2"
+echo "running callback" >&2
 echo '{"selected_sku_ids": ["sku-cb-100"]}' > "$OUTPUT"
 `
 	require.NoError(t, os.WriteFile(scriptPath, []byte(scriptContent), 0o755))

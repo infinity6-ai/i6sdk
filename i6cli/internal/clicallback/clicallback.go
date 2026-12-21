@@ -4,16 +4,19 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 
-	"github.com/infinity6-ai/execllel/execz"
+	"github.com/infinity6-ai/execllel/execllel"
+	"github.com/infinity6-ai/execllel/execpool"
 	"github.com/infinity6-ai/i6sdk/sdkgo/infer"
 )
 
 // Run executes cmdArgs passing input file and output file as the final two arguments:
 // [cmd] [cmdArgs[1:]...] <input-file> <output-file>
-// It serializes inputData to <input-file>, executes the process, and unmarshals <output-file> into outputTarget.
-func Run(ctx context.Context, cmdArgs []string, inputData any, outputTarget any) error {
+// It serializes inputData to <input-file>, executes the process with both stdout and stderr
+// directed to stderr (or errWriters[0] if provided), and unmarshals <output-file> into outputTarget.
+func Run(ctx context.Context, cmdArgs []string, inputData any, outputTarget any, errWriters ...io.Writer) error {
 	if len(cmdArgs) == 0 {
 		return fmt.Errorf("callback command cannot be empty")
 	}
@@ -38,14 +41,20 @@ func Run(ctx context.Context, cmdArgs []string, inputData any, outputTarget any)
 		return fmt.Errorf("failed to write callback input file: %w", err)
 	}
 
+	var errW io.Writer = os.Stderr
+	if len(errWriters) > 0 && errWriters[0] != nil {
+		errW = errWriters[0]
+	}
+
 	args := append(append([]string{}, cmdArgs[1:]...), inTmp.Name(), outTmp.Name())
-	res := execz.Cmd(cmdArgs[0], args...).Capture().Exec(ctx)
-	if !res.IsSuccess() {
-		errMsg := res.StderrString()
-		if errMsg == "" && res.Err != nil {
-			errMsg = res.Err.Error()
+	cmd := execpool.Cmd(cmdArgs[0], args...).WithOutput(errW)
+	res, err := execllel.RunOne(ctx, cmd)
+	if err != nil {
+		exitCode := -1
+		if res != nil && res.ExitCode != nil {
+			exitCode = *res.ExitCode
 		}
-		return fmt.Errorf("callback command %q failed with exit code %d: %s", cmdArgs[0], res.Status, errMsg)
+		return fmt.Errorf("callback command %q failed with exit code %d: %w", cmdArgs[0], exitCode, err)
 	}
 
 	outBytes, err := os.ReadFile(outTmp.Name())
