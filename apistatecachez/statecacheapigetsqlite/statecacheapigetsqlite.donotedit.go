@@ -54,10 +54,6 @@ func (d *Api) ApiDataRefs() *apiz.DataRefs {
 						Desc:     &schemaz.Desc{Summary: "Dataset identifier."},
 						UrlValue: schemaz.ParseStrGet(&d.Req.Params.Dataset, lakedsz.MustParse),
 					},
-					"store_id": {
-						Desc:     &schemaz.Desc{Summary: "Store ID."},
-						UrlValue: schemaz.ParseStr(&d.Req.Params.StoreId),
-					},
 					"name": {
 						Desc:     &schemaz.Desc{Summary: "Objective/custom cache name."},
 						UrlValue: schemaz.ParseStr(&d.Req.Params.Name),
@@ -80,6 +76,10 @@ func (d *Api) ApiDataRefs() *apiz.DataRefs {
 					d.Req.Query = &ReqQuery{}
 				}
 				return map[string]*schemaz.Schema{
+					"store_id": {
+						Desc:     &schemaz.Desc{Summary: "Store ID."},
+						UrlValue: schemaz.ParseStr(&d.Req.Query.StoreId),
+					},
 					"etag": {
 						Desc:     &schemaz.Desc{Summary: "Client ETag for change validation."},
 						UrlValue: schemaz.ParseStr(&d.Req.Query.Etag),

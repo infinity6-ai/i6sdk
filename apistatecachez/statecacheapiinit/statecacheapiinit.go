@@ -19,10 +19,13 @@ func CacheID(dataset lakedsz.Dataset, storeID, name string) string {
 type ReqParams struct {
 	// Dataset identifier.
 	Dataset lakedsz.Dataset `json:"dataset"`
-	// Store ID.
-	StoreId string `json:"store_id"`
 	// Objective/custom cache name.
 	Name string `json:"name"`
+}
+
+type ReqQuery struct {
+	// Store ID.
+	StoreId string `json:"store_id"`
 }
 
 type ReqPayload struct {
@@ -32,6 +35,7 @@ type ReqPayload struct {
 
 type Req struct {
 	Params  *ReqParams  `json:"params,omitempty"`
+	Query   *ReqQuery   `json:"query,omitempty"`
 	Payload *ReqPayload `json:"payload,omitempty"`
 }
 
@@ -55,7 +59,7 @@ type Api struct {
 func (d *Api) ApiRoute() apiz.ApiSpec {
 	return apiz.ApiSpec{
 		Method: http.MethodPost,
-		Path:   "/api/statecache/dataset/{dataset}/store/{store_id}/statecache/{name}/init",
+		Path:   "/api/statecache/dataset/{dataset}/statecache/{name}/init",
 		Desc: func() *schemaz.Desc {
 			return &schemaz.Desc{
 				Labels: map[string]string{

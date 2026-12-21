@@ -20,10 +20,8 @@ func CacheID(dataset lakedsz.Dataset, storeID, name string) string {
 type Row struct {
 	// Unique row ID.
 	ID string `json:"id"`
-	// Unix epoch in seconds when row expires (nil = never expires).
+	// Unix epoch in milliseconds when row expires (nil = never expires).
 	Expires *int64 `json:"expires,omitempty"`
-	// Unix epoch in seconds when row was updated.
-	UpdatedAt int64 `json:"updated_at"`
 	// Any JSON-serializable payload.
 	Data any `json:"data"`
 }
@@ -31,30 +29,38 @@ type Row struct {
 type ReqParams struct {
 	// Dataset identifier.
 	Dataset lakedsz.Dataset `json:"dataset"`
-	// Store ID.
-	StoreId string `json:"store_id"`
 	// Objective/custom cache name.
 	Name string `json:"name"`
 }
 
+type ReqQuery struct {
+	// Store ID.
+	StoreId string `json:"store_id"`
+}
+
 type ReqPayload struct {
-	// Optional max rows override.
-	MaxRows int `json:"max_rows"`
 	// Rows to insert or update.
 	Rows []Row `json:"rows"`
 }
 
 type Req struct {
 	Params  *ReqParams  `json:"params,omitempty"`
+	Query   *ReqQuery   `json:"query,omitempty"`
 	Payload *ReqPayload `json:"payload,omitempty"`
 }
 
+type RespHeaders struct {
+	// Response ETag hash representing current cache state.
+	Etag string `json:"etag,omitempty"`
+}
+
 type RespPayload struct {
-	// Number of rows put into the cache.
-	Count int `json:"count"`
+	// Response ETag hash representing current cache state.
+	Etag string `json:"etag"`
 }
 
 type Resp struct {
+	Headers *RespHeaders `json:"headers,omitempty"`
 	Payload *RespPayload `json:"payload,omitempty"`
 }
 
@@ -69,7 +75,7 @@ type Api struct {
 func (d *Api) ApiRoute() apiz.ApiSpec {
 	return apiz.ApiSpec{
 		Method: http.MethodPut,
-		Path:   "/api/statecache/dataset/{dataset}/store/{store_id}/statecache/{name}",
+		Path:   "/api/statecache/dataset/{dataset}/statecache/{name}",
 		Desc: func() *schemaz.Desc {
 			return &schemaz.Desc{
 				Labels: map[string]string{

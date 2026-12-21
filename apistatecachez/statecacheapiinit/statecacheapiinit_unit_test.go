@@ -14,8 +14,10 @@ func TestUnitStatecacheInitApi(t *testing.T) {
 		Req: &statecacheapiinit.Req{
 			Params: &statecacheapiinit.ReqParams{
 				Dataset: lakedsz.MustParse("myds"),
-				StoreId: "store-1",
 				Name:    "cache-1",
+			},
+			Query: &statecacheapiinit.ReqQuery{
+				StoreId: "store-1",
 			},
 			Payload: &statecacheapiinit.ReqPayload{
 				MaxRows: 100,
@@ -30,6 +32,7 @@ func TestUnitStatecacheInitApi(t *testing.T) {
 
 	apiCopy := jsonz.MustCopy(api, &statecacheapiinit.Api{})
 	require.Equal(t, api.Req.Params.Dataset, apiCopy.Req.Params.Dataset)
+	require.Equal(t, api.Req.Query.StoreId, apiCopy.Req.Query.StoreId)
 	require.Equal(t, api.Req.Payload.MaxRows, apiCopy.Req.Payload.MaxRows)
 	require.Equal(t, api.Resp.Payload.Success, apiCopy.Resp.Payload.Success)
 
