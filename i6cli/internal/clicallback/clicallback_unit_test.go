@@ -37,10 +37,10 @@ echo '{"selected_sku_ids": ["sku-filter-1"]}' > "$OUTPUT"
 	require.NoError(t, err)
 	require.Equal(t, []any{"sku-filter-1"}, outputTarget["selected_sku_ids"])
 
-	// Verify both stdout and stderr of the child process were routed to our stderr writer
+	// Verify both stdout and stderr of the child process were routed with prefixes to our stderr writer
 	stderrOutput := capturedStderr.String()
-	require.Contains(t, stderrOutput, "log message from stdout")
-	require.Contains(t, stderrOutput, "warning message from stderr")
+	require.Contains(t, stderrOutput, "callback [1]: log message from stdout\n")
+	require.Contains(t, stderrOutput, "callback [2]: warning message from stderr\n")
 }
 
 func TestUnitMakeInferCallback(t *testing.T) {

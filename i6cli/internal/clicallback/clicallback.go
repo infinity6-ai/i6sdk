@@ -1,21 +1,72 @@
 package clicallback
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
 	"io"
 	"os"
+	"sync"
 
 	"github.com/infinity6-ai/execllel/execllel"
 	"github.com/infinity6-ai/execllel/execpool"
 	"github.com/infinity6-ai/i6sdk/sdkgo/infer"
 )
 
+// linePrefixWriter buffers incoming data line-by-line and prepends a prefix to each line.
+type linePrefixWriter struct {
+	mu     *sync.Mutex
+	w      io.Writer
+	prefix string
+	buf    bytes.Buffer
+}
+
+func newLinePrefixWriter(w io.Writer, prefix string, mu *sync.Mutex) *linePrefixWriter {
+	return &linePrefixWriter{
+		mu:     mu,
+		w:      w,
+		prefix: prefix,
+	}
+}
+
+func (p *linePrefixWriter) Write(data []byte) (int, error) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+
+	p.buf.Write(data)
+	for {
+		line, err := p.buf.ReadBytes('\n')
+		if err != nil {
+			// Incomplete line remains in buffer
+			p.buf.Write(line)
+			break
+		}
+		if _, err := io.WriteString(p.w, p.prefix+string(line)); err != nil {
+			return len(data), err
+		}
+	}
+	return len(data), nil
+}
+
+func (p *linePrefixWriter) Flush() error {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+
+	if p.buf.Len() > 0 {
+		line := p.buf.String()
+		p.buf.Reset()
+		_, err := io.WriteString(p.w, p.prefix+line+"\n")
+		return err
+	}
+	return nil
+}
+
 // Run executes cmdArgs passing input file and output file as the final two arguments:
 // [cmd] [cmdArgs[1:]...] <input-file> <output-file>
-// It serializes inputData to <input-file>, executes the process with both stdout and stderr
-// directed to stderr (or errWriters[0] if provided), and unmarshals <output-file> into outputTarget.
+// It serializes inputData to <input-file>, executes the process prefixing stdout with
+// "callback [1]: " and stderr with "callback [2]: " directed to stderr, and unmarshals
+// <output-file> into outputTarget.
 func Run(ctx context.Context, cmdArgs []string, inputData any, outputTarget any, errWriters ...io.Writer) error {
 	if len(cmdArgs) == 0 {
 		return fmt.Errorf("callback command cannot be empty")
@@ -46,9 +97,19 @@ func Run(ctx context.Context, cmdArgs []string, inputData any, outputTarget any,
 		errW = errWriters[0]
 	}
 
+	var writeMu sync.Mutex
+	stdoutWriter := newLinePrefixWriter(errW, "callback [1]: ", &writeMu)
+	stderrWriter := newLinePrefixWriter(errW, "callback [2]: ", &writeMu)
+
 	args := append(append([]string{}, cmdArgs[1:]...), inTmp.Name(), outTmp.Name())
-	cmd := execpool.Cmd(cmdArgs[0], args...).WithOutput(errW)
+	cmd := execpool.Cmd(cmdArgs[0], args...).
+		WithStdout(stdoutWriter).
+		WithStderr(stderrWriter)
+
 	res, err := execllel.RunOne(ctx, cmd)
+	_ = stdoutWriter.Flush()
+	_ = stderrWriter.Flush()
+
 	if err != nil {
 		exitCode := -1
 		if res != nil && res.ExitCode != nil {
