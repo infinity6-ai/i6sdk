@@ -838,7 +838,10 @@
           "token_types": "dataset"
         }
       },
-      "url": "https://decsuite.test/api/statecache/dataset//store//statecache//delete"
+      "query": {
+        "store_id": ""
+      },
+      "url": "https://decsuite.test/api/statecache/dataset//statecache//delete"
     },
     "flat.statecache_delete_cache": {
       "method": "DELETE",
@@ -848,7 +851,10 @@
           "token_types": "dataset"
         }
       },
-      "url": "https://decsuite.test/api/statecache/dataset//store//statecache/"
+      "query": {
+        "store_id": ""
+      },
+      "url": "https://decsuite.test/api/statecache/dataset//statecache/"
     },
     "flat.statecache_get": {
       "headers": {
@@ -863,9 +869,10 @@
       },
       "query": {
         "etag": "",
-        "if_none_match": ""
+        "if_none_match": "",
+        "store_id": ""
       },
-      "url": "https://decsuite.test/api/statecache/dataset//store//statecache/"
+      "url": "https://decsuite.test/api/statecache/dataset//statecache/"
     },
     "flat.statecache_get_sqlite": {
       "headers": {
@@ -880,9 +887,10 @@
       },
       "query": {
         "etag": "",
-        "if_none_match": ""
+        "if_none_match": "",
+        "store_id": ""
       },
-      "url": "https://decsuite.test/api/statecache/dataset//store//statecache//sqlite"
+      "url": "https://decsuite.test/api/statecache/dataset//statecache//sqlite"
     },
     "flat.statecache_init": {
       "json": {
@@ -895,7 +903,10 @@
           "token_types": "dataset"
         }
       },
-      "url": "https://decsuite.test/api/statecache/dataset//store//statecache//init"
+      "query": {
+        "store_id": ""
+      },
+      "url": "https://decsuite.test/api/statecache/dataset//statecache//init"
     },
     "flat.statecache_list": {
       "method": "GET",
@@ -905,17 +916,18 @@
           "token_types": "dataset"
         }
       },
-      "url": "https://decsuite.test/api/statecache/dataset//store//statecache"
+      "query": {
+        "store_id": ""
+      },
+      "url": "https://decsuite.test/api/statecache/dataset//statecache"
     },
     "flat.statecache_put": {
       "json": {
-        "max_rows": 0,
         "rows": [
           {
             "data": "",
             "expires": 0,
-            "id": "",
-            "updated_at": 0
+            "id": ""
           }
         ]
       },
@@ -926,16 +938,20 @@
           "token_types": "dataset"
         }
       },
-      "url": "https://decsuite.test/api/statecache/dataset//store//statecache/"
+      "query": {
+        "store_id": ""
+      },
+      "url": "https://decsuite.test/api/statecache/dataset//statecache/"
     },
     "flat.tf_model_metadata_get": {
       "method": "GET",
       "opts": {
         "labels": {
-          "flat": "1"
+          "flat": "1",
+          "servname": "tfinfer"
         }
       },
-      "url": "https://decsuite.test/api/model/metadata//"
+      "url": "https://tfinfer.test/api/model/metadata//"
     },
     "flat.tf_model_predict": {
       "json": {
@@ -1502,7 +1518,10 @@
           "token_types": "dataset"
         }
       },
-      "url": "https://decsuite.test/api/statecache/dataset//store//statecache//delete"
+      "query": {
+        "store_id": ""
+      },
+      "url": "https://decsuite.test/api/statecache/dataset//statecache//delete"
     },
     "statecache.delete_cache": {
       "method": "DELETE",
@@ -1512,7 +1531,10 @@
           "token_types": "dataset"
         }
       },
-      "url": "https://decsuite.test/api/statecache/dataset//store//statecache/"
+      "query": {
+        "store_id": ""
+      },
+      "url": "https://decsuite.test/api/statecache/dataset//statecache/"
     },
     "statecache.get": {
       "headers": {
@@ -1527,9 +1549,10 @@
       },
       "query": {
         "etag": "",
-        "if_none_match": ""
+        "if_none_match": "",
+        "store_id": ""
       },
-      "url": "https://decsuite.test/api/statecache/dataset//store//statecache/"
+      "url": "https://decsuite.test/api/statecache/dataset//statecache/"
     },
     "statecache.get_sqlite": {
       "headers": {
@@ -1544,9 +1567,10 @@
       },
       "query": {
         "etag": "",
-        "if_none_match": ""
+        "if_none_match": "",
+        "store_id": ""
       },
-      "url": "https://decsuite.test/api/statecache/dataset//store//statecache//sqlite"
+      "url": "https://decsuite.test/api/statecache/dataset//statecache//sqlite"
     },
     "statecache.init": {
       "json": {
@@ -1559,7 +1583,10 @@
           "token_types": "dataset"
         }
       },
-      "url": "https://decsuite.test/api/statecache/dataset//store//statecache//init"
+      "query": {
+        "store_id": ""
+      },
+      "url": "https://decsuite.test/api/statecache/dataset//statecache//init"
     },
     "statecache.list": {
       "method": "GET",
@@ -1569,17 +1596,18 @@
           "token_types": "dataset"
         }
       },
-      "url": "https://decsuite.test/api/statecache/dataset//store//statecache"
+      "query": {
+        "store_id": ""
+      },
+      "url": "https://decsuite.test/api/statecache/dataset//statecache"
     },
     "statecache.put": {
       "json": {
-        "max_rows": 0,
         "rows": [
           {
             "data": "",
             "expires": 0,
-            "id": "",
-            "updated_at": 0
+            "id": ""
           }
         ]
       },
@@ -1590,16 +1618,20 @@
           "token_types": "dataset"
         }
       },
-      "url": "https://decsuite.test/api/statecache/dataset//store//statecache/"
+      "query": {
+        "store_id": ""
+      },
+      "url": "https://decsuite.test/api/statecache/dataset//statecache/"
     },
     "tf.model_metadata_get": {
       "method": "GET",
       "opts": {
         "labels": {
+          "servname": "tfinfer",
           "test_opt": "1"
         }
       },
-      "url": "https://decsuite.test/api/model/metadata//"
+      "url": "https://tfinfer.test/api/model/metadata//"
     },
     "tf.model_predict": {
       "json": {
@@ -3326,10 +3358,12 @@
       "apiSampleFractionRespPayload",
       "apiSampleFractionRespPayloadMessagesElement",
       "apiStatecacheDeleteCacheParams",
+      "apiStatecacheDeleteCacheQuery",
       "apiStatecacheDeleteCacheReq",
       "apiStatecacheDeleteCacheResp",
       "apiStatecacheDeleteCacheRespPayload",
       "apiStatecacheDeleteParams",
+      "apiStatecacheDeleteQuery",
       "apiStatecacheDeleteReq",
       "apiStatecacheDeleteReqPayload",
       "apiStatecacheDeleteReqPayloadIdsElement",
@@ -3350,20 +3384,24 @@
       "apiStatecacheGetSqliteResp",
       "apiStatecacheGetSqliteRespHeaders",
       "apiStatecacheInitParams",
+      "apiStatecacheInitQuery",
       "apiStatecacheInitReq",
       "apiStatecacheInitReqPayload",
       "apiStatecacheInitResp",
       "apiStatecacheInitRespPayload",
       "apiStatecacheListParams",
+      "apiStatecacheListQuery",
       "apiStatecacheListReq",
       "apiStatecacheListResp",
       "apiStatecacheListRespPayload",
       "apiStatecacheListRespPayloadCachesElement",
       "apiStatecachePutParams",
+      "apiStatecachePutQuery",
       "apiStatecachePutReq",
       "apiStatecachePutReqPayload",
       "apiStatecachePutReqPayloadRowsElement",
       "apiStatecachePutResp",
+      "apiStatecachePutRespHeaders",
       "apiStatecachePutRespPayload",
       "apiTfModelMetadataGetParams",
       "apiTfModelMetadataGetReq",
@@ -3801,10 +3839,12 @@
       "apiSampleFractionRespPayload",
       "apiSampleFractionRespPayloadMessagesElement",
       "apiStatecacheDeleteCacheParams",
+      "apiStatecacheDeleteCacheQuery",
       "apiStatecacheDeleteCacheReq",
       "apiStatecacheDeleteCacheResp",
       "apiStatecacheDeleteCacheRespPayload",
       "apiStatecacheDeleteParams",
+      "apiStatecacheDeleteQuery",
       "apiStatecacheDeleteReq",
       "apiStatecacheDeleteReqPayload",
       "apiStatecacheDeleteReqPayloadIdsElement",
@@ -3825,20 +3865,24 @@
       "apiStatecacheGetSqliteResp",
       "apiStatecacheGetSqliteRespHeaders",
       "apiStatecacheInitParams",
+      "apiStatecacheInitQuery",
       "apiStatecacheInitReq",
       "apiStatecacheInitReqPayload",
       "apiStatecacheInitResp",
       "apiStatecacheInitRespPayload",
       "apiStatecacheListParams",
+      "apiStatecacheListQuery",
       "apiStatecacheListReq",
       "apiStatecacheListResp",
       "apiStatecacheListRespPayload",
       "apiStatecacheListRespPayloadCachesElement",
       "apiStatecachePutParams",
+      "apiStatecachePutQuery",
       "apiStatecachePutReq",
       "apiStatecachePutReqPayload",
       "apiStatecachePutReqPayloadRowsElement",
       "apiStatecachePutResp",
+      "apiStatecachePutRespHeaders",
       "apiStatecachePutRespPayload",
       "apiTfModelMetadataGetParams",
       "apiTfModelMetadataGetReq",
@@ -4266,10 +4310,12 @@
       "apiSampleFractionRespPayload",
       "apiSampleFractionRespPayloadMessagesElement",
       "apiStatecacheDeleteCacheParams",
+      "apiStatecacheDeleteCacheQuery",
       "apiStatecacheDeleteCacheReq",
       "apiStatecacheDeleteCacheResp",
       "apiStatecacheDeleteCacheRespPayload",
       "apiStatecacheDeleteParams",
+      "apiStatecacheDeleteQuery",
       "apiStatecacheDeleteReq",
       "apiStatecacheDeleteReqPayload",
       "apiStatecacheDeleteReqPayloadIdsElement",
@@ -4290,20 +4336,24 @@
       "apiStatecacheGetSqliteResp",
       "apiStatecacheGetSqliteRespHeaders",
       "apiStatecacheInitParams",
+      "apiStatecacheInitQuery",
       "apiStatecacheInitReq",
       "apiStatecacheInitReqPayload",
       "apiStatecacheInitResp",
       "apiStatecacheInitRespPayload",
       "apiStatecacheListParams",
+      "apiStatecacheListQuery",
       "apiStatecacheListReq",
       "apiStatecacheListResp",
       "apiStatecacheListRespPayload",
       "apiStatecacheListRespPayloadCachesElement",
       "apiStatecachePutParams",
+      "apiStatecachePutQuery",
       "apiStatecachePutReq",
       "apiStatecachePutReqPayload",
       "apiStatecachePutReqPayloadRowsElement",
       "apiStatecachePutResp",
+      "apiStatecachePutRespHeaders",
       "apiStatecachePutRespPayload",
       "apiTfModelMetadataGetParams",
       "apiTfModelMetadataGetReq",
