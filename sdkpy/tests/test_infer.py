@@ -139,7 +139,8 @@ class TestInfer(unittest.TestCase):
             "rec_id": "rec-123",
         })
 
-        self.assertEqual(selected["results"], results["results"])
+        self.assertEqual(selected["pre_select"], results)
+        self.assertEqual(selected["post_select"]["results"], results["results"])
         self.assertEqual(selected["rec_id"], "rec-123")
         self.assertEqual(len(events), 1)
         event = events[0]["data"][0]
@@ -147,7 +148,7 @@ class TestInfer(unittest.TestCase):
         self.assertEqual(event["model_id"], "relevance-fashion-fbt")
         self.assertEqual(event["model_version"], "v1")
         self.assertEqual(event["pre_select"], results)
-        self.assertEqual(event["post_select"], selected)
+        self.assertEqual(event["post_select"], selected["post_select"])
         self.assertIn("created_at", event)
         self.assertIn("finished_at", event)
         self.assertNotIn("error", event)
@@ -196,7 +197,8 @@ class TestInfer(unittest.TestCase):
             "rec_id": "rec-123",
         })
 
-        self.assertEqual(selected["results"], results["results"])
+        self.assertEqual(selected["pre_select"], results)
+        self.assertEqual(selected["post_select"]["results"], results["results"])
         self.assertEqual(selected["rec_id"], "rec-123")
         self.assertEqual(len(events), 1)
         self.assertIn("/api/ingest/dataset/dectest/stream/relevance-fashion-infer-event-fbt", urls[0])
@@ -208,7 +210,7 @@ class TestInfer(unittest.TestCase):
         self.assertEqual(event["partitions"], {"store_id": "1", "version": "v1"})
         self.assertEqual(event["params"], req["params"])
         self.assertEqual(event["pre_select"], results)
-        self.assertEqual(event["post_select"], selected)
+        self.assertEqual(event["post_select"], selected["post_select"])
         self.assertIn("created_at", event)
         self.assertIn("finished_at", event)
         self.assertNotIn("error", event)
@@ -246,9 +248,12 @@ class TestInfer(unittest.TestCase):
             "user_id": "user-1",
             "select_results": lambda req, res: generic_selected,
         })
-        self.assertEqual(res, generic_selected)
+        self.assertEqual(res["post_select"]["items"], generic_selected["items"])
+        self.assertEqual(res["rec_id"], "rec-1")
+        self.assertIn("created_at", res["pre_select"])
+        self.assertIn("created_at", res["post_select"])
         self.assertEqual(len(events), 1)
-        self.assertEqual(events[0]["data"][0]["post_select"], generic_selected)
+        self.assertEqual(events[0]["data"][0]["post_select"]["items"], generic_selected["items"])
 
         # Opt-out telemetry with event_table: "none"
         events.clear()

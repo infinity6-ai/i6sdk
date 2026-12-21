@@ -139,8 +139,14 @@
                 selectResults: async (...args) => { calls.push(args); return selected },
             }
 
+            const expected = {
+                pre_select: results,
+                post_select: selected,
+                rec_id: 'rec-1',
+            }
+
             assert.deepEqual(await new Infer(services).selectResults(opts),
-                selected, 'returned as is')
+                expected, 'returned dual envelope')
             assert.deepEqual(calls, [[req, results]], 'selectResults gets req and results')
             assert.strictEqual(requests.length, 1)
             assert.strictEqual(requests[0].path, '/api/ingest/dataset/dectest/stream/relevance-fashion-infer-event-fbt')
@@ -160,8 +166,13 @@
                     { skus: [{ sku_id: '1' }, { sku_id: '3' }], rating: 0.5 },
                 ] },
             }
+            const expectedDefaults = {
+                pre_select: defaults.results,
+                post_select: defaults.results,
+                rec_id: 'rec-1',
+            }
             assert.deepEqual(await new Infer(services).selectResults(defaults),
-                defaults.results, 'default is json copy matching sdkgo')
+                expectedDefaults, 'default is json copy matching sdkgo in dual envelope')
 
             // Generic selection: works with arbitrary data without sku_id
             const genericSelected = { items: [{ id: 42, score: 0.99 }] }
@@ -169,7 +180,12 @@
                 ...opts,
                 selectResults: async () => genericSelected,
             })
-            assert.deepEqual(genericRes, genericSelected, 'arbitrary payload accepted')
+            const expectedGeneric = {
+                pre_select: results,
+                post_select: genericSelected,
+                rec_id: 'rec-1',
+            }
+            assert.deepEqual(genericRes, expectedGeneric, 'arbitrary payload accepted in dual envelope')
 
             // Opt-out telemetry with eventTable: "none"
             const noEvents = []

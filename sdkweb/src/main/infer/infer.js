@@ -261,7 +261,11 @@ class Infer {
         )
     }
 
-    return selected
+    return {
+      pre_select: results,
+      post_select: selected,
+      rec_id: String(recId),
+    }
   }
 
   /**
