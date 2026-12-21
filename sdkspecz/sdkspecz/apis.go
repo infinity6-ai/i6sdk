@@ -32,6 +32,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapibatchsummary"
 	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapigeturl"
 	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapistreamevent"
+	"github.com/infinity6-ai/i6sdk/apipipez/pipe/clearstorestart"
 	"github.com/infinity6-ai/i6sdk/apipipez/pipe/pipeget"
 	"github.com/infinity6-ai/i6sdk/apipipez/pipe/pipelist"
 	"github.com/infinity6-ai/i6sdk/apipipez/pipe/schedulerlist"
@@ -102,6 +103,7 @@ type IngestApis struct {
 
 // PipeApis groups all pipeline execution and scheduler endpoints from apipipez.
 type PipeApis struct {
+	clearstorestart.PipeClearStoreStartId
 	pipeget.PipeGetId
 	pipelist.PipeListId
 	schedulerlist.PipeSchedulerListId

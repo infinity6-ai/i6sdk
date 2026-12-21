@@ -703,6 +703,21 @@
       },
       "url": "https://decsuite.test/api/ingest/dataset//get-url"
     },
+    "flat.pipe_clear_store_start": {
+      "json": {
+        "dry_run": false,
+        "force": false,
+        "store_id": ""
+      },
+      "method": "POST",
+      "opts": {
+        "labels": {
+          "flat": "1",
+          "token_types": "dataset"
+        }
+      },
+      "url": "https://decsuite.test/api/pipe/dataset//start/plat_plat/clear-store-pipeline"
+    },
     "flat.pipe_get": {
       "method": "GET",
       "opts": {
@@ -1275,6 +1290,21 @@
       },
       "url": "https://decsuite.test/api/ingest/dataset//get-url"
     },
+    "pipe.clear_store_start": {
+      "json": {
+        "dry_run": false,
+        "force": false,
+        "store_id": ""
+      },
+      "method": "POST",
+      "opts": {
+        "labels": {
+          "test_opt": "1",
+          "token_types": "dataset"
+        }
+      },
+      "url": "https://decsuite.test/api/pipe/dataset//start/plat_plat/clear-store-pipeline"
+    },
     "pipe.get": {
       "method": "GET",
       "opts": {
@@ -1783,6 +1813,10 @@
           "doc": "Sample request for ingest_url_get.",
           "signature": "(self) -> 'Dict[str, Any]'"
         },
+        "pipe_clear_store_start": {
+          "doc": "Sample request for pipe_clear_store_start.",
+          "signature": "(self) -> 'Dict[str, Any]'"
+        },
         "pipe_get": {
           "doc": "Sample request for pipe_get.",
           "signature": "(self) -> 'Dict[str, Any]'"
@@ -1995,6 +2029,10 @@
         "ingest_url_get": {
           "doc": "Get Ingestion Upload URLs\n\n        Generates presigned PUT URLs and an ingestion token for uploading files into a target dataset table and partitions.\n\n        :param req: apiIngestUrlGetReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiIngestUrlGetRespPayload.",
           "signature": "(self, req: 'Optional[Union[apiIngestUrlGetReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiIngestUrlGetRespPayload]'"
+        },
+        "pipe_clear_store_start": {
+          "doc": "Start Clear Store Pipeline\n\n        Platform pipe for any solution: deletes all lake data of one store (keeping its registration) and returns the pipeline run id.\n\n        :param req: apiPipeClearStoreStartReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiPipeClearStoreStartRespPayload.",
+          "signature": "(self, req: 'Optional[Union[apiPipeClearStoreStartReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiPipeClearStoreStartRespPayload]'"
         },
         "pipe_get": {
           "doc": "Get Pipeline\n\n        Gets a pipeline of a dataset by its id.\n\n        :param req: apiPipeGetReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiPipeGetRespPayload.",
@@ -2335,6 +2373,10 @@
     "PipeApiSamples": {
       "doc": "Sample request dictionaries for pipe API endpoints.",
       "methods": {
+        "clear_store_start": {
+          "doc": "Sample request for clear_store_start.",
+          "signature": "(self) -> 'Dict[str, Any]'"
+        },
         "get": {
           "doc": "Sample request for get.",
           "signature": "(self) -> 'Dict[str, Any]'"
@@ -2352,6 +2394,10 @@
     "PipeApis": {
       "doc": "API client methods for pipe services.",
       "methods": {
+        "clear_store_start": {
+          "doc": "Start Clear Store Pipeline\n\n        Platform pipe for any solution: deletes all lake data of one store (keeping its registration) and returns the pipeline run id.\n\n        :param req: apiPipeClearStoreStartReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiPipeClearStoreStartRespPayload.",
+          "signature": "(self, req: 'Optional[Union[apiPipeClearStoreStartReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiPipeClearStoreStartRespPayload]'"
+        },
         "get": {
           "doc": "Get Pipeline\n\n        Gets a pipeline of a dataset by its id.\n\n        :param req: apiPipeGetReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiPipeGetRespPayload.",
           "signature": "(self, req: 'Optional[Union[apiPipeGetReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiPipeGetRespPayload]'"
@@ -2849,6 +2895,11 @@
       "apiIngestUrlGetResp",
       "apiIngestUrlGetRespPayload",
       "apiIngestUrlGetRespPayloadUploadsElement",
+      "apiPipeClearStoreStartParams",
+      "apiPipeClearStoreStartReq",
+      "apiPipeClearStoreStartReqPayload",
+      "apiPipeClearStoreStartResp",
+      "apiPipeClearStoreStartRespPayload",
       "apiPipeGetParams",
       "apiPipeGetReq",
       "apiPipeGetResp",
@@ -3277,6 +3328,11 @@
       "apiIngestUrlGetResp",
       "apiIngestUrlGetRespPayload",
       "apiIngestUrlGetRespPayloadUploadsElement",
+      "apiPipeClearStoreStartParams",
+      "apiPipeClearStoreStartReq",
+      "apiPipeClearStoreStartReqPayload",
+      "apiPipeClearStoreStartResp",
+      "apiPipeClearStoreStartRespPayload",
       "apiPipeGetParams",
       "apiPipeGetReq",
       "apiPipeGetResp",
@@ -3696,6 +3752,11 @@
       "apiIngestUrlGetResp",
       "apiIngestUrlGetRespPayload",
       "apiIngestUrlGetRespPayloadUploadsElement",
+      "apiPipeClearStoreStartParams",
+      "apiPipeClearStoreStartReq",
+      "apiPipeClearStoreStartReqPayload",
+      "apiPipeClearStoreStartResp",
+      "apiPipeClearStoreStartRespPayload",
       "apiPipeGetParams",
       "apiPipeGetReq",
       "apiPipeGetResp",
