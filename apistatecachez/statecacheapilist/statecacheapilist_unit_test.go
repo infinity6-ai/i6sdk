@@ -14,6 +14,8 @@ func TestUnitStatecacheListApi(t *testing.T) {
 		Req: &statecacheapilist.Req{
 			Params: &statecacheapilist.ReqParams{
 				Dataset: lakedsz.MustParse("myds"),
+			},
+			Query: &statecacheapilist.ReqQuery{
 				StoreId: "store-1",
 			},
 		},
@@ -28,6 +30,7 @@ func TestUnitStatecacheListApi(t *testing.T) {
 
 	apiCopy := jsonz.MustCopy(api, &statecacheapilist.Api{})
 	require.Equal(t, api.Req.Params.Dataset, apiCopy.Req.Params.Dataset)
+	require.Equal(t, api.Req.Query.StoreId, apiCopy.Req.Query.StoreId)
 	require.Len(t, apiCopy.Resp.Payload.Caches, 1)
 
 	spec := api.ApiSpec()

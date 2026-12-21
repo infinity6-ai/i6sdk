@@ -20,9 +20,9 @@ func CacheID(dataset lakedsz.Dataset, storeID, name string) string {
 type Row struct {
 	// Unique row ID.
 	ID string `json:"id"`
-	// Unix epoch in seconds when row expires (nil = never expires).
+	// Unix epoch in milliseconds when row expires (nil = never expires).
 	Expires *int64 `json:"expires,omitempty"`
-	// Unix epoch in seconds when row was updated.
+	// Unix epoch in milliseconds when row was updated.
 	UpdatedAt int64 `json:"updated_at"`
 	// Any JSON-serializable payload.
 	Data any `json:"data"`
@@ -31,8 +31,6 @@ type Row struct {
 type ReqParams struct {
 	// Dataset identifier.
 	Dataset lakedsz.Dataset `json:"dataset"`
-	// Store ID.
-	StoreId string `json:"store_id"`
 	// Objective/custom cache name.
 	Name string `json:"name"`
 }
@@ -43,6 +41,8 @@ type ReqHeaders struct {
 }
 
 type ReqQuery struct {
+	// Store ID.
+	StoreId string `json:"store_id"`
 	// Client ETag for change validation.
 	Etag string `json:"etag,omitempty"`
 	// Client ETag (If-None-Match alias).
@@ -101,7 +101,7 @@ type Api struct {
 func (d *Api) ApiRoute() apiz.ApiSpec {
 	return apiz.ApiSpec{
 		Method: http.MethodGet,
-		Path:   "/api/statecache/dataset/{dataset}/store/{store_id}/statecache/{name}",
+		Path:   "/api/statecache/dataset/{dataset}/statecache/{name}",
 		Desc: func() *schemaz.Desc {
 			return &schemaz.Desc{
 				Labels: map[string]string{

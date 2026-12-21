@@ -14,8 +14,10 @@ func TestUnitStatecacheGetSqliteApi(t *testing.T) {
 		Req: &statecacheapigetsqlite.Req{
 			Params: &statecacheapigetsqlite.ReqParams{
 				Dataset: lakedsz.MustParse("myds"),
-				StoreId: "store-1",
 				Name:    "cache-1",
+			},
+			Query: &statecacheapigetsqlite.ReqQuery{
+				StoreId: "store-1",
 			},
 			Headers: &statecacheapigetsqlite.ReqHeaders{
 				IfNoneMatch: "etag-abc",
@@ -32,6 +34,7 @@ func TestUnitStatecacheGetSqliteApi(t *testing.T) {
 
 	apiCopy := jsonz.MustCopy(api, &statecacheapigetsqlite.Api{})
 	require.Equal(t, api.Req.Params.Dataset, apiCopy.Req.Params.Dataset)
+	require.Equal(t, api.Req.Query.StoreId, apiCopy.Req.Query.StoreId)
 
 	spec := api.ApiSpec()
 	require.Equal(t, "statecache-get-sqlite", spec.Id)

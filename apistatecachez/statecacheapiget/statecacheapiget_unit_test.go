@@ -14,8 +14,10 @@ func TestUnitStatecacheGetApi(t *testing.T) {
 		Req: &statecacheapiget.Req{
 			Params: &statecacheapiget.ReqParams{
 				Dataset: lakedsz.MustParse("myds"),
-				StoreId: "store-1",
 				Name:    "cache-1",
+			},
+			Query: &statecacheapiget.ReqQuery{
+				StoreId: "store-1",
 			},
 			Headers: &statecacheapiget.ReqHeaders{
 				IfNoneMatch: "etag-123",
@@ -38,6 +40,7 @@ func TestUnitStatecacheGetApi(t *testing.T) {
 
 	apiCopy := jsonz.MustCopy(api, &statecacheapiget.Api{})
 	require.Equal(t, api.Req.Params.Dataset, apiCopy.Req.Params.Dataset)
+	require.Equal(t, api.Req.Query.StoreId, apiCopy.Req.Query.StoreId)
 	require.Equal(t, api.Resp.Payload.Etag, apiCopy.Resp.Payload.Etag)
 
 	spec := api.ApiSpec()

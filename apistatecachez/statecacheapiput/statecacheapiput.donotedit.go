@@ -54,10 +54,6 @@ func (d *Api) ApiDataRefs() *apiz.DataRefs {
 						Desc:     &schemaz.Desc{Summary: "Dataset identifier."},
 						UrlValue: schemaz.ParseStrGet(&d.Req.Params.Dataset, lakedsz.MustParse),
 					},
-					"store_id": {
-						Desc:     &schemaz.Desc{Summary: "Store ID."},
-						UrlValue: schemaz.ParseStr(&d.Req.Params.StoreId),
-					},
 					"name": {
 						Desc:     &schemaz.Desc{Summary: "Objective/custom cache name."},
 						UrlValue: schemaz.ParseStr(&d.Req.Params.Name),
@@ -65,8 +61,29 @@ func (d *Api) ApiDataRefs() *apiz.DataRefs {
 				}
 			},
 		},
-		QueryParams: nil,
-		ReqHeaders:  nil,
+		QueryParams: &schemaz.Schema{
+			Object: func(read bool) map[string]*schemaz.Schema {
+				if read && d.Req == nil {
+					return nil
+				}
+				if d.Req == nil {
+					d.Req = &Req{}
+				}
+				if read && d.Req.Query == nil {
+					return nil
+				}
+				if d.Req.Query == nil {
+					d.Req.Query = &ReqQuery{}
+				}
+				return map[string]*schemaz.Schema{
+					"store_id": {
+						Desc:     &schemaz.Desc{Summary: "Store ID."},
+						UrlValue: schemaz.ParseStr(&d.Req.Query.StoreId),
+					},
+				}
+			},
+		},
+		ReqHeaders: nil,
 		ReqBody: &schemaz.Schema{
 			Object: func(read bool) map[string]*schemaz.Schema {
 				if read && d.Req == nil {
@@ -82,10 +99,6 @@ func (d *Api) ApiDataRefs() *apiz.DataRefs {
 					d.Req.Payload = &ReqPayload{}
 				}
 				return map[string]*schemaz.Schema{
-					"max_rows": {
-						Desc:  &schemaz.Desc{Summary: "Optional max rows override."},
-						Field: func() any { return &d.Req.Payload.MaxRows },
-					},
 					"rows": {
 						Desc: &schemaz.Desc{Summary: "Rows to insert or update."},
 						Array: schemaz.NewArray(schemaz.ArrayOptions[[]Row, Row]{
@@ -106,12 +119,8 @@ func (d *Api) ApiDataRefs() *apiz.DataRefs {
 												Field: func() any { return &element.ID },
 											},
 											"expires": {
-												Desc:  &schemaz.Desc{Summary: "Unix epoch in seconds when row expires (nil = never expires)."},
+												Desc:  &schemaz.Desc{Summary: "Unix epoch in milliseconds when row expires (nil = never expires)."},
 												Field: func() any { return &element.Expires },
-											},
-											"updated_at": {
-												Desc:  &schemaz.Desc{Summary: "Unix epoch in seconds when row was updated."},
-												Field: func() any { return &element.UpdatedAt },
 											},
 											"data": {
 												Desc:  &schemaz.Desc{Summary: "Any JSON-serializable payload."},
@@ -126,7 +135,28 @@ func (d *Api) ApiDataRefs() *apiz.DataRefs {
 				}
 			},
 		},
-		RespHeaders: nil,
+		RespHeaders: &schemaz.Schema{
+			Object: func(read bool) map[string]*schemaz.Schema {
+				if read && d.Resp == nil {
+					return nil
+				}
+				if d.Resp == nil {
+					d.Resp = &Resp{}
+				}
+				if read && d.Resp.Headers == nil {
+					return nil
+				}
+				if d.Resp.Headers == nil {
+					d.Resp.Headers = &RespHeaders{}
+				}
+				return map[string]*schemaz.Schema{
+					"etag": {
+						Desc:     &schemaz.Desc{Summary: "Response ETag hash representing current cache state."},
+						UrlValue: schemaz.ParseStr(&d.Resp.Headers.Etag),
+					},
+				}
+			},
+		},
 		RespBody: &schemaz.Schema{
 			Object: func(read bool) map[string]*schemaz.Schema {
 				if read && d.Resp == nil {
@@ -142,9 +172,9 @@ func (d *Api) ApiDataRefs() *apiz.DataRefs {
 					d.Resp.Payload = &RespPayload{}
 				}
 				return map[string]*schemaz.Schema{
-					"count": {
-						Desc:  &schemaz.Desc{Summary: "Number of rows put into the cache."},
-						Field: func() any { return &d.Resp.Payload.Count },
+					"etag": {
+						Desc:  &schemaz.Desc{Summary: "Response ETag hash representing current cache state."},
+						Field: func() any { return &d.Resp.Payload.Etag },
 					},
 				}
 			},

@@ -54,14 +54,31 @@ func (d *Api) ApiDataRefs() *apiz.DataRefs {
 						Desc:     &schemaz.Desc{Summary: "Dataset identifier."},
 						UrlValue: schemaz.ParseStrGet(&d.Req.Params.Dataset, lakedsz.MustParse),
 					},
+				}
+			},
+		},
+		QueryParams: &schemaz.Schema{
+			Object: func(read bool) map[string]*schemaz.Schema {
+				if read && d.Req == nil {
+					return nil
+				}
+				if d.Req == nil {
+					d.Req = &Req{}
+				}
+				if read && d.Req.Query == nil {
+					return nil
+				}
+				if d.Req.Query == nil {
+					d.Req.Query = &ReqQuery{}
+				}
+				return map[string]*schemaz.Schema{
 					"store_id": {
 						Desc:     &schemaz.Desc{Summary: "Store ID."},
-						UrlValue: schemaz.ParseStr(&d.Req.Params.StoreId),
+						UrlValue: schemaz.ParseStr(&d.Req.Query.StoreId),
 					},
 				}
 			},
 		},
-		QueryParams: nil,
 		ReqHeaders:  nil,
 		ReqBody:     nil,
 		RespHeaders: nil,

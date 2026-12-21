@@ -14,8 +14,10 @@ func TestUnitStatecacheDeleteCacheApi(t *testing.T) {
 		Req: &statecacheapideletecache.Req{
 			Params: &statecacheapideletecache.ReqParams{
 				Dataset: lakedsz.MustParse("myds"),
-				StoreId: "store-1",
 				Name:    "cache-1",
+			},
+			Query: &statecacheapideletecache.ReqQuery{
+				StoreId: "store-1",
 			},
 		},
 		Resp: &statecacheapideletecache.Resp{
@@ -27,6 +29,7 @@ func TestUnitStatecacheDeleteCacheApi(t *testing.T) {
 
 	apiCopy := jsonz.MustCopy(api, &statecacheapideletecache.Api{})
 	require.Equal(t, api.Req.Params.Dataset, apiCopy.Req.Params.Dataset)
+	require.Equal(t, api.Req.Query.StoreId, apiCopy.Req.Query.StoreId)
 	require.True(t, apiCopy.Resp.Payload.Success)
 
 	spec := api.ApiSpec()

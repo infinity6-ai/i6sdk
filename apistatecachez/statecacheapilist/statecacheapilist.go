@@ -27,12 +27,16 @@ type StateCacheInfo struct {
 type ReqParams struct {
 	// Dataset identifier.
 	Dataset lakedsz.Dataset `json:"dataset"`
+}
+
+type ReqQuery struct {
 	// Store ID.
 	StoreId string `json:"store_id"`
 }
 
 type Req struct {
 	Params *ReqParams `json:"params,omitempty"`
+	Query  *ReqQuery  `json:"query,omitempty"`
 }
 
 type RespPayload struct {
@@ -55,7 +59,7 @@ type Api struct {
 func (d *Api) ApiRoute() apiz.ApiSpec {
 	return apiz.ApiSpec{
 		Method: http.MethodGet,
-		Path:   "/api/statecache/dataset/{dataset}/store/{store_id}/statecache",
+		Path:   "/api/statecache/dataset/{dataset}/statecache",
 		Desc: func() *schemaz.Desc {
 			return &schemaz.Desc{
 				Labels: map[string]string{
