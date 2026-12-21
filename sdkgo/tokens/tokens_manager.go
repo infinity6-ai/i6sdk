@@ -328,7 +328,19 @@ func (m *Manager) ImportToken(ctx context.Context, tokenStr string, opts ImportO
 		}
 	}
 
-	// 3. Fallback: treat as human user access token
+	// 3. Not verified by the server (offline, or the check failed): a token given with a dataset
+	// is that dataset's bearer token, so it never replaces the user's session token.
+	if targetDs != "" {
+		if err := m.SetDatasetToken(ctx, &DatasetToken{Dataset: targetDs, AccessToken: tokenStr}); err != nil {
+			return nil, fmt.Errorf("failed to store fallback dataset token: %w", err)
+		}
+		return &TokenInfo{
+			Type:    TokenTypeDatasetBearer,
+			Dataset: targetDs,
+		}, nil
+	}
+
+	// 4. Fallback: treat as human user access token
 	ut := &UserToken{
 		UserAccessToken: tokenStr,
 	}
