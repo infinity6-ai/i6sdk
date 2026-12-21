@@ -1,6 +1,6 @@
 ((QUnit) => {
 
-    const EXPECTED_API_GROUPS = ["dataset", "dummy", "ingest", "pipe", "relevance", "samples", "tf", "user"];
+    const EXPECTED_API_GROUPS = ["dataset", "dummy", "ingest", "pipe", "relevance", "samples", "statecache", "tf", "user"];
 
     const EXPECTED_DATASET_METHODS = [
         "customerPortalCreate", "datasetsList", "domainGet", "modelGet",
@@ -24,6 +24,10 @@
     const EXPECTED_RELEVANCE_METHODS = [
         "fashionPipeBatchIngestStart", "fashionPipeMainStart",
         "fashionSchedulerMainActivate", "fashionSchedulerMainDeactivate"
+    ];
+
+    const EXPECTED_STATECACHE_METHODS = [
+        "delete", "deleteCache", "get", "getSqlite", "init", "list", "put"
     ];
 
     const EXPECTED_TF_METHODS = ["modelMetadataGet", "modelPredict"];
@@ -143,6 +147,7 @@
             checkGroup("ingest", EXPECTED_INGEST_METHODS);
             checkGroup("pipe", EXPECTED_PIPE_METHODS);
             checkGroup("relevance", EXPECTED_RELEVANCE_METHODS);
+            checkGroup("statecache", EXPECTED_STATECACHE_METHODS);
             checkGroup("tf", EXPECTED_TF_METHODS);
             checkGroup("user", EXPECTED_USER_METHODS);
         });
@@ -159,7 +164,7 @@
         QUnit.test("_wrapCallable enables 4-way dual syntax for API groups", function (assert) {
             const sdk = createTestSdk();
 
-            const groups = ["dataset", "dummy", "ingest", "pipe", "relevance", "tf", "user"];
+            const groups = ["dataset", "dummy", "ingest", "pipe", "relevance", "statecache", "tf", "user"];
             for (const grp of groups) {
                 const apisInst = sdk.apis();
                 const instance = apisInst[grp]();
@@ -214,7 +219,7 @@
             assert.deepEqual(sample1, sample2);
         });
 
-        QUnit.test("All 52 API endpoints emit expected HTTP wire requests when called with samples", async function (assert) {
+        QUnit.test("All 59 API endpoints emit expected HTTP wire requests when called with samples", async function (assert) {
             mockFetch({ ok: true });
             const sdk = createTestSdk();
 
@@ -223,7 +228,7 @@
             const proto = Object.getPrototypeOf(samplesInst);
             const sampleMethods = Object.getOwnPropertyNames(proto).filter(m => m !== "constructor");
 
-            assert.strictEqual(sampleMethods.length, 52, "Exact 52 flat API endpoints exist");
+            assert.strictEqual(sampleMethods.length, 59, "Exact 59 flat API endpoints exist");
 
             const VALID_METHODS = ["GET", "POST", "DELETE", "PUT", "PATCH"];
 
@@ -252,15 +257,16 @@
                 successfulCalls++;
             }
 
-            assert.strictEqual(successfulCalls, 52, "All 52 endpoints passed request emission verification");
+            assert.strictEqual(successfulCalls, 59, "All 59 endpoints passed request emission verification");
         });
 
         QUnit.test("Direct import from sdkapis/apis/index.js conforms to Apis surface and callable contracts", async function (assert) {
-            const { Apis, ApiSamples, DatasetApis } = await import("../main/sdkapis/apis/index.js");
+            const { Apis, ApiSamples, DatasetApis, StatecacheApis } = await import("../main/sdkapis/apis/index.js");
 
             assert.strictEqual(typeof Apis, "function", "Apis class exported");
             assert.strictEqual(typeof ApiSamples, "function", "ApiSamples class exported");
             assert.strictEqual(typeof DatasetApis, "function", "DatasetApis class exported");
+            assert.strictEqual(typeof StatecacheApis, "function", "StatecacheApis class exported");
 
             let capturedOpts = null;
             const mockServices = {

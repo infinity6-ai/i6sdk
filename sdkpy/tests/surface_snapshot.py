@@ -118,6 +118,8 @@ def run_snapshot():
         sdkapis.DatasetApis, sdkapis.DatasetApiSamples,
         sdkapis.IngestApis, sdkapis.IngestApiSamples,
         sdkapis.PipeApis, sdkapis.PipeApiSamples,
+        sdkapis.RelevanceApis, sdkapis.RelevanceApiSamples,
+        sdkapis.StatecacheApis, sdkapis.StatecacheApiSamples,
         sdkapis.TfApis, sdkapis.TfApiSamples,
         sdkapis.UserApis, sdkapis.UserApiSamples,
         getattr(sdkapis.apis, "DummyApis", None),
@@ -142,6 +144,7 @@ def run_snapshot():
         ("ingest", sdkapis.IngestApis(services), sdkapis.IngestApiSamples()),
         ("pipe", sdkapis.PipeApis(services), sdkapis.PipeApiSamples()),
         ("relevance", sdkapis.RelevanceApis(services), sdkapis.RelevanceApiSamples()),
+        ("statecache", sdkapis.StatecacheApis(services), sdkapis.StatecacheApiSamples()),
         ("tf", sdkapis.TfApis(services), sdkapis.TfApiSamples()),
         ("user", sdkapis.UserApis(services), sdkapis.UserApiSamples()),
     ]
@@ -174,7 +177,7 @@ def run_snapshot():
     flat_apis = sdkapis.Apis(services)
     flat_api_samples = sdkapis.ApiSamples()
     for method_name in extract_public_names(flat_apis):
-        if method_name in ("samples", "dataset", "ingest", "pipe", "relevance", "tf", "user", "dummy"):
+        if method_name in ("samples", "dataset", "ingest", "pipe", "relevance", "statecache", "tf", "user", "dummy"):
             continue
         sample_method = getattr(flat_api_samples, method_name, None)
         if not sample_method:

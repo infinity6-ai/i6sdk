@@ -825,6 +825,109 @@
       },
       "url": "https://decsuite.test/api/gox/routez/sample/fraction/0/0"
     },
+    "flat.statecache_delete": {
+      "json": {
+        "ids": [
+          ""
+        ]
+      },
+      "method": "POST",
+      "opts": {
+        "labels": {
+          "flat": "1",
+          "token_types": "dataset"
+        }
+      },
+      "url": "https://decsuite.test/api/statecache/dataset//store//statecache//delete"
+    },
+    "flat.statecache_delete_cache": {
+      "method": "DELETE",
+      "opts": {
+        "labels": {
+          "flat": "1",
+          "token_types": "dataset"
+        }
+      },
+      "url": "https://decsuite.test/api/statecache/dataset//store//statecache/"
+    },
+    "flat.statecache_get": {
+      "headers": {
+        "if_none_match": ""
+      },
+      "method": "GET",
+      "opts": {
+        "labels": {
+          "flat": "1",
+          "token_types": "dataset"
+        }
+      },
+      "query": {
+        "etag": "",
+        "if_none_match": ""
+      },
+      "url": "https://decsuite.test/api/statecache/dataset//store//statecache/"
+    },
+    "flat.statecache_get_sqlite": {
+      "headers": {
+        "if_none_match": ""
+      },
+      "method": "GET",
+      "opts": {
+        "labels": {
+          "flat": "1",
+          "token_types": "dataset"
+        }
+      },
+      "query": {
+        "etag": "",
+        "if_none_match": ""
+      },
+      "url": "https://decsuite.test/api/statecache/dataset//store//statecache//sqlite"
+    },
+    "flat.statecache_init": {
+      "json": {
+        "max_rows": 0
+      },
+      "method": "POST",
+      "opts": {
+        "labels": {
+          "flat": "1",
+          "token_types": "dataset"
+        }
+      },
+      "url": "https://decsuite.test/api/statecache/dataset//store//statecache//init"
+    },
+    "flat.statecache_list": {
+      "method": "GET",
+      "opts": {
+        "labels": {
+          "flat": "1",
+          "token_types": "dataset"
+        }
+      },
+      "url": "https://decsuite.test/api/statecache/dataset//store//statecache"
+    },
+    "flat.statecache_put": {
+      "json": {
+        "max_rows": 0,
+        "rows": [
+          {
+            "data": "",
+            "expires": 0,
+            "id": "",
+            "updated_at": 0
+          }
+        ]
+      },
+      "method": "PUT",
+      "opts": {
+        "labels": {
+          "flat": "1",
+          "token_types": "dataset"
+        }
+      },
+      "url": "https://decsuite.test/api/statecache/dataset//store//statecache/"
+    },
     "flat.tf_model_metadata_get": {
       "method": "GET",
       "opts": {
@@ -1386,6 +1489,109 @@
       },
       "url": "https://decsuite.test/api/pipe/dataset//scheduler/deactivate/relevance-fashion/relevance-fashion-main"
     },
+    "statecache.delete": {
+      "json": {
+        "ids": [
+          ""
+        ]
+      },
+      "method": "POST",
+      "opts": {
+        "labels": {
+          "test_opt": "1",
+          "token_types": "dataset"
+        }
+      },
+      "url": "https://decsuite.test/api/statecache/dataset//store//statecache//delete"
+    },
+    "statecache.delete_cache": {
+      "method": "DELETE",
+      "opts": {
+        "labels": {
+          "test_opt": "1",
+          "token_types": "dataset"
+        }
+      },
+      "url": "https://decsuite.test/api/statecache/dataset//store//statecache/"
+    },
+    "statecache.get": {
+      "headers": {
+        "if_none_match": ""
+      },
+      "method": "GET",
+      "opts": {
+        "labels": {
+          "test_opt": "1",
+          "token_types": "dataset"
+        }
+      },
+      "query": {
+        "etag": "",
+        "if_none_match": ""
+      },
+      "url": "https://decsuite.test/api/statecache/dataset//store//statecache/"
+    },
+    "statecache.get_sqlite": {
+      "headers": {
+        "if_none_match": ""
+      },
+      "method": "GET",
+      "opts": {
+        "labels": {
+          "test_opt": "1",
+          "token_types": "dataset"
+        }
+      },
+      "query": {
+        "etag": "",
+        "if_none_match": ""
+      },
+      "url": "https://decsuite.test/api/statecache/dataset//store//statecache//sqlite"
+    },
+    "statecache.init": {
+      "json": {
+        "max_rows": 0
+      },
+      "method": "POST",
+      "opts": {
+        "labels": {
+          "test_opt": "1",
+          "token_types": "dataset"
+        }
+      },
+      "url": "https://decsuite.test/api/statecache/dataset//store//statecache//init"
+    },
+    "statecache.list": {
+      "method": "GET",
+      "opts": {
+        "labels": {
+          "test_opt": "1",
+          "token_types": "dataset"
+        }
+      },
+      "url": "https://decsuite.test/api/statecache/dataset//store//statecache"
+    },
+    "statecache.put": {
+      "json": {
+        "max_rows": 0,
+        "rows": [
+          {
+            "data": "",
+            "expires": 0,
+            "id": "",
+            "updated_at": 0
+          }
+        ]
+      },
+      "method": "PUT",
+      "opts": {
+        "labels": {
+          "test_opt": "1",
+          "token_types": "dataset"
+        }
+      },
+      "url": "https://decsuite.test/api/statecache/dataset//store//statecache/"
+    },
     "tf.model_metadata_get": {
       "method": "GET",
       "opts": {
@@ -1849,6 +2055,34 @@
           "doc": "Sample request for sample_fraction.",
           "signature": "(self) -> 'Dict[str, Any]'"
         },
+        "statecache_delete": {
+          "doc": "Sample request for statecache_delete.",
+          "signature": "(self) -> 'Dict[str, Any]'"
+        },
+        "statecache_delete_cache": {
+          "doc": "Sample request for statecache_delete_cache.",
+          "signature": "(self) -> 'Dict[str, Any]'"
+        },
+        "statecache_get": {
+          "doc": "Sample request for statecache_get.",
+          "signature": "(self) -> 'Dict[str, Any]'"
+        },
+        "statecache_get_sqlite": {
+          "doc": "Sample request for statecache_get_sqlite.",
+          "signature": "(self) -> 'Dict[str, Any]'"
+        },
+        "statecache_init": {
+          "doc": "Sample request for statecache_init.",
+          "signature": "(self) -> 'Dict[str, Any]'"
+        },
+        "statecache_list": {
+          "doc": "Sample request for statecache_list.",
+          "signature": "(self) -> 'Dict[str, Any]'"
+        },
+        "statecache_put": {
+          "doc": "Sample request for statecache_put.",
+          "signature": "(self) -> 'Dict[str, Any]'"
+        },
         "tf_model_metadata_get": {
           "doc": "Sample request for tf_model_metadata_get.",
           "signature": "(self) -> 'Dict[str, Any]'"
@@ -2065,6 +2299,34 @@
         "sample_fraction": {
           "doc": "Sample Fraction\n\n        Sample API that performs a fraction operation\n\n        :param req: apiSampleFractionReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiSampleFractionRespPayload.",
           "signature": "(self, req: 'Optional[Union[apiSampleFractionReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiSampleFractionRespPayload]'"
+        },
+        "statecache_delete": {
+          "doc": "Delete Rows from State Cache\n\n        Deletes specific rows by IDs from the state cache.\n\n        :param req: apiStatecacheDeleteReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiStatecacheDeleteRespPayload.",
+          "signature": "(self, req: 'Optional[Union[apiStatecacheDeleteReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiStatecacheDeleteRespPayload]'"
+        },
+        "statecache_delete_cache": {
+          "doc": "Delete State Cache\n\n        Deletes an entire state cache entity.\n\n        :param req: apiStatecacheDeleteCacheReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiStatecacheDeleteCacheRespPayload.",
+          "signature": "(self, req: 'Optional[Union[apiStatecacheDeleteCacheReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiStatecacheDeleteCacheRespPayload]'"
+        },
+        "statecache_get": {
+          "doc": "Get State Cache\n\n        Retrieves active rows from the state cache with ETag validation support.\n\n        :param req: apiStatecacheGetReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiStatecacheGetRespPayload.",
+          "signature": "(self, req: 'Optional[Union[apiStatecacheGetReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiStatecacheGetRespPayload]'"
+        },
+        "statecache_get_sqlite": {
+          "doc": "Get State Cache as SQLite\n\n        Retrieves active rows from the state cache as a SQLite database file download with ETag validation support.\n\n        :param req: apiStatecacheGetSqliteReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiStatecacheGetSqliteResp.",
+          "signature": "(self, req: 'Optional[Union[apiStatecacheGetSqliteReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiStatecacheGetSqliteResp]'"
+        },
+        "statecache_init": {
+          "doc": "Initialize State Cache\n\n        Initializes a state cache line with max rows capacity and empty data.\n\n        :param req: apiStatecacheInitReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiStatecacheInitRespPayload.",
+          "signature": "(self, req: 'Optional[Union[apiStatecacheInitReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiStatecacheInitRespPayload]'"
+        },
+        "statecache_list": {
+          "doc": "List State Caches\n\n        Lists metadata for state caches matching the dataset and store ID.\n\n        :param req: apiStatecacheListReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiStatecacheListRespPayload.",
+          "signature": "(self, req: 'Optional[Union[apiStatecacheListReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiStatecacheListRespPayload]'"
+        },
+        "statecache_put": {
+          "doc": "Put State Cache\n\n        Puts rows into the state cache.\n\n        :param req: apiStatecachePutReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiStatecachePutRespPayload.",
+          "signature": "(self, req: 'Optional[Union[apiStatecachePutReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiStatecachePutRespPayload]'"
         },
         "tf_model_metadata_get": {
           "doc": "Get Model Metadata\n\n        Gets the input and output tensors of a model version.\n\n        :param req: apiTfModelMetadataGetReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiTfModelMetadataGetRespPayload.",
@@ -2420,6 +2682,48 @@
       "doc": "Sample request templates for product domain workflows.",
       "methods": {}
     },
+    "RelevanceApiSamples": {
+      "doc": "Sample request dictionaries for relevance API endpoints.",
+      "methods": {
+        "fashion_pipe_batch_ingest_start": {
+          "doc": "Sample request for fashion_pipe_batch_ingest_start.",
+          "signature": "(self) -> 'Dict[str, Any]'"
+        },
+        "fashion_pipe_main_start": {
+          "doc": "Sample request for fashion_pipe_main_start.",
+          "signature": "(self) -> 'Dict[str, Any]'"
+        },
+        "fashion_scheduler_main_activate": {
+          "doc": "Sample request for fashion_scheduler_main_activate.",
+          "signature": "(self) -> 'Dict[str, Any]'"
+        },
+        "fashion_scheduler_main_deactivate": {
+          "doc": "Sample request for fashion_scheduler_main_deactivate.",
+          "signature": "(self) -> 'Dict[str, Any]'"
+        }
+      }
+    },
+    "RelevanceApis": {
+      "doc": "API client methods for relevance services.",
+      "methods": {
+        "fashion_pipe_batch_ingest_start": {
+          "doc": "Start Batch Ingestion Pipeline\n\n        Starts a batch ingestion pipeline on a dataset with the given params and returns its id.\n\n        :param req: apiRelevanceFashionPipeBatchIngestStartReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiRelevanceFashionPipeBatchIngestStartRespPayload.",
+          "signature": "(self, req: 'Optional[Union[apiRelevanceFashionPipeBatchIngestStartReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiRelevanceFashionPipeBatchIngestStartRespPayload]'"
+        },
+        "fashion_pipe_main_start": {
+          "doc": "Start Main Pipeline\n\n        Starts the main relevance fashion pipeline on a dataset and returns its id.\n\n        :param req: apiRelevanceFashionPipeMainStartReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiRelevanceFashionPipeMainStartRespPayload.",
+          "signature": "(self, req: 'Optional[Union[apiRelevanceFashionPipeMainStartReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiRelevanceFashionPipeMainStartRespPayload]'"
+        },
+        "fashion_scheduler_main_activate": {
+          "doc": "Activate Relevance Fashion Main Pipeline Scheduler\n\n        Activates a scheduler for the relevance fashion main pipeline on a dataset.\n\n        :param req: apiRelevanceFashionSchedulerMainActivateReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiRelevanceFashionSchedulerMainActivateResp.",
+          "signature": "(self, req: 'Optional[Union[apiRelevanceFashionSchedulerMainActivateReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiRelevanceFashionSchedulerMainActivateResp]'"
+        },
+        "fashion_scheduler_main_deactivate": {
+          "doc": "Deactivate Relevance Fashion Main Pipeline Scheduler\n\n        Deactivates a scheduler for the relevance fashion main pipeline on a dataset.\n\n        :param req: apiRelevanceFashionSchedulerMainDeactivateReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiRelevanceFashionSchedulerMainDeactivateResp.",
+          "signature": "(self, req: 'Optional[Union[apiRelevanceFashionSchedulerMainDeactivateReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiRelevanceFashionSchedulerMainDeactivateResp]'"
+        }
+      }
+    },
     "RelevanceFuncSamples": {
       "doc": "Sample request dictionaries for relevance SDK functions.",
       "methods": {
@@ -2491,6 +2795,72 @@
         "fashion_fbt_v1": {
           "doc": ":param req: sdkFuncRelevanceFashionFbtReq request parameters.\n\n        :param select_results: Optional custom scoring/filtering callback.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionFbtSelected with recommendation results.",
           "signature": "(self, req: 'sdkFuncRelevanceFashionFbtReq', select_results: 'Optional[Callable[[sdkFuncRelevanceFashionFbtReq, sdkFuncRelevanceFashionFbtOutput], sdkFuncRelevanceFashionFbtSelected]]' = None, opts: 'Optional[ServiceOptions]' = None) -> 'sdkFuncRelevanceFashionFbtSelected'"
+        }
+      }
+    },
+    "StatecacheApiSamples": {
+      "doc": "Sample request dictionaries for statecache API endpoints.",
+      "methods": {
+        "delete": {
+          "doc": "Sample request for delete.",
+          "signature": "(self) -> 'Dict[str, Any]'"
+        },
+        "delete_cache": {
+          "doc": "Sample request for delete_cache.",
+          "signature": "(self) -> 'Dict[str, Any]'"
+        },
+        "get": {
+          "doc": "Sample request for get.",
+          "signature": "(self) -> 'Dict[str, Any]'"
+        },
+        "get_sqlite": {
+          "doc": "Sample request for get_sqlite.",
+          "signature": "(self) -> 'Dict[str, Any]'"
+        },
+        "init": {
+          "doc": "Sample request for init.",
+          "signature": "(self) -> 'Dict[str, Any]'"
+        },
+        "list": {
+          "doc": "Sample request for list.",
+          "signature": "(self) -> 'Dict[str, Any]'"
+        },
+        "put": {
+          "doc": "Sample request for put.",
+          "signature": "(self) -> 'Dict[str, Any]'"
+        }
+      }
+    },
+    "StatecacheApis": {
+      "doc": "API client methods for statecache services.",
+      "methods": {
+        "delete": {
+          "doc": "Delete Rows from State Cache\n\n        Deletes specific rows by IDs from the state cache.\n\n        :param req: apiStatecacheDeleteReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiStatecacheDeleteRespPayload.",
+          "signature": "(self, req: 'Optional[Union[apiStatecacheDeleteReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiStatecacheDeleteRespPayload]'"
+        },
+        "delete_cache": {
+          "doc": "Delete State Cache\n\n        Deletes an entire state cache entity.\n\n        :param req: apiStatecacheDeleteCacheReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiStatecacheDeleteCacheRespPayload.",
+          "signature": "(self, req: 'Optional[Union[apiStatecacheDeleteCacheReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiStatecacheDeleteCacheRespPayload]'"
+        },
+        "get": {
+          "doc": "Get State Cache\n\n        Retrieves active rows from the state cache with ETag validation support.\n\n        :param req: apiStatecacheGetReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiStatecacheGetRespPayload.",
+          "signature": "(self, req: 'Optional[Union[apiStatecacheGetReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiStatecacheGetRespPayload]'"
+        },
+        "get_sqlite": {
+          "doc": "Get State Cache as SQLite\n\n        Retrieves active rows from the state cache as a SQLite database file download with ETag validation support.\n\n        :param req: apiStatecacheGetSqliteReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiStatecacheGetSqliteResp.",
+          "signature": "(self, req: 'Optional[Union[apiStatecacheGetSqliteReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiStatecacheGetSqliteResp]'"
+        },
+        "init": {
+          "doc": "Initialize State Cache\n\n        Initializes a state cache line with max rows capacity and empty data.\n\n        :param req: apiStatecacheInitReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiStatecacheInitRespPayload.",
+          "signature": "(self, req: 'Optional[Union[apiStatecacheInitReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiStatecacheInitRespPayload]'"
+        },
+        "list": {
+          "doc": "List State Caches\n\n        Lists metadata for state caches matching the dataset and store ID.\n\n        :param req: apiStatecacheListReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiStatecacheListRespPayload.",
+          "signature": "(self, req: 'Optional[Union[apiStatecacheListReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiStatecacheListRespPayload]'"
+        },
+        "put": {
+          "doc": "Put State Cache\n\n        Puts rows into the state cache.\n\n        :param req: apiStatecachePutReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiStatecachePutRespPayload.",
+          "signature": "(self, req: 'Optional[Union[apiStatecachePutReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiStatecachePutRespPayload]'"
         }
       }
     },
@@ -2689,6 +3059,8 @@
       "PipeApiSamples",
       "RelevanceApis",
       "RelevanceApiSamples",
+      "StatecacheApis",
+      "StatecacheApiSamples",
       "TfApis",
       "TfApiSamples",
       "UserApis",
@@ -2736,6 +3108,8 @@
       "Sdk",
       "SdkConfig",
       "ServiceOptions",
+      "StatecacheApiSamples",
+      "StatecacheApis",
       "TfApiSamples",
       "TfApis",
       "TypedDict",
@@ -2951,6 +3325,46 @@
       "apiSampleFractionRespHeadersXI6Smsg",
       "apiSampleFractionRespPayload",
       "apiSampleFractionRespPayloadMessagesElement",
+      "apiStatecacheDeleteCacheParams",
+      "apiStatecacheDeleteCacheReq",
+      "apiStatecacheDeleteCacheResp",
+      "apiStatecacheDeleteCacheRespPayload",
+      "apiStatecacheDeleteParams",
+      "apiStatecacheDeleteReq",
+      "apiStatecacheDeleteReqPayload",
+      "apiStatecacheDeleteReqPayloadIdsElement",
+      "apiStatecacheDeleteResp",
+      "apiStatecacheDeleteRespPayload",
+      "apiStatecacheGetParams",
+      "apiStatecacheGetQuery",
+      "apiStatecacheGetReq",
+      "apiStatecacheGetReqHeaders",
+      "apiStatecacheGetResp",
+      "apiStatecacheGetRespHeaders",
+      "apiStatecacheGetRespPayload",
+      "apiStatecacheGetRespPayloadRowsElement",
+      "apiStatecacheGetSqliteParams",
+      "apiStatecacheGetSqliteQuery",
+      "apiStatecacheGetSqliteReq",
+      "apiStatecacheGetSqliteReqHeaders",
+      "apiStatecacheGetSqliteResp",
+      "apiStatecacheGetSqliteRespHeaders",
+      "apiStatecacheInitParams",
+      "apiStatecacheInitReq",
+      "apiStatecacheInitReqPayload",
+      "apiStatecacheInitResp",
+      "apiStatecacheInitRespPayload",
+      "apiStatecacheListParams",
+      "apiStatecacheListReq",
+      "apiStatecacheListResp",
+      "apiStatecacheListRespPayload",
+      "apiStatecacheListRespPayloadCachesElement",
+      "apiStatecachePutParams",
+      "apiStatecachePutReq",
+      "apiStatecachePutReqPayload",
+      "apiStatecachePutReqPayloadRowsElement",
+      "apiStatecachePutResp",
+      "apiStatecachePutRespPayload",
       "apiTfModelMetadataGetParams",
       "apiTfModelMetadataGetReq",
       "apiTfModelMetadataGetResp",
@@ -3170,6 +3584,8 @@
       "RelevanceApis",
       "Resp",
       "ServiceOptions",
+      "StatecacheApiSamples",
+      "StatecacheApis",
       "TfApiSamples",
       "TfApis",
       "TypedDict",
@@ -3384,6 +3800,46 @@
       "apiSampleFractionRespHeadersXI6Smsg",
       "apiSampleFractionRespPayload",
       "apiSampleFractionRespPayloadMessagesElement",
+      "apiStatecacheDeleteCacheParams",
+      "apiStatecacheDeleteCacheReq",
+      "apiStatecacheDeleteCacheResp",
+      "apiStatecacheDeleteCacheRespPayload",
+      "apiStatecacheDeleteParams",
+      "apiStatecacheDeleteReq",
+      "apiStatecacheDeleteReqPayload",
+      "apiStatecacheDeleteReqPayloadIdsElement",
+      "apiStatecacheDeleteResp",
+      "apiStatecacheDeleteRespPayload",
+      "apiStatecacheGetParams",
+      "apiStatecacheGetQuery",
+      "apiStatecacheGetReq",
+      "apiStatecacheGetReqHeaders",
+      "apiStatecacheGetResp",
+      "apiStatecacheGetRespHeaders",
+      "apiStatecacheGetRespPayload",
+      "apiStatecacheGetRespPayloadRowsElement",
+      "apiStatecacheGetSqliteParams",
+      "apiStatecacheGetSqliteQuery",
+      "apiStatecacheGetSqliteReq",
+      "apiStatecacheGetSqliteReqHeaders",
+      "apiStatecacheGetSqliteResp",
+      "apiStatecacheGetSqliteRespHeaders",
+      "apiStatecacheInitParams",
+      "apiStatecacheInitReq",
+      "apiStatecacheInitReqPayload",
+      "apiStatecacheInitResp",
+      "apiStatecacheInitRespPayload",
+      "apiStatecacheListParams",
+      "apiStatecacheListReq",
+      "apiStatecacheListResp",
+      "apiStatecacheListRespPayload",
+      "apiStatecacheListRespPayloadCachesElement",
+      "apiStatecachePutParams",
+      "apiStatecachePutReq",
+      "apiStatecachePutReqPayload",
+      "apiStatecachePutReqPayloadRowsElement",
+      "apiStatecachePutResp",
+      "apiStatecachePutRespPayload",
       "apiTfModelMetadataGetParams",
       "apiTfModelMetadataGetReq",
       "apiTfModelMetadataGetResp",
@@ -3578,6 +4034,7 @@
       "sdkFuncRelevanceFashionFbtReq",
       "sdkFuncRelevanceFashionFbtResp",
       "sdkFuncRelevanceFashionFbtSelected",
+      "statecache",
       "tf",
       "user"
     ],
@@ -3808,6 +4265,46 @@
       "apiSampleFractionRespHeadersXI6Smsg",
       "apiSampleFractionRespPayload",
       "apiSampleFractionRespPayloadMessagesElement",
+      "apiStatecacheDeleteCacheParams",
+      "apiStatecacheDeleteCacheReq",
+      "apiStatecacheDeleteCacheResp",
+      "apiStatecacheDeleteCacheRespPayload",
+      "apiStatecacheDeleteParams",
+      "apiStatecacheDeleteReq",
+      "apiStatecacheDeleteReqPayload",
+      "apiStatecacheDeleteReqPayloadIdsElement",
+      "apiStatecacheDeleteResp",
+      "apiStatecacheDeleteRespPayload",
+      "apiStatecacheGetParams",
+      "apiStatecacheGetQuery",
+      "apiStatecacheGetReq",
+      "apiStatecacheGetReqHeaders",
+      "apiStatecacheGetResp",
+      "apiStatecacheGetRespHeaders",
+      "apiStatecacheGetRespPayload",
+      "apiStatecacheGetRespPayloadRowsElement",
+      "apiStatecacheGetSqliteParams",
+      "apiStatecacheGetSqliteQuery",
+      "apiStatecacheGetSqliteReq",
+      "apiStatecacheGetSqliteReqHeaders",
+      "apiStatecacheGetSqliteResp",
+      "apiStatecacheGetSqliteRespHeaders",
+      "apiStatecacheInitParams",
+      "apiStatecacheInitReq",
+      "apiStatecacheInitReqPayload",
+      "apiStatecacheInitResp",
+      "apiStatecacheInitRespPayload",
+      "apiStatecacheListParams",
+      "apiStatecacheListReq",
+      "apiStatecacheListResp",
+      "apiStatecacheListRespPayload",
+      "apiStatecacheListRespPayloadCachesElement",
+      "apiStatecachePutParams",
+      "apiStatecachePutReq",
+      "apiStatecachePutReqPayload",
+      "apiStatecachePutReqPayloadRowsElement",
+      "apiStatecachePutResp",
+      "apiStatecachePutRespPayload",
       "apiTfModelMetadataGetParams",
       "apiTfModelMetadataGetReq",
       "apiTfModelMetadataGetResp",

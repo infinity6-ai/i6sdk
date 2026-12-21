@@ -1,0 +1,39 @@
+package statecacheapiinit_test
+
+import (
+	"testing"
+
+	"github.com/infinity6-ai/gox/commonz/jsonz"
+	"github.com/infinity6-ai/i6sdk/apistatecachez/statecacheapiinit"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
+	"github.com/stretchr/testify/require"
+)
+
+func TestUnitStatecacheInitApi(t *testing.T) {
+	api := &statecacheapiinit.Api{
+		Req: &statecacheapiinit.Req{
+			Params: &statecacheapiinit.ReqParams{
+				Dataset: lakedsz.MustParse("myds"),
+				StoreId: "store-1",
+				Name:    "cache-1",
+			},
+			Payload: &statecacheapiinit.ReqPayload{
+				MaxRows: 100,
+			},
+		},
+		Resp: &statecacheapiinit.Resp{
+			Payload: &statecacheapiinit.RespPayload{
+				Success: true,
+			},
+		},
+	}
+
+	apiCopy := jsonz.MustCopy(api, &statecacheapiinit.Api{})
+	require.Equal(t, api.Req.Params.Dataset, apiCopy.Req.Params.Dataset)
+	require.Equal(t, api.Req.Payload.MaxRows, apiCopy.Req.Payload.MaxRows)
+	require.Equal(t, api.Resp.Payload.Success, apiCopy.Resp.Payload.Success)
+
+	spec := api.ApiSpec()
+	require.Equal(t, "statecache-init", spec.Id)
+	require.Equal(t, "Initialize State Cache", spec.Desc().Name)
+}

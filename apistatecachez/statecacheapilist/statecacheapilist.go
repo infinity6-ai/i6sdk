@@ -1,0 +1,73 @@
+package statecacheapilist
+
+import (
+	"context"
+	"fmt"
+	"net/http"
+
+	"github.com/infinity6-ai/gox/routez/apiz"
+	"github.com/infinity6-ai/gox/schemaz/schemaz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/speclabels/speclabeltokentype"
+)
+
+// CachePrefix constructs the ID prefix for all caches under a dataset and store_id.
+func CachePrefix(dataset lakedsz.Dataset, storeID string) string {
+	return fmt.Sprintf("%s-%s-", dataset.String(), storeID)
+}
+
+// StateCacheInfo contains metadata for a state cache without its data payload.
+type StateCacheInfo struct {
+	// The stateCacheId.
+	ID string `json:"id"`
+	// The persisted max capacity.
+	MaxRows int `json:"max_rows"`
+}
+
+type ReqParams struct {
+	// Dataset identifier.
+	Dataset lakedsz.Dataset `json:"dataset"`
+	// Store ID.
+	StoreId string `json:"store_id"`
+}
+
+type Req struct {
+	Params *ReqParams `json:"params,omitempty"`
+}
+
+type RespPayload struct {
+	// Metadata list of matching state caches.
+	Caches []StateCacheInfo `json:"caches"`
+}
+
+type Resp struct {
+	Payload *RespPayload `json:"payload,omitempty"`
+}
+
+// List State Caches
+// Lists metadata for state caches matching the dataset and store ID.
+type Api struct {
+	apiz.UnimplementedApi `json:"-"`
+	Req                   *Req  `json:"req,omitempty"`
+	Resp                  *Resp `json:"resp,omitempty"`
+}
+
+func (d *Api) ApiRoute() apiz.ApiSpec {
+	return apiz.ApiSpec{
+		Method: http.MethodGet,
+		Path:   "/api/statecache/dataset/{dataset}/store/{store_id}/statecache",
+		Desc: func() *schemaz.Desc {
+			return &schemaz.Desc{
+				Labels: map[string]string{
+					speclabeltokentype.Key: speclabeltokentype.Dataset,
+				},
+			}
+		},
+	}
+}
+
+type StatecacheListId struct{}
+
+func (StatecacheListId) StatecacheList(ctx context.Context, api *Api) (int, error) {
+	panic("StatecacheList not implemented: run 'go generate ./...'")
+}

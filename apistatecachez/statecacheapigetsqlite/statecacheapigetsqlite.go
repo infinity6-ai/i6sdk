@@ -1,0 +1,97 @@
+package statecacheapigetsqlite
+
+import (
+	"context"
+	"fmt"
+	"net/http"
+
+	"github.com/infinity6-ai/gox/routez/apiz"
+	"github.com/infinity6-ai/gox/schemaz/schemaz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/speclabels/speclabeltokentype"
+)
+
+// CacheID constructs the cache line ID from dataset, store_id, and custom objective name.
+func CacheID(dataset lakedsz.Dataset, storeID, name string) string {
+	return fmt.Sprintf("%s-%s-%s", dataset.String(), storeID, name)
+}
+
+type ReqParams struct {
+	// Dataset identifier.
+	Dataset lakedsz.Dataset `json:"dataset"`
+	// Store ID.
+	StoreId string `json:"store_id"`
+	// Objective/custom cache name.
+	Name string `json:"name"`
+}
+
+type ReqHeaders struct {
+	// Client ETag for conditional retrieval.
+	IfNoneMatch string `json:"if_none_match,omitempty"`
+}
+
+type ReqQuery struct {
+	// Client ETag for change validation.
+	Etag string `json:"etag,omitempty"`
+	// Client ETag (If-None-Match alias).
+	IfNoneMatch string `json:"if_none_match,omitempty"`
+}
+
+type Req struct {
+	Params  *ReqParams  `json:"params,omitempty"`
+	Headers *ReqHeaders `json:"headers,omitempty"`
+	Query   *ReqQuery   `json:"query,omitempty"`
+}
+
+func (r *Req) ClientEtag() string {
+	if r == nil {
+		return ""
+	}
+	if r.Headers != nil && r.Headers.IfNoneMatch != "" {
+		return r.Headers.IfNoneMatch
+	}
+	if r.Query != nil && r.Query.Etag != "" {
+		return r.Query.Etag
+	}
+	if r.Query != nil && r.Query.IfNoneMatch != "" {
+		return r.Query.IfNoneMatch
+	}
+	return ""
+}
+
+type RespHeaders struct {
+	// Response ETag hash representing current cache state.
+	Etag string `json:"etag,omitempty"`
+}
+
+type Resp struct {
+	Headers *RespHeaders `json:"headers,omitempty"`
+}
+
+// Get State Cache as SQLite
+// Retrieves active rows from the state cache as a SQLite database file download with ETag validation support.
+type Api struct {
+	apiz.UnimplementedApi `json:"-"`
+	Req                   *Req  `json:"req,omitempty"`
+	Resp                  *Resp `json:"resp,omitempty"`
+}
+
+func (d *Api) ApiRoute() apiz.ApiSpec {
+	return apiz.ApiSpec{
+		Method: http.MethodGet,
+		Path:   "/api/statecache/dataset/{dataset}/store/{store_id}/statecache/{name}/sqlite",
+		Desc: func() *schemaz.Desc {
+			return &schemaz.Desc{
+				Labels: map[string]string{
+					speclabeltokentype.Key: speclabeltokentype.Dataset,
+				},
+			}
+		},
+	}
+}
+
+type StatecacheGetSqliteId struct{}
+
+func (StatecacheGetSqliteId) StatecacheGetSqlite(ctx context.Context, api *Api) (int, error) {
+	panic("StatecacheGetSqlite not implemented: run 'go generate ./...'")
+}

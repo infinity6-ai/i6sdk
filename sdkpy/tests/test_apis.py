@@ -189,6 +189,7 @@ class TestApis(unittest.TestCase):
         self.assertIsNotNone(client.apis.ingest)
         self.assertIsNotNone(client.apis.pipe)
         self.assertIsNotNone(client.apis.relevance)
+        self.assertIsNotNone(client.apis.statecache)
         self.assertIsNotNone(client.apis.tf)
         self.assertIsNotNone(client.apis.dummy)
 
@@ -199,6 +200,7 @@ class TestApis(unittest.TestCase):
         self.assertIs(client.apis().ingest(), client.apis.ingest)
         self.assertIs(client.apis().pipe(), client.apis.pipe)
         self.assertIs(client.apis().relevance(), client.apis.relevance)
+        self.assertIs(client.apis().statecache(), client.apis.statecache)
         self.assertIs(client.apis().tf(), client.apis.tf)
         self.assertIs(client.apis().dummy(), client.apis.dummy)
 
@@ -208,6 +210,7 @@ class TestApis(unittest.TestCase):
         self.assertTrue(hasattr(client.apis.ingest, "url_get"))
         self.assertTrue(hasattr(client.apis.pipe, "get"))
         self.assertTrue(hasattr(client.apis.relevance, "fashion_pipe_main_start"))
+        self.assertTrue(hasattr(client.apis.statecache, "get"))
         self.assertTrue(hasattr(client.apis.tf, "model_predict"))
         self.assertTrue(hasattr(client.apis.dummy, "sample_fraction"))
 
@@ -228,6 +231,10 @@ class TestApis(unittest.TestCase):
         ds_sample = client.apis.dataset.samples.customer_portal_create()
         self.assertEqual(ds_sample, {"params": {"dataset": ""}, "payload": {"locale": "", "return_url": ""}})
         self.assertEqual(client.apis().dataset().samples().customer_portal_create(), ds_sample)
+
+        sc_sample = client.apis.statecache.samples.get()
+        self.assertIsInstance(sc_sample, dict)
+        self.assertEqual(client.apis().statecache().samples().get(), sc_sample)
 
         # 2. Product samples via property and method call
         fbt_sample = client.product.relevance.samples.fashion_fbt_v1()

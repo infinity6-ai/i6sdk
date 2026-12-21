@@ -70,6 +70,7 @@ func BuildSelectedTypedefs(fn *forgesdkfunc.SdkFunc) (typeastz.Typedef, typeastz
 		Head: &typeastz.Tuple{Typ: "object", Name: funcId + "Selected", Summary: funcId + " Selected: the skus to show, as returned by selectResults"},
 		Properties: typeastz.NewTuples([]typeastz.Tuple{
 			{Typ: fmt.Sprintf("Array<%s>", enrichedName), Name: "results", Summary: "Skus to show, in the order selectResults returned them"},
+			{Typ: "string", Name: "rec_id", Summary: "Recommendation generation identifier."},
 		}),
 	}
 	return enriched, selected

@@ -114,6 +114,9 @@ class Sdk {
     Object.defineProperty(apisFn, 'relevance', {
       get: () => this._service.apis().relevance,
     })
+    Object.defineProperty(apisFn, 'statecache', {
+      get: () => this._service.apis().statecache,
+    })
     Object.defineProperty(apisFn, 'tf', {
       get: () => this._service.apis().tf,
     })

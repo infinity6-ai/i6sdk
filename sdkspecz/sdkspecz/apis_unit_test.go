@@ -9,6 +9,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/apiingestz/ingestzapigeturl"
 	"github.com/infinity6-ai/i6sdk/apipipez/pipe/pipeget"
 	"github.com/infinity6-ai/i6sdk/apipipez/relevance/pipemainstart"
+	"github.com/infinity6-ai/i6sdk/apistatecachez/statecacheapiinit"
 	"github.com/infinity6-ai/i6sdk/apitfz/tfzapimodelpredict"
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapiauthme"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
@@ -40,6 +41,7 @@ func TestUnitApis(t *testing.T) {
 		"user-dataset-token-refresh-delete",
 		"user-dataset-token-refresh-list",
 		"user-token-check",
+		"statecache-init",
 	}
 
 	type testScenario struct {
@@ -143,9 +145,15 @@ func TestUnitSdkApisGroupAccessors(t *testing.T) {
 	require.Equal(t, 201, code)
 	require.NotEmpty(t, apis.Tf().Apis())
 
+	// Test Statecache group
+	code, err = apis.Statecache().Init(context.Background(), &statecacheapiinit.Api{})
+	require.NoError(t, err)
+	require.Equal(t, 201, code)
+	require.NotEmpty(t, apis.Statecache().Apis())
+
 	// Test Total List aggregation
 	allList := apis.List()
-	totalCount := len(apis.User().Apis()) + len(apis.Dataset().Apis()) + len(apis.Ingest().Apis()) + len(apis.Pipe().Apis()) + len(apis.Relevance().Apis()) + len(apis.Tf().Apis()) + 1 // includes routezsamplefraction
+	totalCount := len(apis.User().Apis()) + len(apis.Dataset().Apis()) + len(apis.Ingest().Apis()) + len(apis.Pipe().Apis()) + len(apis.Relevance().Apis()) + len(apis.Statecache().Apis()) + len(apis.Tf().Apis()) + 1 // includes routezsamplefraction
 	require.Equal(t, totalCount, len(allList))
 }
 
@@ -155,6 +163,7 @@ func TestUnitApiGroup(t *testing.T) {
 	require.Equal(t, "ingest", sdkspecz.ApiGroup("ingest-url-get"))
 	require.Equal(t, "pipe", sdkspecz.ApiGroup("pipe-list"))
 	require.Equal(t, "relevance", sdkspecz.ApiGroup("relevance-fashion-pipe-main-start"))
+	require.Equal(t, "statecache", sdkspecz.ApiGroup("statecache-init"))
 	require.Equal(t, "tf", sdkspecz.ApiGroup("tf-model-predict"))
 	require.Equal(t, "dummy", sdkspecz.ApiGroup("sample-fraction"))
 	require.Equal(t, "", sdkspecz.ApiGroup("non-existent-api"))

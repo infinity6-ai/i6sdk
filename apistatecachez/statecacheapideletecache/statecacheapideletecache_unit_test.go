@@ -1,0 +1,35 @@
+package statecacheapideletecache_test
+
+import (
+	"testing"
+
+	"github.com/infinity6-ai/gox/commonz/jsonz"
+	"github.com/infinity6-ai/i6sdk/apistatecachez/statecacheapideletecache"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
+	"github.com/stretchr/testify/require"
+)
+
+func TestUnitStatecacheDeleteCacheApi(t *testing.T) {
+	api := &statecacheapideletecache.Api{
+		Req: &statecacheapideletecache.Req{
+			Params: &statecacheapideletecache.ReqParams{
+				Dataset: lakedsz.MustParse("myds"),
+				StoreId: "store-1",
+				Name:    "cache-1",
+			},
+		},
+		Resp: &statecacheapideletecache.Resp{
+			Payload: &statecacheapideletecache.RespPayload{
+				Success: true,
+			},
+		},
+	}
+
+	apiCopy := jsonz.MustCopy(api, &statecacheapideletecache.Api{})
+	require.Equal(t, api.Req.Params.Dataset, apiCopy.Req.Params.Dataset)
+	require.True(t, apiCopy.Resp.Payload.Success)
+
+	spec := api.ApiSpec()
+	require.Equal(t, "statecache-delete-cache", spec.Id)
+	require.Equal(t, "Delete State Cache", spec.Desc().Name)
+}
