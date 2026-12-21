@@ -7,8 +7,8 @@ require (
 	github.com/infinity6-ai/gox/fsz v0.0.104
 	github.com/infinity6-ai/gox/routez v0.0.104
 	github.com/infinity6-ai/gox/schemaz v0.0.104
-	github.com/infinity6-ai/i6sdk/sdkcorez v0.0.70
-	github.com/infinity6-ai/i6sdk/versionz v0.0.70
+	github.com/infinity6-ai/i6sdk/sdkcorez v0.0.72
+	github.com/infinity6-ai/i6sdk/versionz v0.0.72
 	github.com/spf13/cobra v1.10.2
 	github.com/stretchr/testify v1.12.1
 )
