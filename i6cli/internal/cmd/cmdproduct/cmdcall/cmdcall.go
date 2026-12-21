@@ -8,6 +8,7 @@ import (
 	"os"
 	"strings"
 
+	"github.com/infinity6-ai/gox/commonz/errorz"
 	"github.com/infinity6-ai/gox/commonz/logz"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/clicallback"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
@@ -296,7 +297,7 @@ func NewCallCmd(ctx context.Context, defaultFuncId string) *cobra.Command {
 			}
 
 			var fullMap map[string]any
-			_ = json.Unmarshal(resultBytes, &fullMap)
+			errorz.Check(json.Unmarshal(resultBytes, &fullMap))
 
 			var output any
 			if resp, ok := fullMap["resp"].(map[string]any); ok {
