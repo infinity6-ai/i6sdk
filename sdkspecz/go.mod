@@ -18,8 +18,6 @@ require (
 	github.com/stretchr/testify v1.12.1
 )
 
-replace github.com/infinity6-ai/i6sdk/apistatecachez => ../apistatecachez
-
 require (
 	cel.dev/expr v0.25.3 // indirect
 	cloud.google.com/go v0.123.0 // indirect

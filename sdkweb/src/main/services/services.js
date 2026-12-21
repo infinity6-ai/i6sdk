@@ -61,11 +61,17 @@ class Services {
         Object.defineProperty(apisFn, 'relevance', {
             get: () => origApis().relevance,
         });
+        Object.defineProperty(apisFn, 'statecache', {
+            get: () => origApis().statecache,
+        });
         Object.defineProperty(apisFn, 'tf', {
             get: () => origApis().tf,
         });
         Object.defineProperty(apisFn, 'user', {
             get: () => origApis().user,
+        });
+        Object.defineProperty(apisFn, 'dummy', {
+            get: () => origApis().dummy,
         });
         this.apis = apisFn;
 

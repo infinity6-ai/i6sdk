@@ -82,6 +82,8 @@ github.com/infinity6-ai/i6sdk/apiingestz v0.0.70 h1:Fg6KFLyJohmauQnqxyGitxuuGYMs
 github.com/infinity6-ai/i6sdk/apiingestz v0.0.70/go.mod h1:8DKvWGS8a/iQ6Fhkv71bpkLLQn3d7ASz3xTbn2mJrrw=
 github.com/infinity6-ai/i6sdk/apipipez v0.0.70 h1:YgQtGndlLWh1TxOhxgTQJjnG+w+iQwnVIjlNCyTSMMg=
 github.com/infinity6-ai/i6sdk/apipipez v0.0.70/go.mod h1:86E+7B4D/ER/OkXj5CD4VmOsHiXo60pwPW4+Moecm9o=
+github.com/infinity6-ai/i6sdk/apistatecachez v0.0.70 h1:xz+9uG1da0H9M33Pn3D0YniWNX46mRBLB5PCiC8xfWY=
+github.com/infinity6-ai/i6sdk/apistatecachez v0.0.70/go.mod h1:E1suY9DUJCCIjLKQAt1HXvnzaLJWi3sNX6/82FCtwSo=
 github.com/infinity6-ai/i6sdk/apitfz v0.0.70 h1:Mg8cSB79iKRMRJuPdbSXwpadzrjX+7KXDeALKk/rOEc=
 github.com/infinity6-ai/i6sdk/apitfz v0.0.70/go.mod h1:Pfx9cFok9iU1+o1jyKHwixSa2SKMsG6ZFP2/qzmnX6w=
 github.com/infinity6-ai/i6sdk/apiuserz v0.0.70 h1:VwYOXAOm/qCW43SSCLF+nm3zzxeh8P6ZBZfIE89nIdE=
