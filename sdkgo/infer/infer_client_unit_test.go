@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"path/filepath"
 	"testing"
 
 	"github.com/infinity6-ai/gox/schemaz/schemaz"
@@ -508,5 +509,102 @@ func TestUnitInferClientErrorCases(t *testing.T) {
 		status, err := c.Execute(ctx, fn)
 		require.Equal(t, 400, status)
 		require.ErrorContains(t, err, "model version is required")
+	})
+
+	t.Run("Hydrates statecache tables and reconciles cache updates", func(t *testing.T) {
+		dbPath := filepath.Join(t.TempDir(), "model-cache.db")
+		db, err := sql.Open("sqlite", dbPath)
+		require.NoError(t, err)
+
+		// Create namedqueries table with cache-read and cache-write queries
+		_, err = db.Exec(`
+			CREATE TABLE namedqueries (name TEXT PRIMARY KEY, query TEXT);
+			INSERT INTO namedqueries VALUES
+			('relevance-fashion-fbt-cache-read', 'SELECT ''[{"name":"unavailable-skus"}]'' AS ret;'),
+			('relevance-fashion-fbt-input', 'SELECT ''{"tensor": [1.0, 2.0]}'' AS ret;'),
+			('relevance-fashion-fbt-output', '
+				SELECT json_object(
+					''candidates'', json_array(
+						json_object(''sku_id'', ''cand_1'', ''score'', 0.9)
+					)
+				) AS ret
+				WHERE NOT EXISTS (SELECT 1 FROM statecache_unavailable_skus WHERE id = ''cand_1'');
+			'),
+			('relevance-fashion-fbt-cache-write', '
+				SELECT json_object(
+					''updates'', json_array(
+						json_object(
+							''name'', ''unavailable-skus'',
+							''puts'', json_array(json_object(''id'', ''cand_out'', ''data'', json_object(''reason'', ''oos''))),
+							''deletes'', json_array(''cand_back'')
+						)
+					)
+				) AS ret;
+			');
+		`)
+		require.NoError(t, err)
+		require.NoError(t, db.Close())
+
+		// Setup mock cache DB with 1 unavailable sku ('cand_blocked')
+		cacheDbPath := filepath.Join(t.TempDir(), "cache.db")
+		cacheDB, err := sql.Open("sqlite", cacheDbPath)
+		require.NoError(t, err)
+		_, err = cacheDB.Exec(`
+			CREATE TABLE statecache (id TEXT PRIMARY KEY, expires INTEGER, updated INTEGER, data TEXT);
+			INSERT INTO statecache VALUES ('cand_blocked', NULL, 123456789, '{"reason":"oos"}');
+		`)
+		require.NoError(t, err)
+		require.NoError(t, cacheDB.Close())
+
+		var capturedPuts []any
+		var capturedDeletes []string
+		var capturedCacheName string
+
+		c := infer.NewClient(infer.Options{
+			DBProvider: infer.DBProviderFunc(func(_ context.Context, _, _ string, _ map[string]string) (*sql.DB, error) {
+				return sql.Open("sqlite", dbPath)
+			}),
+			Predictor: infer.PredictorFunc(func(_ context.Context, _, _, _ string, _ map[string]string, _ string) (string, error) {
+				return `{"outputs": "[0.9]"}`, nil
+			}),
+			Statecache: infer.StatecacheDBProviderFunc(func(_ context.Context, dataset, name, storeId string) (*sql.DB, error) {
+				require.Equal(t, "test-ds", dataset)
+				require.Equal(t, "unavailable-skus", name)
+				return sql.Open("sqlite", cacheDbPath)
+			}),
+			StatecacheUpdater: infer.StatecacheUpdaterFunc(func(_ context.Context, dataset, name, storeId string, puts []any, deletes []string) error {
+				capturedCacheName = name
+				capturedPuts = puts
+				capturedDeletes = deletes
+				return nil
+			}),
+		})
+
+		fn := &mockInferFunc{
+			input: &mockReqInput{
+				Dataset: lakedsz.MustParse("test-ds"),
+				Params:  &mockParams{UserId: "test"},
+			},
+			partitions: &mockReqPartitions{StoreId: "store-123", Version: "v1"},
+			resp:       &mockResp{},
+			spec: inferfuncz.InferSpec{
+				ModelId: "relevance-fashion-fbt",
+				Version: "v1",
+			},
+		}
+
+		status, err := c.Execute(ctx, fn)
+		require.NoError(t, err)
+		require.Equal(t, 200, status)
+
+		// Verify candidate was returned
+		require.NotNil(t, fn.resp.PreSelect)
+		require.Len(t, fn.resp.PreSelect.Candidates, 1)
+		require.Equal(t, "cand_1", fn.resp.PreSelect.Candidates[0].SkuId)
+
+		// Verify cache-write triggered updater
+		require.Equal(t, "unavailable-skus", capturedCacheName)
+		require.Len(t, capturedPuts, 1)
+		require.Equal(t, []string{"cand_back"}, capturedDeletes)
 	})
 }

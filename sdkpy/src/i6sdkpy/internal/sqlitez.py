@@ -62,12 +62,19 @@ class SqliteConn:
             raise LookupError(f"sqlitez: no named query {name!r}")
 
         sql_text = str(found[0]["query"])
+        if params and "?" not in sql_text:
+            params = []
         return self.query(sql_text, params)
 
-    def named_string_query(self, name: str, params: Optional[List[Any]] = None) -> Optional[str]:
+    def named_string_query(
+        self,
+        name: str,
+        params: Optional[List[Any]] = None,
+        ignore_if_not_exist: bool = False,
+    ) -> Optional[str]:
         """Binds JSON-stringified params to positional placeholders and returns column 'ret'."""
         bound_params = [json.dumps(p) for p in (params or [])]
-        rows = self.named_query(name=name, params=bound_params)
+        rows = self.named_query(name=name, params=bound_params, ignore_if_not_exist=ignore_if_not_exist)
         if not rows:
             return None
         row = rows[0]
@@ -78,9 +85,14 @@ class SqliteConn:
             return None
         return str(ret_val)
 
-    def named_json_query(self, name: str, params: Optional[List[Any]] = None) -> Any:
+    def named_json_query(
+        self,
+        name: str,
+        params: Optional[List[Any]] = None,
+        ignore_if_not_exist: bool = False,
+    ) -> Any:
         """Executes named_string_query and parses the result as JSON."""
-        raw = self.named_string_query(name=name, params=params)
+        raw = self.named_string_query(name=name, params=params, ignore_if_not_exist=ignore_if_not_exist)
         if raw is None:
             return None
         return json.loads(raw)

@@ -416,6 +416,88 @@ class TestInfer(unittest.TestCase):
             self.assertIsNone(event["pre_select"])
             self.assertIsNone(event["post_select"])
 
+    def test_infer_statecache_lifecycle(self) -> None:
+        import sqlite3
+        import tempfile
+        from pathlib import Path
+        from i6sdkpy.internal.sqlitez import sqlitez
+
+        captured_updates = []
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            model_db_path = Path(tmpdir) / "test_model_cache.sqlite"
+            conn = sqlite3.connect(str(model_db_path))
+            cur = conn.cursor()
+            cur.execute("CREATE TABLE namedqueries (name TEXT PRIMARY KEY, query TEXT)")
+            cur.executemany(
+                "INSERT INTO namedqueries (name, query) VALUES (?, ?)",
+                [
+                    ("relevance-fashion-fbt-cache-read", 'SELECT \'[{"name":"unavailable-skus"}]\' as ret'),
+                    ("relevance-fashion-fbt-input", 'SELECT json_object("inputs", ?1) as ret'),
+                    ("relevance-fashion-fbt-output", 'SELECT json_object("candidates", json_array(json_object("sku_id", "sku-1"))) as ret WHERE NOT EXISTS (SELECT 1 FROM statecache_unavailable_skus WHERE id = "sku-1")'),
+                    ("relevance-fashion-fbt-cache-write", 'SELECT json_object("updates", json_array(json_object("name", "unavailable-skus", "puts", json_array(json_object("id", "sku-out")), "deletes", json_array("sku-back")))) as ret'),
+                ],
+            )
+            conn.commit()
+            conn.close()
+
+            cache_db_path = Path(tmpdir) / "cache.sqlite"
+            c_conn = sqlite3.connect(str(cache_db_path))
+            c_cur = c_conn.cursor()
+            c_cur.execute("CREATE TABLE statecache (id TEXT PRIMARY KEY, expires INTEGER, updated INTEGER, data TEXT)")
+            c_cur.execute("INSERT INTO statecache VALUES ('sku-blocked', NULL, 12345, '{}')")
+            c_conn.commit()
+            c_conn.close()
+
+            def mock_fetcher(
+                url: str, method: str, headers: Dict[str, str], body: Any, timeout: float
+            ) -> Tuple[int, Dict[str, str], str]:
+                if "predict" in url:
+                    return 200, {"content-type": "application/json"}, json.dumps({"outputs": json.dumps({"score": 0.9})})
+                if "/api/statecache/" in url:
+                    payload = json.loads(body.decode("utf-8") if isinstance(body, (bytes, bytearray)) else body)
+                    captured_updates.append((url, payload))
+                    return 200, {"content-type": "application/json"}, json.dumps({"etag": "updated-etag"})
+                return 404, {}, ""
+
+            client = Sdk(SdkConfig(
+                serv_urls={"decsuite": "https://api.i6.test", "tfinfer": "https://api.i6.test"},
+                fetcher=mock_fetcher,
+            ))
+
+            client._infer().update = lambda opts: model_db_path  # type: ignore
+            client.statecache.open = lambda opts: sqlitez.open(cache_db_path)  # type: ignore
+
+            # Run inference
+            res = client._infer().run({
+                "dataset": "dectest",
+                "model_name": "relevance-fashion-fbt",
+                "partitions": {"store_id": "1", "version": "v1"},
+                "params": {"cart": []},
+            })
+
+            self.assertIn("candidates", res)
+            self.assertEqual(res["candidates"][0]["sku_id"], "sku-1")
+
+            # Run select_results
+            client._infer().select_results({
+                "dataset": "dectest",
+                "model_name": "relevance-fashion-fbt",
+                "partitions": {"store_id": "1", "version": "v1"},
+                "params": {"cart": []},
+                "req": {},
+                "results": res,
+                "rec_id": res["rec_id"],
+                "select_results": lambda req, r: {"selected_sku_ids": ["sku-1"]},
+            })
+
+            # Verify update was called
+            self.assertEqual(len(captured_updates), 1)
+            url, payload = captured_updates[0]
+            self.assertIn("/api/statecache/dataset/dectest/statecache/unavailable-skus", url)
+            self.assertEqual(payload["puts"], [{"id": "sku-out"}])
+            self.assertEqual(payload["deletes"], ["sku-back"])
+
 
 if __name__ == "__main__":
     unittest.main()

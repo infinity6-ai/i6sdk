@@ -75,3 +75,21 @@ func sqliteExec(ctx context.Context, db *sql.DB, queryName string, params ...any
 		return []byte(fmt.Sprintf("%v", v)), nil
 	}
 }
+
+// sqliteExecOptional executes a named query if present in namedqueries, returning false if absent.
+func sqliteExecOptional(ctx context.Context, db *sql.DB, queryName string, params ...any) ([]byte, bool, error) {
+	var query string
+	err := db.QueryRowContext(ctx, "SELECT query FROM namedqueries WHERE name = ?", queryName).Scan(&query)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, false, nil
+		}
+		return nil, false, fmt.Errorf("infer: failed to lookup named query %q: %w", queryName, err)
+	}
+
+	res, err := sqliteExec(ctx, db, queryName, params...)
+	if err != nil {
+		return nil, false, err
+	}
+	return res, true, nil
+}

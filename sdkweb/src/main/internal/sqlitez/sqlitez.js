@@ -187,6 +187,7 @@ class SqliteConn {
      * without JSON.parse. Use it when the stored query returns plain text (e.g. for models); use `namedJsonQuery` when it returns JSON (e.g. for dash).
      * @param {Object} opts
      * @param {string} opts.name - required, the `name` of the stored query (see `namedQuery`).
+     * @param {boolean} [opts.ignoreIfNotExist] - do not fail if named query does not exist.
      * @param {Array<*>} [opts.params] - JSON-serializable values, bound in order as `?1`, `?2`, ... Default: none.
      * @returns {Promise<string|null>} The `ret` of the first row as a string, or null if there is no row or `ret` is null.
      * @throws {TypeError} If opts.name is missing or opts.params is not an array.
@@ -196,7 +197,11 @@ class SqliteConn {
 
         if (opts.params !== undefined && !Array.isArray(opts.params)) throw new TypeError("sqlitez: opts.params must be an array")
 
-        const rows = await this.namedQuery({ name: opts.name, params: (opts.params ?? []).map((value) => JSON.stringify(value ?? null)) })
+        const rows = await this.namedQuery({
+            name: opts.name,
+            params: (opts.params ?? []).map((value) => JSON.stringify(value ?? null)),
+            ignoreIfNotExist: opts.ignoreIfNotExist,
+        })
         if (rows.length === 0) return null
 
         if (!("ret" in rows[0])) {
@@ -300,4 +305,4 @@ async function bootstrapSqlite(ref) {
 /** Shared Sqlitez instance. */
 const sqlitez = new Sqlitez()
 
-export { sqlitez, bootstrapSqlite };
+export { sqlitez, SqliteConn, bootstrapSqlite };

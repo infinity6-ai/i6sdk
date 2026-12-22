@@ -2,6 +2,7 @@ package infer
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 	"fmt"
 	"strings"
@@ -16,17 +17,21 @@ import (
 
 // Client coordinates local candidate generation, model prediction, and hydration.
 type Client struct {
-	dbProvider DBProvider
-	predictor  ModelPredictor
-	eventSink  EventSink
+	dbProvider        DBProvider
+	predictor         ModelPredictor
+	eventSink         EventSink
+	statecache        StatecacheDBProvider
+	statecacheUpdater StatecacheUpdater
 }
 
 // NewClient creates an initialized infer Client.
 func NewClient(opts Options) *Client {
 	return &Client{
-		dbProvider: opts.DBProvider,
-		predictor:  opts.Predictor,
-		eventSink:  opts.EventSink,
+		dbProvider:        opts.DBProvider,
+		predictor:         opts.Predictor,
+		eventSink:         opts.EventSink,
+		statecache:        opts.Statecache,
+		statecacheUpdater: opts.StatecacheUpdater,
 	}
 }
 
@@ -101,6 +106,7 @@ func (c *Client) Execute(ctx context.Context, fn inferfuncz.InferFunc, opts ...E
 	var preSelectCreatedAt string
 	var postSelectCreatedAt string
 
+	var db *sql.DB
 	emitTelemetry := func(execErr error) {
 		finishedAt := time.Now().UTC().Format(time.RFC3339Nano)
 
@@ -142,10 +148,14 @@ func (c *Client) Execute(ctx context.Context, fn inferfuncz.InferFunc, opts ...E
 		}
 
 		_ = dispatchTelemetry(ctx, sink, spec.EventTable, telemetryRecord)
+		if execErr == nil && db != nil {
+			c.reconcileCaches(ctx, db, spec.ModelId, dataset, storeId, telemetryRecord)
+		}
 	}
 
 	// Resolve local bundle SQLite database
-	db, err := c.dbProvider.OpenDB(ctx, dataset, spec.ModelId, partitions)
+	var err error
+	db, err = c.dbProvider.OpenDB(ctx, dataset, spec.ModelId, partitions)
 	if err != nil {
 		execErr := fmt.Errorf("infer: failed to resolve SQLite db: %w", err)
 		emitTelemetry(execErr)
@@ -162,6 +172,8 @@ func (c *Client) Execute(ctx context.Context, fn inferfuncz.InferFunc, opts ...E
 	if paramsJSON == "" {
 		paramsJSON = "{}"
 	}
+
+	c.hydrateCaches(ctx, db, spec.ModelId, dataset, storeId, paramsJSON)
 
 	inputsJSON, err := sqliteExec(ctx, db, spec.ModelId+"-input", paramsJSON)
 	if err != nil {
@@ -268,4 +280,101 @@ func normalizeTensorData(inputsBytes []byte) string {
 		}
 	}
 	return inputsStr
+}
+
+func (c *Client) hydrateCaches(ctx context.Context, db *sql.DB, modelId, dataset, storeId, paramsJSON string) {
+	if c.statecache == nil {
+		return
+	}
+	cacheReadQuery := fmt.Sprintf("%s-cache-read", modelId)
+	rawDeps, found, err := sqliteExecOptional(ctx, db, cacheReadQuery, paramsJSON)
+	if err != nil || !found || len(rawDeps) == 0 {
+		return
+	}
+
+	var deps []any
+	if err := json.Unmarshal(rawDeps, &deps); err != nil {
+		return
+	}
+
+	for _, dep := range deps {
+		var cacheName string
+		switch v := dep.(type) {
+		case string:
+			cacheName = v
+		case map[string]any:
+			if n, ok := v["name"].(string); ok {
+				cacheName = n
+			}
+		}
+		if cacheName == "" {
+			continue
+		}
+
+		cacheDB, err := c.statecache.OpenCacheDB(ctx, dataset, cacheName, storeId)
+		if err != nil {
+			continue
+		}
+
+		rows, err := cacheDB.QueryContext(ctx, "SELECT id, expires, updated, data FROM statecache")
+		if err != nil {
+			_ = cacheDB.Close()
+			continue
+		}
+
+		safeTable := "statecache_" + strings.Map(func(r rune) rune {
+			if (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9') || r == '_' {
+				return r
+			}
+			return '_'
+		}, cacheName)
+
+		_, _ = db.ExecContext(ctx, fmt.Sprintf("CREATE TEMP TABLE IF NOT EXISTS %s (id TEXT PRIMARY KEY, expires INTEGER, updated INTEGER, data TEXT)", safeTable))
+
+		for rows.Next() {
+			var id string
+			var expires sql.NullInt64
+			var updated sql.NullInt64
+			var data sql.NullString
+			if err := rows.Scan(&id, &expires, &updated, &data); err == nil {
+				_, _ = db.ExecContext(ctx, fmt.Sprintf("INSERT OR REPLACE INTO %s (id, expires, updated, data) VALUES (?, ?, ?, ?)", safeTable), id, expires, updated, data)
+			}
+		}
+		_ = rows.Close()
+		_ = cacheDB.Close()
+	}
+}
+
+func (c *Client) reconcileCaches(ctx context.Context, db *sql.DB, modelId, dataset, storeId string, telemetryRecord map[string]any) {
+	if c.statecacheUpdater == nil {
+		return
+	}
+	cacheWriteQuery := fmt.Sprintf("%s-cache-write", modelId)
+	telemetryBytes, err := json.Marshal(telemetryRecord)
+	if err != nil {
+		return
+	}
+
+	rawUpdates, found, err := sqliteExecOptional(ctx, db, cacheWriteQuery, string(telemetryBytes))
+	if err != nil || !found || len(rawUpdates) == 0 {
+		return
+	}
+
+	var parsed struct {
+		Updates []struct {
+			Name    string   `json:"name"`
+			Puts    []any    `json:"puts"`
+			Deletes []string `json:"deletes"`
+		} `json:"updates"`
+	}
+	if err := json.Unmarshal(rawUpdates, &parsed); err != nil {
+		return
+	}
+
+	for _, u := range parsed.Updates {
+		if u.Name == "" || (len(u.Puts) == 0 && len(u.Deletes) == 0) {
+			continue
+		}
+		_ = c.statecacheUpdater.UpdateStatecache(ctx, dataset, u.Name, storeId, u.Puts, u.Deletes)
+	}
 }

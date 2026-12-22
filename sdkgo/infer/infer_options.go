@@ -61,11 +61,37 @@ func DefaultCallback(_ context.Context, _, preSelect, postSelect any) error {
 	return nil
 }
 
+// StatecacheDBProvider resolves and opens an active SQLite connection to a state cache database line.
+type StatecacheDBProvider interface {
+	OpenCacheDB(ctx context.Context, dataset, name, storeId string) (*sql.DB, error)
+}
+
+// StatecacheDBProviderFunc is an adapter allowing functions to act as StatecacheDBProvider.
+type StatecacheDBProviderFunc func(ctx context.Context, dataset, name, storeId string) (*sql.DB, error)
+
+func (f StatecacheDBProviderFunc) OpenCacheDB(ctx context.Context, dataset, name, storeId string) (*sql.DB, error) {
+	return f(ctx, dataset, name, storeId)
+}
+
+// StatecacheUpdater dispatches atomic state cache put and delete mutations.
+type StatecacheUpdater interface {
+	UpdateStatecache(ctx context.Context, dataset, name, storeId string, puts []any, deletes []string) error
+}
+
+// StatecacheUpdaterFunc is an adapter allowing functions to act as StatecacheUpdater.
+type StatecacheUpdaterFunc func(ctx context.Context, dataset, name, storeId string, puts []any, deletes []string) error
+
+func (f StatecacheUpdaterFunc) UpdateStatecache(ctx context.Context, dataset, name, storeId string, puts []any, deletes []string) error {
+	return f(ctx, dataset, name, storeId, puts, deletes)
+}
+
 // Options configures the recommendation inference client.
 type Options struct {
-	DBProvider DBProvider
-	Predictor  ModelPredictor
-	EventSink  EventSink
+	DBProvider        DBProvider
+	Predictor         ModelPredictor
+	EventSink         EventSink
+	Statecache        StatecacheDBProvider
+	StatecacheUpdater StatecacheUpdater
 }
 
 // ExecuteOptions configures per-call inference execution settings.

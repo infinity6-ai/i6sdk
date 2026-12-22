@@ -825,24 +825,6 @@
       },
       "url": "https://decsuite.test/api/gox/routez/sample/fraction/0/0"
     },
-    "flat.statecache_delete": {
-      "json": {
-        "ids": [
-          ""
-        ]
-      },
-      "method": "POST",
-      "opts": {
-        "labels": {
-          "flat": "1",
-          "token_types": "dataset"
-        }
-      },
-      "query": {
-        "store_id": ""
-      },
-      "url": "https://decsuite.test/api/statecache/dataset//statecache//delete"
-    },
     "flat.statecache_delete_cache": {
       "method": "DELETE",
       "opts": {
@@ -921,9 +903,12 @@
       },
       "url": "https://decsuite.test/api/statecache/dataset//statecache"
     },
-    "flat.statecache_put": {
+    "flat.statecache_update": {
       "json": {
-        "rows": [
+        "deletes": [
+          ""
+        ],
+        "puts": [
           {
             "data": "",
             "expires": 0,
@@ -931,7 +916,7 @@
           }
         ]
       },
-      "method": "PUT",
+      "method": "POST",
       "opts": {
         "labels": {
           "flat": "1",
@@ -1505,24 +1490,6 @@
       },
       "url": "https://decsuite.test/api/pipe/dataset//scheduler/deactivate/relevance-fashion/relevance-fashion-main"
     },
-    "statecache.delete": {
-      "json": {
-        "ids": [
-          ""
-        ]
-      },
-      "method": "POST",
-      "opts": {
-        "labels": {
-          "test_opt": "1",
-          "token_types": "dataset"
-        }
-      },
-      "query": {
-        "store_id": ""
-      },
-      "url": "https://decsuite.test/api/statecache/dataset//statecache//delete"
-    },
     "statecache.delete_cache": {
       "method": "DELETE",
       "opts": {
@@ -1601,9 +1568,12 @@
       },
       "url": "https://decsuite.test/api/statecache/dataset//statecache"
     },
-    "statecache.put": {
+    "statecache.update": {
       "json": {
-        "rows": [
+        "deletes": [
+          ""
+        ],
+        "puts": [
           {
             "data": "",
             "expires": 0,
@@ -1611,7 +1581,7 @@
           }
         ]
       },
-      "method": "PUT",
+      "method": "POST",
       "opts": {
         "labels": {
           "test_opt": "1",
@@ -2087,10 +2057,6 @@
           "doc": "Sample request for sample_fraction.",
           "signature": "(self) -> 'Dict[str, Any]'"
         },
-        "statecache_delete": {
-          "doc": "Sample request for statecache_delete.",
-          "signature": "(self) -> 'Dict[str, Any]'"
-        },
         "statecache_delete_cache": {
           "doc": "Sample request for statecache_delete_cache.",
           "signature": "(self) -> 'Dict[str, Any]'"
@@ -2111,8 +2077,8 @@
           "doc": "Sample request for statecache_list.",
           "signature": "(self) -> 'Dict[str, Any]'"
         },
-        "statecache_put": {
-          "doc": "Sample request for statecache_put.",
+        "statecache_update": {
+          "doc": "Sample request for statecache_update.",
           "signature": "(self) -> 'Dict[str, Any]'"
         },
         "tf_model_metadata_get": {
@@ -2332,10 +2298,6 @@
           "doc": "Sample Fraction\n\n        Sample API that performs a fraction operation\n\n        :param req: apiSampleFractionReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiSampleFractionRespPayload.",
           "signature": "(self, req: 'Optional[Union[apiSampleFractionReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiSampleFractionRespPayload]'"
         },
-        "statecache_delete": {
-          "doc": "Delete Rows from State Cache\n\n        Deletes specific rows by IDs from the state cache.\n\n        :param req: apiStatecacheDeleteReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiStatecacheDeleteRespPayload.",
-          "signature": "(self, req: 'Optional[Union[apiStatecacheDeleteReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiStatecacheDeleteRespPayload]'"
-        },
         "statecache_delete_cache": {
           "doc": "Delete State Cache\n\n        Deletes an entire state cache entity.\n\n        :param req: apiStatecacheDeleteCacheReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiStatecacheDeleteCacheRespPayload.",
           "signature": "(self, req: 'Optional[Union[apiStatecacheDeleteCacheReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiStatecacheDeleteCacheRespPayload]'"
@@ -2356,9 +2318,9 @@
           "doc": "List State Caches\n\n        Lists metadata for state caches matching the dataset and store ID.\n\n        :param req: apiStatecacheListReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiStatecacheListRespPayload.",
           "signature": "(self, req: 'Optional[Union[apiStatecacheListReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiStatecacheListRespPayload]'"
         },
-        "statecache_put": {
-          "doc": "Put State Cache\n\n        Puts rows into the state cache.\n\n        :param req: apiStatecachePutReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiStatecachePutRespPayload.",
-          "signature": "(self, req: 'Optional[Union[apiStatecachePutReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiStatecachePutRespPayload]'"
+        "statecache_update": {
+          "doc": "Update State Cache\n\n        Updates the state cache by inserting/updating rows (puts) and deleting rows (deletes).\n\n        :param req: apiStatecacheUpdateReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiStatecacheUpdateRespPayload.",
+          "signature": "(self, req: 'Optional[Union[apiStatecacheUpdateReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiStatecacheUpdateRespPayload]'"
         },
         "tf_model_metadata_get": {
           "doc": "Get Model Metadata\n\n        Gets the input and output tensors of a model version.\n\n        :param req: apiTfModelMetadataGetReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiTfModelMetadataGetRespPayload.",
@@ -2833,10 +2795,6 @@
     "StatecacheApiSamples": {
       "doc": "Sample request dictionaries for statecache API endpoints.",
       "methods": {
-        "delete": {
-          "doc": "Sample request for delete.",
-          "signature": "(self) -> 'Dict[str, Any]'"
-        },
         "delete_cache": {
           "doc": "Sample request for delete_cache.",
           "signature": "(self) -> 'Dict[str, Any]'"
@@ -2857,8 +2815,8 @@
           "doc": "Sample request for list.",
           "signature": "(self) -> 'Dict[str, Any]'"
         },
-        "put": {
-          "doc": "Sample request for put.",
+        "update": {
+          "doc": "Sample request for update.",
           "signature": "(self) -> 'Dict[str, Any]'"
         }
       }
@@ -2866,10 +2824,6 @@
     "StatecacheApis": {
       "doc": "API client methods for statecache services.",
       "methods": {
-        "delete": {
-          "doc": "Delete Rows from State Cache\n\n        Deletes specific rows by IDs from the state cache.\n\n        :param req: apiStatecacheDeleteReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiStatecacheDeleteRespPayload.",
-          "signature": "(self, req: 'Optional[Union[apiStatecacheDeleteReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiStatecacheDeleteRespPayload]'"
-        },
         "delete_cache": {
           "doc": "Delete State Cache\n\n        Deletes an entire state cache entity.\n\n        :param req: apiStatecacheDeleteCacheReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiStatecacheDeleteCacheRespPayload.",
           "signature": "(self, req: 'Optional[Union[apiStatecacheDeleteCacheReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiStatecacheDeleteCacheRespPayload]'"
@@ -2890,9 +2844,9 @@
           "doc": "List State Caches\n\n        Lists metadata for state caches matching the dataset and store ID.\n\n        :param req: apiStatecacheListReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiStatecacheListRespPayload.",
           "signature": "(self, req: 'Optional[Union[apiStatecacheListReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiStatecacheListRespPayload]'"
         },
-        "put": {
-          "doc": "Put State Cache\n\n        Puts rows into the state cache.\n\n        :param req: apiStatecachePutReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiStatecachePutRespPayload.",
-          "signature": "(self, req: 'Optional[Union[apiStatecachePutReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiStatecachePutRespPayload]'"
+        "update": {
+          "doc": "Update State Cache\n\n        Updates the state cache by inserting/updating rows (puts) and deleting rows (deletes).\n\n        :param req: apiStatecacheUpdateReq request payload.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: Resp containing parsed apiStatecacheUpdateRespPayload.",
+          "signature": "(self, req: 'Optional[Union[apiStatecacheUpdateReq, Dict[str, Any]]]' = None, opts: 'Optional[Union[ServiceOptions, Dict[str, Any]]]' = None) -> 'Resp[apiStatecacheUpdateRespPayload]'"
         }
       }
     },
@@ -3362,13 +3316,6 @@
       "apiStatecacheDeleteCacheReq",
       "apiStatecacheDeleteCacheResp",
       "apiStatecacheDeleteCacheRespPayload",
-      "apiStatecacheDeleteParams",
-      "apiStatecacheDeleteQuery",
-      "apiStatecacheDeleteReq",
-      "apiStatecacheDeleteReqPayload",
-      "apiStatecacheDeleteReqPayloadIdsElement",
-      "apiStatecacheDeleteResp",
-      "apiStatecacheDeleteRespPayload",
       "apiStatecacheGetParams",
       "apiStatecacheGetQuery",
       "apiStatecacheGetReq",
@@ -3395,14 +3342,15 @@
       "apiStatecacheListResp",
       "apiStatecacheListRespPayload",
       "apiStatecacheListRespPayloadCachesElement",
-      "apiStatecachePutParams",
-      "apiStatecachePutQuery",
-      "apiStatecachePutReq",
-      "apiStatecachePutReqPayload",
-      "apiStatecachePutReqPayloadRowsElement",
-      "apiStatecachePutResp",
-      "apiStatecachePutRespHeaders",
-      "apiStatecachePutRespPayload",
+      "apiStatecacheUpdateParams",
+      "apiStatecacheUpdateQuery",
+      "apiStatecacheUpdateReq",
+      "apiStatecacheUpdateReqPayload",
+      "apiStatecacheUpdateReqPayloadDeletesElement",
+      "apiStatecacheUpdateReqPayloadPutsElement",
+      "apiStatecacheUpdateResp",
+      "apiStatecacheUpdateRespHeaders",
+      "apiStatecacheUpdateRespPayload",
       "apiTfModelMetadataGetParams",
       "apiTfModelMetadataGetReq",
       "apiTfModelMetadataGetResp",
@@ -3843,13 +3791,6 @@
       "apiStatecacheDeleteCacheReq",
       "apiStatecacheDeleteCacheResp",
       "apiStatecacheDeleteCacheRespPayload",
-      "apiStatecacheDeleteParams",
-      "apiStatecacheDeleteQuery",
-      "apiStatecacheDeleteReq",
-      "apiStatecacheDeleteReqPayload",
-      "apiStatecacheDeleteReqPayloadIdsElement",
-      "apiStatecacheDeleteResp",
-      "apiStatecacheDeleteRespPayload",
       "apiStatecacheGetParams",
       "apiStatecacheGetQuery",
       "apiStatecacheGetReq",
@@ -3876,14 +3817,15 @@
       "apiStatecacheListResp",
       "apiStatecacheListRespPayload",
       "apiStatecacheListRespPayloadCachesElement",
-      "apiStatecachePutParams",
-      "apiStatecachePutQuery",
-      "apiStatecachePutReq",
-      "apiStatecachePutReqPayload",
-      "apiStatecachePutReqPayloadRowsElement",
-      "apiStatecachePutResp",
-      "apiStatecachePutRespHeaders",
-      "apiStatecachePutRespPayload",
+      "apiStatecacheUpdateParams",
+      "apiStatecacheUpdateQuery",
+      "apiStatecacheUpdateReq",
+      "apiStatecacheUpdateReqPayload",
+      "apiStatecacheUpdateReqPayloadDeletesElement",
+      "apiStatecacheUpdateReqPayloadPutsElement",
+      "apiStatecacheUpdateResp",
+      "apiStatecacheUpdateRespHeaders",
+      "apiStatecacheUpdateRespPayload",
       "apiTfModelMetadataGetParams",
       "apiTfModelMetadataGetReq",
       "apiTfModelMetadataGetResp",
@@ -4314,13 +4256,6 @@
       "apiStatecacheDeleteCacheReq",
       "apiStatecacheDeleteCacheResp",
       "apiStatecacheDeleteCacheRespPayload",
-      "apiStatecacheDeleteParams",
-      "apiStatecacheDeleteQuery",
-      "apiStatecacheDeleteReq",
-      "apiStatecacheDeleteReqPayload",
-      "apiStatecacheDeleteReqPayloadIdsElement",
-      "apiStatecacheDeleteResp",
-      "apiStatecacheDeleteRespPayload",
       "apiStatecacheGetParams",
       "apiStatecacheGetQuery",
       "apiStatecacheGetReq",
@@ -4347,14 +4282,15 @@
       "apiStatecacheListResp",
       "apiStatecacheListRespPayload",
       "apiStatecacheListRespPayloadCachesElement",
-      "apiStatecachePutParams",
-      "apiStatecachePutQuery",
-      "apiStatecachePutReq",
-      "apiStatecachePutReqPayload",
-      "apiStatecachePutReqPayloadRowsElement",
-      "apiStatecachePutResp",
-      "apiStatecachePutRespHeaders",
-      "apiStatecachePutRespPayload",
+      "apiStatecacheUpdateParams",
+      "apiStatecacheUpdateQuery",
+      "apiStatecacheUpdateReq",
+      "apiStatecacheUpdateReqPayload",
+      "apiStatecacheUpdateReqPayloadDeletesElement",
+      "apiStatecacheUpdateReqPayloadPutsElement",
+      "apiStatecacheUpdateResp",
+      "apiStatecacheUpdateRespHeaders",
+      "apiStatecacheUpdateRespPayload",
       "apiTfModelMetadataGetParams",
       "apiTfModelMetadataGetReq",
       "apiTfModelMetadataGetResp",

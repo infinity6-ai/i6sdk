@@ -241,6 +241,105 @@
             const ref2 = await infer.update(opts)
             assert.deepEqual(ref2, ref1)
         })
+
+        QUnit.test("run hydrates statecache and selectResults reconciles cache writes", async function (assert) {
+            const { Infer } = await import('../main/infer/infer.js')
+            const capturedUpdates = []
+            const SQL = await (await import('sql.js')).default({ locateFile: (file) => 'https://cdn.jsdelivr.net/npm/sql.js@1.14.2/dist/' + file })
+
+            // Model database with cache-read and cache-write
+            const modelDb = new SQL.Database()
+            modelDb.run('CREATE TABLE namedqueries (name TEXT PRIMARY KEY, query TEXT);')
+            modelDb.run('INSERT INTO namedqueries VALUES (?, ?);', [
+                'test-model-cache-read',
+                'SELECT \'[{"name":"unavailable-skus"}]\' AS ret WHERE ?1 IS NOT NULL;'
+            ])
+            modelDb.run('INSERT INTO namedqueries VALUES (?, ?);', [
+                'test-model-input',
+                'SELECT \'{"tensor":[1.0]}\' AS ret WHERE ?1 IS NOT NULL;'
+            ])
+            modelDb.run('INSERT INTO namedqueries VALUES (?, ?);', [
+                'test-model-output',
+                'SELECT json_object(\'candidates\', json_array(json_object(\'sku_id\', \'sku-1\'))) AS ret WHERE ?1 IS NOT NULL AND ?2 IS NOT NULL AND NOT EXISTS (SELECT 1 FROM statecache_unavailable_skus WHERE id = \'sku-1\');'
+            ])
+            modelDb.run('INSERT INTO namedqueries VALUES (?, ?);', [
+                'test-model-cache-write',
+                'SELECT json_object(\'updates\', json_array(json_object(\'name\', \'unavailable-skus\', \'puts\', json_array(json_object(\'id\', \'sku-out\')), \'deletes\', json_array(\'sku-back\')))) AS ret WHERE ?1 IS NOT NULL;'
+            ])
+            const modelBytes = modelDb.export()
+            modelDb.close()
+
+            // Cache database with blocked sku
+            const cacheDb = new SQL.Database()
+            cacheDb.run('CREATE TABLE statecache (id TEXT PRIMARY KEY, expires INTEGER, updated INTEGER, data TEXT);')
+            cacheDb.run("INSERT INTO statecache VALUES ('sku-blocked', NULL, 12345, '{}');")
+            const cacheBytes = cacheDb.export()
+            cacheDb.close()
+
+            const mockServices = stubServices([], {
+                tfzModelPredict: async () => ({
+                    ok: true,
+                    status: 200,
+                    parse: () => ({ outputs: JSON.stringify({ score: 0.9 }) })
+                }),
+                statecache: () => ({
+                    update: async (req) => {
+                        capturedUpdates.push(req)
+                        return { ok: true, status: 200 }
+                    }
+                }),
+            })
+            mockServices.statecache = () => ({
+                open: async () => {
+                    const db = new SQL.Database(cacheBytes)
+                    return {
+                        query: async ({ query }) => {
+                            const stmt = db.prepare(query)
+                            const rows = []
+                            while (stmt.step()) rows.push(stmt.getAsObject())
+                            stmt.free()
+                            return rows
+                        },
+                        close: async () => { db.close() }
+                    }
+                }
+            })
+
+            const testInfer = new Infer(mockServices)
+            testInfer.open = async () => {
+                const db = new SQL.Database(modelBytes)
+                const { SqliteConn } = await import('../main/internal/sqlitez/sqlitez.js')
+                return new SqliteConn(db)
+            }
+
+            const res = await testInfer.run({
+                dataset: 'dectest',
+                modelName: 'test-model',
+                partitions: { store_id: '1', version: 'v1' },
+                params: { cart: [] }
+            })
+
+            assert.ok(res.candidates, 'output query returned candidates')
+            assert.strictEqual(res.candidates[0].sku_id, 'sku-1')
+
+            await testInfer.selectResults({
+                dataset: 'dectest',
+                modelName: 'test-model',
+                partitions: { store_id: '1', version: 'v1' },
+                params: { cart: [] },
+                req: {},
+                results: res,
+                recId: res.rec_id,
+                selectResults: async () => ({ selected_sku_ids: ['sku-1'] })
+            })
+
+            await new Promise(r => setTimeout(r, 50))
+
+            assert.strictEqual(capturedUpdates.length, 1, 'statecache update was dispatched')
+            assert.strictEqual(capturedUpdates[0].params.name, 'unavailable-skus')
+            assert.deepEqual(capturedUpdates[0].payload.puts, [{ id: 'sku-out' }])
+            assert.deepEqual(capturedUpdates[0].payload.deletes, ['sku-back'])
+        })
     })
 
 })(QUnit)

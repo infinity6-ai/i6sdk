@@ -124,6 +124,98 @@ class Infer:
         url = self._sqlite_url(opts)
         return self._downloader.update(name=cache_name, url=url, min_preload_time=300.0, before_release=bootstrap_sqlite)
 
+    def open(self, opts: Union[InferQueryOptions, Dict[str, Any]]) -> SqliteConn:
+        """Downloads or revalidates the model SQLite file and returns an open connection."""
+        sqlite_path = self.update(opts)
+        return sqlitez.open(sqlite_path)
+
+    def _hydrate_caches(self, conn: SqliteConn, opts: Dict[str, Any]) -> None:
+        """Interrogates the model bundle for cache dependencies and hydrates temp tables."""
+        model_name = opts.get("model_name")
+        params = opts.get("params")
+        dataset = opts.get("dataset", "")
+        partitions = opts.get("partitions") or {}
+
+        cache_read_query = f"{model_name}-cache-read"
+        try:
+            deps = conn.named_json_query(cache_read_query, params=[params], ignore_if_not_exist=True)
+        except Exception:
+            return
+
+        if not deps or not isinstance(deps, list):
+            return
+
+        store_id = str(partitions.get("store_id") or partitions.get("storeId") or "")
+        for dep in deps:
+            c_name = dep if isinstance(dep, str) else (dep.get("name") if isinstance(dep, dict) else "")
+            if not c_name:
+                continue
+            try:
+                cache_conn = self._services.statecache.open({
+                    "dataset": dataset,
+                    "name": c_name,
+                    "store_id": store_id,
+                })
+                try:
+                    c_rows = cache_conn.query("SELECT * FROM statecache")
+                finally:
+                    cache_conn.close()
+
+                safe_table = f"statecache_{c_name.replace('-', '_').replace('.', '_')}"
+                conn.query(f"CREATE TEMP TABLE IF NOT EXISTS {safe_table} (id TEXT PRIMARY KEY, expires INTEGER, updated INTEGER, data TEXT)")
+                for r in c_rows:
+                    conn.query(
+                        f"INSERT OR REPLACE INTO {safe_table} (id, expires, updated, data) VALUES (?, ?, ?, ?)",
+                        [r.get("id"), r.get("expires"), r.get("updated"), r.get("data")],
+                    )
+            except Exception:
+                pass
+
+    def _reconcile_caches(self, opts: Dict[str, Any], telemetry_record: Dict[str, Any]) -> None:
+        """Executes {model_name}-cache-write and dispatches any computed puts/deletes."""
+        model_name = opts.get("model_name")
+        if not model_name:
+            return
+        try:
+            with self.open(opts) as conn:
+                write_query = f"{model_name}-cache-write"
+                write_res = conn.named_json_query(write_query, params=[telemetry_record], ignore_if_not_exist=True)
+                if not write_res or not isinstance(write_res, dict):
+                    return
+                updates = write_res.get("updates") or []
+                if not isinstance(updates, list):
+                    return
+
+                dataset = opts.get("dataset") or telemetry_record.get("dataset") or ""
+                partitions = opts.get("partitions") or telemetry_record.get("partitions") or {}
+                store_id = str(partitions.get("store_id") or partitions.get("storeId") or telemetry_record.get("store_id") or "")
+                service_opts = opts.get("service_options")
+
+                for update in updates:
+                    if not isinstance(update, dict):
+                        continue
+                    u_name = update.get("name")
+                    if not u_name:
+                        continue
+                    puts = update.get("puts") or []
+                    deletes = update.get("deletes") or []
+                    if not puts and not deletes:
+                        continue
+
+                    try:
+                        self._services.apis.statecache.update(
+                            req={
+                                "params": {"dataset": dataset, "name": u_name},
+                                "query": {"store_id": store_id},
+                                "payload": {"puts": puts, "deletes": deletes},
+                            },
+                            opts=service_opts,
+                        )
+                    except Exception:
+                        pass
+        except Exception:
+            pass
+
     def run(self, opts: Union[InferQueryOptions, Dict[str, Any]]) -> Dict[str, Any]:
         """Runs inference: local input query -> server-side prediction -> local output query."""
         if not opts:
@@ -163,6 +255,9 @@ class Infer:
             query_output = f"{model_name}-output"
 
             with sqlitez.open(sqlite_path) as conn:
+                # Interrogate model bundle for cache dependencies and hydrate temp session tables
+                self._hydrate_caches(conn, opts)
+
                 inputs_str = conn.named_string_query(name=query_input, params=[params])
                 if not inputs_str:
                     raise RuntimeError(f"Input query {query_input!r} returned no inputs")
@@ -303,22 +398,25 @@ class Infer:
 
         finished_at = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
+        telemetry_record = {
+            "id": str(uuid.uuid4()),
+            "rec_id": str(rec_id),
+            "dataset": dataset,
+            "store_id": partitions.get("store_id", "") if isinstance(partitions, dict) else "",
+            "model_id": model_name,
+            "model_version": model_version,
+            "partitions": partitions if isinstance(partitions, dict) else {},
+            "params": params,
+            "pre_select": results,
+            "post_select": selected,
+            "created_at": start_time,
+            "finished_at": finished_at,
+        }
+
         if event_table and event_table != "none":
-            telemetry_record = {
-                "id": str(uuid.uuid4()),
-                "rec_id": str(rec_id),
-                "dataset": dataset,
-                "store_id": partitions.get("store_id", "") if isinstance(partitions, dict) else "",
-                "model_id": model_name,
-                "model_version": model_version,
-                "partitions": partitions if isinstance(partitions, dict) else {},
-                "params": params,
-                "pre_select": results,
-                "post_select": selected,
-                "created_at": start_time,
-                "finished_at": finished_at,
-            }
             self._emitter.emit_table_event(event_table, telemetry_record, service_options)
+
+        self._reconcile_caches(opts, telemetry_record)
 
         return {
             "pre_select": results,

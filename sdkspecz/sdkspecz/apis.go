@@ -40,13 +40,12 @@ import (
 	"github.com/infinity6-ai/i6sdk/apipipez/relevance/pipemainstart"
 	"github.com/infinity6-ai/i6sdk/apipipez/relevance/schedulermainactivate"
 	"github.com/infinity6-ai/i6sdk/apipipez/relevance/schedulermaindeactivate"
-	"github.com/infinity6-ai/i6sdk/apistatecachez/statecacheapidelete"
 	"github.com/infinity6-ai/i6sdk/apistatecachez/statecacheapideletecache"
 	"github.com/infinity6-ai/i6sdk/apistatecachez/statecacheapiget"
 	"github.com/infinity6-ai/i6sdk/apistatecachez/statecacheapigetsqlite"
 	"github.com/infinity6-ai/i6sdk/apistatecachez/statecacheapiinit"
 	"github.com/infinity6-ai/i6sdk/apistatecachez/statecacheapilist"
-	"github.com/infinity6-ai/i6sdk/apistatecachez/statecacheapiput"
+	"github.com/infinity6-ai/i6sdk/apistatecachez/statecacheapiupdate"
 	"github.com/infinity6-ai/i6sdk/apitfz/tfzapimodelmetadata"
 	"github.com/infinity6-ai/i6sdk/apitfz/tfzapimodelpredict"
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapiauthdevicecode"
@@ -133,10 +132,9 @@ type RelevanceApis struct {
 // StatecacheApis groups all state cache endpoints from apistatecachez.
 type StatecacheApis struct {
 	statecacheapiinit.StatecacheInitId
-	statecacheapiput.StatecachePutId
+	statecacheapiupdate.StatecacheUpdateId
 	statecacheapiget.StatecacheGetId
 	statecacheapigetsqlite.StatecacheGetSqliteId
-	statecacheapidelete.StatecacheDeleteId
 	statecacheapideletecache.StatecacheDeleteCacheId
 	statecacheapilist.StatecacheListId
 

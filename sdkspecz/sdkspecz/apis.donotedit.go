@@ -37,13 +37,12 @@ import (
 	"github.com/infinity6-ai/i6sdk/apipipez/relevance/pipemainstart"
 	"github.com/infinity6-ai/i6sdk/apipipez/relevance/schedulermainactivate"
 	"github.com/infinity6-ai/i6sdk/apipipez/relevance/schedulermaindeactivate"
-	"github.com/infinity6-ai/i6sdk/apistatecachez/statecacheapidelete"
 	"github.com/infinity6-ai/i6sdk/apistatecachez/statecacheapideletecache"
 	"github.com/infinity6-ai/i6sdk/apistatecachez/statecacheapiget"
 	"github.com/infinity6-ai/i6sdk/apistatecachez/statecacheapigetsqlite"
 	"github.com/infinity6-ai/i6sdk/apistatecachez/statecacheapiinit"
 	"github.com/infinity6-ai/i6sdk/apistatecachez/statecacheapilist"
-	"github.com/infinity6-ai/i6sdk/apistatecachez/statecacheapiput"
+	"github.com/infinity6-ai/i6sdk/apistatecachez/statecacheapiupdate"
 	"github.com/infinity6-ai/i6sdk/apitfz/tfzapimodelmetadata"
 	"github.com/infinity6-ai/i6sdk/apitfz/tfzapimodelpredict"
 	"github.com/infinity6-ai/i6sdk/apiuserz/userapiauthdevicecode"
@@ -420,10 +419,6 @@ func (a *RelevanceApis) Apis() []apiz.Api {
 	}
 }
 
-func (a *StatecacheApis) Delete(ctx context.Context, api *statecacheapidelete.Api) (int, error) {
-	return a.Invoker(ctx, api)
-}
-
 func (a *StatecacheApis) DeleteCache(ctx context.Context, api *statecacheapideletecache.Api) (int, error) {
 	return a.Invoker(ctx, api)
 }
@@ -444,16 +439,11 @@ func (a *StatecacheApis) List(ctx context.Context, api *statecacheapilist.Api) (
 	return a.Invoker(ctx, api)
 }
 
-func (a *StatecacheApis) Put(ctx context.Context, api *statecacheapiput.Api) (int, error) {
+func (a *StatecacheApis) Update(ctx context.Context, api *statecacheapiupdate.Api) (int, error) {
 	return a.Invoker(ctx, api)
 }
 
 type StatecacheSamples struct{}
-
-func (s StatecacheSamples) Delete() map[string]any {
-	res, _ := Sample(&statecacheapidelete.Api{}).(map[string]any)
-	return res
-}
 
 func (s StatecacheSamples) DeleteCache() map[string]any {
 	res, _ := Sample(&statecacheapideletecache.Api{}).(map[string]any)
@@ -480,8 +470,8 @@ func (s StatecacheSamples) List() map[string]any {
 	return res
 }
 
-func (s StatecacheSamples) Put() map[string]any {
-	res, _ := Sample(&statecacheapiput.Api{}).(map[string]any)
+func (s StatecacheSamples) Update() map[string]any {
+	res, _ := Sample(&statecacheapiupdate.Api{}).(map[string]any)
 	return res
 }
 
@@ -491,13 +481,12 @@ func (a *StatecacheApis) Samples() StatecacheSamples {
 
 func (a *StatecacheApis) Apis() []apiz.Api {
 	return []apiz.Api{
-		&statecacheapidelete.Api{},
 		&statecacheapideletecache.Api{},
 		&statecacheapiget.Api{},
 		&statecacheapigetsqlite.Api{},
 		&statecacheapiinit.Api{},
 		&statecacheapilist.Api{},
-		&statecacheapiput.Api{},
+		&statecacheapiupdate.Api{},
 	}
 }
 
@@ -955,10 +944,6 @@ func (a *SdkApis) RelevanceFashionSchedulerMainDeactivate(ctx context.Context, a
 	return a.Relevance().FashionSchedulerMainDeactivate(ctx, api)
 }
 
-func (a *SdkApis) StatecacheDelete(ctx context.Context, api *statecacheapidelete.Api) (int, error) {
-	return a.Statecache().Delete(ctx, api)
-}
-
 func (a *SdkApis) StatecacheDeleteCache(ctx context.Context, api *statecacheapideletecache.Api) (int, error) {
 	return a.Statecache().DeleteCache(ctx, api)
 }
@@ -979,8 +964,8 @@ func (a *SdkApis) StatecacheList(ctx context.Context, api *statecacheapilist.Api
 	return a.Statecache().List(ctx, api)
 }
 
-func (a *SdkApis) StatecachePut(ctx context.Context, api *statecacheapiput.Api) (int, error) {
-	return a.Statecache().Put(ctx, api)
+func (a *SdkApis) StatecacheUpdate(ctx context.Context, api *statecacheapiupdate.Api) (int, error) {
+	return a.Statecache().Update(ctx, api)
 }
 
 func (a *SdkApis) TfModelMetadataGet(ctx context.Context, api *tfzapimodelmetadata.Api) (int, error) {
@@ -1220,11 +1205,6 @@ func (s ApiSamples) RelevanceFashionSchedulerMainDeactivate() map[string]any {
 	return res
 }
 
-func (s ApiSamples) StatecacheDelete() map[string]any {
-	res, _ := Sample(&statecacheapidelete.Api{}).(map[string]any)
-	return res
-}
-
 func (s ApiSamples) StatecacheDeleteCache() map[string]any {
 	res, _ := Sample(&statecacheapideletecache.Api{}).(map[string]any)
 	return res
@@ -1250,8 +1230,8 @@ func (s ApiSamples) StatecacheList() map[string]any {
 	return res
 }
 
-func (s ApiSamples) StatecachePut() map[string]any {
-	res, _ := Sample(&statecacheapiput.Api{}).(map[string]any)
+func (s ApiSamples) StatecacheUpdate() map[string]any {
+	res, _ := Sample(&statecacheapiupdate.Api{}).(map[string]any)
 	return res
 }
 

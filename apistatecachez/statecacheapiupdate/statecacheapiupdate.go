@@ -1,4 +1,4 @@
-package statecacheapiput
+package statecacheapiupdate
 
 import (
 	"context"
@@ -41,7 +41,9 @@ type ReqQuery struct {
 
 type ReqPayload struct {
 	// Rows to insert or update.
-	Rows []Row `json:"rows"`
+	Puts []Row `json:"puts,omitempty"`
+	// Row IDs to delete from the state cache.
+	Deletes []string `json:"deletes,omitempty"`
 }
 
 type Req struct {
@@ -65,8 +67,8 @@ type Resp struct {
 	Payload *RespPayload `json:"payload,omitempty"`
 }
 
-// Put State Cache
-// Puts rows into the state cache.
+// Update State Cache
+// Updates the state cache by inserting/updating rows (puts) and deleting rows (deletes).
 type Api struct {
 	apiz.UnimplementedApi `json:"-"`
 	Req                   *Req  `json:"req,omitempty"`
@@ -75,7 +77,7 @@ type Api struct {
 
 func (d *Api) ApiRoute() apiz.ApiSpec {
 	return apiz.ApiSpec{
-		Method: http.MethodPut,
+		Method: http.MethodPost,
 		Path:   "/api/statecache/dataset/{dataset}/statecache/{name}",
 		Desc: func() *schemaz.Desc {
 			return &schemaz.Desc{
@@ -87,8 +89,8 @@ func (d *Api) ApiRoute() apiz.ApiSpec {
 	}
 }
 
-type StatecachePutId struct{}
+type StatecacheUpdateId struct{}
 
-func (StatecachePutId) StatecachePut(ctx context.Context, api *Api) (int, error) {
-	panic("StatecachePut not implemented: run 'go generate ./...'")
+func (StatecacheUpdateId) StatecacheUpdate(ctx context.Context, api *Api) (int, error) {
+	panic("StatecacheUpdate not implemented: run 'go generate ./...'")
 }

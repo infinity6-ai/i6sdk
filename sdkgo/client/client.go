@@ -2,6 +2,8 @@ package client
 
 import (
 	"context"
+	"database/sql"
+	"encoding/json"
 	"fmt"
 	"strings"
 
@@ -12,7 +14,10 @@ import (
 	"github.com/infinity6-ai/gox/httpz/httpzrequest"
 	"github.com/infinity6-ai/gox/routez/apiclientz"
 	"github.com/infinity6-ai/gox/routez/apiz"
+	"github.com/infinity6-ai/i6sdk/apistatecachez/statecacheapiupdate"
 	"github.com/infinity6-ai/i6sdk/apitfz/tfzapimodelpredict"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/storeid"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/speclabels/speclabeltokentype"
 	"github.com/infinity6-ai/i6sdk/sdkgo/auth"
 	"github.com/infinity6-ai/i6sdk/sdkgo/cache"
@@ -275,6 +280,45 @@ func New(ctx context.Context, opts ...Option) (*Client, error) {
 		DBProvider: inferProvider,
 		Predictor:  inferPredictor,
 		EventSink:  inferEventSink,
+		Statecache: infer.StatecacheDBProviderFunc(func(ctx context.Context, dataset, name, storeId string) (*sql.DB, error) {
+			if c.statecache == nil {
+				return nil, fmt.Errorf("client: statecache is not configured")
+			}
+			return c.statecache.Open(ctx, statecache.GetSqliteOptions{
+				Dataset: lakedsz.MustParse(dataset),
+				Name:    name,
+				StoreId: storeid.MustParse(storeId),
+			})
+		}),
+		StatecacheUpdater: infer.StatecacheUpdaterFunc(func(ctx context.Context, dataset, name, storeId string, puts []any, deletes []string) error {
+			if c.apis == nil || c.apis.Statecache() == nil {
+				return fmt.Errorf("client: apis statecache is not configured")
+			}
+			var rows []statecacheapiupdate.Row
+			if len(puts) > 0 {
+				putBytes, err := json.Marshal(puts)
+				if err == nil {
+					_ = json.Unmarshal(putBytes, &rows)
+				}
+			}
+			api := &statecacheapiupdate.Api{
+				Req: &statecacheapiupdate.Req{
+					Params: &statecacheapiupdate.ReqParams{
+						Dataset: lakedsz.MustParse(dataset),
+						Name:    name,
+					},
+					Query: &statecacheapiupdate.ReqQuery{
+						StoreId: storeid.MustParse(storeId),
+					},
+					Payload: &statecacheapiupdate.ReqPayload{
+						Puts:    rows,
+						Deletes: deletes,
+					},
+				},
+			}
+			_, err := c.apis.Statecache().Update(ctx, api)
+			return err
+		}),
 	})
 
 	if optState.ingestClient != nil {

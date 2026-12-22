@@ -157,18 +157,11 @@ class Infer {
     const cacheName = `infer-${modelName}-${partitionsKey(opts.partitions)}-sqlite`
     const cached = await fs.get({ name: cacheName })
 
-    let sqliteRef
-    if (cached) {
-      debug(elapsed(), "1/4 using cached model file, revalidating in background", { version: cached.version })
-      this.update(opts)
-      sqliteRef = cached
-    } else {
-      debug(elapsed(), "1/4 no cached model file, waiting for download")
-      sqliteRef = await this.update(opts)
-    }
-
-    const conn = await sqlitez.open({ path: await fs.resolve(sqliteRef) })
+    const conn = await this.open(opts)
     try {
+      // 1b. Interrogate model bundle for cache dependencies and hydrate temp session tables
+      await this._hydrateCaches(conn, opts)
+
       // 2. The input query gives the model inputs: {name: {data, shape}}
       const inputs = await conn.namedStringQuery({ name: queryName("input"), params: [params] })
       if (!inputs) throw new Error(`infer: ${queryName("input")} returned no model inputs`)
@@ -259,12 +252,138 @@ class Infer {
           () => debug("unified table telemetry event sent", { rec_id: recId, table }),
           (err) => debug("unified table telemetry event failed", err)
         )
+
+      this._reconcileCaches(opts, telemetryRecord).catch((err) =>
+        debug("cache reconciliation failed", err)
+      )
     }
 
     return {
       pre_select: results,
       post_select: selected,
       rec_id: String(recId),
+    }
+  }
+
+  /**
+   * Opens an active sqlite connection to the model database bundle.
+   * @param {InferOptions} opts - Inference options.
+   * @returns {Promise<import("../internal/sqlitez/sqlitez.js").Sqlite>}
+   */
+  async open(opts) {
+    validateUpdate(opts)
+    const cacheName = `infer-${opts.modelName}-${partitionsKey(opts.partitions)}-sqlite`
+    const cached = await fs.get({ name: cacheName })
+    let sqliteRef
+    if (cached) {
+      this.update(opts)
+      sqliteRef = cached
+    } else {
+      sqliteRef = await this.update(opts)
+    }
+    return sqlitez.open({ path: await fs.resolve(sqliteRef) })
+  }
+
+  /**
+   * Interrogates the model bundle for cache dependencies and hydrates temp tables.
+   * @private
+   */
+  async _hydrateCaches(conn, opts) {
+    const { modelName, params, dataset, partitions } = opts
+    let deps
+    try {
+      deps = await conn.namedJsonQuery({
+        name: `${modelName}-cache-read`,
+        params: [params],
+        ignoreIfNotExist: true,
+      })
+    } catch (e) {
+      debug("cache-read check failed (ignored)", e)
+      return
+    }
+
+    if (!deps || !Array.isArray(deps) || deps.length === 0) return
+
+    const storeId = String(partitions?.store_id ?? partitions?.storeId ?? "")
+    for (const dep of deps) {
+      const cacheName = typeof dep === "string" ? dep : dep?.name
+      if (!cacheName) continue
+
+      try {
+        const cacheConn = await this._services.statecache().open({
+          dataset,
+          name: cacheName,
+          storeId,
+        })
+        let rows = []
+        try {
+          rows = await cacheConn.query({ query: "SELECT * FROM statecache" })
+        } finally {
+          await cacheConn.close()
+        }
+
+        const safeTableName = `statecache_${cacheName.replace(/[^a-zA-Z0-9_]/g, "_")}`
+        await conn.query({
+          query: `CREATE TEMP TABLE IF NOT EXISTS ${safeTableName} (id TEXT PRIMARY KEY, expires INTEGER, updated INTEGER, data TEXT)`,
+        })
+        for (const r of rows) {
+          await conn.query({
+            query: `INSERT OR REPLACE INTO ${safeTableName} (id, expires, updated, data) VALUES (?, ?, ?, ?)`,
+            params: [r.id, r.expires, r.updated, r.data],
+          })
+        }
+        debug(`hydrated temp table ${safeTableName} with ${rows.length} row(s) for cache ${cacheName}`)
+      } catch (err) {
+        debug(`failed to hydrate cache ${cacheName} (ignored)`, err)
+      }
+    }
+  }
+
+  /**
+   * Executes {modelName}-cache-write and dispatches any computed puts/deletes.
+   * @private
+   */
+  async _reconcileCaches(opts, telemetryRecord) {
+    if (!opts?.modelName) return
+
+    let conn
+    try {
+      conn = await this.open(opts)
+    } catch (e) {
+      debug("failed to open model sqlite for cache-write (ignored)", e)
+      return
+    }
+
+    try {
+      const writeResult = await conn.namedJsonQuery({
+        name: `${opts.modelName}-cache-write`,
+        params: [telemetryRecord],
+        ignoreIfNotExist: true,
+      })
+      if (!writeResult || !Array.isArray(writeResult.updates)) return
+
+      const apis = this._services.apis()
+      const dataset = opts.dataset || telemetryRecord.dataset || ""
+      const storeId = String(opts.partitions?.store_id ?? opts.partitions?.storeId ?? telemetryRecord.store_id ?? "")
+
+      for (const update of writeResult.updates) {
+        if (!update || !update.name) continue
+        const puts = Array.isArray(update.puts) ? update.puts : []
+        const deletes = Array.isArray(update.deletes) ? update.deletes : []
+        if (puts.length === 0 && deletes.length === 0) continue
+
+        apis.statecache().update({
+          params: { dataset, name: update.name },
+          query: { store_id: storeId },
+          payload: { puts, deletes },
+        }, opts.serviceOptions).catch((err) =>
+          debug(`statecache update API call failed for ${update.name}`, err)
+        )
+      }
+    } catch (err) {
+      debug("error running cache-write query (ignored)", err)
+    } finally {
+      await conn.close()
     }
   }
 

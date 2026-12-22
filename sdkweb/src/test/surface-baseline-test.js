@@ -27,7 +27,7 @@
     ];
 
     const EXPECTED_STATECACHE_METHODS = [
-        "delete", "deleteCache", "get", "getSqlite", "init", "list", "put"
+        "deleteCache", "get", "getSqlite", "init", "list", "update"
     ];
 
     const EXPECTED_TF_METHODS = ["modelMetadataGet", "modelPredict"];
@@ -228,7 +228,7 @@
             const proto = Object.getPrototypeOf(samplesInst);
             const sampleMethods = Object.getOwnPropertyNames(proto).filter(m => m !== "constructor");
 
-            assert.strictEqual(sampleMethods.length, 59, "Exact 59 flat API endpoints exist");
+            assert.strictEqual(sampleMethods.length, 58, "Exact 58 flat API endpoints exist");
 
             const VALID_METHODS = ["GET", "POST", "DELETE", "PUT", "PATCH"];
 
@@ -257,7 +257,7 @@
                 successfulCalls++;
             }
 
-            assert.strictEqual(successfulCalls, 59, "All 59 endpoints passed request emission verification");
+            assert.strictEqual(successfulCalls, 58, "All 58 endpoints passed request emission verification");
         });
 
         QUnit.test("Direct import from sdkapis/apis/index.js conforms to Apis surface and callable contracts", async function (assert) {

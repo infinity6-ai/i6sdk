@@ -59,6 +59,12 @@ func (c *Client) Run(ctx context.Context, opts QueryOptions) (map[string]any, er
 		return nil, fmt.Errorf("infer: failed to marshal params: %w", err)
 	}
 
+	storeId := ""
+	if opts.Partitions != nil {
+		storeId = opts.Partitions["store_id"]
+	}
+	c.hydrateCaches(ctx, db, opts.ModelName, opts.Dataset, storeId, string(paramsBytes))
+
 	inputsBytes, err := sqliteExec(ctx, db, queryInput, string(paramsBytes))
 	if err != nil || len(inputsBytes) == 0 {
 		return nil, fmt.Errorf("infer: input query %q returned no inputs: %w", queryInput, err)
@@ -145,6 +151,7 @@ func (c *Client) Run(ctx context.Context, opts QueryOptions) (map[string]any, er
 			}
 			err = c.eventSink.EmitTableEvent(ctx, opts.EventTable, telemetryRecord)
 			errorz.Check(err)
+			c.reconcileCaches(ctx, db, opts.ModelName, opts.Dataset, storeId, telemetryRecord)
 		}
 	}
 
