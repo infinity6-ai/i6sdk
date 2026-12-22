@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"net/http"
 	"os"
 	"reflect"
 	"strings"
@@ -323,8 +324,32 @@ automatically resolving target service, path parameters, and authorization token
 			}
 
 			if respPayload == nil {
+				statusText := http.StatusText(code)
+				if statusText == "" {
+					statusText = "OK"
+				}
 				data.Headers = []string{"Status", "Code"}
-				data.Rows = [][]string{{"OK", fmt.Sprintf("%d", code)}}
+				data.Rows = [][]string{{statusText, fmt.Sprintf("%d", code)}}
+				resultMap := map[string]any{
+					"status": statusText,
+					"code":   code,
+				}
+				if refs.RespHeaders != nil {
+					hBytes, _ := jsonz.FormatBytes(refs.RespHeaders)
+					if len(hBytes) > 0 && string(hBytes) != "null" {
+						var headerMap map[string]any
+						if err := json.Unmarshal(hBytes, &headerMap); err == nil {
+							for k, v := range headerMap {
+								if str, ok := v.(string); ok && str != "" {
+									resultMap[k] = v
+									data.Headers = append(data.Headers, strings.ToUpper(strings.ReplaceAll(k, "_", " ")))
+									data.Rows[0] = append(data.Rows[0], fmt.Sprintf("%v", v))
+								}
+							}
+						}
+					}
+				}
+				data.JSON = resultMap
 			} else if resMap, ok := respPayload.(map[string]any); ok {
 				var propRows [][]string
 				for k, v := range resMap {
