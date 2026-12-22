@@ -51,6 +51,7 @@ class Downloader:
         min_preload_time: Optional[float] = None,
         timeout: float = 60.0,
         before_release: Optional[Callable[[pathlib.Path], None]] = None,
+        headers: Optional[Dict[str, str]] = None,
     ) -> pathlib.Path:
         """Downloads or revalidates a file by name, returning the local blob.bin path."""
         current = self.fs.get(name)
@@ -67,7 +68,9 @@ class Downloader:
             if age < min_preload_time:
                 return self.fs.resolve(name, current.version)
 
-        return self._fetch_and_update(name, url, current, timeout=timeout, before_release=before_release)
+        return self._fetch_and_update(
+            name, url, current, timeout=timeout, before_release=before_release, headers=headers
+        )
 
     def _fetch_and_update(
         self,
@@ -76,14 +79,17 @@ class Downloader:
         current: Optional[FileRef],
         timeout: float = 60.0,
         before_release: Optional[Callable[[pathlib.Path], None]] = None,
+        headers: Optional[Dict[str, str]] = None,
     ) -> pathlib.Path:
-        headers: Dict[str, str] = {
+        req_headers: Dict[str, str] = {
             "User-Agent": "i6sdkpy/0.0.1",
         }
+        if headers:
+            req_headers.update(headers)
         if current and current.etag:
-            headers["If-None-Match"] = current.etag
+            req_headers["If-None-Match"] = current.etag
 
-        req = urllib.request.Request(url=url, headers=headers, method="GET")
+        req = urllib.request.Request(url=url, headers=req_headers, method="GET")
 
         new_ref: Optional[FileRef] = None
         try:

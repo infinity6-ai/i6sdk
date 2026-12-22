@@ -5,6 +5,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkgo/dash"
 	"github.com/infinity6-ai/i6sdk/sdkgo/downloader"
 	"github.com/infinity6-ai/i6sdk/sdkgo/infer"
+	"github.com/infinity6-ai/i6sdk/sdkgo/statecache"
 )
 
 // LowlevelClient provides access to low-level engines and internal operational primitives.
@@ -40,4 +41,9 @@ func (l *LowlevelClient) Downloader() *downloader.Downloader {
 // Cache returns the local cache store management client (LOWLEVEL).
 func (l *LowlevelClient) Cache() *cache.Client {
 	return l.client.cache
+}
+
+// Statecache returns the state cache SQLite bundle client (LOWLEVEL).
+func (l *LowlevelClient) Statecache() *statecache.Client {
+	return l.client.statecache
 }

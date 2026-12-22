@@ -49,4 +49,12 @@ export class Lowlevel {
     cache() {
         return this._services._cache();
     }
+
+    /**
+     * Returns the state cache SQLite management client (LOWLEVEL).
+     * @returns {import("../statecache/statecache.js").Statecache}
+     */
+    statecache() {
+        return this._services._statecache();
+    }
 }

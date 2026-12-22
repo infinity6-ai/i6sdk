@@ -15,6 +15,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdlowlevel"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdpipe"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdproduct"
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdstatecache"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdtokens"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdupdate"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
@@ -86,6 +87,9 @@ func Prepare(ctx context.Context) *cobra.Command {
 
 	// Lowlevel command group (infer, dash, cache)
 	rootCmd.AddCommand(cmdlowlevel.New(ctx))
+
+	// State cache SQLite management and query command group
+	rootCmd.AddCommand(cmdstatecache.New(ctx))
 
 	// Product domain workflows and pipelines
 	rootCmd.AddCommand(cmdproduct.New(ctx))

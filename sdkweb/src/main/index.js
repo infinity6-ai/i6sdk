@@ -133,6 +133,10 @@ class Sdk {
       get: () => this._service.product,
     })
 
+    Object.defineProperty(this, 'statecache', {
+      get: () => this._service.statecache(),
+    })
+
     Object.defineProperty(this, 'lowlevel', {
       get: () => this._service.lowlevel(),
     })
@@ -170,6 +174,14 @@ class Sdk {
    */
   ingest() {
     return this._service.ingest()
+  }
+
+  /**
+   * Returns a Statecache service instance.
+   * @returns {import("./statecache/statecache.js").Statecache} An instance of the Statecache client.
+   */
+  statecache() {
+    return this._service.statecache()
   }
 
   /**

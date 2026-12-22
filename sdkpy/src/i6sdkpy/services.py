@@ -20,6 +20,7 @@ from .invoker import Invoker
 from .lowlevel import Lowlevel
 from .sdkapis.apis import Apis
 from .sdkapis.sdkfuncs import Product
+from .statecache.statecache import Statecache
 from .tokens.storage import SqliteTokenStorage
 from .tokens.tokens import Tokens
 
@@ -56,6 +57,7 @@ class Sdk:
         self._dash_inst: Optional[Dash] = None
         self._ingest_inst: Optional[Ingest] = None
         self._cache_inst: Optional[Cache] = None
+        self._statecache_inst: Optional[Statecache] = None
 
     def config(self) -> SdkConfig:
         """Returns the active SDK configuration."""
@@ -74,6 +76,7 @@ class Sdk:
         self._downloader_inst = None
         self._infer_inst = None
         self._dash_inst = None
+        self._statecache_inst = None
 
     def _fs(self) -> Fs:
         """Returns the shared local filesystem cache manager (internal engine)."""
@@ -129,6 +132,17 @@ class Sdk:
         if self._cache_inst is None:
             self._cache_inst = Cache(self._downloader())
         return self._cache_inst
+
+    def _statecache(self) -> Statecache:
+        """Returns the internal Statecache SQLite management client."""
+        if self._statecache_inst is None:
+            self._statecache_inst = Statecache(self, fs=self._fs(), downloader=self._downloader())
+        return self._statecache_inst
+
+    @property
+    def statecache(self) -> Statecache:
+        """Returns the Statecache SQLite bundle client."""
+        return self._statecache()
 
     @property
     def apis(self) -> Apis:

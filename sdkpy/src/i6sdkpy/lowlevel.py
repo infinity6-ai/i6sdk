@@ -11,6 +11,7 @@ if TYPE_CHECKING:
     from .internal.downloader import Downloader
     from .internal.fs import Fs
     from .services import Sdk
+    from .statecache.statecache import Statecache
 
 
 class Lowlevel:
@@ -48,3 +49,8 @@ class Lowlevel:
     def cache(self) -> Cache:
         """Returns the cache management client (LOWLEVEL)."""
         return self._sdk._cache()
+
+    @property
+    def statecache(self) -> Statecache:
+        """Returns the state cache SQLite management client (LOWLEVEL)."""
+        return self._sdk._statecache()

@@ -107,12 +107,13 @@ class Downloader {
      * @param {Object} opts
      * @param {string} opts.name
      * @param {string} opts.url
+     * @param {HeadersInit} [opts.headers]
      * @returns {Promise<FileRef>}
      * @private
      */
     async _fetchAndUpdate(opts) {
         // HEAD (gcs) to get the current etag
-        const head = await fetch(opts.url, { method: 'HEAD' })
+        const head = await fetch(opts.url, { method: 'HEAD', headers: opts.headers })
         if (!head.ok) throw httpError(`downloader: HEAD ${opts.url} failed (${head.status})`, head.status)
             
         const etag = head.headers.get('etag')
@@ -133,7 +134,7 @@ class Downloader {
 
         let success = false
         try {
-            const response = await fetch(opts.url)
+            const response = await fetch(opts.url, { headers: opts.headers })
             if (!response.ok) throw httpError(`downloader: GET ${opts.url} failed (${response.status})`, response.status)
 
             // Stream the body straight into the opfs file, never held in memory

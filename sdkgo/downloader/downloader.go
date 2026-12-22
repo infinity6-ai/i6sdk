@@ -55,12 +55,14 @@ func (d *Downloader) Wipe(ctx context.Context) error {
 
 // Update downloads or revalidates a file by name, returning the local blob.bin path.
 // If beforeRelease callback is provided, it is executed on the downloaded file before releasing the version.
+// Optional headers are applied to the outgoing HTTP request.
 func (d *Downloader) Update(
 	ctx context.Context,
 	name string,
 	rawUrl string,
 	minPreloadTime float64,
 	beforeRelease BeforeReleaseFunc,
+	headers ...map[string]string,
 ) (string, error) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
@@ -79,7 +81,12 @@ func (d *Downloader) Update(
 		}
 	}
 
-	return d.fetchAndUpdate(ctx, name, rawUrl, current, beforeRelease)
+	var customHeaders map[string]string
+	if len(headers) > 0 && headers[0] != nil {
+		customHeaders = headers[0]
+	}
+
+	return d.fetchAndUpdate(ctx, name, rawUrl, current, beforeRelease, customHeaders)
 }
 
 // GetFresh returns the local cached file path if the asset exists and was checked within minPreloadTime seconds.
@@ -109,6 +116,7 @@ func (d *Downloader) fetchAndUpdate(
 	rawUrl string,
 	current *FileRef,
 	beforeRelease BeforeReleaseFunc,
+	headers map[string]string,
 ) (string, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawUrl, nil)
 	if err != nil {
@@ -119,6 +127,9 @@ func (d *Downloader) fetchAndUpdate(
 	}
 
 	req.Header.Set("User-Agent", "i6sdk-gov2/0.0.57")
+	for k, v := range headers {
+		req.Header.Set(k, v)
+	}
 	if current != nil && current.Etag != "" {
 		req.Header.Set("If-None-Match", current.Etag)
 	}

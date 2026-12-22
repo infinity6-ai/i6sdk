@@ -6,6 +6,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdcache"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmddash"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdinfer"
+	"github.com/infinity6-ai/i6sdk/i6cli/internal/cmd/cmdstatecache"
 	"github.com/spf13/cobra"
 )
 
@@ -25,6 +26,7 @@ engine contracts may change across minor and patch releases without notice.`,
 	cmd.AddCommand(cmdinfer.New(ctx))
 	cmd.AddCommand(cmddash.New(ctx))
 	cmd.AddCommand(cmdcache.New(ctx))
+	cmd.AddCommand(cmdstatecache.New(ctx))
 
 	return cmd
 }

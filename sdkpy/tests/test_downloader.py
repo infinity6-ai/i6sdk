@@ -98,6 +98,41 @@ class TestDownloader(unittest.TestCase):
             # Ensure version was never released
             self.assertIsNone(fs.get("fail-asset"))
 
+    def test_downloader_custom_headers(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            received_headers: dict = {}
+
+            class HeaderHandler(http.server.BaseHTTPRequestHandler):
+                def do_GET(self) -> None:
+                    received_headers["authorization"] = self.headers.get("Authorization")
+                    self.send_response(200)
+                    self.send_header("ETag", '"etag-header-test"')
+                    self.send_header("Content-Length", "4")
+                    self.end_headers()
+                    self.wfile.write(b"data")
+
+                def log_message(self, format: str, *args: object) -> None:
+                    pass
+
+            httpd = http.server.HTTPServer(("127.0.0.1", 0), HeaderHandler)
+            port = httpd.server_port
+            server_thread = threading.Thread(target=httpd.handle_request, daemon=True)
+            server_thread.start()
+
+            cache_root = Path(tmpdir) / "cache"
+            fs = Fs(cache_root)
+            dl = Downloader(fs)
+            try:
+                p = dl.update(
+                    "header-asset",
+                    f"http://127.0.0.1:{port}/header",
+                    headers={"Authorization": "Bearer py-secret-token"},
+                )
+                self.assertTrue(p.exists())
+                self.assertEqual(received_headers.get("authorization"), "Bearer py-secret-token")
+            finally:
+                httpd.server_close()
+
 
 if __name__ == "__main__":
     unittest.main()

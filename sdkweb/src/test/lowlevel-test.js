@@ -16,12 +16,15 @@
             assert.ok(typeof sdk.lowlevel.downloader === 'function', "lowlevel.downloader is callable")
             assert.ok(typeof sdk.lowlevel.fs === 'function', "lowlevel.fs is callable")
             assert.ok(typeof sdk.lowlevel.cache === 'function', "lowlevel.cache is callable")
+            assert.ok(typeof sdk.lowlevel.statecache === 'function', "lowlevel.statecache is callable")
 
             assert.ok(sdk.lowlevel.infer(), "lowlevel.infer() returns infer client")
             assert.ok(sdk.lowlevel.dash(), "lowlevel.dash() returns dash client")
             assert.ok(sdk.lowlevel.downloader(), "lowlevel.downloader() returns downloader")
             assert.ok(sdk.lowlevel.fs(), "lowlevel.fs() returns fs")
             assert.ok(sdk.lowlevel.cache(), "lowlevel.cache() returns cache")
+            assert.ok(sdk.lowlevel.statecache(), "lowlevel.statecache() returns statecache")
+            assert.ok(sdk.statecache, "sdk.statecache is available")
         })
     })
 

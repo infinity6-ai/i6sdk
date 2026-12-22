@@ -254,6 +254,28 @@
             assert.strictEqual(await fs.get({ name }), null)
         })
 
+        QUnit.test("update sends custom headers to HEAD and GET", async function (assert) {
+            const capturedHeaders = []
+            window.fetch = async (input, init = {}) => {
+                const method = init.method || 'GET'
+                capturedHeaders.push({ method, auth: init.headers?.Authorization || init.headers?.get?.('Authorization') })
+                return new Response(method === 'HEAD' ? null : 'content', { status: 200, headers: { etag: 'e-headers' } })
+            }
+
+            const ref = await downloader.update({
+                name,
+                url,
+                headers: { 'Authorization': 'Bearer web-token' }
+            })
+
+            assert.ok(ref)
+            assert.strictEqual(capturedHeaders.length, 2)
+            assert.strictEqual(capturedHeaders[0].method, 'HEAD')
+            assert.strictEqual(capturedHeaders[0].auth, 'Bearer web-token')
+            assert.strictEqual(capturedHeaders[1].method, 'GET')
+            assert.strictEqual(capturedHeaders[1].auth, 'Bearer web-token')
+        })
+
     })
 
 })(QUnit)

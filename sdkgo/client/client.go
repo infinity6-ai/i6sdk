@@ -22,6 +22,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkgo/infer"
 	"github.com/infinity6-ai/i6sdk/sdkgo/ingest"
 	"github.com/infinity6-ai/i6sdk/sdkgo/internal/eventz"
+	"github.com/infinity6-ai/i6sdk/sdkgo/statecache"
 	"github.com/infinity6-ai/i6sdk/sdkgo/tokens"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 )
@@ -54,6 +55,7 @@ type Client struct {
 	ingest        *ingest.Client
 	downloader    *downloader.Downloader
 	cache         *cache.Client
+	statecache    *statecache.Client
 
 	decsuiteUrl *urlz.Url
 	tfinferUrl  *urlz.Url
@@ -202,6 +204,25 @@ func New(ctx context.Context, opts ...Option) (*Client, error) {
 	c.cache = cache.New(cache.Options{
 		Downloader: dl,
 	})
+	c.statecache = statecache.NewClient(statecache.Options{
+		Downloader: dl,
+		Tokens: statecache.TokenProviderFunc(func(ctx context.Context, dataset string) (string, error) {
+			if c.tokens != nil {
+				dsTok, err := c.tokens.GetValidDatasetAccessToken(ctx, dataset)
+				if err == nil && dsTok != "" {
+					return dsTok, nil
+				}
+			}
+			if c.tokenProvider != nil {
+				tok, err := c.tokenProvider.Token(ctx)
+				if err == nil && tok != "" {
+					return tok, nil
+				}
+			}
+			return "", nil
+		}),
+		BaseUrl: c.decsuiteUrl,
+	})
 
 	dashProvider := optState.dashDBProvider
 	if dashProvider == nil {
@@ -283,6 +304,11 @@ func (c *Client) Auth() *auth.Client {
 // Ingest returns the lake data ingestion client.
 func (c *Client) Ingest() *ingest.Client {
 	return c.ingest
+}
+
+// Statecache returns the state cache SQLite bundle client.
+func (c *Client) Statecache() *statecache.Client {
+	return c.statecache
 }
 
 // ImportToken inspects, classifies, and activates a credential token into the client's token manager.

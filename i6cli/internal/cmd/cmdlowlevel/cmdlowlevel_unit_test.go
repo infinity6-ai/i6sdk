@@ -14,9 +14,10 @@ func TestUnitCmdLowlevel(t *testing.T) {
 	require.NotEmpty(t, cmd.Commands())
 
 	expected := map[string]bool{
-		"infer": false,
-		"dash":  false,
-		"cache": false,
+		"infer":      false,
+		"dash":       false,
+		"cache":      false,
+		"statecache": false,
 	}
 
 	for _, c := range cmd.Commands() {

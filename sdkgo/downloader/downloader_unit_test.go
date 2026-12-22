@@ -224,4 +224,25 @@ func TestUnitDownloader(t *testing.T) {
 		require.NoError(t, err)
 		require.Nil(t, ref)
 	})
+
+	t.Run("Passes custom headers in HTTP request", func(t *testing.T) {
+		var receivedAuth string
+		ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			receivedAuth = r.Header.Get("Authorization")
+			w.Header().Set("ETag", `"etag-headers"`)
+			w.WriteHeader(http.StatusOK)
+			_, _ = w.Write([]byte("header-content"))
+		}))
+		defer ts.Close()
+
+		dl, err := downloader.NewDownloader(fs, nil)
+		require.NoError(t, err)
+
+		path, err := dl.Update(ctx, "header-asset", ts.URL, 0, nil, map[string]string{
+			"Authorization": "Bearer test-secret-token",
+		})
+		require.NoError(t, err)
+		require.NotEmpty(t, path)
+		require.Equal(t, "Bearer test-secret-token", receivedAuth)
+	})
 }

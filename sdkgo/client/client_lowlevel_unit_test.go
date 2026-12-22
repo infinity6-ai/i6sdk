@@ -36,4 +36,10 @@ func TestUnitClientLowlevel(t *testing.T) {
 		got := lowlevel.Cache()
 		require.NotNil(t, got)
 	})
+
+	t.Run("Statecache capability", func(t *testing.T) {
+		got := lowlevel.Statecache()
+		require.NotNil(t, got)
+		require.NotNil(t, cli.Statecache())
+	})
 }

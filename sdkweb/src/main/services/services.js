@@ -11,6 +11,7 @@ import { Product } from "../sdkapis/sdkfuncs/index.js";
 import { Infer } from "../infer/infer.js";
 import { Dash } from "../dash/dash.js";
 import { Cache } from "../cache/cache.js";
+import { Statecache } from "../statecache/statecache.js";
 import { Lowlevel } from "../lowlevel/lowlevel.js";
 import { downloader } from "../internal/downloader/downloader.js";
 import { fs } from "../internal/fs/fs.js";
@@ -197,6 +198,22 @@ class Services {
             ret.prepare()
         }
         return ret
+    }
+
+    /**
+     * Creates and returns a Statecache service instance.
+     * @returns {Statecache} An instance of the Statecache client.
+     */
+    statecache() {
+        const ret = new Statecache(this)
+        if (ret.prepare) {
+            ret.prepare()
+        }
+        return ret
+    }
+
+    _statecache() {
+        return this.statecache()
     }
 
     /**
