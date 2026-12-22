@@ -11,6 +11,7 @@ import (
 
 	"github.com/infinity6-ai/gox/commonz/urlz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/statecachename"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/storeid"
 	"github.com/infinity6-ai/i6sdk/sdkgo/downloader"
 	"github.com/infinity6-ai/i6sdk/sdkgo/statecache"
@@ -47,7 +48,7 @@ func TestUnitStatecacheClient(t *testing.T) {
 		})
 
 		_, err = client.Path(ctx, statecache.GetSqliteOptions{
-			Name:    "mycache",
+			Name:    statecachename.MustParse("mycache"),
 			StoreId: storeid.MustParse("1"),
 		})
 		require.Error(t, err)
@@ -62,7 +63,7 @@ func TestUnitStatecacheClient(t *testing.T) {
 
 		_, err = client.Path(ctx, statecache.GetSqliteOptions{
 			Dataset: lakedsz.MustParse("orders"),
-			Name:    "mycache",
+			Name:    statecachename.MustParse("mycache"),
 		})
 		require.Error(t, err)
 		require.Contains(t, err.Error(), "store_id is required")
@@ -102,7 +103,7 @@ func TestUnitStatecacheClient(t *testing.T) {
 
 		db, err := client.GetSqlite(ctx, statecache.GetSqliteOptions{
 			Dataset: lakedsz.MustParse("orders"),
-			Name:    "testobj",
+			Name:    statecachename.MustParse("testobj"),
 			StoreId: storeid.MustParse("42"),
 		})
 		require.NoError(t, err)

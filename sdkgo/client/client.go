@@ -17,6 +17,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/apistatecachez/statecacheapiupdate"
 	"github.com/infinity6-ai/i6sdk/apitfz/tfzapimodelpredict"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/statecachename"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/storeid"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/speclabels/speclabeltokentype"
 	"github.com/infinity6-ai/i6sdk/sdkgo/auth"
@@ -286,7 +287,7 @@ func New(ctx context.Context, opts ...Option) (*Client, error) {
 			}
 			return c.statecache.Open(ctx, statecache.GetSqliteOptions{
 				Dataset: lakedsz.MustParse(dataset),
-				Name:    name,
+				Name:    statecachename.MustParse(name),
 				StoreId: storeid.MustParse(storeId),
 			})
 		}),
@@ -305,7 +306,7 @@ func New(ctx context.Context, opts ...Option) (*Client, error) {
 				Req: &statecacheapiupdate.Req{
 					Params: &statecacheapiupdate.ReqParams{
 						Dataset: lakedsz.MustParse(dataset),
-						Name:    name,
+						Name:    statecachename.MustParse(name),
 					},
 					Query: &statecacheapiupdate.ReqQuery{
 						StoreId: storeid.MustParse(storeId),

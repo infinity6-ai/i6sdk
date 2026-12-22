@@ -14,6 +14,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/statecachename"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/storeid"
 	"github.com/infinity6-ai/i6sdk/sdkgo/downloader"
 	"github.com/spf13/cobra"
@@ -81,12 +82,17 @@ Optionally writes the database file to an output path (--output) or executes a S
 				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("invalid store_id %q: %w", storeIdFlag, err))
 			}
 
+			cName, err := statecachename.Parse(nameFlag)
+			if err != nil {
+				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("invalid name %q: %w", nameFlag, err))
+			}
+
 			dl := cli.Lowlevel().Downloader()
 			if dl == nil {
 				return exitcode.Wrap(exitcode.General, fmt.Errorf("downloader is not configured on client"))
 			}
 
-			cacheName := statecacheapigetsqlite.CacheID(ds, sid, nameFlag) + "-sqlite"
+			cacheName := statecacheapigetsqlite.CacheID(ds, sid, cName) + "-sqlite"
 			preload := preloadFlag
 			if preload <= 0 {
 				preload = 300.0
@@ -106,7 +112,7 @@ Optionally writes the database file to an output path (--output) or executes a S
 				urlStr := fmt.Sprintf("%s/api/statecache/dataset/%s/statecache/%s/sqlite?store_id=%s",
 					baseUrlStr,
 					ds.String(),
-					nameFlag,
+					cName.String(),
 					sid.String(),
 				)
 

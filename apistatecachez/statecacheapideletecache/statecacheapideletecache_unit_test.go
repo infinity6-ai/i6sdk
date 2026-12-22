@@ -6,6 +6,7 @@ import (
 	"github.com/infinity6-ai/gox/commonz/jsonz"
 	"github.com/infinity6-ai/i6sdk/apistatecachez/statecacheapideletecache"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/statecachename"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/storeid"
 	"github.com/stretchr/testify/require"
 )
@@ -15,7 +16,7 @@ func TestUnitStatecacheDeleteCacheApi(t *testing.T) {
 		Req: &statecacheapideletecache.Req{
 			Params: &statecacheapideletecache.ReqParams{
 				Dataset: lakedsz.MustParse("myds"),
-				Name:    "cache-1",
+				Name:    statecachename.MustParse("cache-1"),
 			},
 			Query: &statecacheapideletecache.ReqQuery{
 				StoreId: storeid.MustParse("store-1"),

@@ -6,6 +6,7 @@ import (
 	"github.com/infinity6-ai/gox/routez/apiz"
 	"github.com/infinity6-ai/gox/schemaz/schemaz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/statecachename"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/storeid"
 )
 
@@ -56,8 +57,13 @@ func (d *Api) ApiDataRefs() *apiz.DataRefs {
 						UrlValue: schemaz.ParseStrGet(&d.Req.Params.Dataset, lakedsz.MustParse),
 					},
 					"name": {
-						Desc:     &schemaz.Desc{Summary: "Objective/custom cache name."},
-						UrlValue: schemaz.ParseStr(&d.Req.Params.Name),
+						Desc: &schemaz.Desc{Summary: "Objective/custom cache name."},
+						UrlValue: schemaz.ParseStrGet(&d.Req.Params.Name, func(v string) statecachename.Name {
+							if v == "" {
+								return statecachename.Name{}
+							}
+							return statecachename.MustParse(v)
+						}),
 					},
 				}
 			},

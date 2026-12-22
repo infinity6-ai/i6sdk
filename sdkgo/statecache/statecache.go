@@ -8,6 +8,7 @@ import (
 	"github.com/infinity6-ai/gox/commonz/urlz"
 	"github.com/infinity6-ai/i6sdk/apistatecachez/statecacheapigetsqlite"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/statecachename"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/storeid"
 	"github.com/infinity6-ai/i6sdk/sdkgo/downloader"
 	_ "modernc.org/sqlite"
@@ -53,7 +54,7 @@ type GetSqliteOptions struct {
 	// Dataset specifies the data lake dataset identifier.
 	Dataset lakedsz.Dataset
 	// Name specifies the objective or custom cache name.
-	Name string
+	Name statecachename.Name
 	// StoreId specifies the store identifier.
 	StoreId storeid.StoreId
 	// MinPreloadTime in seconds (defaults to 300 if 0 or negative).
@@ -68,7 +69,7 @@ func (c *Client) Path(ctx context.Context, opts GetSqliteOptions) (string, error
 	if !opts.Dataset.Optional().IsPresent() || opts.Dataset.String() == "" {
 		return "", fmt.Errorf("statecache: dataset is required")
 	}
-	if opts.Name == "" {
+	if !opts.Name.Optional().IsPresent() || opts.Name.String() == "" {
 		return "", fmt.Errorf("statecache: name is required")
 	}
 	if !opts.StoreId.Optional().IsPresent() || opts.StoreId.String() == "" {
@@ -102,7 +103,7 @@ func (c *Client) Path(ctx context.Context, opts GetSqliteOptions) (string, error
 	urlStr := fmt.Sprintf("%s/api/statecache/dataset/%s/statecache/%s/sqlite?store_id=%s",
 		baseUrlStr,
 		opts.Dataset.String(),
-		opts.Name,
+		opts.Name.String(),
 		opts.StoreId.String(),
 	)
 

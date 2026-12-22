@@ -260,6 +260,17 @@ func resolveUrlParser(expr ast.Expr, ptrAccessor, slotName string, neededImports
 							return storeid.MustParse(v)
 						})`, ptrAccessor)
 		}
+		if pkgAlias == "statecachename" {
+			if impPath, ok := availableImports[pkgAlias]; ok {
+				neededImports[pkgAlias] = impPath
+			}
+			return fmt.Sprintf(`schemaz.ParseStrGet(%s, func(v string) statecachename.Name {
+							if v == "" {
+								return statecachename.Name{}
+							}
+							return statecachename.MustParse(v)
+						})`, ptrAccessor)
+		}
 		if pkgAlias == "solution" {
 			if impPath, ok := availableImports[pkgAlias]; ok {
 				neededImports[pkgAlias] = impPath
