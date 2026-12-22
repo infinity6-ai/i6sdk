@@ -5,7 +5,7 @@
     const LANG_KEY = "sdkdocs.lang";
     const API_PAGE = "/sdkdocs/docapis/dummy/sample-fraction.html";
     const API_PAGE_2 = "/sdkdocs/docapis/user/user-auth-me-get.html";
-    const FUNC_PAGE = "/sdkdocs/docfuncs/auth/auth-me.html";
+    const FUNC_PAGE = "/sdkdocs/docservices/auth/me.html";
     const INDEX_PAGE = "/sdkdocs/index.html";
     // Monaco loads from the CDN, so give it time.
     const MONACO_TIMEOUT = 15000;

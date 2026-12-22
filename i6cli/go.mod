@@ -13,6 +13,7 @@ require (
 	github.com/infinity6-ai/i6sdk/apidatasetz v0.0.74
 	github.com/infinity6-ai/i6sdk/apiingestz v0.0.74
 	github.com/infinity6-ai/i6sdk/apipipez v0.0.74
+	github.com/infinity6-ai/i6sdk/apistatecachez v0.0.74
 	github.com/infinity6-ai/i6sdk/apitfz v0.0.74
 	github.com/infinity6-ai/i6sdk/apiuserz v0.0.74
 	github.com/infinity6-ai/i6sdk/forgez v0.0.74
@@ -52,7 +53,6 @@ require (
 	github.com/googleapis/gax-go/v2 v2.27.0 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
 	github.com/infinity6-ai/gox/cryptz v0.0.104 // indirect
-	github.com/infinity6-ai/i6sdk/apistatecachez v0.0.74 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect
 	github.com/ncruces/go-strftime v1.1.0 // indirect
 	github.com/planetscale/vtprotobuf v0.6.1-0.20240319094008-0393e58bdf10 // indirect

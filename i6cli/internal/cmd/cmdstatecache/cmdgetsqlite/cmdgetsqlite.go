@@ -9,12 +9,13 @@ import (
 
 	"github.com/infinity6-ai/gox/commonz/logz"
 	"github.com/infinity6-ai/gox/commonz/validation/checked"
+	"github.com/infinity6-ai/i6sdk/apistatecachez/statecacheapigetsqlite"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/cliconfig"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/storeid"
-	"github.com/infinity6-ai/i6sdk/sdkgo/statecache"
+	"github.com/infinity6-ai/i6sdk/sdkgo/downloader"
 	"github.com/spf13/cobra"
 	_ "modernc.org/sqlite"
 )
@@ -80,16 +81,47 @@ Optionally writes the database file to an output path (--output) or executes a S
 				return exitcode.Wrap(exitcode.Usage, fmt.Errorf("invalid store_id %q: %w", storeIdFlag, err))
 			}
 
-			opts := statecache.GetSqliteOptions{
-				Dataset:        ds,
-				Name:           nameFlag,
-				StoreId:        sid,
-				MinPreloadTime: preloadFlag,
+			dl := cli.Lowlevel().Downloader()
+			if dl == nil {
+				return exitcode.Wrap(exitcode.General, fmt.Errorf("downloader is not configured on client"))
 			}
 
-			cachedPath, err := cli.Statecache().Path(c, opts)
-			if err != nil {
-				return exitcode.Wrap(exitcode.General, fmt.Errorf("statecache download failed: %w", err))
+			cacheName := statecacheapigetsqlite.CacheID(ds, sid, nameFlag) + "-sqlite"
+			preload := preloadFlag
+			if preload <= 0 {
+				preload = 300.0
+			}
+
+			cachedPath, ok := dl.GetFresh(c, cacheName, preload)
+			if !ok {
+				var token string
+				if cli.Tokens() != nil {
+					token, _ = cli.Tokens().GetValidDatasetAccessToken(c, targetDataset)
+				}
+
+				baseUrlStr := ""
+				if cli.DecsuiteUrl() != nil {
+					baseUrlStr = cli.DecsuiteUrl().String()
+				}
+				urlStr := fmt.Sprintf("%s/api/statecache/dataset/%s/statecache/%s/sqlite?store_id=%s",
+					baseUrlStr,
+					ds.String(),
+					nameFlag,
+					sid.String(),
+				)
+
+				var headers map[string]string
+				if token != "" {
+					headers = map[string]string{
+						"Authorization": "Bearer " + token,
+					}
+				}
+
+				var err error
+				cachedPath, err = dl.Update(c, cacheName, urlStr, preload, downloader.BootstrapSqlite, headers)
+				if err != nil {
+					return exitcode.Wrap(exitcode.General, fmt.Errorf("statecache download failed: %w", err))
+				}
 			}
 
 			fileInfo, err := os.Stat(cachedPath)

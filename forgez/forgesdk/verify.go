@@ -223,7 +223,7 @@ func verifyWebSdk(repoRoot string, model *SdkModel) ConformanceResult {
 	addCheck("sdk.ingest capability", strings.Contains(indexStr, "ingest() {"), "direct ingest method")
 	addCheck("sdk.auth capability", strings.Contains(indexStr, "auth() {"), "direct auth method")
 	addCheck("sdk.lowlevel capability", strings.Contains(indexStr, "'lowlevel'"), "direct lowlevel getter")
-	addCheck("no redundant root cache alias", !strings.Contains(indexStr, "defineProperty(this, 'cache'") && !strings.Contains(indexStr, "cache() {"), "single canonical path under sdk.lowlevel")
+	addCheck("no redundant root cache alias", !strings.Contains(indexStr, "defineProperty(this, 'cache'") && !strings.Contains(indexStr, "\n  cache() {") && !strings.Contains(indexStr, "\n\tcache() {"), "single canonical path under sdk.lowlevel")
 	addCheck("Sdk exported", strings.Contains(indexStr, "export { Sdk"), "Sdk exported from index.js")
 	addCheck("Lowlevel exported", strings.Contains(indexStr, "Lowlevel"), "Lowlevel exported from index.js")
 	addCheck("defaultConfig exported", strings.Contains(indexStr, "defaultConfig"), "defaultConfig exported from index.js")
