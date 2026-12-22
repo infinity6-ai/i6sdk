@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/statecachename"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/statecachez/statecachename"
 	"github.com/stretchr/testify/require"
 )
 

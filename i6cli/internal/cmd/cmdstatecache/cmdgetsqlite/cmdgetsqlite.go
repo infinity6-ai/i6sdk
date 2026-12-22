@@ -14,7 +14,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/exitcode"
 	"github.com/infinity6-ai/i6sdk/i6cli/internal/outfmt"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/statecachename"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/statecachez/statecachename"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/storeid"
 	"github.com/infinity6-ai/i6sdk/sdkgo/downloader"
 	"github.com/spf13/cobra"

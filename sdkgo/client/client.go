@@ -17,7 +17,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/apistatecachez/statecacheapiupdate"
 	"github.com/infinity6-ai/i6sdk/apitfz/tfzapimodelpredict"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/statecachename"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/statecachez/statecachename"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/storeid"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/speclabels/speclabeltokentype"
 	"github.com/infinity6-ai/i6sdk/sdkgo/auth"

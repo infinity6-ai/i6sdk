@@ -6,8 +6,8 @@ import (
 	"github.com/infinity6-ai/gox/routez/apiz"
 	"github.com/infinity6-ai/gox/schemaz/schemaz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/lakedsz"
-	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/statecachename"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/storeid"
+	"github.com/infinity6-ai/i6sdk/sdkcorez/statecachez/statecachename"
 )
 
 func (d *Api) ApiSpec() apiz.ApiSpec {
