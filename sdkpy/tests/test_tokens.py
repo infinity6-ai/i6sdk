@@ -1,5 +1,7 @@
 """Unit tests for token storage and token manager."""
 
+import base64
+import json
 import tempfile
 import time
 import unittest
@@ -7,6 +9,25 @@ from pathlib import Path
 
 from i6sdkpy import Sdk, SdkConfig, create_client
 from i6sdkpy.tokens import MemoryTokenStorage, SqliteTokenStorage, UserToken
+from i6sdkpy.tokens.tokens import dataset_token_expires_at_ms, jwt_expires_at_ms
+
+
+def _b64url(data: bytes) -> str:
+    return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
+
+
+def _jwt(claims: dict) -> str:
+    """Unsigned JWT with the given claims (the SDK only reads them)."""
+    header = _b64url(json.dumps({"alg": "EdDSA", "typ": "JWT"}).encode())
+    return f"{header}.{_b64url(json.dumps(claims).encode())}.c2ln"
+
+
+def _dataset_token(exp_s: int) -> str:
+    """Dataset access token laid out like i6userz token/token_dataset.go: byte 0 type 1, bytes 1-4 exp."""
+    raw = bytearray(120)
+    raw[0] = 1
+    raw[1:5] = exp_s.to_bytes(4, "big")
+    return _b64url(bytes(raw))
 
 
 class TestTokens(unittest.TestCase):
@@ -386,6 +407,41 @@ class TestTokens(unittest.TestCase):
         self.assertEqual(res_u["type"], "user_access")
         self.assertEqual(res_u["user_id"], "usr_777")
         self.assertIsNotNone(tokens.get_user_token())
+
+
+class TestTokenExpiryFromToken(unittest.TestCase):
+    """Without expires_at, expiry follows userz: the JWT exp, or the exp inside a dataset token."""
+
+    def setUp(self) -> None:
+        self.tokens = Sdk(SdkConfig()).tokens()
+        now = int(time.time())
+        self.past, self.future = now - 3600, now + 3600
+
+    def test_jwt_expires_at_ms(self) -> None:
+        self.assertEqual(jwt_expires_at_ms(_jwt({"exp": self.future})), self.future * 1000)
+        self.assertEqual(jwt_expires_at_ms(_jwt({"sub": "u"})), 0)
+        self.assertEqual(jwt_expires_at_ms("opaque"), 0)
+
+    def test_dataset_token_expires_at_ms(self) -> None:
+        self.assertEqual(dataset_token_expires_at_ms(_dataset_token(self.future)), self.future * 1000)
+        self.assertEqual(dataset_token_expires_at_ms("opaque"), 0)
+        self.assertEqual(dataset_token_expires_at_ms(_b64url(bytes([1, 0, 0, 0, 1]))), 0)
+
+    def test_user_token_without_expires_at(self) -> None:
+        t = self.tokens
+        self.assertTrue(t.is_access_token_expired({"user_access_token": _jwt({"exp": self.past})}))
+        self.assertFalse(t.is_access_token_expired({"user_access_token": _jwt({"exp": self.future})}))
+        self.assertFalse(t.is_access_token_expired({"user_access_token": _jwt({"sub": "u"})}), "no exp: never")
+
+    def test_expires_at_wins(self) -> None:
+        tok = {"user_access_token": _jwt({"exp": self.future}), "expires_at": self.past * 1000}
+        self.assertTrue(self.tokens.is_access_token_expired(tok))
+
+    def test_dataset_token_without_expires_at(self) -> None:
+        t = self.tokens
+        self.assertTrue(t.is_dataset_token_expired({"access_token": _dataset_token(self.past)}))
+        self.assertFalse(t.is_dataset_token_expired({"access_token": _dataset_token(self.future)}))
+        self.assertFalse(t.is_dataset_token_expired({"access_token": "opaque"}), "unreadable: the server decides")
 
 
 if __name__ == "__main__":

@@ -122,15 +122,17 @@ func (m *Manager) RemoveUserToken(ctx context.Context) error {
 }
 
 // IsAccessTokenExpired checks whether the user access token is expired or expiring within DefaultSkewSeconds.
+// Without expires_at it uses the JWT exp; a JWT without exp never expires (as in userz).
 func (m *Manager) IsAccessTokenExpired(token *UserToken) bool {
 	if token == nil || token.UserAccessToken == "" {
 		return true
 	}
-	if token.ExpiresAt == 0 {
-		return false
+	expiresAt := userTokenExpiresAtMs(token)
+	if expiresAt == 0 {
+		return false // no expiration known: a JWT without exp never expires, and the server decides
 	}
 	nowMs := time.Now().UnixMilli()
-	return nowMs >= (token.ExpiresAt - int64(DefaultSkewSeconds*1000))
+	return nowMs >= (expiresAt - int64(DefaultSkewSeconds*1000))
 }
 
 // IsRefreshTokenExpired checks whether the user refresh token is missing or expired.

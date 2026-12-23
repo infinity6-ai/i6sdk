@@ -75,6 +75,75 @@ const DATASET_TOKENS_KEY = "i6_dataset_access_tokens";
  */
 const ALL_GRANTS = 15;
 
+// Expiry follows userz (i6userz authz): a user JWT is expired only when it carries an exp in the
+// past, so a JWT without exp never expires; a dataset access token always carries its exp inside
+// the token. When a stored token has no expires_at, these read it from the token itself.
+
+/** Token type in the low nibble of a dataset access token's byte 0. */
+const DATASET_ACCESS_TOKEN_TYPE = 1;
+/** Smallest dataset access token (version, exp, grants, solutions, dataset, key, labels, signature). */
+const DATASET_ACCESS_TOKEN_MIN_LEN = 106;
+
+/**
+ * Decodes base64url text into bytes.
+ * @param {string} data - Base64url text, with or without padding.
+ * @returns {Uint8Array} The decoded bytes.
+ */
+function b64urlDecode(data) {
+  const b64 = data.replace(/=+$/, "").replace(/-/g, "+").replace(/_/g, "/");
+  return Uint8Array.from(atob(b64 + "=".repeat((4 - (b64.length % 4)) % 4)), (c) => c.charCodeAt(0));
+}
+
+/**
+ * Returns the exp claim of a JWT in epoch milliseconds.
+ * @param {string} token - The token text.
+ * @returns {number} The exp in epoch milliseconds, or 0 when it is not a JWT or has no exp.
+ */
+function jwtExpiresAtMs(token) {
+  const parts = typeof token === "string" ? token.split(".") : [];
+  if (parts.length !== 3) {
+    return 0;
+  }
+  try {
+    const claims = JSON.parse(new TextDecoder().decode(b64urlDecode(parts[1])));
+    const exp = Number(claims?.exp);
+    if (!Number.isFinite(exp) || exp <= 0) {
+      return 0;
+    }
+    return exp < 10_000_000_000 ? exp * 1000 : exp;
+  } catch (_) {
+    return 0;
+  }
+}
+
+/**
+ * Returns the expiration of a dataset access token in epoch milliseconds, read from the token:
+ * base64url bytes, byte 0 type 1, bytes 1-4 big-endian uint32 unix seconds (i6userz
+ * token/token_dataset.go). A dataset token in JWT form falls back to its exp claim.
+ * @param {string} token - The dataset access token text.
+ * @returns {number} The exp in epoch milliseconds, or 0 when it cannot be read.
+ */
+function datasetTokenExpiresAtMs(token) {
+  const jwtExp = jwtExpiresAtMs(token);
+  if (jwtExp > 0) {
+    return jwtExp;
+  }
+  if (typeof token !== "string") {
+    return 0;
+  }
+  let raw;
+  try {
+    raw = b64urlDecode(token);
+  } catch (_) {
+    return 0;
+  }
+  if (raw.length < DATASET_ACCESS_TOKEN_MIN_LEN || (raw[0] & 0x0f) !== DATASET_ACCESS_TOKEN_TYPE) {
+    return 0;
+  }
+  const exp = new DataView(raw.buffer, raw.byteOffset, raw.byteLength).getUint32(1, false);
+  return exp * 1000;
+}
+
 /**
  * Client for managing authentication tokens, local storage persistence, token exchanges,
  * automatic user session renewal, and dataset access token derivation.
@@ -145,13 +214,18 @@ class Tokens {
    *
    * @param {UserToken|null} [token] - The token object to inspect. If omitted, inspects stored token.
    * @param {number} [skewSeconds=30] - Safety margin in seconds before actual expiration timestamp.
+   * Without expires_at it uses the JWT exp; a JWT without exp never expires (as in userz).
    * @returns {boolean} True if the access token is missing, expired, or expiring within skewSeconds.
    */
   isAccessTokenExpired(token = this.getUserToken(), skewSeconds = 30) {
-    if (!token || !token.user_access_token || typeof token.expires_at !== "number") {
+    if (!token || !token.user_access_token) {
       return true;
     }
-    return Date.now() >= (token.expires_at - skewSeconds * 1000);
+    const expiresAt = token.expires_at > 0 ? token.expires_at : jwtExpiresAtMs(token.user_access_token);
+    if (!expiresAt) {
+      return false; // no expiration known: the server decides
+    }
+    return Date.now() >= (expiresAt - skewSeconds * 1000);
   }
 
   /**
@@ -464,13 +538,18 @@ class Tokens {
    *
    * @param {DatasetToken|null} [token] - The dataset token object to inspect.
    * @param {number} [skewSeconds=30] - Safety margin in seconds before expiration.
+   * Without expires_at it reads the exp inside the token (as userz does).
    * @returns {boolean} True if the token is missing, expired, or expiring within skewSeconds.
    */
   isDatasetTokenExpired(token, skewSeconds = 30) {
-    if (!token || !token.access_token || typeof token.expires_at !== "number") {
+    if (!token || !token.access_token) {
       return true;
     }
-    return Date.now() >= (token.expires_at - skewSeconds * 1000);
+    const expiresAt = token.expires_at > 0 ? token.expires_at : datasetTokenExpiresAtMs(token.access_token);
+    if (!expiresAt) {
+      return false; // no expiration known: the server decides
+    }
+    return Date.now() >= (expiresAt - skewSeconds * 1000);
   }
 
   /**
@@ -552,4 +631,4 @@ class Tokens {
   }
 }
 
-export { Tokens };
+export { Tokens, jwtExpiresAtMs, datasetTokenExpiresAtMs };

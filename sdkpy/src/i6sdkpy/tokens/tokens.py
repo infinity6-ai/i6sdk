@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import base64
+import binascii
 import json
 import threading
 import time
@@ -13,6 +15,56 @@ if TYPE_CHECKING:
     from ..services import Sdk
 
 from .storage import MemoryTokenStorage, TokenStorage
+
+
+# Expiry follows userz (i6userz authz): a user JWT is expired only when it carries an exp in the
+# past, so a JWT without exp never expires; a dataset access token always carries its exp inside
+# the token. When a stored token has no expires_at, these read it from the token itself.
+
+_DATASET_ACCESS_TOKEN_TYPE = 1
+# Smallest dataset access token (version, exp, grants, solutions, dataset, key, labels, signature).
+_DATASET_ACCESS_TOKEN_MIN_LEN = 106
+
+
+def _b64url_decode(data: str) -> bytes:
+    data = data.rstrip("=")
+    return base64.urlsafe_b64decode(data + "=" * (-len(data) % 4))
+
+
+def jwt_expires_at_ms(token: str) -> int:
+    """Returns the exp claim of a JWT in epoch milliseconds, or 0 when it is not a JWT or has no exp."""
+    parts = token.split(".") if isinstance(token, str) else []
+    if len(parts) != 3:
+        return 0
+    try:
+        claims = json.loads(_b64url_decode(parts[1]))
+        exp = int(claims.get("exp", 0)) if isinstance(claims, dict) else 0
+    except (ValueError, TypeError, binascii.Error):
+        return 0
+    if exp <= 0:
+        return 0
+    return exp * 1000 if exp < 10_000_000_000 else exp
+
+
+def dataset_token_expires_at_ms(token: str) -> int:
+    """Returns the expiration of a dataset access token in epoch milliseconds, read from the token.
+
+    Layout (i6userz token/token_dataset.go): base64url bytes, byte 0 type 1, bytes 1-4 big-endian
+    uint32 unix seconds. A dataset token in JWT form falls back to its exp claim. Returns 0 when the
+    expiration cannot be read.
+    """
+    exp_ms = jwt_expires_at_ms(token)
+    if exp_ms > 0:
+        return exp_ms
+    if not isinstance(token, str):
+        return 0
+    try:
+        raw = _b64url_decode(token)
+    except (ValueError, binascii.Error):
+        return 0
+    if len(raw) < _DATASET_ACCESS_TOKEN_MIN_LEN or raw[0] & 0x0F != _DATASET_ACCESS_TOKEN_TYPE:
+        return 0
+    return int.from_bytes(raw[1:5], "big") * 1000
 
 
 class UserToken(TypedDict, total=False):
@@ -127,13 +179,16 @@ class Tokens:
     def is_access_token_expired(
         self, token: Optional[UserToken] = None, skew_seconds: float = 30.0
     ) -> bool:
-        """Checks whether the user access token is missing, expired, or expiring within skew_seconds."""
+        """Checks whether the user access token is missing, expired, or expiring within skew_seconds.
+
+        Without expires_at it uses the JWT exp; a JWT without exp never expires (as in userz).
+        """
         ut = token if token is not None else self.get_user_token()
         if not ut or not ut.get("user_access_token"):
             return True
-        expires_at = ut.get("expires_at", 0)
-        if expires_at == 0:
-            return False
+        expires_at = ut.get("expires_at") or jwt_expires_at_ms(ut["user_access_token"])
+        if not expires_at:
+            return False  # no expiration known: the server decides
         now_ms = int(time.time() * 1000)
         return now_ms >= (expires_at - int(skew_seconds * 1000))
 
@@ -230,10 +285,15 @@ class Tokens:
         self._storage.remove_item(_dataset_token_key(dataset))
 
     def is_dataset_token_expired(self, token: Optional[DatasetToken], skew_seconds: float = 30.0) -> bool:
-        """Checks whether the given dataset access token is expired or will expire within the given skew window."""
+        """Checks whether the given dataset access token is expired or will expire within the given skew window.
+
+        Without expires_at it reads the exp inside the token (as userz does).
+        """
         if not token or not token.get("access_token"):
             return True
-        expires_at = token.get("expires_at", 0)
+        expires_at = token.get("expires_at") or dataset_token_expires_at_ms(token["access_token"])
+        if not expires_at:
+            return False  # no expiration known: the server decides
         now_ms = int(time.time() * 1000)
         return now_ms >= (expires_at - int(skew_seconds * 1000))
 

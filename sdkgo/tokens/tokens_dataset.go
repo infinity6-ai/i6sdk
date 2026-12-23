@@ -136,15 +136,17 @@ func (m *Manager) GetDatasetRefreshTokensMap(ctx context.Context) (map[string]st
 }
 
 // IsDatasetTokenExpired checks whether a dataset token is expired or expiring within DefaultSkewSeconds.
+// Without expires_at it reads the exp inside the token (as userz does).
 func (m *Manager) IsDatasetTokenExpired(token *DatasetToken) bool {
 	if token == nil || token.AccessToken == "" {
 		return true
 	}
-	if token.ExpiresAt == 0 {
-		return false
+	expiresAt := datasetTokenExpiresAtMs(token)
+	if expiresAt == 0 {
+		return false // no expiration known: a JWT without exp never expires, and the server decides
 	}
 	nowMs := time.Now().UnixMilli()
-	return nowMs >= (token.ExpiresAt - int64(DefaultSkewSeconds*1000))
+	return nowMs >= (expiresAt - int64(DefaultSkewSeconds*1000))
 }
 
 // RefreshDatasetAccessToken derives a new dataset access token using a machine robot Ed25519 private key.

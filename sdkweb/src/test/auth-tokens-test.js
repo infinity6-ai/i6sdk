@@ -123,6 +123,32 @@
             assert.true(tokens.isRefreshTokenExpired(expiredToken), "past refresh token is expired")
         })
 
+        // Without expires_at, expiry follows userz: the JWT exp, or the exp inside a dataset token.
+        QUnit.test("expiration checks without expires_at read the token itself", async function (assert) {
+            const sdk = new Sdk({ servUrls: { userz: 'http://userz.test' } })
+            const tokens = sdk.tokens()
+            const b64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
+            const jwt = (claims) => [{ alg: "EdDSA", typ: "JWT" }, claims].map((o) => b64url(new TextEncoder().encode(JSON.stringify(o)))).join(".") + ".c2ln"
+            // Laid out like i6userz token/token_dataset.go: byte 0 type 1, bytes 1-4 exp (big-endian unix seconds).
+            const datasetToken = (expS) => {
+                const raw = new Uint8Array(120)
+                raw[0] = 1
+                new DataView(raw.buffer).setUint32(1, expS, false)
+                return b64url(raw)
+            }
+            const now = Math.floor(Date.now() / 1000)
+            const past = now - 3600, future = now + 3600
+
+            assert.true(tokens.isAccessTokenExpired({ user_access_token: jwt({ exp: past }) }), "user JWT with past exp is expired")
+            assert.false(tokens.isAccessTokenExpired({ user_access_token: jwt({ exp: future }) }), "user JWT with future exp is not expired")
+            assert.false(tokens.isAccessTokenExpired({ user_access_token: jwt({ sub: "u" }) }), "user JWT without exp never expires")
+            assert.true(tokens.isAccessTokenExpired({ user_access_token: jwt({ exp: future }), expires_at: (past) * 1000 }), "expires_at wins over the token")
+
+            assert.true(tokens.isDatasetTokenExpired({ access_token: datasetToken(past) }), "dataset token with past exp is expired")
+            assert.false(tokens.isDatasetTokenExpired({ access_token: datasetToken(future) }), "dataset token with future exp is not expired")
+            assert.false(tokens.isDatasetTokenExpired({ access_token: "opaque" }), "unreadable dataset token: the server decides")
+        })
+
         QUnit.test("getValidAccessToken returns existing token when fresh, refreshes when expired", async function (assert) {
             const sdk = new Sdk({ servUrls: { userz: 'http://userz.test' } })
             const tokens = sdk.tokens()
