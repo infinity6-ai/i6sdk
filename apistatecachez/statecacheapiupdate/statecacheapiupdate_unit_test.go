@@ -23,7 +23,7 @@ func TestUnitStatecacheUpdateApi(t *testing.T) {
 			},
 			Payload: &statecacheapiupdate.ReqPayload{
 				Puts: []statecacheapiupdate.Row{
-					{ID: "row-1", Data: map[string]any{"key": "val"}},
+					{ID: "row-1", Data: new(`{"key":"val"}`)},
 				},
 				Deletes: []string{"row-2"},
 			},

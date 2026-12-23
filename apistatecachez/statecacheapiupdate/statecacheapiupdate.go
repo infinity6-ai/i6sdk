@@ -24,8 +24,8 @@ type Row struct {
 	ID string `json:"id"`
 	// Unix epoch in milliseconds when row expires (nil = never expires).
 	Expires *int64 `json:"expires,omitempty"`
-	// Any JSON-serializable payload.
-	Data any `json:"data"`
+	// String payload.
+	Data *string `json:"data,omitempty"`
 }
 
 type ReqParams struct {

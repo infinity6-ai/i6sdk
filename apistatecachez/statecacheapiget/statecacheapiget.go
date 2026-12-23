@@ -26,8 +26,8 @@ type Row struct {
 	Expires *int64 `json:"expires,omitempty"`
 	// Unix epoch in milliseconds when row was updated.
 	UpdatedAt int64 `json:"updated_at"`
-	// Any JSON-serializable payload.
-	Data any `json:"data"`
+	// String payload.
+	Data *string `json:"data,omitempty"`
 }
 
 type ReqParams struct {

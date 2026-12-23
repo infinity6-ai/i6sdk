@@ -32,7 +32,7 @@ func TestUnitStatecacheGetApi(t *testing.T) {
 			Payload: &statecacheapiget.RespPayload{
 				Etag: "etag-456",
 				Rows: []statecacheapiget.Row{
-					{ID: "row-1", Data: "val"},
+					{ID: "row-1", Data: new("val")},
 				},
 			},
 		},

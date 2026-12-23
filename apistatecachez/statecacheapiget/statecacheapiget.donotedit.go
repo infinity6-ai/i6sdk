@@ -199,7 +199,7 @@ func (d *Api) ApiDataRefs() *apiz.DataRefs {
 												Field: func() any { return &element.UpdatedAt },
 											},
 											"data": {
-												Desc:  &schemaz.Desc{Summary: "Any JSON-serializable payload."},
+												Desc:  &schemaz.Desc{Summary: "String payload."},
 												Field: func() any { return &element.Data },
 											},
 										}
