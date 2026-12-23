@@ -38,9 +38,9 @@ func TestUnitRelevanceFashionDashDisplayMetricsStatus(t *testing.T) {
 							Revenue:             7500.00,
 							UniqueSessions:      4200,
 							LastDisplayActivity: "2026-11-20T15:04:05Z",
-							Ctr:                 0.1412,
-							ConversionRate:      0.1250,
-							Uplift:              0.185,
+							Ctr:                 ptr(0.1412),
+							ConversionRate:      ptr(0.1250),
+							Uplift:              ptr(0.185),
 							UpliftColor:         "green",
 						},
 					},
@@ -78,3 +78,15 @@ func TestUnitRelevanceFashionDashDisplayMetricsStatus(t *testing.T) {
 		require.Equal(t, 7500.00, fnCopy.Resp.Output.Results.Rows[0].Revenue)
 	})
 }
+
+func TestUnitRelevanceFashionDashDisplayMetricsStatusNullRates(t *testing.T) {
+	row := jsonz.MustCopy(map[string]any{"src_display_id": "d1", "ctr": nil, "conversion_rate": nil, "uplift": nil}, &relevancefashiondashdisplaymetricsstatus.Row{})
+	require.Nil(t, row.Ctr)
+	require.Nil(t, row.ConversionRate)
+	require.Nil(t, row.Uplift)
+	out := *jsonz.MustCopy(row, &map[string]any{})
+	require.Contains(t, out, "uplift")
+	require.Nil(t, out["uplift"])
+}
+
+func ptr(v float64) *float64 { return &v }
