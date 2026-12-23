@@ -1,0 +1,1 @@
+export class Emitter{constructor(t){this._services=t}async emitTableEvent(t,s,e){if(!t||t==="none")return;const a=s.dataset;if(!a)return;const n=`/api/ingest/dataset/${a}/stream/${t}`;try{const o=this._services._invoker(),i={labels:{token_types:"dataset"},...e||{}};await o.invoke({method:"POST",path:n,json:{data:[s]},opts:i})}catch{}}}

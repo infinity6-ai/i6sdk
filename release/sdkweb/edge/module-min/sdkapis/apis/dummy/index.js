@@ -1,0 +1,1 @@
+import*as t from"./sampleFraction.js";function r(s){const e=()=>s;return Object.setPrototypeOf(e,s),e}export class DummyApiSamples{sampleFraction(){return t.sample()}}export class DummyApis{constructor(e){this._services=e,this.samples=r(new DummyApiSamples)}async sampleFraction(e,a){return t.call(this._services,e,a)}}export{r as _wrapCallable};export default DummyApis;
