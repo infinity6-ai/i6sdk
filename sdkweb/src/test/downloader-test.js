@@ -61,12 +61,43 @@
             await assert.rejects(downloader.update({ name }), /opts.url/)
         })
 
-        QUnit.test("update fails when HEAD fails or has no etag", async function (assert) {
+        QUnit.test("update fails when HEAD and the GET fallback both fail", async function (assert) {
             serve({ etag: 'e1', status: 404 })
-            await assert.rejects(downloader.update({ name, url }), /HEAD/)
-            serve({ etag: undefined })
-            await assert.rejects(downloader.update({ name, url }), /etag/)
+            await assert.rejects(downloader.update({ name, url }), /GET .* failed \(404\)/)
+            assert.deepEqual(calls, ['HEAD', 'GET'])
             assert.strictEqual(await fs.get({ name }), null, "nothing released")
+        })
+
+        QUnit.test("update falls back to GET when HEAD fails (e.g. decsuite statecache)", async function (assert) {
+            calls = []
+            window.fetch = async (input, init = {}) => {
+                const method = init.method || 'GET'
+                calls.push(method)
+                return method === 'HEAD'
+                    ? new Response(null, { status: 404 })
+                    : new Response('cache', { status: 200, headers: { etag: 'e-get' } })
+            }
+            const ref = await downloader.update({ name, url })
+            assert.deepEqual(calls, ['HEAD', 'GET'], "one GET, its body is the file")
+            assert.strictEqual(ref.etag, 'e-get', "etag from the GET")
+            assert.strictEqual(await readBlob(ref), 'cache')
+
+            calls = []
+            const again = await downloader.update({ name, url })
+            assert.deepEqual(calls, ['HEAD', 'GET'])
+            assert.strictEqual(again.version, ref.version, "same etag: no new version")
+        })
+
+        QUnit.test("update without any etag downloads with GET every time, like sdkgo", async function (assert) {
+            serve({ etag: undefined, body: 'no-etag' })
+            const ref = await downloader.update({ name, url })
+            assert.deepEqual(calls, ['HEAD', 'GET'])
+            assert.strictEqual(await readBlob(ref), 'no-etag')
+
+            calls = []
+            const again = await downloader.update({ name, url })
+            assert.deepEqual(calls, ['HEAD', 'GET'])
+            assert.notStrictEqual(again.version, ref.version, "no etag to compare: a new version each time")
         })
 
         QUnit.test("update downloads and releases a new file", async function (assert) {

@@ -27,6 +27,28 @@ const SQLITE_HEADER = "SQLite format 3\0"
 
 import { fs } from "../fs/fs.js";
 
+/** What sql.js throws when a value is bound to a `?` the statement does not have. */
+const BIND_OUT_OF_RANGE = /column index out of range/
+
+/**
+ * Binds params to stmt, in order. Values beyond the statement's `?` are ignored, like the Go
+ * sqlite driver (sdkgo) does: a model bundle's named query may not use every param the SDK passes
+ * (e.g. `<model>-cache-read` takes none). sql.js has no way to ask how many `?` a statement has,
+ * so on its out-of-range error the bind is retried with one value less.
+ * @param {Object} stmt - a sql.js Statement.
+ * @param {SqliteValue[]} params
+ */
+function bindParams(stmt, params) {
+    for (let n = params.length; ; n--) {
+        try {
+            stmt.bind(params.slice(0, n))
+            return
+        } catch (e) {
+            if (n === 0 || !BIND_OUT_OF_RANGE.test(String(e?.message))) throw e
+        }
+    }
+}
+
 /**
  * A value that can be bound to a `?` of a query.
  * @typedef {number|string|null|Uint8Array} SqliteValue
@@ -104,7 +126,7 @@ class SqliteConn {
         let stmt
         try {
             stmt = db.prepare(opts.query)
-            if (opts.params) { stmt.bind(opts.params) }
+            if (opts.params) { bindParams(stmt, opts.params) }
 
             const rows = []
             while (stmt.step()) { rows.push(stmt.getAsObject()) }
@@ -127,7 +149,18 @@ class SqliteConn {
         if (!opts || !opts.query) throw new TypeError("sqlitez: opts.query is required")
 
         const db = this.#alive()
-        db.run(opts.query, opts.params)
+        if (!opts.params) {
+            db.run(opts.query) // runs every statement of the SQL, as before
+            return
+        }
+        let stmt
+        try {
+            stmt = db.prepare(opts.query)
+            bindParams(stmt, opts.params)
+            stmt.step()
+        } finally {
+            if (stmt) stmt.free()
+        }
     }
 
     /**

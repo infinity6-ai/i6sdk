@@ -134,9 +134,10 @@
             await assertRejects(assert, conn.query({ query: 'SELECT * FROM missing_table' }), /no such table/)
         })
 
-        QUnit.test("query with too many params is a query error", async function (assert) {
+        QUnit.test("query ignores params beyond the query's ?, like sdkgo", async function (assert) {
             conn = await sqlitez.open({ path: await writeSqlite([]) })
-            await assertRejects(assert, conn.query({ query: 'SELECT ?', params: [1, 2] }))
+            assert.deepEqual(await conn.query({ query: 'SELECT ? AS a', params: [1, 2] }), [{ a: 1 }])
+            assert.deepEqual(await conn.query({ query: 'SELECT 7 AS a', params: [1] }), [{ a: 7 }])
         })
 
         QUnit.test("connection is usable after a failed query", async function (assert) {
@@ -157,6 +158,12 @@
             conn = await sqlitez.open({ path: await writeSqlite(['CREATE TABLE t (id INTEGER)']) })
             await conn.update({ query: 'INSERT INTO t VALUES (1), (2)' })
             assert.deepEqual(await conn.query({ query: 'SELECT count(*) AS n FROM t' }), [{ n: 2 }])
+        })
+
+        QUnit.test("update ignores params beyond the statement's ?", async function (assert) {
+            conn = await sqlitez.open({ path: await writeSqlite(['CREATE TABLE t (id INTEGER)']) })
+            await conn.update({ query: 'INSERT INTO t VALUES (?)', params: [5, 6] })
+            assert.deepEqual(await conn.query({ query: 'SELECT id FROM t' }), [{ id: 5 }])
         })
 
         QUnit.test("update binds params in order", async function (assert) {
@@ -265,9 +272,9 @@
             await assertRejects(assert, conn.namedJsonQuery({ name: 'bad_json', params: [null] }), /JSON/)
         })
 
-        QUnit.test("namedJsonQuery with a stored query without ? for a given param is a query error", async function (assert) {
-            conn = await sqlitez.open({ path: await writeSqlite(namedQueries(['no_bind', "SELECT '1' AS ret"])) })
-            await assertRejects(assert, conn.namedJsonQuery({ name: 'no_bind', params: [1] }), /out of range/)
+        QUnit.test("namedJsonQuery with a stored query without ? ignores the params (e.g. <model>-cache-read)", async function (assert) {
+            conn = await sqlitez.open({ path: await writeSqlite(namedQueries(['no_bind', "SELECT json_array(json_object('name', 'c')) AS ret"])) })
+            assert.deepEqual(await conn.namedJsonQuery({ name: 'no_bind', params: [{ skus: [] }] }), [{ name: 'c' }])
         })
 
         // ---- namedStringQuery
