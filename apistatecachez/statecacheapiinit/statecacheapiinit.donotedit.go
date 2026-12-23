@@ -115,6 +115,10 @@ func (d *Api) ApiDataRefs() *apiz.DataRefs {
 						Desc:  &schemaz.Desc{Summary: "Maximum rows capacity."},
 						Field: func() any { return &d.Req.Payload.MaxRows },
 					},
+					"max_row_size": {
+						Desc:  &schemaz.Desc{Summary: "Maximum row size in bytes (calculated from JSON of the row object)."},
+						Field: func() any { return &d.Req.Payload.MaxRowSize },
+					},
 				}
 			},
 		},

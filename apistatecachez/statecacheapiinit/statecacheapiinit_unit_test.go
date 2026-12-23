@@ -22,7 +22,8 @@ func TestUnitStatecacheInitApi(t *testing.T) {
 				StoreId: storeid.MustParse("store-1"),
 			},
 			Payload: &statecacheapiinit.ReqPayload{
-				MaxRows: 100,
+				MaxRows:    100,
+				MaxRowSize: 1024,
 			},
 		},
 		Resp: &statecacheapiinit.Resp{
@@ -36,6 +37,7 @@ func TestUnitStatecacheInitApi(t *testing.T) {
 	require.Equal(t, api.Req.Params.Dataset, apiCopy.Req.Params.Dataset)
 	require.Equal(t, api.Req.Query.StoreId, apiCopy.Req.Query.StoreId)
 	require.Equal(t, api.Req.Payload.MaxRows, apiCopy.Req.Payload.MaxRows)
+	require.Equal(t, api.Req.Payload.MaxRowSize, apiCopy.Req.Payload.MaxRowSize)
 	require.Equal(t, api.Resp.Payload.Success, apiCopy.Resp.Payload.Success)
 
 	spec := api.ApiSpec()
