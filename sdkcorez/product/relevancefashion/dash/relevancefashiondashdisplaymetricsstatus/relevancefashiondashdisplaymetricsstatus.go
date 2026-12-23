@@ -34,11 +34,11 @@ type Row struct {
 	// ISO-8601 timestamp of last display activity.
 	LastDisplayActivity string `json:"last_display_activity"`
 	// Click-through rate.
-	Ctr float64 `json:"ctr"`
+	Ctr *float64 `json:"ctr"`
 	// Conversion rate.
-	ConversionRate float64 `json:"conversion_rate"`
+	ConversionRate *float64 `json:"conversion_rate"`
 	// Performance uplift value.
-	Uplift float64 `json:"uplift"`
+	Uplift *float64 `json:"uplift"`
 	// Status indicator color for uplift.
 	UpliftColor string `json:"uplift_color"`
 }

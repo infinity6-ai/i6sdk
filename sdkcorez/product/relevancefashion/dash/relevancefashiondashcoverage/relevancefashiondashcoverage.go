@@ -16,21 +16,21 @@ type Params struct {
 
 type Row struct {
 	// Catalog recommendation coverage percentage.
-	RecomendationCoverage float64 `json:"recomendation_coverage"`
+	RecomendationCoverage *float64 `json:"recomendation_coverage"`
 	// Recommended items count.
 	RecommendedItems float64 `json:"recommended_items"`
 	// Recommendable items count.
 	RecommendableItems float64 `json:"recommendable_items"`
 	// Long-tail coverage percentage.
-	LongTailCoverage float64 `json:"long_tail_coverage"`
+	LongTailCoverage *float64 `json:"long_tail_coverage"`
 	// Top 1 coverage percentage.
-	Top1Coverage float64 `json:"top_1_coverage"`
+	Top1Coverage *float64 `json:"top_1_coverage"`
 	// Top 1 to 5 coverage percentage.
-	Top1To5Coverage float64 `json:"top_1_to_5_coverage"`
+	Top1To5Coverage *float64 `json:"top_1_to_5_coverage"`
 	// Top 5 to 10 coverage percentage.
-	Top5To10Coverage float64 `json:"top_5_to_10_coverage"`
+	Top5To10Coverage *float64 `json:"top_5_to_10_coverage"`
 	// Bottom 90 coverage percentage.
-	Bottom90Coverage float64 `json:"bottom_90_coverage"`
+	Bottom90Coverage *float64 `json:"bottom_90_coverage"`
 }
 
 type Result struct {

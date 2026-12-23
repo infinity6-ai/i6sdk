@@ -29,14 +29,14 @@ func TestUnitRelevanceFashionDashCoverage(t *testing.T) {
 				Results: relevancefashiondashcoverage.Result{
 					Rows: []*relevancefashiondashcoverage.Row{
 						{
-							RecomendationCoverage: 84.5,
+							RecomendationCoverage: ptr(84.5),
 							RecommendedItems:      1200,
 							RecommendableItems:    1420,
-							LongTailCoverage:      65.2,
-							Top1Coverage:          98.0,
-							Top1To5Coverage:       92.5,
-							Top5To10Coverage:      87.1,
-							Bottom90Coverage:      55.4,
+							LongTailCoverage:      ptr(65.2),
+							Top1Coverage:          ptr(98.0),
+							Top1To5Coverage:       ptr(92.5),
+							Top5To10Coverage:      ptr(87.1),
+							Bottom90Coverage:      ptr(55.4),
 						},
 					},
 				},
@@ -69,6 +69,17 @@ func TestUnitRelevanceFashionDashCoverage(t *testing.T) {
 		require.Equal(t, fn.Req.Input.Dataset, fnCopy.Req.Input.Dataset)
 		require.Equal(t, fn.Req.Partitions.StoreId, fnCopy.Req.Partitions.StoreId)
 		require.Len(t, fnCopy.Resp.Output.Results.Rows, 1)
-		require.Equal(t, 84.5, fnCopy.Resp.Output.Results.Rows[0].RecomendationCoverage)
+		require.Equal(t, ptr(84.5), fnCopy.Resp.Output.Results.Rows[0].RecomendationCoverage)
+	})
+
+	t.Run("JSON null coverage stays null", func(t *testing.T) {
+		row := jsonz.MustCopy(map[string]any{"recommended_items": 0, "top_1_coverage": nil}, &relevancefashiondashcoverage.Row{})
+		require.Nil(t, row.Top1Coverage)
+		require.Nil(t, row.Top1To5Coverage)
+		out := *jsonz.MustCopy(row, &map[string]any{})
+		require.Contains(t, out, "top_1_coverage")
+		require.Nil(t, out["top_1_coverage"])
 	})
 }
+
+func ptr(v float64) *float64 { return &v }
