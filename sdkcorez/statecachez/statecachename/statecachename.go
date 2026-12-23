@@ -21,8 +21,9 @@ type StateCacheName = Name
 
 // Builtin defines the metadata and default configuration for a pre-registered cache.
 type Builtin struct {
-	Name    Name `json:"name"`
-	MaxRows int  `json:"max_rows"`
+	Name       Name `json:"name"`
+	MaxRows    int  `json:"max_rows"`
+	MaxRowSize int  `json:"max_row_size,omitempty"`
 }
 
 var (

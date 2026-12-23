@@ -23,6 +23,8 @@ type StateCacheInfo struct {
 	ID string `json:"id"`
 	// The persisted max capacity.
 	MaxRows int `json:"max_rows"`
+	// The persisted max row size in bytes.
+	MaxRowSize int `json:"max_row_size,omitempty"`
 	// Unix epoch in milliseconds when the state cache was last updated.
 	UpdatedAt int64 `json:"updated_at,omitempty"`
 }
