@@ -40,11 +40,11 @@ class Downloader {
      * If minPreloadTime is omitted, always performs an update check and waits for it (legacy behavior).
      * @param {Object} opts
      * @param {string} opts.name - required, name to store the file under (see fs.js)
-     * @param {string} opts.url - required, URL of the file; answers HEAD with an etag, or else GET (the etag then comes from the GET)
+     * @param {string} opts.url - required, URL of the file; must answer HEAD with an etag
      * @param {number} [opts.minPreloadTime] - optional, seconds before triggering a background update check
      * @returns {Promise<FileRef>} the FileRef of the up-to-date file (basically to get the version)
      * @throws {TypeError} If name or url is missing.
-     * @throws {Error} If the GET request fails (a failed HEAD falls back to GET).
+     * @throws {Error} If the HEAD or GET request fails, or the HEAD response has no etag.
      *   When the server answered, the error has `status` (the HTTP status code).
     */
     async update(opts) {
@@ -112,31 +112,17 @@ class Downloader {
      * @private
      */
     async _fetchAndUpdate(opts) {
-        // HEAD (gcs) to get the current etag without downloading. Some servers do not answer HEAD
-        // (decsuite's statecache sqlite answers 404 to HEAD and 200 to GET): then fall back to a
-        // plain GET and take the etag from its response, like sdkgo and sdkpy, which only GET.
-        // No If-None-Match on that GET: it is not a CORS-safelisted header, so it would add a
-        // preflight to every cross-origin download.
-        let etag = null
-        let response = null
+        // HEAD (gcs) to get the current etag
         const head = await fetch(opts.url, { method: 'HEAD', headers: opts.headers })
-        if (head.ok && head.headers.get('etag')) {
-            etag = head.headers.get('etag')
-        } else {
-            debug(`${opts.name}: HEAD ${opts.url} gave ${head.status}${head.ok ? ' without etag' : ''}, falling back to GET`)
-            response = await fetch(opts.url, { headers: opts.headers })
-            if (!response.ok) throw httpError(`downloader: GET ${opts.url} failed (${response.status})`, response.status)
-            // Without an etag (decsuite's statecache sends an empty one) the file cannot be
-            // revalidated: it gets a one-off etag that never matches, so every check downloads it
-            // again, like sdkgo does with an empty etag.
-            etag = response.headers.get('etag') || `no-etag-${crypto.randomUUID()}`
-        }
+        if (!head.ok) throw httpError(`downloader: HEAD ${opts.url} failed (${head.status})`, head.status)
+            
+        const etag = head.headers.get('etag')
+        if (!etag) throw new Error('downloader: no etag in HEAD response')
 
         // Same etag as the released version, nothing to download
         const current = await fs.get({ name: opts.name })
         if (current && current.etag === etag) {
             debug(`${opts.name}: remote etag matches released version (${etag}), touching checkedat.txt`)
-            if (response) await response.body?.cancel()
             const checkedAt = await fs.touch({ name: opts.name })
             return { ...current, checkedAt }
         }
@@ -148,10 +134,8 @@ class Downloader {
 
         let success = false
         try {
-            if (!response) {
-                response = await fetch(opts.url, { headers: opts.headers })
-                if (!response.ok) throw httpError(`downloader: GET ${opts.url} failed (${response.status})`, response.status)
-            }
+            const response = await fetch(opts.url, { headers: opts.headers })
+            if (!response.ok) throw httpError(`downloader: GET ${opts.url} failed (${response.status})`, response.status)
 
             // Stream the body straight into the opfs file, never held in memory
             let dir = await navigator.storage.getDirectory()
