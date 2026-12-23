@@ -4,10 +4,10 @@ go 1.26.1
 
 require (
 	github.com/infinity6-ai/execllel v0.0.26
-	github.com/infinity6-ai/gox/brwjsz v0.0.104
-	github.com/infinity6-ai/gox/commonz v0.0.104
-	github.com/infinity6-ai/gox/godev v0.0.104
-	github.com/infinity6-ai/gox/httpz v0.0.104
+	github.com/infinity6-ai/gox/brwjsz v0.0.105
+	github.com/infinity6-ai/gox/commonz v0.0.105
+	github.com/infinity6-ai/gox/godev v0.0.105
+	github.com/infinity6-ai/gox/httpz v0.0.105
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.1.0
 	github.com/stretchr/testify v1.12.1
@@ -21,7 +21,7 @@ require (
 	github.com/go-logr/stdr v1.2.2 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
-	github.com/infinity6-ai/gox/versionz v0.0.104 // indirect
+	github.com/infinity6-ai/gox/versionz v0.0.105 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect
 	github.com/ncruces/go-strftime v1.1.0 // indirect
 	github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec // indirect
