@@ -34,8 +34,8 @@ var (
 var builtins = map[string]Builtin{
 	RelevanceFashionUnavailableSkus.String(): {
 		Name:       RelevanceFashionUnavailableSkus,
-		MaxRows:    100_000,
-		MaxRowSize: 10_000,
+		MaxRows:    1_000,
+		MaxRowSize: 1_000,
 	},
 }
 

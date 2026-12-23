@@ -29,7 +29,7 @@ func TestUnitStateCacheName(t *testing.T) {
 	t.Run("InvalidNames", func(t *testing.T) {
 		invalid := []string{
 			"",
-			"a",      // too short (needs at least 2 characters according to validator)
+			"a",       // too short (needs at least 2 characters according to validator)
 			"-start",  // cannot start with hyphen
 			"_start",  // cannot start with underscore
 			"end-",    // cannot end with hyphen
@@ -59,8 +59,8 @@ func TestUnitStateCacheName(t *testing.T) {
 		b, ok := statecachename.LookupBuiltin(statecachename.RelevanceFashionUnavailableSkus)
 		require.True(t, ok)
 		require.Equal(t, statecachename.RelevanceFashionUnavailableSkus, b.Name)
-		require.Equal(t, 100_000, b.MaxRows)
-		require.Equal(t, 10_000, b.MaxRowSize)
+		require.Equal(t, 1_000, b.MaxRows)
+		require.Equal(t, 1_000, b.MaxRowSize)
 
 		bStr, okStr := statecachename.LookupBuiltinString("relevance_fashion_unavailable_skus")
 		require.True(t, okStr)
