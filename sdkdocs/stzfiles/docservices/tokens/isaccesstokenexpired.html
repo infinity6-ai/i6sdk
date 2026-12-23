@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>tokens.IsAccessTokenExpired · Platform Service · infinity6 SDK Reference</title>
-  <meta name="description" content="IsAccessTokenExpired checks whether the user access token is expired or expiring within DefaultSkewSeconds.">
+  <meta name="description" content="IsAccessTokenExpired checks whether the user access token is expired or expiring within DefaultSkewSeconds.
+Without expires_at it uses the JWT exp; a JWT without exp never expires (as in userz).">
   <link rel="canonical" href="__i6_docsbaseurl__/docservices/tokens/isaccesstokenexpired.html">
   <link rel="icon" type="image/png" sizes="64x64" href="../../favicon.png">
   <link rel="stylesheet" href="../../docs.css">
@@ -246,14 +247,16 @@
         </nav>
         <div class="call-path"><code>cli.Tokens().IsAccessTokenExpired()</code></div>
         <h1 class="method-title">tokens.IsAccessTokenExpired</h1>
-        <p class="method-summary">IsAccessTokenExpired checks whether the user access token is expired or expiring within DefaultSkewSeconds.</p>
+        <p class="method-summary">IsAccessTokenExpired checks whether the user access token is expired or expiring within DefaultSkewSeconds.
+Without expires_at it uses the JWT exp; a JWT without exp never expires (as in userz).</p>
       </div>
 
       <div class="doc-body">
         <article class="func-doc">
   <section id="overview">
     <h2>Overview</h2>
-    <p>IsAccessTokenExpired checks whether the user access token is expired or expiring within DefaultSkewSeconds.</p>
+    <p>IsAccessTokenExpired checks whether the user access token is expired or expiring within DefaultSkewSeconds.
+Without expires_at it uses the JWT exp; a JWT without exp never expires (as in userz).</p>
   </section>
   <section id="code-sample" class="code-sample">
     <h2>Code Sample</h2>

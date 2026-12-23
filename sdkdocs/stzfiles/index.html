@@ -496,11 +496,13 @@ stores it in the token store following mutual exclusivity rules, and returns met
         </tr>
         <tr>
           <td><a href="docservices/tokens/isaccesstokenexpired.html"><code>tokens-isaccesstokenexpired</code></a></td>
-          <td>IsAccessTokenExpired checks whether the user access token is expired or expiring within DefaultSkewSeconds.</td>
+          <td>IsAccessTokenExpired checks whether the user access token is expired or expiring within DefaultSkewSeconds.
+Without expires_at it uses the JWT exp; a JWT without exp never expires (as in userz).</td>
         </tr>
         <tr>
           <td><a href="docservices/tokens/isdatasettokenexpired.html"><code>tokens-isdatasettokenexpired</code></a></td>
-          <td>IsDatasetTokenExpired checks whether a dataset token is expired or expiring within DefaultSkewSeconds.</td>
+          <td>IsDatasetTokenExpired checks whether a dataset token is expired or expiring within DefaultSkewSeconds.
+Without expires_at it reads the exp inside the token (as userz does).</td>
         </tr>
         <tr>
           <td><a href="docservices/tokens/isrefreshtokenexpired.html"><code>tokens-isrefreshtokenexpired</code></a></td>
