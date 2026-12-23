@@ -34,7 +34,7 @@ type ReqPayload struct {
 	// Maximum rows capacity.
 	MaxRows int `json:"max_rows"`
 	// Maximum row size in bytes (calculated from JSON of the row object).
-	MaxRowSize int `json:"max_row_size,omitempty"`
+	MaxRowSize int `json:"max_row_size"`
 }
 
 type Req struct {
