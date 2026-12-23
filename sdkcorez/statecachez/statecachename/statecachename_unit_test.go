@@ -60,6 +60,7 @@ func TestUnitStateCacheName(t *testing.T) {
 		require.True(t, ok)
 		require.Equal(t, statecachename.RelevanceFashionUnavailableSkus, b.Name)
 		require.Equal(t, 100_000, b.MaxRows)
+		require.Equal(t, 10_000, b.MaxRowSize)
 
 		bStr, okStr := statecachename.LookupBuiltinString("relevance_fashion_unavailable_skus")
 		require.True(t, okStr)

@@ -23,7 +23,7 @@ type StateCacheName = Name
 type Builtin struct {
 	Name       Name `json:"name"`
 	MaxRows    int  `json:"max_rows"`
-	MaxRowSize int  `json:"max_row_size,omitempty"`
+	MaxRowSize int  `json:"max_row_size"`
 }
 
 var (
@@ -33,8 +33,9 @@ var (
 
 var builtins = map[string]Builtin{
 	RelevanceFashionUnavailableSkus.String(): {
-		Name:    RelevanceFashionUnavailableSkus,
-		MaxRows: 100_000,
+		Name:       RelevanceFashionUnavailableSkus,
+		MaxRows:    100_000,
+		MaxRowSize: 10_000,
 	},
 }
 
