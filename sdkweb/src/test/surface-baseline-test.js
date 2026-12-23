@@ -219,7 +219,7 @@
             assert.deepEqual(sample1, sample2);
         });
 
-        QUnit.test("All 59 API endpoints emit expected HTTP wire requests when called with samples", async function (assert) {
+        QUnit.test("All 58 API endpoints emit expected HTTP wire requests when called with samples", async function (assert) {
             mockFetch({ ok: true });
             const sdk = createTestSdk();
 

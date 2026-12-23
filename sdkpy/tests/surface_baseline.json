@@ -876,6 +876,7 @@
     },
     "flat.statecache_init": {
       "json": {
+        "max_row_size": 0,
         "max_rows": 0
       },
       "method": "POST",
@@ -1541,6 +1542,7 @@
     },
     "statecache.init": {
       "json": {
+        "max_row_size": 0,
         "max_rows": 0
       },
       "method": "POST",
