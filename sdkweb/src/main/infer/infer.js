@@ -311,7 +311,8 @@ class Infer {
       if (!cacheName) continue
 
       try {
-        const cacheConn = await this._services.statecache().open({
+        const statecacheObj = typeof this._services.statecache === 'function' ? this._services.statecache() : this._services.statecache
+        const cacheConn = await statecacheObj.open({
           dataset,
           name: cacheName,
           storeId,
