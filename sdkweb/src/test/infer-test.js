@@ -149,7 +149,7 @@
                 expected, 'returned dual envelope')
             assert.deepEqual(calls, [[req, results]], 'selectResults gets req and results')
             assert.strictEqual(requests.length, 1)
-            assert.strictEqual(requests[0].path, '/api/ingest/dataset/dectest/stream/relevance-fashion-infer-event-fbt')
+            assert.strictEqual(requests[0].path, 'api/ingest/dataset/dectest/stream/relevance-fashion-infer-event-fbt')
             const event = requests[0].json.data[0]
             assert.strictEqual(event.store_id, 's1')
             assert.strictEqual(event.rec_id, 'rec-1')
