@@ -146,23 +146,35 @@ class Infer:
             return
 
         store_id = str(partitions.get("store_id") or partitions.get("storeId") or "")
+        statecache_urls = opts.get("statecache_urls") or {}
         for dep in deps:
             c_name = dep if isinstance(dep, str) else (dep.get("name") if isinstance(dep, dict) else "")
             if not c_name:
                 continue
+
+            safe_table = f"statecache_{c_name.replace('-', '_').replace('.', '_')}"
             try:
-                cache_conn = self._services.statecache.open({
+                conn.query(f"CREATE TEMP TABLE IF NOT EXISTS {safe_table} (id TEXT PRIMARY KEY, expires INTEGER, updated INTEGER, data TEXT)")
+            except Exception:
+                pass
+
+            try:
+                open_opts: Dict[str, Any] = {
                     "dataset": dataset,
                     "name": c_name,
                     "store_id": store_id,
-                })
+                }
+                if sqlite_url := statecache_urls.get(c_name) or (opts.get("statecache_sqlite_url") if len(deps) == 1 else None):
+                    open_opts["sqlite_url"] = sqlite_url
+                if service_opts := opts.get("service_options"):
+                    open_opts["service_options"] = service_opts
+
+                cache_conn = self._services.statecache.open(open_opts)
                 try:
                     c_rows = cache_conn.query("SELECT * FROM statecache")
                 finally:
                     cache_conn.close()
 
-                safe_table = f"statecache_{c_name.replace('-', '_').replace('.', '_')}"
-                conn.query(f"CREATE TEMP TABLE IF NOT EXISTS {safe_table} (id TEXT PRIMARY KEY, expires INTEGER, updated INTEGER, data TEXT)")
                 for r in c_rows:
                     conn.query(
                         f"INSERT OR REPLACE INTO {safe_table} (id, expires, updated, data) VALUES (?, ?, ?, ?)",

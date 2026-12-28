@@ -311,6 +311,15 @@ func (c *Client) hydrateCaches(ctx context.Context, db *sql.DB, modelId, dataset
 			continue
 		}
 
+		safeTable := "statecache_" + strings.Map(func(r rune) rune {
+			if (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9') || r == '_' {
+				return r
+			}
+			return '_'
+		}, cacheName)
+
+		_, _ = db.ExecContext(ctx, fmt.Sprintf("CREATE TEMP TABLE IF NOT EXISTS %s (id TEXT PRIMARY KEY, expires INTEGER, updated INTEGER, data TEXT)", safeTable))
+
 		cacheDB, err := c.statecache.OpenCacheDB(ctx, dataset, cacheName, storeId)
 		if err != nil {
 			continue
@@ -321,15 +330,6 @@ func (c *Client) hydrateCaches(ctx context.Context, db *sql.DB, modelId, dataset
 			_ = cacheDB.Close()
 			continue
 		}
-
-		safeTable := "statecache_" + strings.Map(func(r rune) rune {
-			if (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9') || r == '_' {
-				return r
-			}
-			return '_'
-		}, cacheName)
-
-		_, _ = db.ExecContext(ctx, fmt.Sprintf("CREATE TEMP TABLE IF NOT EXISTS %s (id TEXT PRIMARY KEY, expires INTEGER, updated INTEGER, data TEXT)", safeTable))
 
 		for rows.Next() {
 			var id string

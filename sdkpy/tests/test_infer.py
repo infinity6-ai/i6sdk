@@ -498,6 +498,61 @@ class TestInfer(unittest.TestCase):
             self.assertEqual(payload["puts"], [{"id": "sku-out"}])
             self.assertEqual(payload["deletes"], ["sku-back"])
 
+    def test_run_gracefully_degrades_when_statecache_download_fails(self) -> None:
+        import sqlite3
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            db_path = Path(tmpdir) / "test_model_fail.sqlite"
+            conn = sqlite3.connect(str(db_path))
+            cur = conn.cursor()
+            cur.execute("CREATE TABLE namedqueries (name TEXT PRIMARY KEY, query TEXT)")
+            cur.execute(
+                "INSERT INTO namedqueries (name, query) VALUES (?, ?)",
+                ('test-fail-cache-read', 'SELECT \'[{"name":"unavailable-skus"}]\' as ret WHERE ?1 IS NOT NULL')
+            )
+            cur.execute(
+                "INSERT INTO namedqueries (name, query) VALUES (?, ?)",
+                ('test-fail-input', 'SELECT json_object("inputs", ?1) as ret WHERE ?1 IS NOT NULL')
+            )
+            cur.execute(
+                "INSERT INTO namedqueries (name, query) VALUES (?, ?)",
+                ('test-fail-output', 'SELECT json_object("candidates", json_array(json_object("sku_id", "sku-py-ok"))) as ret WHERE ?1 IS NOT NULL AND ?2 IS NOT NULL AND NOT EXISTS (SELECT 1 FROM statecache_unavailable_skus WHERE id = "sku-py-ok")')
+            )
+            conn.commit()
+            conn.close()
+
+            def mock_fetcher(
+                url: str, method: str, headers: Dict[str, str], body: Any, timeout: float
+            ) -> Tuple[int, Dict[str, str], str]:
+                if "predict" in url:
+                    return 200, {"content-type": "application/json"}, json.dumps({"outputs": json.dumps({"ok": 1})})
+                return 404, {}, ""
+
+            client = Sdk(SdkConfig(
+                serv_urls={"decsuite": "https://api.i6.test", "tfinfer": "https://api.i6.test"},
+                fetcher=mock_fetcher,
+            ))
+            client._infer().update = lambda opts: db_path  # type: ignore
+
+            # Simulate failing statecache download
+            def failing_open(opts: Any) -> Any:
+                raise RuntimeError("HTTP 401 Unauthorized: token missing")
+
+            client.statecache.open = failing_open  # type: ignore
+
+            # Should NOT fail with "no such table: statecache_unavailable_skus"
+            res = client._infer().run({
+                "dataset": "dectest",
+                "model_name": "test-fail",
+                "partitions": {"store_id": "1", "version": "v1"},
+                "params": {"cart": []},
+            })
+
+            self.assertIn("candidates", res)
+            self.assertEqual(res["candidates"][0]["sku_id"], "sku-py-ok")
+
 
 if __name__ == "__main__":
     unittest.main()
