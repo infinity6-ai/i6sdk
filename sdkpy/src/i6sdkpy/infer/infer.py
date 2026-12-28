@@ -319,10 +319,7 @@ class Infer:
                     "created_at": start_time,
                     "finished_at": finished_at,
                 }
-                try:
-                    self._emitter.emit_table_event(event_table, telemetry_record, service_options)
-                except Exception:
-                    pass
+                self._emitter.emit_table_event(event_table, telemetry_record, service_options)
             raise
 
         pre_select_created_at = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -395,10 +392,7 @@ class Infer:
                     "created_at": start_time,
                     "finished_at": finished_at,
                 }
-                try:
-                    self._emitter.emit_table_event(event_table, telemetry_record, service_options)
-                except Exception:
-                    pass
+                self._emitter.emit_table_event(event_table, telemetry_record, service_options)
             raise
 
         post_select_created_at = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
