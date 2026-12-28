@@ -339,7 +339,7 @@ Browser-optimized JavaScript/TypeScript SDK served directly via CDN with zero in
 
 <script>
   const sdk = new Sdk();
-  // sdk.relevance, sdk.infer(), sdk.dash(), sdk.ingest(), sdk.tokens(), sdk.apis
+  // sdk.product.relevance, sdk.lowlevel.infer(), sdk.lowlevel.dash(), sdk.ingest, sdk.tokens, sdk.auth, sdk.apis
 </script>
 ```
 

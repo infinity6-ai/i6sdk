@@ -768,16 +768,16 @@ func renderServicePage(ctx context.Context, templateStr string, engine forgesdk.
 	var jsSnippet, pySnippet strings.Builder
 	switch engine.Name {
 	case "auth":
-		jsSnippet.WriteString(fmt.Sprintf("await sdk.auth().%s(...);\n", m.CamelName))
+		jsSnippet.WriteString(fmt.Sprintf("await sdk.auth.%s(...);\n", m.CamelName))
 		pySnippet.WriteString(fmt.Sprintf("client.auth.%s(...)\n", m.CamelName))
 	case "tokens":
-		jsSnippet.WriteString(fmt.Sprintf("const token = await sdk.tokens().%s(...);\nconsole.log(token);", m.CamelName))
+		jsSnippet.WriteString(fmt.Sprintf("const token = await sdk.tokens.%s(...);\nconsole.log(token);", m.CamelName))
 		pySnippet.WriteString(fmt.Sprintf("token = client.tokens.%s(...)\nprint(token)", m.CamelName))
 	case "ingest":
-		jsSnippet.WriteString(fmt.Sprintf("await sdk.ingest().%s(options);\n", m.CamelName))
+		jsSnippet.WriteString(fmt.Sprintf("await sdk.ingest.%s(options);\n", m.CamelName))
 		pySnippet.WriteString(fmt.Sprintf("client.ingest.%s(**options)\n", m.CamelName))
 	default:
-		jsSnippet.WriteString(fmt.Sprintf("await sdk.%s().%s();\n", engine.Name, m.CamelName))
+		jsSnippet.WriteString(fmt.Sprintf("await sdk.%s.%s();\n", engine.Name, m.CamelName))
 		pySnippet.WriteString(fmt.Sprintf("client.%s.%s()\n", engine.Name, m.CamelName))
 	}
 

@@ -308,7 +308,7 @@ client = i6sdkpy.create_client()
             </dl>
             <p>The <code>dataset</code>, <code>ingest</code>, <code>pipe</code> and <code>tf</code> APIs declare which token they accept, and the SDK attaches it to the call for you. The <code>user</code> APIs take the user token in their <code>authorization</code> header field, which is listed on their pages. To sign in:</p>
             <ul>
-              <li><b>JavaScript:</b> <code>await sdk.auth().login(callbackUrl)</code> sends the user to the sign-in page. It needs <code>userExchangeCallbackUrl</code> in the SDK config. On the callback page, <code>await sdk.auth().handleCallback()</code> finishes the sign-in.</li>
+              <li><b>JavaScript:</b> <code>await sdk.auth.login(callbackUrl)</code> sends the user to the sign-in page. It needs <code>userExchangeCallbackUrl</code> in the SDK config. On the callback page, <code>await sdk.auth.handleCallback()</code> finishes the sign-in.</li>
               <li><b>Python:</b> <code>client.auth().sign_in(email, password)</code>, or the device code flow for command-line tools: <code>client.auth().device_code_start()</code>, then <code>client.auth().device_code_poll(...)</code>.</li>
             </ul>
             <p>In the curl and HTTP samples the token is a shell variable: <code>$I6_USER_TOKEN</code>, <code>$I6_DATASET_TOKEN</code>, or <code>$I6_TOKEN</code> when the API accepts either kind.</p>

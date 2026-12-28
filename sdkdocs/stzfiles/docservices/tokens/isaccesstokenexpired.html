@@ -267,7 +267,7 @@ Without expires_at it uses the JWT exp; a JWT without exp never expires (as in u
         <button type="button" class="copy">Copy</button>
       </div>
       <div class="code-editor"></div>
-      <pre data-lang="javascript"><code>const token = await sdk.tokens().isAccessTokenExpired(...);
+      <pre data-lang="javascript"><code>const token = await sdk.tokens.isAccessTokenExpired(...);
 console.log(token);</code></pre>
       <pre data-lang="python"><code>token = client.tokens.isAccessTokenExpired(...)
 print(token)</code></pre>

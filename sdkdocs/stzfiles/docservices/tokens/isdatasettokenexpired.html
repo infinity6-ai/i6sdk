@@ -267,7 +267,7 @@ Without expires_at it reads the exp inside the token (as userz does).</p>
         <button type="button" class="copy">Copy</button>
       </div>
       <div class="code-editor"></div>
-      <pre data-lang="javascript"><code>const token = await sdk.tokens().isDatasetTokenExpired(...);
+      <pre data-lang="javascript"><code>const token = await sdk.tokens.isDatasetTokenExpired(...);
 console.log(token);</code></pre>
       <pre data-lang="python"><code>token = client.tokens.isDatasetTokenExpired(...)
 print(token)</code></pre>
