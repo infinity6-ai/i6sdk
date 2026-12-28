@@ -99,16 +99,16 @@ class Dash {
     if (opts.sqliteUrl) return opts.sqliteUrl
 
     const { dashName, partitions, dataset, table } = opts
-    const apis = await this._services.apis()
+    const apisObj = typeof this._services.apis === 'function' ? this._services.apis() : this._services.apis
 
     const partStr = partitionPath(partitions)
     const path = partStr
       ? `i6tb://${table}/${partStr}/sqlite.bin`
       : `i6tb://${table}/sqlite.bin`
 
-    const signedUrlFn = typeof apis.dataset === 'function'
-      ? (req, opts) => apis.dataset().signedUrlCreate(req, opts)
-      : (req, opts) => (apis.datasetSignedUrlCreate || apis.dszSignedUrl)(req, opts)
+    const signedUrlFn = apisObj.dataset?.signedUrlCreate
+      ? (req, opts) => apisObj.dataset.signedUrlCreate(req, opts)
+      : (req, opts) => (apisObj.datasetSignedUrlCreate || apisObj.dszSignedUrl)(req, opts)
 
     const resp = await signedUrlFn({
       params: { dataset: dataset },

@@ -41,11 +41,6 @@ const DEFAULT_CONFIG = {
     "tfinfer": "https://tfinfer.app.lb.infinity6.ai",
     "userz": "https://userz.app.rs.infinity6.ai"
   },
-  // servUrls: {
-  //   "decsuite": "http://localhost:9021",
-  //   "tfinfer": "http://localhost:9022",
-  //   "userz": "http://localhost:9023"
-  // },
 }
 
 /**
@@ -97,62 +92,67 @@ class Sdk {
       ...DEFAULT_CONFIG,
       ...cfg,
     })
+  }
 
-    const apisFn = () => this._service.apis()
-    Object.defineProperty(apisFn, 'samples', {
-      get: () => this._service.apis().samples,
-    })
-    Object.defineProperty(apisFn, 'dataset', {
-      get: () => this._service.apis().dataset,
-    })
-    Object.defineProperty(apisFn, 'ingest', {
-      get: () => this._service.apis().ingest,
-    })
-    Object.defineProperty(apisFn, 'pipe', {
-      get: () => this._service.apis().pipe,
-    })
-    Object.defineProperty(apisFn, 'relevance', {
-      get: () => this._service.apis().relevance,
-    })
-    Object.defineProperty(apisFn, 'statecache', {
-      get: () => this._service.apis().statecache,
-    })
-    Object.defineProperty(apisFn, 'tf', {
-      get: () => this._service.apis().tf,
-    })
-    Object.defineProperty(apisFn, 'user', {
-      get: () => this._service.apis().user,
-    })
-    Object.defineProperty(apisFn, 'dummy', {
-      get: () => this._service.apis().dummy,
-    })
-    apisFn.api = (id) => this._service.apis().api(id)
-    this.apis = apisFn
+  /**
+   * Returns the Apis service instance.
+   * @returns {Apis} An instance of the generated Apis client.
+   */
+  get apis() {
+    return this._service.apis
+  }
 
-    Object.defineProperty(this, 'product', {
-      get: () => this._service.product,
-    })
-
-    Object.defineProperty(this, 'statecache', {
-      get: () => this._service.statecache(),
-    })
-
-    Object.defineProperty(this, 'lowlevel', {
-      get: () => this._service.lowlevel(),
-    })
+  /**
+   * Returns the Product domain workflows container.
+   * @returns {Product} An instance of the generated Product client.
+   */
+  get product() {
+    return this._service.product
   }
 
   /**
    * Returns the Lowlevel service container.
    * @returns {import("./lowlevel/lowlevel.js").Lowlevel}
    */
-  lowlevel() {
-    return this._service.lowlevel()
+  get lowlevel() {
+    return this._service.lowlevel
+  }
+
+  /**
+   * Returns the Auth service instance.
+   * @returns {import("./auth/auth.js").Auth} An instance of the Auth client.
+   */
+  get auth() {
+    return this._service.auth
+  }
+
+  /**
+   * Returns the Tokens service instance.
+   * @returns {import("./tokens/tokens.js").Tokens} An instance of the Tokens client.
+   */
+  get tokens() {
+    return this._service.tokens
+  }
+
+  /**
+   * Returns the Ingest service instance.
+   * @returns {import("./ingest/ingest.js").Ingest} An instance of the Ingest client.
+   */
+  get ingest() {
+    return this._service.ingest
+  }
+
+  /**
+   * Returns the Statecache service instance.
+   * @returns {import("./statecache/statecache.js").Statecache} An instance of the Statecache client.
+   */
+  get statecache() {
+    return this._service.statecache
   }
 
   /**
    * Returns a copy of the configuration the SDK is running with.
-   * @returns {I6SdkConfig} The current configuration.
+   * @returns {SdkConfig} The current configuration.
    */
   config() {
     return { ...this._service.config() }
@@ -161,76 +161,11 @@ class Sdk {
   /**
    * Overwrites the given keys of the configuration; the other keys are kept.
    * Can be called at any time, the next call of the SDK uses the new values.
-   * @param {Partial<I6SdkConfig>} config - The keys to overwrite.
+   * @param {Partial<SdkConfig>} config - The keys to overwrite.
    * @returns {void}
    */
   setConfig(config) {
     this._service.setConfig(config)
-  }
-
-  /**
-   * Returns an Ingest service instance.
-   * @returns {import("./ingest/ingest.js").Ingest} An instance of the Ingest client.
-   */
-  ingest() {
-    return this._service.ingest()
-  }
-
-  /**
-   * Returns a Statecache service instance.
-   * @returns {import("./statecache/statecache.js").Statecache} An instance of the Statecache client.
-   */
-  statecache() {
-    return this._service.statecache()
-  }
-
-  /**
-   * Returns an Infer service instance (internal engine).
-   * @returns {import("./infer/infer.js").Infer} An instance of the Infer client.
-   */
-  _infer() {
-    return this._service._infer()
-  }
-
-  /**
-   * Returns a Dash service instance (internal engine).
-   * @returns {import("./dash/dash.js").Dash} An instance of the Dash client.
-   */
-  _dash() {
-    return this._service._dash()
-  }
-
-  /**
-   * Returns an Invoker service instance (internal engine).
-   * @returns {import("./invoker/invoker.js").Invoker} An instance of the Invoker client.
-   */
-  _invoker() {
-    return this._service._invoker()
-  }
-
-  /**
-   * Returns an Auth service instance.
-   * @returns {import("./auth/auth.js").Auth} An instance of the Auth client.
-   */
-  auth() {
-    return this._service.auth()
-  }
-
-  /**
-   * Returns a Tokens service instance.
-   * @returns {import("./tokens/tokens.js").Tokens} An instance of the Tokens client.
-   */
-  tokens() {
-    return this._service.tokens()
-  }
-
-  /**
-   * Returns the Apis service instance, one typed method per i6 server API.
-   * Each call resolves with `{status, ok, payload?, error?}` and does not throw on an HTTP error.
-   * @returns {Apis} An instance of the generated Apis client.
-   */
-  apis() {
-    return this._service.apis()
   }
 
   /**
@@ -239,7 +174,7 @@ class Sdk {
    * @returns {Function}
    */
   api(id) {
-    return this._service.apis().api(id);
+    return this._service.apis.api(id);
   }
 
   /**
@@ -253,7 +188,7 @@ class Sdk {
     if (!Array.isArray(opts.models)) throw new TypeError("i6sdk: opts.models must be an array")
 
     const serviceOptions = opts.serviceOptions
-    const infer = this.lowlevel().infer()
+    const infer = this.lowlevel.infer()
 
     return Promise.all(
       opts.models.map((m) =>
@@ -301,4 +236,3 @@ if (typeof window !== "undefined") {
 }
 
 export { Sdk, Sdk as I6Sdk, Cache, Lowlevel, Resp, bitmapz, Grants, Format, defaultConfig, sandboxConfig, stagingConfig };
-

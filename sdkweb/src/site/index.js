@@ -3,7 +3,7 @@ import { I6Sdk, Format } from '../src/index.js'
 const i6sdk = new I6Sdk()
 window.i6sdk = i6sdk
 /** @type {Ingest} */
-const ingest = await i6sdk.ingest()
+const ingest = i6sdk.ingest
 
 $(window).ready(async () => {
     const form = $("form")
@@ -11,7 +11,7 @@ $(window).ready(async () => {
 
     $("#login").click(async () => {
         try {
-            const user = await (await i6sdk.auth()).requireUser()
+            const user = await i6sdk.auth.requireUser()
             if (user) {
                 console.log("Logged in", user)
             } else {

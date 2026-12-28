@@ -97,11 +97,11 @@
                 }
             });
 
-            sdk.tokens().setUserToken({
+            sdk.tokens.setUserToken({
                 user_access_token: "mock-user-token-123",
                 expires_at: Date.now() + 1000000,
             });
-            sdk.tokens().setDatasetToken("test-ds", {
+            sdk.tokens.setDatasetToken("test-ds", {
                 access_token: "mock-ds-token-abc",
                 dataset: "test-ds",
                 grants: 0xFFFFFFFF,
@@ -113,21 +113,20 @@
 
         QUnit.test("Apis service container exposes expected groups", function (assert) {
             const sdk = createTestSdk();
-            const apis = sdk.apis();
+            const apis = sdk.apis;
 
             for (const grp of EXPECTED_API_GROUPS) {
-                assert.ok(apis[grp], `sdk.apis().${grp} exists`);
-                assert.strictEqual(typeof apis[grp], "function", `sdk.apis().${grp} is callable`);
-                assert.ok(sdk.apis[grp], `sdk.apis.${grp} exists as property`);
+                assert.ok(apis[grp], `sdk.apis.${grp} exists`);
+                assert.strictEqual(typeof apis[grp], "object", `sdk.apis.${grp} is an object`);
             }
         });
 
         QUnit.test("Sdk exposes product domain workflows strictly under sdk.product", function (assert) {
             const sdk = createTestSdk();
             assert.ok(sdk.product, "sdk.product exists");
-            assert.strictEqual(typeof sdk.product, "function", "sdk.product is callable");
+            assert.strictEqual(typeof sdk.product, "object", "sdk.product is an object");
             assert.ok(sdk.product.relevance, "sdk.product.relevance exists");
-            assert.strictEqual(typeof sdk.product.relevance, "function", "sdk.product.relevance is callable");
+            assert.strictEqual(typeof sdk.product.relevance, "object", "sdk.product.relevance is an object");
             assert.strictEqual(sdk.relevance, undefined, "sdk.relevance root alias is removed");
             assert.strictEqual(sdk.funcs, undefined, "sdk.funcs is removed");
         });
@@ -136,7 +135,7 @@
             const sdk = createTestSdk();
 
             const checkGroup = (grpName, expectedMethods) => {
-                const grp = sdk.apis()[grpName]();
+                const grp = sdk.apis[grpName];
                 const proto = Object.getPrototypeOf(grp);
                 const actual = Object.getOwnPropertyNames(proto).filter(m => m !== "constructor").sort();
                 assert.deepEqual(actual, [...expectedMethods].sort(), `Group ${grpName} methods match canonical inventory`);
@@ -154,77 +153,57 @@
 
         QUnit.test("Relevance domain workflows contain exact canonical methods", function (assert) {
             const sdk = createTestSdk();
-            const grp = sdk.product.relevance();
+            const grp = sdk.product.relevance;
             const proto = Object.getPrototypeOf(grp);
             const actual = Object.getOwnPropertyNames(proto).filter(m => m !== "constructor").sort();
             assert.deepEqual(actual, [...EXPECTED_RELEVANCE_FUNCS].sort(), "Relevance methods match canonical inventory");
             assert.strictEqual(sdk.funcs, undefined, "sdk.funcs is removed");
         });
 
-        QUnit.test("_wrapCallable enables 4-way dual syntax for API groups", function (assert) {
+        QUnit.test("Apis groups support clean property navigation", function (assert) {
             const sdk = createTestSdk();
 
             const groups = ["dataset", "dummy", "ingest", "pipe", "relevance", "statecache", "tf", "user"];
             for (const grp of groups) {
-                const apisInst = sdk.apis();
-                const instance = apisInst[grp]();
-                assert.ok(instance, `apis().${grp}() returned instance`);
+                const instance = sdk.apis[grp];
+                assert.ok(instance, `apis.${grp} returned instance`);
 
-                // On the same Apis instance, callable returns the instance itself
-                assert.strictEqual(apisInst[grp](), instance, `apisInst.${grp}() returns exact instance`);
-
-                // 4-way syntax can all invoke methods:
-                // 1. sdk.apis().<grp>().<method>
-                // 2. sdk.apis().<grp>.<method>
-                // 3. sdk.apis.<grp>().<method>
-                // 4. sdk.apis.<grp>.<method>
                 const firstMethod = Object.getOwnPropertyNames(Object.getPrototypeOf(instance)).find(m => m !== "constructor");
                 if (firstMethod) {
-                    assert.strictEqual(typeof sdk.apis()[grp]()[firstMethod], "function", `1. sdk.apis().${grp}().${firstMethod}`);
-                    assert.strictEqual(typeof sdk.apis()[grp][firstMethod], "function", `2. sdk.apis().${grp}.${firstMethod}`);
-                    assert.strictEqual(typeof sdk.apis[grp]()[firstMethod], "function", `3. sdk.apis.${grp}().${firstMethod}`);
-                    assert.strictEqual(typeof sdk.apis[grp][firstMethod], "function", `4. sdk.apis.${grp}.${firstMethod}`);
+                    assert.strictEqual(typeof sdk.apis[grp][firstMethod], "function", `sdk.apis.${grp}.${firstMethod} is callable`);
                 }
             }
         });
 
-        QUnit.test("Relevance domain workflows support dual syntax", function (assert) {
+        QUnit.test("Relevance domain workflows support clean property navigation", function (assert) {
             const sdk = createTestSdk();
 
             const rel = sdk.product.relevance;
             assert.ok(rel, "sdk.product.relevance exists");
             assert.strictEqual(typeof rel.fashionFbtV1, "function", "sdk.product.relevance.fashionFbtV1 is callable");
-            assert.strictEqual(typeof sdk.product.relevance().fashionFbtV1, "function", "sdk.product.relevance().fashionFbtV1 is callable");
-            assert.strictEqual(typeof sdk.product().relevance().fashionFbtV1, "function", "sdk.product().relevance().fashionFbtV1 is callable");
-            assert.strictEqual(sdk.product.relevance().fashionFbtV1, rel.fashionFbtV1, "both access methods share function");
         });
 
-        QUnit.test("_wrapCallable preserves samples dual syntax across apis and product", function (assert) {
+        QUnit.test("Samples support clean property navigation across apis and product", function (assert) {
             const sdk = createTestSdk();
 
             // 1. Root samples
-            assert.strictEqual(typeof sdk.apis.samples, "function");
-            assert.strictEqual(typeof sdk.apis().samples, "function");
+            assert.ok(sdk.apis.samples, "sdk.apis.samples exists");
 
             // 2. Group samples
             assert.strictEqual(typeof sdk.apis.dataset.samples.customerPortalCreate, "function");
-            assert.strictEqual(typeof sdk.apis().dataset().samples.customerPortalCreate, "function");
             assert.strictEqual(typeof sdk.product.relevance.samples.fashionFbtV1, "function");
-            assert.strictEqual(typeof sdk.product.relevance().samples().fashionFbtV1, "function");
-            assert.strictEqual(typeof sdk.product().relevance().samples().fashionFbtV1, "function");
             assert.strictEqual(typeof sdk.product.samples.relevance.fashionFbtV1, "function");
 
             const sample1 = sdk.apis.dataset.samples.customerPortalCreate();
-            const sample2 = sdk.apis().dataset().samples.customerPortalCreate();
-            assert.deepEqual(sample1, sample2);
+            assert.ok(sample1, "sample1 created");
         });
 
         QUnit.test("All 58 API endpoints emit expected HTTP wire requests when called with samples", async function (assert) {
             mockFetch({ ok: true });
             const sdk = createTestSdk();
 
-            const apis = sdk.apis();
-            const samplesInst = apis.samples();
+            const apis = sdk.apis;
+            const samplesInst = apis.samples;
             const proto = Object.getPrototypeOf(samplesInst);
             const sampleMethods = Object.getOwnPropertyNames(proto).filter(m => m !== "constructor");
 
@@ -283,19 +262,15 @@
 
             const apis = new Apis(mockServices);
 
-            // Test 1: callable dual syntax on modular group
-            assert.strictEqual(typeof apis.dataset, "function", "apis.dataset is callable");
+            // Test 1: property access on modular group
+            assert.strictEqual(typeof apis.dataset, "object", "apis.dataset is an object");
             assert.strictEqual(typeof apis.dataset.customerPortalCreate, "function", "property access works");
-            assert.strictEqual(typeof apis.dataset().customerPortalCreate, "function", "invocation access works");
 
-            // Test 2: execution via property, callable, and flat delegation
+            // Test 2: execution via property and flat delegation
             const sample = apis.dataset.samples.customerPortalCreate();
             sample.params.dataset = "modular-ds";
 
             await apis.dataset.customerPortalCreate(sample);
-            assert.strictEqual(capturedOpts.url, "https://decsuite.test/api/ds/dataset/modular-ds/portal");
-
-            await apis.dataset().customerPortalCreate(sample);
             assert.strictEqual(capturedOpts.url, "https://decsuite.test/api/ds/dataset/modular-ds/portal");
 
             await apis.datasetCustomerPortalCreate(sample);

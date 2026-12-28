@@ -237,8 +237,9 @@ class Invoker {
             if (tokenType === 'none') {
                 return { required: false, token: "" }
             }
+            const tokensObj = typeof this._services.tokens === 'function' ? this._services.tokens() : this._services.tokens
             if (tokenType === 'user') {
-                ret.token = await this._services.tokens().getValidAccessToken()
+                ret.token = await tokensObj.getValidAccessToken()
             } else if (tokenType === 'dataset') {
                 const url = new URL(opts.url);
                 const parts = url.pathname.split('/')
@@ -248,7 +249,7 @@ class Invoker {
                 }
                 const dataset = parts[3]
                 if (dataset) {
-                    ret.token = await this._services.tokens().getValidDatasetAccessToken(dataset)
+                    ret.token = await tokensObj.getValidDatasetAccessToken(dataset)
                 }
             }
             if (ret.token) {

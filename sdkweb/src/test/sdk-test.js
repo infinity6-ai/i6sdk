@@ -26,21 +26,17 @@
             const sdk = new Sdk(defaultConfig())
             assert.ok(sdk, "Sdk instance created")
 
-            // Internal runtime engine clients (private)
-            assert.ok(typeof sdk._infer === 'function', "sdk._infer is callable")
-            assert.ok(typeof sdk._dash === 'function', "sdk._dash is callable")
-            assert.ok(typeof sdk._invoker === 'function', "sdk._invoker is callable")
-            assert.ok(sdk._infer(), "sdk._infer() returns infer client")
-            assert.ok(sdk._dash(), "sdk._dash() returns dash client")
-            assert.ok(sdk._invoker(), "sdk._invoker() returns invoker client")
+            // Lowlevel runtime engines
+            assert.ok(sdk.lowlevel, "sdk.lowlevel is available")
+            assert.ok(typeof sdk.lowlevel.infer === 'function', "sdk.lowlevel.infer is callable")
+            assert.ok(typeof sdk.lowlevel.dash === 'function', "sdk.lowlevel.dash is callable")
+            assert.ok(sdk.lowlevel.infer(), "sdk.lowlevel.infer() returns infer client")
+            assert.ok(sdk.lowlevel.dash(), "sdk.lowlevel.dash() returns dash client")
 
             // Public platform services
-            assert.ok(typeof sdk.ingest === 'function', "sdk.ingest is callable")
-            assert.ok(typeof sdk.tokens === 'function', "sdk.tokens is callable")
-            assert.ok(typeof sdk.auth === 'function', "sdk.auth is callable")
-            assert.ok(sdk.ingest(), "sdk.ingest() returns ingest client")
-            assert.ok(sdk.tokens(), "sdk.tokens() returns tokens client")
-            assert.ok(sdk.auth(), "sdk.auth() returns auth client")
+            assert.ok(sdk.ingest, "sdk.ingest is available")
+            assert.ok(sdk.tokens, "sdk.tokens is available")
+            assert.ok(sdk.auth, "sdk.auth is available")
 
             // Raw APIs escape hatch
             assert.ok(sdk.apis, "sdk.apis is available")

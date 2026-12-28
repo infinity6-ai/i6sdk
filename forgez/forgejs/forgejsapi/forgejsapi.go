@@ -255,13 +255,6 @@ func WriteGroupPackage(ctx context.Context, groupName string, apis []*apispecz.A
 	}
 	writeln(&b, "")
 
-	writeln(&b, "function _wrapCallable(instance) {")
-	writeln(&b, "  const fn = () => instance;")
-	writeln(&b, "  Object.setPrototypeOf(fn, instance);")
-	writeln(&b, "  return fn;")
-	writeln(&b, "}")
-	writeln(&b, "")
-
 	className := GroupClassName(groupName)
 	samplesName := GroupSamplesName(groupName)
 
@@ -295,7 +288,7 @@ func WriteGroupPackage(ctx context.Context, groupName string, apis []*apispecz.A
 	writeln(&b, "     * @type {Services}")
 	writeln(&b, "     */")
 	writeln(&b, "    this._services = services;")
-	writeln(&b, "    this.samples = _wrapCallable(new %s());", samplesName)
+	writeln(&b, "    this.samples = new %s();", samplesName)
 	writeln(&b, "  }")
 
 	for _, api := range sortedApis {
@@ -340,7 +333,6 @@ func WriteGroupPackage(ctx context.Context, groupName string, apis []*apispecz.A
 	}
 	writeln(&b, "}")
 	writeln(&b, "")
-	writeln(&b, "export { _wrapCallable };")
 	writeln(&b, "export default %s;", className)
 
 	return b.String()
@@ -378,19 +370,12 @@ func WriteRootAggregator(ctx context.Context, apis []*apispecz.Api) string {
 	}
 	writeln(&b, "")
 
-	writeln(&b, "function _wrapCallable(instance) {")
-	writeln(&b, "  const fn = () => instance;")
-	writeln(&b, "  Object.setPrototypeOf(fn, instance);")
-	writeln(&b, "  return fn;")
-	writeln(&b, "}")
-	writeln(&b, "")
-
 	// 1. ApiSamples class
 	writeln(&b, "export class ApiSamples {")
 	writeln(&b, "  constructor() {")
 	for _, grpId := range groupIds {
 		samplesName := GroupSamplesName(grpId)
-		writeln(&b, "    this.%s = _wrapCallable(new %s());", grpId, samplesName)
+		writeln(&b, "    this.%s = new %s();", grpId, samplesName)
 	}
 	writeln(&b, "  }")
 
@@ -427,10 +412,10 @@ func WriteRootAggregator(ctx context.Context, apis []*apispecz.Api) string {
 	writeln(&b, "     * @type {Services}")
 	writeln(&b, "     */")
 	writeln(&b, "    this._services = services;")
-	writeln(&b, "    this.samples = _wrapCallable(new ApiSamples());")
+	writeln(&b, "    this.samples = new ApiSamples();")
 	for _, grpId := range groupIds {
 		className := GroupClassName(grpId)
-		writeln(&b, "    this.%s = _wrapCallable(new %s(services));", grpId, className)
+		writeln(&b, "    this.%s = new %s(services);", grpId, className)
 	}
 	writeln(&b, "  }")
 	writeln(&b, "")
@@ -520,7 +505,6 @@ func WriteRootAggregator(ctx context.Context, apis []*apispecz.Api) string {
 		samplesName := GroupSamplesName(grpId)
 		writeln(&b, "  %s, %s,", className, samplesName)
 	}
-	writeln(&b, "  _wrapCallable,")
 	writeln(&b, "};")
 	writeln(&b, "export default Apis;")
 

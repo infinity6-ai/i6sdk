@@ -36,7 +36,7 @@ const sdkConfig = {
 // The config the SDK really runs with: the defaults (baseUrl) merged with ours
 const sdk = new I6Sdk()
 sdk.setConfig(sdkConfig)
-await sdk.auth().handleCallback()
+await sdk.auth.handleCallback()
 window.i6sdk = sdk
 
 // The session lives as long as the tab; the user is kept across visits.
@@ -208,7 +208,7 @@ showPage(location.hash.slice(1))
 // Redirects to the login page when nobody is signed in, and comes back here
 $('login').onclick = async () => {
   try {
-    const user = await sdk.auth().requireUser()
+    const user = await sdk.auth.requireUser()
     if (user) log('logged in as', user)
   } catch (e) {
     log(`ERROR login: ${e.message}`)

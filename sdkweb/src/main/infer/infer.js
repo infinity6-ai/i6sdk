@@ -191,10 +191,11 @@ class Infer {
 
   async callModel(inputs, opts) {
     const { dataset, modelName, partitions } = opts
-    const apis = this._services.apis()
-    const predictFn = typeof apis.tf === 'function'
-      ? (req, o) => apis.tf().modelPredict(req, o)
-      : (req, o) => apis.tfzModelPredict(req, o)
+    const apisObj = typeof this._services.apis === 'function' ? this._services.apis() : this._services.apis
+    const tfObj = typeof apisObj.tf === 'function' ? apisObj.tf() : apisObj.tf
+    const predictFn = tfObj?.modelPredict
+      ? (req, o) => tfObj.modelPredict(req, o)
+      : (req, o) => apisObj.tfzModelPredict(req, o)
     return await predictFn({
       params: {
         dataset: dataset,
@@ -362,7 +363,8 @@ class Infer {
       })
       if (!writeResult || !Array.isArray(writeResult.updates)) return
 
-      const apis = this._services.apis()
+      const apisObj = typeof this._services.apis === 'function' ? this._services.apis() : this._services.apis
+      const statecacheObj = typeof apisObj.statecache === 'function' ? apisObj.statecache() : apisObj.statecache
       const dataset = opts.dataset || telemetryRecord.dataset || ""
       const storeId = String(opts.partitions?.store_id ?? opts.partitions?.storeId ?? telemetryRecord.store_id ?? "")
 
@@ -372,7 +374,7 @@ class Infer {
         const deletes = Array.isArray(update.deletes) ? update.deletes : []
         if (puts.length === 0 && deletes.length === 0) continue
 
-        apis.statecache().update({
+        statecacheObj.update({
           params: { dataset, name: update.name },
           query: { store_id: storeId },
           payload: { puts, deletes },
@@ -397,10 +399,11 @@ class Infer {
     if (opts.sqliteUrl) return { sqlite: opts.sqliteUrl }
 
     const { modelName, partitions, dataset } = opts
-    const apis = this._services.apis()
-    const modelGetFn = typeof apis.dataset === 'function'
-      ? (req, o) => apis.dataset().modelGet(req, o)
-      : (req, o) => apis.dszModelGet(req, o)
+    const apisObj = typeof this._services.apis === 'function' ? this._services.apis() : this._services.apis
+    const datasetObj = typeof apisObj.dataset === 'function' ? apisObj.dataset() : apisObj.dataset
+    const modelGetFn = datasetObj?.modelGet
+      ? (req, o) => datasetObj.modelGet(req, o)
+      : (req, o) => (apisObj.dszModelGet || apisObj.datasetModelGet)(req, o)
     const resp = await modelGetFn({
       params: { dataset, model_name: modelName },
       payload: { model_version: opts.partitions.version, model_partitions: partitions },

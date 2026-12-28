@@ -34,7 +34,7 @@
 
         QUnit.test("tokens() is exposed on sdk and manages token storage", async function (assert) {
             const sdk = new Sdk({ servUrls: { decsuite: 'http://test.api' } })
-            const tokens = sdk.tokens()
+            const tokens = sdk.tokens
             assert.ok(tokens, "tokens service instance exists")
 
             assert.strictEqual(tokens.getUserToken(), null, "initially null")
@@ -52,18 +52,18 @@
             assert.strictEqual(tokens.getAccessToken(), "jwt-test-123", "access token matches")
 
             // AuthV2 delegates to tokens
-            assert.deepEqual(sdk.auth().getUserToken(), sampleToken, "auth delegates getUserToken")
-            assert.strictEqual(sdk.auth().getAccessToken(), "jwt-test-123", "auth delegates getAccessToken")
+            assert.deepEqual(sdk.auth.getUserToken(), sampleToken, "auth delegates getUserToken")
+            assert.strictEqual(sdk.auth.getAccessToken(), "jwt-test-123", "auth delegates getAccessToken")
 
             // Clear tokens via auth or tokens
-            sdk.auth().clearTokens()
+            sdk.auth.clearTokens()
             assert.strictEqual(tokens.getUserToken(), null, "tokens cleared")
-            assert.strictEqual(sdk.auth().getAccessToken(), undefined, "access token cleared on auth")
+            assert.strictEqual(sdk.auth.getAccessToken(), undefined, "access token cleared on auth")
         })
 
         QUnit.test("tokens.exchange sends code and verifier and saves token", async function (assert) {
             const sdk = new Sdk({ servUrls: { userz: 'http://userz.test' } })
-            const tokens = sdk.tokens()
+            const tokens = sdk.tokens
 
             let capturedUrl = null
             let capturedBody = null
@@ -90,7 +90,7 @@
 
         QUnit.test("expiration checks correctly identify expired vs fresh tokens", async function (assert) {
             const sdk = new Sdk({ servUrls: { userz: 'http://userz.test' } })
-            const tokens = sdk.tokens()
+            const tokens = sdk.tokens
 
             assert.true(tokens.isAccessTokenExpired(null), "null token is expired")
             assert.true(tokens.isRefreshTokenExpired(null), "null refresh token is expired")
@@ -126,7 +126,7 @@
         // Without expires_at, expiry follows userz: the JWT exp, or the exp inside a dataset token.
         QUnit.test("expiration checks without expires_at read the token itself", async function (assert) {
             const sdk = new Sdk({ servUrls: { userz: 'http://userz.test' } })
-            const tokens = sdk.tokens()
+            const tokens = sdk.tokens
             const b64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
             const jwt = (claims) => [{ alg: "EdDSA", typ: "JWT" }, claims].map((o) => b64url(new TextEncoder().encode(JSON.stringify(o)))).join(".") + ".c2ln"
             // Laid out like i6userz token/token_dataset.go: byte 0 type 1, bytes 1-4 exp (big-endian unix seconds).
@@ -151,7 +151,7 @@
 
         QUnit.test("getValidAccessToken returns existing token when fresh, refreshes when expired", async function (assert) {
             const sdk = new Sdk({ servUrls: { userz: 'http://userz.test' } })
-            const tokens = sdk.tokens()
+            const tokens = sdk.tokens
 
             const now = Date.now()
             tokens.setUserToken({
@@ -204,7 +204,7 @@
 
         QUnit.test("concurrent getValidAccessToken deduplicates refresh in flight", async function (assert) {
             const sdk = new Sdk({ servUrls: { userz: 'http://userz.test' } })
-            const tokens = sdk.tokens()
+            const tokens = sdk.tokens
 
             tokens.setUserToken({
                 user_access_token: "jwt-expired",
@@ -241,7 +241,7 @@
 
         QUnit.test("refresh 401 response wipes stored session and returns null", async function (assert) {
             const sdk = new Sdk({ servUrls: { userz: 'http://userz.test' } })
-            const tokens = sdk.tokens()
+            const tokens = sdk.tokens
 
             tokens.setUserToken({
                 user_access_token: "jwt-expired",
@@ -261,7 +261,7 @@
 
         QUnit.test("auth.user automatically refreshes expired access token", async function (assert) {
             const sdk = new Sdk({ servUrls: { userz: 'http://userz.test' } })
-            const tokens = sdk.tokens()
+            const tokens = sdk.tokens
 
             // Expired access token but valid refresh token
             tokens.setUserToken({
@@ -291,7 +291,7 @@
                 return new Response("", { status: 404 })
             }
 
-            const user = await sdk.auth().user()
+            const user = await sdk.auth.user()
             assert.strictEqual(calls.length, 2, "made refresh call then auth/me call")
             assert.strictEqual(calls[0].url, "http://userz.test/api/userz/refresh-user")
             assert.strictEqual(calls[1].url, "http://userz.test/api/userz/auth/me")
@@ -301,7 +301,7 @@
 
         QUnit.test("dataset tokens cache per dataset and clear on clearTokens and exchange", async function (assert) {
             const sdk = new Sdk({ servUrls: { userz: 'http://userz.test' } })
-            const tokens = sdk.tokens()
+            const tokens = sdk.tokens
 
             tokens.setDatasetToken("dataset-1", {
                 access_token: "ds-tok-1",
@@ -342,7 +342,7 @@
 
         QUnit.test("getValidDatasetAccessToken returns cached when fresh, requests when expired", async function (assert) {
             const sdk = new Sdk({ servUrls: { userz: 'http://userz.test' } })
-            const tokens = sdk.tokens()
+            const tokens = sdk.tokens
 
             // User must be authenticated
             tokens.setUserToken({
@@ -393,7 +393,7 @@
 
         QUnit.test("concurrent getValidDatasetAccessToken deduplicates request in flight", async function (assert) {
             const sdk = new Sdk({ servUrls: { userz: 'http://userz.test' } })
-            const tokens = sdk.tokens()
+            const tokens = sdk.tokens
 
             tokens.setUserToken({
                 user_access_token: "user-jwt-123",
@@ -434,7 +434,7 @@
             }
 
             const sdk = new Sdk({ storage: customStorage })
-            const tokens = sdk.tokens()
+            const tokens = sdk.tokens
 
             const sampleToken = {
                 user_access_token: "jwt-custom-mem",
@@ -470,7 +470,7 @@
             }
 
             const sdk = new Sdk({ storage: () => customStorage })
-            const tokens = sdk.tokens()
+            const tokens = sdk.tokens
 
             const sampleToken = {
                 user_access_token: "jwt-custom-func",
@@ -507,7 +507,7 @@
                 sessionStorage: sessionAdapter,
             })
 
-            const auth = sdk.auth()
+            const auth = sdk.auth
             let navigatedUrl = null
             auth._navigate = (url) => { navigatedUrl = url }
 
@@ -547,13 +547,13 @@
             })
 
             // Mock tokens.exchange
-            sdk.tokens().exchange = async (c, v) => {
+            sdk.tokens.exchange = async (c, v) => {
                 exchangedCode = c
                 exchangedVerifier = v
                 return {}
             }
 
-            const auth = sdk.auth()
+            const auth = sdk.auth
             auth._redirect = (url) => { redirectedTo = url }
 
             // Temporarily mock window.location.search
@@ -584,7 +584,7 @@
                 }
             })
 
-            const auth = sdk.auth()
+            const auth = sdk.auth
             let navigatedUrl = null
             auth._navigate = (url) => { navigatedUrl = url }
 
@@ -609,9 +609,9 @@
                     removeItem: (k) => sessionMap.delete(k),
                 }
             })
-            sdk.tokens().exchange = async () => ({})
+            sdk.tokens.exchange = async () => ({})
 
-            const auth = sdk.auth()
+            const auth = sdk.auth
             auth._redirect = () => {}
 
             const origSearch = window.location.search
@@ -637,9 +637,9 @@
                     removeItem: (k) => sessionMap.delete(k),
                 }
             })
-            sdk.tokens().exchange = async () => ({})
+            sdk.tokens.exchange = async () => ({})
 
-            const auth = sdk.auth()
+            const auth = sdk.auth
             auth._redirect = () => {}
 
             const origSearch = window.location.search
@@ -661,7 +661,7 @@
 
         QUnit.test("auth.handleCallback rejects callback when state is absent in sessionStorage and URL (Login CSRF)", async function (assert) {
             const sdk = new Sdk()
-            const auth = sdk.auth()
+            const auth = sdk.auth
             sessionStorage.removeItem("i6_auth_state")
             sessionStorage.setItem("i6_auth_code_verifier", "ver-123")
 
@@ -685,7 +685,7 @@
 
         QUnit.test("auth.handleCallback rejects missing code_verifier in sessionStorage even if passed in URL", async function (assert) {
             const sdk = new Sdk()
-            const auth = sdk.auth()
+            const auth = sdk.auth
             sessionStorage.removeItem("i6_auth_code_verifier")
             sessionStorage.setItem("i6_auth_state", "state-valid")
 
@@ -710,11 +710,11 @@
         QUnit.test("auth.handleCallback allows safe relative redirect path", async function (assert) {
             let redirectedTo = null
             const sdk = new Sdk()
-            sdk.tokens().exchange = async () => ({})
+            sdk.tokens.exchange = async () => ({})
             sessionStorage.setItem("i6_auth_code_verifier", "ver-safe-123")
             sessionStorage.setItem("i6_auth_state", "state-safe-123")
 
-            const auth = sdk.auth()
+            const auth = sdk.auth
             auth._redirect = (url) => { redirectedTo = url }
 
             const origSearch = window.location.search
@@ -732,11 +732,11 @@
 
         QUnit.test("auth.handleCallback rejects open redirect to untrusted external URL", async function (assert) {
             const sdk = new Sdk()
-            sdk.tokens().exchange = async () => ({})
+            sdk.tokens.exchange = async () => ({})
             sessionStorage.setItem("i6_auth_code_verifier", "ver-untrusted-123")
             sessionStorage.setItem("i6_auth_state", "state-untrusted-1")
 
-            const auth = sdk.auth()
+            const auth = sdk.auth
             auth._redirect = () => {}
 
             const origSearch = window.location.search
@@ -776,7 +776,7 @@
             let redirectedTo = null
 
             const sdk = new Sdk()
-            sdk.tokens().redeemCheckout = async (code) => {
+            sdk.tokens.redeemCheckout = async (code) => {
                 redeemedCode = code
                 return {
                     user_access_token: "redeemed-access-token",
@@ -784,7 +784,7 @@
                 }
             }
 
-            const auth = sdk.auth()
+            const auth = sdk.auth
             auth._redirect = (url) => { redirectedTo = url }
 
             const origSearch = window.location.search
@@ -801,9 +801,9 @@
 
         QUnit.test("auth.handleCallback rejects untrusted callback URL when redeeming checkout_code", async function (assert) {
             const sdk = new Sdk()
-            sdk.tokens().redeemCheckout = async () => ({})
+            sdk.tokens.redeemCheckout = async () => ({})
 
-            const auth = sdk.auth()
+            const auth = sdk.auth
             auth._redirect = () => {}
 
             const origSearch = window.location.search
@@ -852,12 +852,12 @@
             }
 
             try {
-                const tokenData = await sdk.tokens().redeemCheckout("ticket-aes-12345")
+                const tokenData = await sdk.tokens.redeemCheckout("ticket-aes-12345")
                 assert.strictEqual(capturedUrl, "https://decsuite.sandbox.rs.infinity6.ai/api/decsuite/auth/checkoutredeem", "called checkoutredeem endpoint")
                 assert.strictEqual(capturedBody.checkout_code, "ticket-aes-12345", "posted checkout_code in request body")
                 assert.strictEqual(tokenData.user_id, "u-buyer-uuid-999", "returned redeemed token data")
 
-                const stored = sdk.tokens().getUserToken()
+                const stored = sdk.tokens.getUserToken()
                 assert.ok(stored, "stored user token in storage")
                 assert.strictEqual(stored.user_access_token, "redeemed.access.jwt", "stored access token")
                 assert.strictEqual(stored.user_id, "u-buyer-uuid-999", "stored user id")
@@ -892,10 +892,10 @@
             }
 
             try {
-                const tokenData = await sdk.tokens().redeemCheckout("ticket-with-dataset")
+                const tokenData = await sdk.tokens.redeemCheckout("ticket-with-dataset")
                 assert.strictEqual(tokenData.dataset, "ds-buyer-789", "redeem returned dataset property")
 
-                const stored = sdk.tokens().getUserToken()
+                const stored = sdk.tokens.getUserToken()
                 assert.ok(stored, "stored user token in storage")
                 assert.strictEqual(stored.user_access_token, "user.access.jwt", "stored access token")
                 assert.strictEqual(stored.user_id, "u-buyer-456", "stored user id")
@@ -910,7 +910,7 @@
             let redirectedTo = null
 
             const sdk = new Sdk()
-            sdk.tokens().redeemCheckout = async (code) => {
+            sdk.tokens.redeemCheckout = async (code) => {
                 return {
                     user_access_token: "redeemed-access-token",
                     user_id: "u-buyer-777",
@@ -918,7 +918,7 @@
                 }
             }
 
-            const auth = sdk.auth()
+            const auth = sdk.auth
             auth._redirect = (url) => { redirectedTo = url }
 
             const origSearch = window.location.search
@@ -934,7 +934,7 @@
 
         QUnit.test("auth.handleCallback returns null when no auth or checkout code in URL", async function (assert) {
             const sdk = new Sdk()
-            const auth = sdk.auth()
+            const auth = sdk.auth
 
             const origSearch = window.location.search
             try {
@@ -963,8 +963,8 @@
                 user_id: "u-logout-1",
                 expires_at: Date.now() + 60000,
             }
-            sdk.tokens().setUserToken(sampleToken)
-            assert.deepEqual(sdk.tokens().getUserToken(), sampleToken, "token stored before logout")
+            sdk.tokens.setUserToken(sampleToken)
+            assert.deepEqual(sdk.tokens.getUserToken(), sampleToken, "token stored before logout")
 
             let requestedUrl = null
             let requestedMethod = null
@@ -979,11 +979,11 @@
             }
 
             try {
-                await sdk.tokens().logout()
+                await sdk.tokens.logout()
                 assert.strictEqual(requestedUrl, "https://userz.test/api/userz/auth/logout", "invoked userz auth logout endpoint")
                 assert.strictEqual(requestedMethod, "POST", "used POST method")
                 assert.deepEqual(requestedBody, { refresh_token: "refresh-token-logout-xyz" }, "passed refresh_token in request body")
-                assert.strictEqual(sdk.tokens().getUserToken(), null, "tokens cleared from storage after logout")
+                assert.strictEqual(sdk.tokens.getUserToken(), null, "tokens cleared from storage after logout")
             } finally {
                 globalThis.fetch = origFetch
             }
@@ -1009,7 +1009,7 @@
                 }
             })
 
-            sdk.tokens().setUserToken({
+            sdk.tokens.setUserToken({
                 user_access_token: "jwt-token",
                 user_refresh_token: "refresh-for-auth-logout",
             })
@@ -1026,13 +1026,13 @@
                 return origFetch(url, opts)
             }
 
-            const auth = sdk.auth()
+            const auth = sdk.auth
             auth._navigate = (url) => { navigatedBackUrl = url }
 
             try {
                 await auth.logout("https://my.app/goodbye")
                 assert.true(logoutCalled, "server revocation was triggered")
-                assert.strictEqual(sdk.tokens().getUserToken(), null, "tokens wiped from local storage")
+                assert.strictEqual(sdk.tokens.getUserToken(), null, "tokens wiped from local storage")
                 assert.strictEqual(sessionMap.has("i6_auth_code_verifier"), false, "verifier wiped from session storage")
                 assert.strictEqual(sessionMap.has("i6_auth_state"), false, "state wiped from session storage")
                 assert.strictEqual(navigatedBackUrl, "https://my.app/goodbye", "navigated to backurl")

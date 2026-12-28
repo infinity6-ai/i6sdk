@@ -104,9 +104,9 @@ async function runDash(
       try {
         const valObj = JSON.parse(valStr);
         if (key === 'i6_user_user_token') {
-          sdk.tokens().setUserToken(valObj);
+          sdk.tokens.setUserToken(valObj);
         } else if (key.startsWith('i6_ds:')) {
-          sdk.tokens().setDatasetToken(key.slice(6), valObj);
+          sdk.tokens.setDatasetToken(key.slice(6), valObj);
         }
       } catch (_) {}
     }

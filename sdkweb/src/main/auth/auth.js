@@ -229,7 +229,7 @@ class Auth {
     if (!config.userExchangeCallbackUrl) {
       throw 'config.userExchangeCallbackUrl is required'
     }
-    this._services.tokens().clearTokens();
+    this._services.tokens.clearTokens();
 
     const app = config.app || "default";
     const codeVerifier = this._generateCodeVerifier();
@@ -287,7 +287,7 @@ class Auth {
 
     const checkoutCode = params.get("checkout_code");
     if (checkoutCode) {
-      const data = await this._services.tokens().redeemCheckout(checkoutCode);
+      const data = await this._services.tokens.redeemCheckout(checkoutCode);
       const dataset = data?.dataset || "";
 
       let callback = params.get("callback");
@@ -326,7 +326,7 @@ class Auth {
       throw new Error("Missing PKCE code verifier in session storage");
     }
 
-    await this._services.tokens().exchange(code, codeVerifier);
+    await this._services.tokens.exchange(code, codeVerifier);
 
     let callback = params.get('callback');
     if (callback) {
@@ -346,7 +346,7 @@ class Auth {
    * @returns {UserToken|null} The stored user token object, or null if no valid session exists.
    */
   getUserToken(refreshed) {
-    return this._services.tokens().getUserToken(refreshed);
+    return this._services.tokens.getUserToken(refreshed);
   }
 
   /**
@@ -356,7 +356,7 @@ class Auth {
    *   or undefined if no user is authenticated.
    */
   getAccessToken() {
-    return this._services.tokens().getAccessToken();
+    return this._services.tokens.getAccessToken();
   }
 
   /**
@@ -366,7 +366,7 @@ class Auth {
    * @returns {Promise<string|null>} The valid user access token JWT, or null if unauthenticated.
    */
   async getValidAccessToken(skewSeconds = 30) {
-    return this._services.tokens().getValidAccessToken(skewSeconds);
+    return this._services.tokens.getValidAccessToken(skewSeconds);
   }
 
   /**
@@ -375,7 +375,7 @@ class Auth {
    * @returns {Promise<UserToken|null>} The refreshed user token credentials, or null if failed.
    */
   async refresh() {
-    return this._services.tokens().refresh();
+    return this._services.tokens.refresh();
   }
 
   /**
@@ -389,7 +389,7 @@ class Auth {
       storage.removeItem(CODE_VERIFIER_KEY);
       storage.removeItem(AUTH_STATE_KEY);
     }
-    this._services.tokens().clearTokens();
+    this._services.tokens.clearTokens();
   }
 
   /**
@@ -446,7 +446,7 @@ class Auth {
    * @returns {Promise<void>}
    */
   async logout(backurl = (typeof window !== "undefined" ? (this._services.config().callbackUrl || window.location.href) : "")) {
-    await this._services.tokens().logout();
+    await this._services.tokens.logout();
     this.clearTokens();
     if (backurl) {
       this._navigate(backurl);

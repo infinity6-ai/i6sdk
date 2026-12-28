@@ -268,13 +268,6 @@ func WriteGroupPackage(ctx context.Context, groupName string, funcs []*forgesdkf
 	}
 	writeln(&b, "")
 
-	writeln(&b, "function _wrapCallable(instance) {")
-	writeln(&b, "  const fn = () => instance;")
-	writeln(&b, "  Object.setPrototypeOf(fn, instance);")
-	writeln(&b, "  return fn;")
-	writeln(&b, "}")
-	writeln(&b, "")
-
 	className := GroupClassName(groupName)
 	samplesName := GroupSamplesName(groupName)
 
@@ -308,7 +301,7 @@ func WriteGroupPackage(ctx context.Context, groupName string, funcs []*forgesdkf
 	writeln(&b, "     * @type {Services}")
 	writeln(&b, "     */")
 	writeln(&b, "    this._services = services;")
-	writeln(&b, "    this.samples = _wrapCallable(new %s());", samplesName)
+	writeln(&b, "    this.samples = new %s();", samplesName)
 	writeln(&b, "  }")
 
 	for _, fn := range sortedFuncs {
@@ -366,7 +359,6 @@ func WriteGroupPackage(ctx context.Context, groupName string, funcs []*forgesdkf
 	}
 	writeln(&b, "}")
 	writeln(&b, "")
-	writeln(&b, "export { _wrapCallable };")
 	writeln(&b, "export default %s;", className)
 
 	return b.String()
@@ -407,19 +399,12 @@ func WriteRootAggregator(ctx context.Context, funcs []*forgesdkfunc.SdkFunc) str
 	}
 	writeln(&b, "")
 
-	writeln(&b, "function _wrapCallable(instance) {")
-	writeln(&b, "  const fn = () => instance;")
-	writeln(&b, "  Object.setPrototypeOf(fn, instance);")
-	writeln(&b, "  return fn;")
-	writeln(&b, "}")
-	writeln(&b, "")
-
 	// 1. ProductSamples class
 	writeln(&b, "export class ProductSamples {")
 	writeln(&b, "  constructor() {")
 	for _, grpId := range groupIds {
 		samplesName := GroupSamplesName(grpId)
-		writeln(&b, "    this.%s = _wrapCallable(new %s());", grpId, samplesName)
+		writeln(&b, "    this.%s = new %s();", grpId, samplesName)
 	}
 	writeln(&b, "  }")
 	writeln(&b, "}")
@@ -435,9 +420,9 @@ func WriteRootAggregator(ctx context.Context, funcs []*forgesdkfunc.SdkFunc) str
 	writeln(&b, "    this._services = services;")
 	for _, grpId := range groupIds {
 		className := GroupClassName(grpId)
-		writeln(&b, "    this.%s = _wrapCallable(new %s(services));", grpId, className)
+		writeln(&b, "    this.%s = new %s(services);", grpId, className)
 	}
-	writeln(&b, "    this.samples = _wrapCallable(new ProductSamples());")
+	writeln(&b, "    this.samples = new ProductSamples();")
 	writeln(&b, "  }")
 	writeln(&b, "}")
 	writeln(&b, "")

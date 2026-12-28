@@ -36,12 +36,12 @@
             })
 
             const sdk = new Sdk({ servUrls: { decsuite: 'https://api.i6.test' } })
-            sdk.tokens().setUserToken({
+            sdk.tokens.setUserToken({
                 user_access_token: "mock-user-token-123",
                 expires_at: Date.now() + 1000000,
             })
 
-            const resp = await sdk.apis().datasetDatasetsList({ params: { userId: 'u_100' } })
+            const resp = await sdk.apis.datasetDatasetsList({ params: { userId: 'u_100' } })
 
             const getHeader = (name) => {
                 const h = lastRequest.init.headers
@@ -61,14 +61,14 @@
             mockFetch({ payload: { id: "run_batch_999" } })
 
             const sdk = new Sdk({ servUrls: { decsuite: 'https://api.i6.test' } })
-            sdk.tokens().setDatasetToken("fashion-ds", {
+            sdk.tokens.setDatasetToken("fashion-ds", {
                 access_token: "mock-ds-token-abc",
                 dataset: "fashion-ds",
                 grants: 8,
                 expires_at: Date.now() + 1000000,
             })
 
-            const resp = await sdk.apis().relevanceFashionPipeBatchIngestStart({
+            const resp = await sdk.apis.relevanceFashionPipeBatchIngestStart({
                 params: { dataset: 'fashion-ds' },
                 payload: { ingest_id: 'ing_55', table: 'catalog' }
             })
@@ -91,14 +91,14 @@
             mockFetch({ payload: { id: "run_main_111" } })
 
             const sdk = new Sdk({ servUrls: { decsuite: 'https://api.i6.test' } })
-            sdk.tokens().setDatasetToken("fashion-ds", {
+            sdk.tokens.setDatasetToken("fashion-ds", {
                 access_token: "mock-ds-token-abc",
                 dataset: "fashion-ds",
                 grants: 8,
                 expires_at: Date.now() + 1000000,
             })
 
-            const resp = await sdk.apis().relevanceFashionPipeMainStart({
+            const resp = await sdk.apis.relevanceFashionPipeMainStart({
                 params: { dataset: 'fashion-ds' }
             })
 
@@ -124,10 +124,7 @@
                 payload: { locale: "", return_url: "" }
             })
 
-            // 2. Method access: sdk.apis().samples.<endpoint>()
-            assert.deepEqual(sdk.apis().samples.datasetCustomerPortalCreate(), portalSample)
-
-            // 3. Product relevance property access: sdk.product.relevance.samples.<func>()
+            // 2. Product relevance property access: sdk.product.relevance.samples.<func>()
             const fbtSample = sdk.product.relevance.samples.fashionFbtV1()
             assert.deepEqual(fbtSample, {
                 input: {
@@ -142,24 +139,20 @@
                     user_id: ""
                 }
             })
-
-            // 4. Product relevance method access: sdk.product().relevance().samples().<func>()
-            assert.deepEqual(sdk.product().relevance().samples().fashionFbtV1(), fbtSample)
             assert.deepEqual(sdk.product.samples.relevance.fashionFbtV1(), fbtSample)
         })
 
-        QUnit.test("grouped apis and relevance provide clean method names and dual syntax", async function (assert) {
+        QUnit.test("grouped apis and relevance provide clean method names", async function (assert) {
             const sdk = new Sdk()
 
-            // 1. Groups exist on sdk.apis via both method and property
-            assert.ok(sdk.apis().user())
-            assert.strictEqual(sdk.apis().user().authMeGet, sdk.apis.user.authMeGet)
-            assert.strictEqual(sdk.apis().dataset().datasetsList, sdk.apis.dataset.datasetsList)
-            assert.strictEqual(sdk.apis().ingest().urlGet, sdk.apis.ingest.urlGet)
-            assert.strictEqual(sdk.apis().pipe().get, sdk.apis.pipe.get)
-            assert.strictEqual(sdk.apis().relevance().fashionPipeMainStart, sdk.apis.relevance.fashionPipeMainStart)
-            assert.strictEqual(sdk.apis().tf().modelPredict, sdk.apis.tf.modelPredict)
-            assert.strictEqual(sdk.apis().dummy().sampleFraction, sdk.apis.dummy.sampleFraction)
+            // 1. Groups exist on sdk.apis via property
+            assert.ok(sdk.apis.user)
+            assert.ok(sdk.apis.dataset)
+            assert.ok(sdk.apis.ingest)
+            assert.ok(sdk.apis.pipe)
+            assert.ok(sdk.apis.relevance)
+            assert.ok(sdk.apis.tf)
+            assert.ok(sdk.apis.dummy)
 
             // 2. Clean method names on groups
             assert.strictEqual(typeof sdk.apis.user.authMeGet, "function")
@@ -179,18 +172,17 @@
             assert.strictEqual(sdk.funcs, undefined, "sdk.funcs is removed")
         })
 
-        QUnit.test("grouped samples provide clean method names and dual syntax", async function (assert) {
+        QUnit.test("grouped samples provide clean method names", async function (assert) {
             const sdk = new Sdk()
 
-            // 1. Grouped API samples via property and method
+            // 1. Grouped API samples via property
             const portalSample = sdk.apis.dataset.samples.customerPortalCreate()
             assert.deepEqual(portalSample, {
                 params: { dataset: "" },
                 payload: { locale: "", return_url: "" }
             })
-            assert.deepEqual(sdk.apis().dataset().samples.customerPortalCreate(), portalSample)
 
-            // 2. Grouped Product samples via property and method
+            // 2. Grouped Product samples via property
             const fbtSample = sdk.product.relevance.samples.fashionFbtV1()
             assert.deepEqual(fbtSample, {
                 input: {
@@ -205,7 +197,6 @@
                     user_id: ""
                 }
             })
-            assert.deepEqual(sdk.product().relevance().samples().fashionFbtV1(), fbtSample)
             assert.deepEqual(sdk.product.samples.relevance.fashionFbtV1(), fbtSample)
         })
 

@@ -20,12 +20,6 @@ import { fs } from "../internal/fs/fs.js";
  * @typedef {import("../index.js").SdkConfig} SdkConfig
  */
 
-function _wrapCallable(instance) {
-    const fn = () => instance;
-    Object.setPrototypeOf(fn, instance);
-    return fn;
-}
-
 /**
  * Service container that instantiates and provides access to SDK service clients.
  * `auth` and `tokens` return cached singleton instances; other accessors instantiate a new client
@@ -45,39 +39,9 @@ class Services {
          */
         this._config = config;
 
-        const origApis = this.apis.bind(this);
-        const apisFn = () => origApis();
-        Object.defineProperty(apisFn, 'samples', {
-            get: () => origApis().samples,
-        });
-        Object.defineProperty(apisFn, 'dataset', {
-            get: () => origApis().dataset,
-        });
-        Object.defineProperty(apisFn, 'ingest', {
-            get: () => origApis().ingest,
-        });
-        Object.defineProperty(apisFn, 'pipe', {
-            get: () => origApis().pipe,
-        });
-        Object.defineProperty(apisFn, 'relevance', {
-            get: () => origApis().relevance,
-        });
-        Object.defineProperty(apisFn, 'statecache', {
-            get: () => origApis().statecache,
-        });
-        Object.defineProperty(apisFn, 'tf', {
-            get: () => origApis().tf,
-        });
-        Object.defineProperty(apisFn, 'user', {
-            get: () => origApis().user,
-        });
-        Object.defineProperty(apisFn, 'dummy', {
-            get: () => origApis().dummy,
-        });
-        this.apis = apisFn;
-
-        const origProduct = this.product.bind(this);
-        this.product = origProduct();
+        this._apis = new Apis(this);
+        this._product = new Product(this);
+        this._lowlevel = new Lowlevel(this);
     }
 
     /**
@@ -109,10 +73,10 @@ class Services {
     }
 
     /**
-     * Creates and returns an Invoker service instance.
+     * Creates and returns an Invoker service instance (internal engine).
      * @returns {Invoker} An instance of the Invoker client.
      */
-    invoker() {
+    _invoker() {
         const ret = new Invoker(this)
         if (ret.prepare) {
             ret.prepare()
@@ -124,7 +88,7 @@ class Services {
      * Creates and returns an Auth service instance.
      * @returns {Auth} An instance of the Auth client.
      */
-    auth() {
+    get auth() {
         if (!this._auth) {
             this._auth = new Auth(this);
             if (this._auth.prepare) {
@@ -138,7 +102,7 @@ class Services {
      * Creates and returns a Tokens service instance.
      * @returns {Tokens} An instance of the Tokens client.
      */
-    tokens() {
+    get tokens() {
         if (!this._tokens) {
             this._tokens = new Tokens(this);
             if (this._tokens.prepare) {
@@ -152,28 +116,12 @@ class Services {
      * Creates and returns an Ingest service instance.
      * @returns {Ingest} An instance of the Ingest client.
      */
-    ingest() {
+    get ingest() {
         const ret = new Ingest(this)
         if (ret.prepare) {
             ret.prepare()
         }
         return ret
-    }
-
-    /**
-     * Creates and returns an Invoker service instance (internal engine).
-     * @returns {Invoker} An instance of the Invoker client.
-     */
-    _invoker() {
-        const ret = new Invoker(this)
-        if (ret.prepare) {
-            ret.prepare()
-        }
-        return ret
-    }
-
-    invoker() {
-        return this._invoker()
     }
 
     /**
@@ -204,7 +152,7 @@ class Services {
      * Creates and returns a Statecache service instance.
      * @returns {Statecache} An instance of the Statecache client.
      */
-    statecache() {
+    get statecache() {
         const ret = new Statecache(this)
         if (ret.prepare) {
             ret.prepare()
@@ -213,31 +161,23 @@ class Services {
     }
 
     _statecache() {
-        return this.statecache()
+        return this.statecache
     }
 
     /**
-     * Creates and returns an Apis service instance.
+     * Returns the Apis service instance.
      * @returns {Apis} An instance of the generated Apis client.
      */
-    apis() {
-        const ret = new Apis(this)
-        if (ret.prepare) {
-            ret.prepare()
-        }
-        return ret
+    get apis() {
+        return this._apis;
     }
 
     /**
-     * Creates and returns a Product domain workflows container.
+     * Returns the Product domain workflows container.
      * @returns {Product} An instance of the generated Product client.
      */
-    product() {
-        if (!this._product_inst) {
-            const ret = new Product(this)
-            this._product_inst = _wrapCallable(ret)
-        }
-        return this._product_inst
+    get product() {
+        return this._product;
     }
 
     /**
@@ -246,8 +186,7 @@ class Services {
      */
     _cache() {
         if (!this._cache_inst) {
-            const ret = new Cache()
-            this._cache_inst = _wrapCallable(ret)
+            this._cache_inst = new Cache()
         }
         return this._cache_inst
     }
@@ -272,13 +211,9 @@ class Services {
      * Returns the Lowlevel service container.
      * @returns {Lowlevel}
      */
-    lowlevel() {
-        if (!this._lowlevel) {
-            this._lowlevel = new Lowlevel(this);
-        }
+    get lowlevel() {
         return this._lowlevel;
     }
 }
 
 export { Services, Apis, Product, Cache, Lowlevel };
-

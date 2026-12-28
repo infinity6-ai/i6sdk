@@ -18,7 +18,7 @@
             assert.ok(servUrls, 'defaults are merged')
             sdk.setConfig({ servUrls: { ...sdk.config().servUrls, decsuite: 'http://x' } })
             assert.strictEqual(sdk.config().servUrls?.["decsuite"], 'http://x', 'given key is overwritten')
-            assert.strictEqual(sdk.auth()._services.config().servUrls?.["decsuite"], 'http://x', 'clients see the new config')
+            assert.strictEqual(sdk.auth._services.config().servUrls?.["decsuite"], 'http://x', 'clients see the new config')
         });
 
         QUnit.test("warmupDataset validates its options", async function (assert) {
@@ -27,6 +27,13 @@
             await assert.rejects(sdk.warmupDataset(), /opts.dataset/)
             await assert.rejects(sdk.warmupDataset({ dataset: 'd1' }), /opts.models/)
             await assert.rejects(sdk.warmupDataset({ dataset: 'd1', models: 'not-array' }), /opts.models/)
+        });
+
+        QUnit.test("warmupDataset executes with empty models array without TypeError", async function (assert) {
+            const { Sdk } = await import('../main/index.js')
+            const sdk = new Sdk()
+            const res = await sdk.warmupDataset({ dataset: 'd1', models: [] })
+            assert.deepEqual(res, [], "warmupDataset returns empty array")
         });
 
     });

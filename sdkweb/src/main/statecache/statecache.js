@@ -67,7 +67,7 @@ class Statecache {
       const decsuiteUrl = this._services.config().servUrls?.decsuite || "";
       url = `${decsuiteUrl}/api/statecache/dataset/${encodeURIComponent(opts.dataset)}/statecache/${encodeURIComponent(opts.name)}/sqlite?store_id=${encodeURIComponent(opts.storeId)}`;
 
-      const token = await this._services.tokens().getValidDatasetAccessToken(opts.dataset);
+      const token = await this._services.tokens.getValidDatasetAccessToken(opts.dataset);
       if (token) {
         headers = { Authorization: `Bearer ${token}` };
       }
