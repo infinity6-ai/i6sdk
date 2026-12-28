@@ -147,7 +147,12 @@ func (c *Client) Execute(ctx context.Context, fn inferfuncz.InferFunc, opts ...E
 			}
 		}
 
-		_ = dispatchTelemetry(ctx, sink, spec.EventTable, telemetryRecord)
+		if err := dispatchTelemetry(ctx, sink, spec.EventTable, telemetryRecord); err != nil {
+			logger.Debug(ctx, "telemetry event failed", map[string]any{
+				"table": spec.EventTable.Optional().Or(""),
+				"error": err.Error(),
+			})
+		}
 		if execErr == nil && db != nil {
 			c.reconcileCaches(ctx, db, spec.ModelId, dataset, storeId, telemetryRecord)
 		}

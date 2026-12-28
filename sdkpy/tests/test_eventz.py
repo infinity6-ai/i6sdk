@@ -55,6 +55,42 @@ class TestEventz(unittest.TestCase):
         emitter.emit_table_event("", {"dataset": "dectest"})
         emitter.emit_table_event("table", {})  # no dataset
 
+    def test_emit_table_event_rejected_logs_debug_and_does_not_fail(self) -> None:
+        def mock_fetcher(
+            url: str, method: str, headers: Dict[str, str], body: Any, timeout: float
+        ) -> Tuple[int, Dict[str, str], str]:
+            return 400, {"content-type": "application/json"}, '{"error": "bad request"}'
+
+        client = Sdk(SdkConfig(
+            serv_urls={"decsuite": "https://api.i6.test"},
+            fetcher=mock_fetcher,
+        ))
+        emitter = Emitter(client)
+
+        record = {"dataset": "dectest", "rec_id": "rec-1"}
+        with self.assertLogs("i6sdkpy.eventz", level="DEBUG") as log_ctx:
+            emitter.emit_table_event("my-event-table", record)
+
+        self.assertTrue(any("telemetry event rejected: table=my-event-table status=400" in msg for msg in log_ctx.output))
+
+    def test_emit_table_event_failure_logs_debug_and_does_not_fail(self) -> None:
+        def mock_fetcher(
+            url: str, method: str, headers: Dict[str, str], body: Any, timeout: float
+        ) -> Tuple[int, Dict[str, str], str]:
+            raise ConnectionResetError("connection dropped")
+
+        client = Sdk(SdkConfig(
+            serv_urls={"decsuite": "https://api.i6.test"},
+            fetcher=mock_fetcher,
+        ))
+        emitter = Emitter(client)
+
+        record = {"dataset": "dectest", "rec_id": "rec-1"}
+        with self.assertLogs("i6sdkpy.eventz", level="DEBUG") as log_ctx:
+            emitter.emit_table_event("my-event-table", record)
+
+        self.assertTrue(any("telemetry event failed: table=my-event-table" in msg for msg in log_ctx.output))
+
 
 if __name__ == "__main__":
     unittest.main()

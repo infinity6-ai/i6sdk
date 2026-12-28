@@ -4,10 +4,15 @@ import (
 	"context"
 
 	"github.com/infinity6-ai/gox/commonz/jsonz"
+	"github.com/infinity6-ai/gox/commonz/logz"
 	"github.com/infinity6-ai/gox/routez/apiz"
 	"github.com/infinity6-ai/gox/schemaz/schemaz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/laketbnamez"
 )
+
+type tlogger logz.Type
+
+var logger = logz.Create(tlogger(true))
 
 // Doer abstracts the execution of an API request.
 type Doer interface {
@@ -164,6 +169,19 @@ func (e *Emitter) EmitTableEvent(ctx context.Context, eventTable laketbnamez.Tab
 		},
 	}
 
-	_, err := e.doer.Do(ctx, apiInstance)
-	return err
+	status, err := e.doer.Do(ctx, apiInstance)
+	if err != nil {
+		logger.Debug(ctx, "telemetry event failed", map[string]any{
+			"table": tableName,
+			"error": err.Error(),
+		})
+		return nil
+	}
+	if status >= 300 {
+		logger.Debug(ctx, "telemetry event rejected", map[string]any{
+			"table":  tableName,
+			"status": status,
+		})
+	}
+	return nil
 }

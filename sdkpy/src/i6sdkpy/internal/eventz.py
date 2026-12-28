@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import datetime
+import logging
 import uuid
 from typing import TYPE_CHECKING, Any, Dict, Optional, Union
 
 if TYPE_CHECKING:
     from ..invoker import ServiceOptions
     from ..services import Sdk
+
+logger = logging.getLogger("i6sdkpy.eventz")
 
 
 class Emitter:
@@ -34,19 +37,20 @@ class Emitter:
         path = f"/api/ingest/dataset/{dataset}/stream/{event_table}"
         try:
             invoker = self._services._invoker()
-            opts_dict = {
+            opts_dict : dict = {
                 "labels": {
                     "token_types": "dataset",
                 },
             }
             if service_options and isinstance(service_options, dict):
                 opts_dict.update(service_options)
-            invoker.invoke({
+            status, _headers, _text = invoker.invoke({
                 "method": "POST",
                 "path": path,
                 "json": {"data": [evt]},
                 "opts": opts_dict,
             })
-        except Exception:
-            # Telemetry dispatch is non-fatal matching sdkgo
-            pass
+            if status >= 300:
+                logger.debug("telemetry event rejected: table=%s status=%d", event_table, status)
+        except Exception as err:
+            logger.debug("telemetry event failed: table=%s error=%s", event_table, err)

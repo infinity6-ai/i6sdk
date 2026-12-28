@@ -378,6 +378,70 @@ func TestUnitInferClientExecute(t *testing.T) {
 		require.NotNil(t, fn2.resp.PostSelect.SelectedSkus[0].Enrich)
 		require.NotNil(t, fn2.resp.PostSelect.Enrich)
 	})
+
+	t.Run("Inference succeeds when telemetry emission fails", func(t *testing.T) {
+		failingClient := infer.NewClient(infer.Options{
+			DBProvider: infer.DBProviderFunc(func(_ context.Context, _, _ string, _ map[string]string) (*sql.DB, error) {
+				return setupTestDB(t), nil
+			}),
+			Predictor: mockPredictor,
+			EventSink: infer.EventSinkFunc{
+				OnTableEvent: func(_ context.Context, _ laketbnamez.TableName, _ any) error {
+					return errors.New("telemetry network drop")
+				},
+			},
+		})
+
+		fnFailingSink := &mockInferFunc{
+			input: &mockReqInput{
+				Dataset: lakedsz.MustParse("fashion-store"),
+				Params: &mockParams{
+					Skus: []*mockSku{{SkuId: "target_sku_100"}},
+				},
+			},
+			partitions: &mockReqPartitions{
+				StoreId: "store_soho",
+				Version: "v1",
+			},
+			resp: &mockResp{},
+			spec: inferfuncz.InferSpec{
+				ModelId:    "relevance-fashion-fbt",
+				Version:    "v1",
+				EventTable: laketbnamez.MustParse("relevance-fashion-infer-event-fbt"),
+			},
+		}
+
+		status, err := failingClient.Execute(ctx, fnFailingSink)
+		require.NoError(t, err)
+		require.Equal(t, 200, status)
+		require.NotNil(t, fnFailingSink.resp.PreSelect)
+	})
+
+	t.Run("Run succeeds when telemetry emission fails", func(t *testing.T) {
+		failingClient := infer.NewClient(infer.Options{
+			DBProvider: infer.DBProviderFunc(func(_ context.Context, _, _ string, _ map[string]string) (*sql.DB, error) {
+				return setupTestDB(t), nil
+			}),
+			Predictor: mockPredictor,
+			EventSink: infer.EventSinkFunc{
+				OnTableEvent: func(_ context.Context, _ laketbnamez.TableName, _ any) error {
+					return errors.New("telemetry network drop")
+				},
+			},
+		})
+
+		res, err := failingClient.Run(ctx, infer.QueryOptions{
+			Dataset:    "fashion-store",
+			ModelName:  "relevance-fashion-fbt",
+			Partitions: map[string]string{"store_id": "store_soho", "version": "v1"},
+			Params: map[string]any{
+				"skus": []map[string]any{{"sku_id": "target_sku_100"}},
+			},
+			EventTable: laketbnamez.MustParse("relevance-fashion-infer-event-fbt"),
+		})
+		require.NoError(t, err)
+		require.NotNil(t, res)
+	})
 }
 
 func TestUnitInferClientErrorCases(t *testing.T) {

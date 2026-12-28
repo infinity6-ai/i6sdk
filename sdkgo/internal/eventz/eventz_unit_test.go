@@ -2,6 +2,7 @@ package eventz_test
 
 import (
 	"context"
+	"errors"
 	"testing"
 
 	"github.com/infinity6-ai/gox/routez/apiz"
@@ -20,6 +21,16 @@ func (m *mockDoer) Do(_ context.Context, api apiz.Api) (int, error) {
 	m.called = true
 	m.api = api
 	return 200, m.err
+}
+
+type mockStatusDoer struct {
+	called bool
+	status int
+}
+
+func (m *mockStatusDoer) Do(_ context.Context, _ apiz.Api) (int, error) {
+	m.called = true
+	return m.status, nil
 }
 
 func TestUnitEventzEmitter(t *testing.T) {
@@ -52,5 +63,31 @@ func TestUnitEventzEmitter(t *testing.T) {
 		err := emitter.EmitTableEvent(t.Context(), laketbnamez.TableName{}, map[string]any{"id": "evt_1"})
 		require.NoError(t, err)
 		require.False(t, doer.called)
+	})
+
+	t.Run("Logs debug and returns nil when Doer fails", func(t *testing.T) {
+		doer := &mockDoer{err: errors.New("network timeout")}
+		emitter := eventz.NewEmitter(doer)
+
+		targetTable := laketbnamez.MustParse("relevance-fashion-infer-event-fbt")
+		err := emitter.EmitTableEvent(t.Context(), targetTable, map[string]any{
+			"id":      "evt_1",
+			"dataset": "fashion-test",
+		})
+		require.NoError(t, err)
+		require.True(t, doer.called)
+	})
+
+	t.Run("Logs debug and returns nil when Doer status is rejected (>=300)", func(t *testing.T) {
+		doer := &mockStatusDoer{status: 400}
+		emitter := eventz.NewEmitter(doer)
+
+		targetTable := laketbnamez.MustParse("relevance-fashion-infer-event-fbt")
+		err := emitter.EmitTableEvent(t.Context(), targetTable, map[string]any{
+			"id":      "evt_1",
+			"dataset": "fashion-test",
+		})
+		require.NoError(t, err)
+		require.True(t, doer.called)
 	})
 }
