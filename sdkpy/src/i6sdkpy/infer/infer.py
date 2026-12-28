@@ -5,6 +5,7 @@ from __future__ import annotations
 import datetime
 import json
 import pathlib
+import threading
 import time
 import uuid
 from typing import (
@@ -14,6 +15,7 @@ from typing import (
     Dict,
     List,
     Optional,
+    Tuple,
     TypedDict,
     Union,
 )
@@ -26,7 +28,11 @@ from ..exceptions import I6ApiError, I6ValidationError
 from ..internal.downloader import Downloader
 from ..internal.eventz import Emitter
 from ..internal.fs import Fs
-from ..internal.sqlitez import bootstrap_sqlite, sqlitez
+from ..internal.sqlitez import SqliteConn, bootstrap_sqlite, sqlitez
+
+# OPEN_CONN_TTL is how long (seconds) run keeps its connection waiting for select_results before
+# a later run closes it (a run whose results never reach select_results).
+OPEN_CONN_TTL = 600.0
 
 
 class InferQueryOptions(TypedDict, total=False):
@@ -73,6 +79,26 @@ class Infer:
         self._fs = fs or Fs()
         self._downloader = downloader or Downloader(self._fs)
         self._emitter = emitter or Emitter(self._services)
+        # One connection per inference, from run to select_results, by rec_id: the TEMP tables
+        # hydrate makes exist only on the connection that made them, and cache-write reads them.
+        self._conns: Dict[str, Tuple[SqliteConn, float]] = {}
+        self._conns_lock = threading.Lock()
+
+    def _keep_conn(self, rec_id: str, conn: SqliteConn) -> None:
+        """Keeps run's connection for select_results, closing any left longer than OPEN_CONN_TTL."""
+        now = time.monotonic()
+        with self._conns_lock:
+            stale = [k for k, (_, t) in self._conns.items() if now - t > OPEN_CONN_TTL]
+            old = [self._conns.pop(k)[0] for k in stale]
+            self._conns[rec_id] = (conn, now)
+        for c in old:
+            c.close()
+
+    def _take_conn(self, rec_id: Any) -> Optional[SqliteConn]:
+        """Returns (and forgets) the connection run kept for rec_id, if any."""
+        with self._conns_lock:
+            kept = self._conns.pop(str(rec_id), None)
+        return kept[0] if kept else None
 
     def _sqlite_url(self, opts: Union[InferQueryOptions, Dict[str, Any]]) -> str:
         """Retrieves the signed download URL for the model SQLite database."""
@@ -129,7 +155,7 @@ class Infer:
         sqlite_path = self.update(opts)
         return sqlitez.open(sqlite_path)
 
-    def _hydrate_caches(self, conn: SqliteConn, opts: Dict[str, Any]) -> None:
+    def _hydrate_caches(self, conn: SqliteConn, opts: Union[InferQueryOptions, Dict[str, Any]]) -> None:
         """Interrogates the model bundle for cache dependencies and hydrates temp tables."""
         model_name = opts.get("model_name")
         params = opts.get("params")
@@ -171,48 +197,51 @@ class Infer:
             except Exception:
                 pass
 
-    def _reconcile_caches(self, opts: Dict[str, Any], telemetry_record: Dict[str, Any]) -> None:
-        """Executes {model_name}-cache-write and dispatches any computed puts/deletes."""
+    def _reconcile_caches(
+        self, opts: Dict[str, Any], telemetry_record: Dict[str, Any], conn: Optional[SqliteConn] = None
+    ) -> None:
+        """Executes {model_name}-cache-write on conn, the inference's connection (it reads the TEMP
+        tables hydrate made there), and dispatches any computed puts/deletes. Without conn (results
+        that did not come from run) it skips: a new connection would have no TEMP tables."""
         model_name = opts.get("model_name")
-        if not model_name:
+        if not model_name or conn is None:
             return
         try:
-            with self.open(opts) as conn:
-                write_query = f"{model_name}-cache-write"
-                write_res = conn.named_json_query(write_query, params=[telemetry_record], ignore_if_not_exist=True)
-                if not write_res or not isinstance(write_res, dict):
-                    return
-                updates = write_res.get("updates") or []
-                if not isinstance(updates, list):
-                    return
+            write_query = f"{model_name}-cache-write"
+            write_res = conn.named_json_query(write_query, params=[telemetry_record], ignore_if_not_exist=True)
+            if not write_res or not isinstance(write_res, dict):
+                return
+            updates = write_res.get("updates") or []
+            if not isinstance(updates, list):
+                return
 
-                dataset = opts.get("dataset") or telemetry_record.get("dataset") or ""
-                partitions = opts.get("partitions") or telemetry_record.get("partitions") or {}
-                store_id = str(partitions.get("store_id") or partitions.get("storeId") or telemetry_record.get("store_id") or "")
-                service_opts = opts.get("service_options")
+            dataset = opts.get("dataset") or telemetry_record.get("dataset") or ""
+            partitions = opts.get("partitions") or telemetry_record.get("partitions") or {}
+            store_id = str(partitions.get("store_id") or partitions.get("storeId") or telemetry_record.get("store_id") or "")
+            service_opts = opts.get("service_options")
 
-                for update in updates:
-                    if not isinstance(update, dict):
-                        continue
-                    u_name = update.get("name")
-                    if not u_name:
-                        continue
-                    puts = update.get("puts") or []
-                    deletes = update.get("deletes") or []
-                    if not puts and not deletes:
-                        continue
+            for update in updates:
+                if not isinstance(update, dict):
+                    continue
+                u_name = update.get("name")
+                if not u_name:
+                    continue
+                puts = update.get("puts") or []
+                deletes = update.get("deletes") or []
+                if not puts and not deletes:
+                    continue
 
-                    try:
-                        self._services.apis.statecache.update(
-                            req={
-                                "params": {"dataset": dataset, "name": u_name},
-                                "query": {"store_id": store_id},
-                                "payload": {"puts": puts, "deletes": deletes},
-                            },
-                            opts=service_opts,
-                        )
-                    except Exception:
-                        pass
+                try:
+                    self._services.apis.statecache.update(
+                        req={
+                            "params": {"dataset": dataset, "name": u_name},
+                            "query": {"store_id": store_id},
+                            "payload": {"puts": puts, "deletes": deletes},
+                        },
+                        opts=service_opts,
+                    )
+                except Exception:
+                    pass
         except Exception:
             pass
 
@@ -246,6 +275,8 @@ class Infer:
         start_time = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         rec_id = str(uuid.uuid4())
 
+        conn: Optional[SqliteConn] = None
+        kept = False
         try:
             # 1. Download or get cached SQLite database
             sqlite_path = self.update(opts)
@@ -254,41 +285,45 @@ class Infer:
             query_input = f"{model_name}-input"
             query_output = f"{model_name}-output"
 
-            with sqlitez.open(sqlite_path) as conn:
-                # Interrogate model bundle for cache dependencies and hydrate temp session tables
-                self._hydrate_caches(conn, opts)
+            # The connection stays open until select_results (see _keep_conn): closed in the
+            # finally below unless it was kept.
+            conn = sqlitez.open(sqlite_path)
+            # Interrogate model bundle for cache dependencies and hydrate temp session tables
+            self._hydrate_caches(conn, opts)
 
-                inputs_str = conn.named_string_query(name=query_input, params=[params])
-                if not inputs_str:
-                    raise RuntimeError(f"Input query {query_input!r} returned no inputs")
+            inputs_str = conn.named_string_query(name=query_input, params=[params])
+            if not inputs_str:
+                raise RuntimeError(f"Input query {query_input!r} returned no inputs")
 
-                # 3. Call server-side predict API (apitfz)
-                predict_resp = self._services.apis.tf.model_predict(
-                    req={
-                        "params": {
-                            "dataset": dataset,
-                            "model_name": model_name,
-                            "version": partitions.get("version", ""),
-                        },
-                        "payload": {
-                            "model_partitions": partitions,
-                            "inputs": inputs_str,
-                        },
+            # 3. Call server-side predict API (apitfz)
+            predict_resp = self._services.apis.tf.model_predict(
+                req={
+                    "params": {
+                        "dataset": dataset,
+                        "model_name": model_name,
+                        "version": partitions.get("version", ""),
                     },
-                    opts=service_options,
+                    "payload": {
+                        "model_partitions": partitions,
+                        "inputs": inputs_str,
+                    },
+                },
+                opts=service_options,
+            )
+            if not predict_resp.ok:
+                raise I6ApiError(
+                    message=f"Model prediction API failed: {predict_resp.text}",
+                    status=predict_resp.status,
                 )
-                if not predict_resp.ok:
-                    raise I6ApiError(
-                        message=f"Model prediction API failed: {predict_resp.text}",
-                        status=predict_resp.status,
-                    )
 
-                data = predict_resp.parse() or {}
-                raw_outputs = data.get("outputs", "{}")
-                model_outputs = json.loads(raw_outputs) if isinstance(raw_outputs, str) else raw_outputs
+            data = predict_resp.parse() or {}
+            raw_outputs = data.get("outputs", "{}")
+            model_outputs = json.loads(raw_outputs) if isinstance(raw_outputs, str) else raw_outputs
 
-                # 4. Run output query to format final ranked recommendations (?1: params, ?2: model_outputs)
-                result = conn.named_json_query(name=query_output, params=[params, model_outputs])
+            # 4. Run output query to format final ranked recommendations (?1: params, ?2: model_outputs)
+            result = conn.named_json_query(name=query_output, params=[params, model_outputs])
+            self._keep_conn(rec_id, conn)
+            kept = True
         except Exception as exc:
             if event_table and event_table != "none":
                 finished_at = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -312,6 +347,9 @@ class Infer:
                 except Exception:
                     pass
             raise
+        finally:
+            if conn is not None and not kept:
+                conn.close()
 
         pre_select_created_at = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         results = dict(result or {})
@@ -321,9 +359,21 @@ class Infer:
         return results
 
     def select_results(self, opts: Dict[str, Any]) -> Dict[str, Any]:
-        """Applies selection logic, dispatches telemetry, and returns final recommendation payload."""
+        """Applies selection logic, dispatches telemetry, and returns final recommendation payload.
+
+        The cache write runs on the connection run kept for opts["rec_id"], which is closed here
+        in every case: the inference starts and ends on the same connection."""
         if not opts:
             raise I6ValidationError("infer: opts is required")
+        conn = self._take_conn(opts.get("rec_id"))
+        try:
+            return self._select_results(opts, conn)
+        finally:
+            if conn is not None:
+                conn.close()
+
+    def _select_results(self, opts: Dict[str, Any], conn: Optional[SqliteConn]) -> Dict[str, Any]:
+        """select_results on conn, run's connection (None if run kept none)."""
 
         callback = opts.get("select_results") or default_select_results
         if not callable(callback):
@@ -416,7 +466,7 @@ class Infer:
         if event_table and event_table != "none":
             self._emitter.emit_table_event(event_table, telemetry_record, service_options)
 
-        self._reconcile_caches(opts, telemetry_record)
+        self._reconcile_caches(opts, telemetry_record, conn)
 
         return {
             "pre_select": results,

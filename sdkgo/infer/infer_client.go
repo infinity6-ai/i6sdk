@@ -106,7 +106,9 @@ func (c *Client) Execute(ctx context.Context, fn inferfuncz.InferFunc, opts ...E
 	var preSelectCreatedAt string
 	var postSelectCreatedAt string
 
-	var db *sql.DB
+	// conn is the one connection of this call: every query starts and ends on it (hydrate's TEMP
+	// tables live on one connection, and the output and cache-write queries read them).
+	var conn *sql.Conn
 	emitTelemetry := func(execErr error) {
 		finishedAt := time.Now().UTC().Format(time.RFC3339Nano)
 
@@ -148,20 +150,27 @@ func (c *Client) Execute(ctx context.Context, fn inferfuncz.InferFunc, opts ...E
 		}
 
 		_ = dispatchTelemetry(ctx, sink, spec.EventTable, telemetryRecord)
-		if execErr == nil && db != nil {
-			c.reconcileCaches(ctx, db, spec.ModelId, dataset, storeId, telemetryRecord)
+		if execErr == nil && conn != nil {
+			c.reconcileCaches(ctx, conn, spec.ModelId, dataset, storeId, telemetryRecord)
 		}
 	}
 
 	// Resolve local bundle SQLite database
 	var err error
-	db, err = c.dbProvider.OpenDB(ctx, dataset, spec.ModelId, partitions)
+	db, err := c.dbProvider.OpenDB(ctx, dataset, spec.ModelId, partitions)
 	if err != nil {
 		execErr := fmt.Errorf("infer: failed to resolve SQLite db: %w", err)
 		emitTelemetry(execErr)
 		return 500, execErr
 	}
 	defer db.Close()
+	conn, err = db.Conn(ctx)
+	if err != nil {
+		execErr := fmt.Errorf("infer: failed to open SQLite connection: %w", err)
+		emitTelemetry(execErr)
+		return 500, execErr
+	}
+	defer conn.Close()
 
 	// 2. Stage 1: Feature generation query ({modelId}-input)
 	paramsSchema := refs.Params
@@ -173,9 +182,9 @@ func (c *Client) Execute(ctx context.Context, fn inferfuncz.InferFunc, opts ...E
 		paramsJSON = "{}"
 	}
 
-	c.hydrateCaches(ctx, db, spec.ModelId, dataset, storeId, paramsJSON)
+	c.hydrateCaches(ctx, conn, spec.ModelId, dataset, storeId, paramsJSON)
 
-	inputsJSON, err := sqliteExec(ctx, db, spec.ModelId+"-input", paramsJSON)
+	inputsJSON, err := sqliteExec(ctx, conn, spec.ModelId+"-input", paramsJSON)
 	if err != nil {
 		execErr := fmt.Errorf("infer: feature generation query failed: %w", err)
 		emitTelemetry(execErr)
@@ -191,7 +200,7 @@ func (c *Client) Execute(ctx context.Context, fn inferfuncz.InferFunc, opts ...E
 	}
 
 	// 4. Stage 3: Candidate Hydration query ({modelId}-output) (?1: params, ?2: modelOutputs)
-	candidatesJSON, err := sqliteExec(ctx, db, spec.ModelId+"-output", paramsJSON, modelOutputs)
+	candidatesJSON, err := sqliteExec(ctx, conn, spec.ModelId+"-output", paramsJSON, modelOutputs)
 	if err != nil {
 		execErr := fmt.Errorf("infer: output query failed: %w", err)
 		emitTelemetry(execErr)
@@ -282,7 +291,7 @@ func normalizeTensorData(inputsBytes []byte) string {
 	return inputsStr
 }
 
-func (c *Client) hydrateCaches(ctx context.Context, db *sql.DB, modelId, dataset, storeId, paramsJSON string) {
+func (c *Client) hydrateCaches(ctx context.Context, db *sql.Conn, modelId, dataset, storeId, paramsJSON string) {
 	if c.statecache == nil {
 		return
 	}
@@ -311,41 +320,45 @@ func (c *Client) hydrateCaches(ctx context.Context, db *sql.DB, modelId, dataset
 			continue
 		}
 
-		cacheDB, err := c.statecache.OpenCacheDB(ctx, dataset, cacheName, storeId)
-		if err != nil {
-			continue
-		}
-
-		rows, err := cacheDB.QueryContext(ctx, "SELECT id, expires, updated, data FROM statecache")
-		if err != nil {
-			_ = cacheDB.Close()
-			continue
-		}
-
-		safeTable := "statecache_" + strings.Map(func(r rune) rune {
-			if (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9') || r == '_' {
-				return r
-			}
-			return '_'
-		}, cacheName)
-
-		_, _ = db.ExecContext(ctx, fmt.Sprintf("CREATE TEMP TABLE IF NOT EXISTS %s (id TEXT PRIMARY KEY, expires INTEGER, updated INTEGER, data TEXT)", safeTable))
-
-		for rows.Next() {
-			var id string
-			var expires sql.NullInt64
-			var updated sql.NullInt64
-			var data sql.NullString
-			if err := rows.Scan(&id, &expires, &updated, &data); err == nil {
-				_, _ = db.ExecContext(ctx, fmt.Sprintf("INSERT OR REPLACE INTO %s (id, expires, updated, data) VALUES (?, ?, ?, ?)", safeTable), id, expires, updated, data)
-			}
-		}
-		_ = rows.Close()
-		_ = cacheDB.Close()
+		c.hydrateCache(ctx, db, dataset, cacheName, storeId)
 	}
 }
 
-func (c *Client) reconcileCaches(ctx context.Context, db *sql.DB, modelId, dataset, storeId string, telemetryRecord map[string]any) {
+// hydrateCache copies the state cache cacheName into a TEMP table on db.
+func (c *Client) hydrateCache(ctx context.Context, db *sql.Conn, dataset, cacheName, storeId string) {
+	cacheDB, err := c.statecache.OpenCacheDB(ctx, dataset, cacheName, storeId)
+	if err != nil {
+		return
+	}
+	defer cacheDB.Close()
+
+	rows, err := cacheDB.QueryContext(ctx, "SELECT id, expires, updated, data FROM statecache")
+	if err != nil {
+		return
+	}
+	defer rows.Close()
+
+	safeTable := "statecache_" + strings.Map(func(r rune) rune {
+		if (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9') || r == '_' {
+			return r
+		}
+		return '_'
+	}, cacheName)
+
+	_, _ = db.ExecContext(ctx, fmt.Sprintf("CREATE TEMP TABLE IF NOT EXISTS %s (id TEXT PRIMARY KEY, expires INTEGER, updated INTEGER, data TEXT)", safeTable))
+
+	for rows.Next() {
+		var id string
+		var expires sql.NullInt64
+		var updated sql.NullInt64
+		var data sql.NullString
+		if err := rows.Scan(&id, &expires, &updated, &data); err == nil {
+			_, _ = db.ExecContext(ctx, fmt.Sprintf("INSERT OR REPLACE INTO %s (id, expires, updated, data) VALUES (?, ?, ?, ?)", safeTable), id, expires, updated, data)
+		}
+	}
+}
+
+func (c *Client) reconcileCaches(ctx context.Context, db *sql.Conn, modelId, dataset, storeId string, telemetryRecord map[string]any) {
 	if c.statecacheUpdater == nil {
 		return
 	}

@@ -75,6 +75,39 @@ const debug = debugLogger("infer")
 /**
  * Infer client.
  */
+/**
+ * How long (ms) run keeps its connection waiting for selectResults before a later run closes it
+ * (a run whose results never reach selectResults).
+ */
+const OPEN_CONN_TTL_MS = 10 * 60 * 1000
+
+/**
+ * One sqlite connection per inference, from run to selectResults, by rec_id: the TEMP tables
+ * _hydrateCaches makes exist only on the connection that made them, and cache-write reads them.
+ * Module-level, since services._infer() makes a new Infer on every call.
+ * @type {Map<string, {conn: *, at: number}>}
+ */
+const openConns = new Map()
+
+/** Keeps run's connection for selectResults, closing any left longer than OPEN_CONN_TTL_MS. */
+function keepConn(recId, conn) {
+  const now = Date.now()
+  for (const [id, kept] of openConns) {
+    if (now - kept.at > OPEN_CONN_TTL_MS) {
+      openConns.delete(id)
+      kept.conn.close().catch((e) => debug("closing a stale infer connection failed (ignored)", e))
+    }
+  }
+  openConns.set(recId, { conn, at: now })
+}
+
+/** Returns (and forgets) the connection run kept for recId, if any. */
+function takeConn(recId) {
+  const kept = openConns.get(String(recId))
+  openConns.delete(String(recId))
+  return kept?.conn
+}
+
 class Infer {
   /**
    * Constructs an Infer client instance.
@@ -157,7 +190,10 @@ class Infer {
     const cacheName = `infer-${modelName}-${partitionsKey(opts.partitions)}-sqlite`
     const cached = await fs.get({ name: cacheName })
 
+    // The connection stays open until selectResults (see keepConn): closed in the finally below
+    // unless it was kept.
     const conn = await this.open(opts)
+    let kept = false
     try {
       // 1b. Interrogate model bundle for cache dependencies and hydrate temp session tables
       await this._hydrateCaches(conn, opts)
@@ -183,9 +219,11 @@ class Infer {
       const results = { ...result, rec_id: recId }
       const totalSec = +((performance.now() - startedAt) / 1000).toFixed(2)
       debug(elapsed(), "run completed", { rec_id: recId, totalSec })
+      keepConn(recId, conn)
+      kept = true
       return results
     } finally {
-      await conn.close()
+      if (!kept) await conn.close()
     }
   }
 
@@ -224,45 +262,57 @@ class Infer {
 
     if (!recId) throw new TypeError("infer: opts.recId is required")
 
-    const selected = await selectResults(req, results)
-    if (selected === undefined || selected === null) {
-      throw new TypeError("infer: selectResults must return a value")
-    }
+    // run's connection: the cache write runs on it and closes it; otherwise the finally below does
+    // (see keepConn).
+    const conn = takeConn(recId)
+    let handedOff = false
+    try {
+      const selected = await selectResults(req, results)
+      if (selected === undefined || selected === null) {
+        throw new TypeError("infer: selectResults must return a value")
+      }
 
-    debug("selectResults picked", { rec_id: recId, selected })
+      debug("selectResults picked", { rec_id: recId, selected })
 
-    const table = eventTable || (opts?.modelName ? `${opts.modelName}-infer-event` : "")
-    if (table && table !== "none") {
-      const partitions = opts.partitions || {}
-      const params = opts.params ?? req?.params ?? req?.input?.params ?? req?.input
-      const telemetryRecord = {
-        id: crypto.randomUUID(),
-        rec_id: recId,
-        dataset: opts.dataset || req?.input?.dataset || "",
-        store_id: partitions.store_id || "",
-        model_id: opts.modelName || "",
-        model_version: String(partitions.version || opts.modelVersion || ""),
-        partitions: partitions,
-        params: params,
+      const table = eventTable || (opts?.modelName ? `${opts.modelName}-infer-event` : "")
+      if (table && table !== "none") {
+        const partitions = opts.partitions || {}
+        const params = opts.params ?? req?.params ?? req?.input?.params ?? req?.input
+        const telemetryRecord = {
+          id: crypto.randomUUID(),
+          rec_id: recId,
+          dataset: opts.dataset || req?.input?.dataset || "",
+          store_id: partitions.store_id || "",
+          model_id: opts.modelName || "",
+          model_version: String(partitions.version || opts.modelVersion || ""),
+          partitions: partitions,
+          params: params,
+          pre_select: results,
+          post_select: selected,
+          created_at: new Date().toISOString(),
+        }
+        this._emitter.emitTableEvent(table, telemetryRecord, opts.serviceOptions)
+          .then(
+            () => debug("unified table telemetry event sent", { rec_id: recId, table }),
+            (err) => debug("unified table telemetry event failed", err)
+          )
+
+        if (conn) {
+          // runs in the background and closes conn in its finally
+          this._reconcileCaches(opts, telemetryRecord, conn).catch((err) =>
+            debug("cache reconciliation failed", err)
+          )
+          handedOff = true
+        }
+      }
+
+      return {
         pre_select: results,
         post_select: selected,
-        created_at: new Date().toISOString(),
+        rec_id: String(recId),
       }
-      this._emitter.emitTableEvent(table, telemetryRecord, opts.serviceOptions)
-        .then(
-          () => debug("unified table telemetry event sent", { rec_id: recId, table }),
-          (err) => debug("unified table telemetry event failed", err)
-        )
-
-      this._reconcileCaches(opts, telemetryRecord).catch((err) =>
-        debug("cache reconciliation failed", err)
-      )
-    }
-
-    return {
-      pre_select: results,
-      post_select: selected,
-      rec_id: String(recId),
+    } finally {
+      if (conn && !handedOff) await conn.close()
     }
   }
 
@@ -311,7 +361,7 @@ class Infer {
       if (!cacheName) continue
 
       try {
-        const cacheConn = await this._services.statecache().open({
+        const cacheConn = await this._services.statecache.open({
           dataset,
           name: cacheName,
           storeId,
@@ -344,18 +394,12 @@ class Infer {
    * Executes {modelName}-cache-write and dispatches any computed puts/deletes.
    * @private
    */
-  async _reconcileCaches(opts, telemetryRecord) {
-    if (!opts?.modelName) return
-
-    let conn
+  async _reconcileCaches(opts, telemetryRecord, conn) {
+    // conn is the inference's connection, kept by run: cache-write reads the TEMP tables
+    // _hydrateCaches made there. Without it (results not from run) there is nothing to read.
+    if (!conn) return
     try {
-      conn = await this.open(opts)
-    } catch (e) {
-      debug("failed to open model sqlite for cache-write (ignored)", e)
-      return
-    }
-
-    try {
+      if (!opts?.modelName) return
       const writeResult = await conn.namedJsonQuery({
         name: `${opts.modelName}-cache-write`,
         params: [telemetryRecord],

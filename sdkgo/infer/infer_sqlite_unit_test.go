@@ -10,14 +10,17 @@ import (
 func TestUnitInferSqliteExec(t *testing.T) {
 	ctx := t.Context()
 
-	db, err := sql.Open("sqlite", ":memory:")
+	pool, err := sql.Open("sqlite", ":memory:")
+	require.NoError(t, err)
+	defer pool.Close()
+	db, err := pool.Conn(ctx)
 	require.NoError(t, err)
 	defer db.Close()
 
-	_, err = db.Exec(`CREATE TABLE namedqueries (name TEXT PRIMARY KEY, query TEXT NOT NULL)`)
+	_, err = db.ExecContext(ctx, `CREATE TABLE namedqueries (name TEXT PRIMARY KEY, query TEXT NOT NULL)`)
 	require.NoError(t, err)
 
-	_, err = db.Exec(`INSERT INTO namedqueries (name, query) VALUES 
+	_, err = db.ExecContext(ctx, `INSERT INTO namedqueries (name, query) VALUES 
 		('input_query', 'SELECT json_object("inputs", json(?1)) AS ret'),
 		('output_query', 'SELECT json_object("candidates", json(?1), "limit", ?2) AS ret WHERE ?1 IS NOT NULL AND ?2 > 0'),
 		('no_ret_col', 'SELECT 1 AS something_else'),

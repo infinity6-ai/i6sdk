@@ -435,7 +435,8 @@ class TestInfer(unittest.TestCase):
                     ("relevance-fashion-fbt-cache-read", 'SELECT \'[{"name":"unavailable-skus"}]\' as ret'),
                     ("relevance-fashion-fbt-input", 'SELECT json_object("inputs", ?1) as ret'),
                     ("relevance-fashion-fbt-output", 'SELECT json_object("candidates", json_array(json_object("sku_id", "sku-1"))) as ret WHERE NOT EXISTS (SELECT 1 FROM statecache_unavailable_skus WHERE id = "sku-1")'),
-                    ("relevance-fashion-fbt-cache-write", 'SELECT json_object("updates", json_array(json_object("name", "unavailable-skus", "puts", json_array(json_object("id", "sku-out")), "deletes", json_array("sku-back")))) as ret'),
+                    # deletes reads the TEMP table hydrate made: it only works on the inference's connection
+                    ("relevance-fashion-fbt-cache-write", 'SELECT json_object("updates", json_array(json_object("name", "unavailable-skus", "puts", json_array(json_object("id", "sku-out")), "deletes", json((SELECT json_group_array(id) FROM statecache_unavailable_skus))))) as ret'),
                 ],
             )
             conn.commit()
@@ -496,7 +497,9 @@ class TestInfer(unittest.TestCase):
             url, payload = captured_updates[0]
             self.assertIn("/api/statecache/dataset/dectest/statecache/unavailable-skus", url)
             self.assertEqual(payload["puts"], [{"id": "sku-out"}])
-            self.assertEqual(payload["deletes"], ["sku-back"])
+            self.assertEqual(payload["deletes"], ["sku-blocked"])
+            # run's connection was used and closed by select_results
+            self.assertEqual(client._infer()._conns, {})
 
 
 if __name__ == "__main__":

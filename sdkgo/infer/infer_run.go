@@ -46,9 +46,16 @@ func (c *Client) Run(ctx context.Context, opts QueryOptions) (map[string]any, er
 
 	createdAt := time.Now().UTC().Format(time.RFC3339Nano)
 
-	db, err := c.dbProvider.OpenDB(ctx, opts.Dataset, opts.ModelName, opts.Partitions)
+	pool, err := c.dbProvider.OpenDB(ctx, opts.Dataset, opts.ModelName, opts.Partitions)
 	if err != nil {
 		return nil, fmt.Errorf("infer: failed to resolve sqlite db: %w", err)
+	}
+	defer pool.Close()
+	// db is the one connection of this call: every query starts and ends on it (TEMP tables live
+	// on one connection).
+	db, err := pool.Conn(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("infer: failed to open sqlite connection: %w", err)
 	}
 	defer db.Close()
 

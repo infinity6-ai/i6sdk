@@ -10,7 +10,7 @@ import (
 )
 
 // sqliteExec executes a named query in an open SQLite database and returns the raw JSON bytes of the 'ret' column.
-func sqliteExec(ctx context.Context, db *sql.DB, queryName string, params ...any) ([]byte, error) {
+func sqliteExec(ctx context.Context, db *sql.Conn, queryName string, params ...any) ([]byte, error) {
 	// 1. Fetch the raw parameterized SQL query from the namedqueries table
 	var query string
 	err := db.QueryRowContext(ctx, "SELECT query FROM namedqueries WHERE name = ?", queryName).Scan(&query)
@@ -77,7 +77,7 @@ func sqliteExec(ctx context.Context, db *sql.DB, queryName string, params ...any
 }
 
 // sqliteExecOptional executes a named query if present in namedqueries, returning false if absent.
-func sqliteExecOptional(ctx context.Context, db *sql.DB, queryName string, params ...any) ([]byte, bool, error) {
+func sqliteExecOptional(ctx context.Context, db *sql.Conn, queryName string, params ...any) ([]byte, bool, error) {
 	var query string
 	err := db.QueryRowContext(ctx, "SELECT query FROM namedqueries WHERE name = ?", queryName).Scan(&query)
 	if err != nil {

@@ -101,9 +101,15 @@ func (c *Client) Run(ctx context.Context, opts RunOptions) ([]byte, error) {
 		return nil, fmt.Errorf("dash: table is required")
 	}
 
-	db, err := c.dbProvider.OpenDB(ctx, opts.Dataset, table, partitions)
+	pool, err := c.dbProvider.OpenDB(ctx, opts.Dataset, table, partitions)
 	if err != nil {
 		return nil, fmt.Errorf("dash: failed to resolve sqlite database: %w", err)
+	}
+	defer pool.Close()
+	// db is the one connection of this call: the query starts and ends on it.
+	db, err := pool.Conn(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("dash: failed to open sqlite connection: %w", err)
 	}
 	defer db.Close()
 

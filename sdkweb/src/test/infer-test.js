@@ -262,9 +262,10 @@
                 'test-model-output',
                 'SELECT json_object(\'candidates\', json_array(json_object(\'sku_id\', \'sku-1\'))) AS ret WHERE ?1 IS NOT NULL AND ?2 IS NOT NULL AND NOT EXISTS (SELECT 1 FROM statecache_unavailable_skus WHERE id = \'sku-1\');'
             ])
+            // deletes reads the TEMP table _hydrateCaches made: it only works on the inference's connection
             modelDb.run('INSERT INTO namedqueries VALUES (?, ?);', [
                 'test-model-cache-write',
-                'SELECT json_object(\'updates\', json_array(json_object(\'name\', \'unavailable-skus\', \'puts\', json_array(json_object(\'id\', \'sku-out\')), \'deletes\', json_array(\'sku-back\')))) AS ret WHERE ?1 IS NOT NULL;'
+                'SELECT json_object(\'updates\', json_array(json_object(\'name\', \'unavailable-skus\', \'puts\', json_array(json_object(\'id\', \'sku-out\')), \'deletes\', json((SELECT json_group_array(id) FROM statecache_unavailable_skus))))) AS ret WHERE ?1 IS NOT NULL;'
             ])
             const modelBytes = modelDb.export()
             modelDb.close()
@@ -289,7 +290,8 @@
                     }
                 }),
             })
-            mockServices.statecache = () => ({
+            // Services.statecache is a getter (2026-12-28): an object, not a function
+            mockServices.statecache = {
                 open: async () => {
                     const db = new SQL.Database(cacheBytes)
                     return {
@@ -303,10 +305,12 @@
                         close: async () => { db.close() }
                     }
                 }
-            })
+            }
 
             const testInfer = new Infer(mockServices)
+            let opened = 0
             testInfer.open = async () => {
+                opened++
                 const db = new SQL.Database(modelBytes)
                 const { SqliteConn } = await import('../main/internal/sqlitez/sqlitez.js')
                 return new SqliteConn(db)
@@ -338,7 +342,8 @@
             assert.strictEqual(capturedUpdates.length, 1, 'statecache update was dispatched')
             assert.strictEqual(capturedUpdates[0].params.name, 'unavailable-skus')
             assert.deepEqual(capturedUpdates[0].payload.puts, [{ id: 'sku-out' }])
-            assert.deepEqual(capturedUpdates[0].payload.deletes, ['sku-back'])
+            assert.deepEqual(capturedUpdates[0].payload.deletes, ['sku-blocked'])
+            assert.strictEqual(opened, 1, 'run and the cache write share one connection')
         })
     })
 
