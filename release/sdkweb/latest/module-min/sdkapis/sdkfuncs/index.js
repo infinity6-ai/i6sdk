@@ -1,0 +1,1 @@
+import{RelevanceFuncs as t,RelevanceFuncSamples as s}from"./relevance/index.js";export class ProductSamples{constructor(){this.relevance=new s}}export class Product{constructor(e){this._services=e,this.relevance=new t(e),this.samples=new ProductSamples}}export{t as RelevanceFuncs,s as RelevanceFuncSamples};export default Product;

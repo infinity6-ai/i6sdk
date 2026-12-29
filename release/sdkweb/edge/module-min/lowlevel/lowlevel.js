@@ -1,0 +1,1 @@
+export class Lowlevel{constructor(e){this._services=e}infer(){return this._services._infer()}dash(){return this._services._dash()}downloader(){return this._services._downloader()}fs(){return this._services._fs()}cache(){return this._services._cache()}statecache(){return this._services._statecache()}}
