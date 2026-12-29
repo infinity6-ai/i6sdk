@@ -38,7 +38,8 @@ func TestUnitStatecacheClient(t *testing.T) {
 	sqliteBytes := createTestSqliteDb(t)
 
 	t.Run("Validates required fields", func(t *testing.T) {
-		fs, err := downloader.NewFs(nil)
+		rootUrl := urlz.MustParse("file://" + t.TempDir())
+		fs, err := downloader.NewFs(rootUrl)
 		require.NoError(t, err)
 		dl, err := downloader.NewDownloader(fs, nil)
 		require.NoError(t, err)
@@ -82,7 +83,8 @@ func TestUnitStatecacheClient(t *testing.T) {
 		}))
 		defer ts.Close()
 
-		fs, err := downloader.NewFs(nil)
+		rootUrl := urlz.MustParse("file://" + t.TempDir())
+		fs, err := downloader.NewFs(rootUrl)
 		require.NoError(t, err)
 		dl, err := downloader.NewDownloader(fs, nil)
 		require.NoError(t, err)

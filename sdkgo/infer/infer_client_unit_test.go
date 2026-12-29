@@ -378,6 +378,70 @@ func TestUnitInferClientExecute(t *testing.T) {
 		require.NotNil(t, fn2.resp.PostSelect.SelectedSkus[0].Enrich)
 		require.NotNil(t, fn2.resp.PostSelect.Enrich)
 	})
+
+	t.Run("Inference succeeds when telemetry emission fails", func(t *testing.T) {
+		failingClient := infer.NewClient(infer.Options{
+			DBProvider: infer.DBProviderFunc(func(_ context.Context, _, _ string, _ map[string]string) (*sql.DB, error) {
+				return setupTestDB(t), nil
+			}),
+			Predictor: mockPredictor,
+			EventSink: infer.EventSinkFunc{
+				OnTableEvent: func(_ context.Context, _ laketbnamez.TableName, _ any) error {
+					return errors.New("telemetry network drop")
+				},
+			},
+		})
+
+		fnFailingSink := &mockInferFunc{
+			input: &mockReqInput{
+				Dataset: lakedsz.MustParse("fashion-store"),
+				Params: &mockParams{
+					Skus: []*mockSku{{SkuId: "target_sku_100"}},
+				},
+			},
+			partitions: &mockReqPartitions{
+				StoreId: "store_soho",
+				Version: "v1",
+			},
+			resp: &mockResp{},
+			spec: inferfuncz.InferSpec{
+				ModelId:    "relevance-fashion-fbt",
+				Version:    "v1",
+				EventTable: laketbnamez.MustParse("relevance-fashion-infer-event-fbt"),
+			},
+		}
+
+		status, err := failingClient.Execute(ctx, fnFailingSink)
+		require.NoError(t, err)
+		require.Equal(t, 200, status)
+		require.NotNil(t, fnFailingSink.resp.PreSelect)
+	})
+
+	t.Run("Run succeeds when telemetry emission fails", func(t *testing.T) {
+		failingClient := infer.NewClient(infer.Options{
+			DBProvider: infer.DBProviderFunc(func(_ context.Context, _, _ string, _ map[string]string) (*sql.DB, error) {
+				return setupTestDB(t), nil
+			}),
+			Predictor: mockPredictor,
+			EventSink: infer.EventSinkFunc{
+				OnTableEvent: func(_ context.Context, _ laketbnamez.TableName, _ any) error {
+					return errors.New("telemetry network drop")
+				},
+			},
+		})
+
+		res, err := failingClient.Run(ctx, infer.QueryOptions{
+			Dataset:    "fashion-store",
+			ModelName:  "relevance-fashion-fbt",
+			Partitions: map[string]string{"store_id": "store_soho", "version": "v1"},
+			Params: map[string]any{
+				"skus": []map[string]any{{"sku_id": "target_sku_100"}},
+			},
+			EventTable: laketbnamez.MustParse("relevance-fashion-infer-event-fbt"),
+		})
+		require.NoError(t, err)
+		require.NotNil(t, res)
+	})
 }
 
 func TestUnitInferClientErrorCases(t *testing.T) {
@@ -606,5 +670,59 @@ func TestUnitInferClientErrorCases(t *testing.T) {
 		require.Equal(t, "unavailable-skus", capturedCacheName)
 		require.Len(t, capturedPuts, 1)
 		require.Equal(t, []string{"cand_back"}, capturedDeletes)
+	})
+
+	t.Run("Hydrates statecache gracefully when statecache DB open fails", func(t *testing.T) {
+		dbPath := filepath.Join(t.TempDir(), "model_fail.db")
+		db, err := sql.Open("sqlite", dbPath)
+		require.NoError(t, err)
+
+		_, err = db.Exec(`
+			CREATE TABLE namedqueries (name TEXT PRIMARY KEY, query TEXT);
+			INSERT INTO namedqueries (name, query) VALUES
+			('fail-model-input', 'SELECT json_object(''inputs'', ?1) AS ret;'),
+			('fail-model-cache-read', 'SELECT ''[{"name":"unavailable-skus"}]'' AS ret;'),
+			('fail-model-output', '
+				SELECT json_object(
+					''candidates'', json_array(json_object(''sku_id'', ''cand_1''))
+				) AS ret
+				WHERE NOT EXISTS (SELECT 1 FROM statecache_unavailable_skus WHERE id = ''cand_1'');
+			');
+		`)
+		require.NoError(t, err)
+		require.NoError(t, db.Close())
+
+		c := infer.NewClient(infer.Options{
+			DBProvider: infer.DBProviderFunc(func(_ context.Context, _, _ string, _ map[string]string) (*sql.DB, error) {
+				return sql.Open("sqlite", dbPath)
+			}),
+			Predictor: infer.PredictorFunc(func(_ context.Context, _, _, _ string, _ map[string]string, _ string) (string, error) {
+				return `{"outputs": "[0.9]"}`, nil
+			}),
+			Statecache: infer.StatecacheDBProviderFunc(func(_ context.Context, dataset, name, storeId string) (*sql.DB, error) {
+				return nil, errors.New("HTTP 401 Unauthorized: token missing")
+			}),
+		})
+
+		fn := &mockInferFunc{
+			input: &mockReqInput{
+				Dataset: lakedsz.MustParse("test-ds"),
+				Params:  &mockParams{UserId: "test"},
+			},
+			partitions: &mockReqPartitions{StoreId: "store-123", Version: "v1"},
+			resp:       &mockResp{},
+			spec: inferfuncz.InferSpec{
+				ModelId: "fail-model",
+				Version: "v1",
+			},
+		}
+
+		status, err := c.Execute(ctx, fn)
+		require.NoError(t, err)
+		require.Equal(t, 200, status)
+
+		require.NotNil(t, fn.resp.PreSelect)
+		require.Len(t, fn.resp.PreSelect.Candidates, 1)
+		require.Equal(t, "cand_1", fn.resp.PreSelect.Candidates[0].SkuId)
 	})
 }

@@ -345,6 +345,193 @@
             assert.deepEqual(capturedUpdates[0].payload.deletes, ['sku-blocked'])
             assert.strictEqual(opened, 1, 'run and the cache write share one connection')
         })
+
+        QUnit.test("run hydrates statecache when services.statecache is a property (standard Services getter)", async function (assert) {
+            const { Infer } = await import('../main/infer/infer.js')
+            const SQL = await (await import('sql.js')).default({ locateFile: (file) => 'https://cdn.jsdelivr.net/npm/sql.js@1.14.2/dist/' + file })
+
+            const modelDb = new SQL.Database()
+            modelDb.run('CREATE TABLE namedqueries (name TEXT PRIMARY KEY, query TEXT);')
+            modelDb.run('INSERT INTO namedqueries VALUES (?, ?);', [
+                'test-model-cache-read',
+                'SELECT \'[{"name":"unavailable-skus"}]\' AS ret WHERE ?1 IS NOT NULL;'
+            ])
+            modelDb.run('INSERT INTO namedqueries VALUES (?, ?);', [
+                'test-model-input',
+                'SELECT \'{"tensor":[1.0]}\' AS ret WHERE ?1 IS NOT NULL;'
+            ])
+            modelDb.run('INSERT INTO namedqueries VALUES (?, ?);', [
+                'test-model-output',
+                'SELECT json_object(\'candidates\', json_array(json_object(\'sku_id\', \'sku-1\'))) AS ret WHERE ?1 IS NOT NULL AND ?2 IS NOT NULL AND NOT EXISTS (SELECT 1 FROM statecache_unavailable_skus WHERE id = \'sku-1\');'
+            ])
+            const modelBytes = modelDb.export()
+            modelDb.close()
+
+            const cacheDb = new SQL.Database()
+            cacheDb.run('CREATE TABLE statecache (id TEXT PRIMARY KEY, expires INTEGER, updated INTEGER, data TEXT);')
+            cacheDb.run("INSERT INTO statecache VALUES ('sku-blocked', NULL, 12345, '{}');")
+            const cacheBytes = cacheDb.export()
+            cacheDb.close()
+
+            const mockServices = stubServices([], {
+                tfzModelPredict: async () => ({
+                    ok: true,
+                    status: 200,
+                    parse: () => ({ outputs: JSON.stringify({ score: 0.9 }) })
+                }),
+            })
+            // services.statecache is an object instance (getter property), NOT a function
+            mockServices.statecache = {
+                open: async () => {
+                    const db = new SQL.Database(cacheBytes)
+                    return {
+                        query: async ({ query }) => {
+                            const stmt = db.prepare(query)
+                            const rows = []
+                            while (stmt.step()) rows.push(stmt.getAsObject())
+                            stmt.free()
+                            return rows
+                        },
+                        close: async () => { db.close() }
+                    }
+                }
+            }
+
+            const testInfer = new Infer(mockServices)
+            testInfer.open = async () => {
+                const db = new SQL.Database(modelBytes)
+                const { SqliteConn } = await import('../main/internal/sqlitez/sqlitez.js')
+                return new SqliteConn(db)
+            }
+
+            const res = await testInfer.run({
+                dataset: 'dectest',
+                modelName: 'test-model',
+                partitions: { store_id: '1', version: 'v1' },
+                params: { cart: [] }
+            })
+
+            assert.ok(res.candidates, 'output query returned candidates')
+            assert.strictEqual(res.candidates[0].sku_id, 'sku-1')
+        })
+
+        QUnit.test("run gracefully degrades with empty temp table when statecache download fails", async function (assert) {
+            const { Infer } = await import('../main/infer/infer.js')
+            const SQL = await (await import('sql.js')).default({ locateFile: (file) => 'https://cdn.jsdelivr.net/npm/sql.js@1.14.2/dist/' + file })
+
+            // Model database requiring statecache_unavailable_skus in output query
+            const modelDb = new SQL.Database()
+            modelDb.run('CREATE TABLE namedqueries (name TEXT PRIMARY KEY, query TEXT);')
+            modelDb.run('INSERT INTO namedqueries VALUES (?, ?);', [
+                'test-fail-cache-read',
+                'SELECT \'[{"name":"unavailable-skus"}]\' AS ret WHERE ?1 IS NOT NULL;'
+            ])
+            modelDb.run('INSERT INTO namedqueries VALUES (?, ?);', [
+                'test-fail-input',
+                'SELECT \'{"tensor":[1.0]}\' AS ret WHERE ?1 IS NOT NULL;'
+            ])
+            modelDb.run('INSERT INTO namedqueries VALUES (?, ?);', [
+                'test-fail-output',
+                'SELECT json_object(\'candidates\', json_array(json_object(\'sku_id\', \'sku-fallback\'))) AS ret WHERE ?1 IS NOT NULL AND ?2 IS NOT NULL AND NOT EXISTS (SELECT 1 FROM statecache_unavailable_skus WHERE id = \'sku-fallback\');'
+            ])
+            const modelBytes = modelDb.export()
+            modelDb.close()
+
+            const mockServices = stubServices([], {
+                tfzModelPredict: async () => ({
+                    ok: true,
+                    status: 200,
+                    parse: () => ({ outputs: JSON.stringify({ score: 0.8 }) })
+                }),
+            })
+            mockServices.statecache = () => ({
+                open: async () => {
+                    throw new Error("HTTP 401 Unauthorized: dataset token missing")
+                }
+            })
+
+            const testInfer = new Infer(mockServices)
+            testInfer.open = async () => {
+                const db = new SQL.Database(modelBytes)
+                const { SqliteConn } = await import('../main/internal/sqlitez/sqlitez.js')
+                return new SqliteConn(db)
+            }
+
+            // Run should NOT throw "no such table: statecache_unavailable_skus"
+            const res = await testInfer.run({
+                dataset: 'dectest',
+                modelName: 'test-fail',
+                partitions: { store_id: '1', version: 'v1' },
+                params: { cart: [] }
+            })
+
+            assert.ok(res.candidates, 'output query executed successfully against empty temp table')
+            assert.strictEqual(res.candidates[0].sku_id, 'sku-fallback')
+        })
+
+        QUnit.test("run passes serviceOptions and statecacheUrls to statecache open", async function (assert) {
+            const { Infer } = await import('../main/infer/infer.js')
+            const SQL = await (await import('sql.js')).default({ locateFile: (file) => 'https://cdn.jsdelivr.net/npm/sql.js@1.14.2/dist/' + file })
+
+            const modelDb = new SQL.Database()
+            modelDb.run('CREATE TABLE namedqueries (name TEXT PRIMARY KEY, query TEXT);')
+            modelDb.run('INSERT INTO namedqueries VALUES (?, ?);', [
+                'test-opts-cache-read',
+                'SELECT \'[{"name":"promo-skus"}]\' AS ret WHERE ?1 IS NOT NULL;'
+            ])
+            modelDb.run('INSERT INTO namedqueries VALUES (?, ?);', [
+                'test-opts-input',
+                'SELECT \'{"tensor":[1.0]}\' AS ret WHERE ?1 IS NOT NULL;'
+            ])
+            modelDb.run('INSERT INTO namedqueries VALUES (?, ?);', [
+                'test-opts-output',
+                'SELECT json_object(\'candidates\', json_array(json_object(\'sku_id\', \'sku-promo\'))) AS ret WHERE ?1 IS NOT NULL AND ?2 IS NOT NULL;'
+            ])
+            const modelBytes = modelDb.export()
+            modelDb.close()
+
+            let capturedOpenOpts = null
+            const mockServices = stubServices([], {
+                tfzModelPredict: async () => ({
+                    ok: true,
+                    status: 200,
+                    parse: () => ({ outputs: JSON.stringify({ score: 1.0 }) })
+                }),
+            })
+            mockServices.statecache = () => ({
+                open: async (opts) => {
+                    capturedOpenOpts = opts
+                    const db = new SQL.Database()
+                    db.run('CREATE TABLE statecache (id TEXT PRIMARY KEY, expires INTEGER, updated INTEGER, data TEXT);')
+                    return {
+                        query: async () => [],
+                        close: async () => { db.close() }
+                    }
+                }
+            })
+
+            const testInfer = new Infer(mockServices)
+            testInfer.open = async () => {
+                const db = new SQL.Database(modelBytes)
+                const { SqliteConn } = await import('../main/internal/sqlitez/sqlitez.js')
+                return new SqliteConn(db)
+            }
+
+            const customFetcher = async () => new Response(null, { status: 200 })
+            await testInfer.run({
+                dataset: 'dectest',
+                modelName: 'test-opts',
+                partitions: { store_id: '1', version: 'v1' },
+                params: { cart: [] },
+                statecacheUrls: { 'promo-skus': 'https://signed.url/promo.bin' },
+                serviceOptions: { fetcher: customFetcher }
+            })
+
+            assert.ok(capturedOpenOpts, 'statecache.open was called')
+            assert.strictEqual(capturedOpenOpts.name, 'promo-skus')
+            assert.strictEqual(capturedOpenOpts.sqliteUrl, 'https://signed.url/promo.bin')
+            assert.strictEqual(capturedOpenOpts.serviceOptions?.fetcher, customFetcher)
+        })
     })
 
 })(QUnit)

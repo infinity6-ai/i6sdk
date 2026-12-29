@@ -149,7 +149,12 @@ func (c *Client) Execute(ctx context.Context, fn inferfuncz.InferFunc, opts ...E
 			}
 		}
 
-		_ = dispatchTelemetry(ctx, sink, spec.EventTable, telemetryRecord)
+		if err := dispatchTelemetry(ctx, sink, spec.EventTable, telemetryRecord); err != nil {
+			logger.Debug(ctx, "telemetry event failed", map[string]any{
+				"table": spec.EventTable.Optional().Or(""),
+				"error": err.Error(),
+			})
+		}
 		if execErr == nil && conn != nil {
 			c.reconcileCaches(ctx, conn, spec.ModelId, dataset, storeId, telemetryRecord)
 		}
@@ -324,8 +329,18 @@ func (c *Client) hydrateCaches(ctx context.Context, db *sql.Conn, modelId, datas
 	}
 }
 
-// hydrateCache copies the state cache cacheName into a TEMP table on db.
+// hydrateCache copies the state cache cacheName into a TEMP table on db. The table is created
+// first, so the queries that read it work (empty) even when the cache can't be opened.
 func (c *Client) hydrateCache(ctx context.Context, db *sql.Conn, dataset, cacheName, storeId string) {
+	safeTable := "statecache_" + strings.Map(func(r rune) rune {
+		if (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9') || r == '_' {
+			return r
+		}
+		return '_'
+	}, cacheName)
+
+	_, _ = db.ExecContext(ctx, fmt.Sprintf("CREATE TEMP TABLE IF NOT EXISTS %s (id TEXT PRIMARY KEY, expires INTEGER, updated INTEGER, data TEXT)", safeTable))
+
 	cacheDB, err := c.statecache.OpenCacheDB(ctx, dataset, cacheName, storeId)
 	if err != nil {
 		return
@@ -337,15 +352,6 @@ func (c *Client) hydrateCache(ctx context.Context, db *sql.Conn, dataset, cacheN
 		return
 	}
 	defer rows.Close()
-
-	safeTable := "statecache_" + strings.Map(func(r rune) rune {
-		if (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9') || r == '_' {
-			return r
-		}
-		return '_'
-	}, cacheName)
-
-	_, _ = db.ExecContext(ctx, fmt.Sprintf("CREATE TEMP TABLE IF NOT EXISTS %s (id TEXT PRIMARY KEY, expires INTEGER, updated INTEGER, data TEXT)", safeTable))
 
 	for rows.Next() {
 		var id string

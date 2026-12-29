@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/infinity6-ai/gox/commonz/errorz"
 	"github.com/infinity6-ai/i6sdk/sdkcorez/dsz/laketbnamez"
 )
 
@@ -156,8 +155,12 @@ func (c *Client) Run(ctx context.Context, opts QueryOptions) (map[string]any, er
 				"created_at":  createdAt,
 				"finished_at": finishedAt,
 			}
-			err = c.eventSink.EmitTableEvent(ctx, opts.EventTable, telemetryRecord)
-			errorz.Check(err)
+			if err := dispatchTelemetry(ctx, c.eventSink, opts.EventTable, telemetryRecord); err != nil {
+				logger.Debug(ctx, "telemetry event failed", map[string]any{
+					"table": opts.EventTable.Optional().Or(""),
+					"error": err.Error(),
+				})
+			}
 			c.reconcileCaches(ctx, db, opts.ModelName, opts.Dataset, storeId, telemetryRecord)
 		}
 	}

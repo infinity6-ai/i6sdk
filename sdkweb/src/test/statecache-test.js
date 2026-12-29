@@ -81,6 +81,68 @@
             }
         })
 
+        QUnit.test("downloads statecache sqlite using config.fetcher", async function (assert) {
+            let customFetcherCalls = []
+            const customFetcher = async (url, init) => {
+                customFetcherCalls.push({ url, method: init?.method ?? 'GET' })
+                const headers = { etag: '"custom-etag"' }
+                return init?.method === 'HEAD' ? new Response(null, { headers }) : new Response(sqliteBytes, { headers })
+            }
+
+            const cfg = { ...defaultConfig(), fetcher: customFetcher }
+            const sdk = new Sdk(cfg)
+            const sc = sdk.statecache
+
+            const conn = await sc.open({
+                dataset: 'orders',
+                name: 'fetcher_cfg_test',
+                storeId: '42',
+            })
+
+            assert.ok(conn, "sqlite connection opened via config.fetcher")
+            assert.ok(customFetcherCalls.length >= 2, "custom fetcher was called for HEAD and GET")
+            assert.ok(customFetcherCalls.some(c => c.method === 'HEAD'), "HEAD request intercepted")
+            assert.ok(customFetcherCalls.some(c => c.method === 'GET'), "GET request intercepted")
+
+            try {
+                const rows = await conn.query({ query: "SELECT val FROM cache_data WHERE id = 1;" })
+                assert.strictEqual(rows.length, 1)
+                assert.strictEqual(rows[0].val, 'web_val_999')
+            } finally {
+                await conn.close()
+            }
+        })
+
+        QUnit.test("downloads statecache sqlite using serviceOptions.fetcher override", async function (assert) {
+            let reqFetcherCalls = []
+            const reqFetcher = async (url, init) => {
+                reqFetcherCalls.push({ url, method: init?.method ?? 'GET' })
+                const headers = { etag: '"service-opt-etag"' }
+                return init?.method === 'HEAD' ? new Response(null, { headers }) : new Response(sqliteBytes, { headers })
+            }
+
+            const sdk = new Sdk(defaultConfig())
+            const sc = sdk.statecache
+
+            const conn = await sc.open({
+                dataset: 'orders',
+                name: 'fetcher_opt_test',
+                storeId: '42',
+                serviceOptions: { fetcher: reqFetcher },
+            })
+
+            assert.ok(conn, "sqlite connection opened via serviceOptions.fetcher")
+            assert.ok(reqFetcherCalls.length >= 2, "serviceOptions fetcher intercepted calls")
+
+            try {
+                const rows = await conn.query({ query: "SELECT val FROM cache_data WHERE id = 1;" })
+                assert.strictEqual(rows.length, 1)
+                assert.strictEqual(rows[0].val, 'web_val_999')
+            } finally {
+                await conn.close()
+            }
+        })
+
     })
 
 })(QUnit);

@@ -21,7 +21,9 @@ const debug = debugLogger("statecache");
  * @property {string} name - State cache line name.
  * @property {string|number} storeId - Store ID.
  * @property {number} [minPreloadTime] - Cache revalidation interval in seconds (default 300).
- * @property {string} [sqliteUrl] - Direct URL override (for testing).
+ * @property {string} [sqliteUrl] - Direct URL override (for testing or signed URLs).
+ * @property {import("../invoker/invoker.js").ServiceOptions} [serviceOptions] - Service options including custom fetcher.
+ * @property {Function} [fetcher] - Custom fetcher function override.
  */
 
 function validate(opts) {
@@ -73,8 +75,10 @@ class Statecache {
       }
     }
 
+    const fetcher = opts?.serviceOptions?.fetcher ?? opts?.fetcher ?? this._services.config()?.fetcher;
+
     debug(`fetching state cache ${cacheName} from ${url}`);
-    return downloadFile(cacheName, url, minPreload, bootstrapSqlite, headers);
+    return downloadFile(cacheName, url, minPreload, bootstrapSqlite, headers, fetcher);
   }
 
   /**

@@ -21,6 +21,9 @@ class StatecacheGetSqliteOptions(TypedDict, total=False):
     name: str
     store_id: Union[str, int]
     min_preload_time: Optional[float]
+    sqlite_url: Optional[str]
+    service_options: Optional[Dict[str, Any]]
+    fetcher: Optional[Any]
 
 
 class Statecache:
@@ -56,13 +59,18 @@ class Statecache:
         if fresh is not None:
             return fresh
 
-        token = self._services.tokens().get_valid_dataset_access_token(dataset)
+        url = opts.get("sqlite_url")
         headers: Dict[str, str] = {}
-        if token:
-            headers["Authorization"] = f"Bearer {token}"
+        if not url:
+            decsuite_url = self._services.config().serv_urls.get("decsuite", "")
+            url = f"{decsuite_url}/api/statecache/dataset/{dataset}/statecache/{name}/sqlite?store_id={store_id}"
 
-        decsuite_url = self._services.config().serv_urls.get("decsuite", "")
-        url = f"{decsuite_url}/api/statecache/dataset/{dataset}/statecache/{name}/sqlite?store_id={store_id}"
+            token = self._services.tokens().get_valid_dataset_access_token(dataset)
+            if token:
+                headers["Authorization"] = f"Bearer {token}"
+
+        service_opts = opts.get("service_options") or {}
+        fetcher = service_opts.get("fetcher") or opts.get("fetcher") or self._services.config().fetcher
 
         return self._downloader.update(
             name=cache_name,
@@ -70,6 +78,7 @@ class Statecache:
             min_preload_time=min_preload,
             before_release=bootstrap_sqlite,
             headers=headers,
+            fetcher=fetcher,
         )
 
     def open(self, opts: Union[StatecacheGetSqliteOptions, Dict[str, Any]]) -> SqliteConn:

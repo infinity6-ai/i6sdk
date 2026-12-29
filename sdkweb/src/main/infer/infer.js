@@ -360,11 +360,24 @@ class Infer {
       const cacheName = typeof dep === "string" ? dep : dep?.name
       if (!cacheName) continue
 
+      const safeTableName = `statecache_${cacheName.replace(/[^a-zA-Z0-9_]/g, "_")}`
       try {
-        const cacheConn = await this._services.statecache.open({
+        await conn.query({
+          query: `CREATE TEMP TABLE IF NOT EXISTS ${safeTableName} (id TEXT PRIMARY KEY, expires INTEGER, updated INTEGER, data TEXT)`,
+        })
+      } catch (err) {
+        debug(`failed to ensure temp table ${safeTableName} (ignored)`, err)
+      }
+
+      try {
+        const statecacheObj = typeof this._services.statecache === 'function' ? this._services.statecache() : this._services.statecache
+        const sqliteUrl = opts.statecacheUrls?.[cacheName] ?? (deps.length === 1 ? opts.statecacheSqliteUrl : undefined)
+        const cacheConn = await statecacheObj.open({
           dataset,
           name: cacheName,
           storeId,
+          sqliteUrl,
+          serviceOptions: opts.serviceOptions,
         })
         let rows = []
         try {
@@ -373,10 +386,6 @@ class Infer {
           await cacheConn.close()
         }
 
-        const safeTableName = `statecache_${cacheName.replace(/[^a-zA-Z0-9_]/g, "_")}`
-        await conn.query({
-          query: `CREATE TEMP TABLE IF NOT EXISTS ${safeTableName} (id TEXT PRIMARY KEY, expires INTEGER, updated INTEGER, data TEXT)`,
-        })
         for (const r of rows) {
           await conn.query({
             query: `INSERT OR REPLACE INTO ${safeTableName} (id, expires, updated, data) VALUES (?, ?, ?, ?)`,
