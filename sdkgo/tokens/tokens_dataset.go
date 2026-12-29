@@ -206,6 +206,7 @@ func (m *Manager) RefreshDatasetAccessToken(ctx context.Context, dataset string,
 				Subsolution: subSol,
 				Subgrants:   opts.Subgrants,
 				ExpSeconds:  expSeconds,
+				Unbound:     opts.Unbound,
 			},
 		},
 	}
@@ -267,7 +268,9 @@ func (m *Manager) GetValidDatasetAccessToken(ctx context.Context, dataset string
 	// Mode A: Machine robot Ed25519 refresh token
 	rfToken, err := m.GetDatasetRefreshToken(ctx, dataset)
 	if err == nil && strings.TrimSpace(rfToken) != "" {
-		refreshed, err := m.RefreshDatasetAccessToken(ctx, dataset, DatasetTokenOptions{})
+		// Unbound: the client sends the token as a plain bearer and never signs requests; userz
+		// refuses a key-bound token used that way. sdkpy asks for unbound tokens too.
+		refreshed, err := m.RefreshDatasetAccessToken(ctx, dataset, DatasetTokenOptions{Unbound: true})
 		if err != nil {
 			return "", fmt.Errorf("failed to refresh dataset token using robot key for %q: %w", dataset, err)
 		}
