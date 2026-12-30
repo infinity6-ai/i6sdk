@@ -11,11 +11,11 @@ func (s *AdHoc) Schema() *schemaz.Schema {
 		s = &AdHoc{}
 	}
 	return &schemaz.Schema{
-		Desc: &schemaz.Desc{Summary: "ClientFeatures represents numerical feature vectors for clients in the Targeting Finance domain."},
+		Desc: &schemaz.Desc{Summary: "AdHoc represents numerical ad hocs vectors for clients in the Targeting Finance domain."},
 		Object: func(read bool) map[string]*schemaz.Schema {
 			return map[string]*schemaz.Schema{
 				"id": {
-					Desc:  &schemaz.Desc{Summary: "ID is the unique identifier for the features record."},
+					Desc:  &schemaz.Desc{Summary: "ID is the unique identifier for the ad hocs record."},
 					Field: func() any { return &s.ID },
 				},
 				"dataset": {
@@ -23,7 +23,7 @@ func (s *AdHoc) Schema() *schemaz.Schema {
 					Field: func() any { return &s.Dataset },
 				},
 				"store_id": {
-					Desc:  &schemaz.Desc{Summary: "StoreId is the identifier of the store associated with these features."},
+					Desc:  &schemaz.Desc{Summary: "StoreId is the identifier of the store associated with these ad hocs."},
 					Field: func() any { return &s.StoreId },
 				},
 				"ingested_at": {
@@ -31,11 +31,11 @@ func (s *AdHoc) Schema() *schemaz.Schema {
 					Field: func() any { return &s.IngestedAt },
 				},
 				"created_at": {
-					Desc:  &schemaz.Desc{Summary: "CreatedAt is the timestamp when the feature vector was recorded."},
+					Desc:  &schemaz.Desc{Summary: "CreatedAt is the timestamp when the ad hoc vector was recorded."},
 					Field: func() any { return &s.CreatedAt },
 				},
-				"features_float": {
-					Desc: &schemaz.Desc{Summary: "FeaturesFloat contains the list of named floating-point features."},
+				"ad_hocs_float": {
+					Desc: &schemaz.Desc{Summary: "AdHocsFloat contains the list of named floating-point ad hocs."},
 					Array: schemaz.NewArray(schemaz.ArrayOptions[[]*AdHocFloat, *AdHocFloat]{
 						Slice: func() *[]*AdHocFloat {
 							if s.AdHocsFloat == nil {
@@ -46,15 +46,15 @@ func (s *AdHoc) Schema() *schemaz.Schema {
 						NewElement: func(idx int) *AdHocFloat { return &AdHocFloat{} },
 						Get: func(idx int, element **AdHocFloat) *schemaz.Schema {
 							return &schemaz.Schema{
-								Desc: &schemaz.Desc{Summary: "FeatureFloat represents a single named floating-point feature key-value pair."},
+								Desc: &schemaz.Desc{Summary: "AdHocFloat represents a single named floating-point ad hoc key-value pair."},
 								Object: func(_ bool) map[string]*schemaz.Schema {
 									return map[string]*schemaz.Schema{
 										"key": {
-											Desc:  &schemaz.Desc{Summary: "Key is the unique feature name or identifier."},
+											Desc:  &schemaz.Desc{Summary: "Key is the unique ad hoc name or identifier."},
 											Field: func() any { return &(*element).Key },
 										},
 										"value": {
-											Desc:  &schemaz.Desc{Summary: "Value is the numerical value of the feature."},
+											Desc:  &schemaz.Desc{Summary: "Value is the numerical value of the ad hoc."},
 											Field: func() any { return &(*element).Value },
 										},
 									}
@@ -73,15 +73,15 @@ func (s *AdHocFloat) Schema() *schemaz.Schema {
 		s = &AdHocFloat{}
 	}
 	return &schemaz.Schema{
-		Desc: &schemaz.Desc{Summary: "FeatureFloat represents a single named floating-point feature key-value pair."},
+		Desc: &schemaz.Desc{Summary: "AdHocFloat represents a single named floating-point ad hoc key-value pair."},
 		Object: func(read bool) map[string]*schemaz.Schema {
 			return map[string]*schemaz.Schema{
 				"key": {
-					Desc:  &schemaz.Desc{Summary: "Key is the unique feature name or identifier."},
+					Desc:  &schemaz.Desc{Summary: "Key is the unique ad hoc name or identifier."},
 					Field: func() any { return &s.Key },
 				},
 				"value": {
-					Desc:  &schemaz.Desc{Summary: "Value is the numerical value of the feature."},
+					Desc:  &schemaz.Desc{Summary: "Value is the numerical value of the ad hoc."},
 					Field: func() any { return &s.Value },
 				},
 			}
