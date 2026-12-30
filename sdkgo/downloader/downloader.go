@@ -9,17 +9,19 @@ import (
 
 	"github.com/infinity6-ai/gox/commonz/urlz"
 	"github.com/infinity6-ai/gox/fsz/fsz"
+	"github.com/infinity6-ai/gox/httpz/httpzclient"
+	"github.com/infinity6-ai/gox/httpz/httpzrequest"
 )
 
 // Downloader manages downloading remote assets into the versioned Fs store with ETag caching.
 type Downloader struct {
-	fs         *Fs
-	httpClient *http.Client
-	mu         sync.Mutex
+	fs     *Fs
+	client *httpzclient.Client
+	mu     sync.Mutex
 }
 
-// NewDownloader creates a new Downloader using the provided Fs store (or default if nil) and custom HTTP client (or default if nil).
-func NewDownloader(fs *Fs, httpClient *http.Client) (*Downloader, error) {
+// NewDownloader creates a new Downloader using the provided Fs store (or default if nil) and custom httpzclient Client (or default if nil).
+func NewDownloader(fs *Fs, client *httpzclient.Client) (*Downloader, error) {
 	if fs == nil {
 		var err error
 		fs, err = NewFs(nil)
@@ -27,19 +29,23 @@ func NewDownloader(fs *Fs, httpClient *http.Client) (*Downloader, error) {
 			return nil, err
 		}
 	}
-	client := httpClient
 	if client == nil {
-		client = http.DefaultClient
+		client = httpzclient.New(context.Background(), httpzclient.Options{})
 	}
 	return &Downloader{
-		fs:         fs,
-		httpClient: client,
+		fs:     fs,
+		client: client,
 	}, nil
 }
 
 // Fs returns the underlying versioned Fs store.
 func (d *Downloader) Fs() *Fs {
 	return d.fs
+}
+
+// Client returns the underlying httpzclient instance.
+func (d *Downloader) Client() *httpzclient.Client {
+	return d.client
 }
 
 // Wipe clears all cached files from the underlying Fs store.
@@ -118,23 +124,16 @@ func (d *Downloader) fetchAndUpdate(
 	beforeRelease BeforeReleaseFunc,
 	headers map[string]string,
 ) (string, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawUrl, nil)
-	if err != nil {
-		if current != nil {
-			return d.fs.Resolve(ctx, name), nil
-		}
-		return "", fmt.Errorf("failed to create http request for %s: %w", rawUrl, err)
-	}
-
-	req.Header.Set("User-Agent", "i6sdk-gov2/0.0.57")
+	req := httpzrequest.New(http.MethodGet, rawUrl)
+	req.Headers.Set("User-Agent", "i6sdk-gov2/0.0.57")
 	for k, v := range headers {
-		req.Header.Set(k, v)
+		req.Headers.Set(k, v)
 	}
 	if current != nil && current.Etag != "" {
-		req.Header.Set("If-None-Match", current.Etag)
+		req.Headers.Set("If-None-Match", current.Etag)
 	}
 
-	resp, err := d.httpClient.Do(req)
+	resp, err := d.client.Do(ctx, req)
 	if err != nil {
 		if current != nil {
 			return d.fs.Resolve(ctx, name), nil
@@ -155,7 +154,7 @@ func (d *Downloader) fetchAndUpdate(
 		return "", fmt.Errorf("download failed for %s (%s): HTTP %d", name, rawUrl, resp.StatusCode)
 	}
 
-	respEtag := resp.Header.Get("ETag")
+	respEtag := resp.Headers.Get("ETag")
 	newRef, err := d.fs.Create(ctx, name, respEtag)
 	if err != nil {
 		return "", fmt.Errorf("failed to create version for %s: %w", name, err)

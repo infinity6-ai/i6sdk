@@ -1,11 +1,13 @@
 package client_test
 
 import (
+	"context"
 	"net/http"
 	"testing"
 	"time"
 
 	"github.com/infinity6-ai/gox/httpz/httpzclient"
+	"github.com/infinity6-ai/gox/httpz/httpzrequest"
 	"github.com/infinity6-ai/i6sdk/sdkgo/client"
 	"github.com/infinity6-ai/i6sdk/sdkgo/config"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
@@ -99,6 +101,21 @@ func TestUnitClientOptions(t *testing.T) {
 		cli, err := client.New(ctx,
 			client.WithHttpOptions(httpzclient.Options{}),
 			client.WithHttpClient(customHttp),
+		)
+		require.NoError(t, err)
+		require.NotNil(t, cli)
+	})
+
+	t.Run("WithHttpzClient and WithHttpFilter apply custom client and filters", func(t *testing.T) {
+		filterCalls := 0
+		customFilter := func(ctx context.Context, req *httpzrequest.Req, next httpzclient.Handler) (*httpzclient.Resp, error) {
+			filterCalls++
+			return next(ctx, req)
+		}
+		customHttpz := httpzclient.New(ctx, httpzclient.Options{})
+		cli, err := client.New(ctx,
+			client.WithHttpzClient(customHttpz),
+			client.WithHttpFilter(customFilter),
 		)
 		require.NoError(t, err)
 		require.NotNil(t, cli)

@@ -1,161 +1,161 @@
-# Refactoring Plan: InferSpec.EventTable Enforcement & Legacy Selected Results Removal
+# Unified Global Transport & Fetcher Architecture Plan (`PLAN.md`)
 
-This document outlines the architectural review and step-by-step implementation plan to:
-1. Strictly enforce `InferSpec.EventTable` across all SDKs (`sdkgo`, `sdkpy`, `sdkweb`) and eliminate fallback defaults violating monorepo conventions.
-2. Completely remove legacy generator code that constructs `<CamelId>Selected` / `<CamelId>...Enriched` types for machine learning inference pipelines (breaking changes are explicitly accepted for this version).
+This document defines the architectural specification, technical rationale, and phased implementation steps for unifying the **Global Fetcher / HTTP Transport** pipeline across all SDKs (**Go**, **Python**, and **Web**).
 
 ---
 
-## 1. Issue 1: `InferSpec.EventTable` Enforcement & Fallback Removal
+## 1. Executive Summary & Problem Statement
 
-### Problem Statement & Policy Violation
+### The Vision: One Outbound Pipeline
+In all Infinity6 SDKs, network requests fall into three categories:
+1. **Platform REST APIs:** JSON calls to `userz`, `decsuite`, `tfinfer`.
+2. **Platform Asset Streams:** Direct binary downloads from platform microservices, such as SQLite state cache snapshots (`/api/statecache/dataset/.../sqlite`).
+3. **External Cloud Storage Blobs:** Large binary transfers using presigned URLs directly to/from AWS S3 or Google Cloud Storage (e.g. `dash` SQLite tables, ML model weights, lake `ingest` parallel stream PUTs).
 
-`GEMINI.md` establishes a strict mandate regarding configuration and default values:
-> **Configuration and Default Values**
-> Do not provide or assume default fallback values for critical identifiers and configuration settings:
-> - Table names
-> - Function / API IDs
-> - API groups
-> - Model name or version
->
-> If any of these required values are missing or not explicitly provided, do not fall back to defaults—fail immediately with a descriptive error.
+Callers should configure transport **once** at client initialization (e.g., custom proxy, TLS credentials, serverless fetch adapter, or in-memory mock for tests). Every outbound byte—APIs, statecache downloads, model downloads, and cloud storage uploads—must flow through that configured transport.
 
-Currently, the SDKs and CLI violate this rule by fabricating synthetic table names instead of honoring `EventTable`'s optionality:
-- **`sdkpy` (`src/i6sdkpy/infer/infer.py`)**:
-  - `run()` and `select_results()` fell back to `f"{model_name}-infer-event"` if `event_table` was missing, rather than cleanly omitting events.
-  - `run()` accepted `event_table` but only used it within an exception block; it never emitted telemetry during successful runs.
-- **`sdkweb` (`src/main/infer/infer.js`)**:
-  - `selectResults()` fell back to `eventTable || (opts?.modelName ? `${opts.modelName}-infer-event` : "")`.
-  - JSDoc explicitly advertised this fallback: `default: "{modelName}-infer-event"`.
-  - `run()` accepted `eventTable` in options but ignored it completely.
-- **`i6cli` (`internal/cmd/cmdinfer/cmdrun/cmdrun.go`)**:
-  - Fell back to `fmt.Sprintf("%s-infer-event", modelName)` if neither the flag nor `fn.InferSpec().EventTable` was present.
+### Current Gaps Across SDKs
 
-### Target Architecture
-
-1. **Optional Telemetry Ingestion**: `EventTable` on `InferSpec` and in client options is **optional**. When defined (and not `"none"`), telemetry events are emitted to that table.
-2. **Clean No-Op When Omitted**: When `EventTable` is omitted, empty, or `"none"`, inference execution succeeds normally and cleanly skips emitting telemetry events (no error).
-3. **No Synthetic Fallbacks**: Completely remove all `${modelName}-infer-event` string interpolations from runtime code. Never invent fallback table names.
+| SDK | Current State | The Disconnection / Issue |
+| :--- | :--- | :--- |
+| **`sdkgo`** | `client.WithHttpClient(c)` and `WithHttpOptions(opts)` configure `httpzclient`. | `client.go` hardcodes `dl, dlErr = downloader.NewDownloader(fs, nil)`. The configured HTTP client is discarded in `downloader`, falling back to `http.DefaultClient`. Furthermore, `downloader` uses raw `*http.Client` rather than `*httpzclient.Client`, breaking middleware filters. |
+| **`sdkpy`** | `SdkConfig(fetcher=...)` defines a custom fetcher protocol. | `Downloader` does not hold `fetcher` by default. Only `statecache` manually extracted `fetcher`; `dash` and `infer` bypassed it and used raw `urllib`. |
+| **`sdkweb`** | `SdkConfig.fetcher` documents proxy and pre-sign interception. | `downloader` is an isolated module. `dash.js` and `infer.js` call `downloadFile` without passing `fetcher`, bypassing the global configuration. |
 
 ---
 
-## 2. Issue 2: Legacy "Selected" Inference Results Removal
+## 2. Core Architectural Decisions
 
-### Problem Statement & Legacy Code Artifacts
+### Decision 1: Downloader Must Own the Transport Instance
+Instead of passing `fetcher` / `httpClient` as an optional parameter on every call to `update()`, `Downloader` must be instantiated with the client's configured transport:
+- **Go (`sdkgo`):** `downloader.NewDownloader(fs, httpzClient)` receives an `*httpzclient.Client`. This aligns `downloader` with all other `sdkgo` services (`decsuiteClient`, `tfinferClient`, `userzClient`, `ingest.Client`), allowing request filters/middleware to intercept downloads.
+- **Python (`sdkpy`):** `Downloader(fs, fetcher=self._config.fetcher)` stores `self._fetcher` on initialization.
+- **Web (`sdkweb`):** `downloader` uses `opts.fetcher ?? this._services.config()?.fetcher ?? fetch`.
 
-The modern Infinity6 inference architecture models recommendation pipelines using a dual envelope:
-- `PreSelect`: Raw candidate items and ratings from the ML model prior to business logic selection.
-- `PostSelect`: Surviving display SKUs (`selected_sku_ids`), filtered stockouts (`unavailable_sku_ids`), and showcase enrichment metadata (`enrich`).
-- `Output`: Envelope containing both `pre_select` and `post_select`.
+### Decision 2: `sdkspecz.SdkConfig` (Data) vs. `client.Option` (Runtime Transport)
+- **`sdkspecz.SdkConfig`:** Must remain a serializable schema (JSON/YAML) representing endpoint URLs, cache directories, and static tokens across languages. It cannot contain non-serializable Go struct pointers or channels like `*httpzclient.Client`.
+- **`sdkgo/client.Option`:** Go runtime transport options (`client.WithHttpzClient`, `client.WithHttpClient`, `client.WithHttpOptions`) supply runtime transport instances and filters idiomatically at `client.New(...)` initialization time.
 
-At runtime in `sdkweb` (`infer.js`) and `sdkpy` (`infer.py`), `selectResults` / `select_results` returns `{ pre_select, post_select, rec_id }`, which conforms to `%sOutput`. In `sdkgo`, `Execute()` populates `fn.Resp.Output`.
+### Decision 3: Smart Header Injection (The GCS/S3 Presigned Conflict Rule)
+Cloud storage providers (AWS S3 and Google Cloud Storage) return `HTTP 400 Bad Request` or `InvalidArgument` if a request has **both** query-string signature parameters (`X-Goog-Signature`, `X-Amz-Signature`) and an `Authorization: Bearer <token>` header.
 
-However, `forgez` contains legacy code generating an obsolete intermediate wrapper:
-- `forgez/forgeinfer/forgeinfer.go`:
-  - `BuildSelectedTypedefs()` defines `<CamelId>OutputResultsElementSkusElementEnriched` (documenting the deprecated `recshow` telemetry event) and `<CamelId>Selected`.
-  - `ExtractTypedefs()` appends these legacy typedefs to AST typedefs.
-- `forgez/forgeinfer/forgeinfer_jsgen.go`:
-  - Imports `%sSelected` from `./types.js`.
-  - Types `selectResults` parameter as unioning with `%sSelected`: `Promise<%sPostSelect | %sSelected> | %sPostSelect | %sSelected`.
-- `forgez/forgeinfer/forgeinfer_pygen.go`:
-  - Imports `%sSelected` from `.types`.
-  - Types `select_results` parameter as unioning with `%sSelected`: `Union[%sPostSelect, %sSelected]`.
-- `forgez/forgejs/forgejssdkfunc/forgejssdkfunc.go`:
-  - Registers `BuildSelectedTypedefs()` in the JS SDK bundle AST.
-  - JSDoc comments specify `selectedTyp`.
-- `forgez/forgepy/forgepysdkfunc/forgepysdkfunc.go`:
-  - Registers `BuildSelectedTypedefs()` in the Python SDK bundle AST.
-  - Generates inaccurate method signatures: `-> %sSelected:` and `:return: %sSelected with recommendation results.`
-
-### Target Architecture
-
-1. **Delete Legacy Types**: Remove `BuildSelectedTypedefs()`, `<CamelId>Selected`, and `<CamelId>OutputResultsElementSkusElementEnriched`.
-2. **Canonical Typedefs**:
-   - The inference function returns `%sOutput` across all languages.
-   - The user callback (`selectResults` / `select_results`) accepts `(req, pre_select)` and returns `%sPostSelect` (or `Promise<%sPostSelect>`).
+**The Rule:**
+- **Platform Microservice Endpoints** (`decsuite`, `userz`, `tfinfer`, `/api/statecache/...`):
+  Inject authentication headers (`Authorization: Bearer <token>` or `X-I6-Signature`).
+- **Cloud Storage Presigned URLs** (`storage.googleapis.com`, `s3.amazonaws.com`, or URLs containing `Signature` / `X-Amz-` / `X-Goog-`):
+  **Never** inject `Authorization` headers. Allow the presigned query parameters to handle authentication.
 
 ---
 
-## 3. Implementation Plan
+## 3. Phased Implementation Steps
 
-### Phase 1: Generator Cleanup (`forgez`)
+### Phase 1: Go SDK (`sdkgo`)
 
-- [x] **`forgez/forgeinfer/forgeinfer.go`**:
-  - Delete `BuildSelectedTypedefs(fn *forgesdkfunc.SdkFunc) (typeastz.Typedef, typeastz.Typedef)`.
-  - In `ExtractTypedefs()`, remove calls to `BuildSelectedTypedefs(fn)` and the additions of `enriched` and `selected` to `tdfs`.
-- [x] **`forgez/forgeinfer/forgeinfer_jsgen.go`**:
-  - Remove `%sSelected` from `./types.js` import.
-  - Update `call()` and `WriteInferClassJs` signature:
-    - Change `selectResults?: (req: %sReq, output: %sPreSelect) => Promise<%sPostSelect> | %sPostSelect`.
-    - Function return type remains `Promise<%sOutput>`.
-- [x] **`forgez/forgeinfer/forgeinfer_pygen.go`**:
-  - Remove `%sSelected` from `.types` import.
-  - Update `call()` and `WriteInferClassPy` signature:
-    - Change `select_results: Optional[Callable[[%sReq, %sPreSelect], %sPostSelect]] = None`.
-    - Function return type remains `%sOutput`.
-- [x] **`forgez/forgejs/forgejssdkfunc/forgejssdkfunc.go`**:
-  - Remove `forgeinfer.BuildSelectedTypedefs(fn)` call and `tdfs.Add(&enriched, &selected)`.
-  - Update JSDoc generation in `writeFuncDocstring` and class method generation:
-    - Replace union references of `selectedTyp` with `postSelectTyp`.
-    - Confirm `@returns {Promise<%s>}` points to `outputTyp`.
-- [x] **`forgez/forgepy/forgepysdkfunc/forgepysdkfunc.go`**:
-  - Remove `forgeinfer.BuildSelectedTypedefs(fn)` call and `tdfs.Add(&selected)`.
-  - Update docstring: `:return: %sOutput with dual envelope recommendation results.`.
-  - Update `call()` signature: `select_results: Optional[Callable[[%sReq, %sPreSelect], %sPostSelect]] = None` and return annotation `-> %sOutput:`.
-  - Update class method signature: return annotation `-> %sOutput:`.
-- [x] **`forgez` Unit Tests**:
-  - `forgeinfer/forgeinfer_unit_test.go`: Remove assertions expecting `hasSelected` / `hasEnriched`.
-  - `forgeinfer/forgeinfer_jsgen_unit_test.go`: Update expected callback signature to exclude `%sSelected`.
-  - `forgeinfer/forgeinfer_pygen_unit_test.go`: Update expected callback signature to exclude `%sSelected`.
-  - `forgejs/forgejssdkfunc/forgejssdkfunc_unit_test.go`: Assert JSDoc references `%sPostSelect` and `%sOutput`.
-  - `forgepy/forgepysdkfunc/forgepysdkfunc_unit_test.go`: Assert signatures return `%sOutput`.
+#### Step 1.1: Refactor `Downloader` to use `*httpzclient.Client`
+- **File:** `sdkgo/downloader/downloader.go`
+- **Action:**
+  - Update `Downloader` struct to hold `client *httpzclient.Client` instead of raw `httpClient *http.Client`.
+  - Update `NewDownloader(fs *Fs, client *httpzclient.Client) (*Downloader, error)`. If `client == nil`, default to `httpzclient.New(context.Background(), httpzclient.Options{})`.
+  - Refactor `fetchAndUpdate` to issue requests via `d.client.Do(ctx, req)` using `httpzrequest.New(http.MethodGet, rawUrl)`.
+  - This immediately unlocks `httpzclient.Filter` (middleware) capabilities for all file and SQLite bundle downloads.
 
-### Phase 2: Optional `EventTable` without Fallbacks
+#### Step 1.2: Thread Configured `httpzclient.Client` in `client.go`
+- **File:** `sdkgo/client/client.go` & `sdkgo/client/client_options.go`
+- **Action:**
+  - Add `WithHttpzClient(client *httpzclient.Client) Option` to allow passing a preconfigured `httpzclient.Client`.
+  - In `client.go`, construct `dlClient := httpzclient.New(ctx, optState.httpOptions)` and pass it into `downloader.NewDownloader(fs, dlClient)`.
+  - Ensure all HTTP settings configured via `WithHttpClient`, `WithHttpOptions`, or `WithHttpzClient` flow directly into `downloader`.
 
-- [x] **`sdkgo` (`sdkgo/infer/infer_client.go` & `infer_run.go`)**:
-  - In `infer_client.go` (`Execute`):
-    - `EventTable` remains optional; when omitted, `dispatchTelemetry` cleanly returns `nil` without emitting events or throwing errors.
-  - In `infer_run.go` (`Run`):
-    - When `c.eventSink != nil`, telemetry is only dispatched if `opts.EventTable` is non-empty. No error is thrown and no synthetic fallback is used.
-- [x] **`sdkpy` (`src/i6sdkpy/infer/infer.py`)**:
-  - In `run()`:
-    - Removed synthetic fallback `f"{model_name}-infer-event"`.
-  - In `select_results()`:
-    - Removed synthetic fallback `f"{model_name_hint}-infer-event"`.
-    - Telemetry is dispatched if and only if `event_table` is present and not `"none"`. If omitted or empty, execution succeeds without emitting events.
-- [x] **`sdkweb` (`src/main/infer/infer.js`)**:
-  - In `selectResults()`:
-    - Removed synthetic fallback `const table = eventTable || (opts?.modelName ? `${opts.modelName}-infer-event` : "")`.
-    - Telemetry is dispatched if and only if `eventTable` is present and not `"none"`. If omitted or empty, execution succeeds without emitting events.
-    - Cleaned JSDoc to document `eventTable` as optional without default table names.
-- [x] **`i6cli` (`internal/cmd/cmdinfer/cmdrun/cmdrun.go`)**:
-  - In `cmdrun.go`: Removed fallback `fmt.Sprintf("%s-infer-event", modelName)`. When neither `--event-table` nor `fn.InferSpec().EventTable` is present, `eventTable` remains empty and no events are sent.
+#### Step 1.3: Clean Up Statecache Download Routing
+- **File:** `sdkgo/statecache/statecache.go`
+- **Action:**
+  - Continue injecting `Authorization: Bearer <token>` header for platform `/api/statecache/.../sqlite` endpoint requests.
+  - Headers are cleanly forwarded through `downloader.Update`, which passes them through `httpzrequest.Headers`.
 
-### Phase 3: Code Regeneration & Downstream Test Updates
+#### Step 1.4: Unit Tests for `sdkgo` Transport Wiring
+- **File:** `sdkgo/downloader/downloader_unit_test.go` & `sdkgo/client/client_unit_test.go`
+- **Action:**
+  - Update `downloader_unit_test.go` for the new `*httpzclient.Client` signature.
+  - Add explicit scenario sub-test `TestUnitClientDownloaderHttpzTransport` verifying that custom `httpzclient.Filter` and custom transports intercept `dash`, `infer`, and `statecache` downloads.
 
-- [x] **Regenerate SDK packages**:
-  - Execute `./build.sh codegen` to regenerate `sdkpy/src/i6sdkpy/sdkapis` and `sdkweb/src/main/sdkapis`.
-- [x] **`sdkpy` Baselines & Tests**:
-  - In `sdkpy/tests/surface_baseline.json`:
-    - Remove `sdkFuncRelevanceFashionFbtSelected`.
-    - Update `fashion_fbt_v1` method signature to return `'sdkFuncRelevanceFashionFbtOutput'`.
-  - In `sdkpy/tests/test_infer.py`:
-    - Verify that omitting `event_table` or setting it to `"none"` cleanly skips telemetry.
-- [x] **`sdkweb` Tests**:
-  - In `sdkweb/src/test/apis-test.js`:
-    - Update mocked responses in `fashionFbtV1` test to return canonical `{ pre_select: ..., post_select: ... }` rather than `{ enriched: [], selected: [] }`.
-  - In `sdkweb/src/test/infer-test.js`:
-    - Verify that omitting `eventTable` or setting it to `"none"` cleanly skips telemetry.
-- [x] **`sdkgo` Tests**:
-  - In `sdkgo/infer/infer_client_unit_test.go`:
-    - Verify `Execute()` succeeds with clean telemetry skip when `spec.EventTable` is empty.
+---
 
-### Phase 4: Monorepo Validation & Conformance Verification
+### Phase 2: Python SDK (`sdkpy`)
 
-All verification steps executed and passed:
-- [x] `./build.sh fmt` (Format all components)
-- [x] `./build.sh lint` (Go vet across monorepo)
-- [x] `./build.sh test-unit` (Parallel Go unit tests across all 14 components)
-- [x] `./build.sh test-web` (Headless browser test suite)
-- [x] `cd sdkpy && ./cmd_unit_test.sh` (Python unit tests)
-- [x] `./build.sh verify` (Forge SDK schema & surface conformance freeze)
+#### Step 2.1: Initialize `Downloader` with Default `Fetcher`
+- **File:** `sdkpy/src/i6sdkpy/internal/downloader.py` & `sdkpy/src/i6sdkpy/services.py`
+- **Action:**
+  - Update `Downloader.__init__` to accept `fetcher: Optional[Fetcher] = None` and store `self._fetcher`.
+  - In `Downloader._fetch_and_update`, fallback to `self._fetcher` if per-call `fetcher` is not provided.
+  - In `services._downloader()`, pass `self._config.fetcher` when instantiating `Downloader`.
+
+#### Step 2.2: Unify `dash` and `infer` Asset Downloads
+- **File:** `sdkpy/src/i6sdkpy/dash/dash.py` & `sdkpy/src/i6sdkpy/infer/infer.py`
+- **Action:**
+  - Remove redundant per-call fetcher lookups; calling `self._downloader.update(...)` now automatically inherits the global `fetcher`.
+  - Ensure `infer.py`'s model SQLite update and `dash.py`'s table SQLite update route through `self._downloader`.
+
+#### Step 2.3: GCS/S3 Smart Interceptor Guidelines in `Fetcher`
+- **File:** `sdkpy/src/i6sdkpy/config.py`
+- **Action:**
+  - Add docstring documentation and helper guidelines on how a custom `fetcher` should skip injecting `Authorization` headers when the target URL matches cloud storage signatures (`X-Goog-` or `X-Amz-`).
+
+#### Step 2.4: Unit Tests for `sdkpy`
+- **File:** `sdkpy/tests/test_infer.py`, `sdkpy/tests/test_dash.py`, `sdkpy/tests/test_statecache.py`
+- **Action:**
+  - Add unit tests verifying that initializing `Sdk(SdkConfig(fetcher=mock_fetcher))` intercepts all calls from `dash.query`, `infer.run`, and `statecache.open`.
+
+---
+
+### Phase 3: Web SDK (`sdkweb`)
+
+#### Step 3.1: Pass Global Fetcher to Downloader Singleton
+- **File:** `sdkweb/src/main/services/services.js` & `sdkweb/src/main/internal/downloader/downloader.js`
+- **Action:**
+  - Allow `Downloader` to reference a default fetcher function (or pass `this._config.fetcher` through `Services`).
+  - In `_fetchAndUpdate`, default `fetchFn` to `opts.fetcher ?? this._config?.fetcher ?? fetch`.
+
+#### Step 3.2: Connect `dash` and `infer` in `sdkweb`
+- **File:** `sdkweb/src/main/internal/assets/assets.js`
+- **Action:**
+  - Update `downloadFile(...)` to pull `fetcher` from the active services config if not explicitly supplied.
+  - Ensures `dash.js` and `infer.js` automatically use the global `fetcher`.
+
+#### Step 3.3: Unit Tests for `sdkweb`
+- **File:** `sdkweb/src/test/dash-test.js`, `sdkweb/src/test/apis-test.js`
+- **Action:**
+  - Verify that setting `fetcher` in `SdkConfig` intercepts all SQLite bundle downloads without requiring per-call service options.
+
+---
+
+### Phase 4: Verification & Monorepo Validation
+
+#### Step 4.1: Cross-Component Build & Lint
+```bash
+./build.sh fmt
+./build.sh lint
+```
+
+#### Step 4.2: Unit & Regression Test Suites
+```bash
+./build.sh comp sdkgo test
+./build.sh comp sdkpy test
+./build.sh comp sdkweb test
+```
+
+#### Step 4.3: End-to-End & Conformance Verification
+```bash
+./build.sh verify
+```
+
+---
+
+## 4. Summary Matrix
+
+| Capability | Before | After Plan Execution |
+| :--- | :--- | :--- |
+| **`sdkgo` Downloader Transport** | Raw `*http.Client` defaulting to `http.DefaultClient` | `*httpzclient.Client` inheriting `WithHttpOptions` / `WithHttpClient` / `WithHttpzClient` with filter support |
+| **`sdkpy` Downloader Transport** | Raw `urllib` in `dash`/`infer` unless overridden | Always uses `SdkConfig.fetcher` |
+| **`sdkweb` Downloader Transport** | Global `fetch` unless passed to `downloadFile` | Always uses `SdkConfig.fetcher` |
+| **Auth Token Handling** | Ad-hoc header construction | Smart routing (bearer for platform, presigned for GCS/S3) |
+| **Testing / Mocking** | Requires mocking multiple internal libraries | Single mock fetcher / `httpzclient.Filter` mocks all traffic |

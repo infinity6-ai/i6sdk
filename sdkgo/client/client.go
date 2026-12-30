@@ -164,20 +164,34 @@ func New(ctx context.Context, opts ...Option) (*Client, error) {
 		return next(reqCtx, req)
 	}
 
-	decOpts := optState.httpOptions
+	baseHttpOpts := optState.httpOptions
+	if optState.httpzClient != nil {
+		baseHttpOpts = optState.httpzClient.Options
+	}
+
+	decOpts := baseHttpOpts
 	decOpts.BaseUrl = decUrl
 	c.decsuiteClient = httpzclient.New(ctx, decOpts)
 	c.decsuiteClient.AddFilter(authFilter)
+	for _, f := range optState.httpFilters {
+		c.decsuiteClient.AddFilter(f)
+	}
 
-	tfOpts := optState.httpOptions
+	tfOpts := baseHttpOpts
 	tfOpts.BaseUrl = tfUrl
 	c.tfinferClient = httpzclient.New(ctx, tfOpts)
 	c.tfinferClient.AddFilter(authFilter)
+	for _, f := range optState.httpFilters {
+		c.tfinferClient.AddFilter(f)
+	}
 
-	userOpts := optState.httpOptions
+	userOpts := baseHttpOpts
 	userOpts.BaseUrl = userUrl
 	c.userzClient = httpzclient.New(ctx, userOpts)
 	c.userzClient.AddFilter(authFilter)
+	for _, f := range optState.httpFilters {
+		c.userzClient.AddFilter(f)
+	}
 
 	c.apis = sdkspecz.NewApis(func(callCtx context.Context, api apiz.Api) (int, error) {
 		return c.Do(callCtx, api)
@@ -216,8 +230,19 @@ func New(ctx context.Context, opts ...Option) (*Client, error) {
 		if fsErr != nil {
 			return nil, fmt.Errorf("client: failed to initialize cache store: %w", fsErr)
 		}
+
+		dlClient := optState.httpzClient
+		if dlClient == nil {
+			dlOpts := baseHttpOpts
+			dlOpts.BaseUrl = nil
+			dlClient = httpzclient.New(ctx, dlOpts)
+		}
+		for _, f := range optState.httpFilters {
+			dlClient.AddFilter(f)
+		}
+
 		var dlErr error
-		dl, dlErr = downloader.NewDownloader(fs, nil)
+		dl, dlErr = downloader.NewDownloader(fs, dlClient)
 		if dlErr != nil {
 			return nil, fmt.Errorf("client: failed to initialize downloader: %w", dlErr)
 		}
@@ -341,11 +366,18 @@ func New(ctx context.Context, opts ...Option) (*Client, error) {
 	if optState.ingestClient != nil {
 		c.ingest = optState.ingestClient
 	} else {
-		ingestHttpOpts := optState.httpOptions
-		ingestHttpOpts.BaseUrl = nil
+		ingestClient := optState.httpzClient
+		if ingestClient == nil {
+			ingestHttpOpts := baseHttpOpts
+			ingestHttpOpts.BaseUrl = nil
+			ingestClient = httpzclient.New(ctx, ingestHttpOpts)
+		}
+		for _, f := range optState.httpFilters {
+			ingestClient.AddFilter(f)
+		}
 		c.ingest = ingest.New(ctx, ingest.Options{
 			Apis:   c.apis,
-			Client: httpzclient.New(ctx, ingestHttpOpts),
+			Client: ingestClient,
 		})
 	}
 

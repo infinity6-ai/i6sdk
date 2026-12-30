@@ -555,3 +555,66 @@ func TestUnitClientIngestUpload(t *testing.T) {
 	require.Equal(t, int32(1), atomic.LoadInt32(&putCount))
 	require.Empty(t, putAuthHeader, "upload PUT to external storage must not leak Authorization header")
 }
+
+func TestUnitClientUnifiedTransport(t *testing.T) {
+	ctx := t.Context()
+
+	type testScenario struct {
+		scenarioName string
+		run          func(t *testing.T, cli *client.Client, serverURL string)
+	}
+
+	var interceptedHeaders []string
+	var filterCallCount int32
+
+	customFilter := func(reqCtx context.Context, req *httpzrequest.Req, next httpzclient.Handler) (*httpzclient.Resp, error) {
+		atomic.AddInt32(&filterCallCount, 1)
+		req.Headers.Set("X-Custom-Client-Filter", "applied-globally")
+		return next(reqCtx, req)
+	}
+
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		interceptedHeaders = append(interceptedHeaders, r.Header.Get("X-Custom-Client-Filter"))
+		w.Header().Set("ETag", `"etag-transport-1"`)
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte("mock-bundle"))
+	}))
+	defer ts.Close()
+
+	cfg := config.Config{
+		Urls: config.Urls{
+			Decsuite: ts.URL,
+			Tfinfer:  ts.URL,
+			Userz:    ts.URL,
+		},
+		Token: "test-unified-token",
+	}
+
+	cli, err := client.New(ctx,
+		client.WithConfig(cfg),
+		client.WithHttpFilter(customFilter),
+	)
+	require.NoError(t, err)
+	require.NotNil(t, cli)
+
+	check := func(t *testing.T, s testScenario) {
+		t.Helper()
+		s.run(t, cli, ts.URL)
+	}
+
+	t.Run("Downloader intercepts requests with configured client filter", func(t *testing.T) {
+		check(t, testScenario{
+			scenarioName: "Downloader inherits global filter",
+			run: func(t *testing.T, c *client.Client, srvURL string) {
+				dl := c.Lowlevel().Downloader()
+				require.NotNil(t, dl)
+
+				path, err := dl.Update(ctx, "test-unified-asset", srvURL+"/sqlite.bin", 0, nil)
+				require.NoError(t, err)
+				require.NotEmpty(t, path)
+				require.GreaterOrEqual(t, atomic.LoadInt32(&filterCallCount), int32(1))
+				require.Contains(t, interceptedHeaders, "applied-globally")
+			},
+		})
+	})
+}

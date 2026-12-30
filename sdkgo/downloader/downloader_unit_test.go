@@ -13,6 +13,8 @@ import (
 
 	"github.com/infinity6-ai/gox/commonz/pathz"
 	"github.com/infinity6-ai/gox/commonz/urlz"
+	"github.com/infinity6-ai/gox/httpz/httpzclient"
+	"github.com/infinity6-ai/gox/httpz/httpzrequest"
 	"github.com/infinity6-ai/i6sdk/sdkgo/downloader"
 	"github.com/stretchr/testify/require"
 	_ "modernc.org/sqlite"
@@ -244,5 +246,37 @@ func TestUnitDownloader(t *testing.T) {
 		require.NoError(t, err)
 		require.NotEmpty(t, path)
 		require.Equal(t, "Bearer test-secret-token", receivedAuth)
+	})
+
+	t.Run("Custom httpzclient.Client with filter intercepts downloads", func(t *testing.T) {
+		var interceptedHeader string
+		filterCalled := 0
+
+		customFilter := func(reqCtx context.Context, req *httpzrequest.Req, next httpzclient.Handler) (*httpzclient.Resp, error) {
+			filterCalled++
+			req.Headers.Set("X-Custom-Filter", "applied")
+			return next(reqCtx, req)
+		}
+
+		ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			interceptedHeader = r.Header.Get("X-Custom-Filter")
+			w.Header().Set("ETag", `"etag-filter"`)
+			w.WriteHeader(http.StatusOK)
+			_, _ = w.Write([]byte("filter-content"))
+		}))
+		defer ts.Close()
+
+		customClient := httpzclient.New(ctx, httpzclient.Options{})
+		customClient.AddFilter(customFilter)
+
+		dl, err := downloader.NewDownloader(fs, customClient)
+		require.NoError(t, err)
+		require.Equal(t, customClient, dl.Client())
+
+		path, err := dl.Update(ctx, "filter-asset", ts.URL, 0, nil)
+		require.NoError(t, err)
+		require.NotEmpty(t, path)
+		require.Equal(t, 1, filterCalled)
+		require.Equal(t, "applied", interceptedHeader)
 	})
 }
