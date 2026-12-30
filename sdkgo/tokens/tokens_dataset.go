@@ -149,6 +149,9 @@ func (m *Manager) IsDatasetTokenExpired(token *DatasetToken) bool {
 	return nowMs >= (expiresAt - int64(DefaultSkewSeconds*1000))
 }
 
+// refreshAssertionSeconds is how long the signed refresh assertion stays valid.
+const refreshAssertionSeconds = 300
+
 // RefreshDatasetAccessToken derives a new dataset access token using a machine robot Ed25519 private key.
 func (m *Manager) RefreshDatasetAccessToken(ctx context.Context, dataset string, opts DatasetTokenOptions) (*DatasetToken, error) {
 	if dataset == "" {
@@ -167,13 +170,10 @@ func (m *Manager) RefreshDatasetAccessToken(ctx context.Context, dataset string,
 		return nil, fmt.Errorf("failed to parse ed25519 private key for dataset %q: %w", dataset, err)
 	}
 
-	expSeconds := opts.ExpSeconds
-	if expSeconds <= 0 {
-		expSeconds = 300
-	}
-
+	// The signed assertion is valid for refreshAssertionSeconds. The access token's lifetime is
+	// opts.ExpSeconds: 0 lets userz pick its default (1 hour), as sdkpy does.
 	var nonce [16]byte
-	exp := uint64(time.Now().Unix() + expSeconds)
+	exp := uint64(time.Now().Unix() + refreshAssertionSeconds)
 	assertion, err := reqsign.SignAssertion(privKey, "POST", "/api/userz/refresh-dataset", "", nil, exp, nonce, false)
 	if err != nil {
 		return nil, fmt.Errorf("failed to sign refresh assertion: %w", err)
@@ -205,7 +205,7 @@ func (m *Manager) RefreshDatasetAccessToken(ctx context.Context, dataset string,
 				Dataset:     ds,
 				Subsolution: subSol,
 				Subgrants:   opts.Subgrants,
-				ExpSeconds:  expSeconds,
+				ExpSeconds:  opts.ExpSeconds,
 				Unbound:     opts.Unbound,
 			},
 		},

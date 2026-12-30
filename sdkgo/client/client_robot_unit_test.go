@@ -53,4 +53,15 @@ func TestUnitClientRobotKeyMintsUnboundToken(t *testing.T) {
 	require.Len(t, payloads, 1)
 	require.Equal(t, dataset, payloads[0]["dataset"])
 	require.Equal(t, true, payloads[0]["unbound"])
+	// exp_seconds 0 (or none): userz gives its default lifetime (1 hour). It used to send 300, so
+	// the tokens expired after 5 minutes.
+	if v, ok := payloads[0]["exp_seconds"]; ok {
+		require.Equal(t, float64(0), v)
+	}
+
+	// A lifetime the caller asks for is sent.
+	_, err = cli.Tokens().RefreshDatasetAccessToken(ctx, dataset, tokens.DatasetTokenOptions{ExpSeconds: 120})
+	require.NoError(t, err)
+	require.Len(t, payloads, 2)
+	require.Equal(t, float64(120), payloads[1]["exp_seconds"])
 }
