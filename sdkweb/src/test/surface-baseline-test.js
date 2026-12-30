@@ -285,17 +285,12 @@
             assert.strictEqual(typeof RelevanceFuncs, "function", "RelevanceFuncs class exported");
             assert.strictEqual(typeof RelevanceFuncSamples, "function", "RelevanceFuncSamples class exported");
 
-            let capturedRun = null;
-            let capturedSelect = null;
+            let capturedExecute = null;
             const mockServices = {
                 _infer: () => ({
-                    run: async (opts) => {
-                        capturedRun = opts;
+                    execute: async (opts) => {
+                        capturedExecute = opts;
                         return { rec_id: "rec-123", results: [] };
-                    },
-                    selectResults: async (opts) => {
-                        capturedSelect = opts;
-                        return { results: [] };
                     }
                 })
             };
@@ -306,8 +301,7 @@
             assert.strictEqual(typeof relevance.fashionFbtV1, "function", "property access works");
 
             await relevance.fashionFbtV1({ input: { dataset: "modular-ds" } });
-            assert.strictEqual(capturedRun.dataset, "modular-ds");
-            assert.strictEqual(capturedSelect.recId, "rec-123");
+            assert.strictEqual(capturedExecute.dataset, "modular-ds");
         });
 
     });

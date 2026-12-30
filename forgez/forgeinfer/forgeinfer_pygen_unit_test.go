@@ -25,10 +25,9 @@ func TestUnitWriteFuncFilePy(t *testing.T) {
 	require.Contains(t, code, "opts: Optional[Union[ServiceOptions, Dict[str, Any]]] = None,")
 	require.Contains(t, code, ") -> sdkFuncRelevanceFashionFbtOutput:")
 	require.Contains(t, code, "infer = services._infer()")
-	require.Contains(t, code, "infer.run({")
+	require.Contains(t, code, "return infer.execute({")
 	require.Contains(t, code, "\"model_name\": \"relevance-fashion-fbt\",")
 	require.Contains(t, code, "\"event_table\": \"relevance-fashion-infer-event-fbt\",")
-	require.Contains(t, code, "return infer.select_results({")
 	require.Contains(t, code, "\"select_results\": select_results,")
 	require.Contains(t, code, "def sample() -> Dict[str, Any]:")
 }
@@ -48,5 +47,5 @@ func TestUnitWriteInferClassPy(t *testing.T) {
 	require.Contains(t, code, "def relevance_fashion_fbt(")
 	require.Contains(t, code, "select_results: Optional[Callable[[sdkFuncRelevanceFashionFbtReq, sdkFuncRelevanceFashionFbtPreSelect], sdkFuncRelevanceFashionFbtPostSelect]] = None,")
 	require.Contains(t, code, "infer = self._services._infer()")
-	require.Contains(t, code, "infer.select_results({")
+	require.Contains(t, code, "return infer.execute({")
 }

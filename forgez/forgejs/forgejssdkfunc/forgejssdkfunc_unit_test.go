@@ -46,8 +46,7 @@ func TestUnitWriteFuncFile(t *testing.T) {
 	require.Contains(t, code, "* @returns {Promise<sdkFuncRelevanceFashionFbtOutput>}")
 	require.Contains(t, code, "export async function call(services, req, selectResults, opts) {")
 	require.Contains(t, code, "const infer = services._infer();")
-	require.Contains(t, code, "const results = await infer.run({")
-	require.Contains(t, code, "return await infer.selectResults({")
+	require.Contains(t, code, "return await infer.execute({")
 	require.Contains(t, code, "export function sample() {")
 }
 

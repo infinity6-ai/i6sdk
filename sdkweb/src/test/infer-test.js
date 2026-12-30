@@ -319,27 +319,19 @@
                 return new SqliteConn(db)
             }
 
-            const res = await testInfer.run({
-                dataset: 'dectest',
-                modelName: 'test-model',
-                partitions: { store_id: '1', version: 'v1' },
-                params: { cart: [] }
-            })
-
-            assert.ok(res.candidates, 'output query returned candidates')
-            assert.strictEqual(res.candidates[0].sku_id, 'sku-1')
-
-            await testInfer.selectResults({
+            const output = await testInfer.execute({
                 dataset: 'dectest',
                 modelName: 'test-model',
                 partitions: { store_id: '1', version: 'v1' },
                 params: { cart: [] },
                 eventTable: 'relevance-fashion-infer-event-fbt',
                 req: {},
-                results: res,
-                recId: res.rec_id,
                 selectResults: async () => ({ selected_sku_ids: ['sku-1'] })
             })
+
+            assert.ok(output.pre_select?.candidates, 'output query returned candidates')
+            assert.strictEqual(output.pre_select.candidates[0].sku_id, 'sku-1')
+            assert.deepEqual(output.post_select.selected_sku_ids, ['sku-1'])
 
             await new Promise(r => setTimeout(r, 50))
 
@@ -347,7 +339,7 @@
             assert.strictEqual(capturedUpdates[0].params.name, 'unavailable-skus')
             assert.deepEqual(capturedUpdates[0].payload.puts, [{ id: 'sku-out' }])
             assert.deepEqual(capturedUpdates[0].payload.deletes, ['sku-blocked'])
-            assert.strictEqual(opened, 1, 'run and the cache write share one connection')
+            assert.strictEqual(opened, 1, 'execute shares one connection and closes it')
         })
 
         QUnit.test("run hydrates statecache when services.statecache is a property (standard Services getter)", async function (assert) {

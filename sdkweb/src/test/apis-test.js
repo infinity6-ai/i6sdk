@@ -241,15 +241,10 @@
         QUnit.test("fashionFbtV1 passes valid eventTable to infer", async function (assert) {
             const sdk = new Sdk()
 
-            let capturedRunOpts = null
-            let capturedSelectOpts = null
+            let capturedExecuteOpts = null
             sdk._service._infer = () => ({
-                run: async (opts) => {
-                    capturedRunOpts = opts
-                    return { rec_id: "rec_123", rating: 0.9, skus: [] }
-                },
-                selectResults: async (opts) => {
-                    capturedSelectOpts = opts
+                execute: async (opts) => {
+                    capturedExecuteOpts = opts
                     return { pre_select: { results: [] }, post_select: { selected_sku_ids: [] }, rec_id: "rec_123" }
                 }
             })
@@ -268,10 +263,8 @@
 
             const res = await sdk.product.relevance.fashionFbtV1(req)
             assert.deepEqual(res, { pre_select: { results: [] }, post_select: { selected_sku_ids: [] }, rec_id: "rec_123" })
-            assert.ok(capturedRunOpts, "infer.run called")
-            assert.strictEqual(capturedRunOpts.eventTable, "relevance-fashion-infer-event-fbt")
-            assert.ok(capturedSelectOpts, "infer.selectResults called")
-            assert.strictEqual(capturedSelectOpts.eventTable, "relevance-fashion-infer-event-fbt")
+            assert.ok(capturedExecuteOpts, "infer.execute called")
+            assert.strictEqual(capturedExecuteOpts.eventTable, "relevance-fashion-infer-event-fbt")
         })
 
     })

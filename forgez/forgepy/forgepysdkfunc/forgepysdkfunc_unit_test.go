@@ -43,7 +43,7 @@ func TestUnitWriteFuncFile(t *testing.T) {
 		require.Contains(t, code, "opts: Optional[Union[ServiceOptions, Dict[str, Any]]] = None,")
 		require.Contains(t, code, ") -> sdkFuncRelevanceFashionFbtOutput:")
 		require.Contains(t, code, "infer = services._infer()")
-		require.Contains(t, code, "infer.select_results({")
+		require.Contains(t, code, "return infer.execute({")
 		require.Contains(t, code, "def sample() -> Dict[str, Any]:")
 	})
 

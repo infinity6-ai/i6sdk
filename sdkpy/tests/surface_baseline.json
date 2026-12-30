@@ -4501,7 +4501,7 @@
       "ret": "DummyData(dash.query)"
     },
     "relevance.fashion_fbt_v1": {
-      "ret": "DummyData(infer.select_results)"
+      "ret": "DummyData(infer.execute)"
     }
   }
 }

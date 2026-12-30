@@ -30,10 +30,6 @@ from ..internal.eventz import Emitter
 from ..internal.fs import Fs
 from ..internal.sqlitez import SqliteConn, bootstrap_sqlite, sqlitez
 
-# OPEN_CONN_TTL is how long (seconds) run keeps its connection waiting for select_results before
-# a later run closes it (a run whose results never reach select_results).
-OPEN_CONN_TTL = 600.0
-
 
 class InferQueryOptions(TypedDict, total=False):
     """Options for model inference queries."""
@@ -79,26 +75,6 @@ class Infer:
         self._fs = fs or Fs()
         self._downloader = downloader or Downloader(self._fs)
         self._emitter = emitter or Emitter(self._services)
-        # One connection per inference, from run to select_results, by rec_id: the TEMP tables
-        # hydrate makes exist only on the connection that made them, and cache-write reads them.
-        self._conns: Dict[str, Tuple[SqliteConn, float]] = {}
-        self._conns_lock = threading.Lock()
-
-    def _keep_conn(self, rec_id: str, conn: SqliteConn) -> None:
-        """Keeps run's connection for select_results, closing any left longer than OPEN_CONN_TTL."""
-        now = time.monotonic()
-        with self._conns_lock:
-            stale = [k for k, (_, t) in self._conns.items() if now - t > OPEN_CONN_TTL]
-            old = [self._conns.pop(k)[0] for k in stale]
-            self._conns[rec_id] = (conn, now)
-        for c in old:
-            c.close()
-
-    def _take_conn(self, rec_id: Any) -> Optional[SqliteConn]:
-        """Returns (and forgets) the connection run kept for rec_id, if any."""
-        with self._conns_lock:
-            kept = self._conns.pop(str(rec_id), None)
-        return kept[0] if kept else None
 
     def _sqlite_url(self, opts: Union[InferQueryOptions, Dict[str, Any]]) -> str:
         """Retrieves the signed download URL for the model SQLite database."""
@@ -286,7 +262,6 @@ class Infer:
         rec_id = str(uuid.uuid4())
 
         conn: Optional[SqliteConn] = None
-        kept = False
         try:
             # 1. Download or get cached SQLite database
             sqlite_path = self.update(opts)
@@ -295,8 +270,6 @@ class Infer:
             query_input = f"{model_name}-input"
             query_output = f"{model_name}-output"
 
-            # The connection stays open until select_results (see _keep_conn): closed in the
-            # finally below unless it was kept.
             conn = sqlitez.open(sqlite_path)
             # Interrogate model bundle for cache dependencies and hydrate temp session tables
             self._hydrate_caches(conn, opts)
@@ -332,8 +305,6 @@ class Infer:
 
             # 4. Run output query to format final ranked recommendations (?1: params, ?2: model_outputs)
             result = conn.named_json_query(name=query_output, params=[params, model_outputs])
-            self._keep_conn(rec_id, conn)
-            kept = True
         except Exception as exc:
             if event_table and event_table != "none":
                 finished_at = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -355,7 +326,7 @@ class Infer:
                 self._emitter.emit_table_event(event_table, telemetry_record, service_options)
             raise
         finally:
-            if conn is not None and not kept:
+            if conn is not None:
                 conn.close()
 
         pre_select_created_at = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -365,19 +336,146 @@ class Infer:
 
         return results
 
-    def select_results(self, opts: Dict[str, Any]) -> Dict[str, Any]:
-        """Applies selection logic, dispatches telemetry, and returns final recommendation payload.
-
-        The cache write runs on the connection run kept for opts["rec_id"], which is closed here
-        in every case: the inference starts and ends on the same connection."""
+    def execute(self, opts: Union[InferQueryOptions, Dict[str, Any]]) -> Dict[str, Any]:
+        """Executes full inference workflow (model prediction + select_results callback + telemetry + cache reconciliation)
+        on a single, deterministically scoped SQLite connection closed immediately in a finally block."""
         if not opts:
             raise I6ValidationError("infer: opts is required")
-        conn = self._take_conn(opts.get("rec_id"))
+
+        model_name = opts.get("model_name")
+        if not model_name:
+            raise I6ValidationError("infer: model_name is required")
+
+        dataset = opts.get("dataset")
+        if not dataset:
+            raise I6ValidationError("infer: dataset is required")
+
+        partitions = opts.get("partitions")
+        if not isinstance(partitions, dict):
+            raise I6ValidationError("infer: partitions must be a dictionary")
+
+        if opts.get("params") is None:
+            raise I6ValidationError("infer: params is required")
+
+        callback = opts.get("select_results") or default_select_results
+        if not callable(callback):
+            raise TypeError("infer: select_results must be callable")
+
+        event_table = opts.get("event_table")
+        service_options = opts.get("service_options")
+        params = opts.get("params")
+        req = opts.get("req")
+
+        start_time = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        rec_id = str(uuid.uuid4())
+
+        conn: Optional[SqliteConn] = None
         try:
-            return self._select_results(opts, conn)
+            sqlite_path = self.update(opts)
+            query_input = f"{model_name}-input"
+            query_output = f"{model_name}-output"
+
+            conn = sqlitez.open(sqlite_path)
+            self._hydrate_caches(conn, opts)
+
+            inputs_str = conn.named_string_query(name=query_input, params=[params])
+            if not inputs_str:
+                raise RuntimeError(f"Input query {query_input!r} returned no inputs")
+
+            predict_resp = self._services.apis.tf.model_predict(
+                req={
+                    "params": {
+                        "dataset": dataset,
+                        "model_name": model_name,
+                        "version": partitions.get("version", ""),
+                    },
+                    "payload": {
+                        "model_partitions": partitions,
+                        "inputs": inputs_str,
+                    },
+                },
+                opts=service_options,
+            )
+            if not predict_resp.ok:
+                raise I6ApiError(
+                    message=f"Model prediction API failed: {predict_resp.text}",
+                    status=predict_resp.status,
+                )
+
+            data = predict_resp.parse() or {}
+            raw_outputs = data.get("outputs", "{}")
+            model_outputs = json.loads(raw_outputs) if isinstance(raw_outputs, str) else raw_outputs
+
+            result = conn.named_json_query(name=query_output, params=[params, model_outputs])
+            pre_select = dict(result or {})
+            pre_select["rec_id"] = rec_id
+            pre_select["created_at"] = start_time
+
+            selected = callback(req, pre_select)
+            if selected is None:
+                raise TypeError("infer: select_results must return a value")
+
+            post_select_created_at = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            if isinstance(selected, dict):
+                if "rec_id" not in selected:
+                    selected["rec_id"] = rec_id
+                if "created_at" not in selected:
+                    selected["created_at"] = post_select_created_at
+
+            finished_at = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            telemetry_record = {
+                "id": str(uuid.uuid4()),
+                "rec_id": rec_id,
+                "dataset": dataset,
+                "store_id": partitions.get("store_id", "") if isinstance(partitions, dict) else "",
+                "model_id": model_name,
+                "model_version": str(partitions.get("version") or ""),
+                "partitions": partitions if isinstance(partitions, dict) else {},
+                "params": params,
+                "pre_select": pre_select,
+                "post_select": selected,
+                "created_at": start_time,
+                "finished_at": finished_at,
+            }
+
+            if event_table and event_table != "none":
+                self._emitter.emit_table_event(event_table, telemetry_record, service_options)
+                self._reconcile_caches(opts, telemetry_record, conn)
+
+            return {
+                "pre_select": pre_select,
+                "post_select": selected,
+                "rec_id": rec_id,
+            }
+        except Exception as exc:
+            if event_table and event_table != "none":
+                finished_at = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+                telemetry_record = {
+                    "id": str(uuid.uuid4()),
+                    "rec_id": rec_id,
+                    "dataset": dataset,
+                    "store_id": partitions.get("store_id", "") if isinstance(partitions, dict) else "",
+                    "model_id": model_name,
+                    "model_version": str(partitions.get("version") or ""),
+                    "partitions": partitions if isinstance(partitions, dict) else {},
+                    "params": params,
+                    "pre_select": None,
+                    "post_select": None,
+                    "error": {"message": str(exc)},
+                    "created_at": start_time,
+                    "finished_at": finished_at,
+                }
+                self._emitter.emit_table_event(event_table, telemetry_record, service_options)
+            raise
         finally:
             if conn is not None:
                 conn.close()
+
+    def select_results(self, opts: Dict[str, Any]) -> Dict[str, Any]:
+        """Applies selection logic, dispatches telemetry, and returns final recommendation payload."""
+        if not opts:
+            raise I6ValidationError("infer: opts is required")
+        return self._select_results(opts, None)
 
     def _select_results(self, opts: Dict[str, Any], conn: Optional[SqliteConn]) -> Dict[str, Any]:
         """select_results on conn, run's connection (None if run kept none)."""

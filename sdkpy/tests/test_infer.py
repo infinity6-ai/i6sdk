@@ -483,29 +483,21 @@ class TestInfer(unittest.TestCase):
             client._infer().update = lambda opts: model_db_path  # type: ignore
             client.statecache.open = lambda opts: sqlitez.open(cache_db_path)  # type: ignore
 
-            # Run inference
-            res = client._infer().run({
-                "dataset": "dectest",
-                "model_name": "relevance-fashion-fbt",
-                "partitions": {"store_id": "1", "version": "v1"},
-                "params": {"cart": []},
-            })
-
-            self.assertIn("candidates", res)
-            self.assertEqual(res["candidates"][0]["sku_id"], "sku-1")
-
-            # Run select_results
-            client._infer().select_results({
+            # Run inference via execute
+            output = client._infer().execute({
                 "dataset": "dectest",
                 "model_name": "relevance-fashion-fbt",
                 "partitions": {"store_id": "1", "version": "v1"},
                 "params": {"cart": []},
                 "event_table": "relevance-fashion-infer-event-fbt",
                 "req": {},
-                "results": res,
-                "rec_id": res["rec_id"],
                 "select_results": lambda req, r: {"selected_sku_ids": ["sku-1"]},
             })
+
+            self.assertIn("pre_select", output)
+            self.assertIn("candidates", output["pre_select"])
+            self.assertEqual(output["pre_select"]["candidates"][0]["sku_id"], "sku-1")
+            self.assertEqual(output["post_select"]["selected_sku_ids"], ["sku-1"])
 
             # Verify update was called
             self.assertEqual(len(captured_updates), 1)
@@ -513,8 +505,6 @@ class TestInfer(unittest.TestCase):
             self.assertIn("/api/statecache/dataset/dectest/statecache/unavailable-skus", url)
             self.assertEqual(payload["puts"], [{"id": "sku-out"}])
             self.assertEqual(payload["deletes"], ["sku-blocked"])
-            # run's connection was used and closed by select_results
-            self.assertEqual(client._infer()._conns, {})
 
     def test_run_gracefully_degrades_when_statecache_download_fails(self) -> None:
         import sqlite3
