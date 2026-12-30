@@ -83,30 +83,30 @@ However, `forgez` contains legacy code generating an obsolete intermediate wrapp
 
 ### Phase 1: Generator Cleanup (`forgez`)
 
-- [ ] **`forgez/forgeinfer/forgeinfer.go`**:
+- [x] **`forgez/forgeinfer/forgeinfer.go`**:
   - Delete `BuildSelectedTypedefs(fn *forgesdkfunc.SdkFunc) (typeastz.Typedef, typeastz.Typedef)`.
   - In `ExtractTypedefs()`, remove calls to `BuildSelectedTypedefs(fn)` and the additions of `enriched` and `selected` to `tdfs`.
-- [ ] **`forgez/forgeinfer/forgeinfer_jsgen.go`**:
+- [x] **`forgez/forgeinfer/forgeinfer_jsgen.go`**:
   - Remove `%sSelected` from `./types.js` import.
   - Update `call()` and `WriteInferClassJs` signature:
     - Change `selectResults?: (req: %sReq, output: %sPreSelect) => Promise<%sPostSelect> | %sPostSelect`.
     - Function return type remains `Promise<%sOutput>`.
-- [ ] **`forgez/forgeinfer/forgeinfer_pygen.go`**:
+- [x] **`forgez/forgeinfer/forgeinfer_pygen.go`**:
   - Remove `%sSelected` from `.types` import.
   - Update `call()` and `WriteInferClassPy` signature:
     - Change `select_results: Optional[Callable[[%sReq, %sPreSelect], %sPostSelect]] = None`.
     - Function return type remains `%sOutput`.
-- [ ] **`forgez/forgejs/forgejssdkfunc/forgejssdkfunc.go`**:
+- [x] **`forgez/forgejs/forgejssdkfunc/forgejssdkfunc.go`**:
   - Remove `forgeinfer.BuildSelectedTypedefs(fn)` call and `tdfs.Add(&enriched, &selected)`.
   - Update JSDoc generation in `writeFuncDocstring` and class method generation:
     - Replace union references of `selectedTyp` with `postSelectTyp`.
     - Confirm `@returns {Promise<%s>}` points to `outputTyp`.
-- [ ] **`forgez/forgepy/forgepysdkfunc/forgepysdkfunc.go`**:
+- [x] **`forgez/forgepy/forgepysdkfunc/forgepysdkfunc.go`**:
   - Remove `forgeinfer.BuildSelectedTypedefs(fn)` call and `tdfs.Add(&selected)`.
   - Update docstring: `:return: %sOutput with dual envelope recommendation results.`.
   - Update `call()` signature: `select_results: Optional[Callable[[%sReq, %sPreSelect], %sPostSelect]] = None` and return annotation `-> %sOutput:`.
   - Update class method signature: return annotation `-> %sOutput:`.
-- [ ] **`forgez` Unit Tests**:
+- [x] **`forgez` Unit Tests**:
   - `forgeinfer/forgeinfer_unit_test.go`: Remove assertions expecting `hasSelected` / `hasEnriched`.
   - `forgeinfer/forgeinfer_jsgen_unit_test.go`: Update expected callback signature to exclude `%sSelected`.
   - `forgeinfer/forgeinfer_pygen_unit_test.go`: Update expected callback signature to exclude `%sSelected`.

@@ -68,8 +68,8 @@ func TestUnitExtractTypedefs(t *testing.T) {
 	}
 	require.True(t, hasReq, "must contain req typedef")
 	require.True(t, hasResp, "must contain resp typedef")
-	require.True(t, hasSelected, "must contain selected typedef")
-	require.True(t, hasEnriched, "must contain enriched typedef")
+	require.False(t, hasSelected, "must not contain legacy selected typedef")
+	require.False(t, hasEnriched, "must not contain legacy enriched typedef")
 }
 
 func TestUnitSampleLiterals(t *testing.T) {

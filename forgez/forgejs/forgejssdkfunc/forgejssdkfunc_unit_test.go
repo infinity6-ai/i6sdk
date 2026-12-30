@@ -42,7 +42,7 @@ func TestUnitWriteFuncFile(t *testing.T) {
 
 	code := forgejssdkfunc.WriteFuncFile(ctx, fn)
 	require.Contains(t, code, "* @param {sdkFuncRelevanceFashionFbtReq} [req]")
-	require.Contains(t, code, "* @param {(req: sdkFuncRelevanceFashionFbtReq, results: sdkFuncRelevanceFashionFbtPre_select) => Promise<sdkFuncRelevanceFashionFbtPost_select | sdkFuncRelevanceFashionFbtSelected> | sdkFuncRelevanceFashionFbtPost_select | sdkFuncRelevanceFashionFbtSelected} [selectResults]")
+	require.Contains(t, code, "* @param {(req: sdkFuncRelevanceFashionFbtReq, results: sdkFuncRelevanceFashionFbtPre_select) => Promise<sdkFuncRelevanceFashionFbtPost_select> | sdkFuncRelevanceFashionFbtPost_select} [selectResults]")
 	require.Contains(t, code, "* @returns {Promise<sdkFuncRelevanceFashionFbtOutput>}")
 	require.Contains(t, code, "export async function call(services, req, selectResults, opts) {")
 	require.Contains(t, code, "const infer = services._infer();")
@@ -56,7 +56,7 @@ func TestUnitWriteGroupPackage(t *testing.T) {
 	fn := forgejssdkfunc.NewSdk().ParseInferFunc(ctx, &relevancefashioninferfbt.Func{})
 
 	code := forgejssdkfunc.WriteGroupPackage(ctx, "relevance", []*forgesdkfunc.SdkFunc{fn})
-	require.Contains(t, code, "* @param {(req: sdkFuncRelevanceFashionFbtReq, results: sdkFuncRelevanceFashionFbtPre_select) => Promise<sdkFuncRelevanceFashionFbtPost_select | sdkFuncRelevanceFashionFbtSelected> | sdkFuncRelevanceFashionFbtPost_select | sdkFuncRelevanceFashionFbtSelected} [selectResults]")
+	require.Contains(t, code, "* @param {(req: sdkFuncRelevanceFashionFbtReq, results: sdkFuncRelevanceFashionFbtPre_select) => Promise<sdkFuncRelevanceFashionFbtPost_select> | sdkFuncRelevanceFashionFbtPost_select} [selectResults]")
 	require.Contains(t, code, "* @returns {Promise<sdkFuncRelevanceFashionFbtOutput>}")
 	require.Contains(t, code, "import * as fashionFbtV1Module from \"./fashionFbtV1.js\";")
 	require.NotContains(t, code, "function _wrapCallable(instance) {")

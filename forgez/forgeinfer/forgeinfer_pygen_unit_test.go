@@ -21,7 +21,7 @@ func TestUnitWriteFuncFilePy(t *testing.T) {
 	require.Contains(t, code, "def call(")
 	require.Contains(t, code, "services: Any,")
 	require.Contains(t, code, "req: Optional[Union[sdkFuncRelevanceFashionFbtReq, Dict[str, Any]]] = None,")
-	require.Contains(t, code, "select_results: Optional[Callable[[sdkFuncRelevanceFashionFbtReq, sdkFuncRelevanceFashionFbtPreSelect], Union[sdkFuncRelevanceFashionFbtPostSelect, sdkFuncRelevanceFashionFbtSelected]]] = None,")
+	require.Contains(t, code, "select_results: Optional[Callable[[sdkFuncRelevanceFashionFbtReq, sdkFuncRelevanceFashionFbtPreSelect], sdkFuncRelevanceFashionFbtPostSelect]] = None,")
 	require.Contains(t, code, "opts: Optional[Union[ServiceOptions, Dict[str, Any]]] = None,")
 	require.Contains(t, code, ") -> sdkFuncRelevanceFashionFbtOutput:")
 	require.Contains(t, code, "infer = services._infer()")
@@ -46,7 +46,7 @@ func TestUnitWriteInferClassPy(t *testing.T) {
 	require.Contains(t, code, "class InferQueries:")
 	require.Contains(t, code, "def __init__(self, services: Any) -> None:")
 	require.Contains(t, code, "def relevance_fashion_fbt(")
-	require.Contains(t, code, "select_results: Optional[Callable[[sdkFuncRelevanceFashionFbtReq, sdkFuncRelevanceFashionFbtPreSelect], Union[sdkFuncRelevanceFashionFbtPostSelect, sdkFuncRelevanceFashionFbtSelected]]] = None,")
+	require.Contains(t, code, "select_results: Optional[Callable[[sdkFuncRelevanceFashionFbtReq, sdkFuncRelevanceFashionFbtPreSelect], sdkFuncRelevanceFashionFbtPostSelect]] = None,")
 	require.Contains(t, code, "infer = self._services._infer()")
 	require.Contains(t, code, "infer.select_results({")
 }

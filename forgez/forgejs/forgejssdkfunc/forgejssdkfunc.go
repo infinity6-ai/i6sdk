@@ -41,8 +41,7 @@ func writeln(sb *strings.Builder, msg string, args ...any) {
 	errorz.Check(err)
 }
 
-// ExtractTypedefs returns the request (<id>Req) and response (<id>Resp) typedefs of every function,
-// plus the enriched and selected typedefs of client inference functions.
+// ExtractTypedefs returns the request (<id>Req) and response (<id>Resp) typedefs of every function.
 func ExtractTypedefs(sdkFuncs []*forgesdkfunc.SdkFunc) typeastz.Typedefs {
 	tdfs := typeastz.Typedefs{}
 	for _, fn := range sdkFuncs {
@@ -79,11 +78,6 @@ func ExtractTypedefs(sdkFuncs []*forgesdkfunc.SdkFunc) typeastz.Typedefs {
 			respTypedef.Properties.Add(typeastz.Tuple{Typ: fn.Resp.Output.Head.Typ, GoTyp: fn.Resp.Output.Head.GoTyp, Name: "output"})
 		}
 		tdfs.Add(&respTypedef)
-
-		if fn.Spec.Typ == forgesdkfunc.TypClientInfer {
-			enriched, selected := forgeinfer.BuildSelectedTypedefs(fn)
-			tdfs.Add(&enriched, &selected)
-		}
 	}
 	return tdfs
 }
@@ -215,15 +209,14 @@ func WriteFuncFile(ctx context.Context, fn *forgesdkfunc.SdkFunc) string {
 		if fn.Resp.PostSelect.Head != nil && fn.Resp.PostSelect.Head.Typ != "" {
 			postSelectTyp = fn.Resp.PostSelect.Head.Typ
 		}
-		selectedTyp := funcId + "Selected"
 		outputTyp := funcId + "Output"
 		if fn.Resp.Output.Head != nil && fn.Resp.Output.Head.Typ != "" {
 			outputTyp = fn.Resp.Output.Head.Typ
 		}
 		if hasReq {
-			writeln(&b, " * @param {(req: %sReq, results: %s) => Promise<%s | %s> | %s | %s} [selectResults]", funcId, preSelectTyp, postSelectTyp, selectedTyp, postSelectTyp, selectedTyp)
+			writeln(&b, " * @param {(req: %sReq, results: %s) => Promise<%s> | %s} [selectResults]", funcId, preSelectTyp, postSelectTyp, postSelectTyp)
 		} else {
-			writeln(&b, " * @param {(results: %s) => Promise<%s | %s> | %s | %s} [selectResults]", preSelectTyp, postSelectTyp, selectedTyp, postSelectTyp, selectedTyp)
+			writeln(&b, " * @param {(results: %s) => Promise<%s> | %s} [selectResults]", preSelectTyp, postSelectTyp, postSelectTyp)
 		}
 		writeln(&b, " * @param {ServiceOptions} [opts]")
 		writeln(&b, " * @returns {Promise<%s>}", outputTyp)
@@ -361,15 +354,14 @@ func WriteGroupPackage(ctx context.Context, groupName string, funcs []*forgesdkf
 			if fn.Resp.PostSelect.Head != nil && fn.Resp.PostSelect.Head.Typ != "" {
 				postSelectTyp = fn.Resp.PostSelect.Head.Typ
 			}
-			selectedTyp := funcId + "Selected"
 			outputTyp := funcId + "Output"
 			if fn.Resp.Output.Head != nil && fn.Resp.Output.Head.Typ != "" {
 				outputTyp = fn.Resp.Output.Head.Typ
 			}
 			if hasReq {
-				writeln(&b, "   * @param {(req: %sReq, results: %s) => Promise<%s | %s> | %s | %s} [selectResults]", funcId, preSelectTyp, postSelectTyp, selectedTyp, postSelectTyp, selectedTyp)
+				writeln(&b, "   * @param {(req: %sReq, results: %s) => Promise<%s> | %s} [selectResults]", funcId, preSelectTyp, postSelectTyp, postSelectTyp)
 			} else {
-				writeln(&b, "   * @param {(results: %s) => Promise<%s | %s> | %s | %s} [selectResults]", preSelectTyp, postSelectTyp, selectedTyp, postSelectTyp, selectedTyp)
+				writeln(&b, "   * @param {(results: %s) => Promise<%s> | %s} [selectResults]", preSelectTyp, postSelectTyp, postSelectTyp)
 			}
 			writeln(&b, "   * @param {ServiceOptions} [opts]")
 			writeln(&b, "   * @returns {Promise<%s>}", outputTyp)
