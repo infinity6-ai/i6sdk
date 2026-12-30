@@ -4,11 +4,11 @@ go 1.26.1
 
 require (
 	github.com/GoogleCloudPlatform/opentelemetry-operations-go/exporter/trace v1.39.0
-	github.com/infinity6-ai/gox/commonz v0.0.105
-	github.com/infinity6-ai/gox/cryptz v0.0.105
-	github.com/infinity6-ai/gox/fsz v0.0.105
-	github.com/infinity6-ai/gox/schemaz v0.0.105
-	github.com/infinity6-ai/i6sdk/versionz v0.0.75
+	github.com/infinity6-ai/gox/commonz v0.0.107
+	github.com/infinity6-ai/gox/cryptz v0.0.107
+	github.com/infinity6-ai/gox/fsz v0.0.107
+	github.com/infinity6-ai/gox/schemaz v0.0.107
+	github.com/infinity6-ai/i6sdk/versionz v0.0.76
 	github.com/spf13/cobra v1.10.2
 	github.com/stretchr/testify v1.12.1
 	go.opentelemetry.io/otel v1.47.0
@@ -22,10 +22,10 @@ require (
 	cloud.google.com/go/auth v0.24.1 // indirect
 	cloud.google.com/go/auth/oauth2adapt v0.3.1 // indirect
 	cloud.google.com/go/compute/metadata v0.10.0 // indirect
-	cloud.google.com/go/iam v1.15.1 // indirect
+	cloud.google.com/go/iam v1.14.0 // indirect
 	cloud.google.com/go/longrunning v1.5.0 // indirect
 	cloud.google.com/go/monitoring v1.31.0 // indirect
-	cloud.google.com/go/storage v1.70.0 // indirect
+	cloud.google.com/go/storage v1.66.0 // indirect
 	cloud.google.com/go/trace v1.17.0 // indirect
 	github.com/GoogleCloudPlatform/opentelemetry-operations-go/detectors/gcp v1.35.0 // indirect
 	github.com/GoogleCloudPlatform/opentelemetry-operations-go/exporter/metric v0.57.0 // indirect
@@ -35,7 +35,7 @@ require (
 	github.com/envoyproxy/go-control-plane/envoy v1.39.1-0.20260819172001-e6e3fd93e4be // indirect
 	github.com/envoyproxy/protoc-gen-validate v1.3.3 // indirect
 	github.com/felixge/httpsnoop v1.1.0 // indirect
-	github.com/go-jose/go-jose/v4 v4.1.6 // indirect
+	github.com/go-jose/go-jose/v4 v4.1.4 // indirect
 	github.com/go-logr/logr v1.4.4 // indirect
 	github.com/go-logr/stdr v1.2.2 // indirect
 	github.com/google/s2a-go v0.1.11 // indirect

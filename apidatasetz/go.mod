@@ -3,12 +3,12 @@ module github.com/infinity6-ai/i6sdk/apidatasetz
 go 1.26.1
 
 require (
-	github.com/infinity6-ai/gox/commonz v0.0.105
-	github.com/infinity6-ai/gox/fsz v0.0.105
-	github.com/infinity6-ai/gox/routez v0.0.105
-	github.com/infinity6-ai/gox/schemaz v0.0.105
-	github.com/infinity6-ai/i6sdk/sdkcorez v0.0.75
-	github.com/infinity6-ai/i6sdk/versionz v0.0.75
+	github.com/infinity6-ai/gox/commonz v0.0.107
+	github.com/infinity6-ai/gox/fsz v0.0.107
+	github.com/infinity6-ai/gox/routez v0.0.107
+	github.com/infinity6-ai/gox/schemaz v0.0.107
+	github.com/infinity6-ai/i6sdk/sdkcorez v0.0.76
+	github.com/infinity6-ai/i6sdk/versionz v0.0.76
 	github.com/spf13/cobra v1.10.2
 	github.com/stretchr/testify v1.12.1
 )
@@ -24,7 +24,6 @@ require (
 	cloud.google.com/go/storage v1.70.0 // indirect
 	github.com/GoogleCloudPlatform/opentelemetry-operations-go/detectors/gcp v1.35.0 // indirect
 	github.com/GoogleCloudPlatform/opentelemetry-operations-go/exporter/metric v0.57.0 // indirect
-	github.com/GoogleCloudPlatform/opentelemetry-operations-go/internal/cloudmock v0.63.0 // indirect
 	github.com/GoogleCloudPlatform/opentelemetry-operations-go/internal/resourcemapping v0.63.0 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/cncf/xds/go v0.0.0-20260202195803-dba9d589def2 // indirect
