@@ -42,6 +42,10 @@ class Services {
         this._apis = new Apis(this);
         this._product = new Product(this);
         this._lowlevel = new Lowlevel(this);
+
+        if (this._config && this._config.fetcher) {
+            downloader.setDefaultFetcher(this._config.fetcher);
+        }
     }
 
     /**
@@ -60,6 +64,9 @@ class Services {
      */
     setConfig(config) {
         this._config = { ...this._config, ...config }
+        if (this._config.fetcher) {
+            downloader.setDefaultFetcher(this._config.fetcher);
+        }
     }
 
     /**

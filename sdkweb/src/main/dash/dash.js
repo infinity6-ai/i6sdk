@@ -67,7 +67,8 @@ class Dash {
     const table = opts.table
     const pkey = partitionsKey(opts.partitions)
     const cacheName = `${opts.dataset}-${table}-${pkey}-sqlite`
-    const ref = await downloadFile(cacheName, url, undefined, bootstrapSqlite)
+    const fetcher = opts?.serviceOptions?.fetcher ?? opts?.fetcher ?? this._services?.config?.()?.fetcher
+    const ref = await downloadFile(cacheName, url, undefined, bootstrapSqlite, undefined, fetcher)
 
     const conn = await sqlitez.open({ path: await fs.resolve(ref) })
     try {

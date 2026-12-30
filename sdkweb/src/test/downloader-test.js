@@ -276,6 +276,32 @@
             assert.strictEqual(capturedHeaders[1].auth, 'Bearer web-token')
         })
 
+        QUnit.test("update uses defaultFetcher when configured on Downloader", async function (assert) {
+            let headCalled = false
+            let getCalled = false
+            const customFetcher = async (input, init = {}) => {
+                const method = init.method || 'GET'
+                if (method === 'HEAD') headCalled = true
+                if (method === 'GET') getCalled = true
+                return new Response(method === 'HEAD' ? null : 'fetcher-body', {
+                    status: 200,
+                    headers: { etag: 'e-default-fetcher' },
+                })
+            }
+
+            downloader.setDefaultFetcher(customFetcher)
+            try {
+                const ref = await downloader.update({ name: 'default-fetcher-test', url })
+                assert.ok(ref)
+                assert.strictEqual(ref.etag, 'e-default-fetcher')
+                assert.true(headCalled)
+                assert.true(getCalled)
+                assert.strictEqual(await readBlob(ref), 'fetcher-body')
+            } finally {
+                downloader.setDefaultFetcher(undefined)
+            }
+        })
+
     })
 
 })(QUnit)

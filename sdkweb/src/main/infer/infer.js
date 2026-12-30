@@ -127,7 +127,8 @@ class Infer {
     const promise = (async () => {
       const urls = await this._assetUrls(opts)
       debug("model files located for preload", { sqlite: withoutQuery(urls.sqlite) })
-      return downloadFile(cacheName, urls.sqlite, UPDATE_INTERVAL, bootstrapSqlite)
+      const fetcher = opts?.serviceOptions?.fetcher ?? opts?.fetcher ?? this._services?.config?.()?.fetcher
+      return downloadFile(cacheName, urls.sqlite, UPDATE_INTERVAL, bootstrapSqlite, undefined, fetcher)
     })().finally(() => {
       this._preloads.delete(cacheName)
     })

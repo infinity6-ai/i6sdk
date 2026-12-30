@@ -225,14 +225,31 @@ const Grants = Object.freeze({
   All: 15,
 });
 
+/**
+ * Returns True if the URL contains presigned cloud storage signature parameters (GCS / S3).
+ * @param {string} url - Target URL.
+ * @returns {boolean}
+ */
+function isCloudStoragePresignedUrl(url) {
+  if (!url || typeof url !== "string") return false;
+  return (
+    url.includes("X-Goog-Signature") ||
+    url.includes("X-Amz-Signature") ||
+    url.includes("Signature=") ||
+    url.includes("storage.googleapis.com") ||
+    url.includes("s3.amazonaws.com")
+  );
+}
+
 Sdk.Resp = Resp;
 Sdk.bitmapz = bitmapz;
 Sdk.Grants = Grants;
 Sdk.Format = Format;
 Sdk.Lowlevel = Lowlevel;
+Sdk.isCloudStoragePresignedUrl = isCloudStoragePresignedUrl;
 
 if (typeof window !== "undefined") {
   window.I6Sdk = Sdk;
 }
 
-export { Sdk, Sdk as I6Sdk, Cache, Lowlevel, Resp, bitmapz, Grants, Format, defaultConfig, sandboxConfig, stagingConfig };
+export { Sdk, Sdk as I6Sdk, Cache, Lowlevel, Resp, bitmapz, Grants, Format, defaultConfig, sandboxConfig, stagingConfig, isCloudStoragePresignedUrl };

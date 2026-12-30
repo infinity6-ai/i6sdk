@@ -26,9 +26,19 @@ function httpError(message, status) {
  * Downloads remote files into the versioned file store. Use the `downloader` singleton.
  */
 class Downloader {
-    constructor() {
+    constructor(defaultFetcher) {
         /** @type {Map<string, Promise<FileRef>>} */
         this.downloads = new Map()
+        /** @type {Function|undefined} */
+        this.defaultFetcher = defaultFetcher
+    }
+
+    /**
+     * Sets the default fallback fetcher used across all download requests.
+     * @param {Function} [fetcher]
+     */
+    setDefaultFetcher(fetcher) {
+        this.defaultFetcher = fetcher
     }
 
     /**
@@ -113,7 +123,7 @@ class Downloader {
      * @private
      */
     async _fetchAndUpdate(opts) {
-        const fetchFn = opts.fetcher || fetch
+        const fetchFn = opts.fetcher || this.defaultFetcher || fetch
         // HEAD (gcs) to get the current etag
         const head = await fetchFn(opts.url, { method: 'HEAD', headers: opts.headers })
         if (!head.ok) throw httpError(`downloader: HEAD ${opts.url} failed (${head.status})`, head.status)

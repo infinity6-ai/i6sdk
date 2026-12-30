@@ -117,6 +117,22 @@
             assert.ok(window.I6Sdk.Grants, "window.I6Sdk.Grants is attached")
             assert.strictEqual(window.Sdk, undefined, "window.Sdk is undefined to avoid global scope pollution")
         })
+
+        QUnit.test("Sdk configures global fetcher on Downloader and isCloudStoragePresignedUrl works", async function (assert) {
+            const { isCloudStoragePresignedUrl } = await import('../main/index.js')
+            assert.strictEqual(typeof isCloudStoragePresignedUrl, "function")
+            assert.true(isCloudStoragePresignedUrl("https://storage.googleapis.com/bucket/blob.bin?X-Goog-Signature=abc"))
+            assert.true(isCloudStoragePresignedUrl("https://s3.amazonaws.com/bucket/blob.bin?X-Amz-Signature=xyz"))
+            assert.false(isCloudStoragePresignedUrl("https://decsuite.app.rs.infinity6.ai/api/statecache/dataset/d1/statecache/c1/sqlite"))
+
+            const customFetcher = async (url, opts) => {
+                return new Response(opts?.method === 'HEAD' ? null : 'data', { status: 200, headers: { etag: 'custom-etag' } })
+            }
+
+            const sdk = new Sdk({ fetcher: customFetcher })
+            const dl = sdk._service._downloader()
+            assert.strictEqual(dl.defaultFetcher, customFetcher)
+        })
     })
 
 })(window.QUnit)
