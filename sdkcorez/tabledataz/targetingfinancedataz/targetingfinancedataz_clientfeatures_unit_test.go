@@ -29,7 +29,7 @@ func TestUnitClientFeaturesSerialization(t *testing.T) {
 		"id": "bbb",
 		"store_id": "s1",
 		"created_at": "2025-06-02T00:00:00Z",
-		"features_float": [
+		"ad_hocs_float": [
 			{"key": "tempo_exercicio_meses", "value": 8},
 			{"key": "quantidade_de_atendimento_mes", "value": 10}
 		]
@@ -78,10 +78,10 @@ func TestUnitClientFeaturesValidation(t *testing.T) {
 		check(t, scenario{mutate: func(c *targetingfinancedataz.AdHoc) { c.CreatedAt = time.Time{} }, errMsg: "failed to validate created_at"})
 	})
 	t.Run("empty features", func(t *testing.T) {
-		check(t, scenario{mutate: func(c *targetingfinancedataz.AdHoc) { c.AdHocsFloat = nil }, errMsg: "failed to validate features_float"})
+		check(t, scenario{mutate: func(c *targetingfinancedataz.AdHoc) { c.AdHocsFloat = nil }, errMsg: "failed to validate ad_hocs_float"})
 	})
 	t.Run("nil feature", func(t *testing.T) {
-		check(t, scenario{mutate: func(c *targetingfinancedataz.AdHoc) { c.AdHocsFloat[1] = nil }, errMsg: "feature cannot be nil"})
+		check(t, scenario{mutate: func(c *targetingfinancedataz.AdHoc) { c.AdHocsFloat[1] = nil }, errMsg: "ad hoc cannot be nil"})
 	})
 	t.Run("empty key", func(t *testing.T) {
 		check(t, scenario{mutate: func(c *targetingfinancedataz.AdHoc) { c.AdHocsFloat[0].Key = "" }, errMsg: "failed to validate key"})
@@ -108,6 +108,6 @@ func TestUnitClientFeaturesSchema(t *testing.T) {
 		props := s.Object(true)
 		require.Contains(t, props, "id")
 		require.Contains(t, props, "created_at")
-		require.Contains(t, props, "features_float")
+		require.Contains(t, props, "ad_hocs_float")
 	})
 }
