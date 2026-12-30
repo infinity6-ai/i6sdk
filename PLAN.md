@@ -152,10 +152,10 @@ However, `forgez` contains legacy code generating an obsolete intermediate wrapp
 
 ### Phase 4: Monorepo Validation & Conformance Verification
 
-Execute all verification steps in order:
-1. `./build.sh fmt` (Format all components)
-2. `./build.sh lint` (Go vet across monorepo)
-3. `./build.sh test-unit` (Parallel Go unit tests across all 14 components)
-4. `./build.sh test-web` (Headless browser test suite)
-5. `cd sdkpy && ./cmd_unit_test.sh` (Python unit tests)
-6. `./build.sh verify` (Forge SDK schema & surface conformance freeze)
+All verification steps executed and passed:
+- [x] `./build.sh fmt` (Format all components)
+- [x] `./build.sh lint` (Go vet across monorepo)
+- [x] `./build.sh test-unit` (Parallel Go unit tests across all 14 components)
+- [x] `./build.sh test-web` (Headless browser test suite)
+- [x] `cd sdkpy && ./cmd_unit_test.sh` (Python unit tests)
+- [x] `./build.sh verify` (Forge SDK schema & surface conformance freeze)
