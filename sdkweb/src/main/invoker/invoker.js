@@ -206,7 +206,13 @@ class Resp {
 
 /**
  * Extracts the dataset identifier from an API path or URL when parts[2] is "dataset" (returning parts[3]).
- * Matches the contract in sdkgo (ExtractDatasetFromPath) and sdkpy (extract_dataset_from_url).
+ *
+ * NOTE: Strict positional enforcement:
+ * Contract mandates that parts[2] MUST be literally "dataset" (e.g. /api/{group}/dataset/{dataset}/...)
+ * and returns parts[3]. Do NOT use indexOf("dataset") or loose substring searching here; doing so
+ * misidentifies non-dataset endpoints (e.g. /api/dataset/...) and breaks token derivation scoping.
+ * Matches the exact contract in sdkgo (ExtractDatasetFromPath) and sdkpy (extract_dataset_from_url).
+ *
  * @param {string} urlStr
  * @returns {string|null}
  */

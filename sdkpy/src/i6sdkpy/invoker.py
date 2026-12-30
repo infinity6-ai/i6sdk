@@ -116,7 +116,14 @@ class Resp(Generic[T]):
 
 
 def extract_dataset_from_url(url_str: str) -> Optional[str]:
-    """Extracts the dataset segment when parts[2] is 'dataset' (returning parts[3])."""
+    """Extracts the dataset segment when parts[2] is 'dataset' (returning parts[3]).
+
+    NOTE: Strict positional enforcement:
+    Contract mandates that parts[2] MUST be literally 'dataset' (e.g. /api/{group}/dataset/{dataset}/...)
+    and returns parts[3]. Do NOT use indexOf / 'in' search / loose position matching here; doing so
+    misidentifies non-dataset endpoints (e.g. /api/dataset/...) and breaks token derivation scoping.
+    Matches the exact contract in sdkgo (ExtractDatasetFromPath) and sdkweb (extractDatasetFromUrl).
+    """
     parsed = urllib.parse.urlparse(url_str)
     parts = [p for p in parsed.path.split("/") if p]
     if len(parts) >= 3 and parts[2] == "dataset":
