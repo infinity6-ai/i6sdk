@@ -112,8 +112,6 @@ func New(ctx context.Context) *cobra.Command {
 				eventTable = laketbnamez.MustParse(eventTableFlag)
 			} else if fn, ok := sdkspecz.FindInferFunc(modelName); ok {
 				eventTable = fn.InferSpec().EventTable
-			} else if modelName != "" {
-				eventTable = laketbnamez.MustParse(fmt.Sprintf("%s-infer-event", modelName))
 			}
 
 			opts := infer.QueryOptions{

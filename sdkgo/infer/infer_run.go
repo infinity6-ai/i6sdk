@@ -138,30 +138,30 @@ func (c *Client) Run(ctx context.Context, opts QueryOptions) (map[string]any, er
 	if c.eventSink != nil {
 		if opts.EventTable.Optional().Or("") != "" {
 			finishedAt := time.Now().UTC().Format(time.RFC3339Nano)
-			telemetryRecord := map[string]any{
-				"id":            uuid.NewString(),
-				"rec_id":        recId,
-				"dataset":       opts.Dataset,
-				"store_id":      opts.Partitions["store_id"],
-				"model_id":      opts.ModelName,
-				"model_version": predictVersion,
-				"partitions":    opts.Partitions,
-				"params":        opts.Params,
-				"pre_select": map[string]any{
-					"rec_id":     recId,
-					"results":    results["results"],
-					"created_at": preSelectCreatedAt,
-				},
-				"created_at":  createdAt,
-				"finished_at": finishedAt,
-			}
-			if err := dispatchTelemetry(ctx, c.eventSink, opts.EventTable, telemetryRecord); err != nil {
-				logger.Debug(ctx, "telemetry event failed", map[string]any{
-					"table": opts.EventTable.Optional().Or(""),
-					"error": err.Error(),
-				})
-			}
-			c.reconcileCaches(ctx, db, opts.ModelName, opts.Dataset, storeId, telemetryRecord)
+		telemetryRecord := map[string]any{
+			"id":            uuid.NewString(),
+			"rec_id":        recId,
+			"dataset":       opts.Dataset,
+			"store_id":      opts.Partitions["store_id"],
+			"model_id":      opts.ModelName,
+			"model_version": predictVersion,
+			"partitions":    opts.Partitions,
+			"params":        opts.Params,
+			"pre_select": map[string]any{
+				"rec_id":     recId,
+				"results":    results["results"],
+				"created_at": preSelectCreatedAt,
+			},
+			"created_at":  createdAt,
+			"finished_at": finishedAt,
+		}
+		if err := dispatchTelemetry(ctx, c.eventSink, opts.EventTable, telemetryRecord); err != nil {
+			logger.Debug(ctx, "telemetry event failed", map[string]any{
+				"table": opts.EventTable.Optional().Or(""),
+				"error": err.Error(),
+			})
+		}
+		c.reconcileCaches(ctx, db, opts.ModelName, opts.Dataset, storeId, telemetryRecord)
 		}
 	}
 

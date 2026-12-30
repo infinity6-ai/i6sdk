@@ -270,6 +270,20 @@ class TestInfer(unittest.TestCase):
         })
         self.assertEqual(len(events), 0)
 
+        # Optional event_table omitted: no events sent
+        events.clear()
+        client._infer().select_results({
+            "dataset": "dectest",
+            "model_name": "m1",
+            "partitions": {"store_id": "1"},
+            "req": {},
+            "results": {},
+            "rec_id": "rec-1",
+            "session_id": "sess-1",
+            "user_id": "user-1",
+        })
+        self.assertEqual(len(events), 0)
+
     def test_run_returns_results_with_rec_id(self) -> None:
         import sqlite3
         import tempfile
@@ -486,6 +500,7 @@ class TestInfer(unittest.TestCase):
                 "model_name": "relevance-fashion-fbt",
                 "partitions": {"store_id": "1", "version": "v1"},
                 "params": {"cart": []},
+                "event_table": "relevance-fashion-infer-event-fbt",
                 "req": {},
                 "results": res,
                 "rec_id": res["rec_id"],

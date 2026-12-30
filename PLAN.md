@@ -20,25 +20,22 @@ This document outlines the architectural review and step-by-step implementation 
 >
 > If any of these required values are missing or not explicitly provided, do not fall back to defaults—fail immediately with a descriptive error.
 
-Currently, the SDKs and CLI violate this rule or handle `EventTable` inconsistently:
+Currently, the SDKs and CLI violate this rule by fabricating synthetic table names instead of honoring `EventTable`'s optionality:
 - **`sdkpy` (`src/i6sdkpy/infer/infer.py`)**:
-  - `run()` and `select_results()` fall back to `f"{model_name}-infer-event"` if `event_table` is missing.
-  - `run()` accepts `event_table` but only uses it within an exception block; it never emits telemetry during successful runs.
+  - `run()` and `select_results()` fell back to `f"{model_name}-infer-event"` if `event_table` was missing, rather than cleanly omitting events.
+  - `run()` accepted `event_table` but only used it within an exception block; it never emitted telemetry during successful runs.
 - **`sdkweb` (`src/main/infer/infer.js`)**:
-  - `selectResults()` falls back to `eventTable || (opts?.modelName ? `${opts.modelName}-infer-event` : "")`.
-  - JSDoc explicitly advertises this fallback: `default: "{modelName}-infer-event"`.
-  - `run()` accepts `eventTable` in options but ignores it completely.
-- **`sdkgo` (`sdkgo/infer/infer_client.go`)**:
-  - `Execute()` extracts `spec := fn.InferSpec()`, but does not validate `spec.EventTable`. If `EventTable` is empty, `dispatchTelemetry()` silently no-ops, masking configuration omissions.
+  - `selectResults()` fell back to `eventTable || (opts?.modelName ? `${opts.modelName}-infer-event` : "")`.
+  - JSDoc explicitly advertised this fallback: `default: "{modelName}-infer-event"`.
+  - `run()` accepted `eventTable` in options but ignored it completely.
 - **`i6cli` (`internal/cmd/cmdinfer/cmdrun/cmdrun.go`)**:
-  - Falls back to `fmt.Sprintf("%s-infer-event", modelName)` if neither the flag nor `fn.InferSpec().EventTable` is present.
+  - Fell back to `fmt.Sprintf("%s-infer-event", modelName)` if neither the flag nor `fn.InferSpec().EventTable` was present.
 
 ### Target Architecture
 
-1. **Mandatory Explicit Configuration**: `EventTable` must be explicitly provided via `InferSpec` (for typed product functions) or via execution options (for dynamic `run` / `selectResults`).
-2. **Immediate Error on Missing Value**: If `event_table` / `eventTable` is missing or empty, execution must fail immediately with a descriptive validation error (e.g. `I6ValidationError("infer: event_table is required")` or `fmt.Errorf("infer: event_table is required in InferSpec")`).
-3. **Explicit Opt-Out**: Telemetry may only be skipped when explicitly opted out using `"none"`.
-4. **No Synthetic Fallbacks**: Completely remove all `${modelName}-infer-event` string interpolations from runtime code.
+1. **Optional Telemetry Ingestion**: `EventTable` on `InferSpec` and in client options is **optional**. When defined (and not `"none"`), telemetry events are emitted to that table.
+2. **Clean No-Op When Omitted**: When `EventTable` is omitted, empty, or `"none"`, inference execution succeeds normally and cleanly skips emitting telemetry events (no error).
+3. **No Synthetic Fallbacks**: Completely remove all `${modelName}-infer-event` string interpolations from runtime code. Never invent fallback table names.
 
 ---
 
@@ -113,37 +110,26 @@ However, `forgez` contains legacy code generating an obsolete intermediate wrapp
   - `forgejs/forgejssdkfunc/forgejssdkfunc_unit_test.go`: Assert JSDoc references `%sPostSelect` and `%sOutput`.
   - `forgepy/forgepysdkfunc/forgepysdkfunc_unit_test.go`: Assert signatures return `%sOutput`.
 
-### Phase 2: Strict `EventTable` Enforcement & Fallback Removal
+### Phase 2: Optional `EventTable` without Fallbacks
 
-- [ ] **`sdkgo` (`sdkgo/infer/infer_client.go` & `infer_run.go`)**:
+- [x] **`sdkgo` (`sdkgo/infer/infer_client.go` & `infer_run.go`)**:
   - In `infer_client.go` (`Execute`):
-    - Validate `spec.EventTable`:
-      ```go
-      if spec.EventTable.Optional().Or("") == "" {
-          return 400, fmt.Errorf("infer: event_table is required in InferSpec")
-      }
-      ```
+    - `EventTable` remains optional; when omitted, `dispatchTelemetry` cleanly returns `nil` without emitting events or throwing errors.
   - In `infer_run.go` (`Run`):
-    - When `c.eventSink != nil`, validate `opts.EventTable`:
-      ```go
-      if opts.EventTable.Optional().Or("") == "" {
-          return nil, fmt.Errorf("infer: event_table is required for telemetry")
-      }
-      ```
-- [ ] **`sdkpy` (`src/i6sdkpy/infer/infer.py`)**:
+    - When `c.eventSink != nil`, telemetry is only dispatched if `opts.EventTable` is non-empty. No error is thrown and no synthetic fallback is used.
+- [x] **`sdkpy` (`src/i6sdkpy/infer/infer.py`)**:
   - In `run()`:
-    - Remove fallback `f"{model_name}-infer-event"`.
-    - If `opts.get("event_table")` is empty and telemetry is configured, require `event_table` or fail with `I6ValidationError("infer: event_table is required")`.
+    - Removed synthetic fallback `f"{model_name}-infer-event"`.
   - In `select_results()`:
-    - Remove fallback `f"{model_name_hint}-infer-event"`.
-    - Validate `event_table = opts.get("event_table")`. If missing or empty (and not `"none"`), raise `I6ValidationError("infer: event_table is required")`.
-- [ ] **`sdkweb` (`src/main/infer/infer.js`)**:
+    - Removed synthetic fallback `f"{model_name_hint}-infer-event"`.
+    - Telemetry is dispatched if and only if `event_table` is present and not `"none"`. If omitted or empty, execution succeeds without emitting events.
+- [x] **`sdkweb` (`src/main/infer/infer.js`)**:
   - In `selectResults()`:
-    - Remove fallback `const table = eventTable || (opts?.modelName ? `${opts.modelName}-infer-event` : "")`.
-    - Validate `eventTable`: if not provided or empty string (and not `"none"`), throw `new TypeError("infer: opts.eventTable is required")`.
-    - Clean JSDoc: remove `default: "{modelName}-infer-event"`.
-- [ ] **`i6cli` (`internal/cmd/cmdinfer/cmdrun/cmdrun.go`)**:
-  - In `cmdrun.go`: If neither `eventTableFlag` nor `fn.InferSpec().EventTable` is populated, fail immediately with an error rather than generating a fallback name.
+    - Removed synthetic fallback `const table = eventTable || (opts?.modelName ? `${opts.modelName}-infer-event` : "")`.
+    - Telemetry is dispatched if and only if `eventTable` is present and not `"none"`. If omitted or empty, execution succeeds without emitting events.
+    - Cleaned JSDoc to document `eventTable` as optional without default table names.
+- [x] **`i6cli` (`internal/cmd/cmdinfer/cmdrun/cmdrun.go`)**:
+  - In `cmdrun.go`: Removed fallback `fmt.Sprintf("%s-infer-event", modelName)`. When neither `--event-table` nor `fn.InferSpec().EventTable` is present, `eventTable` remains empty and no events are sent.
 
 ### Phase 3: Code Regeneration & Downstream Test Updates
 
@@ -154,17 +140,15 @@ However, `forgez` contains legacy code generating an obsolete intermediate wrapp
     - Remove `sdkFuncRelevanceFashionFbtSelected`.
     - Update `fashion_fbt_v1` method signature to return `'sdkFuncRelevanceFashionFbtOutput'`.
   - In `sdkpy/tests/test_infer.py`:
-    - Add tests verifying that `select_results` raises `I6ValidationError` when `event_table` is missing.
-    - Verify opt-out behavior with `event_table: "none"`.
+    - Verify that omitting `event_table` or setting it to `"none"` cleanly skips telemetry.
 - [ ] **`sdkweb` Tests**:
   - In `sdkweb/src/test/apis-test.js`:
     - Update mocked responses in `fashionFbtV1` test to return canonical `{ pre_select: ..., post_select: ... }` rather than `{ enriched: [], selected: [] }`.
   - In `sdkweb/src/test/infer-test.js`:
-    - Add tests verifying that `selectResults` throws `TypeError("infer: opts.eventTable is required")` when `eventTable` is omitted.
-    - Verify opt-out behavior with `eventTable: "none"`.
+    - Verify that omitting `eventTable` or setting it to `"none"` cleanly skips telemetry.
 - [ ] **`sdkgo` Tests**:
   - In `sdkgo/infer/infer_client_unit_test.go`:
-    - Add explicit test case: `Execute()` returns status 400 with descriptive error when `spec.EventTable` is empty.
+    - Verify `Execute()` succeeds with clean telemetry skip when `spec.EventTable` is empty.
 
 ### Phase 4: Monorepo Validation & Conformance Verification
 

@@ -202,6 +202,9 @@
             await new Infer(noEventServices).selectResults({ ...opts, eventTable: 'none' })
             assert.strictEqual(noEvents.length, 0, 'no events sent when eventTable is none')
 
+            await new Infer(noEventServices).selectResults({ ...opts, eventTable: undefined })
+            assert.strictEqual(noEvents.length, 0, 'no events sent when eventTable is omitted')
+
             const returning = (ret) => ({ ...opts, selectResults: async () => ret })
             await assertRejects(assert, new Infer(services).selectResults({ ...opts, selectResults: 'x' }), /opts.selectResults/)
             await assertRejects(assert, new Infer(services).selectResults(returning(undefined)), /must return a value/)
@@ -331,6 +334,7 @@
                 modelName: 'test-model',
                 partitions: { store_id: '1', version: 'v1' },
                 params: { cart: [] },
+                eventTable: 'relevance-fashion-infer-event-fbt',
                 req: {},
                 results: res,
                 recId: res.rec_id,
