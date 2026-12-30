@@ -205,6 +205,25 @@ class Resp {
 }
 
 /**
+ * Extracts the dataset identifier from an API path or URL when parts[2] is "dataset" (returning parts[3]).
+ * Matches the contract in sdkgo (ExtractDatasetFromPath) and sdkpy (extract_dataset_from_url).
+ * @param {string} urlStr
+ * @returns {string|null}
+ */
+function extractDatasetFromUrl(urlStr) {
+    if (!urlStr) return null;
+    const url = new URL(urlStr, "https://dummy.local");
+    const parts = url.pathname.split("/").filter(Boolean);
+    if (parts.length >= 3 && parts[2] === "dataset") {
+        if (parts.length <= 3 || !parts[3]) {
+            throw new Error("/dataset not followed by /{dataset}");
+        }
+        return parts[3];
+    }
+    return null;
+}
+
+/**
  * Invoker client for executing HTTP requests against the i6 API.
  */
 class Invoker {
@@ -241,15 +260,9 @@ class Invoker {
             if (tokenType === 'user') {
                 ret.token = await tokensObj.getValidAccessToken()
             } else if (tokenType === 'dataset') {
-                const url = new URL(opts.url);
-                const parts = url.pathname.split('/')
-                if (parts[0] === '') parts.shift()
-                if (parts[2] !== 'dataset') {
-                    return ret
-                }
-                const dataset = parts[3]
+                const dataset = extractDatasetFromUrl(opts.url);
                 if (dataset) {
-                    ret.token = await tokensObj.getValidDatasetAccessToken(dataset)
+                    ret.token = await tokensObj.getValidDatasetAccessToken(dataset);
                 }
             }
             if (ret.token) {
@@ -266,7 +279,11 @@ class Invoker {
      * @returns {Promise<Response>} A promise that resolves to the fetch Response.
      */
     async invoke(opts) {
-        opts.url = opts.url || `${this._services.config().servUrls?.["decsuite"]}/${opts.path}`
+        if (!opts.url) {
+            const base = (this._services.config().servUrls?.["decsuite"] || "").replace(/\/+$/, "");
+            const path = (opts.path || "").replace(/^\/+/, "");
+            opts.url = `${base}/${path}`;
+        }
 
         if (opts.query) {
             const search = new URLSearchParams()
@@ -365,4 +382,4 @@ class Invoker {
 
 }
 
-export { Invoker, Resp };
+export { Invoker, Resp, extractDatasetFromUrl };

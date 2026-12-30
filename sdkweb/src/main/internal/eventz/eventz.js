@@ -31,9 +31,8 @@ export class Emitter {
     const dataset = evt.dataset;
     if (!dataset) return;
 
-    // No leading slash: invoke joins it to the decsuite URL with "/", and the dataset token is
-    // looked up from that URL's path (a "//api/..." path finds none, so nothing is sent).
-    const path = `api/ingest/dataset/${dataset}/stream/${eventTable}`;
+    // Leading slash matches sdkgo and sdkpy conventions; invoker safely normalizes slashes.
+    const path = `/api/ingest/dataset/${dataset}/stream/${eventTable}`;
     try {
       const invoker = this._services._invoker();
       const opts = {

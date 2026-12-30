@@ -30,7 +30,7 @@
             await emitter.emitTableEvent('relevance-fashion-infer-event-fbt', record)
             assert.strictEqual(events.length, 1)
             assert.strictEqual(events[0].method, 'POST')
-            assert.strictEqual(events[0].path, 'api/ingest/dataset/dectest/stream/relevance-fashion-infer-event-fbt')
+            assert.strictEqual(events[0].path, '/api/ingest/dataset/dectest/stream/relevance-fashion-infer-event-fbt')
             assert.deepEqual(events[0].json, { data: [record] })
             assert.strictEqual(events[0].opts.labels.token_types, 'dataset')
         })
