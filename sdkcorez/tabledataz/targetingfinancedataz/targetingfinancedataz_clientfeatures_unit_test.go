@@ -10,14 +10,14 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-var _ tabledataz.TableData = (*targetingfinancedataz.ClientFeatures)(nil)
+var _ tabledataz.TableData = (*targetingfinancedataz.AdHoc)(nil)
 
-func validFeatures() targetingfinancedataz.ClientFeatures {
-	return targetingfinancedataz.ClientFeatures{
+func validFeatures() targetingfinancedataz.AdHoc {
+	return targetingfinancedataz.AdHoc{
 		ID:        "bbb",
 		StoreId:   "s1",
 		CreatedAt: time.Date(2025, 6, 2, 0, 0, 0, 0, time.UTC),
-		FeaturesFloat: []*targetingfinancedataz.FeatureFloat{
+		AdHocsFloat: []*targetingfinancedataz.AdHocFloat{
 			{Key: "tempo_exercicio_meses", Value: 8},
 			{Key: "quantidade_de_atendimento_mes", Value: 10},
 		},
@@ -35,20 +35,20 @@ func TestUnitClientFeaturesSerialization(t *testing.T) {
 		]
 	}`
 
-	var got targetingfinancedataz.ClientFeatures
+	var got targetingfinancedataz.AdHoc
 	require.NoError(t, json.Unmarshal([]byte(jsonStr), &got))
 	require.Equal(t, validFeatures(), got)
 
 	b, err := json.Marshal(got)
 	require.NoError(t, err)
-	var roundTrip targetingfinancedataz.ClientFeatures
+	var roundTrip targetingfinancedataz.AdHoc
 	require.NoError(t, json.Unmarshal(b, &roundTrip))
 	require.Equal(t, got, roundTrip)
 }
 
 func TestUnitClientFeaturesValidation(t *testing.T) {
 	type scenario struct {
-		mutate func(c *targetingfinancedataz.ClientFeatures)
+		mutate func(c *targetingfinancedataz.AdHoc)
 		errMsg string
 	}
 	check := func(t *testing.T, sc scenario) {
@@ -67,33 +67,33 @@ func TestUnitClientFeaturesValidation(t *testing.T) {
 
 	t.Run("valid", func(t *testing.T) { check(t, scenario{}) })
 	t.Run("any key name", func(t *testing.T) {
-		check(t, scenario{mutate: func(c *targetingfinancedataz.ClientFeatures) {
-			c.FeaturesFloat = append(c.FeaturesFloat, &targetingfinancedataz.FeatureFloat{Key: "Qualquer Nome-123", Value: -1.5})
+		check(t, scenario{mutate: func(c *targetingfinancedataz.AdHoc) {
+			c.AdHocsFloat = append(c.AdHocsFloat, &targetingfinancedataz.AdHocFloat{Key: "Qualquer Nome-123", Value: -1.5})
 		}})
 	})
 	t.Run("missing id", func(t *testing.T) {
-		check(t, scenario{mutate: func(c *targetingfinancedataz.ClientFeatures) { c.ID = "" }, errMsg: "failed to validate id"})
+		check(t, scenario{mutate: func(c *targetingfinancedataz.AdHoc) { c.ID = "" }, errMsg: "failed to validate id"})
 	})
 	t.Run("missing created_at", func(t *testing.T) {
-		check(t, scenario{mutate: func(c *targetingfinancedataz.ClientFeatures) { c.CreatedAt = time.Time{} }, errMsg: "failed to validate created_at"})
+		check(t, scenario{mutate: func(c *targetingfinancedataz.AdHoc) { c.CreatedAt = time.Time{} }, errMsg: "failed to validate created_at"})
 	})
 	t.Run("empty features", func(t *testing.T) {
-		check(t, scenario{mutate: func(c *targetingfinancedataz.ClientFeatures) { c.FeaturesFloat = nil }, errMsg: "failed to validate features_float"})
+		check(t, scenario{mutate: func(c *targetingfinancedataz.AdHoc) { c.AdHocsFloat = nil }, errMsg: "failed to validate features_float"})
 	})
 	t.Run("nil feature", func(t *testing.T) {
-		check(t, scenario{mutate: func(c *targetingfinancedataz.ClientFeatures) { c.FeaturesFloat[1] = nil }, errMsg: "feature cannot be nil"})
+		check(t, scenario{mutate: func(c *targetingfinancedataz.AdHoc) { c.AdHocsFloat[1] = nil }, errMsg: "feature cannot be nil"})
 	})
 	t.Run("empty key", func(t *testing.T) {
-		check(t, scenario{mutate: func(c *targetingfinancedataz.ClientFeatures) { c.FeaturesFloat[0].Key = "" }, errMsg: "failed to validate key"})
+		check(t, scenario{mutate: func(c *targetingfinancedataz.AdHoc) { c.AdHocsFloat[0].Key = "" }, errMsg: "failed to validate key"})
 	})
 	t.Run("duplicated key", func(t *testing.T) {
-		check(t, scenario{mutate: func(c *targetingfinancedataz.ClientFeatures) { c.FeaturesFloat[1].Key = c.FeaturesFloat[0].Key }, errMsg: "duplicated key"})
+		check(t, scenario{mutate: func(c *targetingfinancedataz.AdHoc) { c.AdHocsFloat[1].Key = c.AdHocsFloat[0].Key }, errMsg: "duplicated key"})
 	})
 }
 
 func TestUnitClientFeaturesSchema(t *testing.T) {
 	t.Run("FeatureFloat Schema", func(t *testing.T) {
-		s := (&targetingfinancedataz.FeatureFloat{}).Schema()
+		s := (&targetingfinancedataz.AdHocFloat{}).Schema()
 		require.NotNil(t, s)
 		require.NotNil(t, s.Object)
 		props := s.Object(true)
@@ -102,7 +102,7 @@ func TestUnitClientFeaturesSchema(t *testing.T) {
 	})
 
 	t.Run("ClientFeatures Schema", func(t *testing.T) {
-		s := (&targetingfinancedataz.ClientFeatures{}).Schema()
+		s := (&targetingfinancedataz.AdHoc{}).Schema()
 		require.NotNil(t, s)
 		require.NotNil(t, s.Object)
 		props := s.Object(true)
