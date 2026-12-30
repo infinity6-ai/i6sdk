@@ -30,6 +30,8 @@ type options struct {
 	downloader      *downloader.Downloader
 	ingestClient    *ingest.Client
 	httpOptions     httpzclient.Options
+	httpzClient     *httpzclient.Client
+	httpFilters     []httpzclient.Filter
 }
 
 func defaultOptions() options {
@@ -185,5 +187,19 @@ func WithHttpClient(httpClient *http.Client) Option {
 		o.httpOptions.GetClient = func(_ context.Context) *http.Client {
 			return httpClient
 		}
+	}
+}
+
+// WithHttpzClient sets an existing httpzclient.Client for HTTP communication.
+func WithHttpzClient(client *httpzclient.Client) Option {
+	return func(o *options) {
+		o.httpzClient = client
+	}
+}
+
+// WithHttpFilter appends a custom request middleware filter across all client services.
+func WithHttpFilter(filter httpzclient.Filter) Option {
+	return func(o *options) {
+		o.httpFilters = append(o.httpFilters, filter)
 	}
 }
