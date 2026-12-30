@@ -5,8 +5,10 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import secrets
 import struct
 import time
+import urllib.parse
 from typing import Any, Dict, Optional, Tuple, Union
 
 try:
@@ -23,6 +25,7 @@ TYPE_SIG_ENVELOPE = 2
 TYPE_REFRESH_ASSERTION = 3
 FLAG_UNSIGNED_BODY = 0x80
 ASSERTION_LEN = 121
+ENVELOPE_LEN = 89
 
 
 def b64url_decode(s: str) -> bytes:
@@ -124,3 +127,115 @@ def build_refresh_assertion(
     buf[57:121] = sig
 
     return b64url_encode(bytes(buf))
+
+
+def canonicalize_query(query: Union[str, Dict[str, Any], None]) -> str:
+    """Canonicalizes a query string by sorting keys lexicographically and stripping i6sig."""
+    if not query:
+        return ""
+    if isinstance(query, str):
+        pairs = urllib.parse.parse_qsl(query, keep_blank_values=True)
+    elif isinstance(query, dict):
+        pairs = [(k, str(v)) for k, v in query.items()]
+    else:
+        pairs = list(query)
+
+    filtered = [(k, v) for k, v in pairs if k != "i6sig"]
+    filtered.sort(key=lambda item: item[0])
+    return urllib.parse.urlencode(filtered)
+
+
+def build_canonical_string(
+    method: str,
+    path: str,
+    query: Union[str, Dict[str, Any], None] = "",
+    body_bytes: bytes = b"",
+    access_token: str = "",
+    exp: int = 0,
+    nonce: bytes = bytes(16),
+    unsigned_body: bool = False,
+) -> str:
+    """Constructs the canonical 7-line HTTP request string for Ed25519 signing."""
+    if "\n" in method or "\r" in method or "\n" in path or "\r" in path:
+        raise ValueError("canonicalization_error: path or method contains illegal newlines")
+
+    norm_method = method.strip().upper()
+    if not norm_method:
+        raise ValueError("canonicalization_error: method cannot be empty")
+
+    norm_path = path.strip()
+    if not norm_path:
+        norm_path = "/"
+    elif len(norm_path) > 1 and norm_path.endswith("/"):
+        norm_path = norm_path.rstrip("/")
+
+    canonical_query = canonicalize_query(query)
+    if "\n" in canonical_query or "\r" in canonical_query:
+        raise ValueError("canonicalization_error: query contains illegal newlines")
+
+    norm_body_hash = ""
+    if not unsigned_body:
+        norm_body_hash = hashlib.sha256(body_bytes or b"").hexdigest().lower()
+
+    token_hash = ""
+    if access_token:
+        token_hash = hashlib.sha256(access_token.encode("utf-8")).hexdigest().lower()
+
+    exp_str = str(exp)
+    nonce_hex = nonce.hex().lower()
+
+    return f"{norm_method}\n{norm_path}\n{canonical_query}\n{norm_body_hash}\n{token_hash}\n{exp_str}\n{nonce_hex}"
+
+
+def sign_request(
+    priv_key: Any,
+    method: str,
+    path: str,
+    query: Union[str, Dict[str, Any], None] = "",
+    body_bytes: bytes = b"",
+    access_token: str = "",
+    ttl_seconds: int = 300,
+    nonce: Optional[bytes] = None,
+    unsigned_body: bool = False,
+) -> str:
+    """Signs an HTTP request with Ed25519 and returns the composite wire token <envelope>.<access_token>."""
+    if isinstance(priv_key, (str, dict, bytes)):
+        priv_key = parse_ed25519_private_key(priv_key)
+
+    if nonce is None:
+        if method.strip().upper() in ("GET", "HEAD"):
+            nonce = bytes(16)  # time-windowed zero nonce
+        else:
+            nonce = secrets.token_bytes(16)
+    elif len(nonce) != 16:
+        raise ValueError(f"Nonce must be exactly 16 bytes, got {len(nonce)}")
+
+    if ttl_seconds <= 0 or ttl_seconds > 300:
+        ttl_seconds = 300
+
+    exp = int(time.time()) + ttl_seconds
+
+    canonical = build_canonical_string(
+        method=method,
+        path=path,
+        query=query,
+        body_bytes=body_bytes,
+        access_token=access_token,
+        exp=exp,
+        nonce=nonce,
+        unsigned_body=unsigned_body,
+    )
+
+    sig = priv_key.sign(canonical.encode("utf-8"))
+
+    buf = bytearray(ENVELOPE_LEN)
+    v = TYPE_SIG_ENVELOPE
+    if unsigned_body:
+        v |= FLAG_UNSIGNED_BODY
+    buf[0] = v
+    struct.pack_into(">Q", buf, 1, exp)
+    buf[9:25] = nonce
+    buf[25:89] = sig
+
+    env_b64 = b64url_encode(bytes(buf))
+    return f"{env_b64}.{access_token}" if access_token else env_b64

@@ -3,6 +3,9 @@
  * Manages storage, retrieval, exchange, and silent renewal of authentication (user) and authorization (dataset) tokens.
  */
 
+import { extractDatasetFromUrl } from "../invoker/invoker.js";
+import { signRequest } from "../internal/reqsign/reqsign.js";
+
 /**
  * @typedef {import("../services/services.js").Services} Services
  */
@@ -628,6 +631,179 @@ class Tokens {
   clearTokens() {
     this.clearUserToken();
     this.clearDatasetTokens();
+  }
+
+  /**
+   * Retrieves the stored dataset refresh token (Ed25519 private key) for the dataset.
+   * @param {string} dataset - Target dataset ID.
+   * @returns {string|null} Base64URL private key or null.
+   */
+  getDatasetRefreshToken(dataset) {
+    if (!dataset) return null;
+    const storage = this._getStorage();
+    return storage ? storage.getItem("i6_rf:" + dataset) : null;
+  }
+
+  /**
+   * Stores a machine robot Ed25519 refresh key for a dataset.
+   * @param {string} dataset - Target dataset ID.
+   * @param {string|{priv_key?: string}} key - Private key string or object.
+   * @returns {void}
+   */
+  setDatasetRefreshToken(dataset, key) {
+    if (!dataset) return;
+    const storage = this._getStorage();
+    if (!storage) return;
+    const raw = typeof key === "object" ? (key.priv_key || JSON.stringify(key)) : String(key);
+    storage.setItem("i6_rf:" + dataset, raw);
+  }
+
+  /**
+   * Removes the stored dataset refresh token for the dataset.
+   * @param {string} dataset - Target dataset ID.
+   * @returns {void}
+   */
+  removeDatasetRefreshToken(dataset) {
+    if (!dataset) return;
+    const storage = this._getStorage();
+    if (!storage) return;
+    storage.removeItem("i6_rf:" + dataset);
+  }
+
+  /**
+   * Generates a pre-signed URL with ?i6sig=... using active dataset credentials.
+   * By default, uses time-windowed mode (16 zero bytes nonce) and unsigned body,
+   * allowing the resulting URL to be used for both GET and HEAD requests.
+   * @param {string} method - HTTP method ("GET", "HEAD", etc.)
+   * @param {string} pathOrUrl - Request path or URL
+   * @param {string|URLSearchParams|Record<string, *>|null} [query=null] - Optional query parameters
+   * @param {{ dataset?: string, ttlSeconds?: number }} [options={}] - Optional signing options
+   * @returns {Promise<string>} Pre-signed URL string with ?i6sig=
+   */
+  async signUrl(method, pathOrUrl, query = null, options = {}) {
+    const dummyBase = "https://i6.local";
+    const parsed = new URL(pathOrUrl, dummyBase);
+    const targetDs = options.dataset || extractDatasetFromUrl(parsed.pathname);
+    if (!targetDs) {
+      throw new Error(`Dataset identifier could not be inferred from path '${parsed.pathname}'; specify options.dataset explicitly`);
+    }
+
+    const accessToken = await this.getValidDatasetAccessToken(targetDs);
+    if (!accessToken) {
+      throw new Error(`No valid dataset access token found for dataset '${targetDs}'`);
+    }
+
+    const rfKey = this.getDatasetRefreshToken(targetDs);
+    if (!rfKey) {
+      throw new Error(`No refresh token (Ed25519 private key) found for dataset '${targetDs}' to sign requests`);
+    }
+
+    const searchParams = new URLSearchParams(parsed.search);
+    if (query) {
+      if (typeof query === "string") {
+        new URLSearchParams(query.startsWith("?") ? query.slice(1) : query).forEach((v, k) => searchParams.append(k, v));
+      } else if (query instanceof URLSearchParams) {
+        query.forEach((v, k) => searchParams.append(k, v));
+      } else if (typeof query === "object") {
+        Object.entries(query).forEach(([k, v]) => searchParams.append(k, String(v)));
+      }
+    }
+
+    const normMethod = (method || "GET").trim().toUpperCase();
+    const ttlSeconds = options.ttlSeconds && options.ttlSeconds > 0 ? options.ttlSeconds : 300;
+    const exp = Math.floor(Date.now() / 1000) + ttlSeconds;
+
+    const { signatureHeader } = await signRequest(
+      rfKey,
+      normMethod,
+      parsed.pathname,
+      searchParams,
+      null,
+      accessToken,
+      exp,
+      new Uint8Array(16),
+      true
+    );
+
+    searchParams.set("i6sig", signatureHeader);
+
+    if (pathOrUrl.startsWith("http://") || pathOrUrl.startsWith("https://")) {
+      return `${parsed.origin}${parsed.pathname}?${searchParams.toString()}${parsed.hash}`;
+    }
+    return `${parsed.pathname}?${searchParams.toString()}${parsed.hash}`;
+  }
+
+  /**
+   * Signs an HTTP request and returns headers map containing {'X-I6-Signature': '<signature>'}.
+   * Enforces body SHA-256 validation by default for mutating requests (POST, PUT, DELETE).
+   * @param {string} method - HTTP method ("POST", "PUT", "DELETE", etc.)
+   * @param {string} pathOrUrl - Request path or URL
+   * @param {Uint8Array|string|null} [bodyBytes=null] - Request body
+   * @param {string|URLSearchParams|Record<string, *>|null} [query=null] - Query parameters
+   * @param {{ dataset?: string, ttlSeconds?: number, unsignedBody?: boolean }} [options={}] - Options
+   * @returns {Promise<Record<string, string>>} Headers map with X-I6-Signature
+   */
+  async signRequest(method, pathOrUrl, bodyBytes = null, query = null, options = {}) {
+    const dummyBase = "https://i6.local";
+    const parsed = new URL(pathOrUrl, dummyBase);
+    const targetDs = options.dataset || extractDatasetFromUrl(parsed.pathname);
+    if (!targetDs) {
+      throw new Error(`Dataset identifier could not be inferred from path '${parsed.pathname}'; specify options.dataset explicitly`);
+    }
+
+    const accessToken = await this.getValidDatasetAccessToken(targetDs);
+    if (!accessToken) {
+      throw new Error(`No valid dataset access token found for dataset '${targetDs}'`);
+    }
+
+    const rfKey = this.getDatasetRefreshToken(targetDs);
+    if (!rfKey) {
+      throw new Error(`No refresh token (Ed25519 private key) found for dataset '${targetDs}' to sign requests`);
+    }
+
+    const searchParams = new URLSearchParams(parsed.search);
+    if (query) {
+      if (typeof query === "string") {
+        new URLSearchParams(query.startsWith("?") ? query.slice(1) : query).forEach((v, k) => searchParams.append(k, v));
+      } else if (query instanceof URLSearchParams) {
+        query.forEach((v, k) => searchParams.append(k, v));
+      } else if (typeof query === "object") {
+        Object.entries(query).forEach(([k, v]) => searchParams.append(k, String(v)));
+      }
+    }
+
+    const normMethod = (method || "").trim().toUpperCase();
+    if (!normMethod) {
+      throw new Error("Method cannot be empty");
+    }
+
+    const isUnsigned = typeof options.unsignedBody === "boolean"
+      ? options.unsignedBody
+      : (normMethod === "GET" || normMethod === "HEAD");
+
+    const nonce = new Uint8Array(16);
+    if (normMethod !== "GET" && normMethod !== "HEAD") {
+      crypto.getRandomValues(nonce);
+    }
+
+    const ttlSeconds = options.ttlSeconds && options.ttlSeconds > 0 ? options.ttlSeconds : 300;
+    const exp = Math.floor(Date.now() / 1000) + ttlSeconds;
+
+    const { signatureHeader } = await signRequest(
+      rfKey,
+      normMethod,
+      parsed.pathname,
+      searchParams,
+      bodyBytes,
+      accessToken,
+      exp,
+      nonce,
+      isUnsigned
+    );
+
+    return {
+      "X-I6-Signature": signatureHeader,
+    };
   }
 }
 

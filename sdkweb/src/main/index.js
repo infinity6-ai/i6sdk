@@ -151,6 +151,31 @@ class Sdk {
   }
 
   /**
+   * Generates a pre-signed URL with ?i6sig=... using active dataset credentials.
+   * @param {string} method - HTTP method ("GET", "HEAD")
+   * @param {string} pathOrUrl - Path or URL
+   * @param {*} [query=null] - Optional query parameters
+   * @param {*} [options={}] - Optional signing options
+   * @returns {Promise<string>}
+   */
+  async signUrl(method, pathOrUrl, query = null, options = {}) {
+    return this.tokens.signUrl(method, pathOrUrl, query, options)
+  }
+
+  /**
+   * Signs an HTTP request and returns headers map containing {'X-I6-Signature': '<signature>'}.
+   * @param {string} method - HTTP method ("POST", "PUT", etc.)
+   * @param {string} pathOrUrl - Path or URL
+   * @param {*} [bodyBytes=null] - Body bytes
+   * @param {*} [query=null] - Query parameters
+   * @param {*} [options={}] - Optional signing options
+   * @returns {Promise<Record<string, string>>}
+   */
+  async signRequest(method, pathOrUrl, bodyBytes = null, query = null, options = {}) {
+    return this.tokens.signRequest(method, pathOrUrl, bodyBytes, query, options)
+  }
+
+  /**
    * Returns a copy of the configuration the SDK is running with.
    * @returns {SdkConfig} The current configuration.
    */

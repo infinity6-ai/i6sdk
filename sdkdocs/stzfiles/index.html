@@ -70,7 +70,7 @@
       </div>
     </details>
     <details class="nav-group">
-      <summary class="nav-group-btn"><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.172 2a2 2 0 0 1 1.414.586l6.71 6.71a2.4 2.4 0 0 1 0 3.408l-4.592 4.592a2.4 2.4 0 0 1-3.408 0l-6.71-6.71A2 2 0 0 1 6 9.172V3a1 1 0 0 1 1-1z"/><path d="M2 7v6.172a2 2 0 0 0 .586 1.414l6.71 6.71a2.4 2.4 0 0 0 3.191.193"/><circle cx="10.5" cy="6.5" r=".5" fill="currentColor"/></svg><span class="nav-group-label">Tokens</span><span class="nav-count">23</span><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <summary class="nav-group-btn"><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.172 2a2 2 0 0 1 1.414.586l6.71 6.71a2.4 2.4 0 0 1 0 3.408l-4.592 4.592a2.4 2.4 0 0 1-3.408 0l-6.71-6.71A2 2 0 0 1 6 9.172V3a1 1 0 0 1 1-1z"/><path d="M2 7v6.172a2 2 0 0 0 .586 1.414l6.71 6.71a2.4 2.4 0 0 0 3.191.193"/><circle cx="10.5" cy="6.5" r=".5" fill="currentColor"/></svg><span class="nav-group-label">Tokens</span><span class="nav-count">25</span><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
       <div class="nav-sublist">
         <a class="nav-sublink" href="docservices/tokens/cleartokens.html" title="tokens-cleartokens"><span class="nav-label">tokens-<wbr>cleartokens</span></a>
         <a class="nav-sublink" href="docservices/tokens/deletedatasettoken.html" title="tokens-deletedatasettoken"><span class="nav-label">tokens-<wbr>deletedatasettoken</span></a>
@@ -93,6 +93,8 @@
         <a class="nav-sublink" href="docservices/tokens/setdatasettoken.html" title="tokens-setdatasettoken"><span class="nav-label">tokens-<wbr>setdatasettoken</span></a>
         <a class="nav-sublink" href="docservices/tokens/setstore.html" title="tokens-setstore"><span class="nav-label">tokens-<wbr>setstore</span></a>
         <a class="nav-sublink" href="docservices/tokens/setusertoken.html" title="tokens-setusertoken"><span class="nav-label">tokens-<wbr>setusertoken</span></a>
+        <a class="nav-sublink" href="docservices/tokens/signrequest.html" title="tokens-signrequest"><span class="nav-label">tokens-<wbr>signrequest</span></a>
+        <a class="nav-sublink" href="docservices/tokens/signurl.html" title="tokens-signurl"><span class="nav-label">tokens-<wbr>signurl</span></a>
         <a class="nav-sublink" href="docservices/tokens/store.html" title="tokens-store"><span class="nav-label">tokens-<wbr>store</span></a>
         <a class="nav-sublink" href="docservices/tokens/token.html" title="tokens-token"><span class="nav-label">tokens-<wbr>token</span></a>
       </div>
@@ -539,6 +541,18 @@ Without expires_at it reads the exp inside the token (as userz does).</td>
         <tr>
           <td><a href="docservices/tokens/setusertoken.html"><code>tokens-setusertoken</code></a></td>
           <td>SetUserToken stores human user credentials, clearing any machine robot keys (mutual exclusivity).</td>
+        </tr>
+        <tr>
+          <td><a href="docservices/tokens/signrequest.html"><code>tokens-signrequest</code></a></td>
+          <td>SignRequest signs an HTTP request and returns the headers map containing {&#34;X-I6-Signature&#34;: &#34;&lt;signature&gt;&#34;}.
+For mutating requests (POST, PUT, DELETE), it enforces body SHA-256 validation by default and generates
+a random 16-byte single-use nonce for anti-replay protection unless overridden in SignOptions.</td>
+        </tr>
+        <tr>
+          <td><a href="docservices/tokens/signurl.html"><code>tokens-signurl</code></a></td>
+          <td>SignURL generates a pre-signed URL containing the ?i6sig=... query parameter.
+By default, it uses time-windowed mode (16 zero bytes nonce) and unsigned body, allowing the resulting URL
+to be safely shared, downloaded, or cached across both GET and HEAD requests.</td>
         </tr>
         <tr>
           <td><a href="docservices/tokens/store.html"><code>tokens-store</code></a></td>
