@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"net/url"
 	"strings"
 
 	"github.com/infinity6-ai/gox/commonz/pathz"
@@ -401,6 +402,22 @@ func (c *Client) Ingest() *ingest.Client {
 // Statecache returns the state cache SQLite bundle client.
 func (c *Client) Statecache() *statecache.Client {
 	return c.statecache
+}
+
+// SignURL generates a pre-signed URL with ?i6sig=... using the active dataset credentials in the token manager.
+func (c *Client) SignURL(ctx context.Context, method, pathOrURL string, query url.Values, opts ...tokens.SignOptions) (string, error) {
+	if c.tokens == nil {
+		return "", fmt.Errorf("client: tokens manager is not configured")
+	}
+	return c.tokens.SignURL(ctx, method, pathOrURL, query, opts...)
+}
+
+// SignRequest signs an HTTP request and returns headers map containing {"X-I6-Signature": "<signature>"}.
+func (c *Client) SignRequest(ctx context.Context, method, pathOrURL string, query url.Values, bodyBytes []byte, opts ...tokens.SignOptions) (map[string]string, error) {
+	if c.tokens == nil {
+		return nil, fmt.Errorf("client: tokens manager is not configured")
+	}
+	return c.tokens.SignRequest(ctx, method, pathOrURL, query, bodyBytes, opts...)
 }
 
 // ImportToken inspects, classifies, and activates a credential token into the client's token manager.

@@ -144,6 +144,44 @@ class Sdk:
         """Returns the Statecache SQLite bundle client."""
         return self._statecache()
 
+    def sign_url(
+        self,
+        method: str,
+        path_or_url: str,
+        query: Optional[Union[str, Dict[str, Any]]] = None,
+        dataset: Optional[str] = None,
+        ttl_seconds: int = 300,
+    ) -> str:
+        """Generates a pre-signed URL with ?i6sig=... using active dataset credentials."""
+        return self.tokens().sign_url(
+            method=method,
+            path_or_url=path_or_url,
+            query=query,
+            dataset=dataset,
+            ttl_seconds=ttl_seconds,
+        )
+
+    def sign_request(
+        self,
+        method: str,
+        path_or_url: str,
+        body_bytes: Optional[bytes] = None,
+        query: Optional[Union[str, Dict[str, Any]]] = None,
+        dataset: Optional[str] = None,
+        ttl_seconds: int = 300,
+        unsigned_body: Optional[bool] = None,
+    ) -> Dict[str, str]:
+        """Signs an HTTP request and returns headers map containing {'X-I6-Signature': '<signature>'}."""
+        return self.tokens().sign_request(
+            method=method,
+            path_or_url=path_or_url,
+            body_bytes=body_bytes,
+            query=query,
+            dataset=dataset,
+            ttl_seconds=ttl_seconds,
+            unsigned_body=unsigned_body,
+        )
+
     @property
     def apis(self) -> Apis:
         """Returns the generated low-level APIs client."""

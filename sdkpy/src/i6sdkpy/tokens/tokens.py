@@ -617,3 +617,129 @@ class Tokens:
             "type": "user_access",
         }
 
+    def sign_url(
+        self,
+        method: str,
+        path_or_url: str,
+        query: Optional[Union[str, Dict[str, Any]]] = None,
+        dataset: Optional[str] = None,
+        ttl_seconds: int = 300,
+    ) -> str:
+        """Generates a pre-signed URL with ?i6sig=... using active dataset credentials.
+
+        By default, uses time-windowed mode (16 zero bytes nonce) and unsigned body,
+        allowing the resulting URL to be used for both GET and HEAD requests.
+        """
+        from ..internal.reqsign import sign_request
+        from ..invoker import extract_dataset_from_url
+
+        parsed = urllib.parse.urlparse(path_or_url)
+        target_ds = dataset or extract_dataset_from_url(parsed.path)
+        if not target_ds:
+            raise ValueError(
+                f"Dataset identifier could not be inferred from path '{parsed.path}'; specify dataset explicitly"
+            )
+
+        access_token = self.get_valid_dataset_access_token(target_ds)
+        if not access_token:
+            raise ValueError(f"No valid dataset access token found for dataset '{target_ds}'")
+
+        rf_key = self.get_dataset_refresh_token(target_ds)
+        if not rf_key:
+            raise ValueError(
+                f"No refresh token (Ed25519 private key) found for dataset '{target_ds}' to sign requests"
+            )
+
+        merged_params: Dict[str, Any] = {}
+        if parsed.query:
+            merged_params.update(dict(urllib.parse.parse_qsl(parsed.query, keep_blank_values=True)))
+        if isinstance(query, str):
+            merged_params.update(dict(urllib.parse.parse_qsl(query, keep_blank_values=True)))
+        elif isinstance(query, dict):
+            merged_params.update(query)
+
+        norm_method = method.strip().upper() if method else "GET"
+
+        sig = sign_request(
+            priv_key=rf_key,
+            method=norm_method,
+            path=parsed.path,
+            query=merged_params,
+            body_bytes=b"",
+            access_token=access_token,
+            ttl_seconds=ttl_seconds,
+            nonce=bytes(16),
+            unsigned_body=True,
+        )
+
+        merged_params["i6sig"] = sig
+        new_query = urllib.parse.urlencode(list(merged_params.items()))
+        return urllib.parse.urlunparse(
+            (parsed.scheme, parsed.netloc, parsed.path, parsed.params, new_query, parsed.fragment)
+        )
+
+    def sign_request(
+        self,
+        method: str,
+        path_or_url: str,
+        body_bytes: Optional[bytes] = None,
+        query: Optional[Union[str, Dict[str, Any]]] = None,
+        dataset: Optional[str] = None,
+        ttl_seconds: int = 300,
+        unsigned_body: Optional[bool] = None,
+    ) -> Dict[str, str]:
+        """Signs an HTTP request and returns headers map containing {'X-I6-Signature': '<signature>'}.
+
+        Enforces body SHA-256 validation by default for mutating requests (POST, PUT, DELETE).
+        """
+        from ..internal.reqsign import sign_request
+        from ..invoker import extract_dataset_from_url
+
+        parsed = urllib.parse.urlparse(path_or_url)
+        target_ds = dataset or extract_dataset_from_url(parsed.path)
+        if not target_ds:
+            raise ValueError(
+                f"Dataset identifier could not be inferred from path '{parsed.path}'; specify dataset explicitly"
+            )
+
+        access_token = self.get_valid_dataset_access_token(target_ds)
+        if not access_token:
+            raise ValueError(f"No valid dataset access token found for dataset '{target_ds}'")
+
+        rf_key = self.get_dataset_refresh_token(target_ds)
+        if not rf_key:
+            raise ValueError(
+                f"No refresh token (Ed25519 private key) found for dataset '{target_ds}' to sign requests"
+            )
+
+        merged_params: Dict[str, Any] = {}
+        if parsed.query:
+            merged_params.update(dict(urllib.parse.parse_qsl(parsed.query, keep_blank_values=True)))
+        if isinstance(query, str):
+            merged_params.update(dict(urllib.parse.parse_qsl(query, keep_blank_values=True)))
+        elif isinstance(query, dict):
+            merged_params.update(query)
+
+        norm_method = method.strip().upper()
+        if not norm_method:
+            raise ValueError("Method cannot be empty")
+
+        if unsigned_body is None:
+            is_unsigned = norm_method in ("GET", "HEAD")
+        else:
+            is_unsigned = unsigned_body
+
+        sig = sign_request(
+            priv_key=rf_key,
+            method=norm_method,
+            path=parsed.path,
+            query=merged_params,
+            body_bytes=body_bytes or b"",
+            access_token=access_token,
+            ttl_seconds=ttl_seconds,
+            unsigned_body=is_unsigned,
+        )
+
+        return {"X-I6-Signature": sig}
+
+
