@@ -12,13 +12,13 @@ In all Infinity6 SDKs, network requests fall into three categories:
 2. **Platform Asset Streams:** Direct binary downloads from platform microservices, such as SQLite state cache snapshots (`/api/statecache/dataset/.../sqlite`).
 3. **External Cloud Storage Blobs:** Large binary transfers using presigned URLs directly to/from AWS S3 or Google Cloud Storage (e.g. `dash` SQLite tables, ML model weights, lake `ingest` parallel stream PUTs).
 
-Callers should configure transport **once** at the root client initialization (e.g., custom proxy, TLS credentials, serverless fetch adapter, or in-memory mock for tests). Every outbound byte—APIs, statecache downloads, model downloads, and cloud storage uploads—must flow through that configured transport.
+Callers should configure transport **once** at client initialization (e.g., custom proxy, TLS credentials, serverless fetch adapter, or in-memory mock for tests). Every outbound byte—APIs, statecache downloads, model downloads, and cloud storage uploads—must flow through that configured transport.
 
 ### Current Gaps Across SDKs
 
 | SDK | Current State | The Disconnection / Issue |
 | :--- | :--- | :--- |
-| **`sdkgo`** | `client.WithHttpClient(c)` and `WithHttpOptions(opts)` configure `httpzclient`. | `client.go` hardcodes `dl, dlErr = downloader.NewDownloader(fs, nil)`. The configured HTTP client is discarded, falling back to `http.DefaultClient`. |
+| **`sdkgo`** | `client.WithHttpClient(c)` and `WithHttpOptions(opts)` configure `httpzclient`. | `client.go` hardcodes `dl, dlErr = downloader.NewDownloader(fs, nil)`. The configured HTTP client is discarded in `downloader`, falling back to `http.DefaultClient`. Furthermore, `downloader` uses raw `*http.Client` rather than `*httpzclient.Client`, breaking middleware filters. |
 | **`sdkpy`** | `SdkConfig(fetcher=...)` defines a custom fetcher protocol. | `Downloader` does not hold `fetcher` by default. Only `statecache` manually extracted `fetcher`; `dash` and `infer` bypassed it and used raw `urllib`. |
 | **`sdkweb`** | `SdkConfig.fetcher` documents proxy and pre-sign interception. | `downloader` is an isolated module. `dash.js` and `infer.js` call `downloadFile` without passing `fetcher`, bypassing the global configuration. |
 
@@ -28,11 +28,15 @@ Callers should configure transport **once** at the root client initialization (e
 
 ### Decision 1: Downloader Must Own the Transport Instance
 Instead of passing `fetcher` / `httpClient` as an optional parameter on every call to `update()`, `Downloader` must be instantiated with the client's configured transport:
-- **Go (`sdkgo`):** `downloader.NewDownloader(fs, clientHttpClient)` receives the client's configured `*http.Client`.
+- **Go (`sdkgo`):** `downloader.NewDownloader(fs, httpzClient)` receives an `*httpzclient.Client`. This aligns `downloader` with all other `sdkgo` services (`decsuiteClient`, `tfinferClient`, `userzClient`, `ingest.Client`), allowing request filters/middleware to intercept downloads.
 - **Python (`sdkpy`):** `Downloader(fs, fetcher=self._config.fetcher)` stores `self._fetcher` on initialization.
 - **Web (`sdkweb`):** `downloader` uses `opts.fetcher ?? this._services.config()?.fetcher ?? fetch`.
 
-### Decision 2: Smart Header Injection (The GCS/S3 Presigned Conflict Rule)
+### Decision 2: `sdkspecz.SdkConfig` (Data) vs. `client.Option` (Runtime Transport)
+- **`sdkspecz.SdkConfig`:** Must remain a serializable schema (JSON/YAML) representing endpoint URLs, cache directories, and static tokens across languages. It cannot contain non-serializable Go struct pointers or channels like `*httpzclient.Client`.
+- **`sdkgo/client.Option`:** Go runtime transport options (`client.WithHttpzClient`, `client.WithHttpClient`, `client.WithHttpOptions`) supply runtime transport instances and filters idiomatically at `client.New(...)` initialization time.
+
+### Decision 3: Smart Header Injection (The GCS/S3 Presigned Conflict Rule)
 Cloud storage providers (AWS S3 and Google Cloud Storage) return `HTTP 400 Bad Request` or `InvalidArgument` if a request has **both** query-string signature parameters (`X-Goog-Signature`, `X-Amz-Signature`) and an `Authorization: Bearer <token>` header.
 
 **The Rule:**
@@ -47,29 +51,32 @@ Cloud storage providers (AWS S3 and Google Cloud Storage) return `HTTP 400 Bad R
 
 ### Phase 1: Go SDK (`sdkgo`)
 
-#### Step 1.1: Thread Configured HTTP Client into `Downloader`
-- **File:** `sdkgo/client/client.go`
+#### Step 1.1: Refactor `Downloader` to use `*httpzclient.Client`
+- **File:** `sdkgo/downloader/downloader.go`
 - **Action:**
-  - Resolve the active `*http.Client` from `optState.httpOptions.GetClient(ctx)` (or default if nil).
-  - Pass this client to `downloader.NewDownloader(fs, resolvedHttpClient)` instead of `nil`.
-- **Verification:** Custom HTTP clients passed via `client.WithHttpClient` intercept all downloader requests.
+  - Update `Downloader` struct to hold `client *httpzclient.Client` instead of raw `httpClient *http.Client`.
+  - Update `NewDownloader(fs *Fs, client *httpzclient.Client) (*Downloader, error)`. If `client == nil`, default to `httpzclient.New(context.Background(), httpzclient.Options{})`.
+  - Refactor `fetchAndUpdate` to issue requests via `d.client.Do(ctx, req)` using `httpzrequest.New(http.MethodGet, rawUrl)`.
+  - This immediately unlocks `httpzclient.Filter` (middleware) capabilities for all file and SQLite bundle downloads.
 
-#### Step 1.2: Connect `downloader` to Shared Ingest / Transport Configuration
-- **File:** `sdkgo/client/client.go` & `sdkgo/downloader/downloader.go`
+#### Step 1.2: Thread Configured `httpzclient.Client` in `client.go`
+- **File:** `sdkgo/client/client.go` & `sdkgo/client/client_options.go`
 - **Action:**
-  - Ensure `downloader.Update` uses the configured `*http.Client` for all `GET` and `HEAD` requests.
-  - Verify that custom user-agents, proxy settings, or mock transports configured on `WithHttpClient` apply universally.
+  - Add `WithHttpzClient(client *httpzclient.Client) Option` to allow passing a preconfigured `httpzclient.Client`.
+  - In `client.go`, construct `dlClient := httpzclient.New(ctx, optState.httpOptions)` and pass it into `downloader.NewDownloader(fs, dlClient)`.
+  - Ensure all HTTP settings configured via `WithHttpClient`, `WithHttpOptions`, or `WithHttpzClient` flow directly into `downloader`.
 
-#### Step 1.3: Clean Up Statecache Header Handling
+#### Step 1.3: Clean Up Statecache Download Routing
 - **File:** `sdkgo/statecache/statecache.go`
 - **Action:**
-  - Continue injecting `Authorization: Bearer <token>` when targeting the platform `/api/statecache/.../sqlite` endpoint.
-  - If a smart transport filter is present, ensure headers are passed cleanly to `d.Update`.
+  - Continue injecting `Authorization: Bearer <token>` header for platform `/api/statecache/.../sqlite` endpoint requests.
+  - Headers are cleanly forwarded through `downloader.Update`, which passes them through `httpzrequest.Headers`.
 
 #### Step 1.4: Unit Tests for `sdkgo` Transport Wiring
-- **File:** `sdkgo/client/client_unit_test.go` & `sdkgo/statecache/statecache_unit_test.go`
+- **File:** `sdkgo/downloader/downloader_unit_test.go` & `sdkgo/client/client_unit_test.go`
 - **Action:**
-  - Add explicit scenario sub-test `TestUnitClientDownloaderCustomTransport` verifying that `WithHttpClient` intercepts both `dash` and `statecache` downloads.
+  - Update `downloader_unit_test.go` for the new `*httpzclient.Client` signature.
+  - Add explicit scenario sub-test `TestUnitClientDownloaderHttpzTransport` verifying that custom `httpzclient.Filter` and custom transports intercept `dash`, `infer`, and `statecache` downloads.
 
 ---
 
@@ -147,8 +154,8 @@ Cloud storage providers (AWS S3 and Google Cloud Storage) return `HTTP 400 Bad R
 
 | Capability | Before | After Plan Execution |
 | :--- | :--- | :--- |
-| **`sdkgo` Downloader Transport** | Hardcoded `http.DefaultClient` | Inherits `WithHttpClient` / `WithHttpOptions` |
+| **`sdkgo` Downloader Transport** | Raw `*http.Client` defaulting to `http.DefaultClient` | `*httpzclient.Client` inheriting `WithHttpOptions` / `WithHttpClient` / `WithHttpzClient` with filter support |
 | **`sdkpy` Downloader Transport** | Raw `urllib` in `dash`/`infer` unless overridden | Always uses `SdkConfig.fetcher` |
 | **`sdkweb` Downloader Transport** | Global `fetch` unless passed to `downloadFile` | Always uses `SdkConfig.fetcher` |
 | **Auth Token Handling** | Ad-hoc header construction | Smart routing (bearer for platform, presigned for GCS/S3) |
-| **Testing / Mocking** | Requires mocking multiple internal libraries | Single mock fetcher / HTTP client mocks all traffic |
+| **Testing / Mocking** | Requires mocking multiple internal libraries | Single mock fetcher / `httpzclient.Filter` mocks all traffic |
