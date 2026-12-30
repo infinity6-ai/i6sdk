@@ -250,7 +250,7 @@
                 },
                 selectResults: async (opts) => {
                     capturedSelectOpts = opts
-                    return { enriched: [], selected: [] }
+                    return { pre_select: { results: [] }, post_select: { selected_sku_ids: [] }, rec_id: "rec_123" }
                 }
             })
 
@@ -267,7 +267,7 @@
             }
 
             const res = await sdk.product.relevance.fashionFbtV1(req)
-            assert.deepEqual(res, { enriched: [], selected: [] })
+            assert.deepEqual(res, { pre_select: { results: [] }, post_select: { selected_sku_ids: [] }, rec_id: "rec_123" })
             assert.ok(capturedRunOpts, "infer.run called")
             assert.strictEqual(capturedRunOpts.eventTable, "relevance-fashion-infer-event-fbt")
             assert.ok(capturedSelectOpts, "infer.selectResults called")

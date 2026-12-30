@@ -133,20 +133,20 @@ However, `forgez` contains legacy code generating an obsolete intermediate wrapp
 
 ### Phase 3: Code Regeneration & Downstream Test Updates
 
-- [ ] **Regenerate SDK packages**:
+- [x] **Regenerate SDK packages**:
   - Execute `./build.sh codegen` to regenerate `sdkpy/src/i6sdkpy/sdkapis` and `sdkweb/src/main/sdkapis`.
-- [ ] **`sdkpy` Baselines & Tests**:
+- [x] **`sdkpy` Baselines & Tests**:
   - In `sdkpy/tests/surface_baseline.json`:
     - Remove `sdkFuncRelevanceFashionFbtSelected`.
     - Update `fashion_fbt_v1` method signature to return `'sdkFuncRelevanceFashionFbtOutput'`.
   - In `sdkpy/tests/test_infer.py`:
     - Verify that omitting `event_table` or setting it to `"none"` cleanly skips telemetry.
-- [ ] **`sdkweb` Tests**:
+- [x] **`sdkweb` Tests**:
   - In `sdkweb/src/test/apis-test.js`:
     - Update mocked responses in `fashionFbtV1` test to return canonical `{ pre_select: ..., post_select: ... }` rather than `{ enriched: [], selected: [] }`.
   - In `sdkweb/src/test/infer-test.js`:
     - Verify that omitting `eventTable` or setting it to `"none"` cleanly skips telemetry.
-- [ ] **`sdkgo` Tests**:
+- [x] **`sdkgo` Tests**:
   - In `sdkgo/infer/infer_client_unit_test.go`:
     - Verify `Execute()` succeeds with clean telemetry skip when `spec.EventTable` is empty.
 
