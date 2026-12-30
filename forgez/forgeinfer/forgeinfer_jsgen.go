@@ -108,7 +108,6 @@ func WriteFuncFileJs(ctx context.Context, fn *forgesdkfunc.SdkFunc) string {
 		writeln(&b, "  %sReq,", funcId)
 	}
 	writeln(&b, "  %sOutput,", funcId)
-	writeln(&b, "  %sSelected,", funcId)
 	writeln(&b, "} from \"./types.js\";")
 	writeln(&b, "")
 
@@ -117,13 +116,13 @@ func WriteFuncFileJs(ctx context.Context, fn *forgesdkfunc.SdkFunc) string {
 		writeln(&b, "export async function call(")
 		writeln(&b, "  services: any,")
 		writeln(&b, "  req?: %sReq,", funcId)
-		writeln(&b, "  selectResults?: (req: %sReq, output: %sPreSelect) => Promise<%sPostSelect | %sSelected> | %sPostSelect | %sSelected,", funcId, funcId, funcId, funcId, funcId, funcId)
+		writeln(&b, "  selectResults?: (req: %sReq, output: %sPreSelect) => Promise<%sPostSelect> | %sPostSelect,", funcId, funcId, funcId, funcId)
 		writeln(&b, "  opts?: ServiceOptions,")
 		writeln(&b, "): Promise<%sOutput> {", funcId)
 	} else {
 		writeln(&b, "export async function call(")
 		writeln(&b, "  services: any,")
-		writeln(&b, "  selectResults?: (output: %sPreSelect) => Promise<%sPostSelect | %sSelected> | %sPostSelect | %sSelected,", funcId, funcId, funcId, funcId, funcId)
+		writeln(&b, "  selectResults?: (output: %sPreSelect) => Promise<%sPostSelect> | %sPostSelect,", funcId, funcId, funcId)
 		writeln(&b, "  opts?: ServiceOptions,")
 		writeln(&b, "): Promise<%sOutput> {", funcId)
 	}
@@ -164,12 +163,12 @@ func WriteInferClassJs(ctx context.Context, funcs []*forgesdkfunc.SdkFunc) strin
 		if hasReq {
 			writeln(&b, "  async %s(", mName)
 			writeln(&b, "    req?: Types.%sReq,", funcId)
-			writeln(&b, "    selectResults?: (req: Types.%sReq, output: Types.%sPreSelect) => Promise<Types.%sPostSelect | Types.%sSelected> | Types.%sPostSelect | Types.%sSelected,", funcId, funcId, funcId, funcId, funcId, funcId)
+			writeln(&b, "    selectResults?: (req: Types.%sReq, output: Types.%sPreSelect) => Promise<Types.%sPostSelect> | Types.%sPostSelect,", funcId, funcId, funcId, funcId)
 			writeln(&b, "    opts?: ServiceOptions,")
 			writeln(&b, "  ): Promise<Types.%sOutput> {", funcId)
 		} else {
 			writeln(&b, "  async %s(", mName)
-			writeln(&b, "    selectResults?: (output: Types.%sPreSelect) => Promise<Types.%sPostSelect | Types.%sSelected> | Types.%sPostSelect | Types.%sSelected,", funcId, funcId, funcId, funcId, funcId)
+			writeln(&b, "    selectResults?: (output: Types.%sPreSelect) => Promise<Types.%sPostSelect> | Types.%sPostSelect,", funcId, funcId, funcId)
 			writeln(&b, "    opts?: ServiceOptions,")
 			writeln(&b, "  ): Promise<Types.%sOutput> {", funcId)
 		}

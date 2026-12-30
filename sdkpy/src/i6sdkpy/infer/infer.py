@@ -271,8 +271,6 @@ class Infer:
             raise I6ValidationError("infer: dataset is required")
 
         event_table = opts.get("event_table")
-        if not event_table:
-            event_table = f"{model_name}-infer-event"
 
         partitions = opts.get("partitions")
         if not isinstance(partitions, dict):
@@ -393,10 +391,6 @@ class Infer:
             raise I6ValidationError("infer: rec_id is required")
 
         event_table = opts.get("event_table")
-        if not event_table:
-            model_name_hint = opts.get("model_name") or ""
-            if model_name_hint:
-                event_table = f"{model_name_hint}-infer-event"
 
         req = opts.get("req")
         results = opts.get("results")

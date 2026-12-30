@@ -441,6 +441,12 @@ func (c *Client) UserzUrl() *urlz.Url {
 }
 
 // ExtractDatasetFromPath extracts the dataset identifier from an API path when parts[2] is "dataset" (returning parts[3]).
+//
+// NOTE: Strict positional enforcement:
+// Contract mandates that parts[2] MUST be literally "dataset" (e.g. /api/{group}/dataset/{dataset}/...)
+// and returns parts[3]. Do NOT use loose substring/indexOf matching here; doing so misidentifies
+// non-dataset endpoints (e.g. /api/dataset/...) and breaks token derivation scoping.
+// Matches the exact contract in sdkpy (extract_dataset_from_url) and sdkweb (extractDatasetFromUrl).
 func ExtractDatasetFromPath(path string) string {
 	p := pathz.MustParse(path)
 	p.Check(pathz.ValidateOptions{

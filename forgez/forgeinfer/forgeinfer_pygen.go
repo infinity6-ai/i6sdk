@@ -114,7 +114,6 @@ func WriteFuncFilePy(ctx context.Context, fn *forgesdkfunc.SdkFunc) string {
 		writeln(&b, "    %sReq,", funcId)
 	}
 	writeln(&b, "    %sOutput,", funcId)
-	writeln(&b, "    %sSelected,", funcId)
 	writeln(&b, ")")
 	writeln(&b, "")
 
@@ -123,7 +122,7 @@ func WriteFuncFilePy(ctx context.Context, fn *forgesdkfunc.SdkFunc) string {
 	if hasReq {
 		writeln(&b, "    req: Optional[Union[%sReq, Dict[str, Any]]] = None,", funcId)
 	}
-	writeln(&b, "    select_results: Optional[Callable[[%sReq, %sPreSelect], Union[%sPostSelect, %sSelected]]] = None,", funcId, funcId, funcId, funcId)
+	writeln(&b, "    select_results: Optional[Callable[[%sReq, %sPreSelect], %sPostSelect]] = None,", funcId, funcId, funcId)
 	writeln(&b, "    opts: Optional[Union[ServiceOptions, Dict[str, Any]]] = None,")
 	writeln(&b, ") -> %sOutput:", funcId)
 
@@ -169,7 +168,7 @@ func WriteInferClassPy(ctx context.Context, funcs []*forgesdkfunc.SdkFunc) strin
 		if hasReq {
 			writeln(&b, "        req: Optional[Union[%sReq, Dict[str, Any]]] = None,", funcId)
 		}
-		writeln(&b, "        select_results: Optional[Callable[[%sReq, %sPreSelect], Union[%sPostSelect, %sSelected]]] = None,", funcId, funcId, funcId, funcId)
+		writeln(&b, "        select_results: Optional[Callable[[%sReq, %sPreSelect], %sPostSelect]] = None,", funcId, funcId, funcId)
 		writeln(&b, "        opts: Optional[Union[ServiceOptions, Dict[str, Any]]] = None,")
 		writeln(&b, "    ) -> %sOutput:", funcId)
 

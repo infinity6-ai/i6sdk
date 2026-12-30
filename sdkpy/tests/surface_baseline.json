@@ -2789,8 +2789,8 @@
           "signature": "(self, req: 'sdkFuncRelevanceFashionDashListShowcaseCategoriesReq', opts: 'Optional[ServiceOptions]' = None) -> 'sdkFuncRelevanceFashionDashListShowcaseCategoriesOutput'"
         },
         "fashion_fbt_v1": {
-          "doc": ":param req: sdkFuncRelevanceFashionFbtReq request parameters.\n\n        :param select_results: Optional custom scoring/filtering callback.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionFbtSelected with recommendation results.",
-          "signature": "(self, req: 'sdkFuncRelevanceFashionFbtReq', select_results: 'Optional[Callable[[sdkFuncRelevanceFashionFbtReq, sdkFuncRelevanceFashionFbtOutput], sdkFuncRelevanceFashionFbtSelected]]' = None, opts: 'Optional[ServiceOptions]' = None) -> 'sdkFuncRelevanceFashionFbtSelected'"
+          "doc": ":param req: sdkFuncRelevanceFashionFbtReq request parameters.\n\n        :param select_results: Optional custom scoring/filtering callback.\n\n        :param opts: Optional per-request execution overrides.\n\n        :return: sdkFuncRelevanceFashionFbtOutput with dual envelope recommendation results.",
+          "signature": "(self, req: 'sdkFuncRelevanceFashionFbtReq', select_results: 'Optional[Callable[[sdkFuncRelevanceFashionFbtReq, sdkFuncRelevanceFashionFbtPreSelect], sdkFuncRelevanceFashionFbtPostSelect]]' = None, opts: 'Optional[ServiceOptions]' = None) -> 'sdkFuncRelevanceFashionFbtOutput'"
         }
       }
     },
@@ -3534,7 +3534,6 @@
       "sdkFuncRelevanceFashionDashListShowcaseCategoriesResp",
       "sdkFuncRelevanceFashionFbtInput",
       "sdkFuncRelevanceFashionFbtOutput",
-      "sdkFuncRelevanceFashionFbtOutputResultsElementSkusElementEnriched",
       "sdkFuncRelevanceFashionFbtParams",
       "sdkFuncRelevanceFashionFbtParamsSkusElement",
       "sdkFuncRelevanceFashionFbtPartitions",
@@ -3546,7 +3545,6 @@
       "sdkFuncRelevanceFashionFbtPre_selectResultsElementSkusElement",
       "sdkFuncRelevanceFashionFbtReq",
       "sdkFuncRelevanceFashionFbtResp",
-      "sdkFuncRelevanceFashionFbtSelected",
       "sdkfuncs",
       "staging_config",
       "types"
@@ -4009,7 +4007,6 @@
       "sdkFuncRelevanceFashionDashListShowcaseCategoriesResp",
       "sdkFuncRelevanceFashionFbtInput",
       "sdkFuncRelevanceFashionFbtOutput",
-      "sdkFuncRelevanceFashionFbtOutputResultsElementSkusElementEnriched",
       "sdkFuncRelevanceFashionFbtParams",
       "sdkFuncRelevanceFashionFbtParamsSkusElement",
       "sdkFuncRelevanceFashionFbtPartitions",
@@ -4021,7 +4018,6 @@
       "sdkFuncRelevanceFashionFbtPre_selectResultsElementSkusElement",
       "sdkFuncRelevanceFashionFbtReq",
       "sdkFuncRelevanceFashionFbtResp",
-      "sdkFuncRelevanceFashionFbtSelected",
       "statecache",
       "tf",
       "user"
@@ -4469,7 +4465,6 @@
       "sdkFuncRelevanceFashionDashListShowcaseCategoriesResp",
       "sdkFuncRelevanceFashionFbtInput",
       "sdkFuncRelevanceFashionFbtOutput",
-      "sdkFuncRelevanceFashionFbtOutputResultsElementSkusElementEnriched",
       "sdkFuncRelevanceFashionFbtParams",
       "sdkFuncRelevanceFashionFbtParamsSkusElement",
       "sdkFuncRelevanceFashionFbtPartitions",
@@ -4480,8 +4475,7 @@
       "sdkFuncRelevanceFashionFbtPre_selectResultsElement",
       "sdkFuncRelevanceFashionFbtPre_selectResultsElementSkusElement",
       "sdkFuncRelevanceFashionFbtReq",
-      "sdkFuncRelevanceFashionFbtResp",
-      "sdkFuncRelevanceFashionFbtSelected"
+      "sdkFuncRelevanceFashionFbtResp"
     ]
   },
   "func_calls": {

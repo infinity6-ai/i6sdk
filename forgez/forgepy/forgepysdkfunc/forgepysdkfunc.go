@@ -51,8 +51,7 @@ func indent(s, prefix string) string {
 	return strings.Join(lines, "\n")
 }
 
-// ExtractTypedefs returns the request (<id>Req) and response (<id>Resp) typedefs of every function,
-// plus the enriched and selected typedefs of client inference functions.
+// ExtractTypedefs returns the request (<id>Req) and response (<id>Resp) typedefs of every function.
 func ExtractTypedefs(sdkFuncs []*forgesdkfunc.SdkFunc) typeastz.Typedefs {
 	tdfs := typeastz.Typedefs{}
 	for _, fn := range sdkFuncs {
@@ -85,12 +84,6 @@ func ExtractTypedefs(sdkFuncs []*forgesdkfunc.SdkFunc) typeastz.Typedefs {
 			respTypedef.Properties.Add(typeastz.Tuple{Typ: fn.Resp.Output.Head.Typ, GoTyp: fn.Resp.Output.Head.GoTyp, Name: "output"})
 		}
 		tdfs.Add(&respTypedef)
-
-		if fn.Spec.Typ == forgesdkfunc.TypClientInfer {
-			enriched, selected := forgeinfer.BuildSelectedTypedefs(fn)
-			tdfs.Add(&enriched)
-			tdfs.Add(&selected)
-		}
 	}
 	return tdfs
 }
@@ -202,7 +195,7 @@ func writeFuncDocstring(b *strings.Builder, fn *forgesdkfunc.SdkFunc, indentStr 
 	if isInfer {
 		docLines = append(docLines, ":param select_results: Optional custom scoring/filtering callback.")
 		docLines = append(docLines, ":param opts: Optional per-request execution overrides.")
-		docLines = append(docLines, fmt.Sprintf(":return: %sSelected with recommendation results.", funcId))
+		docLines = append(docLines, fmt.Sprintf(":return: %sOutput with dual envelope recommendation results.", funcId))
 	} else if fn.Spec.Typ == forgesdkfunc.TypClientQuery {
 		docLines = append(docLines, ":param opts: Optional per-request execution overrides.")
 		docLines = append(docLines, fmt.Sprintf(":return: %sOutput query result.", funcId))
@@ -247,9 +240,9 @@ func WriteFuncFile(ctx context.Context, fn *forgesdkfunc.SdkFunc) string {
 		writeln(&b, "def call(")
 		writeln(&b, "    services: Any,")
 		writeln(&b, "    req: Optional[Union[%sReq, Dict[str, Any]]] = None,", funcId)
-		writeln(&b, "    select_results: Optional[Callable[[%sReq, %sOutput], %sSelected]] = None,", funcId, funcId, funcId)
+		writeln(&b, "    select_results: Optional[Callable[[%sReq, %sPreSelect], %sPostSelect]] = None,", funcId, funcId, funcId)
 		writeln(&b, "    opts: Optional[Union[ServiceOptions, Dict[str, Any]]] = None,")
-		writeln(&b, ") -> %sSelected:", funcId)
+		writeln(&b, ") -> %sOutput:", funcId)
 	} else if fn.Spec.Typ == forgesdkfunc.TypClientQuery {
 		writeln(&b, "def call(")
 		writeln(&b, "    services: Any,")
@@ -352,9 +345,9 @@ func WriteGroupPackage(ctx context.Context, groupName string, funcs []*forgesdkf
 			writeln(&b, "    def %s(", mName)
 			writeln(&b, "        self,")
 			writeln(&b, "        req: %sReq,", funcId)
-			writeln(&b, "        select_results: Optional[Callable[[%sReq, %sOutput], %sSelected]] = None,", funcId, funcId, funcId)
+			writeln(&b, "        select_results: Optional[Callable[[%sReq, %sPreSelect], %sPostSelect]] = None,", funcId, funcId, funcId)
 			writeln(&b, "        opts: Optional[ServiceOptions] = None,")
-			writeln(&b, "    ) -> %sSelected:", funcId)
+			writeln(&b, "    ) -> %sOutput:", funcId)
 			writeFuncDocstring(&b, fn, "        ")
 			writeln(&b, "        return %s.call(self._services, req=req, select_results=select_results, opts=opts)", mName)
 		} else if isQuery {

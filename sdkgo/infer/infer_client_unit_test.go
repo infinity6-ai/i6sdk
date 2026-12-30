@@ -476,7 +476,7 @@ func TestUnitInferClientErrorCases(t *testing.T) {
 		require.ErrorContains(t, err, "ModelPredictor is not configured")
 	})
 
-	t.Run("Returns 400 when dataset is missing", func(t *testing.T) {
+	t.Run("Returns 400 when dataset is missing with optional event_table", func(t *testing.T) {
 		c := infer.NewClient(infer.Options{
 			DBProvider: infer.DBProviderFunc(func(_ context.Context, _, _ string, _ map[string]string) (*sql.DB, error) {
 				return nil, nil
@@ -490,6 +490,28 @@ func TestUnitInferClientErrorCases(t *testing.T) {
 			resp:  &mockResp{},
 			spec: inferfuncz.InferSpec{
 				ModelId: "test-model",
+			},
+		}
+		status, err := c.Execute(ctx, fn)
+		require.Equal(t, 400, status)
+		require.ErrorContains(t, err, "dataset is required")
+	})
+
+	t.Run("Returns 400 when dataset is missing", func(t *testing.T) {
+		c := infer.NewClient(infer.Options{
+			DBProvider: infer.DBProviderFunc(func(_ context.Context, _, _ string, _ map[string]string) (*sql.DB, error) {
+				return nil, nil
+			}),
+			Predictor: infer.PredictorFunc(func(_ context.Context, _, _, _ string, _ map[string]string, _ string) (string, error) {
+				return "", nil
+			}),
+		})
+		fn := &mockInferFunc{
+			input: &mockReqInput{},
+			resp:  &mockResp{},
+			spec: inferfuncz.InferSpec{
+				ModelId:    "test-model",
+				EventTable: laketbnamez.MustParse("test-event-table"),
 			},
 		}
 		status, err := c.Execute(ctx, fn)
@@ -514,8 +536,9 @@ func TestUnitInferClientErrorCases(t *testing.T) {
 			},
 			resp: &mockResp{},
 			spec: inferfuncz.InferSpec{
-				ModelId: "test-model",
-				Version: "v1",
+				ModelId:    "test-model",
+				Version:    "v1",
+				EventTable: laketbnamez.MustParse("test-event-table"),
 			},
 		}
 		status, err := c.Execute(ctx, fn)
@@ -541,8 +564,9 @@ func TestUnitInferClientErrorCases(t *testing.T) {
 			partitions: &mockReqPartitions{Version: "v1"},
 			resp:       &mockResp{},
 			spec: inferfuncz.InferSpec{
-				ModelId: "test-model",
-				Version: "v1",
+				ModelId:    "test-model",
+				Version:    "v1",
+				EventTable: laketbnamez.MustParse("test-event-table"),
 			},
 		}
 		status, err := c.Execute(ctx, fn)
@@ -567,7 +591,8 @@ func TestUnitInferClientErrorCases(t *testing.T) {
 			partitions: &mockReqPartitions{},
 			resp:       &mockResp{},
 			spec: inferfuncz.InferSpec{
-				ModelId: "test-model",
+				ModelId:    "test-model",
+				EventTable: laketbnamez.MustParse("test-event-table"),
 			},
 		}
 		status, err := c.Execute(ctx, fn)
@@ -652,8 +677,9 @@ func TestUnitInferClientErrorCases(t *testing.T) {
 			partitions: &mockReqPartitions{StoreId: "store-123", Version: "v1"},
 			resp:       &mockResp{},
 			spec: inferfuncz.InferSpec{
-				ModelId: "relevance-fashion-fbt",
-				Version: "v1",
+				ModelId:    "relevance-fashion-fbt",
+				Version:    "v1",
+				EventTable: laketbnamez.MustParse("relevance-fashion-infer-event-fbt"),
 			},
 		}
 
@@ -712,8 +738,9 @@ func TestUnitInferClientErrorCases(t *testing.T) {
 			partitions: &mockReqPartitions{StoreId: "store-123", Version: "v1"},
 			resp:       &mockResp{},
 			spec: inferfuncz.InferSpec{
-				ModelId: "fail-model",
-				Version: "v1",
+				ModelId:    "fail-model",
+				Version:    "v1",
+				EventTable: laketbnamez.MustParse("relevance-fashion-infer-event-fbt"),
 			},
 		}
 

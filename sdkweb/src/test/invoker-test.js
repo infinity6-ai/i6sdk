@@ -2,12 +2,12 @@
 
     QUnit.module("i6sdkweb invokeResult", function (hooks) {
 
-        let Invoker, Resp
+        let Invoker, Resp, extractDatasetFromUrl
         let realFetch
         let invoker
 
         hooks.beforeEach(async function () {
-            ({ Invoker, Resp } = await import('../main/invoker/invoker.js'))
+            ({ Invoker, Resp, extractDatasetFromUrl } = await import('../main/invoker/invoker.js'))
             realFetch = globalThis.fetch
             invoker = new Invoker({ config: () => ({ servUrls: { decsuite: 'https://api.test' } }), tokens: () => ({ getValidAccessToken: async () => null, getValidDatasetAccessToken: async () => null }) })
         })
@@ -154,6 +154,105 @@
             assert.strictEqual(rDataset.status, 403, "status is 403 for missing dataset credentials")
             assert.false(rDataset.ok)
             assert.strictEqual(rDataset.error.code, "forbidden")
+        })
+
+        QUnit.test("normalizes base and path slashes without double slashes or missing slashes", async function (assert) {
+            const recordedUrls = []
+            globalThis.fetch = async (url) => {
+                recordedUrls.push(url)
+                return new Response('{"ok":true}', { status: 200 })
+            }
+
+            const cases = [
+                { base: "https://api.test", path: "api/test" },
+                { base: "https://api.test/", path: "api/test" },
+                { base: "https://api.test", path: "/api/test" },
+                { base: "https://api.test/", path: "/api/test" },
+                { base: "https://api.test///", path: "///api/test" },
+            ]
+
+            for (const c of cases) {
+                const inv = new Invoker({
+                    config: () => ({ servUrls: { decsuite: c.base } }),
+                    tokens: () => ({ getValidAccessToken: async () => null, getValidDatasetAccessToken: async () => null }),
+                })
+                await inv.invoke({ path: c.path })
+            }
+
+            for (const url of recordedUrls) {
+                assert.strictEqual(url, "https://api.test/api/test")
+            }
+        })
+
+        QUnit.test("extractDatasetFromUrl matches sdkgo and sdkpy contract for parts[2] === dataset", function (assert) {
+            assert.strictEqual(
+                extractDatasetFromUrl("https://example.com/api/ds/dataset/dectest/store/list"),
+                "dectest"
+            )
+            assert.strictEqual(
+                extractDatasetFromUrl("https://example.com/api/model/dataset/dectest/relevance-fashion-fbt/v1/predict"),
+                "dectest"
+            )
+            assert.strictEqual(
+                extractDatasetFromUrl("https://example.com/api/pipe/dataset/dectest/start/main"),
+                "dectest"
+            )
+            assert.strictEqual(
+                extractDatasetFromUrl("https://example.com/api/ingest/dataset/dectest/stream/tbl"),
+                "dectest"
+            )
+            assert.strictEqual(
+                extractDatasetFromUrl("https://example.com//api/ingest/dataset/dectest/stream/tbl"),
+                "dectest"
+            )
+            assert.strictEqual(
+                extractDatasetFromUrl("/api/ingest/dataset/dectest/stream/tbl"),
+                "dectest"
+            )
+            // parts[2] is not dataset:
+            assert.strictEqual(
+                extractDatasetFromUrl("https://example.com/api/dataset/model-signed-get"),
+                null
+            )
+            assert.strictEqual(
+                extractDatasetFromUrl("https://example.com/api/user/auth/me"),
+                null
+            )
+            // parts[2] is dataset but missing parts[3]:
+            assert.throws(
+                () => extractDatasetFromUrl("https://example.com/api/ds/dataset"),
+                /\/dataset not followed by \/\{dataset\}/
+            )
+            assert.throws(
+                () => extractDatasetFromUrl("https://example.com/api/ds/dataset/"),
+                /\/dataset not followed by \/\{dataset\}/
+            )
+        })
+
+        QUnit.test("resolveToken extracts dataset token when parts[2] is dataset", async function (assert) {
+            const inv = new Invoker({
+                config: () => ({ servUrls: { decsuite: "https://api.test" } }),
+                tokens: () => ({
+                    getValidAccessToken: async () => null,
+                    getValidDatasetAccessToken: async (ds) => ds === "dectest" ? "dataset-token-123" : null,
+                }),
+            })
+
+            const urls = [
+                "https://api.test/api/ingest/dataset/dectest/stream/tbl",
+                "https://api.test//api/ingest/dataset/dectest/stream/tbl",
+                "/api/ingest/dataset/dectest/stream/tbl",
+            ]
+
+            for (const u of urls) {
+                const tk = await inv.resolveToken({ tokenTypes: "dataset", url: u })
+                assert.strictEqual(tk.required, true)
+                assert.strictEqual(tk.token, "dataset-token-123", `token extracted from ${u}`)
+            }
+
+            const noDataset = await inv.resolveToken({ tokenTypes: "dataset", url: "https://api.test/api/user/auth/me" })
+            assert.strictEqual(noDataset.required, true)
+            assert.strictEqual(noDataset.token, "")
         })
     })
 

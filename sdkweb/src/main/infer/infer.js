@@ -40,7 +40,7 @@ import { Emitter } from "../internal/eventz/eventz.js";
  * @property {*} params - Model input, any JSON (e.g. `{ skus: [...] }`). Bound as `?1` of both input and output queries.
  * @property {string} sessionId - Id of the user session; sent in the recommendation events.
  * @property {string} userId - Id of the user; sent in the recommendation events.
- * @property {string} [eventTable] - Table to send telemetry events to (default: "{modelName}-infer-event", or "none" to opt-out).
+ * @property {string} [eventTable] - Table to send telemetry events to (or "none" to opt-out).
  * @property {string} [sqliteUrl] - Tests only: URL of the sqlite (must answer HEAD with an etag). Default: the model API.
  * @property {ServiceOptions} [serviceOptions] - Given to the API calls (the model API and the `recraw` event).
  */
@@ -55,7 +55,7 @@ import { Emitter } from "../internal/eventz/eventz.js";
  * @property {string} userId - Id of the user.
  * @property {string} dataset - Dataset of the model.
  * @property {string} modelName - Model name.
- * @property {string} [eventTable] - Table to send telemetry events to (default: "{modelName}-infer-event", or "none" to opt-out).
+ * @property {string} [eventTable] - Table to send telemetry events to (if omitted or "none", no telemetry is emitted).
  * @property {Object<string, string>} [partitions] - Partitions of the model (e.g. `{ version: "v1", store_id: "s1" }`).
  * @property {string} [modelVersion] - Model version (optional if in partitions).
  * @property {string} [storeId] - Store partition (optional if in partitions).
@@ -274,8 +274,7 @@ class Infer {
 
       debug("selectResults picked", { rec_id: recId, selected })
 
-      const table = eventTable || (opts?.modelName ? `${opts.modelName}-infer-event` : "")
-      if (table && table !== "none") {
+      if (eventTable && eventTable !== "none") {
         const partitions = opts.partitions || {}
         const params = opts.params ?? req?.params ?? req?.input?.params ?? req?.input
         const telemetryRecord = {
@@ -291,9 +290,9 @@ class Infer {
           post_select: selected,
           created_at: new Date().toISOString(),
         }
-        this._emitter.emitTableEvent(table, telemetryRecord, opts.serviceOptions)
+        this._emitter.emitTableEvent(eventTable, telemetryRecord, opts.serviceOptions)
           .then(
-            () => debug("unified table telemetry event sent", { rec_id: recId, table }),
+            () => debug("unified table telemetry event sent", { rec_id: recId, table: eventTable }),
             (err) => debug("unified table telemetry event failed", err)
           )
 

@@ -149,7 +149,7 @@
                 expected, 'returned dual envelope')
             assert.deepEqual(calls, [[req, results]], 'selectResults gets req and results')
             assert.strictEqual(requests.length, 1)
-            assert.strictEqual(requests[0].path, 'api/ingest/dataset/dectest/stream/relevance-fashion-infer-event-fbt')
+            assert.strictEqual(requests[0].path, '/api/ingest/dataset/dectest/stream/relevance-fashion-infer-event-fbt')
             const event = requests[0].json.data[0]
             assert.strictEqual(event.store_id, 's1')
             assert.strictEqual(event.rec_id, 'rec-1')
@@ -201,6 +201,9 @@
             }
             await new Infer(noEventServices).selectResults({ ...opts, eventTable: 'none' })
             assert.strictEqual(noEvents.length, 0, 'no events sent when eventTable is none')
+
+            await new Infer(noEventServices).selectResults({ ...opts, eventTable: undefined })
+            assert.strictEqual(noEvents.length, 0, 'no events sent when eventTable is omitted')
 
             const returning = (ret) => ({ ...opts, selectResults: async () => ret })
             await assertRejects(assert, new Infer(services).selectResults({ ...opts, selectResults: 'x' }), /opts.selectResults/)
@@ -331,6 +334,7 @@
                 modelName: 'test-model',
                 partitions: { store_id: '1', version: 'v1' },
                 params: { cart: [] },
+                eventTable: 'relevance-fashion-infer-event-fbt',
                 req: {},
                 results: res,
                 recId: res.rec_id,
