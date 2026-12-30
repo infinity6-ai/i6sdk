@@ -230,6 +230,34 @@ function extractDatasetFromUrl(urlStr) {
 }
 
 /**
+ * Returns True if the URL target belongs to one of the configured platform service URLs.
+ * @param {string} urlStr
+ * @param {import("../index.js").SdkConfig} config
+ * @returns {boolean}
+ */
+function isPlatformUrl(urlStr, config) {
+    if (!urlStr) return true;
+    try {
+        const targetUrl = new URL(urlStr, "https://dummy.local");
+        if (targetUrl.origin === "https://dummy.local") {
+            return true; // relative request path
+        }
+        const targetHost = targetUrl.host.toLowerCase();
+        const servUrls = Object.values(config?.servUrls || {});
+        if (config?.userzUrl) servUrls.push(config.userzUrl);
+        return servUrls.some((u) => {
+            try {
+                return new URL(u).host.toLowerCase() === targetHost;
+            } catch {
+                return false;
+            }
+        });
+    } catch {
+        return false;
+    }
+}
+
+/**
  * Invoker client for executing HTTP requests against the i6 API.
  */
 class Invoker {
@@ -314,22 +342,23 @@ class Invoker {
         opts.headers = new Headers(opts.headers)
         const bearerToken = opts.opts?.bearerToken;
 
-        if (!opts.headers.has('Authorization') && bearerToken) {
-            opts.headers.set('Authorization', 'Bearer ' + bearerToken)
-        }
-        if (!opts.headers.has('Authorization') && opts.opts?.labels?.token_types) {
-            const tk = await this.resolveToken({
-                tokenTypes: opts.opts.labels.token_types,
-                url: opts.url
-            })
-            if (tk.token) {
-                opts.headers.set('Authorization', 'Bearer ' + tk.token)
-            } else if (tk.required) {
-                const types = opts.opts.labels.token_types.split('|')
-                if (types.includes('user')) {
-                    return new Response(JSON.stringify({ error: "Unauthorized", message: "Unauthorized" }), { status: 401, statusText: "Unauthorized" });
+        if (!opts.headers.has('Authorization') && isPlatformUrl(opts.url, this._services.config())) {
+            if (bearerToken) {
+                opts.headers.set('Authorization', 'Bearer ' + bearerToken)
+            } else if (opts.opts?.labels?.token_types) {
+                const tk = await this.resolveToken({
+                    tokenTypes: opts.opts.labels.token_types,
+                    url: opts.url
+                })
+                if (tk.token) {
+                    opts.headers.set('Authorization', 'Bearer ' + tk.token)
+                } else if (tk.required) {
+                    const types = opts.opts.labels.token_types.split('|')
+                    if (types.includes('user')) {
+                        return new Response(JSON.stringify({ error: "Unauthorized", message: "Unauthorized" }), { status: 401, statusText: "Unauthorized" });
+                    }
+                    return new Response(JSON.stringify({ error: "Forbidden", message: "Forbidden" }), { status: 403, statusText: "Forbidden" });
                 }
-                return new Response(JSON.stringify({ error: "Forbidden", message: "Forbidden" }), { status: 403, statusText: "Forbidden" });
             }
         }
 
@@ -388,4 +417,4 @@ class Invoker {
 
 }
 
-export { Invoker, Resp, extractDatasetFromUrl };
+export { Invoker, Resp, extractDatasetFromUrl, isPlatformUrl };

@@ -118,12 +118,14 @@
             assert.strictEqual(window.Sdk, undefined, "window.Sdk is undefined to avoid global scope pollution")
         })
 
-        QUnit.test("Sdk configures global fetcher on Downloader and isCloudStoragePresignedUrl works", async function (assert) {
-            const { isCloudStoragePresignedUrl } = await import('../main/index.js')
-            assert.strictEqual(typeof isCloudStoragePresignedUrl, "function")
-            assert.true(isCloudStoragePresignedUrl("https://storage.googleapis.com/bucket/blob.bin?X-Goog-Signature=abc"))
-            assert.true(isCloudStoragePresignedUrl("https://s3.amazonaws.com/bucket/blob.bin?X-Amz-Signature=xyz"))
-            assert.false(isCloudStoragePresignedUrl("https://decsuite.app.rs.infinity6.ai/api/statecache/dataset/d1/statecache/c1/sqlite"))
+        QUnit.test("Sdk configures global fetcher on Downloader and isPlatformUrl works", async function (assert) {
+            const { isPlatformUrl } = await import('../main/index.js')
+            assert.strictEqual(typeof isPlatformUrl, "function")
+            const cfg = { servUrls: { decsuite: "https://decsuite.app.rs.infinity6.ai" } }
+            assert.true(isPlatformUrl("https://decsuite.app.rs.infinity6.ai/api/statecache/dataset/d1/statecache/c1/sqlite", cfg))
+            assert.true(isPlatformUrl("/api/userz/auth/me", cfg))
+            assert.false(isPlatformUrl("https://storage.googleapis.com/bucket/blob.bin?X-Goog-Signature=abc", cfg))
+            assert.false(isPlatformUrl("https://s3.amazonaws.com/bucket/blob.bin?X-Amz-Signature=xyz", cfg))
 
             const customFetcher = async (url, opts) => {
                 return new Response(opts?.method === 'HEAD' ? null : 'data', { status: 200, headers: { etag: 'custom-etag' } })

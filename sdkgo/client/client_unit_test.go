@@ -617,4 +617,23 @@ func TestUnitClientUnifiedTransport(t *testing.T) {
 			},
 		})
 	})
+
+	t.Run("Non-platform external hosts do not receive Authorization header", func(t *testing.T) {
+		var externalAuthHeader string
+		externalSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			externalAuthHeader = r.Header.Get("Authorization")
+			w.Header().Set("ETag", `"ext-etag"`)
+			w.WriteHeader(http.StatusOK)
+			_, _ = w.Write([]byte("external-bytes"))
+		}))
+		defer externalSrv.Close()
+
+		dl := cli.Lowlevel().Downloader()
+		require.NotNil(t, dl)
+
+		path, err := dl.Update(ctx, "test-external-asset", externalSrv.URL+"/blob.bin", 0, nil)
+		require.NoError(t, err)
+		require.NotEmpty(t, path)
+		require.Empty(t, externalAuthHeader, "external storage host must not receive Authorization header")
+	})
 }

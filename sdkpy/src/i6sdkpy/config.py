@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import pathlib
+import urllib.parse
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Callable, Dict, Optional, Protocol, Union
 
@@ -34,27 +35,25 @@ SANDBOX_SERV_URLS: Dict[str, str] = {
 }
 
 
-def is_cloud_storage_presigned_url(url: str) -> bool:
-    """Returns True if the URL contains presigned cloud storage signature parameters (GCS / S3)."""
-    return (
-        "X-Goog-Signature" in url
-        or "X-Amz-Signature" in url
-        or "Signature=" in url
-        or "storage.googleapis.com" in url
-        or "s3.amazonaws.com" in url
-    )
+def is_platform_url(url_str: str, config: "SdkConfig") -> bool:
+    """Returns True if the URL target belongs to one of the configured platform service URLs."""
+    if not url_str:
+        return True
+    try:
+        parsed = urllib.parse.urlparse(url_str)
+        target_netloc = parsed.netloc.lower()
+        if not target_netloc:
+            return True  # relative request path
+        for serv_url in (config.serv_urls or {}).values():
+            if serv_url and urllib.parse.urlparse(serv_url).netloc.lower() == target_netloc:
+                return True
+        return False
+    except Exception:
+        return False
 
 
 class Fetcher(Protocol):
-    """Protocol for custom HTTP fetchers intercepting SDK requests.
-
-    When implementing a custom Fetcher that injects authentication headers (such as
-    Authorization: Bearer <token>), you must avoid injecting authorization headers on
-    presigned cloud storage URLs (e.g. S3, GCS containing 'X-Goog-Signature' or
-    'X-Amz-Signature'). Cloud storage providers will reject requests that contain
-    both query signatures and authorization headers with HTTP 400 Bad Request.
-    See `is_cloud_storage_presigned_url(url)`.
-    """
+    """Protocol for custom HTTP fetchers intercepting SDK requests."""
 
     def __call__(
         self,

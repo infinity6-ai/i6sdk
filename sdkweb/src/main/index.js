@@ -3,7 +3,7 @@
  */
 
 import { Services, Apis, Product, Cache, Lowlevel } from "./services/services.js";
-import { Resp } from "./invoker/invoker.js";
+import { Resp, isPlatformUrl } from "./invoker/invoker.js";
 import { bitmapz } from "./internal/bitmapz/bitmapz.js";
 import { Format } from "./ingest/ingest.js";
 import { defaultConfig, sandboxConfig, stagingConfig } from "./sdkapis/config.js";
@@ -250,31 +250,15 @@ const Grants = Object.freeze({
   All: 15,
 });
 
-/**
- * Returns True if the URL contains presigned cloud storage signature parameters (GCS / S3).
- * @param {string} url - Target URL.
- * @returns {boolean}
- */
-function isCloudStoragePresignedUrl(url) {
-  if (!url || typeof url !== "string") return false;
-  return (
-    url.includes("X-Goog-Signature") ||
-    url.includes("X-Amz-Signature") ||
-    url.includes("Signature=") ||
-    url.includes("storage.googleapis.com") ||
-    url.includes("s3.amazonaws.com")
-  );
-}
-
 Sdk.Resp = Resp;
 Sdk.bitmapz = bitmapz;
 Sdk.Grants = Grants;
 Sdk.Format = Format;
 Sdk.Lowlevel = Lowlevel;
-Sdk.isCloudStoragePresignedUrl = isCloudStoragePresignedUrl;
+Sdk.isPlatformUrl = isPlatformUrl;
 
 if (typeof window !== "undefined") {
   window.I6Sdk = Sdk;
 }
 
-export { Sdk, Sdk as I6Sdk, Cache, Lowlevel, Resp, bitmapz, Grants, Format, defaultConfig, sandboxConfig, stagingConfig, isCloudStoragePresignedUrl };
+export { Sdk, Sdk as I6Sdk, Cache, Lowlevel, Resp, bitmapz, Grants, Format, defaultConfig, sandboxConfig, stagingConfig, isPlatformUrl };

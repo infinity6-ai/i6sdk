@@ -51,6 +51,34 @@ func isPublicAuthPath(path string) bool {
 	return publicAuthPaths[path]
 }
 
+// isPlatformHost returns true if the request URL target matches one of the configured platform service URLs.
+func isPlatformHost(reqUrl *urlz.Url, cfg config.Urls) bool {
+	if reqUrl == nil || reqUrl.Host == "" {
+		return true // relative request path dispatched via platform service client
+	}
+	targetHost := reqUrl.Host
+	if reqUrl.Port != "" {
+		targetHost += ":" + reqUrl.Port
+	}
+
+	matchHost := func(rawUrl string) bool {
+		if rawUrl == "" {
+			return false
+		}
+		u, err := urlz.Parse(rawUrl)
+		if err != nil || u.Host == "" {
+			return false
+		}
+		host := u.Host
+		if u.Port != "" {
+			host += ":" + u.Port
+		}
+		return strings.EqualFold(host, targetHost)
+	}
+
+	return matchHost(cfg.Decsuite) || matchHost(cfg.Tfinfer) || matchHost(cfg.Userz)
+}
+
 // Client is the primary entrypoint for communicating with Infinity6 backend services.
 type Client struct {
 	config        config.Config
@@ -111,6 +139,10 @@ func New(ctx context.Context, opts ...Option) (*Client, error) {
 
 	authFilter := func(reqCtx context.Context, req *httpzrequest.Req, next httpzclient.Handler) (*httpzclient.Resp, error) {
 		if req.Headers.Get("Authorization") != "" {
+			return next(reqCtx, req)
+		}
+
+		if !isPlatformHost(req.Url, c.config.Urls) {
 			return next(reqCtx, req)
 		}
 

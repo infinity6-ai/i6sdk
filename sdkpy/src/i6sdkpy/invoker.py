@@ -23,7 +23,7 @@ from typing import (
 if TYPE_CHECKING:
     from .services import Sdk
 
-from .config import SdkConfig
+from .config import SdkConfig, is_platform_url
 from .exceptions import I6ApiError, I6ConnectionError
 
 T = TypeVar("T")
@@ -194,7 +194,7 @@ class Invoker:
         if not token and not none_required:
             token = self._services.tokens().get_valid_access_token()
 
-        if token:
+        if token and is_platform_url(target_url, config):
             headers["Authorization"] = f"Bearer {token}"
 
         # Custom headers
