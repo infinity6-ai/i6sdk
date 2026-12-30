@@ -318,6 +318,9 @@ func (m *Manager) GetValidDatasetAccessToken(ctx context.Context, dataset string
 	}
 
 	p := deriveApi.Resp.Payload
+	if p.AccessToken == "" {
+		return "", fmt.Errorf("empty access token returned after deriving dataset %q", dataset)
+	}
 	expAt := p.ExpiresAt
 	if 0 < expAt && expAt < 10_000_000_000 {
 		expAt *= 1000

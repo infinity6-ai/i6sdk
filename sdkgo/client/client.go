@@ -130,6 +130,21 @@ func New(ctx context.Context, opts ...Option) (*Client, error) {
 			dsTok, err := c.tokens.GetValidDatasetAccessToken(reqCtx, targetDataset)
 			if err == nil && dsTok != "" {
 				tokenToInject = dsTok
+			} else if err != nil {
+				// If the store holds an authenticated user session or robot credentials, failing to
+				// obtain a dataset token is fatal: Decsuite strictly rejects user JWTs on dataset endpoints
+				// with a misleading "dataset mismatch" error. Fail fast with the derivation error.
+				hasUserSession := false
+				if ut, uErr := c.tokens.GetUserToken(reqCtx); uErr == nil && ut != nil && ut.UserAccessToken != "" {
+					hasUserSession = true
+				}
+				hasRobotKey := false
+				if rk, rErr := c.tokens.GetDatasetRefreshToken(reqCtx, targetDataset); rErr == nil && strings.TrimSpace(rk) != "" {
+					hasRobotKey = true
+				}
+				if hasUserSession || hasRobotKey {
+					return nil, fmt.Errorf("failed to retrieve dataset authorization token for %q: %w", targetDataset, err)
+				}
 			}
 		}
 

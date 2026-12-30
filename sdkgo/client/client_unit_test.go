@@ -24,6 +24,7 @@ import (
 	"github.com/infinity6-ai/i6sdk/sdkgo/config"
 	"github.com/infinity6-ai/i6sdk/sdkgo/infer"
 	"github.com/infinity6-ai/i6sdk/sdkgo/ingest"
+	"github.com/infinity6-ai/i6sdk/sdkgo/tokens"
 	"github.com/infinity6-ai/i6sdk/sdkspecz/sdkspecz"
 	"github.com/stretchr/testify/require"
 )
@@ -239,6 +240,20 @@ func TestUnitClientRequestExecution(t *testing.T) {
 		_, err = cli.Do(ctx, api)
 		require.NoError(t, err)
 		require.Empty(t, receivedAuthHeader)
+	})
+
+	t.Run("Propagates error when dataset token derivation fails for dataset route", func(t *testing.T) {
+		memStore := tokens.NewMemoryStore()
+		require.NoError(t, memStore.Set(ctx, tokens.UserTokenKey, `{"user_id":"u-123","user_access_token":"user-jwt"}`))
+		cli, err := client.New(ctx, client.WithUrls(customUrls), client.WithTokenStore(memStore))
+		require.NoError(t, err)
+
+		req, err := httpzrequest.Format("GET", "/api/ds/dataset/testds/solutions", nil)
+		require.NoError(t, err)
+
+		_, err = cli.DecsuiteClient().Do(ctx, req)
+		require.Error(t, err)
+		require.Contains(t, err.Error(), "failed to retrieve dataset authorization token for \"testds\"")
 	})
 
 	t.Run("Custom TokenProvider is invoked", func(t *testing.T) {
