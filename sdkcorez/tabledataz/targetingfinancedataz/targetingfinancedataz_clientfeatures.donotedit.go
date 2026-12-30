@@ -6,9 +6,9 @@ import (
 	"github.com/infinity6-ai/gox/schemaz/schemaz"
 )
 
-func (s *ClientFeatures) Schema() *schemaz.Schema {
+func (s *AdHoc) Schema() *schemaz.Schema {
 	if s == nil {
-		s = &ClientFeatures{}
+		s = &AdHoc{}
 	}
 	return &schemaz.Schema{
 		Desc: &schemaz.Desc{Summary: "ClientFeatures represents numerical feature vectors for clients in the Targeting Finance domain."},
@@ -36,15 +36,15 @@ func (s *ClientFeatures) Schema() *schemaz.Schema {
 				},
 				"features_float": {
 					Desc: &schemaz.Desc{Summary: "FeaturesFloat contains the list of named floating-point features."},
-					Array: schemaz.NewArray(schemaz.ArrayOptions[[]*FeatureFloat, *FeatureFloat]{
-						Slice: func() *[]*FeatureFloat {
-							if s.FeaturesFloat == nil {
-								s.FeaturesFloat = []*FeatureFloat{}
+					Array: schemaz.NewArray(schemaz.ArrayOptions[[]*AdHocFloat, *AdHocFloat]{
+						Slice: func() *[]*AdHocFloat {
+							if s.AdHocsFloat == nil {
+								s.AdHocsFloat = []*AdHocFloat{}
 							}
-							return &s.FeaturesFloat
+							return &s.AdHocsFloat
 						},
-						NewElement: func(idx int) *FeatureFloat { return &FeatureFloat{} },
-						Get: func(idx int, element **FeatureFloat) *schemaz.Schema {
+						NewElement: func(idx int) *AdHocFloat { return &AdHocFloat{} },
+						Get: func(idx int, element **AdHocFloat) *schemaz.Schema {
 							return &schemaz.Schema{
 								Desc: &schemaz.Desc{Summary: "FeatureFloat represents a single named floating-point feature key-value pair."},
 								Object: func(_ bool) map[string]*schemaz.Schema {
@@ -68,9 +68,9 @@ func (s *ClientFeatures) Schema() *schemaz.Schema {
 	}
 }
 
-func (s *FeatureFloat) Schema() *schemaz.Schema {
+func (s *AdHocFloat) Schema() *schemaz.Schema {
 	if s == nil {
-		s = &FeatureFloat{}
+		s = &AdHocFloat{}
 	}
 	return &schemaz.Schema{
 		Desc: &schemaz.Desc{Summary: "FeatureFloat represents a single named floating-point feature key-value pair."},
