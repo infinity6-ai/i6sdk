@@ -37,7 +37,7 @@ class Statecache:
     ) -> None:
         self._services = services
         self._fs = fs or Fs()
-        self._downloader = downloader or Downloader(self._fs)
+        self._downloader = downloader or Downloader(self._fs, fetcher=services.config().fetcher)
 
     def path(self, opts: Union[StatecacheGetSqliteOptions, Dict[str, Any]]) -> pathlib.Path:
         """Resolves, downloads/validates, and returns the local path to the SQLite bundle."""

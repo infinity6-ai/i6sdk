@@ -47,7 +47,7 @@ class Dash:
     ) -> None:
         self._services = services
         self._fs = fs or Fs()
-        self._downloader = downloader or Downloader(self._fs)
+        self._downloader = downloader or Downloader(self._fs, fetcher=services.config().fetcher)
 
     def _sqlite_url(self, opts: Union[DashQueryOptions, Dict[str, Any]]) -> str:
         """Finds where the dash sqlite is: signed URL from dsz_signed_url or direct URL."""
@@ -109,7 +109,15 @@ class Dash:
         sqlite_path = self._downloader.get_fresh(name=cache_name, min_preload_time=300.0)
         if sqlite_path is None:
             url = self._sqlite_url(opts)
-            sqlite_path = self._downloader.update(name=cache_name, url=url, min_preload_time=300.0, before_release=bootstrap_sqlite)
+            service_opts = opts.get("service_options") or {}
+            fetcher = service_opts.get("fetcher") or opts.get("fetcher")
+            sqlite_path = self._downloader.update(
+                name=cache_name,
+                url=url,
+                min_preload_time=300.0,
+                before_release=bootstrap_sqlite,
+                fetcher=fetcher,
+            )
 
         with sqlitez.open(sqlite_path) as conn:
             params = opts.get("params")

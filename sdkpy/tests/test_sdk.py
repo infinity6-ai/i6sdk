@@ -119,6 +119,18 @@ class TestSdk(unittest.TestCase):
         with self.assertRaises(I6ValidationError):
             dash.query({"dash_name": "dn", "table": "tb"})
 
+    def test_sdk_global_fetcher_inherited_by_downloader(self) -> None:
+        calls = []
+
+        def mock_fetcher(url: str, method: str, headers: dict, body: bytes | None, timeout: float):
+            calls.append(url)
+            return 200, {"ETag": '"sdk-etag"'}, b"mock-sqlite"
+
+        cfg = SdkConfig(fetcher=mock_fetcher)
+        sdk = Sdk(cfg)
+        dl = sdk._downloader()
+        self.assertEqual(dl.fetcher, mock_fetcher)
+
 
 if __name__ == "__main__":
     unittest.main()

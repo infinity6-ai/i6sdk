@@ -73,7 +73,7 @@ class Infer:
     ) -> None:
         self._services = services
         self._fs = fs or Fs()
-        self._downloader = downloader or Downloader(self._fs)
+        self._downloader = downloader or Downloader(self._fs, fetcher=services.config().fetcher)
         self._emitter = emitter or Emitter(self._services)
 
     def _sqlite_url(self, opts: Union[InferQueryOptions, Dict[str, Any]]) -> str:
@@ -124,7 +124,15 @@ class Infer:
         pkey = partitions_key(opts.get("partitions") or {})
         cache_name = f"infer-{model_name}-{pkey}-sqlite"
         url = self._sqlite_url(opts)
-        return self._downloader.update(name=cache_name, url=url, min_preload_time=300.0, before_release=bootstrap_sqlite)
+        service_opts = opts.get("service_options") or {}
+        fetcher = service_opts.get("fetcher") or opts.get("fetcher")
+        return self._downloader.update(
+            name=cache_name,
+            url=url,
+            min_preload_time=300.0,
+            before_release=bootstrap_sqlite,
+            fetcher=fetcher,
+        )
 
     def open(self, opts: Union[InferQueryOptions, Dict[str, Any]]) -> SqliteConn:
         """Downloads or revalidates the model SQLite file and returns an open connection."""

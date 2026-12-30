@@ -87,7 +87,7 @@ class Sdk:
     def _downloader(self) -> Downloader:
         """Returns the shared file downloader (internal engine)."""
         if self._downloader_inst is None:
-            self._downloader_inst = Downloader(self._fs())
+            self._downloader_inst = Downloader(self._fs(), fetcher=self._config.fetcher)
         return self._downloader_inst
 
     def _invoker(self) -> Invoker:

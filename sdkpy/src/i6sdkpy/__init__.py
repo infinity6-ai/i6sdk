@@ -13,6 +13,7 @@ from .config import (
     STAGING_SERV_URLS,
     Fetcher,
     SdkConfig,
+    is_cloud_storage_presigned_url,
     load_config_from_env,
 )
 from .exceptions import (
@@ -82,6 +83,7 @@ __all__ = [
     "load_config_from_env",
     "create_client",
     "Fetcher",
+    "is_cloud_storage_presigned_url",
     "I6Error",
     "I6ApiError",
     "I6AuthError",

@@ -67,6 +67,13 @@ class TestConfig(unittest.TestCase):
         self.assertEqual(client.config().app, "updated-app")
         self.assertFalse(hasattr(client, "setConfig"))
 
+    def test_is_cloud_storage_presigned_url(self) -> None:
+        self.assertTrue(i6sdkpy.is_cloud_storage_presigned_url("https://storage.googleapis.com/bucket/file.bin?X-Goog-Signature=abc"))
+        self.assertTrue(i6sdkpy.is_cloud_storage_presigned_url("https://s3.amazonaws.com/bucket/file.bin?X-Amz-Signature=xyz"))
+        self.assertTrue(i6sdkpy.is_cloud_storage_presigned_url("https://my-cdn.com/file.bin?Signature=123"))
+        self.assertFalse(i6sdkpy.is_cloud_storage_presigned_url("https://decsuite.app.rs.infinity6.ai/api/statecache/dataset/d1/statecache/c1/sqlite"))
+        self.assertFalse(i6sdkpy.is_cloud_storage_presigned_url("https://userz.app.rs.infinity6.ai/api/userz/auth/me"))
+
 
 if __name__ == "__main__":
     unittest.main()

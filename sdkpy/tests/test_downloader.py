@@ -133,6 +133,44 @@ class TestDownloader(unittest.TestCase):
             finally:
                 httpd.server_close()
 
+    def test_downloader_uses_default_fetcher(self) -> None:
+        calls = []
+
+        def mock_fetcher(url: str, method: str, headers: dict, body: bytes | None, timeout: float):
+            calls.append((url, method, headers))
+            return 200, {"ETag": '"mock-etag-1"'}, b"custom-fetcher-data"
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            fs = Fs(Path(tmpdir) / "cache")
+            dl = Downloader(fs, fetcher=mock_fetcher)
+            p = dl.update("fetcher-asset", "https://mock.storage/asset.bin")
+            self.assertTrue(p.exists())
+            self.assertEqual(p.read_bytes(), b"custom-fetcher-data")
+            self.assertEqual(len(calls), 1)
+            self.assertEqual(calls[0][0], "https://mock.storage/asset.bin")
+            self.assertEqual(calls[0][1], "GET")
+
+    def test_downloader_per_call_fetcher_override(self) -> None:
+        default_calls = []
+        override_calls = []
+
+        def default_fetcher(url: str, method: str, headers: dict, body: bytes | None, timeout: float):
+            default_calls.append(url)
+            return 200, {"ETag": '"def-etag"'}, b"default-data"
+
+        def override_fetcher(url: str, method: str, headers: dict, body: bytes | None, timeout: float):
+            override_calls.append(url)
+            return 200, {"ETag": '"ovr-etag"'}, b"override-data"
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            fs = Fs(Path(tmpdir) / "cache")
+            dl = Downloader(fs, fetcher=default_fetcher)
+            p = dl.update("override-asset", "https://mock.storage/asset.bin", fetcher=override_fetcher)
+            self.assertTrue(p.exists())
+            self.assertEqual(p.read_bytes(), b"override-data")
+            self.assertEqual(len(default_calls), 0)
+            self.assertEqual(len(override_calls), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

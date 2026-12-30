@@ -8,7 +8,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
-from typing import Callable, Dict, Optional
+from typing import Any, Callable, Dict, Optional, Tuple
 
 from .fs import FileRef, Fs
 
@@ -16,8 +16,13 @@ from .fs import FileRef, Fs
 class Downloader:
     """Downloads remote files into the versioned file store matching sdkweb's Downloader."""
 
-    def __init__(self, fs: Optional[Fs] = None) -> None:
+    def __init__(
+        self,
+        fs: Optional[Fs] = None,
+        fetcher: Optional[Callable[..., Tuple[int, Dict[str, str], Any]]] = None,
+    ) -> None:
         self.fs = fs or Fs()
+        self.fetcher = fetcher
         self._lock = threading.Lock()
 
     def wipe(self) -> None:
@@ -68,8 +73,9 @@ class Downloader:
             if age < min_preload_time:
                 return self.fs.resolve(name, current.version)
 
+        effective_fetcher = fetcher if fetcher is not None else self.fetcher
         return self._fetch_and_update(
-            name, url, current, timeout=timeout, before_release=before_release, headers=headers, fetcher=fetcher
+            name, url, current, timeout=timeout, before_release=before_release, headers=headers, fetcher=effective_fetcher
         )
 
     def _fetch_and_update(

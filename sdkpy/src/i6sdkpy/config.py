@@ -34,8 +34,27 @@ SANDBOX_SERV_URLS: Dict[str, str] = {
 }
 
 
+def is_cloud_storage_presigned_url(url: str) -> bool:
+    """Returns True if the URL contains presigned cloud storage signature parameters (GCS / S3)."""
+    return (
+        "X-Goog-Signature" in url
+        or "X-Amz-Signature" in url
+        or "Signature=" in url
+        or "storage.googleapis.com" in url
+        or "s3.amazonaws.com" in url
+    )
+
+
 class Fetcher(Protocol):
-    """Protocol for custom HTTP fetchers intercepting SDK requests."""
+    """Protocol for custom HTTP fetchers intercepting SDK requests.
+
+    When implementing a custom Fetcher that injects authentication headers (such as
+    Authorization: Bearer <token>), you must avoid injecting authorization headers on
+    presigned cloud storage URLs (e.g. S3, GCS containing 'X-Goog-Signature' or
+    'X-Amz-Signature'). Cloud storage providers will reject requests that contain
+    both query signatures and authorization headers with HTTP 400 Bad Request.
+    See `is_cloud_storage_presigned_url(url)`.
+    """
 
     def __call__(
         self,
